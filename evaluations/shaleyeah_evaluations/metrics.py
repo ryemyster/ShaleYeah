@@ -10,7 +10,6 @@ from jsonschema import Draft202012Validator
 from shaleyeah_contracts import ContractValidationError, validate_contract, validate_source_contract
 
 from . import development
-
 from .drilling import (
     cost_schedule_arithmetic,
     evidence_traceability,
