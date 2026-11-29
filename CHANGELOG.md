@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Development qualification regression (#687):** distinguish option membership order from scheduling priority and master-plan progress comparison order. An additional actual-backend unit fixture protects valid reordered options without changing the frozen 46 research labels.
+
+- **Development review transport (#687):** give the protected native fixture explicit 30-second request/45-second total budgets for installed qualification, retain the 60-second child deadline, and expose only fixed timeout diagnostics. Document equivalent operator settings.
+
 - **Development Planner employee (#687):** bounded supplied-priority alternatives with dependency/calendar/resource constraints, phases/milestones, exact line-rounded quoted scope and dated reported schedule/budget/safety/quality. Native configured runtime, private context, original-byte citations and independent provisional 46-case qualification bind separate exact asset-owner review and private recording. Remove heuristic/default/fallback exports, generic wrappers, arbitrary output paths and obsolete inline shape fixtures. Require source/wheel/production archive, native/external/client and installed-verifier controls; full evidence bundles use a bounded 16 MiB reader while individual inputs retain smaller limits. No adopted-plan, capital or execution authority and no Docker additions.
 
 - **Drilling Engineer employee (#686):** supplied design/options, exact MD/TVD/datum and quoted-cost/sequential-schedule checks, hazard/offset evidence and cited proposed observations. Installed native model/context/review helpers and independent provisional qualification bind enrolled engineer private recording. Delete fixed engineering/rate/risk defaults, global LLM fallback exports, old wrappers and inline shape fixtures. Require exact Drilling CI/source/wheel/archive/client journeys; no operational authority or Docker additions.

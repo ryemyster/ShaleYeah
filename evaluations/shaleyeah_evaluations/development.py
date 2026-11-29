@@ -496,7 +496,7 @@ def _schedule(p, c, option, budget):
         if all(v is not None for v in positions.values())
         else None
     )
-    return [rows[a["activityId"]] for a in acts], positions, blockers, finish
+    return [rows[identifier] for identifier in option["activityIds"]], positions, blockers, finish
 
 
 def _cents(value):
@@ -665,7 +665,12 @@ def _progress(p, c, policy, scenarios):
     comparisons = []
     for s in scenarios:
         rows = []
-        for a in s["activities"]:
+        planned_by_id = {a["activityId"]: a for a in s["activities"]}
+        # Option membership order does not redefine the source report order.
+        for activity in p["activities"]:
+            a = planned_by_id.get(activity["activityId"])
+            if a is None:
+                continue
             report = reports.get(a["activityId"])
             lines = [
                 line

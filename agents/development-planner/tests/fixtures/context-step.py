@@ -139,6 +139,10 @@ async def main():
         endpoint=endpoint,
         credential=FileBearerCredential(Path(settings["tokenFile"])),
         allow_loopback_http=True,
+        # Approved-packet resume rechecks the complete installed 46-case bundle.
+        # Keep transport above that verifier's 15 s budget, below the child 60 s.
+        request_timeout=30,
+        total_timeout=45,
     )
     events = EventEmitter(
         {

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #687 regression: verify option membership order independently from scheduling priority and master-plan progress comparison order, with an actual backend capture for the independent evaluator.
+
+- #687 diagnostics: recognize the installed MCP client's qualified timeout error without publishing private stderr; keep native review transport within explicit bounded deadlines.
+
 - #687: source-bound constrained development alternatives, exact line-rounded quote scope, reported schedule/budget/safety/quality and supported deviations; native configured runtime, durable private owner review, independent 46-case qualification and source/wheel/production-client checks. Delete old heuristic/default/wrapper/inline-fixture paths. No adopted-plan or execution authority.
 
 

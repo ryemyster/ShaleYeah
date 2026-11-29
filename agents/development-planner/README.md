@@ -30,4 +30,6 @@ Tests use synthetic inputs and offline native-provider responses. The native and
 
 Provider credentials are resolved separately from backend credentials. Importing/discovering an unconfigured agent grants no source access or model dispatch. See the installed [employee runtime](../../sdk/employee/README.md) and [MCP client](../../sdk/python/README.md) for configuration contracts.
 
+For the complete 46-case approved-packet qualification, allow the backend verifier's 15-second budget to finish: configure `DEVELOPMENT_MCP_REQUEST_TIMEOUT_SECONDS=30` and `DEVELOPMENT_MCP_TIMEOUT_SECONDS=45`. The protected native fixture uses those bounded values with a 60-second child deadline. Shared client defaults remain 10 seconds per request and 30 seconds total; a transport timeout never grants approval or automatically replays a dispatched operation.
+
 Read [how it works](docs/HOW_IT_WORKS.md), [inputs](docs/INPUTS.md), [integration](docs/INTEGRATION.md), [evaluation](docs/EVALUATIONS.md), [development](docs/DEVELOPMENT.md), [hosting](docs/DEPLOYMENT.md) and [local testing](docs/LOCAL_TESTING.md).

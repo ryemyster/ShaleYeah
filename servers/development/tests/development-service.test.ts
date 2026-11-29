@@ -57,6 +57,28 @@ test("planning, timeline and monitoring views preserve scenarios and unreported 
 	await assert.rejects(f.service.calculate(ref, "invented", who));
 });
 
+test("option membership order is distinct from scheduling priority and reported comparison order", async () => {
+	const f = developmentFixture();
+	f.plan.options[0].activityIds = ["D", "C", "B", "A"];
+	f.texts.set("plan", JSON.stringify(f.plan));
+	f.bind();
+	const draft = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.equal(draft.work.status, "ready_for_review");
+	assert.deepEqual(
+		draft.development.scenarios[0].activities.map((a) => a.activityId),
+		["D", "C", "B", "A"],
+	);
+	assert.deepEqual(
+		draft.development.scenarios[0].activities.map((a) => a.startDayExact),
+		["6/1", "2/1", "2/1", "0/1"],
+	);
+	assert.equal(draft.development.scenarios[0].finishDayExact, "7/1");
+	assert.deepEqual(
+		draft.development.progress.scenarioComparisons[0].activities.map((a) => a.activityId),
+		["A", "B", "C", "D"],
+	);
+});
+
 test("foreign actors, tampered bytes, denied export and unsafe content cannot obtain useful work", async () => {
 	const f = developmentFixture();
 	for (const actor of [

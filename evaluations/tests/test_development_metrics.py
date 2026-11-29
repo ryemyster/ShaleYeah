@@ -30,6 +30,31 @@ METRICS = [
 ]
 
 
+def test_reordered_option_membership_qualifies_actual_backend_work_independently_of_priority():
+    source = json.loads((ROOT / "observed-reordered-membership.json").read_text())
+    trace = {"workProduct": source["work"], "developmentPacket": source["development"]}
+    runtime = {
+        "scope": source["work"]["scope"],
+        "taskRevision": source["work"]["taskRevision"],
+        "sourceArtifacts": source["sourceArtifacts"],
+        "observations": {"development_" + key: source[key] for key in ("plan", "corpus", "policy")},
+    }
+    packet = trace["developmentPacket"]
+    assert [a["activityId"] for a in packet["scenarios"][0]["activities"]] == ["D", "C", "B", "A"]
+    assert [a["startDayExact"] for a in packet["scenarios"][0]["activities"]] == [
+        "6/1",
+        "2/1",
+        "2/1",
+        "0/1",
+    ]
+    assert [
+        a["activityId"] for a in packet["progress"]["scenarioComparisons"][0]["activities"]
+    ] == ["A", "B", "C", "D"]
+    assert packet["scenarios"][0]["costs"]["totalExact"] == "1570/1"
+    for metric in METRICS:
+        assert metric(trace, runtime, {}), metric.__name__
+
+
 def observed(name="control_base"):
     source = (
         json.loads((ROOT / "observed-packet.json").read_text())

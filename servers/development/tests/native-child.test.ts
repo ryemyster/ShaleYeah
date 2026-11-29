@@ -28,3 +28,25 @@ test("native child failures retain the fixture frame and error type without expo
 		},
 	);
 });
+
+test("qualified MCP timeout diagnostics retain only the fixed error classification", async () => {
+	const secret = "fixture-private-value";
+	await assert.rejects(
+		runNativeChild(
+			process.execPath,
+			[
+				"-e",
+				`process.stderr.write(${JSON.stringify(
+					`private transport details: ${secret}\nshaleyeah_mcp.errors.MCPClientError: MCP call exceeded its timeout\n`,
+				)}); process.exit(1)`,
+			],
+			{ timeout: 5000 },
+		),
+		(error: Error) => {
+			assert.match(error.message, /"failureType":"MCPClientError"/);
+			assert.match(error.message, /"mcpCode":"timeout"/);
+			assert.ok(!error.message.includes(secret) && !error.message.includes("private transport details"));
+			return true;
+		},
+	);
+});
