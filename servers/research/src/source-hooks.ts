@@ -5,6 +5,7 @@ import { reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { researchRefSchema } from "./research-packet.js";
 import { ResearchServiceError, type ResearchServiceOptions, type ResearchSource } from "./research-service.js";
+import { containsResearchCredential } from "./source-credentials.js";
 
 const identity = z.string().min(1).max(128);
 const scopeSchema = z
@@ -124,7 +125,7 @@ export function createResearchSnapshotHook(
 				decoded = reviewJson(JSON.parse(text)),
 				metadata = reviewJson(source);
 			if (
-				(credential && (text.includes(credential) || decoded.includes(credential) || metadata.includes(credential))) ||
+				(credential && [text, decoded, metadata].some((value) => containsResearchCredential(value, credential))) ||
 				!(await options.contentGuard(text)) ||
 				!(await options.contentGuard(decoded)) ||
 				!(await options.contentGuard(metadata))

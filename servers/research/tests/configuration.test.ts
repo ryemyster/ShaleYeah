@@ -96,6 +96,18 @@ test("JSON-escaped credentials cannot escape the scan through a raw source page"
 	}
 });
 
+test("URI-encoded credentials cannot escape through an otherwise valid raw JSON source page", async () => {
+	const f = await localBindingFixture({ urlEncodedSource: true });
+	let binding: Awaited<ReturnType<typeof loadResearchBinding>> | undefined;
+	try {
+		binding = await loadResearchBinding(f.file, { clock: f.clock });
+		await assert.rejects(binding.service.readSource(f.current.planSourceRef, binding.localPrincipal), /unsafe_content/);
+	} finally {
+		binding?.close();
+		await f.close();
+	}
+});
+
 test("current enrollment, source grants and immutable task binding cannot be claimed by a different local principal", async () => {
 	const f = await localBindingFixture();
 	let binding: Awaited<ReturnType<typeof loadResearchBinding>> | undefined;

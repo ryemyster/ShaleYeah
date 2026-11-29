@@ -149,3 +149,21 @@ test("a resolved API credential encoded in JSON is blocked before successful sna
 	await assert.rejects(f.hook({ id: f.source.artifact.artifact.id, revision: hash }, who, "read"), /unsafe_content/);
 	assert.ok(!f.calls.includes("succeeded"));
 });
+
+test("a URI-encoded API credential is denied even beside an unrelated percent sign", async () => {
+	const f = fixture();
+	const encoded = Array.from("synthetic-secret-value")
+		.map((char) => `%${char.charCodeAt(0).toString(16)}`)
+		.join("");
+	f.source.bytes = Buffer.from(
+		JSON.stringify({ note: "25% reported", url: `https://example.org/?api_key=${encoded}` }),
+	);
+	const hash = createHash("sha256").update(f.source.bytes).digest("hex");
+	f.source.artifact.evidence.hash.value = hash;
+	f.source.artifact.evidence.revision = hash;
+	f.source.artifact.artifact.revision = hash;
+	f.source.artifact.artifact.uri = `urn:sha256:${hash}`;
+	f.source.artifact.byteLength = f.source.bytes.byteLength;
+	await assert.rejects(f.hook({ id: f.source.artifact.artifact.id, revision: hash }, who, "read"), /unsafe_content/);
+	assert.ok(!f.calls.includes("succeeded"));
+});

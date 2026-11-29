@@ -4,7 +4,7 @@ import path from "node:path";
 import { now, researchFixture, who } from "./research.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; escapedSource?: boolean; liveClock?: boolean } = {},
+	options: { unsafeSource?: boolean; escapedSource?: boolean; urlEncodedSource?: boolean; liveClock?: boolean } = {},
 ) {
 	const f = researchFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "research-binding-")));
@@ -15,8 +15,12 @@ export async function localBindingFixture(
 	await fs.mkdir(inputs, { mode: 0o700 });
 	await fs.mkdir(state, { mode: 0o700 });
 	const secret = "synthetic-access-value-only";
-	if (options.unsafeSource || options.escapedSource) {
+	if (options.unsafeSource || options.escapedSource || options.urlEncodedSource) {
 		f.plan.questions[0].prompt = secret;
+		if (options.urlEncodedSource)
+			f.plan.questions[0].prompt = `https://example.org/?api_key=${Array.from(secret)
+				.map((char) => `%${char.charCodeAt(0).toString(16)}`)
+				.join("")}`;
 		f.texts.set("plan", JSON.stringify(f.plan));
 		if (options.escapedSource)
 			f.texts.set(

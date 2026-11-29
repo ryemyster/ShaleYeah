@@ -16,6 +16,7 @@ import { z } from "zod";
 import { researchRefSchema } from "./research-packet.js";
 import { ResearchPacketService, ResearchServiceError } from "./research-service.js";
 import { parseResearchReviewPolicy, ResearchReviewWorkflow } from "./review-workflow.js";
+import { containsResearchCredential } from "./source-credentials.js";
 
 const enrolled = z.object({ uid: z.number().int().nonnegative(), subjectId: z.string().min(1).max(128) }).strict();
 const schema = z
@@ -172,7 +173,7 @@ export async function loadResearchBinding(file: string, options: { clock?: () =>
 		);
 	const contentGuard = async (text: string) =>
 		!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
-		(await secrets()).every((secret) => !text.includes(secret));
+		(await secrets()).every((secret) => !containsResearchCredential(text, secret));
 	const emitter = new EventEmitter({
 		context: {
 			scope: task.scope,
