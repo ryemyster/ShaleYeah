@@ -16,9 +16,9 @@ the remaining rows establish working behavior and release evidence.
 The maintainer approved this phase split on 2026-11-23. The current technical
 refactor finishes when all 14 standalone employees use the shared architecture,
 the displaced runtime is removed, and the required role and integrated checks
-cover the merged result. The remaining issues in that phase are #685–#690,
-#709, #691, #692 and #693. Role PRs reuse accepted helpers and implement only
-their remaining role-specific gaps.
+cover the merged result. After Development Planner (#687), the remaining sequence
+is #709, #688, #689, #690, #691, #692 and #693. Role PRs reuse accepted helpers
+and implement only their remaining role-specific gaps.
 
 The optional Chief of Staff pilot (#676), human MVP acceptance (#694) and
 promotion to main (#695) remain open as later work. They do not block technical
@@ -232,7 +232,7 @@ Independent defects discovered during adoption receive their own repair issue.
 | 33a | [#788](https://github.com/ryemyster/ShaleYeah/issues/788) | Make native Legal qualification reliable on constrained runners | #684, #754 | develop | Allocation follows actual private content with growth/ownership/snapshot guards intact; safe phase and actual-request telemetry; unchanged native/human bounds and source/review assertions; exact cold PR and merge qualification |
 | 34 | [#685](https://github.com/ryemyster/ShaleYeah/issues/685) | Adopt employee contracts for Title Analyst | #674, #665, #679, #788 | develop | Exact supplied instrument arithmetic/citations, scope conflicts and qualified private human review; professional acceptance remains separate |
 | 35 | [#686](https://github.com/ryemyster/ShaleYeah/issues/686) | Adopt employee contracts for Drilling Engineer | #674, #665, #679 | develop | Exact supplied well/design/evidence, unit/datum/cost/schedule/hazard/offset checks, retained context and qualified private engineer review; no operational authority |
-| 36 | [#687](https://github.com/ryemyster/ShaleYeah/issues/687) | Adopt employee contracts for Development Planner | #674, #665, #679 | develop | Development alternatives, assumptions and human review; common employee checks |
+| 36 | [#687](https://github.com/ryemyster/ShaleYeah/issues/687) | Adopt employee contracts for Development Planner | #674, #665, #679 | develop | Supplied-priority constrained alternatives, dependencies/phases/milestones, exact resource/quote reconciliation, attributed progress and supported deviations; private context, independent qualification and exact owner review |
 | 36a | [#709](https://github.com/ryemyster/ShaleYeah/issues/709) | Defer research findings when source evidence is missing | #576 | develop | Cited control findings, outage/coverage/contradiction cases; unsupported defaults cannot become evidence |
 | 37 | [#688](https://github.com/ryemyster/ShaleYeah/issues/688) | Adopt employee contracts for Research Analyst | #674, #665, #679, #709 | develop | Cited findings, conflicting/untrusted evidence and bounded context; common employee checks |
 | 38 | [#689](https://github.com/ryemyster/ShaleYeah/issues/689) | Adopt employee contracts for Infrastructure Planner | #674, #665, #679 | develop | Infrastructure constraints, source limitations and review; common employee checks |

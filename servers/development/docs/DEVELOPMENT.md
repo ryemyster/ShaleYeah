@@ -1,28 +1,5 @@
-# Development — Development MCP Server
+# Develop Development MCP
 
-Work here when the Development MCP tool contracts or deterministic backend behavior changes. Work in `agents/development-planner` when the ADK agent instructions, tool-selection behavior, evals, or docs change.
+Run the backend README build, type-check, lint and test commands. Source access, canonical calculation and review behavior live in this package; the Python employee owns reasoning and retained private context. Use real source/citation/review tests before replacing behavior, and preserve the pre-implementation research labels.
 
-## Setup
-
-```bash
-cd servers/development
-pnpm install
-pnpm build
-```
-
-## Tests
-
-```bash
-cd servers/development
-pnpm test
-pnpm build
-pnpm lint
-```
-
-## Boundaries
-
-- TypeScript and pnpm are correct for this MCP server.
-- Do not import from `agents/development-planner`.
-- Do not implement HITL approval decisions here; the agent defers those in its prompt, tests, and evals.
-- Do not import provider SDKs directly; use shared `callLLM` support from `@shaleyeah/sdk`.
-- Keep deterministic fallback logic stable and covered by tests.
+`pnpm test:extraction` builds clean source copies, declared Python wheels and production npm archives and runs independent clients. Production uses compiled Node output. Retain exact tested/artifact/lock hashes. Follow the repository's sequential issue-to-develop delivery flow.

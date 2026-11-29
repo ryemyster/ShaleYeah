@@ -1,29 +1,33 @@
-# Integration — Development MCP Server
+# Development tools and owner review
 
-The Development Planner ADK agent connects to this server over Streamable HTTP. Other MCP clients may call the same tools directly.
+Actor identity comes from the host. Reads require current customer/asset/task/employee/source permission. Drafting requires export rights as well. Tool arguments cannot select files, credentials, another principal or approval authority.
 
-## Start HTTP Mode
+| Tools | Arguments and result |
+| --- | --- |
+| `read_development_inputs` | Exact `taskRef`; current plan, source inventory, questions and policy |
+| `read_development_source` | `sourceRef`, bounded code-point `offset`/`maxChars`; original JSON page |
+| `read_development_evidence` | Task/evidence revisions, section and pagination; original project/plan section |
+| `cite_development_evidence` | Same selection, literal quote and optional occurrence; UTF-8 byte span and hash |
+| `get_context_source_metadata` | Source revision and read/export operation; current permitted metadata |
+| `create_development_plan` | Task; full constrained alternatives and quoted scope |
+| `estimate_project_timeline` | Task; dependency lower bound, constrained schedule, phases and milestones |
+| `monitor_development_progress` | Task; attributed actuals/reports and supported per-option deviations |
+| `draft_development_packet` | Task, work revision, proposal `{version,summary,observations}`; canonical work/development |
+| `prepare_development_review` | Exact work/development/context/evaluations, expected previous digest or null |
+| `development_review_status` | Optional scoped review ID; durable checkpoint |
+| `record_development_packet` | Review ID, digest and grant; qualified exact private receipt |
 
-```bash
-cd servers/development
-PORT=3011 pnpm start
+An observation names observationRef, questionId, kind, statement and citations. All required questions and evidence revisions need coverage. Citation validity alone does not establish semantic planning correctness.
+
+With `DEVELOPMENT_CONFIG_FILE` selecting enrolled operator/reviewer configuration:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.json
 ```
 
-## Agent Configuration
+Inspection creates a new 0600 file and refuses overwrites/symlinks. Stdout contains receipt metadata. The separately enrolled owner inspects exact sources, assumptions, proposed observations, work/context and installed qualification. Reason JSON contains `reason` and optional measured `humanReviewSeconds`/`corrections`. Use reject or approve through the same separate CLI as appropriate.
 
-```bash
-cd agents/development-planner
-DEVELOPMENT_MCP_URL=http://localhost:3011 uv run pytest
-```
+A change request edits no source. Revise operator inputs, issue current source/task revisions, redraft and prepare against the expected head. Approval binds exact digest, current source rights/bytes, reviewer enrollment and installed qualification. Install current evidence using the employee's [evaluation workflow](../../../agents/development-planner/docs/EVALUATIONS.md). A claimed passing label cannot waive the verifier.
 
-The Python wrapper functions in `agents/development-planner/app/development_mcp.py` map Python-friendly arguments to the MCP JSON contract.
-
-## Tool Contract Summary
-
-| Tool | Key args |
-|------|----------|
-| `create_development_plan` | `project`, optional `timeline`, `constraints`, `outputPath`, `matchThreshold` |
-| `estimate_project_timeline` | `projectName`, `wellCount`, `budget`, optional `constraints`, `matchThreshold` |
-| `monitor_development_progress` | `projectId`, optional `metrics`, `reportingPeriod`, `outputPath` |
-
-See `src/index.ts` for the source-of-truth schemas.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

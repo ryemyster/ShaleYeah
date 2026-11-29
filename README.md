@@ -96,9 +96,9 @@ dispositions for an authenticated human owner. An exception retains the original
 
 ## Project Status
 
-Geologist, Reporter, QA, Economist, Reservoir Engineer, Risk Analyst, Legal Analyst, Market Analyst, Title Analyst and Drilling Engineer have implemented employee workflows with
+Geologist, Reporter, QA, Economist, Reservoir Engineer, Risk Analyst, Legal Analyst, Market Analyst, Title Analyst, Drilling Engineer and Development Planner have implemented employee workflows with
 configured evaluations, persistent context, protected review and independent
-package checks. All fourteen roles now have ADK definitions. Four roles still
+package checks. All fourteen roles now have ADK definitions. Three roles still
 need their full employee workflows and qualification.
 The optional coordinator is a stub. Fixture qualification is separate from
 professional validation and real operator acceptance.
@@ -143,6 +143,13 @@ and offset applicability. Original-byte citations, independent Fraction checks,
 retained context and installed qualification bind separate exact engineer review
 before private recording. No spud, field operations, well-control or capital
 authority follows. Starter labels are provisional technical fixtures.
+
+The [Development Planner](agents/development-planner/README.md) constructs
+supplied-priority options under dependency, resource-calendar and readiness
+constraints, reconciles exact quoted scope, and preserves dated reported progress,
+safety and quality. Independent checks, private context and separate exact
+asset-owner review gate recording. Adopted plans, capital and field authority
+remain with the operator.
 
 The project is in an active architecture refactor. Existing TypeScript workspace tooling remains in place while the ADK-first, independently deployable agent/MCP model is rebuilt in small spec-driven blocks.
 

@@ -1,39 +1,9 @@
-# Architecture — Development MCP Server
+# Development backend architecture
 
-`servers/development` is the TypeScript MCP backend for field-development planning. It is independent from the ADK agent in `agents/development-planner`.
+The server is a deterministic tool backend for the employee's **Stand-alone Agent with Progressive Disclosure (Skills)** mode. It owns source authority checks, bounded exact planning and a role adapter around the installed durable EmployeeReviewWorkflow.
 
-## Responsibilities
+`development-packet.ts` validates plan/corpus/policy exports, sequences constrained alternatives and reconciles quotes/reported status. `development-service.ts` binds task/actor/source revisions, bytes, hashes, freshness, read/export rights and canonical common-work output. `employee-tools.ts` exposes bounded queries and two commands; actor identity comes from the host. `configuration.ts` loads private operator files and audit/qualification configuration. `source-hooks.ts` supports authorized normalized snapshots.
 
-This server owns executable tool contracts, argument validation, deterministic fallbacks, and optional LLM synthesis for:
+Async source retrieval, scanning, review and recording recheck current authority and input bytes before delivery. Review/record retries are exact and idempotent; changed, rejected, expired or revoked state cannot reuse approval. Human decisions are outside the model tool list.
 
-| Tool | Purpose |
-|------|---------|
-| `create_development_plan` | Draft a structured development plan from project reserves, location, well count, timeline, and constraints |
-| `estimate_project_timeline` | Estimate phase sequence, duration, strategy, and critical-path risk |
-| `monitor_development_progress` | Summarize project status from schedule, budget, safety, quality, or requested metrics |
-
-The agent owns natural-language reasoning, tool choice, evals, and HITL deferral. The server does not approve final FDPs, FID, AFE/capital decisions, or execution commitments.
-
-## Runtime Flow
-
-```text
-agents/development-planner
-Python ADK agent
-        |
-        | Streamable HTTP MCP
-        v
-servers/development
-TypeScript MCP server on PORT=3011
-```
-
-## Transport Modes
-
-- stdio when `PORT` is not set.
-- HTTP with `StreamableHTTPServerTransport` when `PORT=3011`.
-
-## Key Modules
-
-- `src/index.ts` registers MCP tools.
-- `src/tools/planning.ts` derives development outlook and plan synthesis.
-- `src/tools/phases.ts` derives phase timelines.
-- `src/tools/monitoring.ts` derives progress reports.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

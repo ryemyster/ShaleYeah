@@ -1,43 +1,9 @@
-# Deployment
+# Host Development Planner
 
-Deploy the Development Planner as a Python ADK app from `agents/development-planner`. Deploy `servers/development` separately as the MCP backend.
+The employee is a Python package and the backend is a compiled Node MCP package. Install their declared dependencies on a local process host, VM, managed runtime or another environment that satisfies the contracts. Runtime configuration is independent of the hosting target.
 
-## Required Runtime Pieces
+Keep exports, model/backend credential references, context, reviewer enrollment, audit and qualification evidence in private owner-controlled storage. Hosted requests need real current grant/source-authority providers. Remote MCP uses HTTPS; the optional local HTTP example binds to loopback with explicit access/event configuration. A listener alone does not authenticate a requester.
 
-- Python 3.11 through 3.13.
-- ADK dependencies from `pyproject.toml`.
-- Network access from the agent runtime to the Development MCP backend.
-- Model-provider credentials supplied by the runtime environment.
+Use package-local extraction qualification and exact artifact/lock/revision receipts before claiming support for a host. No production deployment or live-provider certification is established by the fixture suite.
 
-## Environment Variables
-
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `DEVELOPMENT_MCP_URL` | No | `http://localhost:3011/mcp` | Development MCP backend URL |
-| `DEVELOPMENT_PLANNER_ADK_MODEL` | No | `gemini-flash-latest` | ADK root-agent model |
-
-## Deployment Targets
-
-The package is portable. Valid targets include local ADK, a container, Cloud Run, GKE, Agent Runtime, Fly.io, or another Python-capable runtime.
-
-Keep these units independent:
-
-- The agent deploys from `agents/development-planner`.
-- The MCP backend deploys from `servers/development`.
-- Shared contracts stay in the monorepo shared packages until extracted.
-
-## Pre-Deploy Checks
-
-```bash
-cd agents/development-planner
-uv run pytest
-uv run python -m py_compile app/agent.py app/development_mcp.py
-```
-
-For the backend:
-
-```bash
-cd servers/development
-pnpm test
-pnpm build
-```
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

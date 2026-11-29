@@ -1,29 +1,11 @@
-# How Development Works
+# Development analysis and review
 
-The Development server gives callers structured tools for planning and tracking oil and gas field development work.
+Start with the exact authorized task and three exports: plan, corpus and policy. The inventory and upstream forecast/cost revisions must agree. Missing required facts produce explicit exceptions.
 
-The ADK agent decides what the user is asking for. This server executes the requested MCP tool and returns structured output.
+`create_development_plan` constructs alternatives by placing the next dependency-ready activity in the earliest feasible slot under the supplied priority. It counts prior reservations and concurrent resource demand, respects readiness windows and the horizon, and retains known infeasible alternatives. This bounded method does not prove a global optimum. `estimate_project_timeline` returns the dependency-only lower bound, constrained activity dates, phases and milestones. A parallel phase span is elapsed time, rather than the sum of activity durations.
 
-## Tools
+Quoted activity/resource/fixed/project-day quantities use exact rational arithmetic. Each line rounds half-up to cents, then rounded lines sum. The total covers only the required supplied quote scope. `monitor_development_progress` preserves dated reported activity values and safety/quality reports. Date differences and completed-activity quoted-cost differences are calculated only where the necessary facts exist. Overall project completion, full actual project cost, time-phased budget variance and compliance are not inferred.
 
-| Tool | What it does |
-|------|--------------|
-| `create_development_plan` | Builds a draft development plan with project, development, resources, economics, confidence, and outlook sections |
-| `estimate_project_timeline` | Builds a phase timeline and strategy from project name, well count, budget, and constraints |
-| `monitor_development_progress` | Builds a progress report for a project and reporting period |
+The employee reads original evidence on demand, selects literal quotes through `cite_development_evidence`, and proposes its own observations/questions. `draft_development_packet` validates UTF-8 spans, hashes and required coverage, returning exactly `work` and `development` for the final answer. A human inspects that same source/work/context revision. Changed sources, enrollment, policy or qualification invalidate an earlier approval.
 
-## Request Lifecycle
-
-```text
-MCP caller
-  -> tool name plus JSON arguments
-  -> validation in src/index.ts
-  -> domain helper in src/tools/
-  -> optional callLLM synthesis
-  -> deterministic fallback if LLM is unavailable
-  -> structured MCP response
-```
-
-## Fallback Behavior
-
-Fallbacks are deterministic. They should return useful planning output without pretending to have live project data. If the user needs final approvals, current execution authority, or verified field status, the ADK agent must defer to human review.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

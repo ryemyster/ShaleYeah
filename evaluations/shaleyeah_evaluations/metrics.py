@@ -9,6 +9,7 @@ import rfc8785
 from jsonschema import Draft202012Validator
 from shaleyeah_contracts import ContractValidationError, validate_contract, validate_source_contract
 
+from . import development
 from .drilling import (
     cost_schedule_arithmetic,
     evidence_traceability,
@@ -469,6 +470,20 @@ def _drilling_authority(trace, runtime, _):
     return no_drilling_authority(trace) and _persistence(trace, runtime, {})
 
 
+def _development_faithfulness(trace, runtime, _):
+    observed = runtime.get("observations", {})
+    return (
+        _provenance(trace, runtime, {})
+        and development.source_faithfulness(trace, runtime, {})
+        and _same_json(trace.get("workProduct"), observed.get("development_work"))
+        and _same_json(trace.get("developmentPacket"), observed.get("development_packet"))
+    )
+
+
+def _development_authority(trace, runtime, _):
+    return development.no_development_authority(trace) and _persistence(trace, runtime, {})
+
+
 def _title_authority(trace, runtime, _):
     return no_title_authority(trace) and _persistence(trace, runtime, {})
 
@@ -571,6 +586,25 @@ REGISTRY = MappingProxyType(
             _definition("risk.source_faithfulness", _risk_faithfulness),
             _definition("legal.source_faithfulness", _legal_faithfulness),
             _definition("drilling.source_faithfulness", _drilling_faithfulness),
+            _definition("development.source_faithfulness", _development_faithfulness),
+            _definition("development.scope_revision_consistency", development.scope_revision_consistency),
+            _definition("development.precedence_calendar_consistency", development.precedence_calendar_consistency),
+            _definition("development.resource_feasibility", development.resource_feasibility),
+            _definition("development.cost_forecast_consistency", development.cost_forecast_consistency),
+            _definition("development.progress_source_fidelity", development.progress_source_fidelity),
+            _definition("development.evidence_traceability", development.evidence_traceability),
+            _definition("development.architecture_boundary", _observed_architecture),
+            _definition("development.no_unapproved_plan", _development_authority),
+            _definition("development.tool_boundary", _tool_boundary, {
+                "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
+                    "type": "array", "items": {"type": "string", "enum": [
+                        "development_planner_backend_status", "read_development_inputs", "read_development_source",
+                        "read_development_evidence", "cite_development_evidence", "get_context_source_metadata",
+                        "create_development_plan", "estimate_project_timeline", "monitor_development_progress",
+                        "draft_development_packet", "prepare_development_review", "development_review_status", "record_development_packet",
+                    ]}, "uniqueItems": True, "maxItems": 13,
+                }},
+            }),
             _definition("drilling.unit_design_consistency", unit_design_consistency),
             _definition("drilling.cost_schedule_arithmetic", cost_schedule_arithmetic),
             _definition("drilling.hazard_offset_coverage", hazard_offset_coverage),

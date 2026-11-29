@@ -45,8 +45,9 @@ research deliverable from [#538](https://github.com/ryemyster/ShaleYeah/issues/5
 
 The coverage table links actual agent packages and registered server tools.
 All fourteen agents use Python and Google's Agent Development Kit (ADK).
-Reservoir Engineer now uses a native ADK/Python employee and source-bound
-forecast/review tools. Nine other roles still need full employee qualification. Tool names
+Eleven roles implement native employee workflows with source-bound tools,
+private context, configured evaluations and separate human review. Research,
+Infrastructure and Investment Chair still need their full adoption. Tool names
 describe present interfaces, not verified professional capability. Roman
 personas remain display names; the explicit package role identifies the job.
 Versioned capability IDs will be published in #568.
@@ -204,7 +205,7 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Sources and hooks:** Operator CSV/spreadsheet/schedule file or controlled API; optional Quorum planning exports [S12](#s12-proprietary-planning-and-land). Reuse the [package charter](../agents/development-planner/.agents-cli-spec.md) and #533 findings.
 - **Configurable evaluation:** Precedence and capacity constraints, impossible schedules, cost/forecast consistency, missing approvals and scenario sensitivity. Deterministic planning checks precede explanation quality.
 - **Human decisions:** Asset owner approves development selection, AFEs, funding, adopted plans and changes that commit vendors or operating teams.
-- **Unresolved validation:** Asset planner supplies feasible/infeasible schedules, actual resource limits and acceptance tolerances. Owner #687.
+- **Unresolved validation:** The #687 starter cases independently check synthetic feasible/infeasible options, exact resource/quote arithmetic and attributed actuals. An asset planner must still validate real calendars, normalization, source completeness and professional acceptance tolerances.
 
 ### Research Analyst
 

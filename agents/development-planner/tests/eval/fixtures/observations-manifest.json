@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "capturedAt": "2026-11-24T02:42:21.273Z",
+  "authority": "actual-backend-capture-not-expected-truth",
+  "sha256": {
+    "observed-packet.json": "63884db69d1433b57870ea5d52be15934c5282686a15df4c07e67d58dc752dc3",
+    "observed-variants.json": "29d2093c56f6b6425e232196f0ee1769a4fd0f18416d854d322733632e0bf3fc",
+    "provider-proposal.json": "61dee2e29eecc6b5d06b72b466ec0682d823eb8264425abbab658243a4297153"
+  }
+}

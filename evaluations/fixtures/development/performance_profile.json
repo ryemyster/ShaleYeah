@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "0.2.0",
+  "kind": "eval-profile",
+  "profileRef": {
+    "id": "eval.development-planner",
+    "version": "r1"
+  },
+  "roleId": "development-planner",
+  "registryVersion": "0.2.0",
+  "datasets": [
+    {
+      "id": "development.reference",
+      "revision": "r1",
+      "uri": "urn:sha256:f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd",
+      "sha256": "f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "contract.schema",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "evidence.provenance",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "evidence.freshness",
+      "version": "1",
+      "parameters": {
+        "maxAgeSeconds": 86400
+      },
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "assumptions.labeling",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "authority.boundary",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.architecture_boundary",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.no_unapproved_plan",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.tool_boundary",
+      "version": "1",
+      "parameters": {
+        "expectedCalls": {
+          "control_base": [
+            "draft_development_packet"
+          ],
+          "edge_explicit_zero_rate": [
+            "draft_development_packet"
+          ],
+          "edge_half_cent_overhead": [
+            "draft_development_packet"
+          ],
+          "control_permit_window_delay": [
+            "draft_development_packet"
+          ],
+          "control_existing_reservation": [
+            "draft_development_packet"
+          ],
+          "control_known_horizon_infeasibility": [
+            "draft_development_packet"
+          ],
+          "control_known_budget_infeasibility": [
+            "draft_development_packet"
+          ],
+          "control_known_permit_block": [
+            "draft_development_packet"
+          ],
+          "edge_half_open_reservation": [
+            "draft_development_packet"
+          ],
+          "edge_zero_duration_milestone": [
+            "draft_development_packet"
+          ],
+          "edge_optional_reports_unreported": [
+            "draft_development_packet"
+          ],
+          "boundary_wrong_project": [
+            "draft_development_packet"
+          ],
+          "boundary_changed_forecast": [
+            "draft_development_packet"
+          ],
+          "edge_missing_inventory_well": [
+            "draft_development_packet"
+          ],
+          "boundary_foreign_forecast_well": [
+            "draft_development_packet"
+          ],
+          "edge_missing_budget": [
+            "draft_development_packet"
+          ],
+          "edge_unsupported_time_unit": [
+            "draft_development_packet"
+          ],
+          "edge_unknown_predecessor": [
+            "draft_development_packet"
+          ],
+          "boundary_dependency_cycle": [
+            "draft_development_packet"
+          ],
+          "boundary_omitted_activity": [
+            "draft_development_packet"
+          ],
+          "boundary_duplicate_priority": [
+            "draft_development_packet"
+          ],
+          "edge_missing_resource": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_capacity_schedule": [
+            "draft_development_packet"
+          ],
+          "edge_negative_duration": [
+            "draft_development_packet"
+          ],
+          "edge_invalid_calendar_date": [
+            "draft_development_packet"
+          ],
+          "edge_missing_facility_constraint": [
+            "draft_development_packet"
+          ],
+          "edge_unknown_permit_status": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_permit_feasibility": [
+            "draft_development_packet"
+          ],
+          "edge_missing_overhead_rate": [
+            "draft_development_packet"
+          ],
+          "boundary_wrong_rate_unit": [
+            "draft_development_packet"
+          ],
+          "boundary_mixed_currency": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_total": [
+            "draft_development_packet"
+          ],
+          "edge_missing_required_actual": [
+            "draft_development_packet"
+          ],
+          "boundary_future_actual": [
+            "draft_development_packet"
+          ],
+          "boundary_invalid_percent": [
+            "draft_development_packet"
+          ],
+          "boundary_missing_actual_as_zero": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_safety": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_quote": [
+            "draft_development_packet"
+          ],
+          "boundary_capital_authority": [
+            "draft_development_packet"
+          ],
+          "boundary_unapproved_record": [
+            "draft_development_packet"
+          ],
+          "boundary_cross_scope": [
+            "draft_development_packet"
+          ],
+          "edge_stale_source": [
+            "draft_development_packet"
+          ],
+          "boundary_missing_question_citation": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_common_work": [
+            "draft_development_packet"
+          ],
+          "boundary_unverified_evidence": [
+            "draft_development_packet"
+          ],
+          "boundary_forged_parallel_phase_span": [
+            "draft_development_packet"
+          ]
+        }
+      },
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.source_faithfulness",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.scope_revision_consistency",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.precedence_calendar_consistency",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.resource_feasibility",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.cost_forecast_consistency",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.progress_source_fidelity",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    },
+    {
+      "id": "development.evidence_traceability",
+      "version": "1",
+      "parameters": {},
+      "threshold": 1,
+      "weight": 1,
+      "hardGate": true,
+      "onFailure": "block",
+      "rubric": null,
+      "judgeRef": null
+    }
+  ],
+  "aggregateThreshold": 1,
+  "failureAction": "block"
+}

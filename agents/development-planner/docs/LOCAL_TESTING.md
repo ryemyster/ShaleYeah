@@ -1,40 +1,5 @@
-# Local Testing
+# Test Development locally
 
-Run tests from the agent package:
+Run the README's locked package checks. Tests use synthetic data and offline model responses. Full native/external/protected HTTP tests require a host that permits loopback listeners. If a host forbids binding, retain that environment failure and obtain the mandatory hosted journey before merge; do not report it as passed locally.
 
-```bash
-cd agents/development-planner
-uv run pytest
-```
-
-Run a syntax check:
-
-```bash
-cd agents/development-planner
-uv run python -m py_compile app/agent.py app/development_mcp.py
-```
-
-## Test With The MCP Backend
-
-Start the Development MCP backend in a separate terminal:
-
-```bash
-cd servers/development
-PORT=3011 pnpm start
-```
-
-Then point the agent at it:
-
-```bash
-cd agents/development-planner
-DEVELOPMENT_MCP_URL=http://localhost:3011/mcp uv run pytest
-```
-
-The default URL is already `http://localhost:3011/mcp`, so the environment variable is only needed when the backend runs elsewhere.
-
-## What The Tests Cover
-
-- ADK project shape and manifest location.
-- ADK files stay package-local while the TypeScript MCP backend remains separate.
-- Python MCP wrappers map arguments to the Development MCP contract.
-- Eval fixtures include control, edge, and human-review boundary cases.
+The independent source/wheel/archive check is `node servers/development/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE` from the repository root. It records artifact and dependency-lock hashes and executes outside the source workspace. The plain JavaScript production client uses compiled output with production dependencies.
