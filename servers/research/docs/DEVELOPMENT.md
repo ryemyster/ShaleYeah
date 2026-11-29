@@ -1,29 +1,18 @@
 # Development — Research MCP Server
 
-Work here when the Research MCP tool contracts, source adapters, or deterministic backend behavior changes. Work in `agents/research-analyst` when the ADK agent instructions, source-quality reasoning, tool-selection behavior, evals, or docs change.
+Use TypeScript and package-local pnpm commands for this backend. The ADK employee lives in `agents/research-analyst`.
 
-## Setup
-
-```bash
-cd servers/research
-pnpm install
-pnpm build
-```
-
-## Tests
-
-```bash
-cd servers/research
+```sh
 pnpm test
-pnpm build
 pnpm lint
+pnpm type-check
+pnpm build
 ```
 
-## Boundaries
+The test command discovers all package tests and requires at least 90% line coverage. Fixtures exercise supported quotes, missing/stale/contradictory sources, malformed or forged model output, known-secret handling, model outages, public tool results and the bounded HTTP reader without live network calls.
 
-- TypeScript and pnpm are correct for this MCP server.
-- Do not import from `agents/research-analyst`.
-- Do not implement HITL approval decisions here; the agent defers those in its prompt, tests, and evals.
-- Do not import provider SDKs directly; use shared `callLLM` support from `@shaleyeah/sdk`.
-- Keep deterministic fallback logic stable and covered by tests.
-- Respect source licensing, fair-access rules, and approved connector boundaries.
+Write a failing behavior case before changing evidence logic. Preserve useful collection and parsing. Avoid inferring source quality or factual support from keyword matches, source count, region or list position.
+
+Use the shared SDK for MCP and model invocation. Keep source dates and exact text witnesses intact. Interpretation remains unverified; an exact quote does not validate an unrelated paraphrase.
+
+Research employee adoption (#688) owns durable source/context/review integration. This repair (#709) owns unsupported finding and fallback behavior. Keep those delivery boundaries explicit in the issue evidence and changelog.

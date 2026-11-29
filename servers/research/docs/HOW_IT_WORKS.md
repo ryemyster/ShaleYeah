@@ -1,29 +1,23 @@
 # How Research Works
 
-The Research server gives callers structured tools for gathering and synthesizing oil and gas market intelligence.
+A caller supplies a question, a scope and permitted source URLs. The server collects bounded text snapshots, asks the model to select exact quotations, and checks those quotations against the captured text before returning them.
 
-The ADK agent decides what the user is asking for. This server executes the requested MCP tool and returns structured output.
+## Evidence checks
 
-## Tools
+A finding identifies one source URL and a unique quote. The server derives the normalized-text SHA-256 and the quote's UTF-8 start and exclusive end byte offsets. These locations refer to collected plain text after HTML normalization, rather than original HTML markup.
 
-| Tool | What it does |
-|------|--------------|
-| `conduct_market_research` | Builds a research summary with source references, findings, competitive intelligence, trends, forecasts, confidence, and recommendations |
-| `analyze_competition` | Builds operator or competitor entries with activities, strategy, threat level, and data-source metadata |
+Source dates travel with the report. The built-in reader records retrieval time and leaves publication time unknown. A supplied publication date must be valid and cannot follow the requested as-of time or its retrieval. An explicit age limit excludes stale sources. Missing dates remain null and appear as gaps.
 
-## Request Lifecycle
+The model can propose interpretation and disagreements using sources actually quoted in findings. These proposals stay unverified. An unrelated quote cannot support a different factual paraphrase, and model-supplied approval or live-verification fields are rejected.
 
-```text
-MCP caller
-  -> tool name plus JSON arguments
-  -> validation in src/index.ts
-  -> domain helper in src/tools/
-  -> source fetches or deterministic fallback inputs
-  -> optional callLLM synthesis
-  -> deterministic fallback if LLM is unavailable
-  -> structured MCP response
-```
+## Partial collection and failures
 
-## Fallback Behavior
+Source errors, stale data, duplicate content, missing requested URLs and uncited sources remain visible. Conflicting source quotes stay separately attributed. The server calculates no consensus, threat score or confidence percentage from source count.
 
-Fallbacks are deterministic. They should return useful intelligence scaffolding without pretending to have verified live market data. If the user needs final approvals, current disclosure authority, reserves language, or verified proprietary-source claims, the ADK agent must defer to human review.
+Without usable evidence, the server returns a deferred result. A model outage, malformed JSON, forged URL, ambiguous quote or known secret cannot trigger a replacement market claim. Private provider/transport exception messages stay out of results.
+
+Collection accepts at most 16 URLs. Each HTTP response is limited to 1 MiB before normalization and each normalized snapshot to 64 KiB; accepted normalized text totals at most 128 KiB. Oversized responses are rejected instead of silently truncated. The default collector pauses between requests for fair access.
+
+## Human review
+
+A human decides source applicability and professional conclusions. All responses and optional report exports remain unreviewed. Quotation fidelity grants no investment, reserve, legal, publication or memory-promotion authority.

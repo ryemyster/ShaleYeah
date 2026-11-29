@@ -1,32 +1,24 @@
 # Deployment — Research MCP Server
 
-Deploy this package as the Research MCP backend. Deploy the ADK agent from `agents/research-analyst` separately.
+Build and run this backend separately from the Research Analyst employee:
 
-## Commands
-
-```bash
-cd servers/research
+```sh
 pnpm build
-PORT=3008 pnpm start
+pnpm start
 ```
 
-Without `PORT`, the server runs in stdio mode for local MCP clients. With `PORT=3008`, it runs over Streamable HTTP for the ADK agent or other MCP callers.
+`pnpm start` launches compiled JavaScript. Stdio is the default transport. HTTP hosts provide the shared SDK's access configuration before exposing a listener.
 
-## Environment Variables
+## Host configuration
 
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `ANTHROPIC_API_KEY` | No | unset | Enables optional LLM synthesis through shared `callLLM`; deterministic fallback is used when unavailable |
-| `PORT` | No | stdio | Set to `3008` for HTTP transport |
+| Setting | Use |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Default shared-model interpretation; missing credentials produce a safe gap |
+| `PORT` | HTTP listener selection for a host with explicit SDK access configuration |
+| `createResearchTemplate` | Trusted collection/model/clock callbacks and known sensitive values |
 
-Approved source or subscription credentials should be supplied by deployment infrastructure, not checked into this package.
+Keep provider and MCP access credentials outside prompts, source artifacts and tool arguments. Choose permitted public/internal source exports and enforce network/licensing policy at the host boundary. The default HTTP reader performs no authenticated or paid connector integration.
 
-## Pairing With The Agent
+Supply a declared as-of date and freshness limit for the question. The built-in reader records retrieval time, while publication time remains unknown. A source gap or unavailable model yields partial or deferred work; confidence and approval are never generated.
 
-When the server is deployed somewhere other than `http://localhost:3008`, configure the agent with:
-
-```bash
-RESEARCH_MCP_URL=https://your-research-mcp.example.com
-```
-
-The agent and server should remain independently deployable.
+For an existing employee client, configure its full `RESEARCH_MCP_URL` and private credential-file reference. Live deployment, full provider conformance and professional workflow acceptance require separate verification.

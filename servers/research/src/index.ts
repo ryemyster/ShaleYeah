@@ -9,85 +9,75 @@
  */
 
 import fs from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { type MCPServer, normalizeIdentifier, runMCPServer, ServerFactory, type ServerTemplate } from "@shaleyeah/sdk";
-import { z } from "zod";
-import { performCompetitiveAnalysis } from "./tools/competitive-analysis.js";
-import { performMarketResearch } from "./tools/market-research.js";
+import { competitionInputSchema, performCompetitiveAnalysis } from "./tools/competitive-analysis.js";
+import { marketResearchInputSchema, performMarketResearch } from "./tools/market-research.js";
+import type { ResearchHost } from "./tools/research-evidence.js";
 
-// Re-export test helpers so existing tests can import from src/index.js
-export { deriveDefaultCompetitorEntry } from "./tools/competitive-analysis.js";
-export { deriveDefaultResearchSummary, synthesizeResearchWithLLM } from "./tools/market-research.js";
+export { performCompetitiveAnalysis } from "./tools/competitive-analysis.js";
+export { performMarketResearch, synthesizeResearchWithLLM } from "./tools/market-research.js";
+export type { ResearchHost, ResearchResult } from "./tools/research-evidence.js";
 
-const researchTemplate: ServerTemplate = {
-	name: "research",
-	description: "Market Intelligence & Research MCP Server",
-	persona: {
-		name: "Scientius Researchicus",
-		role: "Master Intelligence Gatherer",
-		expertise: [
-			"Web research and data collection",
-			"Competitive intelligence analysis",
-			"Market trend identification",
-			"Technology scouting and assessment",
-			"Industry report synthesis",
+export function createResearchTemplate(host: ResearchHost = {}): ServerTemplate {
+	return {
+		name: "research",
+		description: "Market Intelligence & Research MCP Server",
+		persona: {
+			name: "Scientius Researchicus",
+			role: "Master Intelligence Gatherer",
+			expertise: [
+				"Web research and data collection",
+				"Competitive intelligence analysis",
+				"Market trend identification",
+				"Technology scouting and assessment",
+				"Industry report synthesis",
+			],
+		},
+		directories: ["research", "competitive", "markets", "technology", "reports"],
+		tools: [
+			ServerFactory.createAnalysisTool(
+				"conduct_market_research",
+				"Collect cited source excerpts and unverified interpretation; expose gaps without inventing market data",
+				marketResearchInputSchema,
+				async (args) => {
+					const research = await performMarketResearch(args, host);
+
+					if (args.outputPath) {
+						await fs.writeFile(args.outputPath, JSON.stringify(research, null, 2), { mode: 0o600 });
+					}
+
+					return research;
+				},
+			),
+			ServerFactory.createAnalysisTool(
+				"analyze_competition",
+				"Collect source-reported competitor excerpts; unsupported activities, strategy and threat remain unknown",
+				competitionInputSchema,
+				async (args) => {
+					const rawRegion = args.region;
+					const analysis = await performCompetitiveAnalysis(args, host);
+					const normalizedRegion = normalizeIdentifier(rawRegion);
+					const matchInfo =
+						analysis.topic !== "Research request" && normalizedRegion !== rawRegion ? { normalizedRegion } : {};
+
+					if (args.outputPath) {
+						await fs.writeFile(args.outputPath, JSON.stringify(analysis, null, 2), { mode: 0o600 });
+					}
+
+					return { ...analysis, ...matchInfo };
+				},
+			),
 		],
-	},
-	directories: ["research", "competitive", "markets", "technology", "reports"],
-	tools: [
-		ServerFactory.createAnalysisTool(
-			"conduct_market_research",
-			"Conduct comprehensive market research on oil & gas topics",
-			z.object({
-				topic: z.string().describe("Research topic or question"),
-				scope: z.enum(["local", "regional", "national", "global"]).default("regional"),
-				timeframe: z.enum(["current", "historical", "forecast"]).default("current"),
-				sources: z.array(z.string()).optional().describe("Preferred data sources"),
-				outputPath: z.string().optional(),
-			}),
-			async (args) => {
-				const research = await performMarketResearch(args);
-
-				if (args.outputPath) {
-					await fs.writeFile(args.outputPath, JSON.stringify(research, null, 2));
-				}
-
-				return research;
-			},
-		),
-		ServerFactory.createAnalysisTool(
-			"analyze_competition",
-			"Analyze competitive landscape and activities",
-			z.object({
-				region: z.string().describe("Geographic region of interest"),
-				competitors: z.array(z.string()).optional().describe("Specific competitors to analyze"),
-				analysisType: z.enum(["activities", "strategy", "performance", "comprehensive"]).default("comprehensive"),
-				timeframe: z.string().default("last 12 months"),
-				outputPath: z.string().optional(),
-				// Arcade #42: Fuzzy Match Threshold — similarity cutoff for identifier normalization (0–1, default 0.8).
-				matchThreshold: z.number().min(0).max(1).default(0.8).optional(),
-			}),
-			async (args) => {
-				const rawRegion = args.region;
-				const normalizedRegion = normalizeIdentifier(rawRegion);
-				const matchInfo = normalizedRegion !== rawRegion ? { matchedAs: normalizedRegion, matchScore: 1.0 } : {};
-				const analysis = await performCompetitiveAnalysis({ ...args, region: normalizedRegion });
-
-				if (args.outputPath) {
-					await fs.writeFile(args.outputPath, JSON.stringify(analysis, null, 2));
-				}
-
-				return { ...analysis, ...matchInfo };
-			},
-		),
-	],
-};
+	};
+}
 
 // Create the server using factory
-export const ResearchServer = ServerFactory.createServer(researchTemplate);
+export const ResearchServer = ServerFactory.createServer(createResearchTemplate());
 export default ResearchServer;
 
 // Run server if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const server = new (ResearchServer as unknown as new () => MCPServer)();
 	runMCPServer(server);
 }

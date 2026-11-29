@@ -13,6 +13,29 @@ export interface FetchResult {
 	text: string;
 	status?: number;
 	error?: string;
+	publishedAt?: string | null;
+	retrievedAt?: string | null;
+}
+
+/** URL syntax validation; source permission and network policy remain host responsibilities. */
+export function validSourceUrl(value: string): boolean {
+	try {
+		const url = new URL(value);
+		return (
+			value.length <= 2048 &&
+			["http:", "https:"].includes(url.protocol) &&
+			!!url.hostname &&
+			!url.username &&
+			!url.password &&
+			!url.hash &&
+			!/[\u0000-\u0020\u007f]/.test(value) &&
+			![...url.searchParams.keys()].some((key) =>
+				/^(api[-_]?key|token|access_token|password|secret|authorization)$/i.test(key),
+			)
+		);
+	} catch {
+		return false;
+	}
 }
 
 export function stripHtmlTags(html: string): string {
@@ -118,61 +141,80 @@ export function stripHtmlTags(html: string): string {
 
 export function fetchUrl(url: string): Promise<FetchResult> {
 	return new Promise((resolve) => {
+		if (!validSourceUrl(url)) {
+			resolve({ url: "", text: "", error: "invalid_source_url" });
+			return;
+		}
 		const client = url.startsWith("https:") ? https : http;
-
-		const request = client.get(
-			url,
-			{
-				headers: {
-					"User-Agent": "SHALE-YEAH-Research-Agent/1.0",
-					Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+		let finished = false;
+		const finish = (result: FetchResult) => {
+			if (!finished) {
+				finished = true;
+				resolve(result);
+			}
+		};
+		let request: http.ClientRequest;
+		try {
+			request = client.get(
+				url,
+				{
+					headers: {
+						"User-Agent": "SHALE-YEAH-Research-Agent/1.0",
+						Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+					},
+					timeout: 10000,
 				},
-				timeout: 10000,
-			},
-			(response) => {
-				let data = "";
+				(response) => {
+					const chunks: Buffer[] = [];
+					let bytes = 0;
 
-				response.on("data", (chunk) => {
-					data += chunk;
-				});
+					response.on("data", (chunk) => {
+						if (finished) return;
+						const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+						bytes += buffer.length;
+						if (bytes > 1048576) {
+							finish({ url, text: "", error: "source_limit" });
+							response.destroy();
+							request.destroy();
+							return;
+						}
+						chunks.push(buffer);
+					});
 
-				response.on("end", () => {
-					const contentType = response.headers["content-type"] || "";
-
-					if (contentType.includes("text/html")) {
-						const cleanText = stripHtmlTags(data);
-						resolve({
-							url,
-							text: cleanText,
-							status: response.statusCode,
-						});
-					} else {
-						const text = data.length > 10000 ? `${data.substring(0, 10000)}...` : data;
-						resolve({
+					response.on("end", () => {
+						if (finished) return;
+						const buffer = Buffer.concat(chunks),
+							data = buffer.toString("utf8");
+						if (!Buffer.from(data).equals(buffer)) {
+							finish({ url, text: "", error: "invalid_encoding" });
+							return;
+						}
+						const contentType = response.headers["content-type"] ?? "";
+						const text = contentType.toLowerCase().includes("text/html") ? stripHtmlTags(data) : data;
+						if (Buffer.byteLength(text) > 65536) {
+							finish({ url, text: "", error: "source_limit" });
+							return;
+						}
+						finish({
 							url,
 							text,
 							status: response.statusCode,
+							retrievedAt: new Date().toISOString(),
 						});
-					}
-				});
-			},
-		);
+					});
+					response.on("error", () => finish({ url, text: "", error: "retrieval_failed" }));
+				},
+			);
+		} catch {
+			finish({ url, text: "", error: "retrieval_failed" });
+			return;
+		}
 
-		request.on("error", (error) => {
-			resolve({
-				url,
-				text: "",
-				error: error.message,
-			});
-		});
+		request.on("error", () => finish({ url, text: "", error: "retrieval_failed" }));
 
 		request.on("timeout", () => {
+			finish({ url, text: "", error: "request_timeout" });
 			request.destroy();
-			resolve({
-				url,
-				text: "",
-				error: "Request timeout",
-			});
 		});
 	});
 }
@@ -186,17 +228,8 @@ async function main() {
 		process.exit(1);
 	}
 
-	// Validate URL format and scheme (comprehensive security check)
-	try {
-		const u = new URL(url);
-		// Only allow http and https - block all dangerous schemes
-		const allowedProtocols = ["http:", "https:"];
-		if (!allowedProtocols.includes(u.protocol)) {
-			console.error(`Unsupported protocol: ${u.protocol}. Only http and https are allowed.`);
-			process.exit(1);
-		}
-	} catch (_error) {
-		console.error(`Invalid URL: ${url}`);
+	if (!validSourceUrl(url)) {
+		console.error("Invalid or unsupported source URL");
 		process.exit(1);
 	}
 
