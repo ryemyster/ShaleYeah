@@ -1,79 +1,112 @@
-import assert from "node:assert";
-import { callLLM } from "@shaleyeah/sdk";
-import { deriveDefaultCompetitorEntry, deriveDefaultResearchSummary } from "../src/index.js";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import * as entry from "../src/index.js";
 
-let passed = 0;
-let failed = 0;
-function test(name: string, fn: () => void | Promise<void>): Promise<void> {
-	return Promise.resolve()
-		.then(fn)
-		.then(() => {
-			console.log(`  ✓ ${name}`);
-			passed++;
-		})
-		.catch((err: unknown) => {
-			console.log(`  ✗ ${name}\n    ${err instanceof Error ? err.message : String(err)}`);
-			failed++;
-		});
+const source = {
+	url: "https://example.org/report",
+	text: "Acme reported 12 rigs.",
+	status: 200,
+	publishedAt: "2026-11-28T00:00:00Z",
+	retrievedAt: "2026-11-29T00:00:00Z",
+};
+const query = { asOf: "2026-11-29T12:00:00Z", maxSourceAgeDays: 30, sources: [source.url] };
+function template() {
+	return entry.createResearchTemplate({
+		collect: async () => [source],
+		now: () => new Date(query.asOf),
+		invokeLLM: async () =>
+			JSON.stringify({ findings: [{ sourceUrl: source.url, quote: source.text, subject: "Acme" }] }),
+	});
 }
 
-await test("callLLM: reaches Anthropic SDK", async () => {
-	const saved = process.env.ANTHROPIC_API_KEY;
+test("public tools preserve supported evidence and cannot expose the fabricated default helpers", async () => {
+	const configured = template();
+	assert.deepEqual(
+		configured.tools.map((tool) => tool.name),
+		["conduct_market_research", "analyze_competition"],
+	);
+	assert.equal("deriveDefaultCompetitorEntry" in entry, false);
+	assert.equal("deriveDefaultResearchSummary" in entry, false);
+	const tool = configured.tools[0];
+	const result = await tool.handler(tool.inputSchema.parse({ topic: "Reported rig activity", ...query }));
+	assert.equal(result.success, true);
+	assert.equal(result.analysis.status, "ready_for_review");
+	assert.deepEqual(result.analysis.keyFindings, [source.text]);
+	assert.equal(result.analysis.confidence, null);
+	assert.equal(result.analysis.professionalAcceptance, false);
+	assert.ok(!tool.inputSchema.safeParse({ topic: "Rig activity", invokeLLM: "model-selected provider" }).success);
+	assert.ok(!tool.inputSchema.safeParse({ topic: "Rig activity", sources: ["file:///private/data"] }).success);
+});
+
+test("competitive MCP result is a structured evidence object and optional export stays unreviewed", async () => {
+	const directory = await fs.mkdtemp(path.join(os.tmpdir(), "research-result-"));
 	try {
-		process.env.ANTHROPIC_API_KEY = "sk-ant-api03-fake-key-for-testing-purposes-only-00000000000000000000000000";
-		let err: Error | null = null;
-		try {
-			await callLLM({ prompt: "Research Permian Basin activity.", maxTokens: 200 });
-		} catch (e: unknown) {
-			err = e instanceof Error ? e : new Error(String(e));
-		}
-		assert.ok(err !== null);
-		assert.ok(!err.message.includes("environment variable is not set"));
+		const outputPath = path.join(directory, "research.json"),
+			tool = template().tools[1];
+		const result = await tool.handler(
+			tool.inputSchema.parse({ region: "Permian Basin", competitors: ["Acme"], outputPath, ...query }),
+		);
+		assert.equal(result.success, true);
+		assert.equal(Object.hasOwn(result.analysis, "0"), false);
+		assert.deepEqual(result.analysis.competitors[0].activities, [source.text]);
+		assert.equal(result.analysis.competitors[0].threatLevel, null);
+		assert.equal(result.analysis.matchScore, undefined);
+		const stored = JSON.parse(await fs.readFile(outputPath, "utf8"));
+		assert.equal(stored.reviewStatus, "unreviewed");
+		assert.equal(stored.memoryPromotionAllowed, false);
+		assert.equal((await fs.stat(outputPath)).mode & 0o077, 0);
 	} finally {
-		if (saved !== undefined) {
-			process.env.ANTHROPIC_API_KEY = saved;
-		} else {
-			delete process.env.ANTHROPIC_API_KEY;
-		}
+		await fs.rm(directory, { recursive: true, force: true });
 	}
 });
 
-await test("research: different topics and source counts produce different summaries", () => {
-	const drillingMulti = deriveDefaultResearchSummary("Permian Basin drilling activity", "regional", 3);
-	const gasZero = deriveDefaultResearchSummary("Henry Hub gas prices", "national", 0);
-	assert.notStrictEqual(drillingMulti, gasZero);
-	assert.ok(drillingMulti.includes("multiple sources"));
-	assert.ok(gasZero.includes("limited sources"));
-	assert.ok(drillingMulti.includes("Permian Basin drilling activity"));
+test("the default shared SDK model path defers without a credential or live request", async () => {
+	const fixture = fileURLToPath(new URL("./fixtures/no-credential-model.ts", import.meta.url));
+	const input = {
+		topic: "Rig activity",
+		scope: "regional",
+		sourceRecords: [source],
+		asOf: query.asOf,
+		maxSourceAgeDays: 30,
+	};
+	const result = await promisify(execFile)(process.execPath, ["--import", "tsx", fixture, JSON.stringify(input)], {
+		env: { ...process.env, ANTHROPIC_API_KEY: "" },
+		timeout: 10000,
+	});
+	const actual = JSON.parse(result.stdout);
+	assert.equal(actual.status, "deferred");
+	assert.deepEqual(actual.findings, []);
+	assert.ok(actual.coverageGaps.some((gap: { code: string }) => gap.code === "model_unavailable"));
+	assert.deepEqual(actual.sources, [source.url]);
 });
 
-await test("research: competitive analysis fallback varies by region and competitor list", () => {
-	const permian = deriveDefaultCompetitorEntry("Pioneer Natural Resources", "Permian Basin", 0);
-	const appalachia = deriveDefaultCompetitorEntry("EQT Corporation", "Appalachia", 1);
-	assert.ok(String(permian.activities).toLowerCase().includes("permian"));
-	assert.ok(String(appalachia.activities).toLowerCase().includes("appalachia"));
-	assert.strictEqual(permian.threatLevel, "HIGH");
-	assert.strictEqual(appalachia.threatLevel, "MEDIUM");
-	assert.strictEqual(permian.dataSource, "llm-fallback");
+test("public competitor queries check sensitive labels before producing normalized metadata", async () => {
+	const secret = "Private Deal Alpha";
+	let collections = 0,
+		modelCalls = 0;
+	const configured = entry.createResearchTemplate({
+		sensitiveValues: [secret],
+		now: () => new Date(query.asOf),
+		collect: async () => {
+			collections++;
+			return [source];
+		},
+		invokeLLM: async () => {
+			modelCalls++;
+			return JSON.stringify({ findings: [] });
+		},
+	});
+	const tool = configured.tools[1];
+	const result = await tool.handler(tool.inputSchema.parse({ region: secret, ...query }));
+	assert.equal(collections, 0);
+	assert.equal(modelCalls, 0);
+	assert.equal(result.analysis.status, "deferred");
+	assert.equal(result.analysis.normalizedRegion, undefined);
+	assert.ok(!JSON.stringify(result).includes(secret));
 });
-
-await test("callLLM: throws when ANTHROPIC_API_KEY absent", async () => {
-	const saved = process.env.ANTHROPIC_API_KEY;
-	try {
-		delete process.env.ANTHROPIC_API_KEY;
-		let threw = false;
-		try {
-			await callLLM({ prompt: "test" });
-		} catch {
-			threw = true;
-		}
-		assert.ok(threw);
-	} finally {
-		if (saved !== undefined) {
-			process.env.ANTHROPIC_API_KEY = saved;
-		}
-	}
-});
-
-console.log(`\n  Results: ${passed} passed, ${failed} failed`);
-if (failed > 0) process.exit(1);

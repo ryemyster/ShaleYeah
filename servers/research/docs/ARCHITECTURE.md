@@ -1,38 +1,23 @@
 # Architecture — Research MCP Server
 
-`servers/research` is the TypeScript MCP backend for oil and gas market intelligence and competitive analysis. It is independent from the ADK agent in `agents/research-analyst`.
+This TypeScript package owns two independently callable MCP tools. The Research Analyst ADK package is a separate consumer.
 
-## Responsibilities
+## Modules
 
-This server owns executable tool contracts, argument validation, source fetching or adapter invocation, deterministic fallbacks, and optional LLM synthesis for:
+| Module | Responsibility |
+| --- | --- |
+| `src/index.ts` | Public schemas, SDK tool handlers, trusted template configuration and optional JSON export |
+| `src/tools/market-research.ts` | Market research request mapping and bounded default source collection |
+| `src/tools/competitive-analysis.ts` | Competitor request mapping and source-reported activity with unknown identity/strategy/threat |
+| `src/tools/research-evidence.ts` | Source/date checks, exact quote witnesses, coverage, model output validation and unverified interpretation |
+| `src/tools/web-fetch.ts` | HTTP(S) syntax checks, bounded UTF-8 retrieval and retained HTML normalization |
 
-| Tool | Purpose |
-|------|---------|
-| `conduct_market_research` | Gather and synthesize market, commodity, policy, technology, or source-specific research |
-| `analyze_competition` | Analyze regional operator or competitor activity, strategy, performance, and threat level |
+Both tools share one evidence checker and use the installed SDK's tool factory and `callLLM`. There is no new employee reasoning loop or provider framework.
 
-The agent owns natural-language reasoning, source-quality judgment, tool choice, evals, and HITL deferral. The server does not approve investments, disclosures, reserve classifications, legal conclusions, or memory promotion.
+## Trust boundaries
 
-## Runtime Flow
+`createResearchTemplate({ collect, invokeLLM, now, sensitiveValues })` accepts trusted host functions. These functions and credential values are outside the MCP argument schema. Retrieved text and model output are untrusted data; the model cannot add approval, confidence or source-access rights.
 
-```text
-agents/research-analyst
-Python ADK agent
-        |
-        | Streamable HTTP MCP
-        v
-servers/research
-TypeScript MCP server on PORT=3008
-```
+URL validation checks syntax and rejects embedded credentials or credential-bearing query parameters. The host remains responsible for permitted source selection, network access and licensing. A valid URL is not an access grant. HTTP identity/scopes use the [shared SDK access contract](../../../sdk/docs/http-access.md).
 
-## Transport Modes
-
-- stdio when `PORT` is not set.
-- HTTP with `StreamableHTTPServerTransport` when `PORT=3008`.
-
-## Key Modules
-
-- `src/index.ts` registers MCP tools.
-- `src/tools/market-research.ts` derives market-research output and optional LLM synthesis.
-- `src/tools/competitive-analysis.ts` derives competitor analysis and optional LLM synthesis.
-- `src/tools/web-fetch.ts` fetches approved source URLs and returns text extraction output.
+The report binds normalized text, not a claim that a remote page is unchanged or professionally correct. Hosts that require replay retain the permitted snapshots behind the returned hashes. Scope, durable employee context, exact human review/resume and independent employee qualification are owned by the Research Analyst adoption.
