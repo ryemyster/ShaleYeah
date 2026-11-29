@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import * as entry from "../src/index.js";
 
@@ -66,11 +67,15 @@ test("competitive MCP result is a structured evidence object and optional export
 });
 
 test("the default shared SDK model path defers without a credential or live request", async () => {
-	const module = new URL("../src/tools/market-research.ts", import.meta.url).href;
-	const code = `const { synthesizeResearchWithLLM } = await import(${JSON.stringify(module)});
-const result = await synthesizeResearchWithLLM(${JSON.stringify({ topic: "Rig activity", scope: "regional", sourceRecords: [source], asOf: query.asOf, maxSourceAgeDays: 30 })}, { now: () => new Date(${JSON.stringify(query.asOf)}) });
-process.stdout.write(JSON.stringify(result));`;
-	const result = await promisify(execFile)(process.execPath, ["--import", "tsx", "--input-type=module", "-e", code], {
+	const fixture = fileURLToPath(new URL("./fixtures/no-credential-model.ts", import.meta.url));
+	const input = {
+		topic: "Rig activity",
+		scope: "regional",
+		sourceRecords: [source],
+		asOf: query.asOf,
+		maxSourceAgeDays: 30,
+	};
+	const result = await promisify(execFile)(process.execPath, ["--import", "tsx", fixture, JSON.stringify(input)], {
 		env: { ...process.env, ANTHROPIC_API_KEY: "" },
 		timeout: 10000,
 	});

@@ -5,6 +5,7 @@
 ### Changed
 - #709: preserve actual quoted findings, source/date/hash/byte provenance, separate unverified interpretation and disagreements, and explicit partial/deferred coverage. Model outages, invalid citations, stale sources and known secrets cannot create replacement facts. Bound collection bytes and keep retrieval time distinct from publication time.
 - #709: both MCP tools return structured evidence objects with unknown confidence/strategy/threat; new JSON reports are owner-only and remain unreviewed. Run deterministic offline tests with a 90% package line-coverage gate and launch compiled JavaScript.
+- #709: run the missing-credential model control from a static child fixture, passing its request as JSON data instead of generating executable code.
 
 ### Removed
 - #709: fabricated default competitors/summaries/trends/price forecasts/recommendations, source-count confidence and invented source labels; tests that blessed these defaults or used fake keys for live provider requests.
