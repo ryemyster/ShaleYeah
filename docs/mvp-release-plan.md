@@ -17,7 +17,7 @@ The maintainer approved this phase split on 2026-11-23. The current technical
 refactor finishes when all 14 standalone employees use the shared architecture,
 the displaced runtime is removed, and the required role and integrated checks
 cover the merged result. After Development Planner (#687), the remaining sequence
-is #709, #688, #689, #690, #691, #692 and #693. Role PRs reuse accepted helpers
+is #688, #689, #690, #691, #692 and #693; #709 is merged and complete. Role PRs reuse accepted helpers
 and implement only their remaining role-specific gaps.
 
 The optional Chief of Staff pilot (#676), human MVP acceptance (#694) and
@@ -234,7 +234,7 @@ Independent defects discovered during adoption receive their own repair issue.
 | 35 | [#686](https://github.com/ryemyster/ShaleYeah/issues/686) | Adopt employee contracts for Drilling Engineer | #674, #665, #679 | develop | Exact supplied well/design/evidence, unit/datum/cost/schedule/hazard/offset checks, retained context and qualified private engineer review; no operational authority |
 | 36 | [#687](https://github.com/ryemyster/ShaleYeah/issues/687) | Adopt employee contracts for Development Planner | #674, #665, #679 | develop | Supplied-priority constrained alternatives, dependencies/phases/milestones, exact resource/quote reconciliation, attributed progress and supported deviations; private context, independent qualification and exact owner review |
 | 36a | [#709](https://github.com/ryemyster/ShaleYeah/issues/709) | Defer research findings when source evidence is missing | #576 | develop | Exact captured-source quotes/date/hash/UTF-8 witnesses, supported controls, outage/coverage/contradiction cases; no invented defaults or source-count confidence; employee source/review adoption stays #688 |
-| 37 | [#688](https://github.com/ryemyster/ShaleYeah/issues/688) | Adopt employee contracts for Research Analyst | #674, #665, #679, #709 | develop | Cited findings, conflicting/untrusted evidence and bounded context; common employee checks |
+| 37 | [#688](https://github.com/ryemyster/ShaleYeah/issues/688) | Adopt employee contracts for Research Analyst | #674, #665, #679, #709 | develop | Exact UTF-8 citations, source dates/coverage/deduplication/disagreement, current operator-file/snapshot authority, durable context and enrolled private review; 29 provisional frozen cases and native/installed checks (acceptance remains open until merge verification) |
 | 38 | [#689](https://github.com/ryemyster/ShaleYeah/issues/689) | Adopt employee contracts for Infrastructure Planner | #674, #665, #679 | develop | Infrastructure constraints, source limitations and review; common employee checks |
 | 39 | [#690](https://github.com/ryemyster/ShaleYeah/issues/690) | Adopt employee contracts for Investment Chair | #674, #665, #679 | develop | Evidence-linked investment synthesis and human decision boundary; common employee checks |
 

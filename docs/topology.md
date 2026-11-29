@@ -473,3 +473,7 @@ enrollment are operator-attested; citation identity is not legal entailment or
 license verification. Private recording grants no legal clearance, signature,
 filing, waiver, settlement or capital authority. Source/archive/container receipts
 and named human professional acceptance remain separate evidence.
+
+### Research employee source and review boundary
+
+Research Analyst uses the installed native model/context/evaluation/review components with `servers/research` as its independent source boundary. Host-selected plan/corpus/policy snapshots bind exact file hashes and current source rights. Proposed source-reported statements require literal UTF-8 citation witnesses; coverage, original dates, duplicates and known disagreement remain visible. A separate enrolled human reviews the exact source/work/context/qualification revision before private recording. No professional, investment, publication or memory authority follows. Source/wheel/archive and native-provider controls are part of #688; deployed HTTP policy and actual operator/vendor/professional validation are separate.

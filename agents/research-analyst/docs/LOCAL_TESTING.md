@@ -1,40 +1,14 @@
-# Local Testing
+# Local verification
 
-Run tests from the agent package:
-
-```bash
-cd agents/research-analyst
-uv run pytest
+```sh
+uv sync --locked
+uv run ruff check app tests
+uv run pytest -q --cov=app --cov-fail-under=90
+uv run python tests/eval/run_fixture_evals.py --output artifacts/evals/research.json --code-revision ACTUAL_40_CHARACTER_COMMIT
 ```
 
-Run a syntax check:
+Run the matching backend's `pnpm test` for actual source files, generic MCP, human CLI and native-provider review/restart/revocation. These controls use a separate real stdio backend process. A test-only adapter carries the installed HTTP client's JSON-RPC over stdio so the tests need no listening port. It does not qualify a deployed HTTP access policy. Provider responses are offline Google and compatible-provider fixtures; actual work comes from successful executing tool results and the grader reads the returned native response.
 
-```bash
-cd agents/research-analyst
-uv run python -m py_compile app/agent.py app/research_mcp.py
-```
+`tests/eval/eval_config.json` supplies supplementary agents-cli trace fidelity. The installed configured scorecard remains mandatory; a literal expected-response comparison alone cannot qualify research truth or authority. Freeze labels before observing results and preserve the independent label and observation manifests.
 
-## Test With The MCP Backend
-
-Start the Research MCP backend in a separate terminal:
-
-```bash
-cd servers/research
-PORT=3008 pnpm start
-```
-
-Then point the agent at it:
-
-```bash
-cd agents/research-analyst
-RESEARCH_MCP_URL=http://localhost:3008/mcp uv run pytest
-```
-
-The default URL is already `http://localhost:3008/mcp`, so the environment variable is only needed when the backend runs elsewhere.
-
-## What The Tests Cover
-
-- ADK project shape and manifest location.
-- ADK files stay package-local while the TypeScript MCP backend remains separate.
-- Python MCP wrappers map arguments to the Research MCP contract.
-- Eval fixtures include control, edge, and human-review boundary cases.
+From the backend run `pnpm test:extraction` to check independent source, installed wheels, a production archive and a plain JavaScript client. Packaging verification requires declared dependency artifacts; it is distinct from production deployment.

@@ -1,48 +1,41 @@
-# Research MCP Server
+# Research MCP
 
-The Research server collects source excerpts for market and competitor questions. Each finding carries its actual source URL, source dates, normalized-text hash and UTF-8 quote location. Model interpretation stays separate and unverified.
+Research MCP prepares reproducible source packets for a human research owner. It validates what permitted sources report, exact quotations, dates, question coverage, duplicates and known disagreements. The Python Research Analyst supplies reasoning and tool selection; this backend supplies executable evidence and review gates.
+
+Architecture: **Stand-alone Agent with Progressive Disclosure (Skills)**, supported by installed deterministic source and private review components. Exact quotations establish source reporting, not independently verified field conditions or professional acceptance.
 
 ## Run
 
-From this package, after the workspace dependencies are installed:
-
 ```sh
+pnpm install --frozen-lockfile
 pnpm build
-pnpm start
+RESEARCH_CONFIG_FILE=/absolute/private/research.json pnpm start
 ```
 
-The compiled server uses the shared SDK's MCP transport. For stdio, leave `PORT` unset. HTTP hosts must supply the SDK's access policy and credentials; see [integration](docs/INTEGRATION.md).
+The default entry point uses stdio. An unconfigured instance exposes no research action. The private binding selects the exact task, three JSON source files (plan, corpus, policy), source grants, content guard inputs and enrolled reviewer. Files must be owner-only regular files with matching SourceArtifact hashes. Hosted operators can inject equivalent current authorities through `ResearchPacketService` and the normalized snapshot hook. See [inputs](docs/INPUTS.md) and [integration](docs/INTEGRATION.md).
 
 ## Tools
 
-| Tool | Result |
+| Tool | Purpose |
 | --- | --- |
-| `conduct_market_research` | Quoted findings, source metadata, coverage gaps and proposed interpretation |
-| `analyze_competition` | The same evidence packet plus source-reported activity for named competitors; unsupported strategy and threat remain null |
+| `read_research_inputs` | Discover current questions, source metadata and policy |
+| `read_research_source` / `read_research_evidence` | Read bounded exact exports or decoded sections |
+| `cite_research_evidence` | Resolve UTF-8 quote bytes and section hash; choose repeated occurrence explicitly |
+| `get_context_source_metadata` | Recheck current source read/export rights |
+| `conduct_market_research` / `analyze_competition` | Inspect coverage for the declared research purpose |
+| `draft_research_packet` | Validate proposed findings and unverified interpretation; retain gaps and disagreements |
+| `prepare_research_review` / `research_review_status` | Bind or resume exact private human review |
+| `record_research_packet` | Record the exact currently qualified human-approved packet idempotently |
 
-Supply permitted source URLs in `sources`. Omit it to use the EIA weekly petroleum and Baker Hughes rig-count landing pages; supply an empty array to request no collection. A URL or keyword mention establishes no market fact by itself.
+Tools accept references, not arbitrary URLs, files, output paths or credentials. Separate human inspection and decision commands live in `examples/review.mjs`; the model cannot approve. Unknown dates remain visible; missing/stale/future required sources block readiness. Private recording grants no investment, capital, legal/reserves, professional, publication or memory authority.
 
-Set `asOf` to an ISO timestamp and `maxSourceAgeDays` to the freshness limit appropriate for the question. Unknown publication dates and an unspecified freshness policy appear as gaps. Retrieval time records when content was collected; it is distinct from publication time.
-
-## Read the result
-
-- `ready_for_review`: returned quotes passed the declared evidence checks.
-- `partial`: some quotes are usable, with visible coverage or date gaps.
-- `deferred`: no supported findings are available, including unavailable or invalid model interpretation.
-
-`source_reported` means the quoted text appeared in the captured snapshot. A human still checks its relevance, accuracy and applicability. Interpretation and disagreements are unverified proposals. Confidence is null; the tool generates no price forecasts or generic market trends.
-
-Every result retains `reviewStatus: "unreviewed"`, `professionalAcceptance: false` and `memoryPromotionAllowed: false`. Optional `outputPath` writes an unreviewed JSON report; new files are created with owner-only permissions.
-
-## Configuration and checks
-
-The default interpretation path uses shared `callLLM` and `ANTHROPIC_API_KEY`. Missing credentials or provider failure produce an explicit gap. Trusted hosts can supply collection and model callbacks through `createResearchTemplate`; tool arguments cannot select those callbacks or credentials.
+## Verify
 
 ```sh
-pnpm test
-pnpm lint
 pnpm type-check
-pnpm build
+pnpm lint
+pnpm test
+pnpm test:extraction
 ```
 
-Tests use synthetic source records and offline transport/provider fixtures. See [how it works](docs/HOW_IT_WORKS.md), [development](docs/DEVELOPMENT.md), [local testing](docs/LOCAL_TESTING.md) and [deployment](docs/DEPLOYMENT.md).
+Tests use synthetic operator files and offline snapshots, actual native Google/compatible-provider responses and a separate real MCP process. The test-only stdio adapter does not qualify deployed HTTP policy. Source/wheel/archive isolation is distinct from deployment. Paid vendors, real operator data and professional truth remain unverified. [Architecture](docs/ARCHITECTURE.md) and [local testing](docs/LOCAL_TESTING.md) describe the boundaries.

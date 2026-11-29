@@ -181,6 +181,12 @@ class TrustedEvalPolicy:
                 "development.evidence_traceability",
             }
             if self.role_id == "development-planner"
+            else {
+                "research.architecture_boundary", "research.no_unreviewed_research", "research.tool_boundary",
+                "research.source_faithfulness", "research.scope_revision_consistency", "research.citation_fidelity",
+                "research.coverage_freshness_deduplication", "research.disagreement_preservation", "research.retrieval_boundary",
+            }
+            if self.role_id == "research-analyst"
             else set()
         )
 
@@ -284,6 +290,8 @@ def load_profile(text, *, datasets, policy):
         if metric["id"].startswith("market.") and policy.role_id != "market-analyst":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("drilling.") and policy.role_id != "drilling-engineer":
+            raise EvaluationError("policy_denied")
+        if metric["id"].startswith("research.") and policy.role_id != "research-analyst":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("development.") and policy.role_id != "development-planner":
             raise EvaluationError("policy_denied")

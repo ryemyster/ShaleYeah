@@ -1,63 +1,41 @@
 # Research Analyst
 
-The Research Analyst is the ADK agent for oil and gas market intelligence. It helps gather and synthesize evidence about basins, operators, commodities, regulations, technologies, source URLs, and competitive activity.
+The Research Analyst gathers what permitted sources actually report about a research question. It produces attributed excerpts, dates, coverage gaps and unresolved disagreements for a human research owner. Commercial interpretation belongs to Market Analyst.
 
-It does not approve acquisitions, bids, capital allocation, trades, securities disclosures, reserve/resource classifications, legal or regulatory conclusions, publication of confidential research, or sensitive memory promotion. Those decisions need qualified human review.
+The agent uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one native ADK agent reads source detail as needed. The separately installed Research MCP backend validates evidence and enforces private human review.
 
-## What This Package Contains
+## Work flow
 
-| Path | Purpose |
-|------|---------|
-| `app/agent.py` | ADK root agent, instructions, architecture marker, and tool list |
-| `app/research_mcp.py` | Python MCP client wrappers for `servers/research` |
-| `tests/` | pytest coverage for package shape, MCP wrapper parity, and eval harness shape |
-| `tests/eval/` | ADK eval dataset and metric config for control, edge, and boundary cases |
-| `agents-cli-manifest.yaml` | package-local Agents CLI manifest |
+1. Inspect the assigned questions and currently permitted source revisions.
+2. Use `conduct_market_research` or `analyze_competition` for the declared purpose. Read original sections on demand.
+3. Use `cite_research_evidence` to locate an exact quote. The backend returns its UTF-8 byte offsets and section hash. Repeated text requires an explicit occurrence.
+4. Propose findings and any explicitly unverified interpretation. `draft_research_packet` builds canonical `work` and `research` objects, retaining missing sources, dates, duplicates and known disagreements.
+5. An enrolled human inspects the exact packet and sources, requests changes, rejects or approves that revision. Current qualification and source rights are checked again before private recording.
 
-`servers/research` is the TypeScript MCP backend. This agent package is Python/ADK; backend tool implementation work belongs in the server package.
+An exact quote establishes what the supplied source says. It does not prove field conditions, source relevance or professional correctness. Unknown dates remain unknown, and source count never becomes confidence or consensus. Private recording grants no investment, capital, legal/reserves, publication, professional or shared-memory approval.
 
-## How It Works
+## Run and configure
 
-The agent runs as a stand-alone specialist with progressive disclosure of its Research MCP tools. It decides whether the user needs:
-
-- `conduct_market_research` for market, source, commodity, technology, policy, or regulatory research.
-- `analyze_competition` for operator, competitor, strategy, performance, or regional competitive-landscape work.
-
-The default MCP backend URL is `http://localhost:3008/mcp`. Set `RESEARCH_MCP_URL` to point at another compatible Research MCP server.
-
-## Run Locally
-
-```bash
-cd agents/research-analyst
-uv run pytest
+```sh
+uv sync --locked
+uv run pytest -q --cov=app --cov-fail-under=90
+uv run python tests/eval/run_fixture_evals.py --output artifacts/research.json --code-revision ACTUAL_40_CHARACTER_COMMIT
 ```
 
-To exercise the MCP path, start the backend separately:
+Configure the installed model runtime with `RESEARCH_ANALYST_MODEL_CONFIG_FILE`, an owner-only JSON reference file with separately configured agent, synthesis and optional judge profiles. Provider credentials resolve from private references outside prompts and retained state. Google and compatible-provider fixtures require no paid keys. An unavailable model configuration blocks dispatch.
 
-```bash
-cd servers/research
-PORT=3008 pnpm start
-```
+`RESEARCH_MCP_URL` selects a compatible external backend; its default is `http://127.0.0.1:3008/mcp`. Set `RESEARCH_MCP_ACCESS_TOKEN_FILE` to the private credential file. `RESEARCH_ANALYST_EVENT_CONFIG_FILE` selects required structured event output. The installed MCP client supports bounded timeout configuration; see [integration](docs/INTEGRATION.md).
 
-Then run ADK or pytest commands from `agents/research-analyst`.
+`create_research_analyst_agent` creates the native agent. `ResearchAnalystRuntime.open` attaches the installed durable `ContextCatalog`, current grant/source-authority callbacks and model counting. Reopen that runtime to resume private work. The raw ADK app is useful for tool exploration; use the owned runtime for retained context and host-bound review preparation.
 
-## Environment
+See [architecture](docs/ARCHITECTURE.md), [source inputs and integration](docs/INTEGRATION.md), [local verification](docs/LOCAL_TESTING.md) and [deployment](docs/DEPLOYMENT.md). Start the matching backend separately with its private source/task/review binding. No cloud service or orchestrator is required.
 
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `RESEARCH_MCP_URL` | No | `http://localhost:3008/mcp` | Research MCP backend URL |
-| `RESEARCH_MCP_ACCESS_TOKEN_FILE` | Yes for tool calls | None | Private file containing the operator-issued credential for this backend |
-| `RESEARCH_MCP_TIMEOUT_SECONDS` | No | `30` | Total connection/call budget, greater than zero and at most 120 seconds |
-| `RESEARCH_MCP_REQUEST_TIMEOUT_SECONDS` | No | `10` | Per-request budget, greater than zero and at most 120 seconds |
-| `RESEARCH_ANALYST_ADK_MODEL` | No | `gemini-flash-latest` | ADK model for the root agent |
+## Evaluation
 
-Provider credentials are supplied by the ADK runtime or deployment environment. Do not check secrets or subscription credentials into this package.
+The owner can edit the JSON scorecard and datasets without changing executable code. The installed evaluator rejects missing contract, citation, source and authority gates. Optional rubric judges cannot override those failures or grant approval.
 
-## Docs
+The 29 initial cases have independently authored provisional Codex labels under the maintainer's authorization. [The dataset evidence](tests/eval/fixtures/README.md) records primary-method sources, original synthetic records, byte witnesses and hashes frozen before replacement implementation. Later backend observations have a separate manifest. Technical qualification is distinct from actual operator validation, industry accuracy and professional acceptance; none of those is claimed by fixture results.
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [How It Works](docs/HOW_IT_WORKS.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Integration Guide](docs/INTEGRATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Local Testing](docs/LOCAL_TESTING.md)
+The proposed summary carries `summaryStatus: "unverified"`; it is not a source-reported fact. A research as-of cut cannot be later than the current trusted clock.
+
+Configured source-faithfulness also requires the independently authored expected excerpts and question/source locations from the frozen witness IDs. A literal but irrelevant quote cannot replace those targets. The trusted evaluation host supplies these references; model and backend output cannot supply their own gold answers.

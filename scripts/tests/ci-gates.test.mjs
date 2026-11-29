@@ -11,14 +11,14 @@ const planFor = async (files, eventName = 'pull_request', revision = codeRevisio
   return selectImpact({ eventName, codeRevision: revision, baseSha: 'b'.repeat(40), headSha: 'c'.repeat(40), changedPaths: files });
 };
 const checkedOutRevision = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const referenceResults = { reference: 'skipped', reporter: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', economist: 'success', 'protocol-callers': 'skipped' };
+const referenceResults = { reference: 'skipped', reporter: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', economist: 'success', 'protocol-callers': 'skipped' };
 const finalResults = { impact: 'success', workspace: 'success', 'reference-qualification': 'success', 'qa-observed-qualification': 'skipped' };
 
 test('Reservoir qualification is mandatory when selected and cannot hide behind other passing roles', async () => {
   const { selectImpact } = await import('../ci-impact.mjs');
   const { assertGate } = await import('../ci-gates.mjs');
   const selected = selectImpact({ eventName: 'pull_request', baseSha: '1'.repeat(40), headSha: '2'.repeat(40), codeRevision, changedPaths: ['agents/reservoir-engineer/app/agent.py'] });
-  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'success', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', 'protocol-callers': 'skipped' };
+  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'success', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', 'protocol-callers': 'skipped' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan: selected, codeRevision, results }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined]) {
     assert.throws(() => assertGate({ scope: 'reference', plan: selected, codeRevision, results: { ...results, reservoir: result } }), /reservoir/);
@@ -84,9 +84,9 @@ test('malformed plans and revision/scope mismatches never become success', async
 
 test('effective reusable inputs must match the recorded plan, including caller list', async () => {
   const { assertGate } = await import('../ci-gates.mjs');
-  const plan = await planFor(['agents/research-analyst/app/agent.py']);
-  const results = { reference: 'skipped', reporter: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', economist: 'skipped', 'protocol-callers': 'success' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, callers: '["research-analyst"]' };
+  const plan = await planFor(['agents/infrastructure-planner/app/agent.py']);
+  const results = { reference: 'skipped', reporter: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', economist: 'skipped', 'protocol-callers': 'success' };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, callers: '["infrastructure-planner"]' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, codeRevision, results, inputs }));
   assert.throws(() => assertGate({ scope: 'reference', plan, codeRevision, results,
     inputs: { ...inputs, callers: '[]' } }), /input/);
@@ -101,7 +101,7 @@ test('Actions gate checks real needs-result objects and requires effective refer
   const needs = Object.fromEntries(Object.entries(referenceResults).map(([key, result]) => [key, { result, outputs: {} }]));
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: actual, CI_PLAN_JSON: JSON.stringify(plan),
     CI_NEEDS_JSON: JSON.stringify(needs),
-    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, callers: '[]' }) };
+    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, callers: '[]' }) };
   assert.doesNotThrow(() => runGate(env, () => {}));
   assert.throws(() => runGate({ ...env, CI_INPUTS_JSON: '' }, () => {}), /input/);
   assert.throws(() => runGate({ ...env, CI_NEEDS_JSON: '{}' }, () => {}));
@@ -112,7 +112,7 @@ test('default reusable qualification is full and cannot be reduced through its i
   const { runGate } = await import('../ci-gates.mjs');
   const full = await planFor(['CHANGELOG.md'], 'workflow_dispatch');
   const needs = Object.fromEntries(Object.keys(referenceResults).map((key) => [key, { result: 'success' }]));
-  const inputs = { geologist: true, reporter: true, economist: true, reservoir: true, risk: true, legal: true, market: true, title: true, drilling: true, development: true, callers: JSON.stringify(full.callers) };
+  const inputs = { geologist: true, reporter: true, economist: true, reservoir: true, risk: true, legal: true, market: true, title: true, drilling: true, development: true, research: true, callers: JSON.stringify(full.callers) };
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: checkedOutRevision(), CI_NEEDS_JSON: JSON.stringify(needs),
     CI_INPUTS_JSON: JSON.stringify(inputs) };
   assert.doesNotThrow(() => runGate(env, () => {}));
@@ -127,7 +127,7 @@ test('a gate cannot accept a matching envelope and environment for a different c
   const needs = Object.fromEntries(Object.keys(referenceResults).map((key) => [key, { result: 'success' }]));
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: wrong, CI_PLAN_JSON: JSON.stringify(plan),
     CI_NEEDS_JSON: JSON.stringify(needs),
-    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, callers: '[]' }) };
+    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, callers: '[]' }) };
   assert.throws(() => runGate(env, () => {}), /revision/);
 });
 
@@ -144,7 +144,7 @@ function callerFixture(t) {
     'fs.appendFileSync(process.env.CI_TEST_LOG,JSON.stringify({role,args:process.argv.slice(2)})+"\\n");\n' +
     'if(role===process.env.CI_TEST_FAIL_ROLE) process.exitCode=7;\n');
   chmodSync(uv, 0o755);
-  const roles = ['infrastructure-planner', 'investment-chair', 'research-analyst'];
+  const roles = ['infrastructure-planner', 'investment-chair'];
   for (const role of roles) mkdirSync(path.join(root, 'agents', role), { recursive: true });
   return { root, roles, log, env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, CI_TEST_LOG: log } };
 }

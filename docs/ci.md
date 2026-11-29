@@ -33,8 +33,9 @@ cannot silently turn the final gate into an accepted skip.
 | Title Analyst employee or Title MCP | Title Analyst |
 | Drilling Engineer employee or Drilling MCP | Drilling Engineer |
 | Development Planner employee or Development MCP | Development Planner |
+| Research Analyst employee or Research MCP | Research Analyst |
 | QA employee or QA server | QA |
-| One of the three remaining Python caller packages or its backend | That caller's locked package checks |
+| One of the two remaining Python caller packages or its backend | That caller's locked package checks |
 | Root README, architecture, contributing or changelog; reviewed CI/SDLC and MVP/legacy ledger docs | Workspace checks |
 | Shared SDK, contracts, connectors, evaluations, workflow/CI scripts, root configuration/data or unknown paths | Full qualification |
 

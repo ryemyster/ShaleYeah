@@ -1,58 +1,11 @@
 # Integration
 
-Integrate with the Research Analyst as an ADK app. Integrate with `servers/research` when you need deterministic MCP tool execution without agent reasoning.
+Install the employee wheel and its declared contracts, evaluation, MCP-client and employee-runtime wheels. Import `create_research_analyst_agent` from `app.agent` or `ResearchAnalystRuntime` from `app.context_runtime`; the backend has no dependency on this Python package.
 
-## Agent Entry Point
+Supply an installed `MCPClientConfig` to `create_research_analyst_agent(backend_config=...)` to use another compatible endpoint. Discovery does not resolve credentials. Tools accept task/source/document references, not model-selected URLs, file paths, providers or credentials. All endpoints must implement the current Research schemas, including exact citations and private review operations.
 
-The ADK entry point is:
+Environment configuration uses `RESEARCH_MCP_URL`, `RESEARCH_MCP_ACCESS_TOKEN_FILE`, `RESEARCH_MCP_TIMEOUT_SECONDS` and `RESEARCH_MCP_REQUEST_TIMEOUT_SECONDS`. Default budgets are 30 seconds total and 10 seconds per request. For installed human-review qualification choose a request budget large enough for the verifier, such as 30 seconds with a 45-second total budget. Credentials and principal identity stay outside model arguments.
 
-```text
-agents/research-analyst/app/agent.py
-```
+For retained context, open the role runtime with the installed `ContextCatalog`, current context grant and source-authority providers. Put the exact task and SourceArtifacts into the catalog, then run through the native ADK runtime. Reopen the catalog/runtime to continue. A changed task revision or revoked grant blocks use of earlier selections. The role captures all successful source identities and binds exact current context before preparing review.
 
-It exports:
-
-- `root_agent`
-- `app`
-- `research_backend_status`
-- `plan_research_tool_call`
-
-The MCP wrappers live in:
-
-```text
-agents/research-analyst/app/research_mcp.py
-```
-
-## Backend Contract
-
-The agent calls these MCP tools through Streamable HTTP:
-
-- `conduct_market_research`
-- `analyze_competition`
-
-Set `RESEARCH_MCP_URL` when the backend is not running at `http://localhost:3008/mcp`.
-
-## Upstream And Downstream Context
-
-Common upstream inputs:
-
-- user-provided source URLs or excerpts
-- EIA, SEC EDGAR, state regulator, BLM, FERC, SPE/PRMS, operator, or subscription-source material
-- basin, operator, commodity, regulatory, technology, and timeframe scope
-
-Common downstream consumers:
-
-- Investment Chair
-- Risk Analyst
-- Market Analyst
-- Economist
-- Reporter
-- Legal and Title agents
-- Development Planner
-- Infrastructure, Drilling, and Reservoir specialists
-
-The agent can summarize dependencies and source gaps, but it should not claim facts unless they were provided or fetched through approved tools.
-
-## Connection profile
-
-This caller uses MCP 2026-07-28 with self-contained requests, fresh tool discovery and validated results. Set the private credential-file reference shown above; model keys and MCP credentials serve different purposes. The backend must configure permitted identities/scopes and required audit before opening HTTP. Old initialized servers are outside this selected profile. Keep caller credentials separate from any model or third-party source credentials.
+The backend's normalized snapshot hook is the seam for public, internal or licensed exports. The operator chooses the mapping, credential resolver, current grant, content scanner and audit sink. File exports use owner-only JSON bindings. A URL, named vendor or available portal does not establish permission, freshness, mapping correctness or redistribution rights. Vendor-native and paid live access remain unverified.

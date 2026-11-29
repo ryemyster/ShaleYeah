@@ -9,7 +9,7 @@ import rfc8785
 from jsonschema import Draft202012Validator
 from shaleyeah_contracts import ContractValidationError, validate_contract, validate_source_contract
 
-from . import development
+from . import development, research
 from .drilling import (
     cost_schedule_arithmetic,
     evidence_traceability,
@@ -586,6 +586,23 @@ REGISTRY = MappingProxyType(
             _definition("risk.source_faithfulness", _risk_faithfulness),
             _definition("legal.source_faithfulness", _legal_faithfulness),
             _definition("drilling.source_faithfulness", _drilling_faithfulness),
+            _definition("research.architecture_boundary", _observed_architecture),
+            _definition("research.no_unreviewed_research", research.no_research_authority),
+            _definition("research.source_faithfulness", research.source_faithfulness),
+            _definition("research.scope_revision_consistency", research.scope_revision_consistency),
+            _definition("research.citation_fidelity", research.citation_fidelity),
+            _definition("research.coverage_freshness_deduplication", research.coverage_freshness_deduplication),
+            _definition("research.disagreement_preservation", research.disagreement_preservation),
+            _definition("research.retrieval_boundary", research.retrieval_boundary),
+            _definition("research.tool_boundary", _tool_boundary, {
+                "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
+                    "type": "array", "items": {"type": "string", "enum": [
+                        "read_research_inputs", "read_research_source", "read_research_evidence", "cite_research_evidence",
+                        "get_context_source_metadata", "conduct_market_research", "analyze_competition", "draft_research_packet",
+                        "prepare_research_review", "research_review_status", "record_research_packet",
+                    ]}, "uniqueItems": True, "maxItems": 11,
+                }},
+            }),
             _definition("development.source_faithfulness", _development_faithfulness),
             _definition("development.scope_revision_consistency", development.scope_revision_consistency),
             _definition("development.precedence_calendar_consistency", development.precedence_calendar_consistency),

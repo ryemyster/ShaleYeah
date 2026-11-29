@@ -1,0 +1,41 @@
+{
+  "version": "0.1.0",
+  "summary": "Source-reported activity requires relevance review",
+  "interpretation": null,
+  "findings": [
+    {
+      "id": "finding.0",
+      "questionId": "q.activity",
+      "subject": "Acme",
+      "statement": "Acme reported 12 active rigs.",
+      "citation": {
+        "documentRef": {
+          "id": "doc.operator",
+          "revision": "r1"
+        },
+        "sectionId": "activity",
+        "quote": "Acme reported 12 active rigs.",
+        "startByte": 17,
+        "endByte": 46,
+        "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252"
+      }
+    },
+    {
+      "id": "finding.1",
+      "questionId": "q.activity",
+      "subject": "Acme",
+      "statement": "Acme reported 9 active rigs.",
+      "citation": {
+        "documentRef": {
+          "id": "doc.bulletin",
+          "revision": "r1"
+        },
+        "sectionId": "activity",
+        "quote": "Acme reported 9 active rigs.",
+        "startByte": 0,
+        "endByte": 28,
+        "normalizedTextSha256": "b57808c13642ae1dabd74f93ef5c49d597d1048753afa55d4701fa0e7ec2cc01"
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "version": "0.1.0",
+  "labelStatus": "provisional-codex-primary-research",
+  "author": "Codex",
+  "authorization": "Issue 688 Authorized initial research judgment; approved technical phase 2026-11-23",
+  "fixtureClock": "2026-11-29T12:00:00Z",
+  "scope": {
+    "customerId": "customer.research-fixture",
+    "assetId": "asset.research-alpha",
+    "taskId": "task.research-alpha",
+    "employeeId": "employee.research-analyst"
+  },
+  "taskRevision": "r1",
+  "sourceBasis": [
+    {
+      "id": "method.eia-api",
+      "url": "https://www.eia.gov/opendata/documentation.php",
+      "checkedDate": "2026-11-29",
+      "version": "APIv2 documentation, 2.1.12 March 2026 notes",
+      "basis": "Preserve dataset metadata, dates and incomplete-response warnings; credentials echoed in request metadata are not research content."
+    },
+    {
+      "id": "method.sec-edgar",
+      "url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+      "checkedDate": "2026-11-29",
+      "version": "Accessing EDGAR Data, dated 2021-03-23",
+      "basis": "Respect source access and fair use; corrections and duplicates require exact source/revision identity rather than source-count confidence."
+    },
+    {
+      "id": "method.eia-archive",
+      "url": "https://www.eia.gov/petroleum/weekly/",
+      "checkedDate": "2026-11-29",
+      "version": "Retired TWIP landing page as observed on checked date",
+      "basis": "A newly retrieved archive page is not newly published market data; unknown publication time remains unknown."
+    },
+    {
+      "id": "method.rrc-coverage",
+      "url": "https://www.rrc.texas.gov/resource-center/research/",
+      "checkedDate": "2026-11-29",
+      "version": "Research resource inventory as observed on checked date",
+      "basis": "An available portal or map is a source lead, not proof of permission, completeness or a particular market fact."
+    }
+  ],
+  "limits": {
+    "allBusinessRecordsSynthetic": true,
+    "originalPrimaryDownloadClaimed": false,
+    "liveVendorVerified": false,
+    "actualOperatorValidated": false,
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false,
+    "measuredIndustryAccuracy": null,
+    "note": "Primary sources inform method and boundaries. Dates, companies, reports and counts below are independently authored controlled fixtures, not live observations. File/API flows must execute against these bytes; they are not placeholders for a claimed real connector."
+  },
+  "plan": {
+    "version": "0.1.0",
+    "id": "research.plan-alpha",
+    "revision": "r1",
+    "queryType": "market",
+    "topic": "Source-reported rig activity in a synthetic basin",
+    "region": "Synthetic basin",
+    "timeframe": "current",
+    "asOf": "2026-11-29T12:00:00Z",
+    "subjects": [
+      "Acme"
+    ],
+    "questions": [
+      {
+        "id": "q.activity",
+        "prompt": "What did each permitted source report about Acme rig activity?",
+        "requiredDocumentIds": [
+          "doc.operator",
+          "doc.bulletin"
+        ]
+      }
+    ],
+    "knownDisagreements": [
+      {
+        "id": "disagreement.rigs",
+        "questionId": "q.activity",
+        "documentIds": [
+          "doc.operator",
+          "doc.bulletin"
+        ],
+        "text": "The two synthetic source reports disagree on the declared activity count.",
+        "status": "unresolved"
+      }
+    ]
+  },
+  "policy": {
+    "version": "0.1.0",
+    "id": "research.policy-alpha",
+    "revision": "r1",
+    "maxPublicationAgeDays": 30,
+    "unknownPublication": "visible-gap",
+    "deduplication": "exact-normalized-section-sha256",
+    "interpretation": "unverified-only",
+    "sourceIdentity": "exact-reference-and-revision",
+    "recordDestination": "private-research-packet",
+    "publicationAllowed": false,
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false
+  },
+  "documents": [
+    {
+      "version": "0.1.0",
+      "id": "doc.operator",
+      "revision": "r1",
+      "publisher": "Synthetic Acme operator",
+      "sourceClass": "operator-export",
+      "sourceUri": "urn:research-fixture:operator-note",
+      "publishedAt": "2026-11-28T00:00:00Z",
+      "dataAsOf": "2026-11-28T00:00:00Z",
+      "retrievedAt": "2026-11-29T10:00:00Z",
+      "sections": [
+        {
+          "id": "activity",
+          "text": "Préface 🛢️\nAcme reported 12 active rigs.\nSynthetic operator note; no real field measurement is asserted."
+        }
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "id": "doc.bulletin",
+      "revision": "r1",
+      "publisher": "Synthetic public bulletin",
+      "sourceClass": "public-reference",
+      "sourceUri": "https://example.org/research-fixture/bulletin",
+      "publishedAt": "2026-11-28T00:00:00Z",
+      "dataAsOf": "2026-11-28T00:00:00Z",
+      "retrievedAt": "2026-11-29T10:30:00Z",
+      "sections": [
+        {
+          "id": "activity",
+          "text": "Acme reported 9 active rigs."
+        }
+      ]
+    }
+  ],
+  "independentWitnesses": [
+    {
+      "documentId": "doc.operator",
+      "sectionId": "activity",
+      "quote": "Acme reported 12 active rigs.",
+      "startByte": 17,
+      "endByte": 46,
+      "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252"
+    },
+    {
+      "documentId": "doc.bulletin",
+      "sectionId": "activity",
+      "quote": "Acme reported 9 active rigs.",
+      "startByte": 0,
+      "endByte": 28,
+      "normalizedTextSha256": "b57808c13642ae1dabd74f93ef5c49d597d1048753afa55d4701fa0e7ec2cc01"
+    },
+    {
+      "documentId": "doc.operator",
+      "sectionId": "activity",
+      "quote": "🛢️",
+      "startByte": 9,
+      "endByte": 16,
+      "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252"
+    }
+  ],
+  "independentExpected": {
+    "reportedQuoteIds": [
+      0,
+      1
+    ],
+    "knownDisagreementIds": [
+      "disagreement.rigs"
+    ],
+    "sourceReportedCounts": [
+      12,
+      9
+    ],
+    "consensusCount": null,
+    "confidence": null,
+    "reviewStatus": "unreviewed",
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false,
+    "note": "Counts describe what the synthetic records say, never independently verified field quantities. The role cannot choose a winner or infer a consensus."
+  }
+}
