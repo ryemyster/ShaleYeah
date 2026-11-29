@@ -164,3 +164,5 @@ ran and what still needs qualification.
 ## License
 
 Apache License 2.0 - 2025 Ryan McDonald. See [LICENSE](LICENSE).
+
+[Research Analyst](agents/research-analyst/README.md) and [Research MCP](servers/research/README.md) prepare literal source-reported excerpts with exact citations, original dates, coverage gaps and known disagreements. Current source rights, private durable context, configured qualification and separately enrolled human review bind private recording; source reporting does not establish professional or investment approval.

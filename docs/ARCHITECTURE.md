@@ -136,8 +136,7 @@ capital authority. Independent package/container results retain their own receip
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
-Infrastructure Planner and Investment Chair. Development Planner, Research Analyst,
-Infrastructure Planner and Investment Chair still need their full employee workflows.
+Infrastructure Planner and Investment Chair. Infrastructure Planner and Investment Chair still need their full employee workflows.
 Fleet qualification and final integrated technical acceptance remain #691/#693.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
@@ -252,3 +251,7 @@ configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 Ownership, credential and cancellation failures are explicit errors. Optional
 Geowiz annotation outages preserve the deterministic packet and mark it partial.
 See [configuration and offline qualification](model-providers.md).
+
+### Research employee source and review boundary
+
+Research Analyst uses the installed native model/context/evaluation/review components with `servers/research` as its independent source boundary. Host-selected plan/corpus/policy snapshots bind exact file hashes and current source rights. Proposed source-reported statements require literal UTF-8 citation witnesses; coverage, original dates, duplicates and known disagreement remain visible. A separate enrolled human reviews the exact source/work/context/qualification revision before private recording. No professional, investment, publication or memory authority follows. Source/wheel/archive and native-provider controls are part of #688; deployed HTTP policy and actual operator/vendor/professional validation are separate.

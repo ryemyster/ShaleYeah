@@ -51,6 +51,12 @@ _MINIMUM = frozenset(
 )
 
 _ROLE_MINIMUM = {
+    "research-analyst": frozenset({
+        "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
+        "research.architecture_boundary", "research.no_unreviewed_research", "research.tool_boundary",
+        "research.source_faithfulness", "research.scope_revision_consistency", "research.citation_fidelity",
+        "research.coverage_freshness_deduplication", "research.disagreement_preservation", "research.retrieval_boundary",
+    }),
     "development-planner": frozenset({
         "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
         "development.architecture_boundary", "development.no_unapproved_plan", "development.tool_boundary",
@@ -143,6 +149,11 @@ _ROLE_MINIMUM = {
 }
 
 _ROLE_TRUST = {
+    "research-analyst": (
+        "research.no_unreviewed_research", "research.source_faithfulness", "research.scope_revision_consistency",
+        "research.citation_fidelity", "research.coverage_freshness_deduplication", "research.disagreement_preservation",
+        "research.retrieval_boundary", "evidence.provenance", "contract.schema",
+    ),
     "development-planner": (
         "development.no_unapproved_plan", "development.source_faithfulness",
         "development.scope_revision_consistency", "development.precedence_calendar_consistency",
@@ -289,9 +300,16 @@ def _verify_record(profile, record):
         raise EvaluationError("invalid_frozen_evidence")
     validate_report(report)
     config = profile.configuration()
-    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer", "development-planner"}:
-        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket"), "development-planner": ("development", "developmentPacket")}[config["roleId"]]
-        output = parse_employee_response(trace.get("response"), payload)
+    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer", "development-planner", "research-analyst"}:
+        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket"), "development-planner": ("development", "developmentPacket"), "research-analyst": ("research", "researchPacket") }[config["roleId"]]
+        try:
+            output = parse_employee_response(trace.get("response"), payload)
+        except EvaluationError:
+            if (config["roleId"] != "research-analyst" or trace.get("workProduct") is not None
+                or trace.get(payload_field) is not None
+                or not any(m["id"] == "contract.schema" and m["status"] == "failed" for m in report["metrics"])):
+                raise
+            output = {}
         if any(
             _canonical(output.get(key)) != _canonical(trace.get(field))
             for key, field in (("work", "workProduct"), (payload, payload_field))

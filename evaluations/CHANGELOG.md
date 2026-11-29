@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #688: register immutable Research source/citation/coverage/retrieval/authority floors, strict actual-output parsing and exact qualification binding. Independent UTF-8/source metadata checks and provisional frozen controls remain separate from professional truth.
+
 - #686: register mandatory Drilling unit/design, independent Fraction cost/schedule, hazard/offset, original-byte citation, actual-output and authority metrics. Bind exact strict work/drilling responses into installed qualification, preserve configuration/trust floors and add independent provisional controls without backend imports. Include the owned Drilling fixtures in the independent installed-wheel test harness.
 
 - #683: add seven installed Legal source-fidelity, UTF-8 citation, declared jurisdiction/date,

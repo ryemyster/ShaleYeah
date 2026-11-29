@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #688: move Research out of the displaced generic-wrapper inventory. Its owned typed tools, independent compatible peer and current source/context/review checks run in the Research employee qualification; the shared client still covers the two remaining wrappers.
+
 - #686: remove Drilling Engineer from the retired generic-wrapper test inventory; its native employee package owns typed task/source mapping and compatible external-service controls. Shared client transport and the four remaining wrappers are unchanged.
 
 - #685: remove Title Analyst from the retired callable-wrapper inventory. Its

@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Research Analyst employee (#688):** source-bound native research with exact UTF-8 witnesses, truthful dates/coverage/deduplication and preserved disagreements. Use installed model/context/evaluation/review helpers, current operator-file and normalized snapshot rights, separate enrolled exact human review and private recording. Replace the second MCP model runtime and arbitrary output paths; qualify actual native returns, independent peers and installed source/wheel/archive artifacts. Starter labels remain provisional and professional acceptance remains separate.
+
 - **Research evidence repair (#709):** replace invented competitor activity/threat, generic market findings, forecasts and source-count confidence with bounded captured-source quotes, explicit dates and coverage gaps. Keep model interpretation unverified, defer unavailable or unsupported results, and validate exact normalized UTF-8 witnesses. Preserve both MCP tools and shared model wiring; remove fabricated defaults and fake-key network tests.
 
 - **Development qualification regression (#687):** distinguish option membership order from scheduling priority and master-plan progress comparison order. An additional actual-backend unit fixture protects valid reordered options without changing the frozen 46 research labels.

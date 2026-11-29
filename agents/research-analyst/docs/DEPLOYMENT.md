@@ -1,44 +1,7 @@
 # Deployment
 
-Deploy the Research Analyst as a Python ADK app from `agents/research-analyst`. Deploy `servers/research` separately as the MCP backend.
+Build the package with `uv build --wheel` and install the wheel with its declared dependencies. Configure the owner-only model/event reference files, backend endpoint and private credential reference. Native ADK can run locally, on a VM or with a supported managed runtime. The package does not require a particular cloud or an orchestrator.
 
-## Required Runtime Pieces
+Persist the context catalog and backend review store on private operator-controlled storage. Supply current source/context grant providers and enrolled reviewer identity independently of model input. Production HTTP hosting must configure the installed MCP server's access policy and TLS boundary; local stdio fixture results do not certify that deployment.
 
-- Python 3.11 through 3.13.
-- ADK dependencies from `pyproject.toml`.
-- Network access from the agent runtime to the Research MCP backend.
-- Model-provider credentials supplied by the runtime environment.
-- Approved source or subscription credentials supplied outside the repository when required.
-
-## Environment Variables
-
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `RESEARCH_MCP_URL` | No | `http://localhost:3008/mcp` | Research MCP backend URL |
-| `RESEARCH_ANALYST_ADK_MODEL` | No | `gemini-flash-latest` | ADK root-agent model |
-
-## Deployment Targets
-
-The package is portable. Valid targets include local ADK, a container, Cloud Run, GKE, Agent Runtime, Fly.io, or another Python-capable runtime.
-
-Keep these units independent:
-
-- The agent deploys from `agents/research-analyst`.
-- The MCP backend deploys from `servers/research`.
-- Shared contracts stay in the monorepo shared packages until extracted.
-
-## Pre-Deploy Checks
-
-```bash
-cd agents/research-analyst
-uv run pytest
-uv run python -m py_compile app/agent.py app/research_mcp.py
-```
-
-For the backend:
-
-```bash
-cd servers/research
-pnpm test
-pnpm build
-```
+Before permitting private recording, install qualification evidence bound to the actual code revision and inspected packet. Fixture qualification is not professional acceptance or permission to publish source data. Live vendor mapping and source rights require separate verification by the operator.

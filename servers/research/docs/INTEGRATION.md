@@ -1,24 +1,9 @@
-# Integration — Research MCP Server
+# Integration
 
-Compatible MCP clients can call `conduct_market_research` and `analyze_competition`. Both return structured evidence objects. Competitor results use a named `competitors` array inside that object.
+Create `ResearchPacketService` with current task/source references, a fetchSource callback, content guard, bounded source age and clock. Source acquisition receives only exact references and the separately authenticated principal. Supply `ResearchReviewWorkflow` for durable private review and use `createResearchTemplate` or `ResearchServer` to expose the constrained tools.
 
-## Arguments
+`loadResearchBinding` supports actual owner-only JSON operator exports. `createResearchSnapshotHook` supports host-selected normalized public-download/internal-api snapshots, optional credential references, current scoped read/export grants, content scanning and required audit. It rechecks grant/revision/freshness after asynchronous acquisition. Map licensed exports through an operator-owned authorized source seam; no vendor-native or paid connector is qualified here.
 
-| Tool | Required | Optional |
-| --- | --- | --- |
-| `conduct_market_research` | `topic` | `scope`, `timeframe`, `sources`, `asOf`, `maxSourceAgeDays`, `outputPath` |
-| `analyze_competition` | `region` | `competitors`, `analysisType`, `timeframe`, `sources`, `asOf`, `maxSourceAgeDays`, `outputPath`, `matchThreshold` |
+Use a generic MCP stdio client against the compiled entry point. For HTTP hosting use the installed server access boundary, TLS and an independently authenticated principal; `examples/local-http.mjs` is a local integration example. Local stdio fixtures do not certify deployed HTTP access.
 
-Schemas reject unknown fields and invalid URLs. Host collection/model functions and credentials are excluded from tool arguments. Region normalization is query metadata; competitor identity stays unverified. The retained `matchThreshold` argument grants no evidence or identity authority.
-
-## Response
-
-Read `findings`, `sourceRecords`, `coverageGaps` and `status` together. Each citation contains a URL, normalized-text hash, quote and UTF-8 byte range. `keyFindings` contains the same literal quotations. `interpretation` and `disagreements` are separately marked unverified.
-
-Unknown confidence, strategy and threat are null. Unsupported market trends, competitive projections and price forecasts remain empty. Exports retain unreviewed status and cannot be treated as approved shared memory.
-
-## HTTP and agent clients
-
-For HTTP, construct the SDK server with an explicit access policy and credentials as described in [HTTP access](../../../sdk/docs/http-access.md). `PORT` selects the listener; access and source permission are configured separately.
-
-The existing Python wrapper uses `RESEARCH_MCP_URL`, including the `/mcp` endpoint, and `RESEARCH_MCP_ACCESS_TOKEN_FILE` for its private host-issued credential. A remote endpoint can be `https://research.example.com/mcp`. The wrapper's existing arguments remain usable; generic MCP clients can also set the new freshness fields directly.
+Human review is separate: `node examples/review.mjs inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE`, then `decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes PRIVATE_REASON_JSON`. Set `RESEARCH_CONFIG_FILE` for both. The reviewer is enrolled outside model input. Approval requires exact current qualification installed by the operator; model-supplied passing eval text is insufficient. The employee resumes through `record_research_packet`; retries do not create duplicate records.

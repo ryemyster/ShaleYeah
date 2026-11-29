@@ -5,8 +5,7 @@ import https from "node:https";
 import { syncBuiltinESMExports } from "node:module";
 import { Readable } from "node:stream";
 import { afterEach, mock, test } from "node:test";
-import { gatherWebIntelligence, performMarketResearch } from "../src/tools/market-research.js";
-import { fetchUrl, stripHtmlTags } from "../src/tools/web-fetch.js";
+import { fetchUrl, stripHtmlTags } from "../src/collection.js";
 
 afterEach(() => {
 	mock.restoreAll();
@@ -100,25 +99,4 @@ test("oversized and failed transport cannot become a truncated source or expose 
 		mock.restoreAll();
 		syncBuiltinESMExports();
 	}
-});
-
-test("explicit empty sources do not trigger hidden default requests", async () => {
-	const calls = transport();
-	assert.deepEqual(await gatherWebIntelligence("Rig activity", []), []);
-	assert.deepEqual(calls, []);
-});
-
-test("default collector and citation interpreter work together without live network or keys", async () => {
-	const calls = transport();
-	const result = await performMarketResearch(
-		{ topic: "Rig activity", sources: ["https://example.org/report"] },
-		{
-			invokeLLM: async () =>
-				JSON.stringify({ findings: [{ sourceUrl: "https://example.org/report", quote: "Acme reported 12 rigs." }] }),
-		},
-	);
-	assert.equal(calls.length, 1);
-	assert.deepEqual(result.keyFindings, ["Acme reported 12 rigs."]);
-	assert.equal(result.status, "partial");
-	assert.ok(result.coverageGaps.some((gap) => gap.code === "publication_date_unknown"));
 });

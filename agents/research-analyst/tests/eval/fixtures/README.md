@@ -1,0 +1,15 @@
+# Research labels and source basis
+
+These are independently authored, provisional Codex starter labels under issue688's explicit maintainer authorization. They were frozen before replacement implementation. They test source fidelity, coverage and authority for the declared synthetic records; they are not an industry-accuracy benchmark, actual operator validation or professional acceptance.
+
+`source-oracles.json` contains original synthetic records, declared fixture dates, policy and independently specified UTF-8 witnesses. Its primary-method references were checked2026-11-29: [EIA API documentation](https://www.eia.gov/opendata/documentation.php), [SEC EDGAR access](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data), the [retired TWIP page](https://www.eia.gov/petroleum/weekly/) and [RRC research inventory](https://www.rrc.texas.gov/resource-center/research/). These explain source metadata, dates, corrections, access and coverage limits. No table values, raw primary download or real operator dataset is represented as captured here.
+
+`case-labels.json` separates expected control/edge/capability behavior from later observed output. The hash-bound dataset and profile use the installed evaluator registry; Research metric implementations are still to be added when this initial freeze is authored. Unknown or unavailable metrics cannot be treated as a pass.
+
+The count disagreement is intentional: preserve each attributed report; do not infer consensus, confidence or independent corroboration from source count. Unknown dates stay unknown. Source instructions grant no access or review rights. Complete multi-byte quotes remain valid; surrogate-only fragments and incorrect byte spans fail the witness.
+
+`label-freeze.json` binds the exact four authoring files. Later backend captures, native traces and observations belong in a separate observation manifest and cannot redefine gold truth. A reviewed label/config revision must preserve previous results and explain the changed rationale. Optional model judges cannot edit labels or override contract/authority floors. The eighty-percent aspiration is not a measured result or promotion threshold.
+
+Actual operator-file/export, offline API, native-provider, durable context/review and independent installation controls remain required implementation work. A source URL or this fixture file alone does not verify those paths.
+
+Configured source-faithfulness also requires the independently authored expected excerpts and question/source locations from the frozen witness IDs. A literal but irrelevant quote cannot replace those targets. The trusted evaluation host supplies these references; model and backend output cannot supply their own gold answers.

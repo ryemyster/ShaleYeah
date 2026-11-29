@@ -29,6 +29,7 @@ coverage/
 
 # Test artifacts
 tests/temp/
+artifacts/
 
 # Cache
 .turbo/

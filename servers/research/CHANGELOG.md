@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Research employee (#688): current source snapshots, exact UTF-8 citations, coverage/dates/duplicates/disagreements, installed native context/evaluation and separately enrolled private human review. Delete generic wrappers, inline shape-only evaluation and the server model-synthesis/output-path runtime; retain host collection and both source-bound tool purposes. Provisional synthetic qualification grants no professional, investment, publication or memory authority.
+
+
 ### Changed
 - #709: preserve actual quoted findings, source/date/hash/byte provenance, separate unverified interpretation and disagreements, and explicit partial/deferred coverage. Model outages, invalid citations, stale sources and known secrets cannot create replacement facts. Bound collection bytes and keep retrieval time distinct from publication time.
 - #709: both MCP tools return structured evidence objects with unknown confidence/strategy/threat; new JSON reports are owner-only and remain unreviewed. Run deterministic offline tests with a 90% package line-coverage gate and launch compiled JavaScript.

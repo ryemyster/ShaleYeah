@@ -14,7 +14,6 @@ from shaleyeah_mcp import MCPClientError
 CALLERS = [
     ("infrastructure-planner", "infrastructure_mcp", "INFRASTRUCTURE", "infrastructure"),
     ("investment-chair", "decision_mcp", "DECISION", "decision"),
-    ("research-analyst", "research_mcp", "RESEARCH", "research"),
 ]
 
 
