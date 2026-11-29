@@ -1,59 +1,11 @@
-# Integration
+# Integrate Development Planner
 
-Integrate with the Development Planner as an ADK app. Integrate with `servers/development` when you need deterministic MCP tool execution without agent reasoning.
+Install this Python package and its declared contract, evaluation, MCP-client and employee-runtime dependencies. Configure `DEVELOPMENT_MCP_URL` and the separate private `DEVELOPMENT_MCP_ACCESS_TOKEN_FILE`. The default local endpoint is port 3011; use HTTPS remotely.
 
-## Agent Entry Point
+`create_development_planner_agent` accepts explicit model/backend configuration, credential resolution, event emitter and context hooks. Completed output contains exactly `work` and `development`; unavailable authorized inputs produce a JSON deferral. Backend tool arguments use exact task/source/evidence IDs and revisions, rather than paths or actor-supplied credentials.
 
-The ADK entry point is:
+For durable execution, open an installed ContextCatalog with authenticated principal, customer/asset/task/employee scope, private directory, retention/budget policy and current grant/source-authority callbacks. Seed the exact task and source metadata, then call `await DevelopmentPlannerRuntime.open(catalog, models, backend_config=backend, ...)` and `await runtime.run(prompt)`. Close the runtime after use. Stored source identity does not grant current access.
 
-```text
-agents/development-planner/app/agent.py
-```
+The role rebuilds current canonical work before retaining review context. ReviewSupervisor resumes exact approved recording without another model decision. A compatible external MCP can replace the backend if it preserves source, argument, receipt, error and authority contracts; transport compatibility alone does not qualify the external planner. See the [backend interface](../../../servers/development/docs/INTEGRATION.md).
 
-It exports:
-
-- `root_agent`
-- `app`
-- `development_backend_status`
-- `plan_development_tool_call`
-
-The MCP wrappers live in:
-
-```text
-agents/development-planner/app/development_mcp.py
-```
-
-## Backend Contract
-
-The agent calls these MCP tools through Streamable HTTP:
-
-- `create_development_plan`
-- `estimate_project_timeline`
-- `monitor_development_progress`
-
-Set `DEVELOPMENT_MCP_URL` when the backend is not running at `http://localhost:3011/mcp`.
-
-## Upstream And Downstream Context
-
-Common upstream inputs:
-
-- Geologist: formations, reservoir quality, well log context
-- Reservoir Engineer: reserves, type curves, recovery assumptions
-- Drilling Engineer: well design and drillability constraints
-- Infrastructure Planner: facility, pipeline, and surface constraints
-- Legal and Title: ownership, lease, regulatory, and commitment limits
-- Economist and Risk Analyst: capital, scenario, uncertainty, and risk context
-
-Common downstream consumers:
-
-- Drilling schedules and well sequencing
-- Infrastructure planning
-- economic model timing
-- risk review
-- investment committee material
-
-The agent can summarize these dependencies, but it should not claim cross-agent facts unless they were provided or fetched through approved tools.
-
-## Connection profile
-
-This caller uses MCP 2026-07-28 with self-contained requests, fresh tool discovery and validated results. Set the private credential-file reference shown above; model keys and MCP credentials serve different purposes. The backend must configure permitted identities/scopes and required audit before opening HTTP. Old initialized servers are outside this selected profile. Keep caller credentials separate from any model or third-party source credentials.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

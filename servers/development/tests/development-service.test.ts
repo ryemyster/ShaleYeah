@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DevelopmentPacketService } from "../src/development-service.js";
+import { developmentFixture, now, ref, who } from "./fixtures/development.js";
+
+test("protected inventory, original evidence and byte citations retain project/revision identity", async () => {
+	const f = developmentFixture();
+	const inputs = await f.service.inspect(ref, who);
+	assert.deepEqual(inputs.plan.projectRef, f.plan.projectRef);
+	assert.equal(inputs.evidence.length, 6);
+	assert.ok(inputs.evidence.every((d) => d.sections.every((s) => !Object.hasOwn(s, "text"))));
+	const selected = { evidenceRef: f.corpus.documents[0].evidenceRef, sectionId: "basis" };
+	const page = await f.service.readEvidence(ref, selected, who, 0, 40);
+	assert.equal(page.text, Array.from(f.corpus.documents[0].sections[0].text).slice(0, 40).join(""));
+	assert.equal(page.offsetUnit, "unicode-code-points");
+	const result = await f.service.cite(ref, { ...selected, quote: "Préparation" }, who);
+	assert.ok(result.citation.endByte - result.citation.startByte > result.citation.quote.length);
+	await assert.rejects(f.service.cite(ref, { ...selected, quote: "Capital authorized" }, who), /quote_unavailable/);
+	f.corpus.documents[0].sections[0].text = "Repeated 🛢. Repeated 🛢.";
+	f.texts.set("corpus", JSON.stringify(f.corpus));
+	f.bind();
+	await assert.rejects(f.service.cite(ref, { ...selected, quote: "Repeated 🛢." }, who), /ambiguous_quote/);
+	assert.equal(
+		(await f.service.cite(ref, { ...selected, quote: "Repeated 🛢.", occurrence: 1 }, who)).citation.startByte,
+		15,
+	);
+	await assert.rejects(
+		f.service.cite(ref, { ...selected, quote: "Repeated 🛢.", occurrence: 2 }, who),
+		/quote_unavailable/,
+	);
+});
+
+test("planning, timeline and monitoring views preserve scenarios and unreported status without inventing authority", async () => {
+	const f = developmentFixture();
+	for (const view of ["plans", "timeline", "progress"] as const) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.equal(result.view, view);
+		assert.equal(result.development.operationalApproval, false);
+		assert.equal(result.development.capitalApproval, false);
+		assert.equal(result.sourceArtifacts.length, 3);
+		if ("scenarios" in result.development && result.development.scenarios)
+			assert.equal(result.development.scenarios[0].finishDayExact, "7/1");
+		if ("progress" in result.development && result.development.progress)
+			assert.equal(result.development.progress.completeActualCostExact, null);
+	}
+	const draft = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.equal(draft.work.status, "ready_for_review");
+	assert.ok(draft.work.findings.some((v) => v.value === "1570/1" && v.unit === "USD"));
+	assert.ok(draft.work.findings.some((v) => v.value === "7/1" && v.unit === "elapsed-day"));
+	assert.equal(draft.development.adoptedPlan, false);
+	f.corpus.constraints.pop();
+	f.texts.set("corpus", JSON.stringify(f.corpus));
+	f.bind();
+	const missing = await f.service.draft(ref, f.proposal, "r2", who);
+	assert.equal(missing.work.status, "blocked");
+	assert.ok(missing.development.exceptions.some((e) => e.code === "missing_constraint"));
+	await assert.rejects(f.service.calculate(ref, "invented", who));
+});
+
+test("foreign actors, tampered bytes, denied export and unsafe content cannot obtain useful work", async () => {
+	const f = developmentFixture();
+	for (const actor of [
+		{ ...who, customerId: "foreign" },
+		{ ...who, employeeId: "foreign" },
+		{ ...who, scopes: [] },
+	])
+		await assert.rejects(f.service.inspect(ref, actor), /access_denied/);
+	const changed = new DevelopmentPacketService({
+		...f.options,
+		fetchSource: async (r, p, o) => {
+			const result = await f.fetchSource(r, p, o);
+			result.bytes[0] ^= 1;
+			return result;
+		},
+	});
+	await assert.rejects(changed.inspect(ref, who), /source_binding_mismatch/);
+	f.setOperations(["read"]);
+	assert.equal((await f.service.inspect(ref, who)).plan.asOfDate, "2026-11-24");
+	await assert.rejects(f.service.draft(ref, f.proposal, "r1", who), /source_use_denied/);
+	f.setGuard(async () => false);
+	await assert.rejects(f.service.inspect(ref, who), /unsafe_content/);
+});
+
+test("rights, bytes, task revision and freshness are checked after asynchronous output scanning", async () => {
+	for (const mutate of [
+		(f: ReturnType<typeof developmentFixture>) => f.revoke(),
+		(f: ReturnType<typeof developmentFixture>) => {
+			f.current.task.revision = "changed";
+		},
+		(f: ReturnType<typeof developmentFixture>) => {
+			f.texts.set("corpus", `${f.texts.get("corpus")} `);
+		},
+		(f: ReturnType<typeof developmentFixture>) => f.setClock(() => new Date(now.getTime() + 86401 * 1000)),
+	]) {
+		const f = developmentFixture();
+		f.setGuard(async (text) => {
+			if (text.includes('"kind":"work-product"')) mutate(f);
+			return true;
+		});
+		await assert.rejects(f.service.draft(ref, f.proposal, "r1", who));
+	}
+});
+
+test("invalid pagination, missing evidence and cancellation fail before protected reads", async () => {
+	const f = developmentFixture();
+	let calls = 0;
+	const service = new DevelopmentPacketService({
+		...f.options,
+		fetchSource: async (r, p, o) => {
+			calls++;
+			return f.fetchSource(r, p, o);
+		},
+	});
+	await assert.rejects(service.readSource(f.current.corpusSourceRef, who, -1, 20), /invalid_pagination/);
+	await assert.rejects(
+		service.readEvidence(ref, { evidenceRef: f.corpus.documents[0].evidenceRef, sectionId: "basis" }, who, 0, 32001),
+		/invalid_pagination/,
+	);
+	const controller = new AbortController();
+	controller.abort();
+	await assert.rejects(service.inspect(ref, who, controller.signal), /cancelled/);
+	assert.equal(calls, 0);
+	await assert.rejects(
+		service.readEvidence(ref, { evidenceRef: { id: "missing", revision: "r1" }, sectionId: "missing" }, who),
+		/evidence_unavailable/,
+	);
+	assert.throws(() => new DevelopmentPacketService({ ...f.options, maxSourceAgeSeconds: 0 }), /configuration/);
+	f.current.task.inputs.pop();
+	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
+});

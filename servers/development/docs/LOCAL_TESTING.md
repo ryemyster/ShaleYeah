@@ -1,24 +1,5 @@
-# Local Testing — Development MCP Server
+# Test Development locally
 
-Run backend checks from the server package:
+Run the README's locked package checks. Tests use synthetic data and offline model responses. Full native/external/protected HTTP tests require a host that permits loopback listeners. If a host forbids binding, retain that environment failure and obtain the mandatory hosted journey before merge; do not report it as passed locally.
 
-```bash
-cd servers/development
-pnpm test
-pnpm build
-pnpm lint
-```
-
-To test the ADK agent against this backend:
-
-```bash
-# Terminal 1
-cd servers/development
-PORT=3011 pnpm start
-
-# Terminal 2
-cd agents/development-planner
-DEVELOPMENT_MCP_URL=http://localhost:3011 uv run pytest
-```
-
-The package-local agent tests mock wrapper calls by default. Running the backend separately is useful when you need to verify end-to-end MCP transport behavior.
+The independent source/wheel/archive check is `node servers/development/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE` from the repository root. It records artifact and dependency-lock hashes and executes outside the source workspace. The plain JavaScript production client uses compiled output with production dependencies.

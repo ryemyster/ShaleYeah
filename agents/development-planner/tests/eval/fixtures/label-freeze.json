@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "frozenAt": "2026-11-24T01:52:38.047926+00:00",
+  "authoredBy": "Codex; maintainer-authorized provisional starter labels",
+  "professionalAcceptance": false,
+  "promotionAllowed": false,
+  "sha256": {
+    "fixtures/source-oracles.json": "77d96a34bf1931e08e18d656261946d7c05e3d30181456f0d8a458fda3135fb9",
+    "fixtures/case-labels.json": "30b89e98bad84808b7ecffe6702ce334b42a775aa02621da76debac3da44e34b",
+    "datasets/development-performance.json": "f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd",
+    "performance_profile.json": "7072650f603d2f578b807a3356f3878ea7df6d792290cee5523747579fc669fa"
+  }
+}

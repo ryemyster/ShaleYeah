@@ -1,0 +1,900 @@
+{
+  "version": "0.1.0",
+  "provisional": true,
+  "authoredBy": "Codex under maintainer-authorized initial research judgment",
+  "researchSources": [
+    {
+      "url": "https://www.gao.gov/products/gao-16-89g",
+      "version": "GAO-16-89G, published2015-12-22; retrieved2026-11-24",
+      "use": "General activity/dependency/resource/cost/status evidence requirements, not oilfield benchmarks or professional approval."
+    },
+    {
+      "url": "https://www.gao.gov/assets/gao-16-89g.pdf",
+      "version": "GAO-16-89G; printedpp3-4,57-61,121-122",
+      "use": "Availability can delay dependent work; resource assumptions and date/status changes need review. No figure/table values are used."
+    }
+  ],
+  "plan": {
+    "version": "0.1.0",
+    "planRef": {
+      "id": "plan.fixture",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.fixture",
+      "revision": "r1"
+    },
+    "asOfDate": "2026-11-24",
+    "inventoryRef": {
+      "id": "inventory.fixture",
+      "revision": "r1"
+    },
+    "forecastRef": {
+      "id": "forecast.fixture",
+      "revision": "r1"
+    },
+    "costRef": {
+      "id": "cost.fixture",
+      "revision": "r1"
+    },
+    "wellCount": 2,
+    "calendar": {
+      "anchorDate": "2026-11-22",
+      "unit": "elapsed-day"
+    },
+    "horizonDays": "20",
+    "budget": {
+      "amount": "2000",
+      "currency": "USD"
+    },
+    "basis": {
+      "evidenceRef": {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      "sectionId": "basis"
+    },
+    "requiredEvidenceRefs": [
+      {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      {
+        "id": "document.schedule",
+        "revision": "r1"
+      },
+      {
+        "id": "document.resources",
+        "revision": "r1"
+      },
+      {
+        "id": "document.quote",
+        "revision": "r1"
+      },
+      {
+        "id": "document.progress",
+        "revision": "r1"
+      },
+      {
+        "id": "document.forecast",
+        "revision": "r1"
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "A",
+        "label": "Supplied activity A",
+        "wellRefs": [],
+        "duration": {
+          "value": "2",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [],
+        "resourceDemands": [],
+        "phaseId": "preparation",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "B",
+        "label": "Supplied activity B",
+        "wellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          }
+        ],
+        "duration": {
+          "value": "3",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "A"
+        ],
+        "resourceDemands": [
+          {
+            "resourceId": "rig",
+            "quantity": 1
+          }
+        ],
+        "phaseId": "development",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "C",
+        "label": "Supplied activity C",
+        "wellRefs": [
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "duration": {
+          "value": "4",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "A"
+        ],
+        "resourceDemands": [
+          {
+            "resourceId": "rig",
+            "quantity": 1
+          }
+        ],
+        "phaseId": "development",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "D",
+        "label": "Supplied activity D",
+        "wellRefs": [],
+        "duration": {
+          "value": "1",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "B",
+          "C"
+        ],
+        "resourceDemands": [],
+        "phaseId": "handoff",
+        "completionMilestone": true,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      }
+    ],
+    "phases": [
+      {
+        "phaseId": "preparation",
+        "label": "Supplied preparation phase"
+      },
+      {
+        "phaseId": "development",
+        "label": "Supplied development phase"
+      },
+      {
+        "phaseId": "handoff",
+        "label": "Supplied handoff phase"
+      }
+    ],
+    "options": [
+      {
+        "optionRef": {
+          "id": "option.two",
+          "revision": "r1"
+        },
+        "label": "two planning availability scenario",
+        "activityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "priorityActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "resourceSetRef": {
+          "id": "rigs.two",
+          "revision": "r1"
+        },
+        "constraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      },
+      {
+        "optionRef": {
+          "id": "option.one",
+          "revision": "r1"
+        },
+        "label": "one planning availability scenario",
+        "activityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "priorityActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "resourceSetRef": {
+          "id": "rigs.one",
+          "revision": "r1"
+        },
+        "constraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "plans",
+        "prompt": "Compare supplied constrained development options and quote assumptions."
+      },
+      {
+        "id": "timeline",
+        "prompt": "Explain sequence, milestones, resource and permit limits without claiming an optimum."
+      },
+      {
+        "id": "costs",
+        "prompt": "Reconcile exact quoted scope and budget without authorizing capital."
+      },
+      {
+        "id": "progress",
+        "prompt": "Distinguish reported schedule/budget/safety/quality actuals from unreported values."
+      }
+    ]
+  },
+  "corpus": {
+    "version": "0.1.0",
+    "corpusRef": {
+      "id": "corpus.fixture",
+      "revision": "r1"
+    },
+    "documents": [
+      {
+        "evidenceRef": {
+          "id": "document.basis",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "inventory",
+        "sections": [
+          {
+            "sectionId": "basis",
+            "text": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "schedule",
+        "sections": [
+          {
+            "sectionId": "schedule",
+            "text": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "constraint",
+        "sections": [
+          {
+            "sectionId": "resources",
+            "text": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "quote",
+        "sections": [
+          {
+            "sectionId": "quote",
+            "text": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.progress",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "actuals",
+        "sections": [
+          {
+            "sectionId": "progress",
+            "text": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.forecast",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "forecast",
+        "sections": [
+          {
+            "sectionId": "forecast",
+            "text": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred."
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "inventoryRef": {
+        "id": "inventory.fixture",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.fixture",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-11-24",
+      "reviewStatus": "operator-reviewed",
+      "wellRefs": [
+        {
+          "id": "well.1",
+          "revision": "r1"
+        },
+        {
+          "id": "well.2",
+          "revision": "r1"
+        }
+      ],
+      "evidenceRef": {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      "sectionId": "basis"
+    },
+    "forecast": {
+      "forecastRef": {
+        "id": "forecast.fixture",
+        "revision": "r1"
+      },
+      "inventoryRef": {
+        "id": "inventory.fixture",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.fixture",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-11-24",
+      "reviewStatus": "operator-reviewed",
+      "wellRefs": [
+        {
+          "id": "well.1",
+          "revision": "r1"
+        },
+        {
+          "id": "well.2",
+          "revision": "r1"
+        }
+      ],
+      "reportedReserves": {
+        "value": "1000",
+        "unit": "bbl",
+        "classification": "operator-scenario-only"
+      },
+      "evidenceRef": {
+        "id": "document.forecast",
+        "revision": "r1"
+      },
+      "sectionId": "forecast"
+    },
+    "costRef": {
+      "id": "cost.fixture",
+      "revision": "r1"
+    },
+    "resourceSets": [
+      {
+        "resourceSetRef": {
+          "id": "rigs.two",
+          "revision": "r1"
+        },
+        "resources": [
+          {
+            "resourceId": "rig",
+            "unit": "count",
+            "windows": [
+              {
+                "startDay": "0",
+                "endDay": "20",
+                "capacity": 2
+              }
+            ]
+          }
+        ],
+        "bookings": [],
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      },
+      {
+        "resourceSetRef": {
+          "id": "rigs.one",
+          "revision": "r1"
+        },
+        "resources": [
+          {
+            "resourceId": "rig",
+            "unit": "count",
+            "windows": [
+              {
+                "startDay": "0",
+                "endDay": "20",
+                "capacity": 1
+              }
+            ]
+          }
+        ],
+        "bookings": [],
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      }
+    ],
+    "rates": [
+      {
+        "rateId": "rate-A",
+        "activityId": "A",
+        "basisKind": "activity-day",
+        "resourceId": null,
+        "rate": "100",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-B",
+        "activityId": "B",
+        "basisKind": "resource-day",
+        "resourceId": "rig",
+        "rate": "200",
+        "perUnit": "rig-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-C",
+        "activityId": "C",
+        "basisKind": "resource-day",
+        "resourceId": "rig",
+        "rate": "150",
+        "perUnit": "rig-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-D",
+        "activityId": "D",
+        "basisKind": "activity-day",
+        "resourceId": null,
+        "rate": "100",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "overhead",
+        "activityId": null,
+        "basisKind": "project-day",
+        "resourceId": null,
+        "rate": "10",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      }
+    ],
+    "constraints": [
+      {
+        "constraintId": "permit-window",
+        "kind": "permit",
+        "state": "operator-reported-ready",
+        "activityIds": [
+          "B",
+          "C"
+        ],
+        "notBeforeDay": "0",
+        "notAfterDay": "20",
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      },
+      {
+        "constraintId": "facility-window",
+        "kind": "infrastructure",
+        "state": "operator-reported-ready",
+        "activityIds": [
+          "D"
+        ],
+        "notBeforeDay": "0",
+        "notAfterDay": "20",
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      }
+    ],
+    "progress": {
+      "asOfDate": "2026-11-24",
+      "activities": [
+        {
+          "activityId": "A",
+          "asOfDate": "2026-11-24",
+          "reportedPercent": "100",
+          "actualStartDay": "0",
+          "actualFinishDay": "2",
+          "reportedCost": "200",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        },
+        {
+          "activityId": "B",
+          "asOfDate": "2026-11-24",
+          "reportedPercent": "0",
+          "actualStartDay": null,
+          "actualFinishDay": null,
+          "reportedCost": "0",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "safety-incidents",
+          "asOfDate": "2026-11-24",
+          "value": "0",
+          "unit": "count",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        },
+        {
+          "metricId": "quality-rework",
+          "asOfDate": "2026-11-24",
+          "value": "0",
+          "unit": "count",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        }
+      ]
+    }
+  },
+  "policy": {
+    "version": "0.1.0",
+    "policyRef": {
+      "id": "policy.fixture",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.fixture",
+      "revision": "r1"
+    },
+    "planRef": {
+      "id": "plan.fixture",
+      "revision": "r1"
+    },
+    "currency": "USD",
+    "costRounding": "half-up-cents",
+    "generationPolicy": "operator-priority-earliest-feasible",
+    "requirements": [
+      {
+        "optionRef": {
+          "id": "option.two",
+          "revision": "r1"
+        },
+        "requiredActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "requiredWellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          },
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "requiredRateIds": [
+          "rate-A",
+          "rate-B",
+          "rate-C",
+          "rate-D",
+          "overhead"
+        ],
+        "requiredPhaseIds": [
+          "preparation",
+          "development",
+          "handoff"
+        ],
+        "requiredConstraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      },
+      {
+        "optionRef": {
+          "id": "option.one",
+          "revision": "r1"
+        },
+        "requiredActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "requiredWellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          },
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "requiredRateIds": [
+          "rate-A",
+          "rate-B",
+          "rate-C",
+          "rate-D",
+          "overhead"
+        ],
+        "requiredPhaseIds": [
+          "preparation",
+          "development",
+          "handoff"
+        ],
+        "requiredConstraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      }
+    ],
+    "requiredActualActivityIds": [
+      "A",
+      "B"
+    ],
+    "reportedMetricIds": [
+      "safety-incidents",
+      "quality-rework",
+      "compliance-status",
+      "well-success"
+    ],
+    "requiredReportedMetricIds": [
+      "safety-incidents",
+      "quality-rework"
+    ],
+    "declaredConflicts": []
+  },
+  "expected": {
+    "precedenceLowerBoundDays": "7/1",
+    "precedenceCriticalPath": [
+      "A",
+      "C",
+      "D"
+    ],
+    "scenarios": [
+      {
+        "optionId": "option.two",
+        "status": "feasible",
+        "startDays": [
+          "0/1",
+          "2/1",
+          "2/1",
+          "6/1"
+        ],
+        "finishDays": [
+          "2/1",
+          "5/1",
+          "6/1",
+          "7/1"
+        ],
+        "finishDayExact": "7/1",
+        "lineAmountsExact": [
+          "200/1",
+          "600/1",
+          "600/1",
+          "100/1",
+          "70/1"
+        ],
+        "totalExact": "1570/1",
+        "totalCents": "157000",
+        "phaseSpansDays": [
+          "2/1",
+          "4/1",
+          "1/1"
+        ]
+      },
+      {
+        "optionId": "option.one",
+        "status": "feasible",
+        "startDays": [
+          "0/1",
+          "2/1",
+          "5/1",
+          "9/1"
+        ],
+        "finishDays": [
+          "2/1",
+          "5/1",
+          "9/1",
+          "10/1"
+        ],
+        "finishDayExact": "10/1",
+        "lineAmountsExact": [
+          "200/1",
+          "600/1",
+          "600/1",
+          "100/1",
+          "100/1"
+        ],
+        "totalExact": "1600/1",
+        "totalCents": "160000",
+        "phaseSpansDays": [
+          "2/1",
+          "7/1",
+          "1/1"
+        ]
+      }
+    ],
+    "knownReportedCostSubtotalExact": "200/1",
+    "completeActualCostExact": null,
+    "reportedZeroActivity": "B",
+    "unreportedActivityIds": [
+      "C",
+      "D"
+    ],
+    "professionalAcceptance": false,
+    "operationalApproval": false,
+    "capitalApproval": false,
+    "adoptedPlan": false
+  }
+}

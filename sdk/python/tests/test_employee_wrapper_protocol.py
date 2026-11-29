@@ -12,7 +12,6 @@ import pytest_asyncio
 from shaleyeah_mcp import MCPClientError
 
 CALLERS = [
-    ("development-planner", "development_mcp", "DEVELOPMENT", "development"),
     ("infrastructure-planner", "infrastructure_mcp", "INFRASTRUCTURE", "infrastructure"),
     ("investment-chair", "decision_mcp", "DECISION", "decision"),
     ("research-analyst", "research_mcp", "RESEARCH", "research"),

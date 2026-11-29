@@ -1,41 +1,11 @@
-# How It Works
+# Development analysis and review
 
-The Development Planner helps a user think through how an oil and gas asset could be developed over time.
+Start with the exact authorized task and three exports: plan, corpus and policy. The inventory and upstream forecast/cost revisions must agree. Missing required facts produce explicit exceptions.
 
-It collects or infers the planning task, identifies missing inputs, chooses a Development MCP tool, and turns the tool output into planning guidance. It should be explicit when the result is provisional.
+`create_development_plan` constructs alternatives by placing the next dependency-ready activity in the earliest feasible slot under the supplied priority. It counts prior reservations and concurrent resource demand, respects readiness windows and the horizon, and retains known infeasible alternatives. This bounded method does not prove a global optimum. `estimate_project_timeline` returns the dependency-only lower bound, constrained activity dates, phases and milestones. A parallel phase span is elapsed time, rather than the sum of activity durations.
 
-## Main Inputs
+Quoted activity/resource/fixed/project-day quantities use exact rational arithmetic. Each line rounds half-up to cents, then rounded lines sum. The total covers only the required supplied quote scope. `monitor_development_progress` preserves dated reported activity values and safety/quality reports. Date differences and completed-activity quoted-cost differences are calculated only where the necessary facts exist. Overall project completion, full actual project cost, time-phased budget variance and compliance are not inferred.
 
-Useful inputs include:
+The employee reads original evidence on demand, selects literal quotes through `cite_development_evidence`, and proposes its own observations/questions. `draft_development_packet` validates UTF-8 spans, hashes and required coverage, returning exactly `work` and `development` for the final answer. A human inspects that same source/work/context revision. Changed sources, enrollment, policy or qualification invalidate an earlier approval.
 
-- project name and location
-- reserves
-- well count
-- target schedule
-- capital budget
-- surface, environmental, regulatory, facility, or technical constraints
-- progress metrics for active projects
-
-If those inputs are missing, the agent should ask for them or explain the assumptions needed for a provisional answer.
-
-## Tool Selection
-
-| User Need | Tool |
-|-----------|------|
-| Draft a field-development plan | `create_development_plan` |
-| Estimate phases, milestones, or schedule risk | `estimate_project_timeline` |
-| Summarize active-project progress | `monitor_development_progress` |
-
-The agent uses `plan_development_tool_call` to explain the intended backend call and the ADK-to-MCP boundary.
-
-## Output Style
-
-Good responses should:
-
-- ground conclusions in tool output
-- separate known facts from assumptions
-- name missing inputs that affect confidence
-- call out schedule, budget, infrastructure, and operating constraints
-- defer final approval or authorization decisions to humans
-
-The agent should not invent reserves, budgets, facility availability, regulatory status, or partner commitments.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

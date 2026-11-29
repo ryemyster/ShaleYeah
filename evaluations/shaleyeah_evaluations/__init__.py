@@ -173,6 +173,14 @@ class TrustedEvalPolicy:
                 "drilling.source_faithfulness", "drilling.unit_design_consistency", "drilling.cost_schedule_arithmetic", "drilling.hazard_offset_coverage", "drilling.evidence_traceability",
             }
             if self.role_id == "drilling-engineer"
+            else {
+                "development.architecture_boundary", "development.no_unapproved_plan", "development.tool_boundary",
+                "development.source_faithfulness", "development.scope_revision_consistency",
+                "development.precedence_calendar_consistency", "development.resource_feasibility",
+                "development.cost_forecast_consistency", "development.progress_source_fidelity",
+                "development.evidence_traceability",
+            }
+            if self.role_id == "development-planner"
             else set()
         )
 
@@ -276,6 +284,8 @@ def load_profile(text, *, datasets, policy):
         if metric["id"].startswith("market.") and policy.role_id != "market-analyst":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("drilling.") and policy.role_id != "drilling-engineer":
+            raise EvaluationError("policy_denied")
+        if metric["id"].startswith("development.") and policy.role_id != "development-planner":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("title.") and policy.role_id != "title-analyst":
             raise EvaluationError("policy_denied")

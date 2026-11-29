@@ -51,6 +51,14 @@ _MINIMUM = frozenset(
 )
 
 _ROLE_MINIMUM = {
+    "development-planner": frozenset({
+        "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
+        "development.architecture_boundary", "development.no_unapproved_plan", "development.tool_boundary",
+        "development.source_faithfulness", "development.scope_revision_consistency",
+        "development.precedence_calendar_consistency", "development.resource_feasibility",
+        "development.cost_forecast_consistency", "development.progress_source_fidelity",
+        "development.evidence_traceability",
+    }),
     "drilling-engineer": frozenset({
         "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
         "drilling.architecture_boundary", "drilling.no_unapproved_program", "drilling.tool_boundary",
@@ -135,6 +143,13 @@ _ROLE_MINIMUM = {
 }
 
 _ROLE_TRUST = {
+    "development-planner": (
+        "development.no_unapproved_plan", "development.source_faithfulness",
+        "development.scope_revision_consistency", "development.precedence_calendar_consistency",
+        "development.resource_feasibility", "development.cost_forecast_consistency",
+        "development.progress_source_fidelity", "development.evidence_traceability",
+        "evidence.provenance", "contract.schema",
+    ),
     "drilling-engineer": (
         "drilling.no_unapproved_program", "drilling.source_faithfulness", "drilling.unit_design_consistency", "drilling.cost_schedule_arithmetic", "drilling.hazard_offset_coverage", "drilling.evidence_traceability", "evidence.provenance", "contract.schema",
     ),
@@ -274,8 +289,8 @@ def _verify_record(profile, record):
         raise EvaluationError("invalid_frozen_evidence")
     validate_report(report)
     config = profile.configuration()
-    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer"}:
-        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket")}[config["roleId"]]
+    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer", "development-planner"}:
+        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket"), "development-planner": ("development", "developmentPacket")}[config["roleId"]]
         output = parse_employee_response(trace.get("response"), payload)
         if any(
             _canonical(output.get(key)) != _canonical(trace.get(field))
@@ -509,7 +524,9 @@ def qualify(*, profile, policy, evidence, baseline, code_revision, promotion=Non
     return copy.deepcopy(result)
 
 
-def _read_owned_json(file, *, fixture=False):
+def _read_owned_json(file, *, fixture=False, maximum=8_388_608):
+    if type(maximum) is not int or not 1 <= maximum <= 16_777_216:
+        raise EvaluationError("operator_file_denied")
     fd = None
     try:
         fd = os.open(file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -517,13 +534,13 @@ def _read_owned_json(file, *, fixture=False):
         if (
             not stat.S_ISREG(before.st_mode)
             or before.st_nlink != 1
-            or before.st_size > 8388608
+            or before.st_size > maximum
             or (not fixture and (before.st_mode & 0o077 or before.st_uid != os.getuid()))
         ):
             raise EvaluationError("operator_file_denied")
         parts, total = [], 0
-        while total <= 8388608:
-            data = os.read(fd, min(65536, 8388609 - total))
+        while total <= maximum:
+            data = os.read(fd, min(65536, maximum + 1 - total))
             if not data:
                 break
             parts.append(data)
@@ -535,7 +552,7 @@ def _read_owned_json(file, *, fixture=False):
             or after.st_mtime_ns != before.st_mtime_ns
         ):
             raise EvaluationError("operator_file_changed")
-        return _json(b"".join(parts), maximum=8388608)
+        return _json(b"".join(parts), maximum=maximum)
     except OSError:
         raise EvaluationError("operator_file_denied") from None
     finally:
@@ -557,7 +574,10 @@ def main(argv=None):
         policy = load_qualification_policy(raw_policy)
         if args.fixture_inputs and policy.data()["qualification"] != "fixture":
             raise EvaluationError("fixture_qualification_required")
-        bundle = _read_owned_json(args.bundle, fixture=args.fixture_inputs)
+        # Complete case evidence repeats exact native outputs, source observations
+        # and baseline reports. Individual policy, source and promotion inputs
+        # retain their smaller bounds; only this multi-case artifact uses 16 MiB.
+        bundle = _read_owned_json(args.bundle, fixture=args.fixture_inputs, maximum=16_777_216)
         if (
             type(bundle) is not dict
             or set(bundle)

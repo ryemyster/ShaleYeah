@@ -1,64 +1,33 @@
 # Development Planner
 
-The Development Planner is the ADK agent for field-development planning. It helps turn reserves, well count, location, capital limits, schedule goals, and operating constraints into draft development plans, phase timelines, and progress summaries.
+The Development Planner compares development options from supplied activities, dependencies, resource calendars, readiness constraints and quoted costs. It tracks dated reported progress, safety and quality without treating absent reports as zero. The human asset owner decides which plan to adopt.
 
-It does not approve final field development plans, FID, AFE/capital authorization, drilling sequence authorization, facility execution, regulatory submissions, or external commitments. Those decisions need qualified human review.
+It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)**. A native ADK agent loads source sections and tool details as needed; the separate [Development MCP backend](../../servers/development/README.md) calculates bounded schedules and exact quoted amounts. The agent proposes cited observations and questions. Current source access, retained private context, installed evaluation and a separate human review bind the exact result before recording.
 
-## What This Package Contains
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.
 
-| Path | Purpose |
-|------|---------|
-| `app/agent.py` | ADK root agent, instructions, architecture marker, and tool list |
-| `app/development_mcp.py` | Python MCP client wrappers for `servers/development` |
-| `tests/` | pytest coverage for package shape, MCP wrapper parity, and eval harness shape |
-| `tests/eval/` | ADK eval dataset and metric config for control, edge, and boundary cases |
-| `agents-cli-manifest.yaml` | package-local Agents CLI manifest |
+## Run and test
 
-`servers/development` remains the TypeScript MCP backend. This agent package is Python/ADK; TypeScript implementation work belongs in the backend package.
-
-## How It Works
-
-The agent runs as a stand-alone specialist with progressive disclosure of its Development MCP tools. It decides whether the user needs:
-
-- `create_development_plan` for draft field-development plan options.
-- `estimate_project_timeline` for schedule, phase, milestone, or critical-path work.
-- `monitor_development_progress` for schedule, budget, safety, and quality status.
-
-The default MCP backend URL is `http://localhost:3011/mcp`. Set `DEVELOPMENT_MCP_URL` to point at another compatible Development MCP server.
-
-## Run Locally
-
-```bash
+```sh
 cd agents/development-planner
-uv run pytest
+uv sync --locked
+uv run --locked ruff check app tests
+uv run --locked pytest -q --cov=app --cov-fail-under=90
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/development.json --code-revision COMMIT_SHA
 ```
 
-To exercise the MCP path, start the backend separately:
+Tests use synthetic inputs and offline native-provider responses. The native and external MCP journeys require a host that allows loopback listeners. Google Agents CLI discovery runs from this directory with `agents-cli info`; its separate pinned local grading environment is described in [evaluations](docs/EVALUATIONS.md).
 
-```bash
-cd servers/development
-PORT=3011 pnpm start
-```
+## Configure
 
-Then run ADK or pytest commands from `agents/development-planner`.
+| Variable | Purpose |
+| --- | --- |
+| `DEVELOPMENT_MCP_URL` | Compatible MCP endpoint; default `http://127.0.0.1:3011/mcp`, HTTPS remotely |
+| `DEVELOPMENT_MCP_ACCESS_TOKEN_FILE` | Private operator-issued backend credential file |
+| `DEVELOPMENT_MCP_TIMEOUT_SECONDS`, `DEVELOPMENT_MCP_REQUEST_TIMEOUT_SECONDS` | Installed client connection/call budgets |
+| `DEVELOPMENT_PLANNER_MODEL_CONFIG_FILE` | Private versioned provider/model/owner/limit configuration |
+| `DEVELOPMENT_PLANNER_EVENT_CONFIG_FILE` | Private scoped event sink configuration |
 
-## Environment
+Provider credentials are resolved separately from backend credentials. Importing/discovering an unconfigured agent grants no source access or model dispatch. See the installed [employee runtime](../../sdk/employee/README.md) and [MCP client](../../sdk/python/README.md) for configuration contracts.
 
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `DEVELOPMENT_MCP_URL` | No | `http://localhost:3011/mcp` | Development MCP backend URL |
-| `DEVELOPMENT_MCP_ACCESS_TOKEN_FILE` | Yes for tool calls | None | Private file containing the operator-issued credential for this backend |
-| `DEVELOPMENT_MCP_TIMEOUT_SECONDS` | No | `30` | Total connection/call budget, greater than zero and at most 120 seconds |
-| `DEVELOPMENT_MCP_REQUEST_TIMEOUT_SECONDS` | No | `10` | Per-request budget, greater than zero and at most 120 seconds |
-| `DEVELOPMENT_PLANNER_ADK_MODEL` | No | `gemini-flash-latest` | ADK model for the root agent |
-
-Provider credentials are supplied by the ADK runtime or deployment environment. Do not check secrets into this package.
-
-## Docs
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [How It Works](docs/HOW_IT_WORKS.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Integration Guide](docs/INTEGRATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Local Testing](docs/LOCAL_TESTING.md)
+Read [how it works](docs/HOW_IT_WORKS.md), [inputs](docs/INPUTS.md), [integration](docs/INTEGRATION.md), [evaluation](docs/EVALUATIONS.md), [development](docs/DEVELOPMENT.md), [hosting](docs/DEPLOYMENT.md) and [local testing](docs/LOCAL_TESTING.md).

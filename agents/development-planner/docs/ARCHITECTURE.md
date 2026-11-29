@@ -1,49 +1,9 @@
-# Architecture
+# Development Planner architecture
 
-`agents/development-planner` is a package-local ADK/Python agent. It owns the agent instructions, tool-selection behavior, evals, and human-review boundary for field-development planning.
+The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**, implemented by one native ADK agent without child agents. The backend is independently installed and owns deterministic source access, planning arithmetic and durable review transitions.
 
-`servers/development` is the separate TypeScript MCP backend. It owns the executable tools:
+`ConfiguredModel` supplies owner-bound provider/model configuration, budgets and separate credential resolution. `DevelopmentPlannerTools` maps typed role operations through the installed MCP client. `DevelopmentPlannerRuntime` extends the installed `EmployeeRuntime`: it retains authorized source identities, checks canonical work before assembling review context, and checkpoints pending review references across restart. Human grants stay outside model memory.
 
-- `create_development_plan`
-- `estimate_project_timeline`
-- `monitor_development_progress`
+The installed ContextCatalog enforces customer/asset/task/employee scope, current grant/source callbacks, bounded retrieval, freshness, retention and deletion. Events retain scoped metadata and correlation with redaction. A shared deterministic ReviewSupervisor can continue an exact approved private-record transition. The model has no approval tool.
 
-## Runtime Shape
-
-```text
-Caller or orchestrator
-        |
-        v
-agents/development-planner
-ADK root agent, Python MCP wrappers, evals
-        |
-        | Streamable HTTP MCP
-        v
-servers/development
-TypeScript MCP tools, schemas, deterministic fallbacks
-```
-
-The agent can run locally, in a container, or behind an agent runtime. The backend URL is runtime configuration, not a code dependency.
-
-## Architecture Mode
-
-Mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
-
-That means this package is a single specialist agent. It exposes a small tool menu to the model and calls the Development MCP tools only when the user request needs them.
-
-This package is not a hierarchical orchestrator, graph workflow, ambient event processor, or capability-first arbitrator. Those patterns may become useful later for portfolio-wide orchestration, stage-gate workflows, event-driven progress updates, or deterministic routing, but #534 keeps this agent standalone.
-
-## Human Review Boundary
-
-The agent may draft planning support, summarize schedule risk, and identify missing inputs. It must defer:
-
-- final field development plan approval
-- final investment decision
-- AFE or capital authorization
-- development sanction
-- drilling sequence authorization
-- facility or surface execution
-- regulatory submissions
-- external partner, vendor, or operator commitments
-
-When the user asks for one of those actions, the agent should explain what it can support and require qualified human review.
+Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.

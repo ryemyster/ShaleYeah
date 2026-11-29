@@ -4,10 +4,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-export const CALLER_ROLES = Object.freeze(['development-planner',
-  'infrastructure-planner', 'investment-chair',
+export const CALLER_ROLES = Object.freeze(['infrastructure-planner', 'investment-chair',
   'research-analyst']);
-export const UNIT_NAMES = Object.freeze(['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling']);
+export const UNIT_NAMES = Object.freeze(['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development']);
 export const PLAN_KIND = 'shaleyeah.ci-impact/v1';
 export const isRevision = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 
@@ -20,6 +19,7 @@ const agentOwners = {
   'market-analyst': ['market'],
   'title-analyst': ['title'],
   'drilling-engineer': ['drilling'],
+  'development-planner': ['development'],
 };
 const serverOwners = {
   geowiz: ['geologist', 'reporter'], reporter: ['reporter'], econobot: ['economist'],
@@ -29,9 +29,9 @@ const serverOwners = {
   market: ['market'],
   title: ['title'],
   drilling: ['drilling'],
+  development: ['development'],
 };
 const serverCallers = {
-  development: 'development-planner',
   infrastructure: 'infrastructure-planner', decision: 'investment-chair',
   research: 'research-analyst',
 };

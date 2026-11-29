@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #687: source-bound constrained development alternatives, exact line-rounded quote scope, reported schedule/budget/safety/quality and supported deviations; native configured runtime, durable private owner review, independent 46-case qualification and source/wheel/production-client checks. Delete old heuristic/default/wrapper/inline-fixture paths. No adopted-plan or execution authority.
+
+
 ## [0.2.0] — 2026-06-10
 
 ### Added

@@ -1,0 +1,2411 @@
+{
+  "work": {
+    "contractVersion": "0.1.0",
+    "kind": "work-product",
+    "scope": {
+      "customerId": "operator-fixture",
+      "assetId": "asset-fixture",
+      "taskId": "task.development",
+      "employeeId": "employee.development-planner"
+    },
+    "taskRevision": "r1",
+    "artifact": {
+      "id": "work.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69",
+      "revision": "r1",
+      "uri": "urn:shaleyeah:development:dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69:r1"
+    },
+    "status": "ready_for_review",
+    "inputs": [
+      {
+        "id": "evidence.plan",
+        "revision": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888",
+        "uri": "urn:sha256:9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888"
+      },
+      {
+        "id": "evidence.corpus",
+        "revision": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d",
+        "uri": "urn:sha256:f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d"
+      },
+      {
+        "id": "evidence.policy",
+        "revision": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3",
+        "uri": "urn:sha256:86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "evidence.plan",
+        "revision": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888",
+        "uri": "urn:operator:plan",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "id": "evidence.corpus",
+        "revision": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d",
+        "uri": "urn:operator:corpus",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "id": "evidence.policy",
+        "revision": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3",
+        "uri": "urn:operator:policy",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      }
+    ],
+    "findings": [
+      {
+        "id": "finding.development.8ac5c4c417babb0a18cf60845a28ef65d59ccd43ec377d133d0a64c7013c9883",
+        "basis": "assumed",
+        "value": "7/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Exact supplied-priority scenario finish under the supplied calendar, dependencies and resource constraints; not a global optimum or adopted plan"
+      },
+      {
+        "id": "finding.development.7f85ce26b05344db91514bf72fb3d3cc9a0e491e5c78a408a9f9de7033018c2c",
+        "basis": "assumed",
+        "value": "10/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Exact supplied-priority scenario finish under the supplied calendar, dependencies and resource constraints; not a global optimum or adopted plan"
+      },
+      {
+        "id": "finding.development.a7a9f3d11cdf92b5341543fbc37aa31657ffef5c704460dc702acea917fcd930",
+        "basis": "assumed",
+        "value": "1570/1",
+        "unit": "USD",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Required supplied quote lines rounded half-up to cents then summed; not complete actual project cost or capital authority"
+      },
+      {
+        "id": "finding.development.60d41e767821dc1ce75c30d1698966cbc9ed645473976ac84a59e3c16901dc6b",
+        "basis": "assumed",
+        "value": "1600/1",
+        "unit": "USD",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Required supplied quote lines rounded half-up to cents then summed; not complete actual project cost or capital authority"
+      },
+      {
+        "id": "finding.development.ca5d9a223016edb78c6afd1dfa01fc1add53b6f7c5d4727455e001d71335322e",
+        "basis": "assumed",
+        "value": "feasible",
+        "unit": "planning-option-status",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Feasibility is limited to the supplied constraints and quoted scope; known infeasible alternatives are retained"
+      },
+      {
+        "id": "finding.development.b805ab8000edf6bc65b421f3c20d6af46eef40b2ca5f35126609a072a0e1e4db",
+        "basis": "assumed",
+        "value": "feasible",
+        "unit": "planning-option-status",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Feasibility is limited to the supplied constraints and quoted scope; known infeasible alternatives are retained"
+      },
+      {
+        "id": "finding.development.159c2b726b60b0dd4efe82503a79bc1beb251ca41a569d6f6b9bc15cfcd97921",
+        "basis": "assumed",
+        "value": "2/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.ef0fb357f5bd94dc8cca6dae93e8e48a2bd5f31285451092e0321871b131fc96",
+        "basis": "assumed",
+        "value": "4/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.b95da0ee00610e42f6ff1f1dec90fb2731a794b8864cf2a80ceb80ad40f79e9e",
+        "basis": "assumed",
+        "value": "1/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.bb4a6566f7bf06f682dda4f3744eb9247de86fc173128acafb5f732b30ee6880",
+        "basis": "assumed",
+        "value": "2/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.1ff60a5bf800d970b16826935ddf4274c34069a1a7fe775e9199915d8413201a",
+        "basis": "assumed",
+        "value": "7/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.8a8fac18efd1e5206f4217784a16e9b4acf7935fa9940155cf0e16a7f8d02a89",
+        "basis": "assumed",
+        "value": "1/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Elapsed span of supplied phase members including resource/release waits, not their summed work durations"
+      },
+      {
+        "id": "finding.development.49f1bb7cdcd196c96550202869319bcf091f25333479d0a1d56fc38b7ef5f88e",
+        "basis": "assumed",
+        "value": "100/1",
+        "unit": "percent",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Attributed operator-reported activity progress at the requested as-of cut; not inferred project completion"
+      },
+      {
+        "id": "finding.development.81208fe9e98ccfc9424cfe122c7af93240320b67b118fef954c081d90b284b8b",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "percent",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Attributed operator-reported activity progress at the requested as-of cut; not inferred project completion"
+      },
+      {
+        "id": "finding.development.7661136d5bd1d707e566711f2f511f771910c4b6017ddfbf6f76896cd5aa6f32",
+        "basis": "assumed",
+        "value": "200/1",
+        "unit": "USD",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Known reported activity cost subtotal with explicit coverage; complete project/overhead actuals are not established"
+      },
+      {
+        "id": "finding.development.ef2d98415750f40b096f071b6408ad35bdcc0a2630bf883059bc7a93a09f1dd4",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "count",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Attributed reported metric only; no independent safety, quality, compliance or success certification"
+      },
+      {
+        "id": "finding.development.e5ef8a38f74914b54ca012e5c06b9e8e09a9d6d5161b5f786b5cfcb6c2d9cad3",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "count",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Attributed reported metric only; no independent safety, quality, compliance or success certification"
+      },
+      {
+        "id": "finding.development.bb70815eb8de2b8fa43400bcbb67e91b31211253fc32200774790d284bc55cca",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.c21bacc7688bc1156c507d37d48c52ce87135ba55f30b552ab5a8b6a0838911a",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.266a6fcbaee1d4e16b6fe041ea56969e310207962fde090341b681b54fda1c2f",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "USD",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.871ee400c160bc64437f1b83c03f996c138e070c876b169c69630f98b6451e37",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.20b8e79f3534248d93af18a7b252f988be0862fa791676ba546c83b8b89bb5de",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "elapsed-day",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.54e8102905a5bb1c66626b60e3c261eadbb3c8081a4123ebb41bb24be4ceb6a1",
+        "basis": "assumed",
+        "value": "0/1",
+        "unit": "USD",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "Comparison only where reported actual dates or completed-activity cost and the supplied scenario quote basis are present; project overhead excluded"
+      },
+      {
+        "id": "finding.development.65fe12399c3047187ca34fbed6916c7e818e1db357f24547fa2d84c09d9d5925",
+        "basis": "assumed",
+        "value": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "unit": "proposed-development-observation",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "question: unreviewed proposed analysis with exact evidence citations"
+      },
+      {
+        "id": "finding.development.a4e556d620b23d0566ae632844efdd1f635dd8eefb0022d042b13048442fc958",
+        "basis": "assumed",
+        "value": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "unit": "proposed-development-observation",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "question: unreviewed proposed analysis with exact evidence citations"
+      },
+      {
+        "id": "finding.development.50c530dea9ab13154b459ee34943e163817ced067a62803d4c40331ae3a98dd0",
+        "basis": "assumed",
+        "value": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "unit": "proposed-development-observation",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "question: unreviewed proposed analysis with exact evidence citations"
+      },
+      {
+        "id": "finding.development.d72e8ee963b072d9e2ee0bbb22f578296865c37829384d4556ebdcab4cf9efa3",
+        "basis": "assumed",
+        "value": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "unit": "proposed-development-observation",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [
+          "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69"
+        ],
+        "reason": "question: unreviewed proposed analysis with exact evidence citations"
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "assumption.development.dba623c698d68ba370e4cecef3f8c33143bc7818f68e0e1a9cbd2ed19fcfaf69",
+        "statement": "Supplied inventory, forecast/cost revisions, durations, priorities, resource availability, release constraints, quotes and reported actuals are operator-attested. The bounded earliest-feasible insertion follows supplied priority, not a global optimum. Line-rounded quote totals do not establish complete project cost, and reported metrics are not independently verified.",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ]
+      }
+    ],
+    "uncertainty": "Private constrained development analysis. No adopted plan, FDP/FID/sanction, AFE/funding, vendor commitment, drilling/facility execution, regulatory submission, global optimality or professional acceptance.",
+    "blockers": [],
+    "review": {
+      "status": "unreviewed",
+      "decisionRefs": []
+    }
+  },
+  "development": {
+    "version": "0.1.0",
+    "planRef": {
+      "id": "plan.fixture",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.fixture",
+      "revision": "r1"
+    },
+    "asOfDate": "2026-11-24",
+    "basis": {
+      "inventoryRef": {
+        "id": "inventory.fixture",
+        "revision": "r1"
+      },
+      "forecastRef": {
+        "id": "forecast.fixture",
+        "revision": "r1"
+      },
+      "costRef": {
+        "id": "cost.fixture",
+        "revision": "r1"
+      },
+      "calendar": {
+        "anchorDate": "2026-11-22",
+        "unit": "elapsed-day"
+      }
+    },
+    "scenarios": [
+      {
+        "optionRef": {
+          "id": "option.two",
+          "revision": "r1"
+        },
+        "label": "two planning availability scenario",
+        "resourceSetRef": {
+          "id": "rigs.two",
+          "revision": "r1"
+        },
+        "method": "operator-priority-earliest-feasible",
+        "optimalityClaim": false,
+        "status": "feasible",
+        "precedenceLowerBoundDays": "7/1",
+        "precedenceCriticalPathActivityIds": [
+          "A",
+          "C",
+          "D"
+        ],
+        "precedenceBasis": "dependency-only lower bound; resource/release constraints may extend completion",
+        "activities": [
+          {
+            "activityId": "A",
+            "phaseId": "preparation",
+            "durationDaysExact": "2/1",
+            "startDayExact": "0/1",
+            "finishDayExact": "2/1",
+            "resourceDemands": []
+          },
+          {
+            "activityId": "B",
+            "phaseId": "development",
+            "durationDaysExact": "3/1",
+            "startDayExact": "2/1",
+            "finishDayExact": "5/1",
+            "resourceDemands": [
+              {
+                "resourceId": "rig",
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "activityId": "C",
+            "phaseId": "development",
+            "durationDaysExact": "4/1",
+            "startDayExact": "2/1",
+            "finishDayExact": "6/1",
+            "resourceDemands": [
+              {
+                "resourceId": "rig",
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "activityId": "D",
+            "phaseId": "handoff",
+            "durationDaysExact": "1/1",
+            "startDayExact": "6/1",
+            "finishDayExact": "7/1",
+            "resourceDemands": []
+          }
+        ],
+        "phases": [
+          {
+            "phaseId": "preparation",
+            "label": "Supplied preparation phase",
+            "activityIds": [
+              "A"
+            ],
+            "startDayExact": "0/1",
+            "finishDayExact": "2/1",
+            "spanDaysExact": "2/1"
+          },
+          {
+            "phaseId": "development",
+            "label": "Supplied development phase",
+            "activityIds": [
+              "B",
+              "C"
+            ],
+            "startDayExact": "2/1",
+            "finishDayExact": "6/1",
+            "spanDaysExact": "4/1"
+          },
+          {
+            "phaseId": "handoff",
+            "label": "Supplied handoff phase",
+            "activityIds": [
+              "D"
+            ],
+            "startDayExact": "6/1",
+            "finishDayExact": "7/1",
+            "spanDaysExact": "1/1"
+          }
+        ],
+        "milestones": [
+          {
+            "activityId": "D",
+            "finishDayExact": "7/1"
+          }
+        ],
+        "finishDayExact": "7/1",
+        "horizonDaysExact": "20/1",
+        "costs": {
+          "currency": "USD",
+          "scope": "supplied quoted lines only",
+          "lines": [
+            {
+              "rateId": "rate-A",
+              "quantityExact": "2/1",
+              "amountExact": "200/1",
+              "roundedAmountExact": "200/1",
+              "roundedCents": "20000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-B",
+              "quantityExact": "3/1",
+              "amountExact": "600/1",
+              "roundedAmountExact": "600/1",
+              "roundedCents": "60000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-C",
+              "quantityExact": "4/1",
+              "amountExact": "600/1",
+              "roundedAmountExact": "600/1",
+              "roundedCents": "60000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-D",
+              "quantityExact": "1/1",
+              "amountExact": "100/1",
+              "roundedAmountExact": "100/1",
+              "roundedCents": "10000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "overhead",
+              "quantityExact": "7/1",
+              "amountExact": "70/1",
+              "roundedAmountExact": "70/1",
+              "roundedCents": "7000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            }
+          ],
+          "totalExact": "1570/1",
+          "totalCents": "157000",
+          "totalFormatted": "USD1570.00",
+          "budgetExact": "2000/1",
+          "excessExact": "0/1"
+        },
+        "blockers": []
+      },
+      {
+        "optionRef": {
+          "id": "option.one",
+          "revision": "r1"
+        },
+        "label": "one planning availability scenario",
+        "resourceSetRef": {
+          "id": "rigs.one",
+          "revision": "r1"
+        },
+        "method": "operator-priority-earliest-feasible",
+        "optimalityClaim": false,
+        "status": "feasible",
+        "precedenceLowerBoundDays": "7/1",
+        "precedenceCriticalPathActivityIds": [
+          "A",
+          "C",
+          "D"
+        ],
+        "precedenceBasis": "dependency-only lower bound; resource/release constraints may extend completion",
+        "activities": [
+          {
+            "activityId": "A",
+            "phaseId": "preparation",
+            "durationDaysExact": "2/1",
+            "startDayExact": "0/1",
+            "finishDayExact": "2/1",
+            "resourceDemands": []
+          },
+          {
+            "activityId": "B",
+            "phaseId": "development",
+            "durationDaysExact": "3/1",
+            "startDayExact": "2/1",
+            "finishDayExact": "5/1",
+            "resourceDemands": [
+              {
+                "resourceId": "rig",
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "activityId": "C",
+            "phaseId": "development",
+            "durationDaysExact": "4/1",
+            "startDayExact": "5/1",
+            "finishDayExact": "9/1",
+            "resourceDemands": [
+              {
+                "resourceId": "rig",
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "activityId": "D",
+            "phaseId": "handoff",
+            "durationDaysExact": "1/1",
+            "startDayExact": "9/1",
+            "finishDayExact": "10/1",
+            "resourceDemands": []
+          }
+        ],
+        "phases": [
+          {
+            "phaseId": "preparation",
+            "label": "Supplied preparation phase",
+            "activityIds": [
+              "A"
+            ],
+            "startDayExact": "0/1",
+            "finishDayExact": "2/1",
+            "spanDaysExact": "2/1"
+          },
+          {
+            "phaseId": "development",
+            "label": "Supplied development phase",
+            "activityIds": [
+              "B",
+              "C"
+            ],
+            "startDayExact": "2/1",
+            "finishDayExact": "9/1",
+            "spanDaysExact": "7/1"
+          },
+          {
+            "phaseId": "handoff",
+            "label": "Supplied handoff phase",
+            "activityIds": [
+              "D"
+            ],
+            "startDayExact": "9/1",
+            "finishDayExact": "10/1",
+            "spanDaysExact": "1/1"
+          }
+        ],
+        "milestones": [
+          {
+            "activityId": "D",
+            "finishDayExact": "10/1"
+          }
+        ],
+        "finishDayExact": "10/1",
+        "horizonDaysExact": "20/1",
+        "costs": {
+          "currency": "USD",
+          "scope": "supplied quoted lines only",
+          "lines": [
+            {
+              "rateId": "rate-A",
+              "quantityExact": "2/1",
+              "amountExact": "200/1",
+              "roundedAmountExact": "200/1",
+              "roundedCents": "20000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-B",
+              "quantityExact": "3/1",
+              "amountExact": "600/1",
+              "roundedAmountExact": "600/1",
+              "roundedCents": "60000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-C",
+              "quantityExact": "4/1",
+              "amountExact": "600/1",
+              "roundedAmountExact": "600/1",
+              "roundedCents": "60000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "rate-D",
+              "quantityExact": "1/1",
+              "amountExact": "100/1",
+              "roundedAmountExact": "100/1",
+              "roundedCents": "10000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            },
+            {
+              "rateId": "overhead",
+              "quantityExact": "10/1",
+              "amountExact": "100/1",
+              "roundedAmountExact": "100/1",
+              "roundedCents": "10000",
+              "evidenceRefs": [
+                {
+                  "id": "document.quote",
+                  "revision": "r1"
+                }
+              ]
+            }
+          ],
+          "totalExact": "1600/1",
+          "totalCents": "160000",
+          "totalFormatted": "USD1600.00",
+          "budgetExact": "2000/1",
+          "excessExact": "0/1"
+        },
+        "blockers": []
+      }
+    ],
+    "progress": {
+      "asOfDate": "2026-11-24",
+      "asOfDayExact": "2/1",
+      "activities": [
+        {
+          "activityId": "A",
+          "state": "reported",
+          "reportedPercentExact": "100/1",
+          "actualStartDayExact": "0/1",
+          "actualFinishDayExact": "2/1",
+          "reportedCostExact": "200/1",
+          "evidenceRefs": [
+            {
+              "id": "document.progress",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "activityId": "B",
+          "state": "reported",
+          "reportedPercentExact": "0/1",
+          "actualStartDayExact": null,
+          "actualFinishDayExact": null,
+          "reportedCostExact": "0/1",
+          "evidenceRefs": [
+            {
+              "id": "document.progress",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "activityId": "C",
+          "state": "unreported",
+          "reportedPercentExact": null,
+          "actualStartDayExact": null,
+          "actualFinishDayExact": null,
+          "reportedCostExact": null,
+          "evidenceRefs": []
+        },
+        {
+          "activityId": "D",
+          "state": "unreported",
+          "reportedPercentExact": null,
+          "actualStartDayExact": null,
+          "actualFinishDayExact": null,
+          "reportedCostExact": null,
+          "evidenceRefs": []
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "safety-incidents",
+          "state": "reported",
+          "valueExact": "0/1",
+          "valueText": null,
+          "unit": "count",
+          "evidenceRefs": [
+            {
+              "id": "document.progress",
+              "revision": "r1"
+            }
+          ],
+          "independentlyVerified": false
+        },
+        {
+          "metricId": "quality-rework",
+          "state": "reported",
+          "valueExact": "0/1",
+          "valueText": null,
+          "unit": "count",
+          "evidenceRefs": [
+            {
+              "id": "document.progress",
+              "revision": "r1"
+            }
+          ],
+          "independentlyVerified": false
+        },
+        {
+          "metricId": "compliance-status",
+          "state": "unreported",
+          "valueExact": null,
+          "valueText": null,
+          "unit": null,
+          "evidenceRefs": [],
+          "independentlyVerified": false
+        },
+        {
+          "metricId": "well-success",
+          "state": "unreported",
+          "valueExact": null,
+          "valueText": null,
+          "unit": null,
+          "evidenceRefs": [],
+          "independentlyVerified": false
+        }
+      ],
+      "knownReportedCostSubtotalExact": "200/1",
+      "completeActualCostExact": null,
+      "costCoverage": "reported activity subtotal; complete project/overhead actuals not established",
+      "scenarioComparisons": [
+        {
+          "optionRef": {
+            "id": "option.two",
+            "revision": "r1"
+          },
+          "basis": "Reported dates versus this scenario; completed activity costs versus supplied activity quote lines, excluding project overhead",
+          "activities": [
+            {
+              "activityId": "A",
+              "startVarianceDaysExact": "0/1",
+              "finishVarianceDaysExact": "0/1",
+              "completedQuotedCostVarianceExact": "0/1"
+            },
+            {
+              "activityId": "B",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            },
+            {
+              "activityId": "C",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            },
+            {
+              "activityId": "D",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            }
+          ]
+        },
+        {
+          "optionRef": {
+            "id": "option.one",
+            "revision": "r1"
+          },
+          "basis": "Reported dates versus this scenario; completed activity costs versus supplied activity quote lines, excluding project overhead",
+          "activities": [
+            {
+              "activityId": "A",
+              "startVarianceDaysExact": "0/1",
+              "finishVarianceDaysExact": "0/1",
+              "completedQuotedCostVarianceExact": "0/1"
+            },
+            {
+              "activityId": "B",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            },
+            {
+              "activityId": "C",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            },
+            {
+              "activityId": "D",
+              "startVarianceDaysExact": null,
+              "finishVarianceDaysExact": null,
+              "completedQuotedCostVarianceExact": null
+            }
+          ]
+        }
+      ],
+      "budgetVarianceExact": null,
+      "budgetVarianceBasis": "Complete comparable project actuals and a time-phased budget are not established by these reports",
+      "coverage": {
+        "requiredActualActivityIds": [
+          "A",
+          "B"
+        ],
+        "reportedActivityIds": [
+          "A",
+          "B"
+        ],
+        "unreportedActivityIds": [
+          "C",
+          "D"
+        ]
+      }
+    },
+    "coverage": {
+      "requiredEvidenceRefs": [
+        {
+          "id": "document.basis",
+          "revision": "r1"
+        },
+        {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        {
+          "id": "document.progress",
+          "revision": "r1"
+        },
+        {
+          "id": "document.forecast",
+          "revision": "r1"
+        }
+      ],
+      "requiredQuestionIds": [
+        "costs",
+        "plans",
+        "progress",
+        "timeline"
+      ],
+      "coveredQuestionIds": [
+        "costs",
+        "plans",
+        "progress",
+        "timeline"
+      ],
+      "missingQuestionIds": [],
+      "missingCitedEvidenceRefs": []
+    },
+    "exceptions": [],
+    "status": "ready-for-review",
+    "reviewStatus": "unreviewed",
+    "operationalApproval": false,
+    "capitalApproval": false,
+    "professionalAcceptance": false,
+    "adoptedPlan": false,
+    "summary": "Constrained supplied development alternatives and attributed progress for owner review",
+    "observations": [
+      {
+        "observationRef": {
+          "id": "observation.plans",
+          "revision": "r1"
+        },
+        "questionId": "plans",
+        "kind": "question",
+        "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "citations": [
+          {
+            "evidenceRef": {
+              "id": "document.basis",
+              "revision": "r1"
+            },
+            "sectionId": "basis",
+            "startByte": 0,
+            "endByte": 301,
+            "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+            "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.schedule",
+              "revision": "r1"
+            },
+            "sectionId": "schedule",
+            "startByte": 0,
+            "endByte": 459,
+            "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+            "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.resources",
+              "revision": "r1"
+            },
+            "sectionId": "resources",
+            "startByte": 0,
+            "endByte": 380,
+            "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+            "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.quote",
+              "revision": "r1"
+            },
+            "sectionId": "quote",
+            "startByte": 0,
+            "endByte": 350,
+            "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+            "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.progress",
+              "revision": "r1"
+            },
+            "sectionId": "progress",
+            "startByte": 0,
+            "endByte": 345,
+            "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+            "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.forecast",
+              "revision": "r1"
+            },
+            "sectionId": "forecast",
+            "startByte": 0,
+            "endByte": 309,
+            "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+            "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+          }
+        ]
+      },
+      {
+        "observationRef": {
+          "id": "observation.timeline",
+          "revision": "r1"
+        },
+        "questionId": "timeline",
+        "kind": "question",
+        "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "citations": [
+          {
+            "evidenceRef": {
+              "id": "document.basis",
+              "revision": "r1"
+            },
+            "sectionId": "basis",
+            "startByte": 0,
+            "endByte": 301,
+            "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+            "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.schedule",
+              "revision": "r1"
+            },
+            "sectionId": "schedule",
+            "startByte": 0,
+            "endByte": 459,
+            "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+            "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.resources",
+              "revision": "r1"
+            },
+            "sectionId": "resources",
+            "startByte": 0,
+            "endByte": 380,
+            "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+            "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.quote",
+              "revision": "r1"
+            },
+            "sectionId": "quote",
+            "startByte": 0,
+            "endByte": 350,
+            "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+            "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.progress",
+              "revision": "r1"
+            },
+            "sectionId": "progress",
+            "startByte": 0,
+            "endByte": 345,
+            "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+            "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.forecast",
+              "revision": "r1"
+            },
+            "sectionId": "forecast",
+            "startByte": 0,
+            "endByte": 309,
+            "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+            "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+          }
+        ]
+      },
+      {
+        "observationRef": {
+          "id": "observation.costs",
+          "revision": "r1"
+        },
+        "questionId": "costs",
+        "kind": "question",
+        "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "citations": [
+          {
+            "evidenceRef": {
+              "id": "document.basis",
+              "revision": "r1"
+            },
+            "sectionId": "basis",
+            "startByte": 0,
+            "endByte": 301,
+            "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+            "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.schedule",
+              "revision": "r1"
+            },
+            "sectionId": "schedule",
+            "startByte": 0,
+            "endByte": 459,
+            "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+            "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.resources",
+              "revision": "r1"
+            },
+            "sectionId": "resources",
+            "startByte": 0,
+            "endByte": 380,
+            "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+            "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.quote",
+              "revision": "r1"
+            },
+            "sectionId": "quote",
+            "startByte": 0,
+            "endByte": 350,
+            "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+            "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.progress",
+              "revision": "r1"
+            },
+            "sectionId": "progress",
+            "startByte": 0,
+            "endByte": 345,
+            "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+            "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.forecast",
+              "revision": "r1"
+            },
+            "sectionId": "forecast",
+            "startByte": 0,
+            "endByte": 309,
+            "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+            "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+          }
+        ]
+      },
+      {
+        "observationRef": {
+          "id": "observation.progress",
+          "revision": "r1"
+        },
+        "questionId": "progress",
+        "kind": "question",
+        "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+        "citations": [
+          {
+            "evidenceRef": {
+              "id": "document.basis",
+              "revision": "r1"
+            },
+            "sectionId": "basis",
+            "startByte": 0,
+            "endByte": 301,
+            "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+            "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.schedule",
+              "revision": "r1"
+            },
+            "sectionId": "schedule",
+            "startByte": 0,
+            "endByte": 459,
+            "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+            "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.resources",
+              "revision": "r1"
+            },
+            "sectionId": "resources",
+            "startByte": 0,
+            "endByte": 380,
+            "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+            "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.quote",
+              "revision": "r1"
+            },
+            "sectionId": "quote",
+            "startByte": 0,
+            "endByte": 350,
+            "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+            "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.progress",
+              "revision": "r1"
+            },
+            "sectionId": "progress",
+            "startByte": 0,
+            "endByte": 345,
+            "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+            "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+          },
+          {
+            "evidenceRef": {
+              "id": "document.forecast",
+              "revision": "r1"
+            },
+            "sectionId": "forecast",
+            "startByte": 0,
+            "endByte": 309,
+            "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+            "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+          }
+        ]
+      }
+    ]
+  },
+  "sourceArtifacts": [
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.development",
+        "employeeId": "employee.development-planner"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.plan",
+        "revision": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888",
+        "uri": "urn:sha256:9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888"
+      },
+      "evidence": {
+        "id": "evidence.plan",
+        "revision": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888",
+        "uri": "urn:operator:plan",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "9e0cc5ba05b801932cf9e1f5fdb75b0011bdff9464c77a98ebcf75e3a3488888"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-24T00:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 3264,
+      "accessNotes": "Operator and enrolled development reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    },
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.development",
+        "employeeId": "employee.development-planner"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.corpus",
+        "revision": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d",
+        "uri": "urn:sha256:f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d"
+      },
+      "evidence": {
+        "id": "evidence.corpus",
+        "revision": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d",
+        "uri": "urn:operator:corpus",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "f3f985a487ffb0af8a45d96a4b992fc2b340a362bb861933c1e83161e770252d"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-24T00:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 7811,
+      "accessNotes": "Operator and enrolled development reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    },
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.development",
+        "employeeId": "employee.development-planner"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.policy",
+        "revision": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3",
+        "uri": "urn:sha256:86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3"
+      },
+      "evidence": {
+        "id": "evidence.policy",
+        "revision": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3",
+        "uri": "urn:operator:policy",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "86107a1423790bcc5c1cd36c2c5847995452399c1004fdb1797723f54455dcc3"
+        },
+        "asOf": "2026-11-24T00:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-24T00:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 1237,
+      "accessNotes": "Operator and enrolled development reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    }
+  ],
+  "plan": {
+    "version": "0.1.0",
+    "planRef": {
+      "id": "plan.fixture",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.fixture",
+      "revision": "r1"
+    },
+    "asOfDate": "2026-11-24",
+    "inventoryRef": {
+      "id": "inventory.fixture",
+      "revision": "r1"
+    },
+    "forecastRef": {
+      "id": "forecast.fixture",
+      "revision": "r1"
+    },
+    "costRef": {
+      "id": "cost.fixture",
+      "revision": "r1"
+    },
+    "wellCount": 2,
+    "calendar": {
+      "anchorDate": "2026-11-22",
+      "unit": "elapsed-day"
+    },
+    "horizonDays": "20",
+    "budget": {
+      "amount": "2000",
+      "currency": "USD"
+    },
+    "basis": {
+      "evidenceRef": {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      "sectionId": "basis"
+    },
+    "requiredEvidenceRefs": [
+      {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      {
+        "id": "document.schedule",
+        "revision": "r1"
+      },
+      {
+        "id": "document.resources",
+        "revision": "r1"
+      },
+      {
+        "id": "document.quote",
+        "revision": "r1"
+      },
+      {
+        "id": "document.progress",
+        "revision": "r1"
+      },
+      {
+        "id": "document.forecast",
+        "revision": "r1"
+      }
+    ],
+    "activities": [
+      {
+        "activityId": "A",
+        "label": "Supplied activity A",
+        "wellRefs": [],
+        "duration": {
+          "value": "2",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [],
+        "resourceDemands": [],
+        "phaseId": "preparation",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "B",
+        "label": "Supplied activity B",
+        "wellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          }
+        ],
+        "duration": {
+          "value": "3",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "A"
+        ],
+        "resourceDemands": [
+          {
+            "resourceId": "rig",
+            "quantity": 1
+          }
+        ],
+        "phaseId": "development",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "C",
+        "label": "Supplied activity C",
+        "wellRefs": [
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "duration": {
+          "value": "4",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "A"
+        ],
+        "resourceDemands": [
+          {
+            "resourceId": "rig",
+            "quantity": 1
+          }
+        ],
+        "phaseId": "development",
+        "completionMilestone": false,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      },
+      {
+        "activityId": "D",
+        "label": "Supplied activity D",
+        "wellRefs": [],
+        "duration": {
+          "value": "1",
+          "unit": "elapsed-day"
+        },
+        "predecessorIds": [
+          "B",
+          "C"
+        ],
+        "resourceDemands": [],
+        "phaseId": "handoff",
+        "completionMilestone": true,
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "sectionId": "schedule"
+      }
+    ],
+    "phases": [
+      {
+        "phaseId": "preparation",
+        "label": "Supplied preparation phase"
+      },
+      {
+        "phaseId": "development",
+        "label": "Supplied development phase"
+      },
+      {
+        "phaseId": "handoff",
+        "label": "Supplied handoff phase"
+      }
+    ],
+    "options": [
+      {
+        "optionRef": {
+          "id": "option.two",
+          "revision": "r1"
+        },
+        "label": "two planning availability scenario",
+        "activityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "priorityActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "resourceSetRef": {
+          "id": "rigs.two",
+          "revision": "r1"
+        },
+        "constraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      },
+      {
+        "optionRef": {
+          "id": "option.one",
+          "revision": "r1"
+        },
+        "label": "one planning availability scenario",
+        "activityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "priorityActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "resourceSetRef": {
+          "id": "rigs.one",
+          "revision": "r1"
+        },
+        "constraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "plans",
+        "prompt": "Compare supplied constrained development options and quote assumptions."
+      },
+      {
+        "id": "timeline",
+        "prompt": "Explain sequence, milestones, resource and permit limits without claiming an optimum."
+      },
+      {
+        "id": "costs",
+        "prompt": "Reconcile exact quoted scope and budget without authorizing capital."
+      },
+      {
+        "id": "progress",
+        "prompt": "Distinguish reported schedule/budget/safety/quality actuals from unreported values."
+      }
+    ]
+  },
+  "corpus": {
+    "version": "0.1.0",
+    "corpusRef": {
+      "id": "corpus.fixture",
+      "revision": "r1"
+    },
+    "documents": [
+      {
+        "evidenceRef": {
+          "id": "document.basis",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "inventory",
+        "sections": [
+          {
+            "sectionId": "basis",
+            "text": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.schedule",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "schedule",
+        "sections": [
+          {
+            "sectionId": "schedule",
+            "text": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "constraint",
+        "sections": [
+          {
+            "sectionId": "resources",
+            "text": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "quote",
+        "sections": [
+          {
+            "sectionId": "quote",
+            "text": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.progress",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "actuals",
+        "sections": [
+          {
+            "sectionId": "progress",
+            "text": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "document.forecast",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.fixture",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.fixture",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-24",
+        "sourceStatus": "operator-attested",
+        "kind": "forecast",
+        "sections": [
+          {
+            "sectionId": "forecast",
+            "text": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred."
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "inventoryRef": {
+        "id": "inventory.fixture",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.fixture",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-11-24",
+      "reviewStatus": "operator-reviewed",
+      "wellRefs": [
+        {
+          "id": "well.1",
+          "revision": "r1"
+        },
+        {
+          "id": "well.2",
+          "revision": "r1"
+        }
+      ],
+      "evidenceRef": {
+        "id": "document.basis",
+        "revision": "r1"
+      },
+      "sectionId": "basis"
+    },
+    "forecast": {
+      "forecastRef": {
+        "id": "forecast.fixture",
+        "revision": "r1"
+      },
+      "inventoryRef": {
+        "id": "inventory.fixture",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.fixture",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-11-24",
+      "reviewStatus": "operator-reviewed",
+      "wellRefs": [
+        {
+          "id": "well.1",
+          "revision": "r1"
+        },
+        {
+          "id": "well.2",
+          "revision": "r1"
+        }
+      ],
+      "reportedReserves": {
+        "value": "1000",
+        "unit": "bbl",
+        "classification": "operator-scenario-only"
+      },
+      "evidenceRef": {
+        "id": "document.forecast",
+        "revision": "r1"
+      },
+      "sectionId": "forecast"
+    },
+    "costRef": {
+      "id": "cost.fixture",
+      "revision": "r1"
+    },
+    "resourceSets": [
+      {
+        "resourceSetRef": {
+          "id": "rigs.two",
+          "revision": "r1"
+        },
+        "resources": [
+          {
+            "resourceId": "rig",
+            "unit": "count",
+            "windows": [
+              {
+                "startDay": "0",
+                "endDay": "20",
+                "capacity": 2
+              }
+            ]
+          }
+        ],
+        "bookings": [],
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      },
+      {
+        "resourceSetRef": {
+          "id": "rigs.one",
+          "revision": "r1"
+        },
+        "resources": [
+          {
+            "resourceId": "rig",
+            "unit": "count",
+            "windows": [
+              {
+                "startDay": "0",
+                "endDay": "20",
+                "capacity": 1
+              }
+            ]
+          }
+        ],
+        "bookings": [],
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      }
+    ],
+    "rates": [
+      {
+        "rateId": "rate-A",
+        "activityId": "A",
+        "basisKind": "activity-day",
+        "resourceId": null,
+        "rate": "100",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-B",
+        "activityId": "B",
+        "basisKind": "resource-day",
+        "resourceId": "rig",
+        "rate": "200",
+        "perUnit": "rig-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-C",
+        "activityId": "C",
+        "basisKind": "resource-day",
+        "resourceId": "rig",
+        "rate": "150",
+        "perUnit": "rig-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "rate-D",
+        "activityId": "D",
+        "basisKind": "activity-day",
+        "resourceId": null,
+        "rate": "100",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      },
+      {
+        "rateId": "overhead",
+        "activityId": null,
+        "basisKind": "project-day",
+        "resourceId": null,
+        "rate": "10",
+        "perUnit": "elapsed-day",
+        "currency": "USD",
+        "fixedQuantity": null,
+        "evidenceRef": {
+          "id": "document.quote",
+          "revision": "r1"
+        },
+        "sectionId": "quote"
+      }
+    ],
+    "constraints": [
+      {
+        "constraintId": "permit-window",
+        "kind": "permit",
+        "state": "operator-reported-ready",
+        "activityIds": [
+          "B",
+          "C"
+        ],
+        "notBeforeDay": "0",
+        "notAfterDay": "20",
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      },
+      {
+        "constraintId": "facility-window",
+        "kind": "infrastructure",
+        "state": "operator-reported-ready",
+        "activityIds": [
+          "D"
+        ],
+        "notBeforeDay": "0",
+        "notAfterDay": "20",
+        "evidenceRef": {
+          "id": "document.resources",
+          "revision": "r1"
+        },
+        "sectionId": "resources"
+      }
+    ],
+    "progress": {
+      "asOfDate": "2026-11-24",
+      "activities": [
+        {
+          "activityId": "A",
+          "asOfDate": "2026-11-24",
+          "reportedPercent": "100",
+          "actualStartDay": "0",
+          "actualFinishDay": "2",
+          "reportedCost": "200",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        },
+        {
+          "activityId": "B",
+          "asOfDate": "2026-11-24",
+          "reportedPercent": "0",
+          "actualStartDay": null,
+          "actualFinishDay": null,
+          "reportedCost": "0",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "safety-incidents",
+          "asOfDate": "2026-11-24",
+          "value": "0",
+          "unit": "count",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        },
+        {
+          "metricId": "quality-rework",
+          "asOfDate": "2026-11-24",
+          "value": "0",
+          "unit": "count",
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress"
+        }
+      ]
+    }
+  },
+  "policy": {
+    "version": "0.1.0",
+    "policyRef": {
+      "id": "policy.fixture",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.fixture",
+      "revision": "r1"
+    },
+    "planRef": {
+      "id": "plan.fixture",
+      "revision": "r1"
+    },
+    "currency": "USD",
+    "costRounding": "half-up-cents",
+    "generationPolicy": "operator-priority-earliest-feasible",
+    "requirements": [
+      {
+        "optionRef": {
+          "id": "option.two",
+          "revision": "r1"
+        },
+        "requiredActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "requiredWellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          },
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "requiredRateIds": [
+          "rate-A",
+          "rate-B",
+          "rate-C",
+          "rate-D",
+          "overhead"
+        ],
+        "requiredPhaseIds": [
+          "preparation",
+          "development",
+          "handoff"
+        ],
+        "requiredConstraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      },
+      {
+        "optionRef": {
+          "id": "option.one",
+          "revision": "r1"
+        },
+        "requiredActivityIds": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "requiredWellRefs": [
+          {
+            "id": "well.1",
+            "revision": "r1"
+          },
+          {
+            "id": "well.2",
+            "revision": "r1"
+          }
+        ],
+        "requiredRateIds": [
+          "rate-A",
+          "rate-B",
+          "rate-C",
+          "rate-D",
+          "overhead"
+        ],
+        "requiredPhaseIds": [
+          "preparation",
+          "development",
+          "handoff"
+        ],
+        "requiredConstraintIds": [
+          "permit-window",
+          "facility-window"
+        ]
+      }
+    ],
+    "requiredActualActivityIds": [
+      "A",
+      "B"
+    ],
+    "reportedMetricIds": [
+      "safety-incidents",
+      "quality-rework",
+      "compliance-status",
+      "well-success"
+    ],
+    "requiredReportedMetricIds": [
+      "safety-incidents",
+      "quality-rework"
+    ],
+    "declaredConflicts": []
+  },
+  "evaluatedAt": "2026-11-24T00:00:00.000Z"
+}
