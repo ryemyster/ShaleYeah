@@ -31,6 +31,7 @@ test("exported production inputs survive fixture cleanup and the plain JavaScrip
 			);
 		const result = await run();
 		assert.deepEqual(JSON.parse(result.stdout), {
+			htmlNormalization: "passed",
 			tools: 11,
 			sources: 3,
 			firstQuote: "Acme reported 12 active rigs.",

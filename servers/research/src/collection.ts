@@ -38,105 +38,159 @@ export function validSourceUrl(value: string): boolean {
 	}
 }
 
-export function stripHtmlTags(html: string): string {
-	let result = html;
+const excludedContainers = new Set([
+	"script",
+	"style",
+	"iframe",
+	"object",
+	"applet",
+	"form",
+	"textarea",
+	"button",
+	"select",
+]);
+const rawTextContainers = new Set(["script", "style", "iframe", "textarea"]);
+const htmlSpace = (code: number) => code === 32 || code === 9 || code === 10 || code === 12 || code === 13;
+const asciiLetter = (code: number) => (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+const nameCharacter = (code: number) =>
+	asciiLetter(code) || (code >= 48 && code <= 57) || code === 45 || code === 46 || code === 58 || code === 95;
 
-	// Repeat a regex until no more matches (stable loop for CodeQL)
-	const removeAll = (s: string, re: RegExp): string => {
-		let prev: string;
-		do {
-			prev = s;
-			s = s.replace(re, "");
-		} while (s !== prev);
-		return s;
+function tagName(html: string, start: number) {
+	let cursor = start + 1;
+	while (htmlSpace(html.charCodeAt(cursor))) cursor++;
+	const closing = html[cursor] === "/";
+	if (closing) {
+		cursor++;
+		while (htmlSpace(html.charCodeAt(cursor))) cursor++;
+	}
+	if (!asciiLetter(html.charCodeAt(cursor))) return null;
+	const first = cursor;
+	while (nameCharacter(html.charCodeAt(cursor))) cursor++;
+	return { name: html.slice(first, cursor).toLowerCase(), closing, end: cursor };
+}
+
+function tagEnd(html: string, start: number) {
+	let quote = "";
+	for (let cursor = start; cursor < html.length; cursor++) {
+		const character = html[cursor];
+		if (quote) {
+			if (character === quote) quote = "";
+		} else if (character === '"' || character === "'") quote = character;
+		else if (character === ">") return cursor + 1;
+	}
+	return -1;
+}
+
+function rawTextEnd(html: string, start: number, name: string) {
+	let cursor = start;
+	while (cursor < html.length) {
+		const open = html.indexOf("<", cursor);
+		if (open < 0) return -1;
+		const candidate = tagName(html, open);
+		if (candidate?.closing && candidate.name === name) {
+			const next = html[candidate.end];
+			if (next === undefined || next === ">" || next === "/" || htmlSpace(html.charCodeAt(candidate.end))) {
+				// Scan a tail only after a matching name; unrelated candidates cannot rescan it.
+				return tagEnd(html, candidate.end);
+			}
+		}
+		cursor = candidate?.end ?? open + 1;
+	}
+	return -1;
+}
+
+function plainText(value: string) {
+	const entities: Record<string, string> = {
+		"&nbsp;": " ",
+		"&quot;": '"',
+		"&#39;": "'",
+		"&#x27;": "'",
+		"&#x2F;": "/",
+		"&amp;": "&",
 	};
-
-	// 1) Remove comments, CDATA, processing instructions, DOCTYPE
-	result = removeAll(result, /<!--[\s\S]*?-->/g);
-	result = removeAll(result, /<!\[CDATA\[[\s\S]*?\]\]>/g);
-	result = removeAll(result, /<\?[\s\S]*?\?>/g);
-	result = removeAll(result, /<!DOCTYPE[\s\S]*?>/gi);
-
-	// 2) Kill script/style blocks (comprehensive malformed tag handling)
-	// Handle all possible malformed closing tags including </script\t\n bar>
-	result = removeAll(result, /<\s*script\b[^>]*>[\s\S]*?<\s*\/\s*script[^>]*>/gi);
-	result = removeAll(result, /<\s*style\b[^>]*>[\s\S]*?<\s*\/\s*style[^>]*>/gi);
-	// Also remove any remaining script/style opening tags without proper closing
-	result = removeAll(result, /<\s*script\b[^>]*>/gi);
-	result = removeAll(result, /<\s*style\b[^>]*>/gi);
-
-	// 3) Remove high-risk paired tags
-	const paired = ["iframe", "object", "embed", "applet", "form", "textarea", "button", "select"];
-	for (const tag of paired) {
-		const re = new RegExp(`<\\s*${tag}\\b[\\s\\S]*?<\\s*\\/\\s*${tag}\\s*>`, "gi");
-		result = removeAll(result, re);
+	const decoded = value.replace(/&(?:nbsp|quot|#39|#x27|#x2F|amp);/g, (entity) => entities[entity] ?? entity);
+	const characters: string[] = [];
+	const schemes = ["javascript:", "vbscript:", "data:"];
+	for (const character of decoded) {
+		if (character === "<" || character === ">") continue;
+		characters.push(character);
+		if (character !== ":") continue;
+		for (const scheme of schemes) {
+			if (characters.length < scheme.length) continue;
+			let matches = true;
+			for (let index = 0; index < scheme.length; index++) {
+				if (characters[characters.length - scheme.length + index].toLowerCase() !== scheme[index]) {
+					matches = false;
+					break;
+				}
+			}
+			if (matches) {
+				// Each character is pushed and removed at most once, including nested scheme tokens.
+				characters.length -= scheme.length;
+				break;
+			}
+		}
 	}
+	return characters.join("").replace(/\s+/g, " ").trim();
+}
 
-	// 4) Remove risky single/self-closing tags AND all remaining tags
-	const singles = ["input", "meta", "link", "base", "source", "track"];
-	for (const tag of [...paired, ...singles]) {
-		const re = new RegExp(`<\\s*${tag}\\b[^>]*\\/?>`, "gi");
-		result = removeAll(result, re);
+/** Forward-only plaintext extraction keeps malformed markup from rescanning an entire suffix. */
+export function stripHtmlTags(html: string): string {
+	const chunks: string[] = [];
+	const excluded: string[] = [];
+	let cursor = 0;
+	while (cursor < html.length) {
+		const container = excluded.at(-1);
+		if (container && rawTextContainers.has(container)) {
+			// Comparisons and apparent opening tags inside raw text are not markup boundaries.
+			const end = rawTextEnd(html, cursor, container);
+			if (end < 0) break;
+			cursor = end;
+			excluded.pop();
+			if (!excluded.length) chunks.push(" ");
+			continue;
+		}
+		if (html[cursor] !== "<") {
+			const next = html.indexOf("<", cursor);
+			const end = next < 0 ? html.length : next;
+			if (!excluded.length) chunks.push(html.slice(cursor, end));
+			cursor = end;
+			continue;
+		}
+		const delimited = html.startsWith("<!--", cursor)
+			? { open: 4, close: "-->" }
+			: html.startsWith("<![CDATA[", cursor)
+				? { open: 9, close: "]]>" }
+				: html.startsWith("<?", cursor)
+					? { open: 2, close: "?>" }
+					: null;
+		if (delimited) {
+			const end = html.indexOf(delimited.close, cursor + delimited.open);
+			cursor = end < 0 ? html.length : end + delimited.close.length;
+			continue;
+		}
+		if (html.startsWith("<!", cursor)) {
+			const end = tagEnd(html, cursor + 2);
+			cursor = end < 0 ? html.length : end;
+			continue;
+		}
+		const tag = tagName(html, cursor);
+		if (!tag) {
+			cursor++;
+			continue;
+		}
+		const end = tagEnd(html, tag.end);
+		if (end < 0) break;
+		cursor = end;
+		if (tag.closing) {
+			if (excluded.at(-1) === tag.name) excluded.pop();
+		} else if (excludedContainers.has(tag.name)) {
+			// These HTML containers do not become void elements merely because the opener ends in /.
+			excluded.push(tag.name);
+		}
+		if (!excluded.length) chunks.push(" ");
 	}
-
-	// 4b) Extract text content from safe tags, then remove ALL tags
-	const safeTextTags = [
-		"div",
-		"span",
-		"p",
-		"a",
-		"h1",
-		"h2",
-		"h3",
-		"h4",
-		"h5",
-		"h6",
-		"ul",
-		"ol",
-		"li",
-		"b",
-		"i",
-		"strong",
-		"em",
-	];
-	for (const tag of safeTextTags) {
-		// Extract text content from paired tags before removal
-		const pairedRe = new RegExp(`<\\s*${tag}\\b[^>]*>([\\s\\S]*?)<\\s*\\/\\s*${tag}\\s*>`, "gi");
-		result = result.replace(pairedRe, "$1 ");
-	}
-
-	// Remove dangerous self-closing tags completely
-	const dangerousSingleTags = ["img", "input", "meta", "link", "base", "source", "track"];
-	for (const tag of dangerousSingleTags) {
-		const singleRe = new RegExp(`<\\s*${tag}\\b[^>]*\\/?>`, "gi");
-		result = removeAll(result, singleRe);
-	}
-
-	// 5) Nuke ALL dangerous URL schemes and inline JS vectors (CodeQL-hardened)
-	// Use removeAll pattern to prevent multi-character reintroduction vulnerabilities
-	result = removeAll(result, /(?:javascript|data|vbscript):/gi);
-	result = removeAll(result, /\son\w+\s*=\s*(['"])[\s\S]*?\1/gi);
-	result = removeAll(result, /\son\w+\s*=\s*[^\s'">]+/gi);
-
-	// 6) Remove any remaining tags comprehensively, then single-char strip
-	result = removeAll(result, /<[\s\S]*?>/g); // Any tag with any content including newlines
-	result = removeAll(result, /<[^>]*>/g); // Standard tag removal
-	result = result.replace(/[<>]/g, ""); // Final cleanup of stray brackets
-
-	// 7) Decode safe entities (do NOT decode &lt; or &gt;)
-	result = result
-		.replace(/&nbsp;/g, " ")
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.replace(/&#x27;/g, "'")
-		.replace(/&#x2F;/g, "/")
-		.replace(/&amp;/g, "&"); // last
-
-	// 8) Normalize whitespace
-	return result
-		.replace(/[\r\n\t\f\v]+/g, " ")
-		.replace(/\s+/g, " ")
-		.trim();
+	return plainText(chunks.join(""));
 }
 
 export function fetchUrl(url: string): Promise<FetchResult> {
