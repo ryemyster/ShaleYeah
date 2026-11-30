@@ -188,3 +188,5 @@ Optional export failures increment emitter health.
 [Employee event setup](../../docs/employee-events.md) documents private settings,
 redaction, ordering and independent host review. Client source code imports no
 ADK/provider/evaluation runtime. The installed-wheel check includes these hooks.
+
+The remaining callable-wrapper compatibility registry matches the CI caller owners. Adopted employees, including Infrastructure Planner, run their named-tool, external-peer and protected review/context checks in their owning qualification jobs. The shared client protocol/authentication suites remain required.
