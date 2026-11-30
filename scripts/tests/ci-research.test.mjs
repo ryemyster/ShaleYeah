@@ -20,13 +20,13 @@ test('shared changes and actual merged pushes retain mandatory Research checks',
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('evaluations/shaleyeah_evaluations/research.py')]) {
     assert.equal(plan.full, true);
     assert.equal(plan.units.research, true);
-    assert.equal(plan.callers.length, 2);
+    assert.equal(plan.callers.length, 1);
   }
 });
 test('a missing, skipped or failed Research result cannot hide behind passing roles', () => {
   const plan = planFor('servers/research/src/index.ts');
-  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'success', 'protocol-callers': 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: true, callers: '[]' };
+  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'success', infrastructure: 'skipped', 'protocol-callers': 'skipped' };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: true, infrastructure: false, callers: '[]' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, research: result }, codeRevision, inputs }), /research/);

@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-const callers = ['infrastructure-planner', 'investment-chair'];
+const callers = ['investment-chair'];
 const base = '1'.repeat(40);
 const head = '2'.repeat(40);
 const revision = '3'.repeat(40);
 const units = (...selected) => Object.fromEntries(
-  ['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research'].map((unit) => [unit, selected.includes(unit)]));
+  ['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure'].map((unit) => [unit, selected.includes(unit)]));
 const impact = async (changedPaths, extra = {}) => {
   const { selectImpact } = await import('../ci-impact.mjs');
   return selectImpact({ eventName: 'pull_request', baseSha: base, headSha: head,
@@ -54,6 +54,8 @@ for (const [file, selected, expectedCallers = []] of [
   ['README.md', []],
   ['agents/research-analyst/app/agent.py', ['research']],
   ['servers/research/src/index.ts', ['research']],
+  ['agents/infrastructure-planner/app/agent.py', ['infrastructure']],
+  ['servers/infrastructure/src/index.ts', ['infrastructure']],
 ]) {
   test(`selects actual qualification owners: ${file}`, async () => {
     const plan = await impact([file]);
@@ -96,7 +98,7 @@ for (const file of ['sdk/employee/shaleyeah_employee/context.py', 'sdk/python/sh
   test(`shared or unknown impact remains full: ${file}`, async () => {
     const plan = await impact([file]);
     assert.equal(plan.full, true);
-    assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research'));
+    assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure'));
     assert.deepEqual(plan.callers, callers);
   });
 }

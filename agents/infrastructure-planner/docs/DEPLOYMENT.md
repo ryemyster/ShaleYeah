@@ -1,30 +1,9 @@
-# Deployment
+# Host Infrastructure Planner
 
-This package is an ADK/Python agent. It can run locally, in a container, on Cloud Run, on Agent Runtime, or in another ADK-compatible environment. The Infrastructure MCP backend remains a separate deployable service.
+Install the employee Python wheel and the backend's compiled Node archive with their declared dependencies. Use a local process host, VM, managed runtime or another host satisfying these contracts. Runtime configuration is independent of the hosting target.
 
-## Required Wiring
+Keep source exports, model/backend credential references, context, reviewer enrollment, audit and qualification evidence in private owner-controlled storage. Remote MCP requires authenticated HTTPS and current principal/source grants. `examples/local-http.mjs` uses explicit local access/token/event configuration on hosts that permit a loopback listener. Stdio remains the direct compiled entry point.
 
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `INFRASTRUCTURE_MCP_URL` | No | `http://localhost:3012/mcp` | Infrastructure MCP backend URL |
-| `INFRASTRUCTURE_PLANNER_ADK_MODEL` | No | `gemini-flash-latest` | ADK model for the root agent |
+Use exact source/wheel/archive and dependency-lock receipts before claiming support for a host. The fixture suite establishes no production deployment or live-provider certification.
 
-Provider credentials should come from the deployment environment or secret manager. Do not bake credentials or confidential project data into the image.
-
-## Pair Deployment
-
-Deploy `servers/infrastructure` and `agents/infrastructure-planner` independently. Point the agent at the backend with `INFRASTRUCTURE_MCP_URL`.
-
-```yaml
-services:
-  infrastructure:
-    image: shaleyeah/infrastructure:latest
-    environment:
-      PORT: "3012"
-  infrastructure-planner:
-    image: shaleyeah/infrastructure-planner:latest
-    environment:
-      INFRASTRUCTURE_MCP_URL: http://infrastructure:3012
-```
-
-Before production deployment, verify HITL handling for route approval, construction, capital, ROW/easement, midstream commitments, permit certification, PHMSA/UIC approvals, environmental conclusions, public disclosure, and sensitive memory promotion.
+Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.

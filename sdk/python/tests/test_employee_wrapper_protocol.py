@@ -2,7 +2,9 @@
 
 import asyncio
 import importlib.util
+import json
 import os
+import subprocess
 from pathlib import Path
 from secrets import token_urlsafe
 
@@ -12,9 +14,18 @@ import pytest_asyncio
 from shaleyeah_mcp import MCPClientError
 
 CALLERS = [
-    ("infrastructure-planner", "infrastructure_mcp", "INFRASTRUCTURE", "infrastructure"),
     ("investment-chair", "decision_mcp", "DECISION", "decision"),
 ]
+
+
+def test_callable_wrapper_registry_matches_current_ci_ownership():
+    repo = Path(__file__).resolve().parents[3]
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e",
+         "import { CALLER_ROLES } from './scripts/ci-impact.mjs'; process.stdout.write(JSON.stringify(CALLER_ROLES))"],
+        cwd=repo, check=True, capture_output=True, text=True,
+    )
+    assert [row[0] for row in CALLERS] == json.loads(result.stdout)
 
 
 def caller(role, module):

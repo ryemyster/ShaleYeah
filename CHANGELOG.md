@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Infrastructure Planner employee (#689):** replace source-free engineering heuristics and the second server model runtime with supplied capacity/unit, declared map coverage, exact quote rounding and attributed requirement/conflict packets. Reuse installed model/context/source/evaluation/review components, current rights and separately enrolled private review; add 41 provisional frozen cases, actual native return grading, independent peer and source/wheel/production archive checks.
+
 - **Research HTML collection (#800):** replace the retained helper's repeated backtracking regex passes with forward-only text extraction. Killable regression workers cover malformed markup below the existing source cap; installed JavaScript checks verify the repaired export. Preserve source limits, native role behavior and human review boundaries.
 
 - **Research Analyst employee (#688):** source-bound native research with exact UTF-8 witnesses, truthful dates/coverage/deduplication and preserved disagreements. Use installed model/context/evaluation/review helpers, current operator-file and normalized snapshot rights, separate enrolled exact human review and private recording. Replace the second MCP model runtime and arbitrary output paths; qualify actual native returns, independent peers and installed source/wheel/archive artifacts. Starter labels remain provisional and professional acceptance remains separate.

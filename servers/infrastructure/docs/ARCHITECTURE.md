@@ -1,43 +1,9 @@
 # Architecture
 
-## Role
+The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. A native ADK employee selects original sections and tools on demand. The independent TypeScript MCP backend owns deterministic source reconciliation and the executing private-review boundary. Shared installed model/provider, source, context, evaluation, event and EmployeeReviewSupervisor components provide the common contracts.
 
-`servers/infrastructure` is the TypeScript MCP backend for surface and midstream infrastructure analysis. It is independently runnable and can be used by the Infrastructure Planner ADK agent or another compatible MCP client.
+`app/agent.py` owns the role instructions and configured model. `infrastructure_mcp.py` maps named tools to the installed MCP client. `context_runtime.py` binds durable employee-private context, and `evaluation.py` grades actual returned output against trusted host observations. The backend separates packet calculation, guarded source access, operator configuration, source hooks, tool schemas and exact human review.
 
-## Tool inventory
+Human approval is enforced by the backend's persisted revision-bound workflow and installed qualification. Native tool confirmation or model prose cannot grant approval. The server exposes no human approve/decide tool to the model. Credentials remain separate from prompts, output, audit and retained context.
 
-| Tool | Handler | LLM? | Purpose |
-|------|---------|------|---------|
-| `plan_pipeline` | pipeline module | yes, with fallback | Gathering/transmission routing, capacity, takeaway risk |
-| `size_facilities` | facilities module | yes, with fallback | Batteries, separators, compressors, SWD wells |
-| `estimate_costs` | cost-estimation module | yes, with fallback | Pipeline, facility, compression, and SWD CAPEX |
-| `assess_compliance` | compliance module | yes, with fallback | Permits, approval timeline, environmental risk |
-
-## LLM + fallback pattern
-
-Each tool uses shared `callLLM()` synthesis with deterministic fallback functions exported from the server modules.
-
-## Key exports
-
-`derivePipelinePlan`, `deriveFacilitySizing`, `deriveInfrastructureCostEstimate`, and `deriveComplianceAssessment` are deterministic fallbacks exported for tests and CI-safe behavior.
-
-## Transport modes
-
-- **stdio** (default): used by Claude Desktop and MCP CLI
-- **HTTP** (when `PORT=3012`): `StreamableHTTPServerTransport` — used by the agent fleet
-
-## Data flow
-
-```
-MCP tool call: plan_pipeline | size_facilities | estimate_costs | assess_compliance
-  → callLLM(domain-specific infrastructure prompt)
-  ↘ fallback: deterministic domain module
-  → Return: structured pipeline, facility, cost, or compliance result
-```
-
-## Dependencies
-
-```
-@shaleyeah/server-infrastructure
-  └── @shaleyeah/sdk   (MCPServer, callLLM)
-```
+Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.

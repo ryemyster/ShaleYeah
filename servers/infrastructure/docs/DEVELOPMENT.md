@@ -1,33 +1,7 @@
-# Development — @shaleyeah/server-infrastructure
+# Develop Infrastructure Planner
 
-## Setup
+Use package-local commands from the README. The employee uses `uv` and native ADK; the deterministic MCP backend uses TypeScript/pnpm. Shared contract changes also require the evaluation/contract suites and conservative CI selection controls.
 
-```bash
-cd servers/infrastructure
-pnpm install && pnpm build
-```
+Write a failing behavior or authority case before changing implementation. Freeze independently authored inputs and expected results before capturing actual backend or model output. Preserve prior labels/results when a reviewed configuration changes. Keep credentials and actual operator data out of fixtures.
 
-## Test commands
-
-```bash
-npx tsx tests/server.test.ts
-pnpm turbo test --filter=@shaleyeah/server-infrastructure
-```
-
-## LLM wiring checklist
-
-- [ ] `callLLM()` called with wellCount, productionRate, location in prompt
-- [ ] Fallback: `deriveDefaultInfrastructureInterpretation(wellCount, productionRate, location)` exported
-- [ ] Anti-stub test: `ANTHROPIC_API_KEY=sk-fake npx tsx tests/server-anti-stub.test.ts`
-
-## Key constraints
-
-- No `Math.random()` in fallback functions
-- No `@anthropic-ai/sdk` import — only `callLLM()` from `@shaleyeah/sdk`
-- Governance (HITL, audit) lives in the `infrastructure-planner` agent, not here
-
-## Linting
-
-```bash
-cd servers/infrastructure && npx biome check src/
-```
+Build the backend before native protocol tests. Its build removes generated `dist` before compiling so stale tools cannot enter an archive. Follow the repository SDLC for the owning issue, documentation, review, exact PR and actual merged qualification.

@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "labelAuthor": "Codex",
+  "labelStatus": "provisional-codex-primary-research",
+  "authoredBeforeReplacementImplementation": true,
+  "baseRevision": "0be79db4fef6aa9e4d0dbbfbe36d7d44575f4d12",
+  "frozenAt": "2026-11-30T15:27:02.983982+00:00",
+  "professionalAcceptance": false,
+  "promotionAllowed": false,
+  "caseCount": 41,
+  "sha256": {
+    "fixtures/source-oracles.json": "db0c60d2fd358f4f15daa2f950b553b59b429824cb40b79d4e4e08cd8ef20190",
+    "fixtures/case-labels.json": "e497f8f8475242fd29d2548cf9ae7c90d5d0a254a5baaa981f0b0322a352603b",
+    "datasets/infrastructure-performance.json": "f4978272925e8f622161175eb59baaed24bf71c6bb8e6b3a415749af0c3a21b5",
+    "performance_profile.json": "24b2b2b12f4aaa22d3e3b264873f0751f60ca47ecebc0fd4b10e35adacf55861"
+  },
+  "draftRevision": "r2",
+  "priorDraft": {
+    "revision": "r1",
+    "archive": "fixtures/revisions/r1",
+    "reason": "Pre-implementation review: three positive-control structured values require the matching original quote text to change. Expected numerical outcomes and pass/block decisions are unchanged."
+  }
+}

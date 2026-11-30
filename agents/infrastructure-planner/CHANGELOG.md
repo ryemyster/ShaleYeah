@@ -1,6 +1,13 @@
 # Changelog — @shaleyeah/infrastructure-planner
 
 ## [Unreleased]
+
+### #689
+
+- Add source-bound native Infrastructure work with exact capacity/unit, declared map coverage, quoted costs and source requirement reconciliation.
+- Reuse installed provider/context/evaluation/source/review components, current rights and separate enrolled exact private review.
+- Replace source-free heuristics, the second model runtime, generic dispatch and inline shape-only evaluation; build clean independent artifacts.
+- Add provisional frozen 41-case qualification, actual returned native output and source/wheel/archive verification. Technical fixtures grant no professional authority.
 - #722: Use the installed modern MCP client with a private credential-file reference, bounded calls and validated structured results; remove copied session initialization/serialization and correct the `/mcp` endpoint. Role reasoning and later employee qualification remain separately owned.
 
 

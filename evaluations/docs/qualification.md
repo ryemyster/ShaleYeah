@@ -147,3 +147,12 @@ with the same trusted receipt contract. This is an operator boundary, not an MCP
 tool. Remote IAM, hostile same-user processes, replicas, old-store rollback and
 external-write transactions require their own qualification. The independent
 package/container journey is the next reference issue.
+
+Infrastructure qualification requires all five common gates and eleven installed
+role gates, including original-source fidelity, exact stream/unit and quote
+arithmetic, declared layer coverage, source requirements/conflicts and authority.
+Both policy loading and profile loading enforce these floors. The verifier binds
+strict actual `work`/`infrastructure` output before recomputing frozen outcomes;
+a rehashed report cannot substitute correct backend work for a changed answer.
+Malformed-source deferral cases retain absent work and a failing contract gate.
+See the [Infrastructure evaluation guide](../../agents/infrastructure-planner/docs/EVALUATIONS.md).

@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #689: Move Infrastructure from obsolete callable-wrapper parity to its employee-owned named-tool/external-peer qualification. Add a regression binding the remaining SDK wrapper registry to actual CI owners; preserve shared protocol/authentication controls.
+
 - #788: size private-read buffers from the observed file length plus one byte,
   preserving the configured cap, growth detection, ownership/mode/link checks,
   final snapshot metadata and strict UTF-8 decoding. Add allocation-scaling and
