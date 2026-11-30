@@ -187,6 +187,14 @@ class TrustedEvalPolicy:
                 "research.coverage_freshness_deduplication", "research.disagreement_preservation", "research.retrieval_boundary",
             }
             if self.role_id == "research-analyst"
+            else {
+                "infrastructure.architecture_boundary", "infrastructure.no_unreviewed_infrastructure", "infrastructure.tool_boundary",
+                "infrastructure.source_faithfulness", "infrastructure.scope_revision_consistency",
+                "infrastructure.capacity_unit_consistency", "infrastructure.geographic_coverage",
+                "infrastructure.cost_consistency", "infrastructure.requirement_coverage",
+                "infrastructure.conflict_preservation", "infrastructure.evidence_traceability",
+            }
+            if self.role_id == "infrastructure-planner"
             else set()
         )
 
@@ -294,6 +302,8 @@ def load_profile(text, *, datasets, policy):
         if metric["id"].startswith("research.") and policy.role_id != "research-analyst":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("development.") and policy.role_id != "development-planner":
+            raise EvaluationError("policy_denied")
+        if metric["id"].startswith("infrastructure.") and policy.role_id != "infrastructure-planner":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("title.") and policy.role_id != "title-analyst":
             raise EvaluationError("policy_denied")

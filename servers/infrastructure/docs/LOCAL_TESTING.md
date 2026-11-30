@@ -1,34 +1,7 @@
-# Local Testing — @shaleyeah/server-infrastructure
+# Test Infrastructure locally
 
-## Quick start
+Run the package README's locked lint, coverage and qualification commands. Tests use synthetic operator files, normalized offline API snapshots and offline provider responses. Native and compatible-peer fixtures execute real separate MCP stdio processes; the HTTPX bridge is test-only. Generic and plain JavaScript production clients use compiled stdio output directly.
 
-```bash
-cd servers/infrastructure
-pnpm build
-npx tsx tests/server.test.ts
-```
+From the repository root, run `node servers/infrastructure/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE`. It builds and checks independent source, Python wheels and production Node archives outside the workspace, recording exact artifact/lock/revision hashes. Its eleven required controls include actual-output grading, current source rights, context/review restart and installed qualification. A failure remains a failure; no test is deselected for a restricted host.
 
-## HTTP mode testing
-
-```bash
-# Terminal 1
-PORT=3012 ANTHROPIC_API_KEY=sk-... pnpm start
-
-# Terminal 2
-cd agents/infrastructure-planner
-INFRASTRUCTURE_MCP_URL=http://localhost:3012 npx tsx tests/mcp-client.test.ts
-```
-
-## Anti-stub test
-
-```bash
-ANTHROPIC_API_KEY=sk-fake npx tsx tests/server-anti-stub.test.ts
-```
-
-## Common issues
-
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| `ECONNREFUSED :3012` | Server not started in HTTP mode | `PORT=3012 pnpm start` |
-| Fallback risk level wrong | Location string not matching | Check `deriveDefaultInfrastructureInterpretation()` in `src/index.ts` |
-| Tests fail to import | Build needed | `pnpm build` first |
+Deployed HTTP access policy, real provider dispatch and operator/professional correctness require their own evidence. Technical fixture qualification establishes none of those by itself.

@@ -1,28 +1,7 @@
-# Local Testing
+# Test Infrastructure locally
 
-Run deterministic Python tests from the package:
+Run the package README's locked lint, coverage and qualification commands. Tests use synthetic operator files, normalized offline API snapshots and offline provider responses. Native and compatible-peer fixtures execute real separate MCP stdio processes; the HTTPX bridge is test-only. Generic and plain JavaScript production clients use compiled stdio output directly.
 
-```bash
-cd agents/infrastructure-planner
-uv run pytest
-```
+From the repository root, run `node servers/infrastructure/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE`. It builds and checks independent source, Python wheels and production Node archives outside the workspace, recording exact artifact/lock/revision hashes. Its eleven required controls include actual-output grading, current source rights, context/review restart and installed qualification. A failure remains a failure; no test is deselected for a restricted host.
 
-These tests verify ADK project shape, Python MCP wrapper argument mapping, eval harness shape, and the absence of dangling TypeScript agent files.
-
-## Live MCP Smoke Test
-
-Start the backend separately:
-
-```bash
-cd servers/infrastructure
-PORT=3012 pnpm start
-```
-
-Then run ADK commands from this package with:
-
-```bash
-cd agents/infrastructure-planner
-INFRASTRUCTURE_MCP_URL=http://localhost:3012/mcp INFRASTRUCTURE_MCP_ACCESS_TOKEN_FILE=/path/to/private/mcp-token agents-cli run "Plan pipeline infrastructure for 12 Reeves County wells with 7200 BOPD expected production."
-```
-
-Use evals for behavior quality and HITL boundary checks; use pytest for deterministic code shape and wrapper contracts.
+Deployed HTTP access policy, real provider dispatch and operator/professional correctness require their own evidence. Technical fixture qualification establishes none of those by itself.

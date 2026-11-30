@@ -166,3 +166,5 @@ ran and what still needs qualification.
 Apache License 2.0 - 2025 Ryan McDonald. See [LICENSE](LICENSE).
 
 [Research Analyst](agents/research-analyst/README.md) and [Research MCP](servers/research/README.md) prepare literal source-reported excerpts with exact citations, original dates, coverage gaps and known disagreements. Current source rights, private durable context, configured qualification and separately enrolled human review bind private recording; source reporting does not establish professional or investment approval.
+
+[Infrastructure Planner](agents/infrastructure-planner/README.md) and [Infrastructure MCP](servers/infrastructure/README.md) compare supplied capacity, declared geographic coverage, quoted costs and source-reported constraints. Current source rights, private durable context, configured qualification and separately enrolled exact human review bind private recording. Engineering, field, capital and regulatory decisions remain human owned.

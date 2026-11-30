@@ -1,42 +1,11 @@
-# How Infrastructure Works
+# How Infrastructure work is prepared
 
-## Plain language (12-year-old version)
+The host binds the exact task and three source revisions. The backend checks principal/scope, current read/export rights, byte hashes, source age and private-file policy before and after asynchronous work. It exposes small capacity, facility, quote and requirement views without choosing a route or adopting an option.
 
-Oil and gas doesn't do any good if you can't get it out of the ground and to a buyer. That requires pipelines, processing facilities, and takeaway capacity. In a crowded basin, those might already be there — in a new remote area, you might need to build everything yourself, which costs a fortune.
+Available capacity minus peak demand is calculated exactly for each compatible stream/unit. Layer comparisons retain declared CRS, extent, coverage and dates. Each supplied quote line is multiplied exactly, rounded half-up to cents, then summed and compared with the supplied budget. Missing inputs, revision mismatches and unresolved conflicts remain explicit exceptions.
 
-Infrastructure is like the logistics expert on the deal team. You tell it how many wells you're planning, how much they'll produce, and where they are. It figures out what existing pipeline and processing infrastructure is nearby, whether the takeaway capacity exists, what it'll cost to connect, and how big a risk that creates for your investment.
+The native agent reads original sections and asks the backend for exact UTF-8 quotation witnesses. It supplies a summary and source-reported observations covering each question's required evidence. Each observation repeats its cited quotation literally; the summary remains unverified. The backend returns canonical `work` and `infrastructure` objects in an unreviewed state.
 
-## Technical explanation
+Employee-private context retains exact task, source and work identities under current rights and retention. A separate enrolled human inspects the bound sources, work, context and qualification, requests changes, rejects or approves. The executing backend rechecks the current revision and one-time grant before recording. Restart and retries preserve idempotency; changed or revoked inputs require fresh work and review.
 
-Infrastructure is a stateless MCP tool server. It exposes four focused midstream and surface-infrastructure tools backed by LLM synthesis and deterministic fallbacks.
-
-### Tool inventory
-
-| Tool | What it does |
-|------|-------------|
-| `plan_pipeline` | Gathering/transmission routing, capacity, and takeaway risk |
-| `size_facilities` | Tank batteries, separators, compression, and SWD sizing |
-| `estimate_costs` | Pipeline, facility, compression, and SWD CAPEX |
-| `assess_compliance` | Permits, approval timeline, and environmental risk |
-
-### Request lifecycle
-
-```
-Agent (infrastructure-planner)
-  → MCP tool call: plan_pipeline | size_facilities | estimate_costs | assess_compliance
-      ↓
-  Infrastructure server (src/index.ts)
-      ↓
-  1. callLLM(domain-specific infrastructure prompt)
-     OR deterministic fallback module
-  2. Return: structured pipeline, facility, cost, or compliance output
-```
-
-### Fallback logic
-
-The server exports deterministic fallback functions for pipeline planning, facility sizing, cost estimation, and compliance assessment so CI can verify behavior without external LLM calls.
-
-### Transport modes
-
-- **stdio** (default): pipe-based
-- **HTTP** (when `PORT=3012`): `StreamableHTTPServerTransport` — used by the infrastructure-planner agent
+Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.

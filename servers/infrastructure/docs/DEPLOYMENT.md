@@ -1,59 +1,9 @@
-# Deployment — @shaleyeah/server-infrastructure
+# Host Infrastructure Planner
 
-## Transport modes
+Install the employee Python wheel and the backend's compiled Node archive with their declared dependencies. Use a local process host, VM, managed runtime or another host satisfying these contracts. Runtime configuration is independent of the hosting target.
 
-| Mode | When | Use case |
-|------|------|----------|
-| **stdio** | `PORT` not set | Claude Desktop, MCP CLI |
-| **HTTP** | `PORT=3012` | Agent fleet, Docker, Kong |
+Keep source exports, model/backend credential references, context, reviewer enrollment, audit and qualification evidence in private owner-controlled storage. Remote MCP requires authenticated HTTPS and current principal/source grants. `examples/local-http.mjs` uses explicit local access/token/event configuration on hosts that permit a loopback listener. Stdio remains the direct compiled entry point.
 
-```bash
-# stdio mode
-pnpm build && pnpm start
+Use exact source/wheel/archive and dependency-lock receipts before claiming support for a host. The fixture suite establishes no production deployment or live-provider certification.
 
-# HTTP mode
-PORT=3012 pnpm start
-```
-
-## Environment variables
-
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `ANTHROPIC_API_KEY` | Yes | — | LLM synthesis (Structura Ingenious) |
-| `PORT` | No | stdio | Set to enable HTTP transport (e.g. `3012`) |
-| `DATA_PATH` | No | `./data` | Path to infrastructure data |
-| `LOG_LEVEL` | No | `info` | `debug` \| `info` \| `warn` \| `error` |
-
-## Docker Compose (agent pair)
-
-```yaml
-services:
-  infrastructure:
-    image: shaleyeah/infrastructure:latest
-    environment:
-      PORT: "3012"
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-    ports:
-      - "3012:3012"
-  infrastructure-planner:
-    image: shaleyeah/infrastructure-planner:latest
-    environment:
-      INFRASTRUCTURE_MCP_URL: http://infrastructure:3012
-    depends_on: [infrastructure]
-```
-
-## Kong gateway
-
-```bash
-curl -X POST http://kong:8001/upstreams -d name=infrastructure
-curl -X POST http://kong:8001/upstreams/infrastructure/targets -d target=infrastructure:3012
-curl -X POST http://kong:8001/services -d name=infrastructure -d host=infrastructure
-curl -X POST http://kong:8001/services/infrastructure/routes -d paths[]=/mcp/infrastructure
-```
-
-## Production checklist
-
-- [ ] `ANTHROPIC_API_KEY` set and valid
-- [ ] `PORT=3012` set
-- [ ] Registered with Kong at `/mcp/infrastructure`
-- [ ] Paired with `infrastructure-planner` ADK agent through `INFRASTRUCTURE_MCP_URL`
+Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.

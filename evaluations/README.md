@@ -273,3 +273,20 @@ arithmetic predate replacement implementation. Observed backend outputs and
 native provider traces remain separate from truth labels. See the [role evaluation
 guide](../agents/drilling-engineer/docs/EVALUATIONS.md) for sources, hashes and
 technical/professional limits. No field or well-control approval follows.
+
+## Infrastructure Planner qualification
+
+Infrastructure registers independent capacity/unit, declared geographic coverage,
+quoted-cost rounding, requirement/conflict and original UTF-8 citation checks,
+plus actual returned work, source/revision, architecture, tool and authority gates.
+The shared strict parser accepts exactly `work` and `infrastructure`, or an explicit
+JSON deferral. Installed qualification reparses the actual response and recomputes
+all hard controls from host-observed original inputs and exact packet bindings.
+
+The [41 provisional cases](../agents/infrastructure-planner/docs/EVALUATIONS.md)
+were frozen before replacement implementation. Actual backend captures and native
+provider traces remain separate observations. The installed evaluator imports no
+employee or backend calculator; its wheel retains independent test fixtures.
+Profiles may tighten standards without code but cannot remove mandatory trust
+floors. A fixture pass supplies no route, field, capital, permit or professional
+authority.

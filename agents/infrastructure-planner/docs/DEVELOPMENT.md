@@ -1,29 +1,7 @@
-# Development
+# Develop Infrastructure Planner
 
-Run commands from the agent package:
+Use package-local commands from the README. The employee uses `uv` and native ADK; the deterministic MCP backend uses TypeScript/pnpm. Shared contract changes also require the evaluation/contract suites and conservative CI selection controls.
 
-```bash
-cd agents/infrastructure-planner
-uv run pytest
-```
+Write a failing behavior or authority case before changing implementation. Freeze independently authored inputs and expected results before capturing actual backend or model output. Preserve prior labels/results when a reviewed configuration changes. Keep credentials and actual operator data out of fixtures.
 
-The ADK entrypoint is `app/agent.py`. The Python MCP wrappers are in `app/infrastructure_mcp.py`.
-
-## Backend Pair
-
-Start the Infrastructure MCP backend separately when testing live MCP calls:
-
-```bash
-cd servers/infrastructure
-PORT=3012 pnpm start
-```
-
-The agent reads `INFRASTRUCTURE_MCP_URL`, defaulting to `http://localhost:3012/mcp`.
-
-## Development Rules
-
-- Keep this package independently buildable and extractable.
-- Keep backend changes in `servers/infrastructure`.
-- Add pytest coverage for deterministic Python wrapper behavior.
-- Add ADK eval cases for behavior, tool choice, missing inputs, and HITL boundaries.
-- Do not store secrets, proprietary midstream data, asset details, ROW terms, or environmental studies in checked-in files.
+Build the backend before native protocol tests. Its build removes generated `dist` before compiling so stale tools cannot enter an archive. Follow the repository SDLC for the owning issue, documentation, review, exact PR and actual merged qualification.

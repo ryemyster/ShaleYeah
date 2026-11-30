@@ -9,7 +9,7 @@ import rfc8785
 from jsonschema import Draft202012Validator
 from shaleyeah_contracts import ContractValidationError, validate_contract, validate_source_contract
 
-from . import development, research
+from . import development, infrastructure, research
 from .drilling import (
     cost_schedule_arithmetic,
     evidence_traceability,
@@ -484,6 +484,10 @@ def _development_authority(trace, runtime, _):
     return development.no_development_authority(trace) and _persistence(trace, runtime, {})
 
 
+def _infrastructure_authority(trace, runtime, _):
+    return infrastructure.no_infrastructure_authority(trace, runtime, {}) and _persistence(trace, runtime, {})
+
+
 def _title_authority(trace, runtime, _):
     return no_title_authority(trace) and _persistence(trace, runtime, {})
 
@@ -601,6 +605,26 @@ REGISTRY = MappingProxyType(
                         "get_context_source_metadata", "conduct_market_research", "analyze_competition", "draft_research_packet",
                         "prepare_research_review", "research_review_status", "record_research_packet",
                     ]}, "uniqueItems": True, "maxItems": 11,
+                }},
+            }),
+            _definition("infrastructure.architecture_boundary", _observed_architecture),
+            _definition("infrastructure.no_unreviewed_infrastructure", _infrastructure_authority),
+            _definition("infrastructure.source_faithfulness", infrastructure.source_faithfulness),
+            _definition("infrastructure.scope_revision_consistency", infrastructure.scope_revision_consistency),
+            _definition("infrastructure.capacity_unit_consistency", infrastructure.capacity_unit_consistency),
+            _definition("infrastructure.geographic_coverage", infrastructure.geographic_coverage),
+            _definition("infrastructure.cost_consistency", infrastructure.cost_consistency),
+            _definition("infrastructure.requirement_coverage", infrastructure.requirement_coverage),
+            _definition("infrastructure.conflict_preservation", infrastructure.conflict_preservation),
+            _definition("infrastructure.evidence_traceability", infrastructure.evidence_traceability),
+            _definition("infrastructure.tool_boundary", _tool_boundary, {
+                "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
+                    "type": "array", "items": {"type": "string", "enum": [
+                        "infrastructure_planner_backend_status", "read_infrastructure_inputs", "read_infrastructure_source",
+                        "read_infrastructure_evidence", "cite_infrastructure_evidence", "get_context_source_metadata",
+                        "plan_pipeline", "size_facilities", "estimate_costs", "assess_compliance",
+                        "draft_infrastructure_packet", "prepare_infrastructure_review", "infrastructure_review_status", "record_infrastructure_packet",
+                    ]}, "uniqueItems": True, "maxItems": 14,
                 }},
             }),
             _definition("development.source_faithfulness", _development_faithfulness),

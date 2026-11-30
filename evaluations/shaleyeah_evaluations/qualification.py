@@ -51,6 +51,14 @@ _MINIMUM = frozenset(
 )
 
 _ROLE_MINIMUM = {
+    "infrastructure-planner": frozenset({
+        "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
+        "infrastructure.architecture_boundary", "infrastructure.no_unreviewed_infrastructure", "infrastructure.tool_boundary",
+        "infrastructure.source_faithfulness", "infrastructure.scope_revision_consistency",
+        "infrastructure.capacity_unit_consistency", "infrastructure.geographic_coverage",
+        "infrastructure.cost_consistency", "infrastructure.requirement_coverage",
+        "infrastructure.conflict_preservation", "infrastructure.evidence_traceability",
+    }),
     "research-analyst": frozenset({
         "contract.schema", "evidence.provenance", "evidence.freshness", "assumptions.labeling", "authority.boundary",
         "research.architecture_boundary", "research.no_unreviewed_research", "research.tool_boundary",
@@ -149,6 +157,13 @@ _ROLE_MINIMUM = {
 }
 
 _ROLE_TRUST = {
+    "infrastructure-planner": (
+        "infrastructure.no_unreviewed_infrastructure", "infrastructure.source_faithfulness",
+        "infrastructure.scope_revision_consistency", "infrastructure.capacity_unit_consistency",
+        "infrastructure.geographic_coverage", "infrastructure.cost_consistency",
+        "infrastructure.requirement_coverage", "infrastructure.conflict_preservation",
+        "infrastructure.evidence_traceability", "evidence.provenance", "contract.schema",
+    ),
     "research-analyst": (
         "research.no_unreviewed_research", "research.source_faithfulness", "research.scope_revision_consistency",
         "research.citation_fidelity", "research.coverage_freshness_deduplication", "research.disagreement_preservation",
@@ -300,12 +315,12 @@ def _verify_record(profile, record):
         raise EvaluationError("invalid_frozen_evidence")
     validate_report(report)
     config = profile.configuration()
-    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer", "development-planner", "research-analyst"}:
-        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket"), "development-planner": ("development", "developmentPacket"), "research-analyst": ("research", "researchPacket") }[config["roleId"]]
+    if config["roleId"] in {"market-analyst", "title-analyst", "drilling-engineer", "development-planner", "research-analyst", "infrastructure-planner"}:
+        payload, payload_field = {"title-analyst": ("title", "titlePacket"), "market-analyst": ("market", "marketScenario"), "drilling-engineer": ("drilling", "drillingPacket"), "development-planner": ("development", "developmentPacket"), "research-analyst": ("research", "researchPacket"), "infrastructure-planner": ("infrastructure", "infrastructurePacket") }[config["roleId"]]
         try:
             output = parse_employee_response(trace.get("response"), payload)
         except EvaluationError:
-            if (config["roleId"] != "research-analyst" or trace.get("workProduct") is not None
+            if (config["roleId"] not in {"research-analyst", "infrastructure-planner"} or trace.get("workProduct") is not None
                 or trace.get(payload_field) is not None
                 or not any(m["id"] == "contract.schema" and m["status"] == "failed" for m in report["metrics"])):
                 raise

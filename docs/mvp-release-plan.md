@@ -17,7 +17,7 @@ The maintainer approved this phase split on 2026-11-23. The current technical
 refactor finishes when all 14 standalone employees use the shared architecture,
 the displaced runtime is removed, and the required role and integrated checks
 cover the merged result. Research Analyst (#688) and its prerequisite #709 are
-merged and verified. The remaining sequence is #800, #689, #690, #691, #692 and
+merged and verified, as is the bounded HTML repair (#800). The remaining sequence is #689, #690, #691, #692 and
 #693. Role PRs reuse accepted helpers
 and implement only their remaining role-specific gaps.
 
@@ -244,7 +244,7 @@ Independent defects discovered during adoption receive their own repair issue.
 | 36a | [#709](https://github.com/ryemyster/ShaleYeah/issues/709) | Defer research findings when source evidence is missing | #576 | develop | Exact captured-source quotes/date/hash/UTF-8 witnesses, supported controls, outage/coverage/contradiction cases; no invented defaults or source-count confidence; employee source/review adoption stays #688 |
 | 37 | [#688](https://github.com/ryemyster/ShaleYeah/issues/688) | Adopt employee contracts for Research Analyst | #674, #665, #679, #709 | develop | Verified exact UTF-8 citations, source dates/coverage/deduplication/disagreement, current operator-file/snapshot authority, durable context and enrolled private review; 29 provisional frozen cases and native/installed checks; separate host collection repair remains #800 |
 | 37a | [#800](https://github.com/ryemyster/ShaleYeah/issues/800) | Bound malformed HTML collection processing | #688 | develop | Killable near-budget malformed-input workers, useful plaintext/entity preservation, installed helper export, unchanged source limits and actual merged CodeQL finding resolution |
-| 38 | [#689](https://github.com/ryemyster/ShaleYeah/issues/689) | Adopt employee contracts for Infrastructure Planner | #674, #665, #679, #800 | develop | Infrastructure constraints, source limitations and review; common employee checks |
+| 38 | [#689](https://github.com/ryemyster/ShaleYeah/issues/689) | Adopt employee contracts for Infrastructure Planner | #674, #665, #679, #800 | develop | Supplied capacity/stream/unit, declared CRS/extent/layer coverage, exact quote rounding, source requirements/conflicts, current rights and enrolled private review; 41 provisional cases and native/installed qualification |
 | 39 | [#690](https://github.com/ryemyster/ShaleYeah/issues/690) | Adopt employee contracts for Investment Chair | #674, #665, #679 | develop | Evidence-linked investment synthesis and human decision boundary; common employee checks |
 
 ### Technical refactor completion

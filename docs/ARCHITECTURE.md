@@ -136,7 +136,7 @@ capital authority. Independent package/container results retain their own receip
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
-Infrastructure Planner and Investment Chair. Infrastructure Planner and Investment Chair still need their full employee workflows.
+Infrastructure Planner and Investment Chair. Investment Chair still needs its full employee workflow.
 Fleet qualification and final integrated technical acceptance remain #691/#693.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
@@ -255,3 +255,7 @@ See [configuration and offline qualification](model-providers.md).
 ### Research employee source and review boundary
 
 Research Analyst uses the installed native model/context/evaluation/review components with `servers/research` as its independent source boundary. Host-selected plan/corpus/policy snapshots bind exact file hashes and current source rights. Proposed source-reported statements require literal UTF-8 citation witnesses; coverage, original dates, duplicates and known disagreement remain visible. A separate enrolled human reviews the exact source/work/context/qualification revision before private recording. No professional, investment, publication or memory authority follows. Source/wheel/archive and native-provider controls are part of #688; deployed HTTP policy and actual operator/vendor/professional validation are separate.
+
+### Infrastructure employee source and review boundary
+
+Infrastructure Planner uses installed native model/context/evaluation/review components with `servers/infrastructure` as its independent deterministic source boundary. Exact task and plan/corpus/policy revisions bind available versus rated capacity, compatible peak streams/units, declared CRS/extent/coverage/vintage, quote scope/currency/rounding and source-reported requirements/conflicts. Literal UTF-8 source observations remain attributed and the summary unverified. Current read/export rights and separately enrolled exact human qualification/review gate private recording. Route/layout, construction/field, capital/procurement, ROW/commercial, permit/safety/legal, publication, memory and professional authority stay outside that action. Source/wheel/archive and native fixtures are technical evidence; deployed HTTP policy and real operator/professional correctness require separate evidence.

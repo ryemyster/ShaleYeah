@@ -30,6 +30,7 @@ jobs:
       drilling: ${{ steps.plan.outputs.drilling }}
       development: ${{ steps.plan.outputs.development }}
       research: ${{ steps.plan.outputs.research }}
+      infrastructure: ${{ steps.plan.outputs.infrastructure }}
       qa: ${{ steps.plan.outputs.qa }}
       callers: ${{ steps.plan.outputs.callers }}
     steps:
@@ -66,6 +67,7 @@ jobs:
       drilling: ${{ needs.impact.outputs.drilling == 'true' }}
       development: ${{ needs.impact.outputs.development == 'true' }}
       research: ${{ needs.impact.outputs.research == 'true' }}
+      infrastructure: ${{ needs.impact.outputs.infrastructure == 'true' }}
       callers: ${{ needs.impact.outputs.callers }}
   qa-observed-qualification:
     name: QA observed result qualification
@@ -174,6 +176,8 @@ jobs:
       run: uv sync --project agents/development-planner --locked
     - name: Sync native Research employee
       run: uv sync --project agents/research-analyst --locked
+    - name: Sync native Infrastructure employee
+      run: uv sync --project agents/infrastructure-planner --locked
     - name: Workspace tests on the constrained runner
       run: pnpm turbo test --concurrency=1
     - run: pnpm --dir contracts check:isolation
