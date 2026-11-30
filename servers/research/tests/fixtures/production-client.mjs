@@ -1,12 +1,16 @@
 /** Exercise the synthetic packet through the installed server using only plain JavaScript and MCP. */
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const [settingsFile, entrypoint] = process.argv.slice(2);
 let client;
 try {
+	const { stripHtmlTags } = await import(pathToFileURL(entrypoint).href);
+	assert.equal(stripHtmlTags(`<p>Visible</p>${"<!--".repeat(1000)}`), "Visible");
+	assert.equal(stripHtmlTags('<p title="a > b">Visible</p>'), "Visible");
 	const settings = JSON.parse(await fs.readFile(settingsFile, "utf8"));
 	client = new Client(
 		{ name: "research-production-client", version: "r1" },
@@ -55,6 +59,7 @@ try {
 	assert.equal(packet.research.findings[0].statement, "Acme reported 12 active rigs.");
 	console.log(
 		JSON.stringify({
+			htmlNormalization: "passed",
 			tools: tools.length,
 			sources: inputs.sourceArtifacts.length,
 			firstQuote: packet.research.findings[0].statement,

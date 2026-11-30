@@ -31,6 +31,12 @@ Tools accept references, not arbitrary URLs, files, output paths or credentials.
 
 ## Verify
 
+For host-selected HTML capture, the exported `fetchUrl` and `stripHtmlTags`
+utilities produce plaintext. The parser moves forward through markup, respects
+quoted attributes and omits excluded container content and incomplete markup
+tails. Collection retains separate 1 MiB response and 64 KiB normalized-text
+limits. See [how it works](docs/HOW_IT_WORKS.md) for the collection boundary.
+
 ```sh
 pnpm type-check
 pnpm lint

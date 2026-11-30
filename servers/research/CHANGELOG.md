@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- HTML collection repair (#800): replace repeated backtracking regex passes with forward-only plaintext extraction. Bound malformed-input regression workers, respect quoted tags/raw text/nested exclusions, preserve Unicode and safe entities, and check the exported helper from the production archive. Keep source-size, encoding, rights and review boundaries.
+
 - Research employee (#688): current source snapshots, exact UTF-8 citations, coverage/dates/duplicates/disagreements, installed native context/evaluation and separately enrolled private human review. Delete generic wrappers, inline shape-only evaluation and the server model-synthesis/output-path runtime; retain host collection and both source-bound tool purposes. Provisional synthetic qualification grants no professional, investment, publication or memory authority.
 
 

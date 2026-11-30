@@ -1,5 +1,11 @@
 # Architecture
 
+Research MCP is an independent TypeScript/Node package. It executes source and
+review checks for the separate Python employee or another compatible MCP client.
+The optional host collection helper normalizes bounded HTML with a forward-only
+scan; the host owns its URL/network policy and the resulting export's source
+rights. Collection is separate from the model-visible reference-based tool API.
+
 The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. Native ADK owns reasoning and tool selection. Installed shared packages own model dispatch, bounded durable context, event records, actual-output evaluation and durable human-review transitions. The Research backend owns current source facts and citations.
 
 Three exact JSON snapshots supply the research plan, source corpus and policy. Whole-file SourceArtifact hashes bind the exported bytes to the task/customer/asset/employee scope. Each citation separately hashes the exact decoded UTF-8 section and records quote byte offsets. The backend rejects malformed Unicode, ambiguous occurrences, fabricated spans/hashes, unsupported subjects and paraphrases presented as source-reported facts.

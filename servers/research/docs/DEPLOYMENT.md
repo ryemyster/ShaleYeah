@@ -1,7 +1,29 @@
 # Deployment
 
-Build the package with `uv build --wheel` and install the wheel with its declared dependencies. Configure the owner-only model/event reference files, backend endpoint and private credential reference. Native ADK can run locally, on a VM or with a supported managed runtime. The package does not require a particular cloud or an orchestrator.
+Research MCP runs on Node.js 22.13 or later. Build this package and start the
+compiled stdio entry point with an owner-only source/review configuration:
 
-Persist the context catalog and backend review store on private operator-controlled storage. Supply current source/context grant providers and enrolled reviewer identity independently of model input. Production HTTP hosting must configure the installed MCP server's access policy and TLS boundary; local stdio fixture results do not certify that deployment.
+```sh
+pnpm build
+RESEARCH_CONFIG_FILE=/absolute/private/research.json node dist/index.js
+```
 
-Before permitting private recording, install qualification evidence bound to the actual code revision and inspected packet. Fixture qualification is not professional acceptance or permission to publish source data. Live vendor mapping and source rights require separate verification by the operator.
+Use `pnpm pack` to produce the Node package archive. An independent installation
+must also supply its declared SDK, contract and connector packages from the
+operator's chosen registry or archives. The installed entry point is
+`node_modules/@shaleyeah/server-research/dist/index.js`. Qualification builds the
+standalone source separately. The production-archive check then launches the
+installed compiled package without repository source or development-only tools.
+
+The [separate Python employee](../../../agents/research-analyst/README.md) owns
+ADK and model configuration. Persist the backend's review store and source/grant
+configuration on private operator-controlled storage. A separately authenticated
+enrolled reviewer inspects exact source and work revisions before private
+recording. Install qualification evidence bound to the current code and packet;
+fixture qualification grants no professional or publication authority.
+
+For HTTP hosting, configure the installed MCP access policy and the operator's
+TLS boundary. Local stdio fixtures do not certify deployed HTTP access. The host
+collection utility retains its 1 MiB response and 64 KiB text limits, while the
+host supplies URL/network policy and current source rights. Live vendor mapping,
+operator data and professional acceptance require separate verification.
