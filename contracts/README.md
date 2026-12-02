@@ -192,12 +192,12 @@ delivered by #573; HTTP entry enforcement is #678. Context policy/storage is #57
 review binding and continuation are #673; connector behavior is implemented by [connectors/](../connectors/README.md) under #670. Evaluation
 profiles/results are #666/#667. These contracts currently reference eval profiles.
 
-Existing `sdk/src/contracts.ts` describes TypeScript runtime/tool configuration;
-`sdk/src/canonical-model.ts` describes calculation inputs/results. Neither defines
-these six employee records. Their existing callers remain while #576 inventories
-them and #541/#542/#680/#681 migrate the remaining TypeScript employees; #692
-removes accepted displaced helpers. New employee boundaries consume this package
-rather than copying ad hoc Python/TypeScript schemas.
+The TypeScript SDK's domain schemas describe calculation inputs/results; they
+are distinct from these portable employee records. All fourteen ADK/Python
+employees now consume the shared contracts and installed helpers. SDK 0.4 removes
+the former runtime/configuration records under the explicit
+[public API migration](../sdk/MIGRATION.md). New employee boundaries consume this
+package rather than copying ad hoc Python/TypeScript wire schemas.
 
 `pnpm test` runs identical shared valid/invalid fixtures in both languages with
 a 90% minimum line-coverage gate. CI checks generation drift, build, lint, both

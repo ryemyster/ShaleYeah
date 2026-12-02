@@ -18,6 +18,15 @@ for archive in (root / "npm").glob("*.tgz"):
             assert not member.issym() and not member.islnk()
             assert ".." not in name.parts and not name.is_absolute()
             assert name.parts[0] == "package"
+            # The SDK guide is one reviewed file, not an additional content directory.
+            if member.name == "package/MIGRATION.md":
+                assert archive.name.startswith("shaleyeah-sdk-")
+                assert member.isfile()
+                sdk_manifest = json.loads(
+                    package.extractfile("package/package.json").read()
+                )
+                assert sdk_manifest["name"] == "@shaleyeah/sdk"
+                continue
             assert name.parts[1] in {
                 "dist",
                 "examples",
@@ -29,19 +38,33 @@ for archive in (root / "npm").glob("*.tgz"):
             if name.parts[1] == "shaleyeah_contracts":
                 assert name.parts[2] == "schemas"
             assert not any(
-                part in {".env", ".agents", "tests", "data", "node_modules"} for part in name.parts
+                part in {".env", ".agents", "tests", "data", "node_modules"}
+                for part in name.parts
             )
-with zipfile.ZipFile(next((root / "wheels").glob("shaleyeah_geologist_adk-*.whl"))) as wheel:
-    assert all(name.startswith("app/") or ".dist-info/" in name for name in wheel.namelist())
+with zipfile.ZipFile(
+    next((root / "wheels").glob("shaleyeah_geologist_adk-*.whl"))
+) as wheel:
+    assert all(
+        name.startswith("app/") or ".dist-info/" in name for name in wheel.namelist()
+    )
     for name in wheel.namelist():
         if name.startswith("app/"):
             assert name.endswith(".py") or name in {
-                "app/reference/performance_profile.json", "app/reference/geologist-performance.json",
-                "app/reference/qualification_policy.json", "app/reference/baseline-reports.json"}, name
-    assert not any(name.endswith((".sqlite", ".db", ".env", ".pyc")) for name in wheel.namelist())
+                "app/reference/performance_profile.json",
+                "app/reference/geologist-performance.json",
+                "app/reference/qualification_policy.json",
+                "app/reference/baseline-reports.json",
+            }, name
+    assert not any(
+        name.endswith((".sqlite", ".db", ".env", ".pyc")) for name in wheel.namelist()
+    )
     profile = load_profile(
         wheel.read("app/reference/performance_profile.json"),
-        datasets={"geologist.performance": wheel.read("app/reference/geologist-performance.json")},
+        datasets={
+            "geologist.performance": wheel.read(
+                "app/reference/geologist-performance.json"
+            )
+        },
         policy=TrustedEvalPolicy("geologist"),
     )
     policy = load_qualification_policy(

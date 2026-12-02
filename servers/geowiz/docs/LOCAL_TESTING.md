@@ -42,6 +42,12 @@ compatible external MCP, context/qualified-review recovery and archive checks.
 It needs Python 3.12/uv plus Node/npm; it runs no paid model calls. For the separate
 container gate and reproducible reports, see [reference proof](../../../docs/reference-packages.md).
 
+Archive controls allow the SDK's root `MIGRATION.md` as a regular file only when
+both its archive and package identity match the SDK. The negative controls first
+require a passing unmodified bundle, then reject private files, links, changed
+dataset bytes, foreign-package guides, nested content, directory substitutions
+and a spoofed SDK archive name.
+
 | Symptom | Next step |
 | --- | --- |
 | Explicit trust/config error | Follow HTTP access setup or use managed STDIO with PORT unset |

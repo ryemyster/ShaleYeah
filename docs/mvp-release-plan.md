@@ -17,8 +17,7 @@ The maintainer approved this phase split on 2026-11-23. The current technical
 refactor finishes when all 14 standalone employees use the shared architecture,
 the displaced runtime is removed, and the required role and integrated checks
 cover the merged result. Research Analyst (#688) and its prerequisite #709 are
-merged and verified, as is the bounded HTML repair (#800). Infrastructure (#689) is accepted through PR #805 at `04ad4c8`, with all 18 actual merged CI jobs passing. Investment Chair (#690) is accepted through PR #806 at `d69727b`, with all 18 required actual merged CI jobs passing. The remaining sequence is #691, #692 and
-#693. Role PRs reuse accepted helpers
+merged and verified, as is the bounded HTML repair (#800). Infrastructure (#689) is accepted through PR #805 at `04ad4c8`, with all 18 actual merged CI jobs passing. Investment Chair (#690) is accepted through PR #806 at `d69727b`, with all 18 required actual merged CI jobs passing. Fleet CI (#691) is accepted through PR #807 at `55218ea`, with all 18 actual merged CI jobs passing and fourteen fresh role results. The remaining sequence is #692 and #693. Role PRs reuse accepted helpers
 and implement only their remaining role-specific gaps.
 
 The optional Chief of Staff pilot (#676), human MVP acceptance (#694) and

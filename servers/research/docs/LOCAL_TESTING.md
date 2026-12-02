@@ -12,3 +12,15 @@ JavaScript production client checks the compiled archive's exported normalizer;
 it runs after development-only tools have been removed from the installation.
 
 The test-only stdio adapter runs a real separate backend process through the installed MCP client without opening a local listener. This qualifies the declared source/tool/review path, not production HTTP access. Synthetic files and offline model/source fixtures establish technical behavior only; live vendor rights, actual operator truth and professional acceptance remain unverified.
+
+
+The HTTP example's policy r2 is checked against the configured public tool
+registry, including read/review/record scopes:
+
+```sh
+pnpm exec node --import tsx --test tests/http-access-policy.test.ts
+```
+
+This checks source configuration without starting the launcher. Full declared
+HTTP transport/principal/source/review qualification remains part of the final
+whole-candidate acceptance in #693.

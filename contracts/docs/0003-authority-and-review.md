@@ -270,10 +270,13 @@ the existing review references. If interoperable new business fields are needed,
 publish a reviewed new schema version using the package compatibility rules;
 do not smuggle fields into closed 0.1.0 records or treat metadata as authority.
 
-## Current gaps, implementation owners and deletion
+## Original gap inventory and current disposition
 
-Current evidence was verified locally on develop `c56c750444cd067db3b5367e661282e68db2a7c2`.
-The following behavior is not approved remote/protected-action enforcement:
+This table records the ADR baseline at develop `c56c750444cd067db3b5367e661282e68db2a7c2`.
+The owning context, review, ingress and role issues subsequently supplied their
+executing implementations. SDK 0.4 removes the displaced runtime; see the
+[public migration](../../sdk/MIGRATION.md) and [current architecture](../../docs/ARCHITECTURE.md).
+These historical gaps do not describe an available SDK 0.4 runtime API:
 
 | Verified path | Gap | Implementation owner |
 | --- | --- | --- |
@@ -290,9 +293,10 @@ positive and negative scenarios, including direct backend invocation, with
 side-effect counters and restart/concurrency tests where relevant. CI fixtures
 need no external credentials; optional live claims require separate evidence.
 
-This policy artifact replaces pending design statements, not active runtimes.
-Do not delete still-used callers solely because this ADR exists. Inventory #576,
-remaining role migrations and final cleanup #692 own replacement/removal. No
+This policy specified the replacement boundary; its existence alone did not
+authorize deletion. Inventory #576, accepted role migrations and the refreshed
+#692 caller/public API audit establish removal. Required current source, review,
+audit and failure controls remain in the installed implementations. No
 new IAM framework, custom crypto, mandatory database/provider/warehouse, cloud
 deployment or fleet rewrite is introduced here. No existing enforcement gap is
 advertised as fixed until its owning integration tests pass.

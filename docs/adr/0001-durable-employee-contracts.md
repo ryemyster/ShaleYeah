@@ -38,24 +38,28 @@ job or policy changes.
 
 ## Current evidence and gaps
 
-These files were verified locally against the starting checkout. Target
-capabilities remain in their owning implementation issues.
+This table records the original starting-checkout evidence. Current role,
+context, review and provider implementations are described in the
+[current architecture](../ARCHITECTURE.md). All fourteen employees now use
+ADK/Python; SDK 0.4 retires the original custom runtime under the
+[public migration](../../sdk/MIGRATION.md). The table remains historical design evidence.
 
 | Evidence | Current behavior | Follow-on owner |
 | --- | --- | --- |
 | [Geologist](../../agents/geologist/app/agent.py), [MCP wrapper](../../agents/geologist/app/geowiz_mcp.py) | ADK/Python calls configured Geowiz through HTTP; no Geowiz TypeScript source import | #679, #674 |
 | [Manifest](../../agents/geologist/agents-cli-manifest.yaml) | In-memory sessions and no deployment target | #672, #673, #674 |
 | [Geologist](../../agents/geologist/app/agent.py) | Finding-save tool requests ADK confirmation; default model uses a moving `latest` alias | #573, #673, #669, #577 |
-| [SDK contracts](../../sdk/src/contracts.ts) | TypeScript/Zod runtime configuration includes provider/transport settings; not the future language-neutral employee contract set | #568, #572 |
-| [Context store](../../sdk/src/context-store.ts) | Process-local map loses state on restart; a namespace alone is not access enforcement | #571, #672, #573 |
+| [SDK contracts](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/contracts.ts) | TypeScript/Zod runtime configuration includes provider/transport settings; not the future language-neutral employee contract set | #568, #572 |
+| [Context store](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/context-store.ts) | Process-local map loses state on restart; a namespace alone is not access enforcement | #571, #672, #573 |
 | [LLM client](../../sdk/src/llm-client.ts) | Server synthesis uses an Anthropic-specific client; changing the agent model alone does not prove BYO-provider support | #669 |
 | [MCP server](../../sdk/src/mcp-server.ts) | Transport/session lifecycle belongs to the current SDK implementation | #668, #678, #677 |
 | [Orchestrator](../../orchestrator/src/index.ts) | Version-constant stub with no workflow | #675, #676 |
 
-Ten agents have ADK manifests. Economist, Reservoir Engineer, Reporter and QA
-retain TypeScript implementations. Their migrations and shared-runtime removal
-stay in #541/#542/#680/#681/#576/#692. Existing shape tests and confirmation flags
-do not establish durable authenticated professional review.
+At that baseline, ten agents had ADK manifests and Economist, Reservoir Engineer,
+Reporter and QA retained TypeScript implementations. All fourteen role migrations
+are now merged. Runtime removal/public compatibility is #692; final whole-candidate
+technical qualification is #693. The original policy and ownership requirements
+remain in force.
 
 ## Durable contracts
 
