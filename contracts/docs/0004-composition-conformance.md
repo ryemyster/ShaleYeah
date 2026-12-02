@@ -80,7 +80,7 @@ changing a library version alone does not change its selected protocol era.
 | Employee records | Canonical JSON Schema 2020-12, `contractVersion: "0.1.0"`; [schema](../shaleyeah_contracts/schemas/employee-0.1.0.schema.json) and both validators | Only this exact employee version is implemented; structural comparisons do not authenticate or execute |
 | MCP tool protocol | `2026-07-28`, self-contained requests; stdio and Streamable HTTP | #722 owns actual modern client/server, protected workflow and extraction receipts; initialized legacy protocols and optional extensions are not selected |
 | TypeScript MCP | [sdk/package.json](../../sdk/package.json) pins server/client 2.3.1 and Node adapter 2.1.1; [workspace lock](../../pnpm-lock.yaml) records exact dependencies | Explicit modern serving/client options required; supported SDK legacy modes do not qualify our profile |
-| Python MCP callers | [client metadata](../../sdk/python/pyproject.toml) pins MCP 2.3.0 and HTTPX2 2.13.1; all 11 Python employees declare client 0.3.0 directly or through employee helpers; the nine basic callers use its shared configuration loader | Connection compatibility does not qualify a job; each adoption issue must establish its own source/context/review, independent operation and job-quality proof |
+| Python MCP callers | [client metadata](../../sdk/python/pyproject.toml) pins MCP 2.3.0 and HTTPX2 2.13.1; all fourteen ADK/Python employees declare client 0.3.0 directly or through installed employee helpers and use shared connection configuration | Connection compatibility does not qualify a job; each adoption issue must establish its own source/context/review, independent operation and job-quality proof |
 | Reference ADK | Same Geologist lock resolves `google-adk` 2.4.0 | ADK is our authoring choice, not a requirement imposed on external employees |
 | A2A | Deferred: no configured `RemoteA2aAgent`/`to_a2a` path or `a2a-sdk` in the reference lock | No A2A transport/version is certified by this PR |
 
@@ -262,14 +262,16 @@ affected compositions plus the same job/context/trust/eval cases, and retain
 rollback evidence. Business schema changes use the package's explicit version
 rules; never rewrite payloads silently to make an old validator accept them.
 
-## Retained paths, deletion and downstream ownership
+## Original migration inventory and current boundaries
 
-No runtime path is displaced by this specification. Keep these active paths until
-their replacements pass the required compositions; delete displaced helpers,
-fixtures, commands and guidance in the replacement PR rather than alongside a
-new parallel production path:
+This specification did not itself displace a runtime. The table records its
+starting inventory and the issues assigned to implement each boundary. Accepted
+role migrations now supply all fourteen installed ADK/Python employees; SDK 0.4
+removes the obsolete custom runtime under the explicit
+[public API migration](../../sdk/MIGRATION.md). Current implementations and their
+qualification evidence remain subject to the conformance requirements above.
 
-| Retained path / gap | Replacement and deletion owner |
+| Original path / gap | Replacement and deletion owner |
 | --- | --- |
 | [Shared MCP base](../../sdk/src/mcp-server.ts): #668 per-session lifecycle, #677 declared-schema/structured-success/genuine-failure checks, #678 entry authority and #574 correlated metadata/protocol-only stdout | #671/role owners qualify actual output schemas; #674 proves extraction and required composition; events do not supply domain authority |
 | [Geologist Python wrapper](../../agents/geologist/app/geowiz_mcp.py): initializes per call; #677 validates selected advertised schemas and preserves structured/error evidence with bounded legacy text compatibility | #679 supplies an installed reusable client and deletes copied transport; #671/#674 qualify actual role schemas/reference composition; retain role tool mappings with their own tests |
