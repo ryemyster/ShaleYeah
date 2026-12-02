@@ -177,8 +177,9 @@ For model-assisted tools, test these boundaries before implementation:
 - A missing provider key or unavailable source produces an explicit failure or
   deferral, not fabricated data presented as analysis.
 
-The [existing Geowiz tests](servers/geowiz/tests/server.test.ts) show current
-invocation and missing-key checks. Mock/placeholder processor fixtures are not
+The [Geowiz provider tests](servers/geowiz/tests/model-provider-boundary.test.ts)
+check explicit model selection, missing configuration and provider failure.
+Mock/placeholder processor fixtures are not
 professional format qualification; #671/#674 supply reference evidence.
 
 ## Adding a new agent
@@ -212,7 +213,8 @@ await test("does the thing", () => {
 ```
 
 From `servers/geowiz`, run a single TypeScript file with
-`pnpm exec tsx tests/server.test.ts`; use `pnpm test` for the package suite.
+`pnpm exec node --import tsx --test tests/model-provider-boundary.test.ts`;
+use `pnpm test` for the package suite.
 From `agents/geologist`, run a single Python file with
 `uv run --frozen pytest tests/test_adk_project_shape.py`.
 
