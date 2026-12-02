@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-const callers = [];
 const base = '1'.repeat(40);
 const head = '2'.repeat(40);
 const revision = '3'.repeat(40);
@@ -28,7 +27,7 @@ test('workspace feedback has an independent job before the final required gate',
   assert.ok(lines.includes('    name: PR checks'), 'Preserve the protected check identity');
 });
 
-for (const [file, selected, expectedCallers = []] of [
+for (const [file, selected] of [
   ['agents/geologist/app/agent.py', ['geologist', 'reporter']],
   ['servers/geowiz/src/index.ts', ['geologist', 'reporter']],
   ['agents/reporter-agent/docs/ARCHITECTURE.md', ['reporter']],
@@ -61,7 +60,6 @@ for (const [file, selected, expectedCallers = []] of [
     const plan = await impact([file]);
     assert.equal(plan.full, false);
     assert.deepEqual(plan.units, units(...selected));
-    assert.deepEqual(plan.callers, expectedCallers);
     assert.equal(plan.codeRevision, revision);
     assert.equal(plan.baseSha, base);
     assert.equal(plan.headSha, head);
@@ -73,7 +71,6 @@ test('the last thin caller has a required native role owner', async () => {
   for (const file of ['agents/investment-chair/app/agent.py', 'servers/decision/src/index.ts']) {
     const plan = await impact([file]);
     assert.equal(plan.full, false);
-    assert.deepEqual(plan.callers, []);
     assert.deepEqual(plan.units, units('investment'));
   }
 });
@@ -83,7 +80,6 @@ test('combines consumers deterministically without duplicate caller work', async
     'servers/research/src/index.ts', 'agents/research-analyst/app/agent.py'];
   const plan = await impact(files);
   assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'research'));
-  assert.deepEqual(plan.callers, []);
   assert.deepEqual(plan, await impact([...files].reverse()));
 });
 
@@ -99,7 +95,6 @@ for (const file of ['sdk/employee/shaleyeah_employee/context.py', 'sdk/python/sh
     const plan = await impact([file]);
     assert.equal(plan.full, true);
     assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment'));
-    assert.deepEqual(plan.callers, callers);
   });
 }
 
@@ -171,7 +166,6 @@ test('Actions command emits the same revision-bound plan and excludes event body
   const outputs = readFileSync(githubOutput, 'utf8');
   assert.ok(outputs.includes(`plan=${JSON.stringify(plan)}\n`));
   assert.ok(outputs.includes('geologist=false\n'));
-  assert.ok(outputs.includes('callers=[]\n'));
   assert.ok(!outputs.includes('PRIVATE_EVENT_BODY_FIXTURE'));
   assert.throws(() => runImpact({ argv: ['--repo', fixture.root, '--output', `${output}.bad`],
     env: { GITHUB_SHA: head }, write: () => {} }), /revision/);
@@ -187,6 +181,5 @@ test('missing or malformed event payload schedules full verification', async (t)
     const plan = runImpact({ argv: ['--repo', fixture.root, '--output', path.join(fixture.root, 'plan.json')],
       env: { GITHUB_EVENT_NAME: 'pull_request', GITHUB_SHA: fixture.initial, GITHUB_EVENT_PATH: eventPath }, write: () => {} });
     assert.equal(plan.full, true);
-    assert.deepEqual(plan.callers, callers);
   }
 });

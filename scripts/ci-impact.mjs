@@ -3,40 +3,15 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { EMPLOYEE_UNITS } from './ci-units.mjs';
 
-export const CALLER_ROLES = Object.freeze([]);
-export const UNIT_NAMES = Object.freeze(['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment']);
-export const PLAN_KIND = 'shaleyeah.ci-impact/v1';
+export const UNIT_NAMES = Object.freeze(EMPLOYEE_UNITS.map(({ unit }) => unit));
+export const PLAN_KIND = 'shaleyeah.ci-impact/v2';
 export const isRevision = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 
-const agentOwners = {
-  geologist: ['geologist', 'reporter'], 'reporter-agent': ['reporter'],
-  economist: ['economist'], 'quality-assurance': ['qa'],
-  'reservoir-engineer': ['reservoir'],
-  'risk-analyst': ['risk'],
-  'legal-analyst': ['legal'],
-  'market-analyst': ['market'],
-  'title-analyst': ['title'],
-  'drilling-engineer': ['drilling'],
-  'development-planner': ['development'],
-  'research-analyst': ['research'],
-  'infrastructure-planner': ['infrastructure'],
-  'investment-chair': ['investment'],
-};
-const serverOwners = {
-  geowiz: ['geologist', 'reporter'], reporter: ['reporter'], econobot: ['economist'],
-  'qa-server': ['qa'], 'curve-smith': ['reservoir'],
-  'risk-analysis': ['risk'],
-  legal: ['legal'],
-  market: ['market'],
-  title: ['title'],
-  drilling: ['drilling'],
-  development: ['development'],
-  research: ['research'],
-  infrastructure: ['infrastructure'],
-  decision: ['investment'],
-};
-const serverCallers = {};
+const owners = (unit) => unit.unit === 'geologist' ? ['geologist', 'reporter'] : [unit.unit];
+const agentOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.agentDir), owners(unit)]));
+const serverOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.serverDir), owners(unit)]));
 const documentationPaths = new Set(['README.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
   'docs/ci.md', 'docs/sdlc.md', 'docs/mvp-release-plan.md', 'docs/legacy-migration-ledger.md']);
 const sharedRoots = ['sdk/', 'contracts/', 'connectors/', 'evaluations/', '.github/', 'scripts/'];
@@ -52,10 +27,9 @@ export function selectImpact({ eventName, baseSha, headSha, codeRevision, change
   const plan = { kind: PLAN_KIND, eventName: ['pull_request', 'push', 'workflow_dispatch'].includes(eventName)
     ? eventName : 'unknown', codeRevision, baseSha: isRevision(baseSha) ? baseSha : null,
   headSha: isRevision(headSha) ? headSha : null, full: false,
-  units: Object.fromEntries(UNIT_NAMES.map((unit) => [unit, false])), callers: [],
+  units: Object.fromEntries(UNIT_NAMES.map((unit) => [unit, false])),
   changedPathCount: Array.isArray(changedPaths) ? new Set(changedPaths).size : 0, reasons: [] };
   const reasons = new Set();
-  const selectedCallers = new Set();
   const full = (reason) => { plan.full = true; reasons.add(reason); };
   if (plan.eventName !== 'pull_request') full('full_event');
   if (!plan.baseSha || !plan.headSha || !Array.isArray(changedPaths) || !changedPaths.length) full('unavailable_comparison');
@@ -65,19 +39,15 @@ export function selectImpact({ eventName, baseSha, headSha, codeRevision, change
     const agent = /^agents\/([^/]+)\//.exec(file)?.[1];
     const server = /^servers\/([^/]+)\//.exec(file)?.[1];
     const owners = agent ? own(agentOwners, agent) : own(serverOwners, server);
-    const caller = agent && CALLER_ROLES.includes(agent) ? agent : own(serverCallers, server);
-    if (owners !== undefined || caller) {
-      for (const owner of owners ?? []) { plan.units[owner] = true; reasons.add(`unit:${owner}`); }
-      if (caller) { selectedCallers.add(caller); reasons.add('protocol_caller'); }
-      if (!owners?.length && !caller) reasons.add('workspace_owner');
+    if (owners !== undefined) {
+      for (const owner of owners) { plan.units[owner] = true; reasons.add(`unit:${owner}`); }
     } else if (!agent && !server && documentationPaths.has(file)) {
       reasons.add('documentation');
     } else full('unknown_path');
   }
   if (plan.full) {
     plan.units = Object.fromEntries(UNIT_NAMES.map((unit) => [unit, true]));
-    plan.callers = [...CALLER_ROLES];
-  } else plan.callers = CALLER_ROLES.filter((role) => selectedCallers.has(role));
+  }
   plan.reasons = [...reasons].sort();
   return plan;
 }
@@ -101,21 +71,24 @@ export function inspectImpact({ repoRoot, eventName, baseSha, headSha, codeRevis
   return selectImpact({ ...args, changedPaths });
 }
 
-export function runImpact({ argv = process.argv.slice(2), env = process.env,
-  write = (text) => console.log(text) } = {}) {
-  const { values } = parseArgs({ args: argv, options: { repo: { type: 'string' }, output: { type: 'string' } } });
-  if (!values.output) throw new Error('missing_plan_output');
-  const repoRoot = values.repo ?? process.cwd();
+export function inspectEnvironmentImpact({ repoRoot = process.cwd(), env = process.env } = {}) {
   let event = {};
   try { event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')); } catch { /* Full fallback for unavailable event input. */ }
   const codeRevision = env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'],
     { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe' }).trim();
-  const plan = inspectImpact({ repoRoot, eventName: env.GITHUB_EVENT_NAME,
+  return inspectImpact({ repoRoot, eventName: env.GITHUB_EVENT_NAME,
     baseSha: event?.pull_request?.base?.sha, headSha: event?.pull_request?.head?.sha, codeRevision });
+}
+
+export function runImpact({ argv = process.argv.slice(2), env = process.env,
+  write = (text) => console.log(text) } = {}) {
+  const { values } = parseArgs({ args: argv, options: { repo: { type: 'string' }, output: { type: 'string' } } });
+  if (!values.output) throw new Error('missing_plan_output');
+  const plan = inspectEnvironmentImpact({ repoRoot: values.repo ?? process.cwd(), env });
   mkdirSync(path.dirname(values.output), { recursive: true });
   writeFileSync(values.output, `${JSON.stringify(plan, null, 2)}\n`);
   if (env.GITHUB_OUTPUT) {
-    const outputs = { plan: JSON.stringify(plan), callers: JSON.stringify(plan.callers),
+    const outputs = { plan: JSON.stringify(plan),
       ...Object.fromEntries(UNIT_NAMES.map((unit) => [unit, String(plan.units[unit])])) };
     appendFileSync(env.GITHUB_OUTPUT, `${Object.entries(outputs).map(([key, value]) => `${key}=${value}`).join('\n')}\n`);
   }

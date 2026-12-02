@@ -14,7 +14,6 @@ test('Legal agent and backend changes select full employee qualification instead
     assert.equal(plan.full, false);
     assert.equal(plan.units.legal, true);
     assert.deepEqual(Object.entries(plan.units).filter(([, selected]) => selected).map(([unit]) => unit), ['legal']);
-    assert.deepEqual(plan.callers, []);
   }
 });
 
@@ -22,15 +21,13 @@ test('full push/manual and shared inputs require Legal independently of the rema
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('CHANGELOG.md', 'workflow_dispatch'), planFor('evaluations/shaleyeah_evaluations/legal.py')]) {
     assert.equal(plan.full, true);
     assert.equal(plan.units.legal, true);
-    assert.equal(plan.callers.length, 0);
-    assert.ok(!plan.callers.includes('legal-analyst'));
   }
 });
 
 test('other passing roles, missing Legal results or false reusable flags cannot waive selected qualification', () => {
   const plan = planFor('servers/legal/src/index.ts');
-  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'success', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'skipped', 'protocol-callers': 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: true, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false, callers: '[]' };
+  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'success', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'skipped' };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: true, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, legal: result }, codeRevision, inputs }), /legal/);
@@ -45,11 +42,11 @@ test('hosted Legal job keeps native HTTP, external, installed, artifact and trac
   assert.ok(end > start);
   const job = workflow.slice(start, end);
   assert.match(job, /if: inputs\.legal/);
-  assert.match(job, /uv run --locked pytest -q --cov=app --cov-fail-under=90/);
+  assert.match(job, /uv run --locked pytest tests -q --cov=app --cov-fail-under=90/);
   assert.match(job, /run: pnpm --dir servers\/legal test/);
   for (const step of ['grade_local_google.py', 'verify_cli_grade.py', 'check-extraction.mjs', 'check-containers.py']) assert.ok(job.includes(step));
   assert.doesNotMatch(job, /continue-on-error|--deselect|--ignore|test-name-pattern/);
-  assert.match(workflow, /needs: \[economist, reservoir, risk, legal, market, title, drilling, development, research, infrastructure, investment, protocol-callers, reference, reporter\]/);
+  assert.match(workflow, /needs: \[economist, reservoir, risk, legal, market, title, drilling, development, research, infrastructure, investment, reference, reporter\]/);
 });
 
 test('the reusable workflow preserves one root job section and each existing job exactly once', () => {
@@ -57,5 +54,5 @@ test('the reusable workflow preserves one root job section and each existing job
   assert.equal([...workflow.matchAll(/^jobs:$/gm)].length, 1);
   const jobs = [...workflow.slice(workflow.indexOf('\njobs:\n')).matchAll(/^  ([a-z][a-z-]*):$/gm)].map((match) => match[1]);
   assert.equal(new Set(jobs).size, jobs.length);
-  assert.deepEqual([...jobs].sort(), ['economist', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment', 'protocol-callers', 'reference', 'reporter', 'qualification-gate'].sort());
+  assert.deepEqual([...jobs].sort(), ['economist', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment', 'reference', 'reporter', 'qualification-gate'].sort());
 });

@@ -9,6 +9,11 @@ on:
     - cron: '0 2 * * 0'  # weekly Sunday 2am UTC
   workflow_dispatch:
 
+# Supersede only older PR events. Each push keeps its own revision and event key.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}-{2}', github.event_name, github.ref, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   security-events: write
