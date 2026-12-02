@@ -1,42 +1,7 @@
-# Development
+# Develop Investment Chair and Decision MCP
 
-Work from this package directory when changing the Investment Chair agent.
+Use the package-local commands in each README. The employee uses uv and native ADK; the deterministic tool server uses TypeScript and pnpm. Write a failing contract, behavior or authority test before implementing a change. Author independent expected results before observing backend/model output, and retain prior labels and results when a reviewed dataset changes.
 
-```bash
-cd agents/investment-chair
-uv sync
-uv run pytest
-```
+Build the backend before its protocol/native tests. The build cleans generated dist so obsolete tools cannot enter a production archive. The package-local coverage floors remain 90 percent. Shared evaluator and CI changes also require their own regression suites; the mandatory Investment job includes source/wheel/archive isolation and native/provider/source/review checks.
 
-The package is ADK/Python. TypeScript and pnpm remain valid for `servers/decision` and shared workspace packages.
-
-## Files
-
-| Path | Purpose |
-|------|---------|
-| `agents-cli-manifest.yaml` | agents-cli project metadata |
-| `.agents-cli-spec.md` | role, architecture, safety, eval, and deletion spec |
-| `app/agent.py` | ADK root agent, instructions, tool registration, HITL markers |
-| `app/decision_mcp.py` | Python MCP wrappers for the Decision server |
-| `tests/test_adk_project_shape.py` | package shape and cleanup checks |
-| `tests/test_adk_mcp_execution_shape.py` | MCP wrapper contract checks |
-| `tests/test_adk_eval_harness_shape.py` | eval dataset/config shape checks |
-| `tests/eval/` | behavior eval dataset and metrics config |
-
-## Change Rules
-
-- Keep the agent and Decision MCP server independently runnable.
-- Match wrapper argument names to `servers/decision/src/index.ts`.
-- Add pytest coverage for deterministic code and contract mapping.
-- Add eval coverage for agent behavior, tool use, edge cases, and HITL boundaries.
-- Update README, docs, and changelog when behavior or commands change.
-- Keep migration/deletion evidence in `.agents-cli-spec.md`, changelogs, tests, issue comments, and PR body.
-
-## Common Commands
-
-```bash
-uv run pytest
-agents-cli run "Create an advisory bid strategy for this valuation."
-agents-cli eval generate
-agents-cli eval grade
-```
+Follow the repository SDLC: one registered issue branch from develop, one reviewed PR to develop, passing PR and actual merged checks, exact acceptance evidence and normal SDLC completion before starting the next issue. Keep real operator records and credentials out of fixtures.

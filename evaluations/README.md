@@ -290,3 +290,9 @@ employee or backend calculator; its wheel retains independent test fixtures.
 Profiles may tighten standards without code but cannot remove mandatory trust
 floors. A fixture pass supplies no route, field, capital, permit or professional
 authority.
+
+## Investment Chair qualification
+
+Investment registers ten role hard gates in addition to five common checks. The independent checker reconciles supplied spend/bid limits and exact portfolio fractions, matches economic units/periods/bases and mandate bounds, validates original specialist work/request/decision/current reviewer-policy hashes and preserves dissent, limits and literal citations. The strict actual-output parser accepts exactly `work` and `investment`, or an explicit deferral. Installed qualification binds the returned response and exact inspected source packet.
+
+The [43 provisional cases](../agents/investment-chair/docs/EVALUATIONS.md) include four valid controls and 39 mandatory blocks. R1's original 42 inputs, numerical expectations and judgments remain unchanged; R2 normalizes schema metadata and adds the mandatory common provenance case. Both bytes and timing are retained. Backend captures remain separate from truth labels. Technical fixture results grant no capital, transaction, professional or shared-memory authority.

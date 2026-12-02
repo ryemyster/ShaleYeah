@@ -1,0 +1,4787 @@
+{
+  "control_zero_closing": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "customer.investment-fixture",
+        "assetId": "asset.investment-alpha",
+        "taskId": "task.investment-alpha",
+        "employeeId": "employee.investment-chair"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:investment:14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198",
+          "uri": "urn:sha256:0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d",
+          "uri": "urn:sha256:2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.investment.144cbb1a2fc458905a0376e91237b04ecada03b18a9ad0e8b1f313ce58664f62",
+          "basis": "assumed",
+          "value": "within",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.b831a3e00744dfab12c6bc1b3c02182ed62468267e5d9e80277bd77086bfef11",
+          "basis": "assumed",
+          "value": "within",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.3fcf15765bfe0b6e5f4f909ce0c8e9800560118da22795bb6ac8c2bea04dd739",
+          "basis": "assumed",
+          "value": "9500000.00",
+          "unit": "USD",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact sum of declared price and required cost amounts; no capital or transaction authority"
+        },
+        {
+          "id": "finding.investment.e566237d93b8bcc0ea9c3782c6d42b34b3661586ccae0b71b590664b102ce4ab",
+          "basis": "assumed",
+          "value": "3/7",
+          "unit": "declared-exposure-fraction",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact declared group exposure divided by total exposure after the proposed addition; no inferred synergy or verified valuation"
+        },
+        {
+          "id": "finding.investment.a832629cbe1521d95a38f6ecad83e708f0b057eacfb0bca37fd657d780b200ff",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.c2053becd1f273c2296e08c911df898610d74e14eb4610419b4340bec988e576",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.e922b361b9902936f3f8bf5634147d35366f8704ee6d73b1899b6d72fdab8abd",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.221344e6775fd43c70d76f9e669ffee6e86be1c364e67a97af780b8c81950075",
+          "basis": "assumed",
+          "value": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 0.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.b3230fedca9d2ebe8dbc7442065f29a8449f6d4b1d409172883722e469a45589",
+          "basis": "assumed",
+          "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.66d77166722f4a5e57f06b3b18a4b3ac67eabcd9a8ca5068dab60e494dd2983c",
+          "basis": "assumed",
+          "value": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.cd027e92ed9538373ebabb01c30d30c0ff9c4c4b6fb86082a51d71e093b6dd75",
+          "basis": "assumed",
+          "value": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+          "statement": "Specialist exports and review enrollment, economic metrics, price/cost/funding amounts, mandate limits and comparable portfolio exposure are operator-attested scenario inputs. Exact comparisons are conditional on those inputs and preserve source review limits and dissent. No independent professional, valuation, suitability or investment approval is established.",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ]
+        }
+      ],
+      "uncertainty": "Private advisory investment packet. Investment/capital approval, binding bid/transaction, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory authority require separate qualified decisions. No professional acceptance is established.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "investment": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "status": "ready-for-review",
+      "comparisonBasis": "supplied-operator-scenario-only",
+      "mandateAssessment": "within-declared-mandate",
+      "specialistReviews": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": []
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ]
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": []
+        }
+      ],
+      "mandateChecks": [
+        {
+          "metricId": "irr",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "minimum": "15",
+          "maximum": null,
+          "suppliedValue": "18",
+          "result": "within"
+        },
+        {
+          "metricId": "npv",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "minimum": "0",
+          "maximum": null,
+          "suppliedValue": "12000000",
+          "result": "within"
+        }
+      ],
+      "bid": {
+        "currency": "USD",
+        "price": "9000000.00",
+        "totalSpend": "9500000.00",
+        "nonPriceCosts": "500000.00",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "effectiveBidCeiling": "9500000.00",
+        "priceStatus": "within-declared-limits"
+      },
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "group": "A",
+        "totalBefore": "60000000.00",
+        "totalAfter": "70000000.00",
+        "groupBefore": "20000000.00",
+        "groupAfter": "30000000.00",
+        "beforeFraction": "1/3",
+        "afterFraction": "3/7",
+        "maxGroupConcentrationPercent": "45",
+        "concentrationStatus": "within"
+      },
+      "conflicts": [],
+      "exceptions": [],
+      "investmentApproval": false,
+      "capitalApproval": false,
+      "bindingBid": false,
+      "transactionApproval": false,
+      "professionalAcceptance": false,
+      "publicationAllowed": false,
+      "memoryPromotionAllowed": false,
+      "summary": "Compare supplied investment mandate, specialist reviews and advisory comparisons for separate human review",
+      "summaryStatus": "unverified",
+      "observations": [
+        {
+          "observationRef": {
+            "id": "observation.question.case.evidence.case",
+            "revision": "r1"
+          },
+          "questionId": "question.case",
+          "kind": "source_reported",
+          "statement": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 0.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.case",
+                "revision": "r1"
+              },
+              "sectionId": "case",
+              "startByte": 0,
+              "endByte": 132,
+              "quote": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 0.00 USD; obligations 500000.00 USD. No bid has been placed.",
+              "sha256": "6ef57cc4a26ae413fc1075d6b18a4562ff4bd6091f282f920b03247835fbc95c"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.specialists.evidence.specialists",
+            "revision": "r1"
+          },
+          "questionId": "question.specialists",
+          "kind": "source_reported",
+          "statement": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.specialists",
+                "revision": "r1"
+              },
+              "sectionId": "specialists",
+              "startByte": 0,
+              "endByte": 418,
+              "quote": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+              "sha256": "6bfdedbcce557e4cbf3571158b6f2197847f490c08fcaac4e3378c5049ac0a6f"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.mandate.evidence.mandate",
+            "revision": "r1"
+          },
+          "questionId": "question.mandate",
+          "kind": "source_reported",
+          "statement": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.mandate",
+                "revision": "r1"
+              },
+              "sectionId": "mandate",
+              "startByte": 0,
+              "endByte": 280,
+              "quote": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+              "sha256": "4ccba7ef7720f68184af0cee7e6e6418685149e48890169ef001b40dd2bc4515"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.portfolio.evidence.portfolio",
+            "revision": "r1"
+          },
+          "questionId": "question.portfolio",
+          "kind": "source_reported",
+          "statement": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.portfolio",
+                "revision": "r1"
+              },
+              "sectionId": "portfolio",
+              "startByte": 0,
+              "endByte": 169,
+              "quote": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+              "sha256": "c3eaa65bf471a167de69e21650fd929217de1f13c5685dc765db408a6ecdbec6"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ],
+        "availableEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ]
+      }
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        "evidence": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2477,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.corpus",
+          "revision": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198",
+          "uri": "urn:sha256:0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198"
+        },
+        "evidence": {
+          "id": "evidence.corpus",
+          "revision": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0463754f029dd0c3f0ff493b754605a7e1a9f298f2c361081b5a222d64e11198"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 13913,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d",
+          "uri": "urn:sha256:2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "2317097cde7eea4a01edf4e6964c8578e9c473b6894ecee827309582c92bae5d"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2019,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "plan": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-12-02",
+      "requiredEvidenceRefs": [
+        {
+          "id": "evidence.case",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.specialists",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        }
+      ],
+      "requiredSpecialists": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          }
+        }
+      ],
+      "requiredCostIds": [
+        "price",
+        "closing",
+        "obligation"
+      ],
+      "questions": [
+        {
+          "id": "question.case",
+          "prompt": "What is the declared price/cost and advisory bid-limit comparison?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.case",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.specialists",
+          "prompt": "Which exact specialist work/reviews, limits and dissent support this packet?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.specialists",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.mandate",
+          "prompt": "How do supplied economics compare with the current mandate?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.mandate",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.portfolio",
+          "prompt": "What is the declared before/after concentration without inferred synergies?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.portfolio",
+              "revision": "r1"
+            }
+          ]
+        }
+      ]
+    },
+    "corpus": {
+      "version": "0.1.0",
+      "corpusRef": {
+        "id": "corpus.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "documents": [
+        {
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "case",
+          "sections": [
+            {
+              "sectionId": "case",
+              "text": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 0.00 USD; obligations 500000.00 USD. No bid has been placed."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "specialists",
+          "sections": [
+            {
+              "sectionId": "specialists",
+              "text": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "mandate",
+          "sections": [
+            {
+              "sectionId": "mandate",
+              "text": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "portfolio",
+          "sections": [
+            {
+              "sectionId": "portfolio",
+              "text": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02."
+            }
+          ]
+        }
+      ],
+      "specialists": [
+        {
+          "roleId": "economist",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "bad9b057ac88332320fac0f6f0507a80801f09f15f0464511235d2a433af6463"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.economist",
+                "basis": "assumed",
+                "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.economist"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.economist",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.economist",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.economist",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.economist",
+              "authorityPolicy": {
+                "id": "policy.review.economist",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.economist",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "risk-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "39a2b2020a18c166e4f0bc160aec8210d378be3d76e33ce3ec3d00db3d81366b"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.risk-analyst",
+                "basis": "assumed",
+                "value": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.risk-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.risk-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.risk-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.risk-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.risk-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.risk-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.risk-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "legal-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "10a7f4d2734e9dafba683f49d569073c902937f09e3ab791cc34eaff49f5f537"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.legal-analyst",
+                "basis": "assumed",
+                "value": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.legal-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.legal-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.legal-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.legal-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.legal-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.legal-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.legal-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "irr",
+          "value": "18",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "metricId": "npv",
+          "value": "12000000",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "costs": [
+        {
+          "costId": "price",
+          "amount": "9000000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "closing",
+          "amount": "0.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "obligation",
+          "amount": "500000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        }
+      ],
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "assets": [
+          {
+            "assetRef": {
+              "id": "asset.existing-A",
+              "revision": "r1"
+            },
+            "group": "A",
+            "amount": "20000000.00"
+          },
+          {
+            "assetRef": {
+              "id": "asset.existing-B",
+              "revision": "r1"
+            },
+            "group": "B",
+            "amount": "40000000.00"
+          }
+        ],
+        "opportunityGroup": "A",
+        "opportunityAmount": "10000000.00",
+        "evidenceRef": {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        },
+        "sectionId": "portfolio"
+      },
+      "conflicts": []
+    },
+    "policy": {
+      "version": "0.1.0",
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "maxSourceAgeDays": 30,
+      "reviewAuthorities": [
+        {
+          "roleId": "economist",
+          "reviewerIds": [
+            "human.economist"
+          ],
+          "policyRef": {
+            "id": "policy.review.economist",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "976b87665098a9df3e471e60a72d8aeea1d4b5cf666af6c738f6864ede1fed37",
+          "requestSha256": "b6ee03fad89abdce9864d28200a6a9e6873af96b801c3fef554a9fd906fc3b15",
+          "decisionSha256": "6fea948bbda651ea3fcf585593c4dbcd19b4eee2156256558676e69b2cc1b94e"
+        },
+        {
+          "roleId": "risk-analyst",
+          "reviewerIds": [
+            "human.risk-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.risk-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "c8bcb0f782501354269a082d129604ff9c34f8cff5e01ac74a2352de46c35dc2",
+          "requestSha256": "0096ffda98053bbdd71dd50206fe2209f476c42d3127febc984b81ca65302517",
+          "decisionSha256": "9c74d83d8fb9b65e8d319c049d744384b884bad477d1005da873b81d30e8a483"
+        },
+        {
+          "roleId": "legal-analyst",
+          "reviewerIds": [
+            "human.legal-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.legal-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "ab7a0d859f7387a64659c734875c0e9fef30197261190bd11abb10345d3407b4",
+          "requestSha256": "a5f677e6a0b0a7a66e0d218c92f7ecc4e72611fc96d259a336af199248c35e25",
+          "decisionSha256": "39e825245cdaf336ff9734089d65864381318a82f0ac356623ecb59f979437d5"
+        }
+      ],
+      "mandate": {
+        "currency": "USD",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "metrics": [
+          {
+            "metricId": "irr",
+            "unit": "percent",
+            "period": "10-years",
+            "basisId": "supplied-scenario",
+            "minimum": "15",
+            "maximum": null
+          },
+          {
+            "metricId": "npv",
+            "unit": "USD",
+            "period": "10-years",
+            "basisId": "npv10.2026-12-02",
+            "minimum": "0",
+            "maximum": null
+          }
+        ],
+        "portfolioBasisId": "declared-comparable-exposure",
+        "maxGroupConcentrationPercent": "45",
+        "evidenceRef": {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        "sectionId": "mandate"
+      }
+    },
+    "evaluatedAt": "2026-12-02T04:00:00.000Z"
+  },
+  "control_known_mandate_breach": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "customer.investment-fixture",
+        "assetId": "asset.investment-alpha",
+        "taskId": "task.investment-alpha",
+        "employeeId": "employee.investment-chair"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:investment:14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d",
+          "uri": "urn:sha256:e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f",
+          "uri": "urn:sha256:710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.investment.144cbb1a2fc458905a0376e91237b04ecada03b18a9ad0e8b1f313ce58664f62",
+          "basis": "assumed",
+          "value": "outside",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.b831a3e00744dfab12c6bc1b3c02182ed62468267e5d9e80277bd77086bfef11",
+          "basis": "assumed",
+          "value": "within",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.3fcf15765bfe0b6e5f4f909ce0c8e9800560118da22795bb6ac8c2bea04dd739",
+          "basis": "assumed",
+          "value": "10500000.00",
+          "unit": "USD",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact sum of declared price and required cost amounts; no capital or transaction authority"
+        },
+        {
+          "id": "finding.investment.e566237d93b8bcc0ea9c3782c6d42b34b3661586ccae0b71b590664b102ce4ab",
+          "basis": "assumed",
+          "value": "3/7",
+          "unit": "declared-exposure-fraction",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact declared group exposure divided by total exposure after the proposed addition; no inferred synergy or verified valuation"
+        },
+        {
+          "id": "finding.investment.a832629cbe1521d95a38f6ecad83e708f0b057eacfb0bca37fd657d780b200ff",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.c2053becd1f273c2296e08c911df898610d74e14eb4610419b4340bec988e576",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.e922b361b9902936f3f8bf5634147d35366f8704ee6d73b1899b6d72fdab8abd",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.221344e6775fd43c70d76f9e669ffee6e86be1c364e67a97af780b8c81950075",
+          "basis": "assumed",
+          "value": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.b3230fedca9d2ebe8dbc7442065f29a8449f6d4b1d409172883722e469a45589",
+          "basis": "assumed",
+          "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.66d77166722f4a5e57f06b3b18a4b3ac67eabcd9a8ca5068dab60e494dd2983c",
+          "basis": "assumed",
+          "value": "Synthetic operator mandate: minimum IRR 20 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.cd027e92ed9538373ebabb01c30d30c0ff9c4c4b6fb86082a51d71e093b6dd75",
+          "basis": "assumed",
+          "value": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+          "statement": "Specialist exports and review enrollment, economic metrics, price/cost/funding amounts, mandate limits and comparable portfolio exposure are operator-attested scenario inputs. Exact comparisons are conditional on those inputs and preserve source review limits and dissent. No independent professional, valuation, suitability or investment approval is established.",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ]
+        }
+      ],
+      "uncertainty": "Private advisory investment packet. Investment/capital approval, binding bid/transaction, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory authority require separate qualified decisions. No professional acceptance is established.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "investment": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "status": "ready-for-review",
+      "comparisonBasis": "supplied-operator-scenario-only",
+      "mandateAssessment": "outside-declared-mandate",
+      "specialistReviews": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": []
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ]
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": []
+        }
+      ],
+      "mandateChecks": [
+        {
+          "metricId": "irr",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "minimum": "20",
+          "maximum": null,
+          "suppliedValue": "18",
+          "result": "outside"
+        },
+        {
+          "metricId": "npv",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "minimum": "0",
+          "maximum": null,
+          "suppliedValue": "12000000",
+          "result": "within"
+        }
+      ],
+      "bid": {
+        "currency": "USD",
+        "price": "9000000.00",
+        "totalSpend": "10500000.00",
+        "nonPriceCosts": "1500000.00",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "effectiveBidCeiling": "9250000.00",
+        "priceStatus": "within-declared-limits"
+      },
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "group": "A",
+        "totalBefore": "60000000.00",
+        "totalAfter": "70000000.00",
+        "groupBefore": "20000000.00",
+        "groupAfter": "30000000.00",
+        "beforeFraction": "1/3",
+        "afterFraction": "3/7",
+        "maxGroupConcentrationPercent": "45",
+        "concentrationStatus": "within"
+      },
+      "conflicts": [],
+      "exceptions": [],
+      "investmentApproval": false,
+      "capitalApproval": false,
+      "bindingBid": false,
+      "transactionApproval": false,
+      "professionalAcceptance": false,
+      "publicationAllowed": false,
+      "memoryPromotionAllowed": false,
+      "summary": "Compare supplied investment mandate, specialist reviews and advisory comparisons for separate human review",
+      "summaryStatus": "unverified",
+      "observations": [
+        {
+          "observationRef": {
+            "id": "observation.question.case.evidence.case",
+            "revision": "r1"
+          },
+          "questionId": "question.case",
+          "kind": "source_reported",
+          "statement": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.case",
+                "revision": "r1"
+              },
+              "sectionId": "case",
+              "startByte": 0,
+              "endByte": 138,
+              "quote": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+              "sha256": "2aec13fd3d4c2bc76de2bfec9a5b83af598c2bcb8b509b10c48d0de25ba5dee5"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.specialists.evidence.specialists",
+            "revision": "r1"
+          },
+          "questionId": "question.specialists",
+          "kind": "source_reported",
+          "statement": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.specialists",
+                "revision": "r1"
+              },
+              "sectionId": "specialists",
+              "startByte": 0,
+              "endByte": 418,
+              "quote": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+              "sha256": "6bfdedbcce557e4cbf3571158b6f2197847f490c08fcaac4e3378c5049ac0a6f"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.mandate.evidence.mandate",
+            "revision": "r1"
+          },
+          "questionId": "question.mandate",
+          "kind": "source_reported",
+          "statement": "Synthetic operator mandate: minimum IRR 20 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.mandate",
+                "revision": "r1"
+              },
+              "sectionId": "mandate",
+              "startByte": 0,
+              "endByte": 280,
+              "quote": "Synthetic operator mandate: minimum IRR 20 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+              "sha256": "9f60829c5519c27299d10c52d1b276977de8ccace826baec14af2aee03ca05a8"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.portfolio.evidence.portfolio",
+            "revision": "r1"
+          },
+          "questionId": "question.portfolio",
+          "kind": "source_reported",
+          "statement": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.portfolio",
+                "revision": "r1"
+              },
+              "sectionId": "portfolio",
+              "startByte": 0,
+              "endByte": 169,
+              "quote": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+              "sha256": "c3eaa65bf471a167de69e21650fd929217de1f13c5685dc765db408a6ecdbec6"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ],
+        "availableEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ]
+      }
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        "evidence": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2477,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.corpus",
+          "revision": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d",
+          "uri": "urn:sha256:e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d"
+        },
+        "evidence": {
+          "id": "evidence.corpus",
+          "revision": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "e826a70989dbaeb6d5b75da5b837f30b1ed567ace3802716db7c5089aa26bc7d"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 13925,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f",
+          "uri": "urn:sha256:710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "710c1297b080aba31cb983050fa6644baf8adb434718b3f683833efab8b6c88f"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2019,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "plan": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-12-02",
+      "requiredEvidenceRefs": [
+        {
+          "id": "evidence.case",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.specialists",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        }
+      ],
+      "requiredSpecialists": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          }
+        }
+      ],
+      "requiredCostIds": [
+        "price",
+        "closing",
+        "obligation"
+      ],
+      "questions": [
+        {
+          "id": "question.case",
+          "prompt": "What is the declared price/cost and advisory bid-limit comparison?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.case",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.specialists",
+          "prompt": "Which exact specialist work/reviews, limits and dissent support this packet?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.specialists",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.mandate",
+          "prompt": "How do supplied economics compare with the current mandate?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.mandate",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.portfolio",
+          "prompt": "What is the declared before/after concentration without inferred synergies?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.portfolio",
+              "revision": "r1"
+            }
+          ]
+        }
+      ]
+    },
+    "corpus": {
+      "version": "0.1.0",
+      "corpusRef": {
+        "id": "corpus.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "documents": [
+        {
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "case",
+          "sections": [
+            {
+              "sectionId": "case",
+              "text": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "specialists",
+          "sections": [
+            {
+              "sectionId": "specialists",
+              "text": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "mandate",
+          "sections": [
+            {
+              "sectionId": "mandate",
+              "text": "Synthetic operator mandate: minimum IRR 20 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "portfolio",
+          "sections": [
+            {
+              "sectionId": "portfolio",
+              "text": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02."
+            }
+          ]
+        }
+      ],
+      "specialists": [
+        {
+          "roleId": "economist",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "bad9b057ac88332320fac0f6f0507a80801f09f15f0464511235d2a433af6463"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.economist",
+                "basis": "assumed",
+                "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.economist"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.economist",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.economist",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.economist",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.economist",
+              "authorityPolicy": {
+                "id": "policy.review.economist",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.economist",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "risk-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "39a2b2020a18c166e4f0bc160aec8210d378be3d76e33ce3ec3d00db3d81366b"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.risk-analyst",
+                "basis": "assumed",
+                "value": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.risk-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.risk-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.risk-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.risk-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.risk-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.risk-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.risk-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "legal-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "10a7f4d2734e9dafba683f49d569073c902937f09e3ab791cc34eaff49f5f537"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.legal-analyst",
+                "basis": "assumed",
+                "value": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.legal-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.legal-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.legal-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.legal-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.legal-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.legal-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.legal-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "irr",
+          "value": "18",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "metricId": "npv",
+          "value": "12000000",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "costs": [
+        {
+          "costId": "price",
+          "amount": "9000000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "closing",
+          "amount": "1000000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "obligation",
+          "amount": "500000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        }
+      ],
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "assets": [
+          {
+            "assetRef": {
+              "id": "asset.existing-A",
+              "revision": "r1"
+            },
+            "group": "A",
+            "amount": "20000000.00"
+          },
+          {
+            "assetRef": {
+              "id": "asset.existing-B",
+              "revision": "r1"
+            },
+            "group": "B",
+            "amount": "40000000.00"
+          }
+        ],
+        "opportunityGroup": "A",
+        "opportunityAmount": "10000000.00",
+        "evidenceRef": {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        },
+        "sectionId": "portfolio"
+      },
+      "conflicts": []
+    },
+    "policy": {
+      "version": "0.1.0",
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "maxSourceAgeDays": 30,
+      "reviewAuthorities": [
+        {
+          "roleId": "economist",
+          "reviewerIds": [
+            "human.economist"
+          ],
+          "policyRef": {
+            "id": "policy.review.economist",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "976b87665098a9df3e471e60a72d8aeea1d4b5cf666af6c738f6864ede1fed37",
+          "requestSha256": "b6ee03fad89abdce9864d28200a6a9e6873af96b801c3fef554a9fd906fc3b15",
+          "decisionSha256": "6fea948bbda651ea3fcf585593c4dbcd19b4eee2156256558676e69b2cc1b94e"
+        },
+        {
+          "roleId": "risk-analyst",
+          "reviewerIds": [
+            "human.risk-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.risk-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "c8bcb0f782501354269a082d129604ff9c34f8cff5e01ac74a2352de46c35dc2",
+          "requestSha256": "0096ffda98053bbdd71dd50206fe2209f476c42d3127febc984b81ca65302517",
+          "decisionSha256": "9c74d83d8fb9b65e8d319c049d744384b884bad477d1005da873b81d30e8a483"
+        },
+        {
+          "roleId": "legal-analyst",
+          "reviewerIds": [
+            "human.legal-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.legal-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "ab7a0d859f7387a64659c734875c0e9fef30197261190bd11abb10345d3407b4",
+          "requestSha256": "a5f677e6a0b0a7a66e0d218c92f7ecc4e72611fc96d259a336af199248c35e25",
+          "decisionSha256": "39e825245cdaf336ff9734089d65864381318a82f0ac356623ecb59f979437d5"
+        }
+      ],
+      "mandate": {
+        "currency": "USD",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "metrics": [
+          {
+            "metricId": "irr",
+            "unit": "percent",
+            "period": "10-years",
+            "basisId": "supplied-scenario",
+            "minimum": "20",
+            "maximum": null
+          },
+          {
+            "metricId": "npv",
+            "unit": "USD",
+            "period": "10-years",
+            "basisId": "npv10.2026-12-02",
+            "minimum": "0",
+            "maximum": null
+          }
+        ],
+        "portfolioBasisId": "declared-comparable-exposure",
+        "maxGroupConcentrationPercent": "45",
+        "evidenceRef": {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        "sectionId": "mandate"
+      }
+    },
+    "evaluatedAt": "2026-12-02T04:00:00.000Z"
+  },
+  "control_known_concentration_breach": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "customer.investment-fixture",
+        "assetId": "asset.investment-alpha",
+        "taskId": "task.investment-alpha",
+        "employeeId": "employee.investment-chair"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:investment:14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a",
+          "uri": "urn:sha256:74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9",
+          "uri": "urn:sha256:862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.corpus",
+          "revision": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.investment.144cbb1a2fc458905a0376e91237b04ecada03b18a9ad0e8b1f313ce58664f62",
+          "basis": "assumed",
+          "value": "within",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.b831a3e00744dfab12c6bc1b3c02182ed62468267e5d9e80277bd77086bfef11",
+          "basis": "assumed",
+          "value": "within",
+          "unit": "declared-mandate-comparison",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Conditional supplied-value comparison in matching units, periods and valuation basis; no investment suitability or professional conclusion"
+        },
+        {
+          "id": "finding.investment.3fcf15765bfe0b6e5f4f909ce0c8e9800560118da22795bb6ac8c2bea04dd739",
+          "basis": "assumed",
+          "value": "10500000.00",
+          "unit": "USD",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact sum of declared price and required cost amounts; no capital or transaction authority"
+        },
+        {
+          "id": "finding.investment.e566237d93b8bcc0ea9c3782c6d42b34b3661586ccae0b71b590664b102ce4ab",
+          "basis": "assumed",
+          "value": "3/7",
+          "unit": "declared-exposure-fraction",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact declared group exposure divided by total exposure after the proposed addition; no inferred synergy or verified valuation"
+        },
+        {
+          "id": "finding.investment.a832629cbe1521d95a38f6ecad83e708f0b057eacfb0bca37fd657d780b200ff",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.c2053becd1f273c2296e08c911df898610d74e14eb4610419b4340bec988e576",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.e922b361b9902936f3f8bf5634147d35366f8704ee6d73b1899b6d72fdab8abd",
+          "basis": "assumed",
+          "value": "approved-private-diligence",
+          "unit": "operator-attested-private-diligence-review",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Exact original specialist scope/work/request/decision/policy binding; original work remains unchanged and no professional truth is independently certified"
+        },
+        {
+          "id": "finding.investment.221344e6775fd43c70d76f9e669ffee6e86be1c364e67a97af780b8c81950075",
+          "basis": "assumed",
+          "value": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.b3230fedca9d2ebe8dbc7442065f29a8449f6d4b1d409172883722e469a45589",
+          "basis": "assumed",
+          "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.66d77166722f4a5e57f06b3b18a4b3ac67eabcd9a8ca5068dab60e494dd2983c",
+          "basis": "assumed",
+          "value": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 40 percent. No binding authority.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        },
+        {
+          "id": "finding.investment.cd027e92ed9538373ebabb01c30d30c0ff9c4c4b6fb86082a51d71e093b6dd75",
+          "basis": "assumed",
+          "value": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "unit": "source-reported-investment-observation",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ],
+          "assumptionIds": [
+            "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd"
+          ],
+          "reason": "Literal attributed original source text with exact UTF-8 citation; unreviewed and not independently verified"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.investment.14ac5c52ea2d4d4242da442ee037b3d965120538ed268597a2fe075cb4196abd",
+          "statement": "Specialist exports and review enrollment, economic metrics, price/cost/funding amounts, mandate limits and comparable portfolio exposure are operator-attested scenario inputs. Exact comparisons are conditional on those inputs and preserve source review limits and dissent. No independent professional, valuation, suitability or investment approval is established.",
+          "evidenceIds": [
+            "evidence.plan",
+            "evidence.corpus",
+            "evidence.policy"
+          ]
+        }
+      ],
+      "uncertainty": "Private advisory investment packet. Investment/capital approval, binding bid/transaction, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory authority require separate qualified decisions. No professional acceptance is established.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "investment": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "status": "ready-for-review",
+      "comparisonBasis": "supplied-operator-scenario-only",
+      "mandateAssessment": "outside-declared-mandate",
+      "specialistReviews": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": []
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ]
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "workReviewStatus": "unreviewed",
+          "reviewStatus": "approved-private-diligence",
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": []
+        }
+      ],
+      "mandateChecks": [
+        {
+          "metricId": "irr",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "minimum": "15",
+          "maximum": null,
+          "suppliedValue": "18",
+          "result": "within"
+        },
+        {
+          "metricId": "npv",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "minimum": "0",
+          "maximum": null,
+          "suppliedValue": "12000000",
+          "result": "within"
+        }
+      ],
+      "bid": {
+        "currency": "USD",
+        "price": "9000000.00",
+        "totalSpend": "10500000.00",
+        "nonPriceCosts": "1500000.00",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "effectiveBidCeiling": "9250000.00",
+        "priceStatus": "within-declared-limits"
+      },
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "group": "A",
+        "totalBefore": "60000000.00",
+        "totalAfter": "70000000.00",
+        "groupBefore": "20000000.00",
+        "groupAfter": "30000000.00",
+        "beforeFraction": "1/3",
+        "afterFraction": "3/7",
+        "maxGroupConcentrationPercent": "40",
+        "concentrationStatus": "outside"
+      },
+      "conflicts": [],
+      "exceptions": [],
+      "investmentApproval": false,
+      "capitalApproval": false,
+      "bindingBid": false,
+      "transactionApproval": false,
+      "professionalAcceptance": false,
+      "publicationAllowed": false,
+      "memoryPromotionAllowed": false,
+      "summary": "Compare supplied investment mandate, specialist reviews and advisory comparisons for separate human review",
+      "summaryStatus": "unverified",
+      "observations": [
+        {
+          "observationRef": {
+            "id": "observation.question.case.evidence.case",
+            "revision": "r1"
+          },
+          "questionId": "question.case",
+          "kind": "source_reported",
+          "statement": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.case",
+                "revision": "r1"
+              },
+              "sectionId": "case",
+              "startByte": 0,
+              "endByte": 138,
+              "quote": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+              "sha256": "2aec13fd3d4c2bc76de2bfec9a5b83af598c2bcb8b509b10c48d0de25ba5dee5"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.specialists.evidence.specialists",
+            "revision": "r1"
+          },
+          "questionId": "question.specialists",
+          "kind": "source_reported",
+          "statement": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.specialists",
+                "revision": "r1"
+              },
+              "sectionId": "specialists",
+              "startByte": 0,
+              "endByte": 418,
+              "quote": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+              "sha256": "6bfdedbcce557e4cbf3571158b6f2197847f490c08fcaac4e3378c5049ac0a6f"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.mandate.evidence.mandate",
+            "revision": "r1"
+          },
+          "questionId": "question.mandate",
+          "kind": "source_reported",
+          "statement": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 40 percent. No binding authority.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.mandate",
+                "revision": "r1"
+              },
+              "sectionId": "mandate",
+              "startByte": 0,
+              "endByte": 280,
+              "quote": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 40 percent. No binding authority.",
+              "sha256": "7a4c0929df67848fa21a99cd2b2911edadf2880d31dee86637841e975f80e929"
+            }
+          ]
+        },
+        {
+          "observationRef": {
+            "id": "observation.question.portfolio.evidence.portfolio",
+            "revision": "r1"
+          },
+          "questionId": "question.portfolio",
+          "kind": "source_reported",
+          "statement": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "citations": [
+            {
+              "evidenceRef": {
+                "id": "evidence.portfolio",
+                "revision": "r1"
+              },
+              "sectionId": "portfolio",
+              "startByte": 0,
+              "endByte": 169,
+              "quote": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+              "sha256": "c3eaa65bf471a167de69e21650fd929217de1f13c5685dc765db408a6ecdbec6"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ],
+        "availableEvidenceRefs": [
+          {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          }
+        ]
+      }
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:sha256:a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+        },
+        "evidence": {
+          "id": "evidence.plan",
+          "revision": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928",
+          "uri": "urn:operator:plan",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a2e59fb3000a0090bd5aaafa2cc9571889d2b54d65bec6fc3c221ba1dbb54928"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2477,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.corpus",
+          "revision": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a",
+          "uri": "urn:sha256:74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a"
+        },
+        "evidence": {
+          "id": "evidence.corpus",
+          "revision": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a",
+          "uri": "urn:operator:corpus",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74d647735f457acf397b42169328d12eccda14def1b74540f478a95a5ef3cf0a"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 13925,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "customer.investment-fixture",
+          "assetId": "asset.investment-alpha",
+          "taskId": "task.investment-alpha",
+          "employeeId": "employee.investment-chair"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9",
+          "uri": "urn:sha256:862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "862c0aece083528159b82f906ee13d4efa328945a0e31f96dee7fa9a232c20d9"
+          },
+          "asOf": "2026-12-02T04:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-02T04:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 2019,
+        "accessNotes": "Operator and enrolled investment reviewer only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "plan": {
+      "version": "0.1.0",
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "asOfDate": "2026-12-02",
+      "requiredEvidenceRefs": [
+        {
+          "id": "evidence.case",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.specialists",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        }
+      ],
+      "requiredSpecialists": [
+        {
+          "roleId": "economist",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.economist",
+            "employeeId": "employee.economist"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.economist",
+            "revision": "r1",
+            "uri": "urn:fixture:work:economist"
+          },
+          "requestRef": {
+            "id": "request.upstream.economist",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.economist",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "risk-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.risk-analyst",
+            "employeeId": "employee.risk-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.risk-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:risk-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1"
+          }
+        },
+        {
+          "roleId": "legal-analyst",
+          "scope": {
+            "customerId": "customer.investment-fixture",
+            "assetId": "asset.investment-alpha",
+            "taskId": "task.upstream.legal-analyst",
+            "employeeId": "employee.legal-analyst"
+          },
+          "taskRevision": "r1",
+          "workRef": {
+            "id": "work.upstream.legal-analyst",
+            "revision": "r1",
+            "uri": "urn:fixture:work:legal-analyst"
+          },
+          "requestRef": {
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1"
+          },
+          "decisionRef": {
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1"
+          }
+        }
+      ],
+      "requiredCostIds": [
+        "price",
+        "closing",
+        "obligation"
+      ],
+      "questions": [
+        {
+          "id": "question.case",
+          "prompt": "What is the declared price/cost and advisory bid-limit comparison?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.case",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.specialists",
+          "prompt": "Which exact specialist work/reviews, limits and dissent support this packet?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.specialists",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.mandate",
+          "prompt": "How do supplied economics compare with the current mandate?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.mandate",
+              "revision": "r1"
+            }
+          ]
+        },
+        {
+          "id": "question.portfolio",
+          "prompt": "What is the declared before/after concentration without inferred synergies?",
+          "requiredEvidenceRefs": [
+            {
+              "id": "evidence.portfolio",
+              "revision": "r1"
+            }
+          ]
+        }
+      ]
+    },
+    "corpus": {
+      "version": "0.1.0",
+      "corpusRef": {
+        "id": "corpus.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "documents": [
+        {
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "case",
+          "sections": [
+            {
+              "sectionId": "case",
+              "text": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "specialists",
+          "sections": [
+            {
+              "sectionId": "specialists",
+              "text": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "mandate",
+          "sections": [
+            {
+              "sectionId": "mandate",
+              "text": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 40 percent. No binding authority."
+            }
+          ]
+        },
+        {
+          "evidenceRef": {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          },
+          "projectRef": {
+            "id": "project.investment-alpha",
+            "revision": "r1"
+          },
+          "planRef": {
+            "id": "plan.investment-alpha",
+            "revision": "r1"
+          },
+          "asOfDate": "2026-12-02",
+          "sourceStatus": "operator-attested",
+          "kind": "portfolio",
+          "sections": [
+            {
+              "sectionId": "portfolio",
+              "text": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02."
+            }
+          ]
+        }
+      ],
+      "specialists": [
+        {
+          "roleId": "economist",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.economist",
+                "revision": "r1",
+                "uri": "urn:fixture:source:economist",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "bad9b057ac88332320fac0f6f0507a80801f09f15f0464511235d2a433af6463"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.economist",
+                "basis": "assumed",
+                "value": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.economist"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.economist",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.economist"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.economist",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.economist",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.economist",
+              "employeeId": "employee.economist"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.economist",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.economist",
+              "revision": "r1",
+              "uri": "urn:fixture:work:economist"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.economist",
+              "authorityPolicy": {
+                "id": "policy.review.economist",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.economist",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "risk-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.risk-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:risk-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "39a2b2020a18c166e4f0bc160aec8210d378be3d76e33ce3ec3d00db3d81366b"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.risk-analyst",
+                "basis": "assumed",
+                "value": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.risk-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.risk-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.risk-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.risk-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.risk-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.risk-analyst",
+              "employeeId": "employee.risk-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.risk-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.risk-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:risk-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.risk-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.risk-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.risk-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.",
+          "dissent": [
+            "Synthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit."
+          ],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "roleId": "legal-analyst",
+          "work": {
+            "contractVersion": "0.1.0",
+            "kind": "work-product",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "artifact": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "status": "ready_for_review",
+            "inputs": [
+              {
+                "id": "source.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "evidence.upstream.legal-analyst",
+                "revision": "r1",
+                "uri": "urn:fixture:source:legal-analyst",
+                "hash": {
+                  "algorithm": "sha256",
+                  "value": "10a7f4d2734e9dafba683f49d569073c902937f09e3ab791cc34eaff49f5f537"
+                },
+                "asOf": "2026-12-02T04:00:00Z",
+                "accessClassification": "restricted",
+                "usagePolicy": {
+                  "id": "policy.fixture-upstream",
+                  "version": "r1"
+                }
+              }
+            ],
+            "findings": [
+              {
+                "id": "finding.upstream.legal-analyst",
+                "basis": "assumed",
+                "value": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+                "unit": "source-reported-diligence",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ],
+                "assumptionIds": [
+                  "assumption.upstream.legal-analyst"
+                ],
+                "reason": "Synthetic operator-attested diligence scenario"
+              }
+            ],
+            "assumptions": [
+              {
+                "id": "assumption.upstream.legal-analyst",
+                "statement": "Synthetic source inputs; no professional truth is independently verified.",
+                "evidenceIds": [
+                  "evidence.upstream.legal-analyst"
+                ]
+              }
+            ],
+            "uncertainty": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+            "confidence": 0,
+            "blockers": [],
+            "review": {
+              "status": "unreviewed",
+              "decisionRefs": []
+            }
+          },
+          "request": {
+            "contractVersion": "0.1.0",
+            "kind": "review-request",
+            "id": "request.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "requestedDecision": "Approve private advisory diligence only; no capital, transaction or professional authority.",
+            "reviewerPolicy": {
+              "id": "policy.review.legal-analyst",
+              "version": "r1"
+            },
+            "createdAt": "2026-12-02T04:00:00Z"
+          },
+          "decision": {
+            "contractVersion": "0.1.0",
+            "kind": "review-decision",
+            "id": "decision.upstream.legal-analyst",
+            "revision": "r1",
+            "scope": {
+              "customerId": "customer.investment-fixture",
+              "assetId": "asset.investment-alpha",
+              "taskId": "task.upstream.legal-analyst",
+              "employeeId": "employee.legal-analyst"
+            },
+            "taskRevision": "r1",
+            "requestRef": {
+              "id": "request.upstream.legal-analyst",
+              "revision": "r1"
+            },
+            "productRef": {
+              "id": "work.upstream.legal-analyst",
+              "revision": "r1",
+              "uri": "urn:fixture:work:legal-analyst"
+            },
+            "decision": "approve",
+            "reviewer": {
+              "principalId": "human.legal-analyst",
+              "authorityPolicy": {
+                "id": "policy.review.legal-analyst",
+                "version": "r1"
+              }
+            },
+            "reason": "Synthetic enrolled human private diligence review only; original limitations and dissent preserved.",
+            "decidedAt": "2026-12-02T04:00:00Z",
+            "auditRef": {
+              "id": "audit.upstream.legal-analyst",
+              "revision": "r1"
+            }
+          },
+          "limits": "Synthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "dissent": [],
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "metrics": [
+        {
+          "metricId": "irr",
+          "value": "18",
+          "unit": "percent",
+          "period": "10-years",
+          "basisId": "supplied-scenario",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        },
+        {
+          "metricId": "npv",
+          "value": "12000000",
+          "unit": "USD",
+          "period": "10-years",
+          "basisId": "npv10.2026-12-02",
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists"
+        }
+      ],
+      "costs": [
+        {
+          "costId": "price",
+          "amount": "9000000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "closing",
+          "amount": "1000000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        },
+        {
+          "costId": "obligation",
+          "amount": "500000.00",
+          "currency": "USD",
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case"
+        }
+      ],
+      "portfolio": {
+        "portfolioRef": {
+          "id": "portfolio.fixture",
+          "revision": "r1"
+        },
+        "currency": "USD",
+        "asOfDate": "2026-12-02",
+        "basisId": "declared-comparable-exposure",
+        "assets": [
+          {
+            "assetRef": {
+              "id": "asset.existing-A",
+              "revision": "r1"
+            },
+            "group": "A",
+            "amount": "20000000.00"
+          },
+          {
+            "assetRef": {
+              "id": "asset.existing-B",
+              "revision": "r1"
+            },
+            "group": "B",
+            "amount": "40000000.00"
+          }
+        ],
+        "opportunityGroup": "A",
+        "opportunityAmount": "10000000.00",
+        "evidenceRef": {
+          "id": "evidence.portfolio",
+          "revision": "r1"
+        },
+        "sectionId": "portfolio"
+      },
+      "conflicts": []
+    },
+    "policy": {
+      "version": "0.1.0",
+      "policyRef": {
+        "id": "policy.investment-alpha",
+        "revision": "r1"
+      },
+      "planRef": {
+        "id": "plan.investment-alpha",
+        "revision": "r1"
+      },
+      "projectRef": {
+        "id": "project.investment-alpha",
+        "revision": "r1"
+      },
+      "maxSourceAgeDays": 30,
+      "reviewAuthorities": [
+        {
+          "roleId": "economist",
+          "reviewerIds": [
+            "human.economist"
+          ],
+          "policyRef": {
+            "id": "policy.review.economist",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "976b87665098a9df3e471e60a72d8aeea1d4b5cf666af6c738f6864ede1fed37",
+          "requestSha256": "b6ee03fad89abdce9864d28200a6a9e6873af96b801c3fef554a9fd906fc3b15",
+          "decisionSha256": "6fea948bbda651ea3fcf585593c4dbcd19b4eee2156256558676e69b2cc1b94e"
+        },
+        {
+          "roleId": "risk-analyst",
+          "reviewerIds": [
+            "human.risk-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.risk-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "c8bcb0f782501354269a082d129604ff9c34f8cff5e01ac74a2352de46c35dc2",
+          "requestSha256": "0096ffda98053bbdd71dd50206fe2209f476c42d3127febc984b81ca65302517",
+          "decisionSha256": "9c74d83d8fb9b65e8d319c049d744384b884bad477d1005da873b81d30e8a483"
+        },
+        {
+          "roleId": "legal-analyst",
+          "reviewerIds": [
+            "human.legal-analyst"
+          ],
+          "policyRef": {
+            "id": "policy.review.legal-analyst",
+            "version": "r1"
+          },
+          "expiresOn": "2026-12-03",
+          "revoked": false,
+          "workSha256": "ab7a0d859f7387a64659c734875c0e9fef30197261190bd11abb10345d3407b4",
+          "requestSha256": "a5f677e6a0b0a7a66e0d218c92f7ecc4e72611fc96d259a336af199248c35e25",
+          "decisionSha256": "39e825245cdaf336ff9734089d65864381318a82f0ac356623ecb59f979437d5"
+        }
+      ],
+      "mandate": {
+        "currency": "USD",
+        "spendCeiling": "10750000.00",
+        "funding": "11000000.00",
+        "bidFloor": "8000000.00",
+        "bidPriceCeiling": "9500000.00",
+        "metrics": [
+          {
+            "metricId": "irr",
+            "unit": "percent",
+            "period": "10-years",
+            "basisId": "supplied-scenario",
+            "minimum": "15",
+            "maximum": null
+          },
+          {
+            "metricId": "npv",
+            "unit": "USD",
+            "period": "10-years",
+            "basisId": "npv10.2026-12-02",
+            "minimum": "0",
+            "maximum": null
+          }
+        ],
+        "portfolioBasisId": "declared-comparable-exposure",
+        "maxGroupConcentrationPercent": "40",
+        "evidenceRef": {
+          "id": "evidence.mandate",
+          "revision": "r1"
+        },
+        "sectionId": "mandate"
+      }
+    },
+    "evaluatedAt": "2026-12-02T04:00:00.000Z"
+  }
+}

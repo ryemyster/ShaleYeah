@@ -8,7 +8,7 @@ from . import EvaluationError
 def parse_employee_response(response, payload_key):
     """Read the actual final output; a caller cannot substitute backend work for it."""
     try:
-        if payload_key not in ("scenario", "forecast", "risk", "legal", "market", "title", "drilling", "development", "research", "infrastructure"):
+        if payload_key not in ("scenario", "forecast", "risk", "legal", "market", "title", "drilling", "development", "research", "infrastructure", "investment"):
             raise ValueError
         parts = response["parts"]
         if type(parts) is not list or not parts:
@@ -43,7 +43,7 @@ def parse_employee_response(response, payload_key):
 
         value = json.loads("".join(chunks), object_pairs_hook=pairs, parse_constant=constant)
         json.dumps(value, allow_nan=False)
-        if payload_key in {"research", "infrastructure"}:
+        if payload_key in {"research", "infrastructure", "investment"}:
             json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
         if type(value) is not dict:
             raise ValueError

@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #690: Retire the final Investment generic-wrapper test registry and bind it to required native-role ownership. Preserve shared stateless protocol, credentials, transport, events and result controls; role-specific named-tool/external-peer/review qualification belongs to Investment. No public SDK runtime API is removed here; #692 owns that disposition.
+
 - #689: Move Infrastructure from obsolete callable-wrapper parity to its employee-owned named-tool/external-peer qualification. Add a regression binding the remaining SDK wrapper registry to actual CI owners; preserve shared protocol/authentication controls.
 
 - #788: size private-read buffers from the observed file length plus one byte,

@@ -1,77 +1,34 @@
 # Investment Chair
 
-`agents/investment-chair` is the ADK/Python agent that helps prepare oil and gas investment decision support. It reads a user's decision, bid, or portfolio-fit request, chooses the right Decision MCP capability, and returns advisory diligence output with clear source limits and human-review gates.
+The Investment Chair helps an investment owner assemble diligence into an advisory packet. It preserves the original specialist work and review limits, compares supplied numbers with the operator's mandate, reconciles price and cost limits, and shows declared portfolio exposure before and after an opportunity.
 
-The agent does not make final investment decisions. It supports a human investment committee, board, fund manager, officer, or authorized reviewer.
+It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)** using native ADK and the installed model, context, evaluation and review components. The independent [Decision MCP](../../servers/decision/README.md) supplies bounded calculations and source checks. A separately enrolled human inspects the exact work before private recording.
 
-## What It Does
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.
 
-- Synthesizes upstream diligence into an advisory `INVEST`, `PASS`, or `CONDITIONAL` recommendation.
-- Calculates advisory bid posture and bid range from valuation and market context.
-- Assesses portfolio fit, concentration, diversification, synergies, and conflicts.
-- Flags missing specialist diligence, stale data, unsupported assumptions, and material risks.
-- Defers final approvals, binding transaction actions, capital release, disclosure claims, legal/tax/title/fiduciary conclusions, reserve/resource classification, and sensitive memory promotion.
+## Run and test
 
-## Package Boundary
-
-| Layer | Package | Runtime |
-|-------|---------|---------|
-| Agent | `agents/investment-chair` | ADK/Python |
-| MCP backend | `servers/decision` | TypeScript/pnpm MCP server |
-
-`servers/decision` is independently runnable. The agent reaches it over MCP Streamable HTTP using `DECISION_MCP_URL`, defaulting to `http://localhost:3013/mcp`.
-
-## Architecture Mode
-
-Architecture mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
-
-This package is not a hierarchical orchestrator, graph workflow, ambient event processor, or capability-first arbitrator. It is a stand-alone specialist that exposes a small ADK surface and loads the Decision MCP capabilities only when the user asks for decision synthesis, bid strategy, or portfolio-fit work.
-
-## Run Locally
-
-```bash
-cd servers/decision
-PORT=3013 pnpm start
-```
-
-```bash
+```sh
 cd agents/investment-chair
-uv sync
-DECISION_MCP_URL=http://localhost:3013/mcp uv run pytest
+uv sync --locked
+uv run --locked ruff check app tests
+uv run --locked pytest -q --cov=app --cov-fail-under=90
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/investment.json --code-revision COMMIT_SHA
+agents-cli info
 ```
 
-For an interactive ADK run, use the agents-cli commands from this package directory after dependencies are installed:
+Supply the actual 40-character tested commit in place of `COMMIT_SHA`. The fixtures use synthetic records and offline provider responses. The full protected native journey runs from the built Decision backend.
 
-```bash
-agents-cli run "Assess whether this investment package should be invest, pass, or conditional."
-```
+## Configure
 
-## Test And Eval
+| Variable | Purpose |
+| --- | --- |
+| `DECISION_MCP_URL` | Compatible MCP endpoint; default `http://127.0.0.1:3013/mcp`, authenticated HTTPS remotely |
+| `DECISION_MCP_ACCESS_TOKEN_FILE` | Private operator-issued backend credential file |
+| `DECISION_MCP_TIMEOUT_SECONDS`, `DECISION_MCP_REQUEST_TIMEOUT_SECONDS` | Installed client total and request budgets |
+| `INVESTMENT_CHAIR_MODEL_CONFIG_FILE` | Private versioned provider/model/owner/limit configuration |
+| `INVESTMENT_CHAIR_EVENT_CONFIG_FILE` | Private scoped event sink configuration |
 
-```bash
-cd agents/investment-chair
-uv run pytest
-agents-cli eval generate
-agents-cli eval grade
-```
+For complete approved-packet qualification, use a 30-second request timeout and 45-second total timeout, above the installed verifier's 15-second budget. Native fixture children retain a separate 60-second deadline. A timeout supplies no authority to replay a dispatched action. Model and backend credentials resolve separately and stay outside prompts and logs.
 
-Pytest verifies package shape, MCP wrapper contracts, eval harness shape, and cleanup of displaced TypeScript agent files. The eval dataset covers control, edge, and capability-boundary behavior.
-
-## Deploy
-
-This package is deployment-target neutral. It can run locally or be enhanced later for Agent Runtime, Cloud Run, GKE, Fly.io, or another container host. Keep the Decision MCP backend independently deployed and configure `DECISION_MCP_URL` for the target environment.
-
-Do not deploy without separately reviewing secrets, auth, audit logging, memory policy, and HITL enforcement.
-
-## Human Review Boundary
-
-Human review is required before using output as final investment approval, a binding bid, LOI, PSA, term sheet, financing action, acquisition/divestiture authority, capital commitment, AFE/budget release, investment committee vote, board/officer/fund-manager approval, securities disclosure, reserve/resource classification, legal/tax/title/fiduciary/conflict conclusion, fairness or valuation opinion, final allocation decision, or shared-memory promotion of sensitive IC material.
-
-## Docs
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [How It Works](docs/HOW_IT_WORKS.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Integration Guide](docs/INTEGRATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Local Testing](docs/LOCAL_TESTING.md)
+Read [inputs](docs/INPUTS.md), [behavior](docs/HOW_IT_WORKS.md), [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [evaluation](docs/EVALUATIONS.md), [development](docs/DEVELOPMENT.md), [hosting](docs/DEPLOYMENT.md) and [testing](docs/LOCAL_TESTING.md).

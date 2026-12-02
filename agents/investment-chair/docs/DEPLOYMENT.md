@@ -1,40 +1,9 @@
-# Deployment
+# Hosting Investment Chair and Decision MCP
 
-`agents/investment-chair` is deployment-target neutral. It can run locally during development and can later be enhanced for Agent Runtime, Cloud Run, GKE, Fly.io, or another container host.
+The employee and tool server are separately installable units. Native agent code has no required cloud, orchestrator, warehouse or vector database. Install its declared common packages from built artifacts. Install the tool package with production dependencies and start its compiled entry with an owner-only `DECISION_CONFIG_FILE`.
 
-## Local Runtime
+For durable employee use, open a private ContextCatalog with authenticated customer/asset/task/employee identity, current source/grant callbacks, budgets and retention, then use InvestmentChairRuntime. Model/provider configuration and credential resolution are separate from backend authentication. Operator data, credentials, audit and review state remain outside the package archive.
 
-Start the Decision MCP backend:
+The included local HTTP launcher is an integration example. A remote host must supply its actual TLS, authenticated principals, source grants and operator setup. Offline fixtures and a stdio bridge do not establish a production deployment or vendor access. Deployment is separate from this technical refactor.
 
-```bash
-cd servers/decision
-PORT=3013 pnpm start
-```
-
-Run the agent package checks:
-
-```bash
-cd agents/investment-chair
-uv sync
-DECISION_MCP_URL=http://localhost:3013/mcp uv run pytest
-```
-
-## Hosted Runtime
-
-For a hosted deployment:
-
-1. Deploy or configure a Decision-compatible MCP backend.
-2. Set `DECISION_MCP_URL` to that backend URL.
-3. Configure model credentials for the ADK runtime.
-4. Configure secrets outside source control.
-5. Configure audit logging and redaction for investment data.
-6. Configure HITL review for approvals and sensitive memory promotion.
-7. Run pytest and evals before promoting.
-
-## Secrets And Sensitive Data
-
-Do not commit API keys, model credentials, bid limits, IC materials, seller names, counterparty terms, legal/title findings, reserves data, financing terms, conflicts, or portfolio strategy. Prefer managed secret storage in hosted environments.
-
-## Production Gate
-
-Do not deploy or expose the agent as an approval authority. Production callers must present Investment Chair output as advisory support and route high-consequence actions to qualified human reviewers.
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.

@@ -1,60 +1,9 @@
-# Deployment — @shaleyeah/server-decision
+# Hosting Investment Chair and Decision MCP
 
-## Transport modes
+The employee and tool server are separately installable units. Native agent code has no required cloud, orchestrator, warehouse or vector database. Install its declared common packages from built artifacts. Install the tool package with production dependencies and start its compiled entry with an owner-only `DECISION_CONFIG_FILE`.
 
-| Mode | When | Use case |
-|------|------|----------|
-| **stdio** | `PORT` not set | Claude Desktop, MCP CLI |
-| **HTTP** | `PORT=3013` | Agent fleet, Docker, Kong |
+For durable employee use, open a private ContextCatalog with authenticated customer/asset/task/employee identity, current source/grant callbacks, budgets and retention, then use InvestmentChairRuntime. Model/provider configuration and credential resolution are separate from backend authentication. Operator data, credentials, audit and review state remain outside the package archive.
 
-```bash
-# stdio mode
-pnpm build && pnpm start
+The included local HTTP launcher is an integration example. A remote host must supply its actual TLS, authenticated principals, source grants and operator setup. Offline fixtures and a stdio bridge do not establish a production deployment or vendor access. Deployment is separate from this technical refactor.
 
-# HTTP mode
-PORT=3013 pnpm start
-```
-
-## Environment variables
-
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `ANTHROPIC_API_KEY` | Yes | — | LLM synthesis (Augustus Decidius Maximus) |
-| `PORT` | No | stdio | Set to enable HTTP transport (e.g. `3013`) |
-| `DATA_PATH` | No | `./data` | Path to decision data directory |
-| `LOG_LEVEL` | No | `info` | `debug` \| `info` \| `warn` \| `error` |
-
-## Docker Compose (agent pair)
-
-```yaml
-services:
-  decision:
-    image: shaleyeah/decision:latest
-    environment:
-      PORT: "3013"
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-    ports:
-      - "3013:3013"
-  investment-chair:
-    image: shaleyeah/investment-chair:latest
-    environment:
-      DECISION_MCP_URL: http://decision:3013
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-    depends_on: [decision]
-```
-
-## Kong gateway
-
-```bash
-curl -X POST http://kong:8001/upstreams -d name=decision
-curl -X POST http://kong:8001/upstreams/decision/targets -d target=decision:3013
-curl -X POST http://kong:8001/services -d name=decision -d host=decision
-curl -X POST http://kong:8001/services/decision/routes -d paths[]=/mcp/decision
-```
-
-## Production checklist
-
-- [ ] `ANTHROPIC_API_KEY` set and valid
-- [ ] `PORT=3013` set
-- [ ] Registered with Kong at `/mcp/decision`
-- [ ] Paired with `investment-chair` agent at port 4013
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.

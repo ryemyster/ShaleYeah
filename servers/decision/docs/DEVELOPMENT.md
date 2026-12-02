@@ -1,42 +1,7 @@
-# Development — @shaleyeah/server-decision
+# Develop Investment Chair and Decision MCP
 
-## Setup
+Use the package-local commands in each README. The employee uses uv and native ADK; the deterministic tool server uses TypeScript and pnpm. Write a failing contract, behavior or authority test before implementing a change. Author independent expected results before observing backend/model output, and retain prior labels and results when a reviewed dataset changes.
 
-```bash
-cd servers/decision
-pnpm install && pnpm build
-```
+Build the backend before its protocol/native tests. The build cleans generated dist so obsolete tools cannot enter a production archive. The package-local coverage floors remain 90 percent. Shared evaluator and CI changes also require their own regression suites; the mandatory Investment job includes source/wheel/archive isolation and native/provider/source/review checks.
 
-## Test commands
-
-```bash
-npx tsx tests/server.test.ts
-pnpm turbo test --filter=@shaleyeah/server-decision
-```
-
-## LLM wiring checklist
-
-- [ ] All three tools call `callLLM()` for synthesis
-- [ ] `make_investment_decision` validates output against `DecisionSchema` from `@shaleyeah/sdk`
-- [ ] Fallbacks: `calculateRecommendedBid()` and `countDomainsPresent()` exported
-- [ ] Anti-stub test: `ANTHROPIC_API_KEY=sk-fake npx tsx tests/server-anti-stub.test.ts`
-
-## DecisionSchema usage
-
-```typescript
-import { DecisionSchema } from "@shaleyeah/sdk";
-const parsed = DecisionSchema.parse(JSON.parse(llmResponse));
-```
-
-## Key constraints
-
-- No `Math.random()` in fallback functions
-- `calculateRecommendedBid()` must remain deterministic — used in anti-stub test
-- No `@anthropic-ai/sdk` import — only `callLLM()` from `@shaleyeah/sdk`
-- Governance (HITL, audit) lives in the `investment-chair` agent, not here
-
-## Linting
-
-```bash
-cd servers/decision && npx biome check src/
-```
+Follow the repository SDLC: one registered issue branch from develop, one reviewed PR to develop, passing PR and actual merged checks, exact acceptance evidence and normal SDLC completion before starting the next issue. Keep real operator records and credentials out of fixtures.

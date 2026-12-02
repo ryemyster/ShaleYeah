@@ -31,6 +31,7 @@ jobs:
       development: ${{ steps.plan.outputs.development }}
       research: ${{ steps.plan.outputs.research }}
       infrastructure: ${{ steps.plan.outputs.infrastructure }}
+      investment: ${{ steps.plan.outputs.investment }}
       qa: ${{ steps.plan.outputs.qa }}
       callers: ${{ steps.plan.outputs.callers }}
     steps:
@@ -68,6 +69,7 @@ jobs:
       development: ${{ needs.impact.outputs.development == 'true' }}
       research: ${{ needs.impact.outputs.research == 'true' }}
       infrastructure: ${{ needs.impact.outputs.infrastructure == 'true' }}
+      investment: ${{ needs.impact.outputs.investment == 'true' }}
       callers: ${{ needs.impact.outputs.callers }}
   qa-observed-qualification:
     name: QA observed result qualification
@@ -178,6 +180,8 @@ jobs:
       run: uv sync --project agents/research-analyst --locked
     - name: Sync native Infrastructure employee
       run: uv sync --project agents/infrastructure-planner --locked
+    - name: Sync native Investment employee
+      run: uv sync --project agents/investment-chair --locked
     - name: Workspace tests on the constrained runner
       run: pnpm turbo test --concurrency=1
     - run: pnpm --dir contracts check:isolation

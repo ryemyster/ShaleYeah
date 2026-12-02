@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #690: Register Investment actual-output parsing, installed qualification and fifteen mandatory common/role gates. Independently check supplied numerical/mandate consistency, original specialist review/scope/hashes, dissent, citations and authority; keep the initial 42 case judgments unchanged and add the common provenance control in documented R2.
+
 - #688: register immutable Research source/citation/coverage/retrieval/authority floors, strict actual-output parsing and exact qualification binding. Independent UTF-8/source metadata checks and provisional frozen controls remain separate from professional truth.
 
 - #686: register mandatory Drilling unit/design, independent Fraction cost/schedule, hazard/offset, original-byte citation, actual-output and authority metrics. Bind exact strict work/drilling responses into installed qualification, preserve configuration/trust floors and add independent provisional controls without backend imports. Include the owned Drilling fixtures in the independent installed-wheel test harness.

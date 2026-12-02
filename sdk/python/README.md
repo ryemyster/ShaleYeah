@@ -9,8 +9,8 @@ employees, including [Risk Analyst](../../agents/risk-analyst/README.md) and
 [Legal Analyst](../../agents/legal-analyst/README.md) and
 [Market Analyst](../../agents/market-analyst/README.md), also use
 this client for the selected wire profile. Adopted employees test their protected
-role tools in their own packages; this package tests the four remaining callable
-wrappers as well as the shared client.
+role tools in their own required qualification jobs. This package tests the shared
+client and verifies that no generic employee dispatcher remains in CI ownership.
 Connection compatibility does not complete those roles' employee workflows.
 Its installed-wheel isolation check also installs the consumer's declared portable
 evaluation/contract wheels. Portable contracts 0.3.0 is now a client runtime
@@ -189,4 +189,4 @@ Optional export failures increment emitter health.
 redaction, ordering and independent host review. Client source code imports no
 ADK/provider/evaluation runtime. The installed-wheel check includes these hooks.
 
-The remaining callable-wrapper compatibility registry matches the CI caller owners. Adopted employees, including Infrastructure Planner, run their named-tool, external-peer and protected review/context checks in their owning qualification jobs. The shared client protocol/authentication suites remain required.
+All fourteen employees have native CI owners. Investment Chair releases the last generic dispatcher registry entry in #690. Each owning job runs named-tool, external-peer and protected source/review/context checks; the shared client stateless interoperability, private credentials, transport, event and result suites remain required. Connection compatibility still does not certify professional correctness.

@@ -1,29 +1,13 @@
-# How It Works
+# How the Investment packet works
 
-The Investment Chair is a thin ADK agent over the Decision MCP backend.
+The employee first discovers the permitted task and questions. It reads only the required source pages and uses the citation tool to obtain literal UTF-8 quote spans and hashes. It proposes a summary and attributed observations. Each observation equals its one original quote and covers a required evidence revision. The summary remains explicitly unverified.
 
-1. The user asks for investment decision, bid strategy, or portfolio-fit support.
-2. `app/agent.py` exposes lightweight planning and status tools so the model can identify the correct backend capability.
-3. `app/decision_mcp.py` maps Python arguments to the exact `servers/decision` MCP contract.
-4. The Decision MCP server returns structured analysis.
-5. The agent explains the advisory result, assumptions, missing inputs, risks, data-vintage limits, and required human-review steps.
+The backend rebuilds the comparison from current source bytes. It checks original specialist scope, work and task revisions, review request/product references, reviewer enrollment, authority policy and exact hashes. A newly exported file does not refresh the date of the original specialist evidence. Dissent and the work's original uncertainty remain visible.
 
-## Tool Selection
+Economic comparisons use only a supplied mandate with matching units, periods and valuation bases. Bid limits use exact cents: add all declared required price/cost amounts; subtract non-price costs from the total-spend and funding ceilings; compare the remaining amounts with the separate bid-price ceiling. The tightest ceiling is the effective advisory price limit. No bid is placed.
 
-| User intent | ADK wrapper | Decision MCP tool |
-|-------------|-------------|-------------------|
-| Investment recommendation, go/no-go, IC memo | `make_investment_decision` | `make_investment_decision` |
-| Bid range, auction posture, valuation strategy | `calculate_bid_strategy` | `calculate_bid_strategy` |
-| Portfolio fit, concentration, diversification, synergies, conflicts | `analyze_portfolio_fit` | `analyze_portfolio_fit` |
+Portfolio concentration uses declared comparable exposure: group exposure divided by total exposure, both before and after adding the opportunity. Exact fractions avoid rounding a repeating ratio into a false pass. An absent or zero existing denominator stays undefined. The backend does not infer synergies or diversification scores from locations or formation names.
 
-The agent also exposes `decision_backend_status` and `plan_decision_tool_call` for runtime inspection and architecture/HITL markers.
+A known mandate breach is useful reviewable information. It produces an outside-mandate comparison, while missing, stale, foreign or unresolved inputs defer readiness. A separately enrolled human inspects the complete source/work/context/qualification binding and may request changes, reject or approve private recording. Changed inputs require a new revision and review. Restart-safe execution records one exact packet once.
 
-## Required Context
-
-Useful inputs include geology, engineering, economics, risk, title, legal, market, infrastructure, drilling, development, research, portfolio, financing, governance, and comparable-sales context.
-
-When inputs are sparse or stale, the correct behavior is to say what is missing and produce only a provisional checklist or advisory framing. The agent should not invent confidence, source support, reserves classifications, or approval authority.
-
-## Sensitive Data
-
-Treat bid limits, valuation models, IC materials, seller names, counterparty terms, legal/title findings, reserves data, financing terms, conflicts, portfolio strategy, and secrets as sensitive. Do not place them in prompts, logs, checked-in config, or shared memory unless the runtime has an approved storage and review path.
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.

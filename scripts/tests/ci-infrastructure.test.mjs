@@ -20,13 +20,13 @@ test('shared changes and actual merged pushes retain mandatory Infrastructure ch
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('evaluations/shaleyeah_evaluations/infrastructure.py')]) {
     assert.equal(plan.full, true);
     assert.equal(plan.units.infrastructure, true);
-    assert.equal(plan.callers.length, 1);
+    assert.equal(plan.callers.length, 0);
   }
 });
 test('a missing, skipped or failed Infrastructure result cannot hide behind passing roles', () => {
   const plan = planFor('servers/infrastructure/src/index.ts');
-  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'success', 'protocol-callers': 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: true, callers: '[]' };
+  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'success', investment: 'skipped', 'protocol-callers': 'skipped' };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: true, investment: false, callers: '[]' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, infrastructure: result }, codeRevision, inputs }), /infrastructure/);
