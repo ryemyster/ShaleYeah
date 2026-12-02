@@ -41,13 +41,7 @@ remain owned by #671/#674 and their role peers.
 [ADR 0004](../contracts/docs/0004-composition-conformance.md), delivered by #572,
 specifies our/third-party employee and MCP combinations, standalone use and optional
 coordination. #722 selects MCP 2026-07-28 for stdio and Streamable HTTP;
-previous 2025-11-25 receipts remain historical evidence. Geologist, Reporter, QA,
-Economist, Reservoir Engineer, Risk Analyst, Legal Analyst, Market Analyst and
-Title Analyst and Drilling Engineer use ADK 2.4.0, with Python MCP 2.3.0 through the installed client.
-The four
-remaining ADK callers retain their existing ADK 2.5.0 locks and now use that
-same installed MCP client. Their employee workflow qualification remains pending. TypeScript
-uses server/client 2.3.1 and Node adapter 2.1.1 with explicit modern options.
+previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.3.0 client. TypeScript uses server/client 2.3.1 and Node adapter 2.1.1 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
 A2A remains unconfigured and unqualified. Executed external employee record cases
 prove structure/binding; future adapter scenarios define discovery, error, scope,
 review, cancellation and credential acceptance checks.
@@ -136,7 +130,7 @@ capital authority. Independent package/container results retain their own receip
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
-Infrastructure Planner and Investment Chair. Investment Chair still needs its full employee workflow.
+Infrastructure Planner and Investment Chair. Each role now has its source-bound employee workflow and owning qualification job; exact merged acceptance is recorded in its issue.
 Fleet qualification and final integrated technical acceptance remain #691/#693.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
@@ -259,3 +253,7 @@ Research Analyst uses the installed native model/context/evaluation/review compo
 ### Infrastructure employee source and review boundary
 
 Infrastructure Planner uses installed native model/context/evaluation/review components with `servers/infrastructure` as its independent deterministic source boundary. Exact task and plan/corpus/policy revisions bind available versus rated capacity, compatible peak streams/units, declared CRS/extent/coverage/vintage, quote scope/currency/rounding and source-reported requirements/conflicts. Literal UTF-8 source observations remain attributed and the summary unverified. Current read/export rights and separately enrolled exact human qualification/review gate private recording. Route/layout, construction/field, capital/procurement, ROW/commercial, permit/safety/legal, publication, memory and professional authority stay outside that action. Source/wheel/archive and native fixtures are technical evidence; deployed HTTP policy and real operator/professional correctness require separate evidence.
+
+### Investment employee source and review boundary
+
+Investment Chair uses the installed native model/context/evaluation/review components with independent Decision MCP tools. Exact original specialist scope/work/request/decision hashes and current operator-attested reviewer policies accompany a separate case and mandate. Numerical units, currencies, periods and valuation bases, bid/spend/funding ceilings, declared comparable portfolio exposure, original limitations and dissent remain explicit. Separately enrolled exact source/work/context/qualification review gates private recording only. Capital, binding bid/transaction, professional/legal/fiduciary, disclosure and shared-memory authority remain separate. See [the role specification](../agents/investment-chair/.agents-cli-spec.md) and [input contract](../servers/decision/docs/INPUTS.md).

@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Investment Chair employee (#690):** replace the generic caller and second Decision model/heuristic path with current specialist-review, mandate, exact spend/bid and portfolio comparisons. Preserve dissent and limits; reuse private context, configured qualification and separately enrolled human review. Register the final native role and independent source/wheel/archive checks; 43 provisional cases preserve the initial 42 judgments and add the shared provenance boundary.
+
 - **Infrastructure Planner employee (#689):** replace source-free engineering heuristics and the second server model runtime with supplied capacity/unit, declared map coverage, exact quote rounding and attributed requirement/conflict packets. Reuse installed model/context/source/evaluation/review components, current rights and separately enrolled private review; add 41 provisional frozen cases, actual native return grading, independent peer and source/wheel/production archive checks.
 
 - **Research HTML collection (#800):** replace the retained helper's repeated backtracking regex passes with forward-only text extraction. Killable regression workers cover malformed markup below the existing source cap; installed JavaScript checks verify the repaired export. Preserve source limits, native role behavior and human review boundaries.

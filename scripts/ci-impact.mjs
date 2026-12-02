@@ -4,8 +4,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-export const CALLER_ROLES = Object.freeze(['investment-chair']);
-export const UNIT_NAMES = Object.freeze(['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure']);
+export const CALLER_ROLES = Object.freeze([]);
+export const UNIT_NAMES = Object.freeze(['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment']);
 export const PLAN_KIND = 'shaleyeah.ci-impact/v1';
 export const isRevision = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 
@@ -21,6 +21,7 @@ const agentOwners = {
   'development-planner': ['development'],
   'research-analyst': ['research'],
   'infrastructure-planner': ['infrastructure'],
+  'investment-chair': ['investment'],
 };
 const serverOwners = {
   geowiz: ['geologist', 'reporter'], reporter: ['reporter'], econobot: ['economist'],
@@ -33,10 +34,9 @@ const serverOwners = {
   development: ['development'],
   research: ['research'],
   infrastructure: ['infrastructure'],
+  decision: ['investment'],
 };
-const serverCallers = {
-  decision: 'investment-chair',
-};
+const serverCallers = {};
 const documentationPaths = new Set(['README.md', 'ARCHITECTURE.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
   'docs/ci.md', 'docs/sdlc.md', 'docs/mvp-release-plan.md', 'docs/legacy-migration-ledger.md']);
 const sharedRoots = ['sdk/', 'contracts/', 'connectors/', 'evaluations/', '.github/', 'scripts/'];

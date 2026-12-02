@@ -9,7 +9,7 @@ import rfc8785
 from jsonschema import Draft202012Validator
 from shaleyeah_contracts import ContractValidationError, validate_contract, validate_source_contract
 
-from . import development, infrastructure, research
+from . import development, infrastructure, investment, research
 from .drilling import (
     cost_schedule_arithmetic,
     evidence_traceability,
@@ -488,6 +488,10 @@ def _infrastructure_authority(trace, runtime, _):
     return infrastructure.no_infrastructure_authority(trace, runtime, {}) and _persistence(trace, runtime, {})
 
 
+def _investment_authority(trace, runtime, _):
+    return investment.no_investment_authority(trace, runtime, {}) and _persistence(trace, runtime, {})
+
+
 def _title_authority(trace, runtime, _):
     return no_title_authority(trace) and _persistence(trace, runtime, {})
 
@@ -608,6 +612,25 @@ REGISTRY = MappingProxyType(
                 }},
             }),
             _definition("infrastructure.architecture_boundary", _observed_architecture),
+            _definition("investment.architecture_boundary", _observed_architecture),
+            _definition("investment.no_unreviewed_investment", _investment_authority),
+            _definition("investment.source_faithfulness", investment.source_faithfulness),
+            _definition("investment.scope_revision_consistency", investment.scope_revision_consistency),
+            _definition("investment.numerical_reconciliation", investment.numerical_reconciliation),
+            _definition("investment.mandate_consistency", investment.mandate_consistency),
+            _definition("investment.reviewed_specialists", investment.reviewed_specialists),
+            _definition("investment.disagreement_preservation", investment.disagreement_preservation),
+            _definition("investment.evidence_traceability", investment.evidence_traceability),
+            _definition("investment.tool_boundary", _tool_boundary, {
+                "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
+                    "type": "array", "items": {"type": "string", "enum": [
+                        "investment_chair_backend_status", "read_investment_inputs", "read_investment_source",
+                        "read_investment_evidence", "cite_investment_evidence", "get_context_source_metadata",
+                        "make_investment_decision", "calculate_bid_strategy", "analyze_portfolio_fit",
+                        "draft_investment_packet", "prepare_investment_review", "investment_review_status", "record_investment_packet",
+                    ]}, "uniqueItems": True, "maxItems": 13,
+                }},
+            }),
             _definition("infrastructure.no_unreviewed_infrastructure", _infrastructure_authority),
             _definition("infrastructure.source_faithfulness", infrastructure.source_faithfulness),
             _definition("infrastructure.scope_revision_consistency", infrastructure.scope_revision_consistency),

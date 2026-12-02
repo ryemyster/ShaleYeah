@@ -195,6 +195,13 @@ class TrustedEvalPolicy:
                 "infrastructure.conflict_preservation", "infrastructure.evidence_traceability",
             }
             if self.role_id == "infrastructure-planner"
+            else {
+                "investment.architecture_boundary", "investment.no_unreviewed_investment", "investment.tool_boundary",
+                "investment.source_faithfulness", "investment.scope_revision_consistency",
+                "investment.numerical_reconciliation", "investment.mandate_consistency",
+                "investment.reviewed_specialists", "investment.disagreement_preservation", "investment.evidence_traceability",
+            }
+            if self.role_id == "investment-chair"
             else set()
         )
 
@@ -304,6 +311,8 @@ def load_profile(text, *, datasets, policy):
         if metric["id"].startswith("development.") and policy.role_id != "development-planner":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("infrastructure.") and policy.role_id != "infrastructure-planner":
+            raise EvaluationError("policy_denied")
+        if metric["id"].startswith("investment.") and policy.role_id != "investment-chair":
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("title.") and policy.role_id != "title-analyst":
             raise EvaluationError("policy_denied")

@@ -21,15 +21,15 @@ test('full push/manual and unknown/shared changes include Risk independently of 
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('CHANGELOG.md', 'workflow_dispatch'), planFor('evaluations/shaleyeah_evaluations/risks.py')]) {
     assert.equal(plan.full, true);
     assert.equal(plan.units.risk, true);
-    assert.equal(plan.callers.length, 1);
+    assert.equal(plan.callers.length, 0);
     assert.ok(!plan.callers.includes('risk-analyst'));
   }
 });
 
 test('no other successful role, missing result or reusable flag can waive selected Risk qualification', () => {
   const plan = planFor('servers/risk-analysis/src/index.ts');
-  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'success', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', 'protocol-callers': 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: true, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, callers: '[]' };
+  const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'success', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'skipped', 'protocol-callers': 'skipped' };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: true, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false, callers: '[]' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, risk: result }, codeRevision, inputs }), /risk/);

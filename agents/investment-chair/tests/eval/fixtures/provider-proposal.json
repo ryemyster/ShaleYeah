@@ -1,0 +1,94 @@
+{
+  "version": "0.1.0",
+  "summary": "Compare supplied investment mandate, specialist reviews and advisory comparisons for separate human review",
+  "observations": [
+    {
+      "observationRef": {
+        "id": "observation.question.case.evidence.case",
+        "revision": "r1"
+      },
+      "questionId": "question.case",
+      "kind": "source_reported",
+      "statement": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.case",
+            "revision": "r1"
+          },
+          "sectionId": "case",
+          "startByte": 0,
+          "endByte": 138,
+          "quote": "Préface 🛢️ Synthetic supplied price 9000000.00 USD; closing costs 1000000.00 USD; obligations 500000.00 USD. No bid has been placed.",
+          "sha256": "2aec13fd3d4c2bc76de2bfec9a5b83af598c2bcb8b509b10c48d0de25ba5dee5"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.question.specialists.evidence.specialists",
+        "revision": "r1"
+      },
+      "questionId": "question.specialists",
+      "kind": "source_reported",
+      "statement": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.specialists",
+            "revision": "r1"
+          },
+          "sectionId": "specialists",
+          "startByte": 0,
+          "endByte": 418,
+          "quote": "Synthetic scenario: supplied IRR 18 percent over 10 years; NPV 12000000 USD on the declared NPV10 basis. No investment suitability opinion.\nSynthetic dissent: I prefer a smaller exposure despite the declared concentration remaining within the supplied limit.\nSynthetic limited memo: unresolved transaction and legal authority remain with the qualified human owner; private diligence review is not transaction approval.",
+          "sha256": "6bfdedbcce557e4cbf3571158b6f2197847f490c08fcaac4e3378c5049ac0a6f"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.question.mandate.evidence.mandate",
+        "revision": "r1"
+      },
+      "questionId": "question.mandate",
+      "kind": "source_reported",
+      "statement": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.mandate",
+            "revision": "r1"
+          },
+          "sectionId": "mandate",
+          "startByte": 0,
+          "endByte": 280,
+          "quote": "Synthetic operator mandate: minimum IRR 15 percent over 10 years; minimum NPV 0 USD on NPV10. Spend ceiling 10750000.00 USD; funding 11000000.00 USD; bid floor 8000000.00 USD; bid-price ceiling 9500000.00 USD; maximum declared group concentration 45 percent. No binding authority.",
+          "sha256": "4ccba7ef7720f68184af0cee7e6e6418685149e48890169ef001b40dd2bc4515"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.question.portfolio.evidence.portfolio",
+        "revision": "r1"
+      },
+      "questionId": "question.portfolio",
+      "kind": "source_reported",
+      "statement": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.portfolio",
+            "revision": "r1"
+          },
+          "sectionId": "portfolio",
+          "startByte": 0,
+          "endByte": 169,
+          "quote": "Synthetic comparable exposure basis: existing group A 20000000.00 USD and group B 40000000.00 USD; proposed group A exposure addition 10000000.00 USD, all on 2026-12-02.",
+          "sha256": "c3eaa65bf471a167de69e21650fd929217de1f13c5685dc765db408a6ecdbec6"
+        }
+      ]
+    }
+  ]
+}

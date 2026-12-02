@@ -1,108 +1,33 @@
-"""Remaining callable-wrapper compatibility; adopted employees own their role controls."""
+"""The final private dispatcher is retired; native roles own their executable qualification."""
 
-import asyncio
-import importlib.util
+import ast
 import json
-import os
 import subprocess
 from pathlib import Path
-from secrets import token_urlsafe
-
-import pytest
-import pytest_asyncio
-
-from shaleyeah_mcp import MCPClientError
-
-CALLERS = [
-    ("investment-chair", "decision_mcp", "DECISION", "decision"),
-]
 
 
-def test_callable_wrapper_registry_matches_current_ci_ownership():
+def test_all_employee_callers_have_native_ci_owners_after_investment_adoption():
     repo = Path(__file__).resolve().parents[3]
     result = subprocess.run(
         ["node", "--input-type=module", "-e",
-         "import { CALLER_ROLES } from './scripts/ci-impact.mjs'; process.stdout.write(JSON.stringify(CALLER_ROLES))"],
+         "import { CALLER_ROLES, UNIT_NAMES, selectImpact } from './scripts/ci-impact.mjs'; "
+         "const plan=selectImpact({eventName:'pull_request',codeRevision:'a'.repeat(40),"
+         "baseSha:'b'.repeat(40),headSha:'c'.repeat(40),changedPaths:['agents/investment-chair/app/agent.py']});"
+         "process.stdout.write(JSON.stringify({callers:CALLER_ROLES,units:UNIT_NAMES,plan}));"],
         cwd=repo, check=True, capture_output=True, text=True,
     )
-    assert [row[0] for row in CALLERS] == json.loads(result.stdout)
+    current = json.loads(result.stdout)
+    assert current["callers"] == []
+    assert len(set(current["units"])) == 14
+    assert current["plan"]["callers"] == []
+    assert [name for name, required in current["plan"]["units"].items() if required] == ["investment"]
 
 
-def caller(role, module):
-    path = Path(__file__).resolve().parents[3] / "agents" / role / "app" / f"{module}.py"
-    spec = importlib.util.spec_from_file_location(f"protocol_fixture_{role}", path)
-    result = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(result)
-    return getattr(result, f"call_{module.removesuffix('_mcp')}_tool")
-
-
-@pytest_asyncio.fixture
-async def protected_peer(tmp_path):
-    token = token_urlsafe(32)
-    reference = tmp_path / "credential"
-    reference.write_text(token)
-    reference.chmod(0o600)
-    process = await asyncio.create_subprocess_exec(
-        "node", str(Path(__file__).parent / "fixtures" / "stateless_server.mjs"),
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-        env={"PATH": os.environ["PATH"], "SHALE_FIXTURE_DIRECTORY": str(tmp_path), "SHALE_FIXTURE_TOKEN": token},
-    )
-    try:
-        endpoint = (await asyncio.wait_for(process.stdout.readline(), timeout=10)).decode().strip()
-        if not endpoint:
-            diagnostic = (await process.stderr.read()).decode().replace(token, "[REDACTED]")
-            pytest.fail(f"Independent protected peer could not start: {diagnostic}")
-        assert endpoint.startswith("http://127.0.0.1:")
-        yield endpoint, reference
-    finally:
-        if process.returncode is None:
-            process.terminate()
-            try:
-                await asyncio.wait_for(process.wait(), timeout=3)
-            except TimeoutError:
-                process.kill()
-                await process.wait()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("role,module,prefix,backend", CALLERS)
-async def test_each_employee_wrapper_calls_actual_protected_modern_peer(monkeypatch, protected_peer, role, module, prefix, backend):
-    endpoint, reference = protected_peer
-    monkeypatch.setenv(f"{prefix}_MCP_URL", endpoint)
-    monkeypatch.setenv(f"{prefix}_MCP_ACCESS_TOKEN_FILE", str(reference))
-    result = await caller(role, module)("echo", {"value": "fixture-only"})
-    assert result["backendUrl"] == endpoint
-    assert result["mcpServer"] == backend
-    assert result["toolName"] == "echo"
-    assert result["isError"] is False
-    assert result["structuredContent"] == {"value": "fixture-only"}
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("role,module,prefix,backend", CALLERS)
-async def test_each_employee_wrapper_denies_missing_private_credentials(monkeypatch, protected_peer, role, module, prefix, backend):
-    endpoint, _ = protected_peer
-    monkeypatch.setenv(f"{prefix}_MCP_URL", endpoint)
-    monkeypatch.delenv(f"{prefix}_MCP_ACCESS_TOKEN_FILE", raising=False)
-    with pytest.raises(MCPClientError) as failure:
-        await caller(role, module)("echo", {"value": "denied"})
-    assert failure.value.code == "authentication_required"
-    assert failure.value.effect_unknown is False
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("role,module,prefix,backend", CALLERS)
-async def test_each_employee_wrapper_preserves_safe_backend_authentication_failure(monkeypatch, protected_peer, tmp_path, role, module, prefix, backend):
-    endpoint, _ = protected_peer
-    reference = tmp_path / "incorrect-credential"
-    token = token_urlsafe(32)
-    reference.write_text(token)
-    reference.chmod(0o600)
-    monkeypatch.setenv(f"{prefix}_MCP_URL", endpoint)
-    monkeypatch.setenv(f"{prefix}_MCP_ACCESS_TOKEN_FILE", str(reference))
-    with pytest.raises(MCPClientError) as failure:
-        await caller(role, module)("echo", {"value": "denied"})
-    assert failure.value.code == "authentication_required"
-    assert failure.value.effect_unknown is False
-    assert token not in str(failure.value)
-    assert str(reference) not in str(failure.value)
+def test_investment_named_tools_replace_its_removed_generic_dispatcher():
+    repo = Path(__file__).resolve().parents[3]
+    tree = ast.parse((repo / "agents/investment-chair/app/decision_mcp.py").read_text())
+    functions = {node.name for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    assert "call_decision_tool" not in functions
+    assert {"make_investment_decision", "calculate_bid_strategy", "analyze_portfolio_fit",
+            "draft_investment_packet", "prepare_investment_review", "record_investment_packet"} <= functions
+    assert any(isinstance(node, ast.ClassDef) and node.name == "InvestmentChairTools" for node in tree.body)

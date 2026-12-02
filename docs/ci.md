@@ -36,7 +36,7 @@ cannot silently turn the final gate into an accepted skip.
 | Research Analyst employee or Research MCP | Research Analyst |
 | Infrastructure Planner employee or Infrastructure MCP | Infrastructure Planner |
 | QA employee or QA server | QA |
-| One of the remaining Python caller packages or its backend | That caller's locked package checks |
+| Investment Chair employee or Decision MCP | Investment Chair |
 | Root README, architecture, contributing or changelog; reviewed CI/SDLC and MVP/legacy ledger docs | Workspace checks |
 | Shared SDK, contracts, connectors, evaluations, workflow/CI scripts, root configuration/data or unknown paths | Full qualification |
 
@@ -65,18 +65,12 @@ success. Failure, cancellation, missing results and unexpected skips block.
 An explicitly unaffected job may be skipped, and extra work that fails also
 blocks. Unselected work is never reported as newly qualified.
 
-Reusable workflow defaults select full qualification. Caller roles are passed
-as JSON data through environment variables and validated against the known role
-set. One runner then executes each selected caller's existing lint, tests,
-imports and dependency-version checks. Each command uses its own package
-directory and locked Python environment in a separate process; a failure stops
-the driver. The job does not combine employee apps, context or approval state.
+Reusable workflow defaults select full qualification for all fourteen native role owners. Investment Chair replaces the final thin caller. The version-one selection record retains an empty caller list; no old caller job supplies qualification evidence. The unused shared caller-driver scaffold is pending the existing #691/#692 cleanup. Effective role flags and result identities still must match the exact recorded plan.
 
 The currently adopted employees keep their frozen evaluations, native provider
 journeys, source/review/restart controls, coverage floors and archive/wheel checks.
 Earlier role jobs also include their separate non-root container journeys;
-Title, Drilling, Development, Research and Infrastructure qualification use independent packages. Other callers' shape/connection tests
-do not establish full employee or professional qualification.
+Title, Drilling, Development, Research, Infrastructure and Investment qualification use independent packages. Technical package/fixture checks do not establish professional qualification.
 
 ## Test and extend the policy
 
@@ -88,7 +82,7 @@ pnpm test:sdlc
 ```
 
 The first command tests impact decisions with real temporary Git histories,
-result-gate failures and caller process isolation, and requires 90% CI-script
+result-gate failures, complete native role ownership and denial of retired caller work, and requires 90% CI-script
 line coverage. The second verifies the shared issue/branch/merge delivery flow.
 Neither replaces package-local checks, full hosted qualification or review.
 Actions YAML can also be checked with `actionlint` before pushing a change.

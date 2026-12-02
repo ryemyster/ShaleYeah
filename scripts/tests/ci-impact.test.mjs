@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-const callers = ['investment-chair'];
+const callers = [];
 const base = '1'.repeat(40);
 const head = '2'.repeat(40);
 const revision = '3'.repeat(40);
 const units = (...selected) => Object.fromEntries(
-  ['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure'].map((unit) => [unit, selected.includes(unit)]));
+  ['geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment'].map((unit) => [unit, selected.includes(unit)]));
 const impact = async (changedPaths, extra = {}) => {
   const { selectImpact } = await import('../ci-impact.mjs');
   return selectImpact({ eventName: 'pull_request', baseSha: base, headSha: head,
@@ -69,12 +69,12 @@ for (const [file, selected, expectedCallers = []] of [
   });
 }
 
-test('all remaining caller packages have explicit ownership', async () => {
-  for (const role of callers) {
-    const plan = await impact([`agents/${role}/app/agent.py`]);
+test('the last thin caller has a required native role owner', async () => {
+  for (const file of ['agents/investment-chair/app/agent.py', 'servers/decision/src/index.ts']) {
+    const plan = await impact([file]);
     assert.equal(plan.full, false);
-    assert.deepEqual(plan.callers, [role]);
-    assert.deepEqual(plan.units, units());
+    assert.deepEqual(plan.callers, []);
+    assert.deepEqual(plan.units, units('investment'));
   }
 });
 
@@ -98,7 +98,7 @@ for (const file of ['sdk/employee/shaleyeah_employee/context.py', 'sdk/python/sh
   test(`shared or unknown impact remains full: ${file}`, async () => {
     const plan = await impact([file]);
     assert.equal(plan.full, true);
-    assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure'));
+    assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment'));
     assert.deepEqual(plan.callers, callers);
   });
 }

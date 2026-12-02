@@ -1,54 +1,11 @@
-# Architecture
+# Investment architecture
 
-`agents/investment-chair` is a package-local ADK/Python project. It owns the Investment Chair prompt, ADK tool registration, Python MCP wrappers, eval cases, local tests, and human-review policy.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK specialist discovers lightweight tool metadata and loads source detail when needed. It uses the installed ConfiguredModel, EmployeeRuntime/ContextCatalog, configured evaluator and EmployeeReviewSupervisor. The independent TypeScript Decision MCP owns source checks, exact comparisons and the executing review gate. Neither package imports the other's source tree.
 
-`servers/decision` remains the independent TypeScript MCP backend. It owns the executable tools:
+The host supplies model configuration, credential resolution, identity, source grants, retention/budget policy and scoped events. Credentials remain outside prompts and retained work. Audit records keep scoped references and safe status rather than source text or secrets.
 
-- `make_investment_decision`
-- `calculate_bid_strategy`
-- `analyze_portfolio_fit`
+The employee's private catalog retains exact source/work identities, questions and pending review references. Current rights and source revisions are rechecked after restart and before use; retained identity grants no access. Raw model output is not promoted to shared memory. Review context must contain the exact selected evidence and working artifact and no shared-knowledge promotion.
 
-## Runtime Shape
+The human API is separate from model tools. Inspect/change/reject/approve binds exact bytes, work, context, current policy and installed qualification. Native ADK confirmation is an additional interaction step and does not replace enrolled human authority. The backend rechecks the binding before idempotent private recording.
 
-```text
-Caller or ADK runner
-        |
-        v
-agents/investment-chair
-  app/agent.py
-  app/decision_mcp.py
-        |
-        | MCP Streamable HTTP
-        v
-servers/decision
-```
-
-The default backend URL is `http://localhost:3013/mcp`. Set `DECISION_MCP_URL` to point the agent at a local, hosted, internal, or proprietary Decision-compatible MCP service.
-
-## Architecture Mode
-
-Architecture mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
-
-The agent has one specialist role: turn investment-chair requests into the correct Decision MCP capability and synthesize the result as advisory diligence. It is not the fleet orchestrator. It should consume upstream specialist outputs when provided, but it does not spawn sub-agents or own their work.
-
-Non-selected modes for this issue:
-
-- **Hierarchical:** future work may add committee-support sub-workers, but #539 keeps one specialist agent.
-- **Graph-based:** future work may add explicit approval gates, but #539 uses instruction and eval boundaries.
-- **Ambient:** future work may monitor portfolio events, but #539 is request-driven.
-- **Capability-first:** future work may route simple calculations to deterministic code first, but #539 keeps a direct ADK-to-MCP specialist pattern.
-
-## Trust Boundary
-
-The agent may prepare advisory diligence. It must not represent output as:
-
-- final investment approval or rejection;
-- investment committee, board, officer, or fund-manager vote;
-- binding bid, LOI, PSA, term sheet, acquisition, divestiture, financing, or capital commitment;
-- AFE or budget release;
-- legal, tax, title, fiduciary, conflict, fairness, or valuation certification;
-- securities disclosure approval;
-- reserve or resource classification;
-- approval to store sensitive IC material in shared memory.
-
-Those actions require qualified human review outside this package.
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.

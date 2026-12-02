@@ -1,44 +1,11 @@
-# Architecture — @shaleyeah/server-decision
+# Investment architecture
 
-## Role
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK specialist discovers lightweight tool metadata and loads source detail when needed. It uses the installed ConfiguredModel, EmployeeRuntime/ContextCatalog, configured evaluator and EmployeeReviewSupervisor. The independent TypeScript Decision MCP owns source checks, exact comparisons and the executing review gate. Neither package imports the other's source tree.
 
-Tier 1 MCP tool server. Synthesizes outputs from other domain servers into a final investment recommendation and bid strategy. Paired with the `investment-chair` agent (port 4013).
+The host supplies model configuration, credential resolution, identity, source grants, retention/budget policy and scoped events. Credentials remain outside prompts and retained work. Audit records keep scoped references and safe status rather than source text or secrets.
 
-## Tool inventory
+The employee's private catalog retains exact source/work identities, questions and pending review references. Current rights and source revisions are rechecked after restart and before use; retained identity grants no access. Raw model output is not promoted to shared memory. Review context must contain the exact selected evidence and working artifact and no shared-knowledge promotion.
 
-| Tool | Handler | LLM? | Purpose |
-|------|---------|------|---------|
-| `make_investment_decision` | LLM + DecisionSchema | ✅ `callLLM` | Go/no-go recommendation from full domain synthesis |
-| `calculate_bid_strategy` | LLM | ✅ `callLLM` | Recommended bid range and strategy |
-| `analyze_portfolio_fit` | LLM | ✅ `callLLM` | Portfolio fit score and strategic rationale |
+The human API is separate from model tools. Inspect/change/reject/approve binds exact bytes, work, context, current policy and installed qualification. Native ADK confirmation is an additional interaction step and does not replace enrolled human authority. The backend rechecks the binding before idempotent private recording.
 
-## LLM + fallback pattern
-
-Takes structured inputs from other servers (geological confidence, NPV, IRR, risk score) as JSON, calls `callLLM()` once per tool, validates output against `DecisionSchema` from `@shaleyeah/sdk`. Falls back to deterministic defaults if the API is unavailable.
-
-## Key exports
-
-- `calculateRecommendedBid()` — deterministic bid calculation, exported for anti-stub testing
-- `countDomainsPresent()` — counts how many domain scores are present in the input, exported for anti-stub testing
-
-## Transport modes
-
-- **stdio** (default): used by Claude Desktop and MCP CLI
-- **HTTP** (when `PORT=3013`): `StreamableHTTPServerTransport` — used by the agent fleet
-
-## Data flow
-
-```
-MCP tool call: make_investment_decision { geologicalConfidence, npv, irr, riskScore, ... }
-  → callLLM(investment decision prompt with all domain data)
-  → DecisionSchema validation
-  ↘ fallback: calculateRecommendedBid() + deterministic defaults
-  → Return: { decision, rationale, confidence, bidRange }
-```
-
-## Dependencies
-
-```
-@shaleyeah/server-decision
-  └── @shaleyeah/sdk   (MCPServer, callLLM, DecisionSchema)
-```
+Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.

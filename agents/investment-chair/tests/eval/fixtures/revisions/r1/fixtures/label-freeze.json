@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "labelAuthor": "Codex",
+  "labelStatus": "provisional-codex-primary-research",
+  "authoredBeforeReplacementImplementation": true,
+  "baseRevision": "04ad4c8a4d63b837db9e62a64ed72323f357544d",
+  "frozenAt": "2026-12-02T04:10:33.633208+00:00",
+  "professionalAcceptance": false,
+  "promotionAllowed": false,
+  "caseCount": 42,
+  "draftRevision": "r1",
+  "sha256": {
+    "fixtures/source-oracles.json": "f73b1fe9ca61e2eb78bdfd95a11d9d2a09939fede40efe99a0e7802e2d4ff6c6",
+    "fixtures/case-labels.json": "9a735cd1766741bd56f62bd143e3b752fca87220608c12f3831c63e03ff741bd",
+    "datasets/investment-performance.json": "74e70eb0642aa076898fd8e2331b0f7c69f3e0653c98ebd3016bb967e1035236",
+    "performance_profile.json": "73ca2004c5a1c79ae2f31fa9bee4a806ae8577a9b99daf704e16e28390b4ad6c"
+  }
+}
