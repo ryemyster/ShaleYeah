@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **SDK archive compatibility (#692):** update Geowiz/Reporter extraction guards for the SDK's exact root migration guide, validate its package identity, and retain private-data/link/scorecard controls. Add foreign-package, nested-content, directory and spoofed-name faults with a required passing baseline.
+
 - **Obsolete runtime removal (#692):** retire the unused TypeScript employee loop, context map, endpoint/runtime/configuration, polling/compensation and file wrapper APIs with an explicit SDK 0.4 migration. Clean SDK output before compilation and exclude retired binaries from packed artifacts; preserve supported MCP/model/domain/source/review helpers and existing installed consumer checks. Remove displaced tests/workers/manifest script, align Research HTTP policy names to its actual registry, and refresh stale configuration/docs.
 
 

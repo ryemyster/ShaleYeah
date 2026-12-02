@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #692: accept the SDK's single root migration guide in extraction archives after validating its package identity. Keep foreign documents, nested content, directory substitutions, links, private data and dataset drift rejected; require a passing baseline before fault controls.
+
 - #722: pin the shared MCP 2026-07-28 profile and maintained client dependencies; preserve existing role/source/review behavior and migrate direct protocol fixtures and standalone checks.
 
 ### Changed
