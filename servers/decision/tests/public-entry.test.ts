@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import * as api from "../src/index.js";
 import { investmentFixture, who } from "./fixtures/investment.js";
@@ -26,4 +27,22 @@ test("the configured public Investment entry exposes 12 source-backed tools and 
 			outputPath: "/tmp/model-chosen",
 		}),
 	);
+});
+
+test("the shipped HTTP access policy covers the actual Investment tools with the required scopes", () => {
+	const f = investmentFixture();
+	const template = api.createDecisionTemplate({ service: f.service, localPrincipal: who });
+	const example = fs.readFileSync(new URL("../examples/local-http.mjs", import.meta.url), "utf8");
+	const pairs = [...example.matchAll(/\["([a-z_]+)", "(investment:[a-z-]+)"\]/g)].map((match) => [match[1], match[2]]);
+	const scopes = Object.fromEntries(pairs);
+	assert.equal(pairs.length, Object.keys(scopes).length);
+	assert.deepEqual(Object.keys(scopes).sort(), template.tools.map((tool) => tool.name).sort());
+	for (const tool of template.tools) {
+		const required = ["prepare_investment_review", "investment_review_status"].includes(tool.name)
+			? "investment:review"
+			: tool.name === "record_investment_packet"
+				? "investment:record"
+				: "investment:read";
+		assert.equal(scopes[tool.name], required, tool.name);
+	}
 });

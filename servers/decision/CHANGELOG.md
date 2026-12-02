@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - #690: Source-bound deterministic specialist/mandate, price/cost/funding and portfolio reconciliation with exact original citations and protected private human review. Retire monolithic model synthesis, source-count confidence, NPV bid multipliers, arbitrary output paths and obsolete heuristic/fake-provider tests. Add independent operator-file/API, generic/external client, native provider, review, wheel/archive and production-only qualification; clean standalone builds.
+- Bind the HTTP example's access policy to the Investment tool names; verify complete coverage and read/review/record scopes against the actual public registry without requiring a local listener.
 
 ## [0.1.0] — 2026-06-04
 
