@@ -1,86 +1,49 @@
-# Local Testing — @shaleyeah/sdk
+# Local SDK testing
 
-## Quick start
-
-```bash
-cd sdk
-pnpm build
-npx tsx tests/sdk.test.ts
-```
-
-## Running all SDK tests
-
-```bash
-pnpm turbo test --filter=@shaleyeah/sdk
-```
-
-## Testing callLLM()
-
-```bash
-# Confirm LLM is actually invoked (auth error proves it)
-ANTHROPIC_API_KEY=sk-fake npx tsx tests/llm-client.test.ts
-```
-
-## Testing MCPServer transport mode
-
-```bash
-# stdio mode (default)
-npx tsx tests/mcp-server.test.ts
-
-# HTTP mode
-PORT=9999 npx tsx tests/mcp-server.test.ts
-```
-
-## Testing canonical schemas
-
-Zod schemas are pure — no env vars needed:
-
-```bash
-npx tsx tests/canonical-model.test.ts
-```
-
-## Testing file parsers
-
-Parser tests need sample files in `tests/fixtures/`:
-
-```bash
-npx tsx tests/parsers.test.ts
-```
-
-## Common issues
-
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| `Cannot find module '@shaleyeah/sdk'` | Not built | `pnpm build` first |
-| `any` type errors in server-factory | Intentional — see CLAUDE.md | Do not remove |
-| Parser test failures | Missing fixture files | Add sample files to `tests/fixtures/` |
-
-## Event and protocol controls
-
-From this package:
-
-```sh
-pnpm exec tsx --test tests/events.test.ts tests/mcp-employee-events.test.ts tests/mcp-stdio-events.test.ts
-```
-
-This runs fake sink, private JSONL, authenticated actual MCP and actual stdio
-controls. Tests cover foreign bindings, failure before/after
-dispatch, optional failure health, invalid outputs and protocol-only stdout.
-The [reference trace](../../docs/employee-events.md#generate-an-operator-readable-fixture-trace)
-adds native Geologist/source/evaluation/review observations without live keys.
-
-## Private configuration reads
-
-From this package:
+From the SDK package after installing locked workspace dependencies:
 
 ```sh
 pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+```
+
+The test command discovers every current `tests/*.test.ts` suite. Missing or
+empty required directories fail. Tests cover models, transport/results, source
+and event boundaries, review/private files and domain/file utilities. Local HTTP
+controls require a host that permits a loopback listener; hosted checks retain
+those controls when a sandbox forbids listeners.
+
+## Focused checks
+
+```sh
+pnpm exec node --import tsx --test tests/runtime-retirement.test.ts
+pnpm exec node --import tsx --test tests/model-provider.test.ts tests/llm-client.test.ts
+pnpm exec node --import tsx --test tests/mcp-server-transport.test.ts tests/mcp-http-access.test.ts
+pnpm exec node --import tsx --test tests/file-formats.test.ts tests/parsers-las.test.ts tests/parsers-gis.test.ts tests/parsers-excel.test.ts
+```
+
+Retirement checks cover the public 0.4 API, removal of stale compiled files and an
+actual packed archive. Their temporary dependency links are build/export fixtures,
+not independent-installation proof. Required source/archive/wheel checks in the
+owning role jobs exercise independent installed consumers. Model controls use
+offline fixtures; paid/live provider claims require separate evidence.
+
+## Events and private configuration
+
+```sh
+pnpm exec node --import tsx --test tests/events.test.ts tests/mcp-employee-events.test.ts tests/mcp-stdio-events.test.ts
 pnpm exec node --import tsx --test tests/private-json.test.ts
 pnpm test:employee-review
 ```
 
-The focused tests verify that the same small content has bounded allocation
-under different permitted ceilings, and that concurrent growth is rejected even
-with unchanged stat timestamps. Existing private-mode, symlink and size-limit
-denials remain required. The broader review suite checks the executing review,
-qualification and private-file boundary with package coverage enabled.
+These controls cover foreign bindings, failure before/after dispatch, optional
+sink health, invalid results, protocol-only stdout and bounded owner-only reads.
+The broader review suite checks executing review, qualification and private files
+with its package coverage floor. The
+[reference trace](../../docs/employee-events.md#generate-an-operator-readable-fixture-trace)
+adds native source/context/evaluation/review observations without live keys.
+
+The supported API is documented in [integration](INTEGRATION.md). SDK 0.3 callers
+should read the [migration guide](../MIGRATION.md) before upgrading.

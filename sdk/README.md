@@ -1,25 +1,27 @@
 # @shaleyeah/sdk
 
-TypeScript helpers for SHALE YEAH — domain types, LLM client, MCP base server,
-file parsers and existing runtime contracts.
+TypeScript helpers for SHALE YEAH MCP tool servers: transport, models, review,
+source boundaries, events, domain types and file parsers.
 
 ## What this package is
 
-The current TypeScript MCP servers and remaining TypeScript employees use this
-package. Python ADK employees call tool servers through MCP rather than importing
-this SDK. New employee business records live in the independent
-[`contracts/` package](../contracts/README.md), which supplies the common JSON
-schemas and Python/TypeScript validation. Install SDK helpers only when needed
-by your TypeScript unit.
-The SDK builds with its own TypeScript configuration and packs only built code,
-types and license into its runtime archive. The
-[reference extraction proof](../docs/reference-packages.md) installs that archive
-with explicit contract/connector dependencies outside the checkout.
+The fourteen TypeScript MCP servers use this library. The fourteen ADK/Python
+employees call those servers through MCP and install their own Python helpers.
+Portable business records live in the independent
+[`contracts/` package](../contracts/README.md), with matching JSON schemas and
+Python/TypeScript validation.
 
-The [migration ledger](../docs/legacy-migration-ledger.md#sdk-source-and-public-exports)
-maps SDK callers and compatibility decisions. Domain tools and parsers remain
-retention candidates within tested limits; employee execution helpers stay until
-their supported consumers migrate and public API impact is resolved in #692.
+SDK 0.4.0 has a smaller public API. Existing 0.3.0 consumers should read the
+[breaking API migration guide](MIGRATION.md) before changing versions. The
+TypeScript SDK, business contracts and Python wheels have separate versions.
+This source change does not publish a package release.
+
+The SDK owns its compiler settings. Its runtime archive contains built code,
+types, license and the migration guide. The
+[reference extraction proof](../docs/reference-packages.md) installs the archive
+with explicit contract/connector dependencies outside the checkout. The
+[migration ledger](../docs/legacy-migration-ledger.md#sdk-source-and-public-exports)
+records the source/consumer audit and public compatibility disposition.
 
 ## Quick start
 
@@ -52,7 +54,7 @@ class MyServer extends MCPServer {
 }
 
 const server = new MyServer();
-await server.initialize();
+await server.start();
 ```
 
 ## What's in here
@@ -60,34 +62,32 @@ await server.initialize();
 | Module | What it gives you |
 |--------|-------------------|
 | `MCPServer` | Base class for all Tier 1 MCP tool servers |
-| `LLMClient` | Shared Anthropic SDK wrapper — all LLM calls go through here |
+| `createModelRuntime` / `callLLM` | Configured model adapters and the retained optional Anthropic convenience client |
 | `ServerFactory` | Standardized server bootstrap |
-| `AgentManifest`, `AgentRuntime`, `AgentService` | Existing TypeScript tool/runtime configuration and interfaces; distinct from portable employee business records |
+| `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
+| `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |
 | `FileIntegrationManager` | Unified file ingestion (LAS, Excel, GIS, SEGY) |
 | `FileFormatDetector` | Auto-detect file type by extension + magic bytes |
 | Domain types | `LASData`, `GeologicalAnalysis`, `EconomicAnalysis`, `RiskAssessment`, etc. |
 
 ## Running tests
 
-The task-loop parser accepts raw JSON and outer JSON/untagged code fences.
-It strips outer markers with string operations so long whitespace responses
-cannot trigger regex backtracking, and literal fence text inside JSON values is
-preserved. Invalid JSON retains the existing task-loop fallback behavior.
-The parser regressions use mocked responses, including a killable stress worker.
-
-`ContextStore` remains process-local and does not enforce authenticated namespace
-access or reviewed sharing. The portable context policy is
-[ADR 0002](../contracts/docs/0002-context-lifecycle.md); durable implementation is
-owned by #672 and supporting trust/review issues.
+From this package:
 
 ```bash
 pnpm test
 ```
 
+Tests cover supported public exports, clean builds and packed archives, model
+adapters, MCP transport/results, scoped events, private file handling, review and
+domain/file utilities. See [focused commands and test limits](docs/LOCAL_TESTING.md).
+HTTP controls need a host that permits local listeners. Required hosted tests
+and independent installed-package checks remain part of qualification.
+
 ## Building
 
 ```bash
-pnpm build       # emits to dist/
+pnpm build       # replaces this package's dist/ with the current build
 pnpm type-check  # type-only, no emit
 ```
 
@@ -95,7 +95,7 @@ pnpm type-check  # type-only, no emit
 
 `LLMClient` reads `ANTHROPIC_API_KEY` for model calls. The echo example and
 transport tests need no model key. `MCPServer` uses stdio by default; setting
-`PORT` selects HTTP. SDK 0.3.0 selects MCP 2026-07-28 explicitly for both
+`PORT` selects HTTP. SDK 0.4.0 selects MCP 2026-07-28 explicitly for both
 transports. Each HTTP request has its own protocol instance, bounded execution
 time, body size and concurrency. There is no initialization handshake or
 transport session ID. Older protocol clients receive an explicit rejection;
@@ -118,34 +118,28 @@ numbers with an undeclared scale; an optional fifth argument declares validated
 units. Consumers must check status/scale before using a score. See
 [confidence metadata and role compatibility](docs/confidence-metadata.md).
 
-The legacy default async-job poller reports unsupported without network access.
-No backend currently declares a qualified `get_job_status` capability. A trusted
-caller can still inject its own configured bounded poller; #692 owns final
-legacy helper deletion.
-
-## Retained TypeScript client connections
+## Configured TypeScript client connections
 
 `loadMCPClientConnection(endpoint, prefix)` reads a dedicated private bearer
 file named by `<PREFIX>_MCP_ACCESS_TOKEN_FILE`, validates HTTPS or loopback HTTP,
 and normalizes historical bare local URLs to `/mcp`. It denies redirects and
 limits decoded response bytes to 1 MiB. `discoverMCPTool` reads a fresh catalog
-with a 32-page limit so the caller can supply the exact tool definition to the
-pinned official client. `mcpCommandFailure` emits safe permanent error categories
-without copying server messages or secret-bearing causes.
+with a 32-page limit. `mcpCommandFailure` emits safe permanent categories without
+copying server messages or secret-bearing causes. Hosts may use these helpers
+for a separately configured TypeScript client; ADK/Python employees use the
+independent Python client below.
 
-Economist, Reservoir Engineer and QA use these helpers with a 30-second default
-and 120-second maximum call deadline. Failed tool results and uncertain failures
-after dispatch stop automatic retry. `input_required` requires reviewed input;
-the connection does not automatically answer it. Model credentials, employee
-context and business review authority remain separate from MCP access.
+Failed tool results and uncertain failures after dispatch stop automatic retry.
+`input_required` requires reviewed input; the connection does not automatically
+answer it. Model credentials, employee context and business review authority
+remain separate from MCP access.
 
 ## Python employee transport
 
 [python/](python/README.md) builds the separate `shaleyeah-mcp-client` wheel.
 It provides configured Streamable HTTP, credential references, schema/results,
 safe typed failures and bounded setup retries without repeating dispatched tools.
-It does not import ADK, domain logic or this TypeScript SDK. All 11 Python
-employees declare the client and use its shared configuration loader. Role
+It does not import ADK, domain logic or this TypeScript SDK. All fourteen employees declare the client and use its shared configuration loader. Role
 workflow qualification remains separate from wire compatibility.
 See its package-local checks, wheel-isolation and actual-Geowiz controls.
 
@@ -160,7 +154,7 @@ See [configuration and offline qualification](../docs/model-providers.md).
 
 ## Correlated employee events
 
-SDK 0.2.0 depends on portable contracts 0.3.0 and exports `EventEmitter`,
+The TypeScript SDK depends on portable contracts 0.3.0 and exports `EventEmitter`,
 `EventExportError`, `createJsonlSink`, `loadJsonlEmitter`, `bindMCPEvents` and
 `MCPCorrelationError`. Supply a trusted emitter through `MCPServerConfig.events`
 or factory runtime options to record tool dispatch/completion. The binding rejects

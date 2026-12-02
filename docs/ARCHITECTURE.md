@@ -131,7 +131,7 @@ capital authority. Independent package/container results retain their own receip
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
 Infrastructure Planner and Investment Chair. Each role now has its source-bound employee workflow and owning qualification job; exact merged acceptance is recorded in its issue.
-Fleet qualification and final integrated technical acceptance remain #691/#693.
+Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Final integrated technical acceptance remains #693 after runtime cleanup #692.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
 [Drilling Engineer](../agents/drilling-engineer/README.md) uses exact supplied
@@ -141,16 +141,13 @@ original-byte citations, independent installed qualification and separate engine
 review bind private recording. Engineering claims remain operator-attested; no
 field, well-control, safety or capital authority follows.
 
-The four copied TypeScript employee loops have been replaced. Shared SDK
-compatibility exports remain for the caller and public API audit in #692.
-`sdk/src/service.ts` supplies an endpoint facade, not an implemented universal
-HTTP employee service. `sdk/src/agent-loop.ts` exports a shared loop with tests
-but no internal production caller. #576 verifies caller/public API implications;
-migrations and #692 remove displaced runtime after replacement acceptance.
-The [legacy migration ledger](legacy-migration-ledger.md) records the verified
-original four-employee callers, public exports, ten Python wrappers, numerical/fallback
-repairs and cleanup gates. Its inventory does not change runtime behavior.
-Preserve useful trust behavior and regression cases at the replacement boundary.
+All fourteen employees use their installed ADK/Python implementation. The
+TypeScript SDK 0.4 public surface supplies MCP, model, event, source/review and
+domain/file helpers. Employee reasoning and durable context belong to their
+owning Python packages; tool servers enforce source and protected-operation
+rights at the executing boundary. The [SDK migration](../sdk/MIGRATION.md)
+records the breaking public API disposition and the
+[legacy ledger](legacy-migration-ledger.md) retains the original consumer audit.
 
 Every unit needs install/run/check docs and declared dependencies. #674 and role
 PRs verify extraction; moving a folder alone does not prove independent operation.
@@ -181,8 +178,8 @@ specifies trusted identity and exact-revision review. #678 supplies HTTP entry;
 #672 supplies durable context; #673 supplies enrolled exact-revision human review and transactional private save/continuation. [Evaluation profiles](../evaluations/README.md) and trusted metrics are delivered
 by #666; #667 adds portable reports and the Geologist-local ADK trace adapter.
 
-Legacy `ContextStore` is a process-local map, not durable isolated storage. ADK
-sessions are distinct from retained employee context and reviewed shared
+Durable employee context is implemented by the installed Python helper. Native
+ADK sessions are distinct from retained employee context and reviewed shared
 knowledge. [ADR 0002](../contracts/docs/0002-context-lifecycle.md), delivered by
 #571, defines private ownership, reviewed handoffs, bounded retrieval, compaction,
 invalidation and export/deletion. Geologist's local adapter enforces fresh
@@ -193,7 +190,7 @@ hosted memory are optional adapters selected through measured qualification.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
 [evaluation package](../evaluations/README.md); portable run results and reference
-promotion gates from #577 are implemented. Fleet qualification remains #691. Each role needs
+promotion gates from #577 are implemented. Fleet qualification is accepted in #691. Each role needs
 professional cases and human acceptance; importing an agent is not job-quality
 evidence.
 
@@ -204,18 +201,18 @@ execution failures; they do not install that enforcement. #678 supplies ingress,
 while #673 and connector/provider/context owners implement the remaining
 operation-specific policy. Namespace strings, prompts,
 caller approval booleans and transport session IDs cannot grant authority.
-Legacy runtime checks do not establish protection on every current ADK-to-MCP
-path: its scopes are optional caller data and approval trusts a boolean. The
-shared MCP HTTP boundary now requires explicit verified identity/scopes/audit;
+The retired runtime trusted optional caller scopes and an approval boolean.
+Its checks did not establish protection on current ADK-to-MCP paths. The
+shared MCP HTTP boundary requires explicit verified identity/scopes/audit;
 source rights, domain-review grants and actual issuer/TLS deployment still need
-their qualification owners. Geologist uses the installed credential-aware client;
-the other nine Python roles adopt it through their migration issues.
+their qualification owners. All fourteen employees use the installed
+credential-aware client; role qualification remains separate from wire compatibility.
 
 ## Correlated employee events
 
 [Employee events](employee-events.md) connect task, context, work, tool, model,
 evaluation and review observations. Contracts 0.3.0 owns their separate 0.1.0
-schema/redaction profile. TypeScript SDK 0.2.0 and Python client 0.2.0 own portable
+schema/redaction profile. TypeScript SDK 0.4.0 and Python client 0.3.0 own portable
 emitters/JSONL; the client now depends on portable contracts. Geologist's native
 ADK callbacks and Geowiz's trusted MCP binding are the reference producers.
 Configured/observed model revisions and human review/rework measurements remain

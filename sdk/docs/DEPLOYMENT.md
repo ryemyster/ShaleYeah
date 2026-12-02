@@ -5,12 +5,12 @@ The sdk is a library package — it is not deployed standalone. It is built and 
 ## Building for consumption
 
 ```bash
-pnpm build   # emits ESM JavaScript + .d.ts to dist/
+pnpm build   # replaces this SDK's dist/ and compiles ESM JavaScript + declarations
 ```
 
 Packages in this workspace reference it as `"@shaleyeah/sdk": "workspace:*"`, resolved by pnpm to the local `dist/`.
 Packed archives replace that authoring reference with declared versions. The SDK
-owns its compiler settings and ships built modules/types/license, so an installed
+owns its compiler settings and ships built modules/types/license plus its migration guide, so an installed
 consumer needs no parent configuration or SDK source link. Follow
 [reference export/install proof](../../docs/reference-packages.md) for locked
 helper artifacts and the independently built tool.
@@ -39,12 +39,13 @@ separate. Do not infer hosted qualification from these settings.
 Employee working context/review persists through its own adapters across
 connection changes and restart.
 
-## When this package ships as an npm package
+## Package and release
 
-1. Bump version in `package.json`
-2. `pnpm build` to regenerate `dist/`
-3. `pnpm publish --access public` (requires npm token)
-4. Downstream packages update `workspace:*` → the new semver range
+SDK 0.4.0 is an explicit breaking source/archive API revision. Read the
+[migration guide](../MIGRATION.md) before moving an existing 0.3 consumer.
+`pnpm pack` creates the versioned artifact; it does not publish a registry release.
+Publishing and promotion follow the separate approved release process (#695).
+This refactor does not install a host or deploy a service.
 
 ## Reference model bindings
 

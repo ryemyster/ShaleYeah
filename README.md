@@ -151,7 +151,7 @@ safety and quality. Independent checks, private context and separate exact
 asset-owner review gate recording. Adopted plans, capital and field authority
 remain with the operator.
 
-The project is in an active architecture refactor. Existing TypeScript workspace tooling remains in place while the ADK-first, independently deployable agent/MCP model is rebuilt in small spec-driven blocks.
+All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. Technical closeout removes the obsolete runtime and qualifies the complete installed candidate. TypeScript SDK consumers should read the [SDK 0.4 migration](sdk/MIGRATION.md) before upgrading its public API.
 
 Current root commands are workspace conveniences, not permanent architecture constraints. Package-local READMEs and docs are the source of truth for each independently buildable unit.
 

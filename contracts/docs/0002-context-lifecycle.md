@@ -273,8 +273,10 @@ policy scenarios. The package README supplies build/test/isolation commands
 without a framework/cloud/SDK dependency. Do not promote this policy completion
 to a claim of implemented isolation, durable restart or professional acceptance.
 
-Legacy `ContextStore` remains an in-process map with known callers, including
-the four remaining TypeScript employees. Its namespace API is not authorization
-and it stores synthesized output without authenticated promotion. The fixed
-Supabase/vector Phase 2 promise is removed; #576/#692 and role migrations own
-replacement/deletion after useful behavior is accepted.
+At this ADR's starting snapshot, `ContextStore` was an in-process map used by
+four TypeScript employees. Its namespace was not authorization, and synthesized
+output had no authenticated promotion. Accepted context/review and role migrations
+supply the current installed implementations; SDK 0.4 retires the old map under
+[the public migration](../../sdk/MIGRATION.md). The reviewed-sharing, invalidation,
+restore, export and deletion requirements above remain in force. No fixed
+Supabase/vector platform is required.

@@ -1,20 +1,23 @@
 # Architecture — @shaleyeah/sdk
 
 The package owns its TypeScript build settings. Its runtime archive contains
-built modules/types and license, with declared portable contract dependencies.
+built modules/types, license and the migration guide, with declared portable contract dependencies.
 The [reference extraction proof](../../docs/reference-packages.md) compiles the
 tool against packed helpers and tests installed consumers outside the checkout;
-it uses no SDK source links. Existing public APIs stay until caller-owned cleanup.
+it uses no SDK source links. [SDK 0.4 migration](../MIGRATION.md) records the public API break.
+The build replaces this package's complete dist directory, including output for deleted sources.
 
 ## Role in the two-tier system
 
 ```
-Remaining TypeScript agents       TypeScript MCP servers
-    └── depends on ──→  @shaleyeah/sdk ←── depends on ──┘
+ADK/Python employee ── MCP ── TypeScript tool server
+                                     │
+                              @shaleyeah/sdk
+                                     │
+                             @shaleyeah/contracts
 ```
 
-Current TypeScript MCP servers and the remaining TypeScript employees use these
-helpers. ADK/Python employees call tool servers through MCP. Portable employee
+Current TypeScript MCP servers use these helpers. ADK/Python employees call tool servers through MCP. Portable employee
 business records live in [`contracts/`](../../contracts/README.md), which can be
 installed independently of this SDK.
 
@@ -31,16 +34,15 @@ sdk/src/
 ├── mcp-http-access.ts     Internal verified HTTP identity/scopes/audit/context boundary
 ├── server-factory.ts      ServerFactory — bootstraps an MCPServer from config
 ├── confidence-metadata.ts Internal score availability/range/declared-scale validation
-├── llm-client.ts          callLLM() — sole source of truth for all LLM calls
-├── contracts.ts           AgentManifest, AgentRuntimeConfig, HumanApproval Zod schemas
-├── agent-loop.ts          Existing task loop; raw/outer-fenced JSON parser using string operations
-├── context-store.ts       Process-local namespace map; not authenticated durable context
-├── runtime.ts             LocalAgentRuntime — wraps manifest, owns lifecycle + HITL gate
-├── service.ts             LocalAgentEndpoint — HTTP endpoint for an agent runtime
+├── model-provider.ts      Owner-scoped configured Gemini/Anthropic model adapters
+├── llm-client.ts          Optional callLLM() convenience client
+├── employee-review.ts     Exact reviewed private operation and recovery boundary
+├── qualification.ts       Installed configured qualification launcher
+├── private-json.ts        Bounded owner-only configuration reads
+├── events.ts              Value-free correlated event export
 ├── errors.ts              RetryableToolError, PermanentToolError — error classification
 ├── file-detector.ts       FileFormatDetector — magic-byte + extension detection
 ├── file-integration.ts    FileIntegrationManager — orchestrates parsers
-├── file-utils.ts          Low-level file read/write helpers
 └── parsers/
     ├── las-parser.ts      LAS 2.0 well log format
     ├── excel-parser.ts    Excel workbooks (exceljs)
@@ -50,21 +52,18 @@ sdk/src/
 
 ## LLM calls
 
-The task-loop JSON parser strips only outer code-fence markers with trim/prefix/
-suffix operations. It preserves literal backticks in JSON values and avoids
-unanchored whitespace regex backtracking on large model responses. Malformed JSON
-retains the existing fallback behavior. Parser regressions run with mocked model
-responses and a timeout-controlled child process.
+TypeScript consumers select configured models through `createModelRuntime`,
+with explicit owner/profile/credential references and bounded provider calls.
+`callLLM` remains for its retained optional Anthropic helper consumers. Server
+code uses these SDK interfaces rather than constructing vendor clients directly.
+ADK/Python employees select their own installed provider adapters.
 
-Context ownership, reviewed sharing, compaction and invalidation follow
-[ADR 0002](../../contracts/docs/0002-context-lifecycle.md). The existing map and
-stored synthesized output do not enforce those policies.
-[ADR 0003](../../contracts/docs/0003-authority-and-review.md) specifies trusted
-authority; #678 supplies configured HTTP ingress, while #672/#673 implement durable context and authenticated review.
-Storage and retrieval adapters remain
-optional, selected through measured role qualification.
-
-TypeScript LLM calls flow through `callLLM()` from `llm-client.ts` — SDK consumers should not directly instantiate `@anthropic-ai/sdk`. This keeps prompt caching, model pinning, and retry logic in one place. ADK/Python employees select their own provider adapters.
+Durable employee context belongs to the Python employee helpers. The TypeScript
+SDK supplies the backend review, qualification, private-read and event boundaries;
+it does not run an employee reasoning loop. Context and review contracts are
+specified by [ADR 0002](../../contracts/docs/0002-context-lifecycle.md) and
+[ADR 0003](../../contracts/docs/0003-authority-and-review.md). Their executing
+implementations remain separate from MCP transport state.
 
 ## Transport modes (MCPServer)
 
@@ -80,7 +79,7 @@ Factory constructors accept optional runtime HTTP/data-path settings. See
 [configured access and verified handler context](http-access.md) and the
 [Geowiz local launcher](../../servers/geowiz/docs/HTTP_ACCESS.md).
 
-SDK 0.3.0 selects protocol 2026-07-28 with TypeScript server/client 2.3.1 and
+SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.3.1 and
 Node adapter 2.1.1. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
 `serveStdio`. Both explicitly reject the historical protocol profile. A plain
 library upgrade would keep the old wire behavior, so clients must also pin
@@ -201,7 +200,7 @@ Results are typed `ParsedFileResult` — consumers never need to import individu
 
 ## Orchestrator connection
 
-The sdk has no knowledge of the orchestrator (`@shaleyeah/orchestrator`). When Temporal workflows are introduced (#362), the orchestrator will depend on sdk contracts, not the reverse.
+The SDK has no dependency on the optional coordinator. Standalone employees and tools work without it. Coordinator authority and the later pilot are tracked in #675/#676; portable handoffs use the independent business contracts.
 
 ## Reference model bindings
 

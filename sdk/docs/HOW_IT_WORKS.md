@@ -1,40 +1,32 @@
-# How the SDK Works — @shaleyeah/sdk
+# How the SDK works
 
-## Plain language (12-year-old version)
+The TypeScript SDK is a library used by MCP tool servers. It shares transport,
+models, events, review and file/domain helpers so each server can concentrate on
+its own tools. It does not run an employee or select a hosting platform.
 
-In a big company, every department follows the same rules — same expense forms, same security badges, same HR policies. The SDK is those shared rules for the ShaleYeah fleet. Every one of the 14 expert servers and 14 agent packages uses the SDK to make sure they all speak the same language, call the AI the same way, and agree on what words like "formation" and "economics" mean.
+A Python employee calls an independently running tool server over MCP. The server
+uses SDK helpers and the shared business-record package. Python employees install
+their own context, provider, protocol and evaluation helpers; they do not import
+the TypeScript SDK.
 
-Without the SDK, 28 packages would each reinvent their own way of talking to Claude and define their own idea of what a risk score looks like. With the SDK, there's one source of truth.
-
-## Technical explanation
-
-The SDK is a **shared library package** — it has no runtime of its own. It is compiled once and referenced by all 28 packages via `workspace:*` in pnpm.
-
-### What it provides
-
-| Module | What consumers get |
-|--------|--------------------|
-| `MCPServer` | Base class — extend to build a Tier 1 server |
-| `callLLM()` | One function for all LLM calls — never `new Anthropic()` directly |
-| `AgentManifest` / `AgentRuntimeConfig` | Zod schemas for agent contracts |
-| `LocalAgentRuntime` | Full lifecycle manager: init, execute, HITL, shutdown |
-| `LocalAgentEndpoint` | HTTP wrapper around a runtime |
-| `RetryableToolError` / `PermanentToolError` | Error classification for tool responses |
-| `FormationSchema`, `EconomicsSchema`, etc. | Canonical O&G domain model types |
-| `FileFormatDetector` / `FileIntegrationManager` | Parsers for LAS, Excel, GeoJSON, SEG-Y |
-
-### Build and consumption
-
-```
-sdk/src/*.ts → tsc → sdk/dist/
-                          ↑ workspace:*
-               servers/*, agents/*
+```text
+Python employee ── MCP ── TypeScript tool server ── TypeScript SDK
+      │                          │                       │
+      └────────── shared business records ────────────────┘
 ```
 
-### Transport auto-detection
+`pnpm build` replaces this SDK's dist directory and compiles its TypeScript. The
+published-format archive contains built JavaScript/types and a migration guide.
+Independent consumer checks install declared archives and wheels outside the
+checkout; a package build alone is a smaller check.
 
-`MCPServer` checks `process.env.PORT` at startup:
-- Not set → `StdioServerTransport` (Claude Desktop, MCP CLI)
-- Set → `StreamableHTTPServerTransport` on that port (agent fleet)
+The server uses stdio by default. A configured PORT selects HTTP, which also
+requires explicit access policy, identity, credentials and audit. Transport state
+is separate from durable employee context and protected review state.
 
-This is the only place in the entire monorepo where transport mode is decided.
+Model calls use configured provider adapters or the retained optional Anthropic
+helper. Source rights, exact human review and private recording are checked at
+the executing boundary. Model output cannot approve an operation.
+
+Read [integration](INTEGRATION.md), [local checks](LOCAL_TESTING.md), and the
+[SDK 0.4 migration](../MIGRATION.md) for the relevant API and evidence limits.

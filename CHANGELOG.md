@@ -6,6 +6,9 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Obsolete runtime removal (#692):** retire the unused TypeScript employee loop, context map, endpoint/runtime/configuration, polling/compensation and file wrapper APIs with an explicit SDK 0.4 migration. Clean SDK output before compilation and exclude retired binaries from packed artifacts; preserve supported MCP/model/domain/source/review helpers and existing installed consumer checks. Remove displaced tests/workers/manifest script, align Research HTTP policy names to its actual registry, and refresh stale configuration/docs.
+
+
 - **Fourteen-role CI qualification (#691):** audit all role profiles, locks, existing package guards and complete test ownership; publish actual revision/run/attempt-bound job and artifact results with explicit unaffected and infrastructure states. Remove the empty generic-caller job/driver and ownership-only SDK tests with a version-two plan. Run complete MCP suites once in selected owning jobs while retaining unselected, shared, Geowiz and unknown suites in workspace. Remove obsolete root test exclusions and reject empty discovery. Supersede stale PR events while preserving every distinct merged-push revision; keep existing evaluators, coverage thresholds and human acceptance limits.
 
 - **Investment Chair employee (#690):** replace the generic caller and second Decision model/heuristic path with current specialist-review, mandate, exact spend/bid and portfolio comparisons. Preserve dissent and limits; reuse private context, configured qualification and separately enrolled human review. Register the final native role and independent source/wheel/archive checks; 43 provisional cases preserve the initial 42 judgments and add the shared provenance boundary.

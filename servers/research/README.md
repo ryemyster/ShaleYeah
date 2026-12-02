@@ -45,3 +45,11 @@ pnpm test:extraction
 ```
 
 Tests use synthetic operator files and offline snapshots, actual native Google/compatible-provider responses and a separate real MCP process. The test-only stdio adapter does not qualify deployed HTTP policy. Source/wheel/archive isolation is distinct from deployment. Paid vendors, real operator data and professional truth remain unverified. [Architecture](docs/ARCHITECTURE.md) and [local testing](docs/LOCAL_TESTING.md) describe the boundaries.
+
+
+The private HTTP example maps current research and competition queries to
+`research:read`, review preparation/status to `research:review`, and private
+recording to `research:record`. Its policy r2 uses the actual public tool names;
+[local checks](docs/LOCAL_TESTING.md) describe the registry/map conformance test
+and its transport-evidence limit. Environment samples name the current private
+binding files; the deterministic backend does not require a server model key.

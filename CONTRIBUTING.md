@@ -10,7 +10,8 @@ Context Protocol) tool servers use TypeScript. Install agents-cli only when
 working on an ADK employee; install/authenticate `gh` for issue and PR delivery.
 
 Choose the owning package before running checks. Root Turbo checks cover the
-transitional TypeScript workspace, not every Python employee or its live evals.
+TypeScript workspace, not every Python employee or its live evals. CI also runs
+the separately registered native qualification jobs for all fourteen roles.
 The shared [contracts package](contracts/README.md) checks business records in
 both languages. [Deployment support](docs/deployment-support.md) separates local
 setup evidence from portable/hosted support that still needs qualification.
@@ -127,10 +128,16 @@ pnpm test:sdlc
 pnpm test:ci
 ```
 
-On constrained runners, use `pnpm turbo test --concurrency=1`. CI runs one
-package test process at a time so native runtime and operator CLI startup can
-finish within their existing deadlines. It runs the full suite and propagates
-failures; it does not change test assertions or replace package-local checks.
+For a full local TypeScript workspace run on constrained hardware, use
+`pnpm turbo test --concurrency=1`. CI's workspace driver retains shared, Geowiz,
+unknown and unselected suites, and delegates complete MCP suites only to selected
+required native jobs. The final gate requires exact selection-plan agreement
+and actual successful outcomes. See [CI test ownership](docs/ci.md); existing
+deadlines, assertions and package-local checks remain required.
+
+SDK 0.4 removes the old custom employee runtime API. Consult its
+[public migration guide](sdk/MIGRATION.md) when updating a TypeScript consumer;
+Python helper and business-record package versions are separate.
 
 [CI selection and gates](docs/ci.md) explains affected-unit PR qualification,
 early workspace feedback, the full merged-commit suite and how to extend the
