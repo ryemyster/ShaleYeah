@@ -30,7 +30,7 @@ test('workspace runner executes retained full suites and records delegated owner
       if (args[1] === failed) throw new Error('fixture suite failure');
       return '';
     };
-    const report = runWorkspaceTests({ repoRoot: root, output, execute, write: () => {} });
+    const report = runWorkspaceTests({ repoRoot: root, env: {}, output, execute, write: () => {} });
     assert.equal(report.passed, !failed);
     assert.equal(report.delegated.length, 13);
     assert.deepEqual(calls.slice(1).map((call) => call.slice(1)), ['sdk', 'contracts', 'connectors', 'servers/geowiz'].map((dir) => ['--dir', dir, 'test']));
