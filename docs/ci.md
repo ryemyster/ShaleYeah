@@ -9,8 +9,10 @@ CI runs execute the full current suite. Security scans keep their own workflows.
 
 - Issue-template and sequential-delivery checks, including the current issue,
   branch ancestry and PR body on develop PRs.
-- CI policy tests, workspace build, lint, type checks and the full workspace
-  test suite. Tests remain serialized on constrained runners.
+- CI policy tests and workspace build, lint and type checks. Shared SDK,
+  contracts, connector and Geowiz test suites run in the workspace job. Other
+  complete MCP suites run once, in their selected required role jobs; suites for
+  unselected roles stay in the workspace job. Tests remain serialized there.
 - Contracts/connector isolation and native model-adapter coverage.
 - The final protected `PR checks` gate. CodeQL and secret detection retain their
   existing required check identities and sources.
@@ -52,7 +54,8 @@ a partial selection. A mismatch between the checked-out revision and the
 declared tested revision fails. Full events never omit qualification.
 
 The `ci-impact-<run>-<attempt>` artifact records the event, base/head/tested
-revisions, selected units/callers and reason codes. It contains no PR body,
+revisions, selected units and reason codes. The version-two record has no
+retired generic-caller field. It contains no PR body,
 source payload, model output or credentials. It is a selection record; passing
 qualification reports remain separate and bind the revision actually tested.
 
@@ -65,7 +68,55 @@ success. Failure, cancellation, missing results and unexpected skips block.
 An explicitly unaffected job may be skipped, and extra work that fails also
 blocks. Unselected work is never reported as newly qualified.
 
-Reusable workflow defaults select full qualification for all fourteen native role owners. Investment Chair replaces the final thin caller. The version-one selection record retains an empty caller list; no old caller job supplies qualification evidence. The unused shared caller-driver scaffold is pending the existing #691/#692 cleanup. Effective role flags and result identities still must match the exact recorded plan.
+Reusable workflow defaults select full qualification for all fourteen native
+role owners. Effective role flags and result identities must match the exact
+version-two plan. The obsolete generic-caller job, driver and SDK ownership-only
+tests are removed; actual SDK HTTP/auth/session controls remain required.
+
+The final gate also publishes `ci-results-<run>-<attempt>` with fourteen explicit
+rows. It reads actual jobs for the current run attempt and required artifact
+metadata through the read-only GitHub Actions API. Each row records selection,
+job outcome and link, profile ID/version/hash, agent lock hash, artifact IDs,
+links and GitHub-reported digests. The source head and tested checkout revisions
+are recorded separately because PR checkouts test a merge commit. Missing,
+duplicate, expired, stale or failed required evidence makes the matrix
+nonpassing. An API outage produces an explicit infrastructure failure report.
+Unaffected roles are labeled as such, without fresh qualification claims.
+
+This is CI result accounting. Existing role evaluators still own detailed
+performance judgments and frozen baselines. The matrix neither recomputes
+artifact bytes nor establishes expert, live-provider or named human acceptance.
+Those limits are included in every report.
+
+`scripts/ci-units.mjs` audits fourteen actual profiles, locks, existing package
+shape guards and executable test ownership. The three roles with
+`test_package_shape.py` use their existing equivalent guards. Every native job
+explicitly runs its complete `tests` directory. Shared runtime/model/config and
+unknown changes still select all roles. Version pins, frozen labels, baseline
+comparisons and required authority failures remain in the existing role jobs.
+
+The workspace driver discovers packages through pnpm and audits their manifests.
+It delegates only the thirteen complete non-Geowiz MCP suites whose owning jobs
+are selected and required. It independently reuses the same complete Git selector
+so workspace checks can start without waiting for impact. A selected role's
+failure cannot be hidden by this delegation: both result gates still require its
+actual job to succeed. The final gate also requires the workspace job to publish
+the exact same impact plan; differing fallback or delegation plans cannot pass. Geowiz's complete suite stays in workspace because its
+role job owns a narrower qualification command. Unknown packages with tests run
+in workspace; missing required packages or test commands fail. The optional
+orchestrator has no declared test script and is explicitly recorded as not
+applicable, without a passing-test claim.
+
+The SDK root discovery script has no basename exclusion list. The old
+`mcp-integration.test.ts`, `mcp-server-infrastructure.test.ts` and
+`server-signal.test.ts` exclusions had no tracked matches when removed; any
+future matching suite runs normally. Missing or empty required test directories
+fail. A local sandbox that forbids listeners cannot qualify HTTP tests; those
+controls stay enabled for hosted CI.
+
+CI, CodeQL and secret detection supersede older events for the same PR. Push
+keys include the workflow, event, ref and exact SHA and do not cancel in-progress
+runs. This preserves distinct queued merged revisions as well as running ones.
 
 The currently adopted employees keep their frozen evaluations, native provider
 journeys, source/review/restart controls, coverage floors and archive/wheel checks.
@@ -82,8 +133,9 @@ pnpm test:sdlc
 ```
 
 The first command tests impact decisions with real temporary Git histories,
-result-gate failures, complete native role ownership and denial of retired caller work, and requires 90% CI-script
-line coverage. The second verifies the shared issue/branch/merge delivery flow.
+result-gate failures, actual Actions result/artifact collection, complete native
+role ownership, workspace delegation and required test discovery. It requires
+90% CI-script line coverage. The second verifies the shared issue/branch/merge delivery flow.
 Neither replaces package-local checks, full hosted qualification or review.
 Actions YAML can also be checked with `actionlint` before pushing a change.
 

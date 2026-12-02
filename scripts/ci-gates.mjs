@@ -1,39 +1,35 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CALLER_ROLES, PLAN_KIND, UNIT_NAMES, isRevision, selectImpact } from './ci-impact.mjs';
-
-function validCallers(roles) {
-  return Array.isArray(roles) && roles.every((role) => CALLER_ROLES.includes(role)) &&
-    new Set(roles).size === roles.length &&
-    JSON.stringify(roles) === JSON.stringify(CALLER_ROLES.filter((role) => roles.includes(role)));
-}
+import { PLAN_KIND, UNIT_NAMES, isRevision, selectImpact } from './ci-impact.mjs';
 
 export function validatePlan(plan) {
   if (!plan || plan.kind !== PLAN_KIND || !isRevision(plan.codeRevision) || typeof plan.full !== 'boolean' ||
       !plan.units || Object.keys(plan.units).length !== UNIT_NAMES.length ||
-      UNIT_NAMES.some((unit) => typeof plan.units[unit] !== 'boolean') || !validCallers(plan.callers) ||
+      UNIT_NAMES.some((unit) => typeof plan.units[unit] !== 'boolean') || Object.hasOwn(plan, 'callers') ||
       !Array.isArray(plan.reasons) || !plan.reasons.length || plan.reasons.some((reason) => typeof reason !== 'string') ||
       !Number.isSafeInteger(plan.changedPathCount) || plan.changedPathCount < 0 ||
       !['pull_request', 'push', 'workflow_dispatch', 'unknown'].includes(plan.eventName)) throw new Error('invalid_plan');
   if (plan.full) {
-    if (UNIT_NAMES.some((unit) => !plan.units[unit]) || plan.callers.length !== CALLER_ROLES.length) throw new Error('incomplete_full_plan');
+    if (UNIT_NAMES.some((unit) => !plan.units[unit])) throw new Error('incomplete_full_plan');
   } else if (plan.eventName !== 'pull_request' || !isRevision(plan.baseSha) || !isRevision(plan.headSha) ||
       !plan.changedPathCount) throw new Error('invalid_narrow_plan');
   return plan;
 }
 
-export function assertGate({ scope, plan, results, codeRevision, inputs }) {
+export function assertGate({ scope, plan, results, codeRevision, inputs, workspacePlan }) {
   validatePlan(plan);
   if (!isRevision(codeRevision) || plan.codeRevision !== codeRevision) throw new Error('gate_revision_mismatch');
+  if (scope === 'final') {
+    validatePlan(workspacePlan);
+    if (JSON.stringify(workspacePlan) !== JSON.stringify(plan)) throw new Error('workspace_plan_mismatch');
+  }
   if (scope === 'reference' && inputs) {
-    let callers;
-    try { callers = JSON.parse(inputs.callers); } catch { throw new Error('invalid_reusable_input'); }
-    if (['geologist', 'reporter', 'economist', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment'].some((unit) => inputs[unit] !== plan.units[unit]) ||
-        JSON.stringify(callers) !== JSON.stringify(plan.callers)) throw new Error('reusable_input_mismatch');
+    if (UNIT_NAMES.filter((unit) => unit !== 'qa').some((unit) => inputs[unit] !== plan.units[unit]) ||
+        Object.hasOwn(inputs, 'callers')) throw new Error('reusable_input_mismatch');
   }
   const expected = scope === 'reference' ? { reference: plan.units.geologist, reporter: plan.units.reporter,
-    economist: plan.units.economist, reservoir: plan.units.reservoir, risk: plan.units.risk, legal: plan.units.legal, market: plan.units.market, title: plan.units.title, drilling: plan.units.drilling, development: plan.units.development, research: plan.units.research, infrastructure: plan.units.infrastructure, investment: plan.units.investment, 'protocol-callers': plan.callers.length > 0 } : scope === 'final'
+    economist: plan.units.economist, reservoir: plan.units.reservoir, risk: plan.units.risk, legal: plan.units.legal, market: plan.units.market, title: plan.units.title, drilling: plan.units.drilling, development: plan.units.development, research: plan.units.research, infrastructure: plan.units.infrastructure, investment: plan.units.investment } : scope === 'final'
     ? { impact: true, workspace: true, 'reference-qualification': true, 'qa-observed-qualification': plan.units.qa }
     : null;
   if (!expected) throw new Error('invalid_gate_scope');
@@ -66,7 +62,8 @@ export function runGate(env = process.env, write = (text) => console.log(text)) 
     if (!inputs || typeof inputs !== 'object' || Array.isArray(inputs)) throw new Error('invalid_reusable_input');
   }
   const results = Object.fromEntries(Object.entries(needs).map(([name, value]) => [name, value?.result]));
-  assertGate({ scope, plan, results, codeRevision, inputs });
+  const workspacePlan = scope === 'final' ? parse(needs.workspace?.outputs?.plan, 'missing_workspace_plan') : undefined;
+  assertGate({ scope, plan, results, codeRevision, inputs, workspacePlan });
   write(`CI ${scope} gate passed at ${plan.codeRevision}`);
 }
 

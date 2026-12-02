@@ -117,6 +117,13 @@ It depends on session lifecycle [#668](https://github.com/ryemyster/ShaleYeah/is
 schema/error preservation [#677](https://github.com/ryemyster/ShaleYeah/issues/677)
 and authenticated MCP entry [#678](https://github.com/ryemyster/ShaleYeah/issues/678).
 
+The fourteen native role owners are registered by #691 in `scripts/ci-units.mjs`.
+The empty generic-caller selection/job/driver and the SDK's repository-ownership
+wrapper tests are removed together with the version-two CI plan. Real installed
+MCP HTTP/auth/session tests remain in their owning packages and required jobs.
+The obsolete shared TypeScript runtime and its public API disposition remain
+owned by #692.
+
 ## SDK source and public exports
 
 [sdk/src/index.ts](../sdk/src/index.ts) publicly re-exports the top-level modules
@@ -238,7 +245,7 @@ claim and records its limited fixed-b method and provisional numerical evidence;
 | [scripts/run-tests.sh](../scripts/run-tests.sh) | SDK, all 14 MCPs and four TS employees invoke it through parent-relative package scripts; excludes three named infrastructure/integration/signal test files | Adapter for test commands: #674 proves reference checks outside root; role/utility extraction must bundle/install a runner or use package-local scripts. #691 records excluded tests/qualification limits; no silent success from a missing tests directory |
 | [scripts/add-perf-hints.mjs](../scripts/add-perf-hints.mjs) | One-off updater for old `agents/<role>/src/agent/index.ts`; tracked search found only its own run comment, no package/CI caller | Delete after gate #692 after confirming no supported contributor caller; #498 removes stale command guidance if found. Do not run it against migrated employees |
 | [pnpm-workspace.yaml](../pnpm-workspace.yaml), [pnpm-lock.yaml](../pnpm-lock.yaml), [turbo.json](../turbo.json) | TS tool/SDK/legacy-agent build/test workspace | Keep for TS units; owner PRs remove displaced dependency/agent tasks. `agents/*` glob is not itself an agent npm implementation; package-local guards prevent one reappearing |
-| [.github/workflows/ci.yml](../.github/workflows/ci.yml), [reference qualification](../.github/workflows/reference-qualification.yml) | Workspace/SDLC checks, five adopted employee/tool qualifications, nine caller-package checks, isolated distributions and protected container journeys | #754 refactors scheduling and explicit selected-result gates; #681 adds Reservoir ownership, default full execution and aggregate-result checks. Full develop/main push/manual qualification stays required. #691 adds remaining fleet qualification; local ignored hooks are not shared CI |
+| [.github/workflows/ci.yml](../.github/workflows/ci.yml), [reference qualification](../.github/workflows/reference-qualification.yml) | Workspace/SDLC checks, fourteen native employee/tool qualifications, isolated distributions and existing protected container journeys | #754 establishes conservative scheduling and strict selected-result gates. #691 audits all fourteen owners, publishes actual job/artifact outcomes and removes repeated complete MCP suites only when their owning jobs are selected. Full actual push/manual qualification remains required; local ignored hooks are not shared CI |
 | [scripts/sdlc.mjs](../scripts/sdlc.mjs), its tests and [scripts/git-hooks/](../scripts/git-hooks/), [docs/sdlc.md](sdlc.md) | Shared sequential branch/PR/merged-check delivery contract | Keep; necessary process, not runtime bloat. Preserve Codex/Antigravity/Claude Code entrypoints |
 | [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/), [scripts/check-issue-spec-template.mjs](../scripts/check-issue-spec-template.mjs) | Issue form and CI spec checks | Keep; each replacement needs one scoped issue and acceptance evidence |
 
@@ -248,10 +255,10 @@ claim and records its limited fixed-b method and provisional numerical evidence;
 | --- | --- | --- |
 | Security scans, strict protection, SDLC receipts, coverage/native/source/review/distribution/container checks | Keep | Same checks for affected units and every full actual push/manual run; no professional approval follows from fixtures |
 | Workspace job waiting behind every container job | Refactor; delete old dependency ordering in place | Early workspace feedback, then a protected final gate that checks every selected result despite failures/skips |
-| Nine caller runners repeating setup | Refactor; remove the old matrix/setup repetition | [Caller driver](../scripts/ci-python-callers.mjs) retains separate package directories, locked environments and subprocesses, and stops on failure |
+| Nine caller runners repeating setup | Deleted after all fourteen native roles adopted | #691 removes the last empty caller registry, job, driver and ownership-only SDK tests; complete native role jobs own qualification |
 | Unrelated expensive PR qualification | Refactor; remove unconditional scheduling | [Impact policy](../scripts/ci-impact.mjs) uses complete revision-bound Git comparisons, explicit ownership and full fallback; unknown Markdown is not exempt |
 | Implicit success from skipped/missing selected work | Replace | [Result gates](../scripts/ci-gates.mjs) bind effective inputs and require selected success; unaffected skips are recorded without new qualification |
-| Prior artifact/body-edit reuse and removal of workspace tests | Defer | No immutable reuse or cross-package replacement proof; #693 still needs the full actual candidate and artifact-variance investigation |
+| Prior artifact/body-edit reuse | Defer | No prior artifacts substitute for the current run. #691 delegates only selected, audited complete owning suites and keeps unselected/shared/unknown tests; #693 still qualifies the complete candidate |
 
 These helpers belong to CI and are not imported by employee packages. #754 is a
 separate output after #757 and before #712; this brought the ordered plan to 56 outputs.

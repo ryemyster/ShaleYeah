@@ -155,5 +155,5 @@ understood the issue, verified acceptance correctly or performed useful review.
 
 Run the deterministic regression suite with `pnpm test:sdlc`. It uses temporary
 repositories, local bare remotes and GitHub fixtures; no API key is required.
-Run `pnpm test:ci` for selection, result-gate and caller-driver controls with
+Run `pnpm test:ci` for selection, result-gate, fleet registration and workspace-discovery controls with
 coverage. These commands do not merge, close an issue or replace hosted checks.
