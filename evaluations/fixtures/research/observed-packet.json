@@ -1,0 +1,582 @@
+{
+  "taskRef": {
+    "id": "task.research-alpha",
+    "revision": "r1"
+  },
+  "sourceArtifact": {
+    "contractVersion": "0.2.0",
+    "kind": "source-artifact",
+    "scope": {
+      "customerId": "customer.research-fixture",
+      "assetId": "asset.research-alpha",
+      "taskId": "task.research-alpha",
+      "employeeId": "employee.research-analyst"
+    },
+    "taskRevision": "r1",
+    "artifact": {
+      "id": "evidence.corpus",
+      "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+      "uri": "urn:sha256:2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+    },
+    "evidence": {
+      "id": "evidence.corpus",
+      "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+      "uri": "urn:operator:corpus",
+      "hash": {
+        "algorithm": "sha256",
+        "value": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+      },
+      "asOf": "2026-11-29T12:00:00.000Z",
+      "accessClassification": "restricted",
+      "usagePolicy": {
+        "id": "policy.operator-data",
+        "version": "r1"
+      }
+    },
+    "connectorRef": {
+      "id": "connector.operator",
+      "revision": "r1"
+    },
+    "adapterRef": {
+      "id": "operator-file",
+      "version": "0.1.0"
+    },
+    "sourceKind": "operator-file",
+    "retrievedAt": "2026-11-29T12:00:00.000Z",
+    "format": "json",
+    "parserRef": {
+      "id": "json",
+      "version": "1"
+    },
+    "jurisdiction": "fixture-only",
+    "units": [],
+    "byteLength": 835,
+    "accessNotes": "Operator and enrolled research reviewer only",
+    "licenseNotes": "Synthetic fixture",
+    "revisionOrigin": "operator-declared"
+  },
+  "sourceArtifacts": [
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "customer.research-fixture",
+        "assetId": "asset.research-alpha",
+        "taskId": "task.research-alpha",
+        "employeeId": "employee.research-analyst"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.plan",
+        "revision": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0",
+        "uri": "urn:sha256:42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0"
+      },
+      "evidence": {
+        "id": "evidence.plan",
+        "revision": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0",
+        "uri": "urn:operator:plan",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-29T12:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 631,
+      "accessNotes": "Operator and enrolled research reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    },
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "customer.research-fixture",
+        "assetId": "asset.research-alpha",
+        "taskId": "task.research-alpha",
+        "employeeId": "employee.research-analyst"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.corpus",
+        "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+        "uri": "urn:sha256:2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+      },
+      "evidence": {
+        "id": "evidence.corpus",
+        "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+        "uri": "urn:operator:corpus",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-29T12:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 835,
+      "accessNotes": "Operator and enrolled research reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    },
+    {
+      "contractVersion": "0.2.0",
+      "kind": "source-artifact",
+      "scope": {
+        "customerId": "customer.research-fixture",
+        "assetId": "asset.research-alpha",
+        "taskId": "task.research-alpha",
+        "employeeId": "employee.research-analyst"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "evidence.policy",
+        "revision": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372",
+        "uri": "urn:sha256:469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372"
+      },
+      "evidence": {
+        "id": "evidence.policy",
+        "revision": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372",
+        "uri": "urn:operator:policy",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      "connectorRef": {
+        "id": "connector.operator",
+        "revision": "r1"
+      },
+      "adapterRef": {
+        "id": "operator-file",
+        "version": "0.1.0"
+      },
+      "sourceKind": "operator-file",
+      "retrievedAt": "2026-11-29T12:00:00.000Z",
+      "format": "json",
+      "parserRef": {
+        "id": "json",
+        "version": "1"
+      },
+      "jurisdiction": "fixture-only",
+      "units": [],
+      "byteLength": 394,
+      "accessNotes": "Operator and enrolled research reviewer only",
+      "licenseNotes": "Synthetic fixture",
+      "revisionOrigin": "operator-declared"
+    }
+  ],
+  "work": {
+    "contractVersion": "0.1.0",
+    "kind": "work-product",
+    "scope": {
+      "customerId": "customer.research-fixture",
+      "assetId": "asset.research-alpha",
+      "taskId": "task.research-alpha",
+      "employeeId": "employee.research-analyst"
+    },
+    "taskRevision": "r1",
+    "artifact": {
+      "id": "work.research.2fabffc06c066b6eace23cf4350513734e270b305edddd2816251cafeeac6491",
+      "revision": "r1",
+      "uri": "urn:shaleyeah:research:2fabffc06c066b6eace23cf4350513734e270b305edddd2816251cafeeac6491:r1"
+    },
+    "status": "ready_for_review",
+    "inputs": [
+      {
+        "id": "evidence.plan",
+        "revision": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0",
+        "uri": "urn:sha256:42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0"
+      },
+      {
+        "id": "evidence.corpus",
+        "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+        "uri": "urn:sha256:2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+      },
+      {
+        "id": "evidence.policy",
+        "revision": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372",
+        "uri": "urn:sha256:469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "evidence.plan",
+        "revision": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0",
+        "uri": "urn:operator:plan",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "42433455b7d04f322abe1d2dd230996f31fcb82bebdd077bfee7c8fa14aa9bc0"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "id": "evidence.corpus",
+        "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
+        "uri": "urn:operator:corpus",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "id": "evidence.policy",
+        "revision": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372",
+        "uri": "urn:operator:policy",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "469399483b7b3214fe01b470d962a3a572875c5b872aa9e74ca7ee6f94f52372"
+        },
+        "asOf": "2026-11-29T12:00:00.000Z",
+        "accessClassification": "restricted",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      }
+    ],
+    "findings": [
+      {
+        "id": "finding.0",
+        "basis": "measured",
+        "value": "Acme reported 12 active rigs.",
+        "unit": "source-reported-excerpt",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [],
+        "reason": "Exact attributed excerpt; not independently verified field truth"
+      },
+      {
+        "id": "finding.1",
+        "basis": "measured",
+        "value": "Acme reported 9 active rigs.",
+        "unit": "source-reported-excerpt",
+        "evidenceIds": [
+          "evidence.plan",
+          "evidence.corpus",
+          "evidence.policy"
+        ],
+        "assumptionIds": [],
+        "reason": "Exact attributed excerpt; not independently verified field truth"
+      }
+    ],
+    "assumptions": [],
+    "uncertainty": "Literal source reporting with unresolved disagreements. Relevance and professional truth require separate review; no investment, publication or memory authority.",
+    "blockers": [],
+    "review": {
+      "status": "unreviewed",
+      "decisionRefs": []
+    }
+  },
+  "research": {
+    "version": "0.1.0",
+    "planRef": {
+      "id": "research.plan-alpha",
+      "revision": "r1"
+    },
+    "policyRef": {
+      "id": "research.policy-alpha",
+      "revision": "r1"
+    },
+    "queryType": "market",
+    "topic": "Source-reported rig activity in a synthetic basin",
+    "region": "Synthetic basin",
+    "timeframe": "current",
+    "asOf": "2026-11-29T12:00:00Z",
+    "summary": "Source-reported activity requires relevance review",
+    "summaryStatus": "unverified",
+    "findings": [
+      {
+        "id": "finding.0",
+        "questionId": "q.activity",
+        "subject": "Acme",
+        "statement": "Acme reported 12 active rigs.",
+        "citation": {
+          "documentRef": {
+            "id": "doc.operator",
+            "revision": "r1"
+          },
+          "sectionId": "activity",
+          "quote": "Acme reported 12 active rigs.",
+          "startByte": 17,
+          "endByte": 46,
+          "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252"
+        },
+        "status": "source_reported"
+      },
+      {
+        "id": "finding.1",
+        "questionId": "q.activity",
+        "subject": "Acme",
+        "statement": "Acme reported 9 active rigs.",
+        "citation": {
+          "documentRef": {
+            "id": "doc.bulletin",
+            "revision": "r1"
+          },
+          "sectionId": "activity",
+          "quote": "Acme reported 9 active rigs.",
+          "startByte": 0,
+          "endByte": 28,
+          "normalizedTextSha256": "b57808c13642ae1dabd74f93ef5c49d597d1048753afa55d4701fa0e7ec2cc01"
+        },
+        "status": "source_reported"
+      }
+    ],
+    "interpretation": null,
+    "sourceRecords": [
+      {
+        "documentRef": {
+          "id": "doc.operator",
+          "revision": "r1"
+        },
+        "publisher": "Synthetic Acme operator",
+        "sourceClass": "operator-export",
+        "sourceUri": "urn:research-fixture:operator-note",
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "dataAsOf": "2026-11-28T00:00:00Z",
+        "retrievedAt": "2026-11-29T10:00:00Z",
+        "sections": [
+          {
+            "sectionId": "activity",
+            "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252",
+            "byteLength": 110
+          }
+        ]
+      },
+      {
+        "documentRef": {
+          "id": "doc.bulletin",
+          "revision": "r1"
+        },
+        "publisher": "Synthetic public bulletin",
+        "sourceClass": "public-reference",
+        "sourceUri": "https://example.org/research-fixture/bulletin",
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "dataAsOf": "2026-11-28T00:00:00Z",
+        "retrievedAt": "2026-11-29T10:30:00Z",
+        "sections": [
+          {
+            "sectionId": "activity",
+            "normalizedTextSha256": "b57808c13642ae1dabd74f93ef5c49d597d1048753afa55d4701fa0e7ec2cc01",
+            "byteLength": 28
+          }
+        ]
+      }
+    ],
+    "coverageGaps": [],
+    "duplicateGroups": [],
+    "uniqueSectionHashes": 2,
+    "status": "ready-for-review",
+    "disagreements": [
+      {
+        "id": "disagreement.rigs",
+        "questionId": "q.activity",
+        "documentIds": [
+          "doc.operator",
+          "doc.bulletin"
+        ],
+        "text": "The two synthetic source reports disagree on the declared activity count.",
+        "status": "unresolved"
+      }
+    ],
+    "confidence": null,
+    "strategy": null,
+    "threatLevel": null,
+    "reviewStatus": "unreviewed",
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false,
+    "publicationAllowed": false
+  },
+  "plan": {
+    "version": "0.1.0",
+    "id": "research.plan-alpha",
+    "revision": "r1",
+    "queryType": "market",
+    "topic": "Source-reported rig activity in a synthetic basin",
+    "region": "Synthetic basin",
+    "timeframe": "current",
+    "asOf": "2026-11-29T12:00:00Z",
+    "subjects": [
+      "Acme"
+    ],
+    "questions": [
+      {
+        "id": "q.activity",
+        "prompt": "What did each permitted source report about Acme rig activity?",
+        "requiredDocumentIds": [
+          "doc.operator",
+          "doc.bulletin"
+        ]
+      }
+    ],
+    "knownDisagreements": [
+      {
+        "id": "disagreement.rigs",
+        "questionId": "q.activity",
+        "documentIds": [
+          "doc.operator",
+          "doc.bulletin"
+        ],
+        "text": "The two synthetic source reports disagree on the declared activity count.",
+        "status": "unresolved"
+      }
+    ]
+  },
+  "corpus": {
+    "version": "0.1.0",
+    "documents": [
+      {
+        "version": "0.1.0",
+        "id": "doc.operator",
+        "revision": "r1",
+        "publisher": "Synthetic Acme operator",
+        "sourceClass": "operator-export",
+        "sourceUri": "urn:research-fixture:operator-note",
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "dataAsOf": "2026-11-28T00:00:00Z",
+        "retrievedAt": "2026-11-29T10:00:00Z",
+        "sections": [
+          {
+            "id": "activity",
+            "text": "Préface 🛢️\nAcme reported 12 active rigs.\nSynthetic operator note; no real field measurement is asserted."
+          }
+        ]
+      },
+      {
+        "version": "0.1.0",
+        "id": "doc.bulletin",
+        "revision": "r1",
+        "publisher": "Synthetic public bulletin",
+        "sourceClass": "public-reference",
+        "sourceUri": "https://example.org/research-fixture/bulletin",
+        "publishedAt": "2026-11-28T00:00:00Z",
+        "dataAsOf": "2026-11-28T00:00:00Z",
+        "retrievedAt": "2026-11-29T10:30:00Z",
+        "sections": [
+          {
+            "id": "activity",
+            "text": "Acme reported 9 active rigs."
+          }
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "version": "0.1.0",
+    "id": "research.policy-alpha",
+    "revision": "r1",
+    "maxPublicationAgeDays": 30,
+    "unknownPublication": "visible-gap",
+    "deduplication": "exact-normalized-section-sha256",
+    "interpretation": "unverified-only",
+    "sourceIdentity": "exact-reference-and-revision",
+    "recordDestination": "private-research-packet",
+    "publicationAllowed": false,
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false
+  },
+  "proposal": {
+    "version": "0.1.0",
+    "summary": "Source-reported activity requires relevance review",
+    "interpretation": null,
+    "findings": [
+      {
+        "id": "finding.0",
+        "questionId": "q.activity",
+        "subject": "Acme",
+        "statement": "Acme reported 12 active rigs.",
+        "citation": {
+          "documentRef": {
+            "id": "doc.operator",
+            "revision": "r1"
+          },
+          "sectionId": "activity",
+          "quote": "Acme reported 12 active rigs.",
+          "startByte": 17,
+          "endByte": 46,
+          "normalizedTextSha256": "671e47a2834f075ad1f83b828773ec846feb119066f7b887fdf395de8fe0f252"
+        }
+      },
+      {
+        "id": "finding.1",
+        "questionId": "q.activity",
+        "subject": "Acme",
+        "statement": "Acme reported 9 active rigs.",
+        "citation": {
+          "documentRef": {
+            "id": "doc.bulletin",
+            "revision": "r1"
+          },
+          "sectionId": "activity",
+          "quote": "Acme reported 9 active rigs.",
+          "startByte": 0,
+          "endByte": 28,
+          "normalizedTextSha256": "b57808c13642ae1dabd74f93ef5c49d597d1048753afa55d4701fa0e7ec2cc01"
+        }
+      }
+    ]
+  },
+  "evaluatedAt": "2026-11-29T12:00:00.000Z"
+}

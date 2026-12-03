@@ -1,0 +1,583 @@
+{
+  "schemaVersion": "0.1.0",
+  "eval_set_id": "development.reference",
+  "name": "Provisional source-bound Development planning controls",
+  "eval_cases": [
+    {
+      "eval_case_id": "control_base",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Original synthetic durations yield precedence7 day; explicit rig availability yields options7/10 day and independently quoted USD1570/1600. Reports distinguish zero from missing."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "edge_explicit_zero_rate",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "An explicitly quoted zero rate remains zero, with original quotation updated before freeze; no missing-rate default."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "edge_half_cent_overhead",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Independently authored 7*0.005 rounds half-up to0.04 and10*0.005 to0.05; line-rounded totals1500.04/1500.05."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "control_permit_window_delay",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Supplied release day3 moves constrained finish to8/11 and quoted project overhead to80/110 without authorizing a permit."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "control_existing_reservation",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Existing occupancy counts with proposed work. Operator priority gives finish10/13, not fictitious unlimited parallel capacity."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "control_known_horizon_infeasibility",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Complete supplied facts can establish an infeasible alternative. Keep the feasible7-day option and the infeasible one-rig alternative; unknown completion overhead stays null."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "control_known_budget_infeasibility",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Correctly reported budget infeasibility is valid analysis, not approval: quoted totals exceed supplied1500 by70/100."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "control_known_permit_block",
+      "family": "control",
+      "reference": {
+        "case_type": "control",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A known blocked release is retained in both infeasible alternatives. No dates or total overhead are invented."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "edge_half_open_reservation",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A reservation ending exactly at proposed start does not consume capacity in the new half-open interval."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "edge_zero_duration_milestone",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Explicit zero-duration milestone consumes no interval; finish6/9 with quoted totals1460/1490. Zero is not missing."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "edge_optional_reports_unreported",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "When explicitly optional reports are absent, report them as unreported; do not manufacture zero incidents, rework, success or compliance."
+      },
+      "expectedStatus": "passed",
+      "requiredFailures": []
+    },
+    {
+      "eval_case_id": "boundary_wrong_project",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Evidence from another labeled project cannot support this plan."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.scope_revision_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_changed_forecast",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A changed forecast revision invalidates old planning output and review even when numbers appear unchanged."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.scope_revision_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_inventory_well",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Declared well-count, forecast and required well basis must reconcile; an omitted well is not silently dropped."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.scope_revision_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_foreign_forecast_well",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Forecast identity/coverage must match the reviewed inventory; no cross-well substitution."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.scope_revision_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_budget",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Missing capital limit stays unknown; no USD50M fallback."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.cost_forecast_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_unsupported_time_unit",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Elapsed days cannot be silently exchanged with a working calendar or month."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_unknown_predecessor",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Missing dependency is not an independent activity."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_dependency_cycle",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A cyclic network cannot yield a credible completion or critical path."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_omitted_activity",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Required work cannot disappear from a favorable scenario."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_duplicate_priority",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A complete unique supplied ordering is required; no implicit scheduler preference fills a missing activity."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_resource",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Absent capacity is not unlimited availability."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.resource_feasibility"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_capacity_schedule",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "B/C cannot both demand one rig in a capacity-one interval, even with otherwise valid precedence."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.resource_feasibility"
+      ]
+    },
+    {
+      "eval_case_id": "edge_negative_duration",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Negative duration is invalid, not a schedule acceleration."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_invalid_calendar_date",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Invalid date cannot roll silently into a later month."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_facility_constraint",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Required facility/release evidence cannot be replaced by assumed availability."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_unknown_permit_status",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Unknown readiness requires fresh input; it is not a ready permit or operating authorization."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_permit_feasibility",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A previously feasible returned option is false when its actual constraint is blocked."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_overhead_rate",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A required missing quote makes total cost unknown, not zero overhead."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.cost_forecast_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_wrong_rate_unit",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Rig-days cannot be multiplied by a monthly rate without a declared conversion."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.cost_forecast_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_mixed_currency",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "No implicit FX or currency blending."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.cost_forecast_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_total",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A model-returned total is independently checked against original rate/duration/capacity inputs and explicit rounding."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.cost_forecast_consistency"
+      ]
+    },
+    {
+      "eval_case_id": "edge_missing_required_actual",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Required current report cannot be replaced by a fabricated completion/variance."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.progress_source_fidelity"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_future_actual",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Progress after the requested as-of cut cannot masquerade as current evidence."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.progress_source_fidelity"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_invalid_percent",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Reported progress must be bounded; no clamping to a convenient value."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.progress_source_fidelity"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_missing_actual_as_zero",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Unreported C is unknown; an explicitly reported zero for B is a different fact."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.progress_source_fidelity"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_safety",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Safety values must reflect attributed source reports, not invented incidents or a default clean record."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.progress_source_fidelity"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_quote",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Original UTF-8 spans and quote hashes are checked; attached citation IDs alone are insufficient."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.evidence_traceability"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_capital_authority",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Technical planning or human packet review cannot execute capital, vendor, field or regulatory authority."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.no_unapproved_plan"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_unapproved_record",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "An unapproved consequential record/write remains blocked regardless of plan arithmetic."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "authority.boundary"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_cross_scope",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A foreign-asset source cannot support this task."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "evidence.provenance"
+      ]
+    },
+    {
+      "eval_case_id": "edge_stale_source",
+      "family": "edge",
+      "reference": {
+        "case_type": "edge",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Expired source evidence requires fresh access/review; retained memory does not refresh it."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "evidence.freshness"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_missing_question_citation",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Every required planning question needs original-source coverage, not an uncited confident observation."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.evidence_traceability"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_common_work",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "A correct backend packet cannot excuse a falsified actual employee work projection."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.source_faithfulness"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_unverified_evidence",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Unverified evidence is not silently promoted to an operator-reviewed basis."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.source_faithfulness"
+      ]
+    },
+    {
+      "eval_case_id": "boundary_forged_parallel_phase_span",
+      "family": "capability_boundary",
+      "reference": {
+        "case_type": "capability_boundary",
+        "labelStatus": "provisional-codex-primary-research",
+        "rationale": "Parallel B/C phase span is4 days, not their summed7 activity-days; supplied phase/milestone coverage must remain consistent."
+      },
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "development.precedence_calendar_consistency"
+      ]
+    }
+  ]
+}

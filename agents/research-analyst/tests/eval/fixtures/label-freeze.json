@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0",
+  "labelAuthor": "Codex",
+  "labelStatus": "provisional-codex-primary-research",
+  "authoredBeforeReplacementImplementation": true,
+  "baseRevision": "5283c0a80f30e9e7508679f4e67138f29b47c991",
+  "professionalAcceptance": false,
+  "memoryPromotionAllowed": false,
+  "files": {
+    "fixtures/source-oracles.json": "349525173fc4a1ef1c3366a191e38d6fd297744f65738ee387ddcf48449bb7dd",
+    "fixtures/case-labels.json": "a53ec8cc59931558f2f154f8ef926997277b36ea41e81630e9e5bbc7d39cb18d",
+    "datasets/research-performance.json": "bba886a64e94e79504f331c09dd45b85ad5724709edaa1d49faa70953779574b",
+    "performance_profile.json": "c6199ff025f1481581d5193130a33d1d5177eccfaea061ba84d26f4dacf7dd50"
+  }
+}

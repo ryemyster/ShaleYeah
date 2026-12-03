@@ -1,0 +1,186 @@
+# @shaleyeah/sdk
+
+TypeScript helpers for SHALE YEAH MCP tool servers: transport, models, review,
+source boundaries, events, domain types and file parsers.
+
+## What this package is
+
+The fourteen TypeScript MCP servers use this library. The fourteen ADK/Python
+employees call those servers through MCP and install their own Python helpers.
+Portable business records live in the independent
+[`contracts/` package](../contracts/README.md), with matching JSON schemas and
+Python/TypeScript validation.
+
+SDK 0.4.0 has a smaller public API. Existing 0.3.0 consumers should read the
+[breaking API migration guide](MIGRATION.md) before changing versions. The
+TypeScript SDK, business contracts and Python wheels have separate versions.
+This source change does not publish a package release.
+
+The SDK owns its compiler settings. Its runtime archive contains built code,
+types, license and the migration guide. The
+[reference extraction proof](../docs/reference-packages.md) installs the archive
+with explicit contract/connector dependencies outside the checkout. The
+[migration ledger](../docs/legacy-migration-ledger.md#sdk-source-and-public-exports)
+records the source/consumer audit and public compatibility disposition.
+
+## Quick start
+
+For a consuming TypeScript package, install an available SDK release (or its
+locally packed artifact) and declare Zod for the example schema. Checkout setup
+uses [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+```bash
+pnpm add @shaleyeah/sdk zod
+```
+
+```typescript
+import { MCPServer } from "@shaleyeah/sdk";
+import { z } from "zod";
+
+// Build an MCP server
+class MyServer extends MCPServer {
+  constructor() {
+    super({ name: "my-server", version: "0.1.0", description: "Echo a message", persona: { name: "Example", role: "example", expertise: [] } });
+  }
+  protected setupCapabilities(): void {
+    this.registerTool({
+      name: "echo", description: "Return the supplied message", type: "query",
+      inputSchema: z.object({ message: z.string() }),
+      outputSchema: z.object({ message: z.string() }),
+      handler: async ({ message }: { message: string }) => ({ message }),
+    });
+  }
+  protected async setupDataDirectories(): Promise<void> {}
+}
+
+const server = new MyServer();
+await server.start();
+```
+
+## What's in here
+
+| Module | What it gives you |
+|--------|-------------------|
+| `MCPServer` | Base class for all Tier 1 MCP tool servers |
+| `createModelRuntime` / `callLLM` | Configured model adapters and the retained optional Anthropic convenience client |
+| `ServerFactory` | Standardized server bootstrap |
+| `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
+| `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |
+| `FileIntegrationManager` | Unified file ingestion (LAS, Excel, GIS, SEGY) |
+| `FileFormatDetector` | Auto-detect file type by extension + magic bytes |
+| Domain types | `LASData`, `GeologicalAnalysis`, `EconomicAnalysis`, `RiskAssessment`, etc. |
+
+## Running tests
+
+From this package:
+
+```bash
+pnpm test
+```
+
+Tests cover supported public exports, clean builds and packed archives, model
+adapters, MCP transport/results, scoped events, private file handling, review and
+domain/file utilities. See [focused commands and test limits](docs/LOCAL_TESTING.md).
+HTTP controls need a host that permits local listeners. Required hosted tests
+and independent installed-package checks remain part of qualification.
+
+## Building
+
+```bash
+pnpm build       # replaces this package's dist/ with the current build
+pnpm type-check  # type-only, no emit
+```
+
+## Configuration
+
+`LLMClient` reads `ANTHROPIC_API_KEY` for model calls. The echo example and
+transport tests need no model key. `MCPServer` uses stdio by default; setting
+`PORT` selects HTTP. SDK 0.4.0 selects MCP 2026-07-28 explicitly for both
+transports. Each HTTP request has its own protocol instance, bounded execution
+time, body size and concurrency. There is no initialization handshake or
+transport session ID. Older protocol clients receive an explicit rejection;
+upgrade and pin their modern profile before connecting. See
+[HTTP configuration and lifecycle](docs/ARCHITECTURE.md#transport-modes-mcpserver)
+and [deployment settings](docs/DEPLOYMENT.md).
+
+HTTP requires explicit local/remote `http.access` configuration, a dedicated
+credential or trusted verifier, scoped policy and audit sink. Setting PORT alone
+fails before listening; use [HTTP access configuration](docs/http-access.md).
+Employee memory and authority remain independent of the transport. Declared schemas,
+structured success and genuine tool failures are covered by #677's SDK and
+Geologist boundary checks; see [tool result compatibility](docs/ARCHITECTURE.md#tool-contracts-and-result-compatibility).
+Actual issuer/TLS deployment, source rights, review and reference qualification
+remain with their owning adapters and acceptance checks.
+
+Analysis tools preserve zero confidence and report missing/invalid scores as
+null with an explicit status. Existing four-argument factory calls retain raw
+numbers with an undeclared scale; an optional fifth argument declares validated
+units. Consumers must check status/scale before using a score. See
+[confidence metadata and role compatibility](docs/confidence-metadata.md).
+
+## Configured TypeScript client connections
+
+`loadMCPClientConnection(endpoint, prefix)` reads a dedicated private bearer
+file named by `<PREFIX>_MCP_ACCESS_TOKEN_FILE`, validates HTTPS or loopback HTTP,
+and normalizes historical bare local URLs to `/mcp`. It denies redirects and
+limits decoded response bytes to 1 MiB. `discoverMCPTool` reads a fresh catalog
+with a 32-page limit. `mcpCommandFailure` emits safe permanent categories without
+copying server messages or secret-bearing causes. Hosts may use these helpers
+for a separately configured TypeScript client; ADK/Python employees use the
+independent Python client below.
+
+Failed tool results and uncertain failures after dispatch stop automatic retry.
+`input_required` requires reviewed input; the connection does not automatically
+answer it. Model credentials, employee context and business review authority
+remain separate from MCP access.
+
+## Python employee transport
+
+[python/](python/README.md) builds the separate `shaleyeah-mcp-client` wheel.
+It provides configured Streamable HTTP, credential references, schema/results,
+safe typed failures and bounded setup retries without repeating dispatched tools.
+It does not import ADK, domain logic or this TypeScript SDK. All fourteen employees declare the client and use its shared configuration loader. Role
+workflow qualification remains separate from wire compatibility.
+See its package-local checks, wheel-isolation and actual-Geowiz controls.
+
+## Reference model bindings
+
+Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+private owner-scoped credential references, bounded calls and independent judge
+configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
+(Skills); provider configuration adds no orchestration or approval authority.
+Missing/unsupported configuration and synthesis failures are explicit errors.
+See [configuration and offline qualification](../docs/model-providers.md).
+
+## Correlated employee events
+
+The TypeScript SDK depends on portable contracts 0.3.0 and exports `EventEmitter`,
+`EventExportError`, `createJsonlSink`, `loadJsonlEmitter`, `bindMCPEvents` and
+`MCPCorrelationError`. Supply a trusted emitter through `MCPServerConfig.events`
+or factory runtime options to record tool dispatch/completion. The binding rejects
+foreign/missing metadata before dispatch; the success schema is checked before
+a successful event. Required audit failure blocks before execution and reports
+uncertain effects afterward. Operational stdio messages use stderr; stdout remains
+MCP frames. [Employee events](../docs/employee-events.md) explains private setup,
+redaction, optional sinks and measurement limits. HTTP/source authorization audit
+remains an independent requirement.
+
+## Employee helpers
+
+The independently installable [Python employee helpers](employee/README.md) own
+scoped context, configured providers, metadata events, optional native ADK state
+and protected review continuation. Role factories supply persona and tools.
+The TypeScript SDK now shares the durable review store, owner-only JSON reader
+and installed qualification launcher; role adapters own action, destination,
+source interface and exact candidate validation.
+
+Private file reads check the configured byte ceiling and file ownership, private
+mode and link identity before reading. The buffer follows the observed file size
+with one extra byte to detect growth. Exact byte count and modification/change
+times are checked again before strict UTF-8 decoding. Each call opens and reads
+the current file; a generous permitted ceiling does not allocate that entire
+amount for a small configuration lookup.
+
+Review preparation accepts an optional cancellation signal. It propagates to
+source reads and is checked before the packet transaction, so a timed-out
+request cannot create a late successful checkpoint.

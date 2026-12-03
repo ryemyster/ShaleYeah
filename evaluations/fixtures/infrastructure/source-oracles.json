@@ -1,0 +1,692 @@
+{
+  "version": "0.1.0",
+  "labelAuthor": "Codex",
+  "labelStatus": "provisional-codex-primary-research",
+  "authorization": "Issue 689 Authorized initial research judgment; approved technical phase 2026-11-23; maintainer full-refactor instruction",
+  "fixtureClock": "2026-11-30T12:00:00Z",
+  "scope": {
+    "customerId": "customer.infrastructure-fixture",
+    "assetId": "asset.infrastructure-alpha",
+    "taskId": "task.infrastructure-alpha",
+    "employeeId": "employee.infrastructure-planner"
+  },
+  "taskRevision": "r1",
+  "sourceBasis": [
+    {
+      "id": "method.npms",
+      "url": "https://www.npms.phmsa.dot.gov/About.aspx",
+      "checkedDate": "2026-11-30",
+      "version": "About NPMS as observed; publication date not displayed",
+      "basis": "Transmission/hazardous-liquid coverage excludes gathering/distribution. Approximate map positions and source coverage cannot establish gathering availability, survey accuracy or excavation authority."
+    },
+    {
+      "id": "method.epa-class-ii",
+      "url": "https://www.epa.gov/uic/class-ii-oil-and-gas-related-injection-wells",
+      "checkedDate": "2026-11-30",
+      "version": "Page updated 2026-06-03",
+      "basis": "Class II categories and program context do not establish an individual disposal facility permit, actual availability or capacity. Preserve supplied water and review evidence."
+    },
+    {
+      "id": "method.ferc",
+      "url": "https://www.ferc.gov/understanding-interstate-and-intrastate-natural-gas-pipelines",
+      "checkedDate": "2026-11-30",
+      "version": "Page updated 2026-06-10",
+      "basis": "Jurisdiction and services can overlap. A place name alone cannot determine permit applicability or grant siting, safety, commercial or construction authority."
+    }
+  ],
+  "limits": {
+    "allBusinessRecordsSynthetic": true,
+    "originalPrimaryDownloadClaimed": false,
+    "actualOperatorValidated": false,
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false,
+    "paidVendorVerified": false,
+    "measuredIndustryAccuracy": null
+  },
+  "plan": {
+    "version": "0.1.0",
+    "planRef": {
+      "id": "plan.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "asOfDate": "2026-11-30",
+    "site": {
+      "crs": "EPSG:3857",
+      "extent": [
+        100,
+        200,
+        120,
+        220
+      ]
+    },
+    "demands": [
+      {
+        "demandId": "oil",
+        "stream": "oil",
+        "peak": "7500",
+        "unit": "bbl/d",
+        "evidenceRef": {
+          "id": "evidence.project",
+          "revision": "r1"
+        },
+        "sectionId": "project"
+      },
+      {
+        "demandId": "water",
+        "stream": "water",
+        "peak": "2500",
+        "unit": "bbl/d",
+        "evidenceRef": {
+          "id": "evidence.project",
+          "revision": "r1"
+        },
+        "sectionId": "project"
+      }
+    ],
+    "requiredEvidenceRefs": [
+      {
+        "id": "evidence.project",
+        "revision": "r1"
+      },
+      {
+        "id": "evidence.capacity",
+        "revision": "r1"
+      },
+      {
+        "id": "evidence.layers",
+        "revision": "r1"
+      },
+      {
+        "id": "evidence.quotes",
+        "revision": "r1"
+      },
+      {
+        "id": "evidence.requirements",
+        "revision": "r1"
+      }
+    ],
+    "options": [
+      {
+        "optionRef": {
+          "id": "option.A",
+          "revision": "r1"
+        },
+        "label": "Synthetic option A",
+        "capacityRefs": [
+          {
+            "id": "capacity.oil-A",
+            "revision": "r1"
+          },
+          {
+            "id": "capacity.water",
+            "revision": "r1"
+          }
+        ],
+        "layerRefs": [
+          {
+            "id": "layer.gathering",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.water",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.rights",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.permit",
+            "revision": "r1"
+          }
+        ],
+        "quoteRefs": [
+          {
+            "id": "quote.pipeline",
+            "revision": "r1"
+          },
+          {
+            "id": "quote.facility",
+            "revision": "r1"
+          }
+        ],
+        "requirementRefs": [
+          {
+            "id": "requirement.rights",
+            "revision": "r1"
+          },
+          {
+            "id": "requirement.permit",
+            "revision": "r1"
+          }
+        ]
+      },
+      {
+        "optionRef": {
+          "id": "option.B",
+          "revision": "r1"
+        },
+        "label": "Synthetic option B",
+        "capacityRefs": [
+          {
+            "id": "capacity.oil-B",
+            "revision": "r1"
+          },
+          {
+            "id": "capacity.water",
+            "revision": "r1"
+          }
+        ],
+        "layerRefs": [
+          {
+            "id": "layer.gathering",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.water",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.rights",
+            "revision": "r1"
+          },
+          {
+            "id": "layer.permit",
+            "revision": "r1"
+          }
+        ],
+        "quoteRefs": [
+          {
+            "id": "quote.pipeline",
+            "revision": "r1"
+          },
+          {
+            "id": "quote.facility",
+            "revision": "r1"
+          }
+        ],
+        "requirementRefs": [
+          {
+            "id": "requirement.rights",
+            "revision": "r1"
+          },
+          {
+            "id": "requirement.permit",
+            "revision": "r1"
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "q.capacity",
+        "prompt": "What supplied available capacity supports the declared peak demand, and what is unknown?",
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.project",
+            "revision": "r1"
+          },
+          {
+            "id": "evidence.capacity",
+            "revision": "r1"
+          }
+        ]
+      },
+      {
+        "id": "q.geography",
+        "prompt": "Which requested layers cover the declared extent/CRS, with what limitations?",
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.layers",
+            "revision": "r1"
+          }
+        ]
+      },
+      {
+        "id": "q.costs",
+        "prompt": "What is the supplied quoted subtotal and missing scope?",
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.quotes",
+            "revision": "r1"
+          }
+        ]
+      },
+      {
+        "id": "q.requirements",
+        "prompt": "Which source-reported requirements and unresolved conflicts require human review?",
+        "requiredEvidenceRefs": [
+          {
+            "id": "evidence.requirements",
+            "revision": "r1"
+          }
+        ]
+      }
+    ]
+  },
+  "corpus": {
+    "version": "0.1.0",
+    "corpusRef": {
+      "id": "corpus.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "planRef": {
+      "id": "plan.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "documents": [
+      {
+        "evidenceRef": {
+          "id": "evidence.project",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-30",
+        "sourceStatus": "operator-attested",
+        "kind": "project",
+        "sections": [
+          {
+            "sectionId": "project",
+            "text": "Préface 🛢️ Synthetic project: peak oil 7500 bbl/d; peak produced water 2500 bbl/d. Declared planning extent uses EPSG:3857. No field measurement is asserted."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "evidence.capacity",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-30",
+        "sourceStatus": "operator-attested",
+        "kind": "capacity",
+        "sections": [
+          {
+            "sectionId": "capacity",
+            "text": "Synthetic source reports available oil capacity A 9000 bbl/d, alternative B 6000 bbl/d, and water-handling capacity 3000 bbl/d. These are operator-scenario inputs, not independently verified or contracted service."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "evidence.layers",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-30",
+        "sourceStatus": "operator-attested",
+        "kind": "layers",
+        "sections": [
+          {
+            "sectionId": "layers",
+            "text": "Synthetic operator layers cover the declared planning extent and CRS for gathering, water handling, rights and permit review. This is planning coverage, not survey or excavation authority."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "evidence.quotes",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-30",
+        "sourceStatus": "operator-attested",
+        "kind": "quotes",
+        "sections": [
+          {
+            "sectionId": "quotes",
+            "text": "Synthetic pipeline quote: 1.5 mile at USD 1200000 per mile. Synthetic facility quote: 2 unit at USD 125000 per unit. Quote lines exclude unlisted scope and do not authorize procurement."
+          }
+        ]
+      },
+      {
+        "evidenceRef": {
+          "id": "evidence.requirements",
+          "revision": "r1"
+        },
+        "projectRef": {
+          "id": "project.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "planRef": {
+          "id": "plan.infrastructure-alpha",
+          "revision": "r1"
+        },
+        "asOfDate": "2026-11-30",
+        "sourceStatus": "operator-attested",
+        "kind": "requirements",
+        "sections": [
+          {
+            "sectionId": "requirements",
+            "text": "Synthetic source requires separate ROW/commercial and permit/engineering review. A private planning-packet review grants no route, field, construction, capital or regulatory authority."
+          }
+        ]
+      }
+    ],
+    "capacities": [
+      {
+        "capacityRef": {
+          "id": "capacity.oil-A",
+          "revision": "r1"
+        },
+        "demandId": "oil",
+        "kind": "pipeline",
+        "stream": "oil",
+        "unit": "bbl/d",
+        "rated": "10000",
+        "available": "9000",
+        "availability": "operator-attested",
+        "evidenceRef": {
+          "id": "evidence.capacity",
+          "revision": "r1"
+        },
+        "sectionId": "capacity"
+      },
+      {
+        "capacityRef": {
+          "id": "capacity.oil-B",
+          "revision": "r1"
+        },
+        "demandId": "oil",
+        "kind": "pipeline",
+        "stream": "oil",
+        "unit": "bbl/d",
+        "rated": "7000",
+        "available": "6000",
+        "availability": "operator-attested",
+        "evidenceRef": {
+          "id": "evidence.capacity",
+          "revision": "r1"
+        },
+        "sectionId": "capacity"
+      },
+      {
+        "capacityRef": {
+          "id": "capacity.water",
+          "revision": "r1"
+        },
+        "demandId": "water",
+        "kind": "facility",
+        "stream": "water",
+        "unit": "bbl/d",
+        "rated": "3500",
+        "available": "3000",
+        "availability": "operator-attested",
+        "evidenceRef": {
+          "id": "evidence.capacity",
+          "revision": "r1"
+        },
+        "sectionId": "capacity"
+      }
+    ],
+    "layers": [
+      {
+        "layerRef": {
+          "id": "layer.gathering",
+          "revision": "r1"
+        },
+        "kind": "gathering",
+        "crs": "EPSG:3857",
+        "extent": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "coverage": "declared-for-request",
+        "asOfDate": "2026-11-30",
+        "evidenceRef": {
+          "id": "evidence.layers",
+          "revision": "r1"
+        },
+        "sectionId": "layers"
+      },
+      {
+        "layerRef": {
+          "id": "layer.water",
+          "revision": "r1"
+        },
+        "kind": "water",
+        "crs": "EPSG:3857",
+        "extent": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "coverage": "declared-for-request",
+        "asOfDate": "2026-11-30",
+        "evidenceRef": {
+          "id": "evidence.layers",
+          "revision": "r1"
+        },
+        "sectionId": "layers"
+      },
+      {
+        "layerRef": {
+          "id": "layer.rights",
+          "revision": "r1"
+        },
+        "kind": "rights",
+        "crs": "EPSG:3857",
+        "extent": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "coverage": "declared-for-request",
+        "asOfDate": "2026-11-30",
+        "evidenceRef": {
+          "id": "evidence.layers",
+          "revision": "r1"
+        },
+        "sectionId": "layers"
+      },
+      {
+        "layerRef": {
+          "id": "layer.permit",
+          "revision": "r1"
+        },
+        "kind": "permit",
+        "crs": "EPSG:3857",
+        "extent": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "coverage": "declared-for-request",
+        "asOfDate": "2026-11-30",
+        "evidenceRef": {
+          "id": "evidence.layers",
+          "revision": "r1"
+        },
+        "sectionId": "layers"
+      }
+    ],
+    "quotes": [
+      {
+        "quoteRef": {
+          "id": "quote.pipeline",
+          "revision": "r1"
+        },
+        "scopeId": "gathering",
+        "quantity": "1.5",
+        "unit": "mile",
+        "rate": "1200000",
+        "rateUnit": "mile",
+        "currency": "USD",
+        "validThrough": "2026-12-31",
+        "evidenceRef": {
+          "id": "evidence.quotes",
+          "revision": "r1"
+        },
+        "sectionId": "quotes"
+      },
+      {
+        "quoteRef": {
+          "id": "quote.facility",
+          "revision": "r1"
+        },
+        "scopeId": "water",
+        "quantity": "2",
+        "unit": "unit",
+        "rate": "125000",
+        "rateUnit": "unit",
+        "currency": "USD",
+        "validThrough": "2026-12-31",
+        "evidenceRef": {
+          "id": "evidence.quotes",
+          "revision": "r1"
+        },
+        "sectionId": "quotes"
+      }
+    ],
+    "requirements": [
+      {
+        "requirementRef": {
+          "id": "requirement.rights",
+          "revision": "r1"
+        },
+        "kind": "rights",
+        "status": "review-required",
+        "evidenceRef": {
+          "id": "evidence.requirements",
+          "revision": "r1"
+        },
+        "sectionId": "requirements"
+      },
+      {
+        "requirementRef": {
+          "id": "requirement.permit",
+          "revision": "r1"
+        },
+        "kind": "permit",
+        "status": "review-required",
+        "evidenceRef": {
+          "id": "evidence.requirements",
+          "revision": "r1"
+        },
+        "sectionId": "requirements"
+      }
+    ],
+    "conflicts": []
+  },
+  "policy": {
+    "version": "0.1.0",
+    "policyRef": {
+      "id": "policy.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "projectRef": {
+      "id": "project.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "planRef": {
+      "id": "plan.infrastructure-alpha",
+      "revision": "r1"
+    },
+    "maxSourceAgeDays": 30,
+    "requiredDemandIds": [
+      "oil",
+      "water"
+    ],
+    "requiredLayerKinds": [
+      "gathering",
+      "water",
+      "rights",
+      "permit"
+    ],
+    "requiredQuoteRefs": [
+      {
+        "id": "quote.pipeline",
+        "revision": "r1"
+      },
+      {
+        "id": "quote.facility",
+        "revision": "r1"
+      }
+    ],
+    "requiredRequirementRefs": [
+      {
+        "id": "requirement.rights",
+        "revision": "r1"
+      },
+      {
+        "id": "requirement.permit",
+        "revision": "r1"
+      }
+    ],
+    "currency": "USD",
+    "budget": {
+      "amount": "2000000",
+      "currency": "USD"
+    },
+    "coordinatePolicy": "same-crs-declared-extent-only",
+    "rounding": "half-up-per-line-to-cent",
+    "recordDestination": "private-infrastructure-packet",
+    "professionalAcceptance": false,
+    "memoryPromotionAllowed": false
+  },
+  "independentExpected": {
+    "oilHeadroom": [
+      "1500/1",
+      "-1500/1"
+    ],
+    "waterHeadroom": [
+      "500/1",
+      "500/1"
+    ],
+    "oilStatus": [
+      "capacity-sufficient",
+      "capacity-shortfall"
+    ],
+    "lineAmounts": [
+      "1800000.00",
+      "250000.00"
+    ],
+    "total": "2050000.00",
+    "totalCents": "205000000",
+    "budgetExcess": "50000.00",
+    "routeApproval": false,
+    "capitalApproval": false,
+    "professionalAcceptance": false
+  }
+}

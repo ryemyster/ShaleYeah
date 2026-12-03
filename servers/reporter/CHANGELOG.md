@@ -1,0 +1,21 @@
+# Changelog — @shaleyeah/server-reporter
+
+## [Unreleased]
+
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
+- #692: accept the SDK's single root migration guide in extraction archives after validating its package identity. Keep foreign documents, nested content, directory substitutions, links, private data, authoring paths and dataset drift rejected; require a passing baseline before fault controls.
+
+- #722: keep the independently executed MCP fixture client in exported production dependencies and verify its import after development packages are removed, before separate container qualification.
+
+- #722: pin the shared MCP 2026-07-28 profile and maintained client dependencies; preserve existing role/source/review behavior and migrate direct protocol fixtures and standalone checks.
+
+### Changed
+
+- #541: assemble reports from current authenticated reviewed work, preserve literal values/units/unknowns and reject conflicting or stale authority. Add private operator configuration, exact qualified human review and bounded release/replay. Delete fabricated confidence, recommendations, default synthesis and arbitrary caller paths.
+
+## [0.1.0] — 2026-06-04
+
+### Added
+- Initial package extraction from monorepo conversion (#385)
+- Migrated from `src/servers/reporter.ts`

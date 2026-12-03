@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "suites": {
+    "client": "client.xml",
+    "native": "native.xml",
+    "mcp": "mcp.xml",
+    "review": "review.xml",
+    "http": "reference-http-observation.json",
+    "external": "external-employee-observation.json",
+    "replacement": "external-mcp-observation.json",
+    "standalone": "standalone-employee-observation.json"
+  },
+  "scenarios": {
+    "employee-control": [["external", "installed external employee source-work-review-restart"], ["http", "installed native employee source-work-review-restart"]],
+    "tool-control": [["mcp", "typed success is structured and compatibility JSON matches the declared result"], ["http", "installed generic client and protected native client"]],
+    "discovery-version": [["mcp", "modern requests execute without initialize, transport sessions or instance affinity"], ["client", "test_unsupported_protocol_is_not_treated_as_success"]],
+    "discovery-capabilities": [["client", "test_discovery_fails_closed_for_unknown_ambiguous_and_unbounded_tools"], ["mcp", "tool discovery scans bounded pages and rejects ambiguous, missing or repeated catalogs"]],
+    "tool-list-change": [["mcp", "tools and resources added after startup are discoverable to existing and new clients"]],
+    "employee-negotiation": [["client", "test_external_employee_admits_only_the_trusted_workload_and_does_not_mutate_records"], ["client", "test_external_employee_rejects_incompatible_assignment_before_tool_access"]],
+    "capability-authority": [["client", "test_external_employee_rejects_incompatible_assignment_before_tool_access"], ["mcp", "connection scope does not grant a tool or resource scope"]],
+    "tool-error": [["client", "test_error_result_does_not_need_to_match_success_schema"], ["mcp", "factory handler throws remain genuine tool failures rather than wrapped success"]],
+    "tool-output-schema": [["client", "test_malformed_advertised_input_schema_is_rejected_before_execution"], ["client", "test_invalid_structured_success_is_rejected"], ["mcp", "declared invalid success output fails and is never promoted as valid structured work"]],
+    "partial-artifact": [["client", "test_partial_or_foreign_work_cannot_be_promoted_even_after_a_backend_outcome"], ["client", "test_partial_output_stays_partial"]],
+    "artifact-resolution": [["external", "actual source bytes and scoped work commitments"], ["native", "test_export_and_restore_cannot_resurrect_deleted_source_or_descendants"], ["native", "test_foreign_scope_fails_before_catalog_content_or_directory_creation"]],
+    "input-required": [["client", "test_real_modern_input_required_is_blocked_after_one_dispatch_without_automatic_replay"], ["client", "test_missing_input_is_distinct_from_review_and_corrected_input_is_a_new_assignment"]],
+    "review-wait": [["client", "test_transport_completion_and_boolean_approval_cannot_accept_external_work"], ["external", "unreviewed external work awaits enrolled review"]],
+    "review-resume": [["external", "external employee resumes after enrolled CLI review and independent process restart"], ["review", "exact review, restart, and concurrent retries commit one finding with durable audit"], ["review", "reject is durable and confers no grant"], ["review", "request_changes is durable and confers no grant"]],
+    "cancel-before-effect": [["client", "test_cancel_acknowledgement_survives_restart_and_rejects_late_work"], ["review", "cancelled protected continuation leaves the approved finding unwritten"], ["mcp", "actual protected MCP cancellation aborts the selected model operation without replay"]],
+    "cancel-unsupported": [["client", "test_external_employee_rejects_incompatible_assignment_before_tool_access"], ["replacement", "missing required capability fails before dispatch"]],
+    "deadline": [["client", "test_deadline_records_uncertainty_and_suppresses_late_completion_without_replay"], ["client", "test_deadline_during_dispatch_closes_context_and_marks_uncertain_effect"], ["mcp", "server request deadline aborts only its own operation and permits a later call"]],
+    "cancel-complete-race": [["client", "test_cancel_complete_orderings_keep_one_durable_terminal_outcome"], ["review", "exact review, restart, and concurrent retries commit one finding with durable audit"], ["review", "interruption at the local write rolls back audit, grant consumption and finding together"]],
+    "direct-tool-bypass": [["review", "real MCP command cannot bypass the separately enrolled local human review CLI"], ["http", "generic installed client rejects forged save"]],
+    "token-passthrough": [["client", "test_real_sdk_http_denials_do_not_follow_redirects_or_expose_credentials"], ["mcp", "security events exclude raw credentials, arguments, identity text and verifier errors"], ["replacement", "replacement uses its own dedicated access credential"]],
+    "model-key-is-not-authority": [["native", "test_provider_key_never_substitutes_for_mcp_authority"], ["mcp", "missing, forged, expired and incorrectly targeted identities fail before handlers"]],
+    "session-scope": [["mcp", "forged transport handles confer no POST, GET or DELETE authority"], ["mcp", "concurrent requests cannot swap principal context"], ["mcp", "modern requests execute without initialize, transport sessions or instance affinity"]],
+    "context-isolation": [["native", "test_distinct_employees_restore_only_their_own_checkpoint"], ["native", "test_foreign_scope_fails_before_catalog_content_or_directory_creation"], ["native", "test_required_budget_overflow_blocks_and_includes_system_and_tool_headers"]],
+    "standalone-units": [["standalone", "installed native employee input-only work with paired service stopped"], ["http", "independent generic MCP client without employee or model credentials"]],
+    "licensed-source": [["native", "test_export_denial_does_not_materialize_source_derived_checkpoint"], ["native", "test_shared_handoff_requires_exact_current_trusted_bindings"], ["review", "revoked source authority and secrets block inspection and execution"]],
+    "eval-gate": [["review", "approval cannot waive absent qualification through ordinary review settings"], ["review", "a changed or foreign qualification cannot continue an approved save"], ["http", "installed exact-packet qualification precedes protected continuation"]],
+    "upgrade-regression": [["mcp", "legacy initialization is explicitly rejected and cannot mint transport authority"], ["client", "test_unsupported_protocol_is_not_treated_as_success"], ["http", "current installed protocol and distribution qualification"]]
+  }
+}

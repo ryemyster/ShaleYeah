@@ -1,0 +1,314 @@
+{
+  "version": "0.1.0",
+  "summary": "Constrained supplied development alternatives and attributed progress for owner review",
+  "observations": [
+    {
+      "observationRef": {
+        "id": "observation.plans",
+        "revision": "r1"
+      },
+      "questionId": "plans",
+      "kind": "question",
+      "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "document.basis",
+            "revision": "r1"
+          },
+          "sectionId": "basis",
+          "startByte": 0,
+          "endByte": 301,
+          "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+          "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.schedule",
+            "revision": "r1"
+          },
+          "sectionId": "schedule",
+          "startByte": 0,
+          "endByte": 459,
+          "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+          "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.resources",
+            "revision": "r1"
+          },
+          "sectionId": "resources",
+          "startByte": 0,
+          "endByte": 380,
+          "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+          "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.quote",
+            "revision": "r1"
+          },
+          "sectionId": "quote",
+          "startByte": 0,
+          "endByte": 350,
+          "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+          "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress",
+          "startByte": 0,
+          "endByte": 345,
+          "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+          "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.forecast",
+            "revision": "r1"
+          },
+          "sectionId": "forecast",
+          "startByte": 0,
+          "endByte": 309,
+          "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+          "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.timeline",
+        "revision": "r1"
+      },
+      "questionId": "timeline",
+      "kind": "question",
+      "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "document.basis",
+            "revision": "r1"
+          },
+          "sectionId": "basis",
+          "startByte": 0,
+          "endByte": 301,
+          "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+          "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.schedule",
+            "revision": "r1"
+          },
+          "sectionId": "schedule",
+          "startByte": 0,
+          "endByte": 459,
+          "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+          "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.resources",
+            "revision": "r1"
+          },
+          "sectionId": "resources",
+          "startByte": 0,
+          "endByte": 380,
+          "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+          "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.quote",
+            "revision": "r1"
+          },
+          "sectionId": "quote",
+          "startByte": 0,
+          "endByte": 350,
+          "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+          "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress",
+          "startByte": 0,
+          "endByte": 345,
+          "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+          "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.forecast",
+            "revision": "r1"
+          },
+          "sectionId": "forecast",
+          "startByte": 0,
+          "endByte": 309,
+          "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+          "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.costs",
+        "revision": "r1"
+      },
+      "questionId": "costs",
+      "kind": "question",
+      "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "document.basis",
+            "revision": "r1"
+          },
+          "sectionId": "basis",
+          "startByte": 0,
+          "endByte": 301,
+          "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+          "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.schedule",
+            "revision": "r1"
+          },
+          "sectionId": "schedule",
+          "startByte": 0,
+          "endByte": 459,
+          "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+          "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.resources",
+            "revision": "r1"
+          },
+          "sectionId": "resources",
+          "startByte": 0,
+          "endByte": 380,
+          "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+          "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.quote",
+            "revision": "r1"
+          },
+          "sectionId": "quote",
+          "startByte": 0,
+          "endByte": 350,
+          "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+          "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress",
+          "startByte": 0,
+          "endByte": 345,
+          "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+          "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.forecast",
+            "revision": "r1"
+          },
+          "sectionId": "forecast",
+          "startByte": 0,
+          "endByte": 309,
+          "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+          "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.progress",
+        "revision": "r1"
+      },
+      "questionId": "progress",
+      "kind": "question",
+      "statement": "Review supplied scheduling, resource, cost and reported-status assumptions; no adopted plan or execution authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "document.basis",
+            "revision": "r1"
+          },
+          "sectionId": "basis",
+          "startByte": 0,
+          "endByte": 301,
+          "quote": "Préparation: synthetic project.fixture/plan.fixture r1, two wells well.1 and well.2, inventory.fixture r1, forecast.fixture r1 and cost.fixture r1. Budget USD2000; start 2026-11-22; as-of 2026-11-24; horizon20 elapsed-day. Planning analysis only; no adopted plan, AFE, funding or execution authority.",
+          "sha256": "b9c6c597b3f27cde32db1b7e03c1f1cd0d26070c94a8c5bc2a0823c8d1b577ff"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.schedule",
+            "revision": "r1"
+          },
+          "sectionId": "schedule",
+          "startByte": 0,
+          "endByte": 459,
+          "quote": "Supplied durations: A2, B3, C4 and D1 elapsed-day. A has no predecessors; B and C follow A; D follows both B and C. Supplied phases are preparation(A), development(B,C), handoff(D), with a completion milestone at the end of D. Operator priority is A,B,C,D. B serves well.1 and C serves well.2; each requires one rig for its whole interval. A and D require no rig. Earliest feasible insertion under this fixed priority is a planning rule, not a global optimum.",
+          "sha256": "9913f230d3e41529de207e817ffb849955764333d38fcc6b2ad9a164a0145e79"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.resources",
+            "revision": "r1"
+          },
+          "sectionId": "resources",
+          "startByte": 0,
+          "endByte": 380,
+          "quote": "Resource alternatives: rigs.two r1 has rig capacity2 throughout [0,20); rigs.one r1 has rig capacity1 throughout [0,20). No prior reservations in either synthetic snapshot. Permit-window for B/C is operator-reported-ready on [0,20); facility-window for D is operator-reported-ready on [0,20). These are supplied planning constraints, not regulatory or facility-execution approval.",
+          "sha256": "f46bca1bd7550babad28bd4dcfd4d574bd41f1e7b693a34f50026e1b7f2728ba"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.quote",
+            "revision": "r1"
+          },
+          "sectionId": "quote",
+          "startByte": 0,
+          "endByte": 350,
+          "quote": "Original synthetic USD rates: A100/activity-day; B200/rig-day; C150/rig-day; D100/activity-day; overhead10/project-day. Activity quantities follow supplied durations/resource demand. Project-day overhead runs from day0 through scenario finish. Round each line half-up to cents, then sum. No FX, production, payback or capital authorization is quoted.",
+          "sha256": "26d380cd69c790fb0918d6edd180f498f486b7d13b0abbb6e56f8c04c6b3e75e"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.progress",
+            "revision": "r1"
+          },
+          "sectionId": "progress",
+          "startByte": 0,
+          "endByte": 345,
+          "quote": "Operator report as-of 2026-11-24: A100 percent, actual start0/finish2, reported cost USD200; B0 percent, no actual start or finish reported, reported cost USD0. C and D are unreported. Reported safety incidents0 count and quality rework0 count. Compliance and well-success rates are unreported. These reports do not certify safety or compliance.",
+          "sha256": "7bc5b66f774c8e9e464dce6bc893c77bff1aee6c4551075d1898bc907bd236d5"
+        },
+        {
+          "evidenceRef": {
+            "id": "document.forecast",
+            "revision": "r1"
+          },
+          "sectionId": "forecast",
+          "startByte": 0,
+          "endByte": 309,
+          "quote": "Operator-reviewed inventory.fixture r1 contains well.1 and well.2; forecast.fixture r1 covers those exact wells and inventory revision, as-of 2026-11-24. Supplied reserves scenario1000 bbl is operator-reported, not a certified reserves class. No production curve, peak production or economic life is inferred.",
+          "sha256": "5b3c150fb7c011d4ed26fda3cd31dd52f46f6cd2cab724b40786ea7acc8a1ad2"
+        }
+      ]
+    }
+  ]
+}

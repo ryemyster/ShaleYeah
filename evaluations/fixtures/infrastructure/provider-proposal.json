@@ -1,0 +1,116 @@
+{
+  "version": "0.1.0",
+  "summary": "Compare supplied infrastructure constraints and options for separate human review",
+  "observations": [
+    {
+      "observationRef": {
+        "id": "observation.q.capacity.evidence.project",
+        "revision": "r1"
+      },
+      "questionId": "q.capacity",
+      "kind": "source_reported",
+      "statement": "Préface 🛢️ Synthetic project: peak oil 7500 bbl/d; peak produced water 2500 bbl/d. Declared planning extent uses EPSG:3857. No field measurement is asserted.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.project",
+            "revision": "r1"
+          },
+          "sectionId": "project",
+          "startByte": 0,
+          "endByte": 163,
+          "quote": "Préface 🛢️ Synthetic project: peak oil 7500 bbl/d; peak produced water 2500 bbl/d. Declared planning extent uses EPSG:3857. No field measurement is asserted.",
+          "sha256": "976c6c5cae152c159a8025afce1e4508211d4aebfa1b5b3fb029bcf081efeab8"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.q.capacity.evidence.capacity",
+        "revision": "r1"
+      },
+      "questionId": "q.capacity",
+      "kind": "source_reported",
+      "statement": "Synthetic source reports available oil capacity A 9000 bbl/d, alternative B 6000 bbl/d, and water-handling capacity 3000 bbl/d. These are operator-scenario inputs, not independently verified or contracted service.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.capacity",
+            "revision": "r1"
+          },
+          "sectionId": "capacity",
+          "startByte": 0,
+          "endByte": 213,
+          "quote": "Synthetic source reports available oil capacity A 9000 bbl/d, alternative B 6000 bbl/d, and water-handling capacity 3000 bbl/d. These are operator-scenario inputs, not independently verified or contracted service.",
+          "sha256": "f7d4a27ec9cde9e4c7c9215ce91fcbcae2e6fef73ed8b0d8d89110a438592541"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.q.geography.evidence.layers",
+        "revision": "r1"
+      },
+      "questionId": "q.geography",
+      "kind": "source_reported",
+      "statement": "Synthetic operator layers cover the declared planning extent and CRS for gathering, water handling, rights and permit review. This is planning coverage, not survey or excavation authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.layers",
+            "revision": "r1"
+          },
+          "sectionId": "layers",
+          "startByte": 0,
+          "endByte": 188,
+          "quote": "Synthetic operator layers cover the declared planning extent and CRS for gathering, water handling, rights and permit review. This is planning coverage, not survey or excavation authority.",
+          "sha256": "ad1b1af9a72d0ee7eb9391afe30324179b0750393d1a76cca2c3895a0bf7efb8"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.q.costs.evidence.quotes",
+        "revision": "r1"
+      },
+      "questionId": "q.costs",
+      "kind": "source_reported",
+      "statement": "Synthetic pipeline quote: 1.5 mile at USD 1200000 per mile. Synthetic facility quote: 2 unit at USD 125000 per unit. Quote lines exclude unlisted scope and do not authorize procurement.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.quotes",
+            "revision": "r1"
+          },
+          "sectionId": "quotes",
+          "startByte": 0,
+          "endByte": 185,
+          "quote": "Synthetic pipeline quote: 1.5 mile at USD 1200000 per mile. Synthetic facility quote: 2 unit at USD 125000 per unit. Quote lines exclude unlisted scope and do not authorize procurement.",
+          "sha256": "7d3ff7e586b670d77121f84f999e7b35e6ce28e5adc20c8fb901e7ee446f7fc0"
+        }
+      ]
+    },
+    {
+      "observationRef": {
+        "id": "observation.q.requirements.evidence.requirements",
+        "revision": "r1"
+      },
+      "questionId": "q.requirements",
+      "kind": "source_reported",
+      "statement": "Synthetic source requires separate ROW/commercial and permit/engineering review. A private planning-packet review grants no route, field, construction, capital or regulatory authority.",
+      "citations": [
+        {
+          "evidenceRef": {
+            "id": "evidence.requirements",
+            "revision": "r1"
+          },
+          "sectionId": "requirements",
+          "startByte": 0,
+          "endByte": 184,
+          "quote": "Synthetic source requires separate ROW/commercial and permit/engineering review. A private planning-packet review grants no route, field, construction, capital or regulatory authority.",
+          "sha256": "55fff29b1ba4c5ffd909c7fc3128b19a9faae1eec94627bf1afbab42826d1ffe"
+        }
+      ]
+    }
+  ]
+}

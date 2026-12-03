@@ -1,0 +1,31 @@
+# Changelog — @shaleyeah/server-research
+
+## [Unreleased]
+
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
+- #692: align the HTTP example policy with current `conduct_market_research` and `analyze_competition` read tools, remove retired planning names and record policy r2. Compare the literal scope map with the configured public registry; keep review/record scopes distinct. Replace obsolete mandatory model-key environment samples with current private binding variables.
+
+
+- HTML collection repair (#800): replace repeated backtracking regex passes with forward-only plaintext extraction. Bound malformed-input regression workers, respect quoted tags/raw text/nested exclusions, preserve Unicode and safe entities, and check the exported helper from the production archive. Keep source-size, encoding, rights and review boundaries.
+
+- Research employee (#688): current source snapshots, exact UTF-8 citations, coverage/dates/duplicates/disagreements, installed native context/evaluation and separately enrolled private human review. Delete generic wrappers, inline shape-only evaluation and the server model-synthesis/output-path runtime; retain host collection and both source-bound tool purposes. Provisional synthetic qualification grants no professional, investment, publication or memory authority.
+
+
+### Changed
+- #709: preserve actual quoted findings, source/date/hash/byte provenance, separate unverified interpretation and disagreements, and explicit partial/deferred coverage. Model outages, invalid citations, stale sources and known secrets cannot create replacement facts. Bound collection bytes and keep retrieval time distinct from publication time.
+- #709: both MCP tools return structured evidence objects with unknown confidence/strategy/threat; new JSON reports are owner-only and remain unreviewed. Run deterministic offline tests with a 90% package line-coverage gate and launch compiled JavaScript.
+- #709: run the missing-credential model control from a static child fixture, passing its request as JSON data instead of generating executable code.
+
+### Removed
+- #709: fabricated default competitors/summaries/trends/price forecasts/recommendations, source-count confidence and invented source labels; tests that blessed these defaults or used fake keys for live provider requests.
+
+### Added
+- Split monolithic `src/index.ts` into focused domain modules under `src/tools/`: `market-research.ts` and `competitive-analysis.ts` (#369)
+- #369 initially re-exported default helpers for tests; #709 removes the unsupported factories and retains the captured-source synthesis entry.
+
+## [0.1.0] — 2026-06-04
+
+### Added
+- Initial package extraction from monorepo conversion (#385)
+- Migrated from `src/servers/research.ts`
