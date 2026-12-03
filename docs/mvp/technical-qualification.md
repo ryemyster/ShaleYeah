@@ -39,6 +39,10 @@ and manual full CI runs retain all roles.
 Every row retains its owning source, archive, wheel, native and generic-client
 checks. Installed HTTP observations are separate from the baseline tests and
 from deployment claims.
+The thirteen event-based launcher journeys also make their own audit journal
+temporarily unavailable and require HTTP 503, then restore the journal. A valid
+401 denial must include a valid blocked audit event; required audit failure
+must still prevent access.
 
 | Employee | Independent MCP | Installed HTTP receipt |
 | --- | --- | --- |

@@ -2,10 +2,28 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, rename, rmdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { requiredCallerInputUtilities } from './qualification-installed-http.mjs';
+
+/** Make only this fixture's journal unavailable, then restore its exact bytes. */
+export async function verifyRequiredAuditOutage(eventFile, request) {
+  const temporary = await mkdtemp(`${eventFile}.outage-`);
+  const backup = path.join(temporary, 'journal');
+  await rename(eventFile, backup);
+  try {
+    await mkdir(eventFile, { mode: 0o700 });
+    try {
+      const response = await request();
+      await response.arrayBuffer();
+      assert.equal(response.status, 503, 'An unavailable required audit sink must keep access blocked');
+    } finally { await rmdir(eventFile); }
+  } finally {
+    await rename(backup, eventFile);
+    await rmdir(temporary);
+  }
+}
 
 export async function startHttpPeer({ unit, launcher, configurationEnv, bindingKey, bindingFile,
   root, tokenFile, task, correlation, observationFile }) {
@@ -63,11 +81,13 @@ export async function startHttpPeer({ unit, launcher, configurationEnv, bindingK
       });
     });
     endpoint = `http://127.0.0.1:${port}/mcp`;
-    const denied = await fetch(endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+    const anonymous = () => fetch(endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
       headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 'anonymous', method: 'tools/list' }) });
+    const denied = await anonymous();
     assert.equal(denied.status, 401, 'Installed launcher must reject an anonymous client');
     await denied.arrayBuffer();
     if (starts === 0) {
+      await verifyRequiredAuditOutage(eventFile, anonymous);
       const { Client, StreamableHTTPClientTransport } = createRequire(launcher)('@modelcontextprotocol/client');
       const statuses = [];
       const client = new Client({ name: 'independent-installed-catalog', version: 'r1' },
