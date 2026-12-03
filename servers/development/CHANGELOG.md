@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
 - #687 regression: verify option membership order independently from scheduling priority and master-plan progress comparison order, with an actual backend capture for the independent evaluator.
 
 - #687 diagnostics: recognize the installed MCP client's qualified timeout error without publishing private stderr; keep native review transport within explicit bounded deadlines.

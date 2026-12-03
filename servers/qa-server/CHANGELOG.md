@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
 - #542: wire observed reports into a separate exact human disposition workflow and context metadata authority; installable qualification binds the packet, protected operator CLI stays outside MCP tools, and recorded failures remain immutable. Reject self approval, policy/source changes, expiry and post-timeout preparation. Correct canonical unknown finding evidence links so actual UNTESTED/ERROR reports preserve their reasons instead of failing record validation; rule algorithms and counts are unchanged.
 - Export the required independent protocol client explicitly and check its syntax before accepting a bundle. Native provider controls also resume the actual retained owner review, execute once, and preserve the original failure.
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
 - #680: separate initial native execution from pending-review restart verification, and run Python-heavy integration files serially in source and installed-archive checks. Preserve each subprocess deadline and every source, qualification and human-review assertion.
 
 - #680: add all-source-backed operator scenarios, bounded evidence queries, current source rights and secret/audit checks, separate enrolled human inspection/decisions and installed exact qualification before private storage. Preserve #711 mathematics. Add independent source/archive and separate employee/tool container qualification with pinned production dependencies. Optional EIA snapshot mapping remains offline and host supplied.

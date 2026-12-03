@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **HTTP denial audit repair (#810, approved within #693):** use the existing `blocked` event status and `errorCode: access_denied` in thirteen packaged launchers. Ordinary anonymous/scope denials retain 401/403 and valid redacted audit events; an unavailable required audit sink still blocks access with 503. Delete the invalid `denied` status and unsupported nested error shape without changing identity, tool scopes or review authority.
+
 - **Standalone technical qualification (#693):** require installed HTTP catalog/authentication, two-provider native work, exact enrolled review, server restart and current source-revocation evidence across all fourteen roles. Execute bounded external-MCP, non-ADK external-employee and input-only compositions; bind all 27 applicable adapter scenarios to captured outcomes. Publish revision/run/attempt/profile/lock-bound technical reports through the existing actual-job/artifact gate, with explicit selective, infrastructure and professional-acceptance limits. Preserve baseline tests, caller-input utilities and existing role evaluators; add the finite qualification runbook. Remove inherited Node test-runner context before isolated extraction tests, require actual child execution, and validate current external-fixture timestamps and the owning QA configuration.
 
 - **SDK archive compatibility (#692):** update Geowiz/Reporter extraction guards for the SDK's exact root migration guide, validate its package identity, and retain private-data/link/scorecard controls. Add foreign-package, nested-content, directory and spoofed-name faults with a required passing baseline.

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
 - #685: Bind exact examination/instrument/policy sources to cited ownership and
   exception packets. Reuse installed native models, private context, review
   supervision and qualification; freeze provisional Fraction/citation/scope and

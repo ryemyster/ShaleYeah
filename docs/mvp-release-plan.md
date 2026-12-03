@@ -20,6 +20,13 @@ cover the merged result. Research Analyst (#688) and its prerequisite #709 are
 merged and verified, as is the bounded HTML repair (#800). Infrastructure (#689) is accepted through PR #805 at `04ad4c8`, with all 18 actual merged CI jobs passing. Investment Chair (#690) is accepted through PR #806 at `d69727b`, with all 18 required actual merged CI jobs passing. Fleet CI (#691) is accepted through PR #807 at `55218ea`, with all 18 actual merged CI jobs passing and fourteen fresh role results. Runtime removal (#692) is accepted through PR #808 at `c54567c`, with all 18 actual merged CI jobs passing. The remaining technical output is #693; its [qualification runbook](mvp/technical-qualification.md) defines the finite mode/evidence matrix and final merged acceptance. Role PRs reuse accepted helpers
 and implement only their remaining role-specific gaps.
 
+Final installed HTTP qualification exposed the denial-audit mapping defect in
+[#810](https://github.com/ryemyster/ShaleYeah/issues/810). The maintainer approved
+its bounded thirteen-launcher repair within #693's existing qualification PR.
+This specific amendment preserves serial delivery and all qualification gates.
+The candidate must pass valid 401/403 denial audit, required-sink failure and
+full installed-role checks before #693 is accepted.
+
 The optional Chief of Staff pilot (#676), human MVP acceptance (#694) and
 promotion to main (#695) remain open as later work. They do not block technical
 refactor completion. This preserves the distinction between technical fixture

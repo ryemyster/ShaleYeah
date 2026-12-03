@@ -28,3 +28,9 @@ See the [technical qualification runbook](../../../docs/mvp/technical-qualificat
 for the finite mode/composition matrix, authoring-fixture dependencies, commands,
 CI evidence admission and limits. A denied local listener is an execution limit;
 the required hosted control must pass before acceptance.
+
+The packaged launcher records access denials with the accepted `blocked` event
+status and `errorCode: access_denied` (#810). Installed HTTP checks require
+anonymous/scope denial to retain 401/403 with valid redacted audit. They also
+make the owned audit journal unavailable, require 503, and restore its bytes;
+required audit failure must still prevent access.

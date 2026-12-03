@@ -34,6 +34,12 @@ all required composition evidence. A selective PR can pass its selected checks
 while explicitly leaving full qualification unestablished. Develop/main pushes
 and manual full CI runs retain all roles.
 
+The maintainer approved #810's bounded denial-audit repair within this
+qualification PR. Thirteen packaged launchers now use the existing `blocked`
+event status and `errorCode: access_denied` shape. Their real HTTP journeys must
+verify normal 401/403 denials and required-sink 503 behavior; no event schema,
+authentication scope or human-review boundary is expanded.
+
 ## Role and supported-mode matrix
 
 Every row retains its owning source, archive, wheel, native and generic-client
