@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { loadQABinding } from "../src/configuration.js";
 import { QAServer } from "../src/server.js";
 import { fixture } from "./fixtures/disposition-fixture.js";
 
@@ -67,7 +68,7 @@ test("own native Gemini/Anthropic employee reads actual protected FAIL, resumes 
 			qualification: "fixture",
 			correlation: { runId: "qa.installed-http", traceId: "a".repeat(32) },
 			directory: path.dirname(f.directory),
-			auditFile: path.join(f.directory, "source-audit.jsonl"),
+			auditFile: path.join(path.dirname(f.directory), "source-audit.jsonl"),
 			task: f.task,
 			profile: f.profile,
 			grant: f.grant,
@@ -93,6 +94,8 @@ test("own native Gemini/Anthropic employee reads actual protected FAIL, resumes 
 		const writeBinding = () => writeFileSync(bindingFile, JSON.stringify(configuration), { mode: 0o600 });
 		if (transport === "http") {
 			writeBinding();
+			const binding = await loadQABinding(bindingFile);
+			binding.close();
 			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
 			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
 			const { startHttpPeer } = await import(pathToFileURL(module).href);

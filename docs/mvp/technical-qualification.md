@@ -78,6 +78,12 @@ fixtures remain separately injected. The authoring driver exports its test
 helpers beside the isolated test files; the installed employee/MCP runtime has
 no dependency on root test scripts or another employee's source.
 
+Extraction removes Node's internal `NODE_TEST_CONTEXT` from its child
+environment. Otherwise, an extraction invoked by `node:test` can cause nested
+test commands to exit successfully without executing their files. A regression
+control requires an actual child-test side effect, and the installed HTTP
+receipt is still mandatory.
+
 ## Composition scope
 
 The normative scenarios are in [ADR 0004](../../contracts/docs/0004-composition-conformance.md)

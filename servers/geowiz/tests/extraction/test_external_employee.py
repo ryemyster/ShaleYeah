@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from external_employee import FixtureTask, accept_work, admit, execute
-from shaleyeah_contracts import ContractValidationError
+from shaleyeah_contracts import ContractValidationError, validate_contract
 
 
 @pytest.fixture
@@ -162,3 +162,58 @@ def test_a_late_deadline_cannot_rewrite_an_already_durable_terminal_outcome(
 async def test_unknown_external_fixture_mode_fails_before_state_or_tool_credentials():
     with pytest.raises(ValueError, match="unsupported_fixture_mode"):
         await execute({"mode": "unknown"})
+
+
+@pytest.mark.asyncio
+async def test_external_draft_builds_valid_current_context_from_actual_source_bytes(
+    records, tmp_path, monkeypatch
+):
+    import hashlib
+    from datetime import UTC, datetime, timedelta
+
+    value, policy = records
+    source_file = tmp_path / "source.las"
+    source_file.write_bytes(b"literal permitted LAS fixture")
+    evidence = copy.deepcopy(value["work"]["evidence"][0])
+    evidence["hash"]["value"] = hashlib.sha256(source_file.read_bytes()).hexdigest()
+    source = {"artifact": value["task"]["inputs"][0], "evidence": evidence}
+    candidates = []
+
+    async def tool(_backend, name, arguments):
+        if name == "fetch_source":
+            analysis = source
+        elif name == "analyze_formation":
+            analysis = {"inputReview": {"input": {"index": {"start": 1000, "unit": "FT"}}}}
+        else:
+            assert name == "prepare_review"
+            candidates.append(arguments["candidate"])
+            analysis = {
+                "state": "awaiting-review",
+                "reviewId": "review.external",
+                "packetDigest": "a" * 64,
+            }
+        return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
+
+    monkeypatch.setattr("external_employee.call_tool", tool)
+    settings = {
+        "charter": value["charter"],
+        "task": value["task"],
+        "policy": policy,
+        "taskStateFile": str(tmp_path / "task.json"),
+        "endpoint": "http://127.0.0.1:1/mcp",
+        "tokenFile": str(tmp_path / "unused-token"),
+        "sourceFile": str(source_file),
+        "sourceId": evidence["id"],
+        "workTemplate": value["work"],
+        "contextTemplate": value["context"],
+        "productRef": value["work"]["artifact"],
+        "contextPolicy": value["context"]["contextPolicy"],
+        "retentionPolicy": value["context"]["retention"]["policy"],
+        "expiresAt": (datetime.now(UTC) + timedelta(hours=1)).isoformat(timespec="milliseconds"),
+        "expectedHead": None,
+    }
+    result = await execute(settings)
+    assert result["state"] == "awaiting-review"
+    assert len(candidates) == 1
+    validate_contract(candidates[0]["context"], {"expectedScope": policy["scope"]})
+    assert candidates[0]["work"]["evidence"][0]["hash"] == evidence["hash"]

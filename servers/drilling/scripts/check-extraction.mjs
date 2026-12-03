@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url)),
 	repo = path.resolve(packageRoot, "../..");
@@ -21,9 +21,9 @@ const root =
 const controls = [],
 	artifacts = {},
 	overrides = {};
-const env = Object.fromEntries(
+const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(DRILLING_|PYTHONPATH|PYTHONHOME)/.test(name)),
-);
+));
 const passed = (id) => {
 	controls.push({ id, status: "passed" });
 	console.log(`Extraction: ${id}`);

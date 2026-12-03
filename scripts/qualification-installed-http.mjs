@@ -7,6 +7,13 @@ import path from 'node:path';
 const controls = ['authenticated-discovery', 'anonymous-denied', 'native-work', 'exact-review', 'restart-resume', 'source-revocation'];
 const hash = async (file) => createHash('sha256').update(await readFile(file)).digest('hex');
 
+/** An extraction is an independent process tree, including when its caller is node:test. */
+export function standaloneTestEnvironment(environment) {
+  const result = { ...environment };
+  delete result.NODE_TEST_CONTEXT;
+  return result;
+}
+
 export function requiredCallerInputUtilities(unit) {
   return unit === 'economist' ? ['calculate_dcf', 'analyze_economics', 'sensitivity_analysis'] :
     unit === 'reservoir' ? ['generate_type_curve', 'calculate_eur'] : [];

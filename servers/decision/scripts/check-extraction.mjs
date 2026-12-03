@@ -1,6 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
-import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -21,9 +21,9 @@ const root =
 const controls = [],
 	artifacts = {},
 	overrides = {};
-const env = Object.fromEntries(
+const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(DECISION_|INVESTMENT_CHAIR_|PYTHONPATH|PYTHONHOME)/.test(name)),
-);
+));
 const passed = (id) => {
 	controls.push({ id, status: "passed" });
 	console.log(`Extraction: ${id}`);

@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(packageRoot, "../..");
@@ -20,9 +20,9 @@ let root =
 		: await fs.mkdtemp(path.join(os.tmpdir(), "reporter-extracted-"));
 const controls = [],
 	units = [];
-const env = Object.fromEntries(
+const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(REPORTER_|PYTHONPATH|PYTHONHOME)/.test(name)),
-);
+));
 const passed = (id) => controls.push({ id, status: "passed" });
 const fingerprint = async (file) =>
 	createHash("sha256")

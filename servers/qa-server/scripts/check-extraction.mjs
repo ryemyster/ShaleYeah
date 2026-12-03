@@ -1,6 +1,6 @@
 /** Authoring-only export control; extracted units import only their own code and declared archives. */
 import assert from "node:assert/strict";
-import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -14,7 +14,7 @@ assert.ok(reportIndex >= 2 && process.argv[reportIndex + 1], "Supply --report ME
 const destination = path.resolve(process.argv[reportIndex + 1]);
 const root = keepIndex >= 2 ? path.resolve(process.argv[keepIndex + 1]) : await fs.mkdtemp(path.join(os.tmpdir(), "qa-extracted-"));
 const controls = [], artifacts = {};
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(QA_|PYTHONPATH|PYTHONHOME)/.test(name)));
+const env = standaloneTestEnvironment(Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(QA_|PYTHONPATH|PYTHONHOME)/.test(name))));
 const passed = (id) => controls.push({ id, status: "passed" });
 const hash = async (file) => createHash("sha256").update(await fs.readFile(file)).digest("hex");
 async function run(command, args, cwd = repo, extra = {}) {

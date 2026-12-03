@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { recordInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
+import { recordInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 
 const serverRoot = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(serverRoot, "../..");
@@ -22,9 +22,9 @@ const checksDirectory = path.join(root, "tool/checks");
 const controls = [];
 const units = [];
 const passed = (id) => controls.push({ id, status: "passed" });
-const env = Object.fromEntries(
+const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(?:GEOLOGIST_|GEOWIZ_|PYTHONPATH|PYTHONHOME)/.test(name)),
-);
+));
 const pythonName = process.platform === "win32" ? "Scripts/python.exe" : "bin/python";
 
 async function run(command, args, cwd = repo, extra = {}) {

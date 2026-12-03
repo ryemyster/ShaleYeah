@@ -233,7 +233,7 @@ async def execute(settings):
         selectedEvidence=work["evidence"],
         workingArtifactRefs=[work["artifact"]],
         sharedKnowledge=[],
-        assembledAt=datetime.now(UTC).isoformat(),
+        assembledAt=datetime.now(UTC).isoformat(timespec="milliseconds"),
         retention={"policy": settings["retentionPolicy"], "expiresAt": settings["expiresAt"]},
     )
     validate_contract(context, {"expectedScope": settings["policy"]["scope"]})

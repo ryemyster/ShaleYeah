@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+
+test('an extraction invoked by node:test executes its isolated child tests', async (t) => {
+  const { standaloneTestEnvironment } = await import('../qualification-installed-http.mjs');
+  const root = await mkdtemp(path.join(tmpdir(), 'installed-child-tests-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const marker = path.join(root, 'executed');
+  const fixture = path.join(root, 'owning.test.mjs');
+  await writeFile(fixture, "import test from 'node:test'; import {writeFileSync} from 'node:fs'; test('actual isolated work',()=>writeFileSync(process.env.EXECUTION_MARKER,'executed'));\n");
+  const inherited = { ...process.env, NODE_TEST_CONTEXT: 'child-v8', EXECUTION_MARKER: marker };
+  execFileSync(process.execPath, ['--test', fixture], { env: standaloneTestEnvironment(inherited), stdio: 'pipe' });
+  assert.equal(await readFile(marker, 'utf8'), 'executed');
+  assert.equal(inherited.NODE_TEST_CONTEXT, 'child-v8', 'The parent test process keeps its own context');
+});
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'installed-http-receipt-'));
