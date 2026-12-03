@@ -22,10 +22,10 @@
 	},
 	"dependencies": {
 		"@shaleyeah/sdk": "workspace:*",
-		"@turf/turf": "^7.3.4",
+		"@turf/turf": "^7.4.0",
 		"shapefile": "^0.6.6",
 		"xml2js": "^0.6.2",
-		"zod": "^4.3.6",
+		"zod": "^4.6.7",
 		"@shaleyeah/connectors": "workspace:*",
 		"@shaleyeah/contracts": "workspace:*"
 	},
