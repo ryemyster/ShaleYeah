@@ -9,12 +9,37 @@ import json
 import os
 from contextlib import asynccontextmanager
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import httpx2
 
 
 @asynccontextmanager
-async def stdio_peer(command, *, token, env=None):
+async def stdio_peer(command, *, token, env=None, mode="stdio", endpoint=None):
+    if mode not in {"stdio", "http"}:
+        raise ValueError("qualification_transport")
+    if mode == "http":
+        try:
+            target = urlsplit(endpoint)
+            allowed = (
+                target.scheme == "http"
+                and target.hostname == "127.0.0.1"
+                and target.port is not None
+                and 0 < target.port < 65536
+                and target.path == "/mcp"
+                and not target.username
+                and not target.password
+                and not target.query
+                and not target.fragment
+            )
+        except (TypeError, ValueError):
+            allowed = False
+        if not allowed:
+            raise ValueError("qualification_transport")
+        # Model mocks are injected separately. MCP HTTP keeps the installed
+        # client's real transport and never starts or patches a stdio peer.
+        yield
+        return
     process = await asyncio.create_subprocess_exec(
         *command,
         stdin=asyncio.subprocess.PIPE,

@@ -17,7 +17,7 @@ The maintainer approved this phase split on 2026-11-23. The current technical
 refactor finishes when all 14 standalone employees use the shared architecture,
 the displaced runtime is removed, and the required role and integrated checks
 cover the merged result. Research Analyst (#688) and its prerequisite #709 are
-merged and verified, as is the bounded HTML repair (#800). Infrastructure (#689) is accepted through PR #805 at `04ad4c8`, with all 18 actual merged CI jobs passing. Investment Chair (#690) is accepted through PR #806 at `d69727b`, with all 18 required actual merged CI jobs passing. Fleet CI (#691) is accepted through PR #807 at `55218ea`, with all 18 actual merged CI jobs passing and fourteen fresh role results. The remaining sequence is #692 and #693. Role PRs reuse accepted helpers
+merged and verified, as is the bounded HTML repair (#800). Infrastructure (#689) is accepted through PR #805 at `04ad4c8`, with all 18 actual merged CI jobs passing. Investment Chair (#690) is accepted through PR #806 at `d69727b`, with all 18 required actual merged CI jobs passing. Fleet CI (#691) is accepted through PR #807 at `55218ea`, with all 18 actual merged CI jobs passing and fourteen fresh role results. Runtime removal (#692) is accepted through PR #808 at `c54567c`, with all 18 actual merged CI jobs passing. The remaining technical output is #693; its [qualification runbook](mvp/technical-qualification.md) defines the finite mode/evidence matrix and final merged acceptance. Role PRs reuse accepted helpers
 and implement only their remaining role-specific gaps.
 
 The optional Chief of Staff pilot (#676), human MVP acceptance (#694) and
@@ -374,11 +374,11 @@ requires Geologist/Geowiz package/source/review controls and a frozen fixture
 baseline in CI and release packaging. This reference evidence does not qualify
 the other employees or live/domain performance; #691/#693 retain those gates.
 
-Transport-session mechanics stay adapter-local. #572's ADR 0004 selects the pinned
-MCP 2025-11-25 reference profile; #674 supplies actual composition qualification.
-#668 repairs lifecycle for supported session-based adapters. Modern stateless
-support needs separate conformance evidence. Domain context and review identity
-must survive either transport. Existing moving model aliases must be resolved or
+Transport mechanics stay adapter-local. The accepted #722 update replaces
+#572's historical MCP 2025-11-25 selection with the pinned 2026-07-28 self-contained
+profile. The [technical qualification matrix](mvp/technical-qualification.md)
+binds actual current composition evidence. Durable domain context and exact
+review identity remain independent of transport connections. Existing moving model aliases must be resolved or
 explicitly limited in #669/#577 and role adoption before an accepted release;
 the architecture PR does not upgrade runtime dependencies.
 

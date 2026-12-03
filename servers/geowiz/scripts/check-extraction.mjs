@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
 
 const serverRoot = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(serverRoot, "../..");
@@ -53,7 +54,7 @@ async function copy(relative, destinationDirectory) {
 	const source = path.join(repo, relative);
 	await fs.cp(source, destinationDirectory, {
 		recursive: true,
-		filter: (file) => !/\/(?:__pycache__|\.pytest_cache|\.venv|node_modules|dist|extraction)(?:\/|$)/.test(file),
+		filter: (file) => !/\/(?:__pycache__|\.pytest_cache|\.venv|\.adk|node_modules|dist|extraction)(?:\/|$)/.test(file),
 	});
 }
 
@@ -90,7 +91,7 @@ try {
 			`${manifest.name.replace(/^@/, "").replaceAll("/", "-")}-${manifest.version}.tgz`,
 		);
 	}
-	for (const relative of ["contracts", "evaluations", "sdk/python", "sdk/employee", "agents/geologist"])
+	for (const relative of ["contracts", "evaluations", "sdk/python", "sdk/employee"])
 		await run("uv", ["build", "--wheel", "--out-dir", path.join(root, "wheels")], path.join(repo, relative));
 	const agentSource = path.join(root, "source/geologist");
 	await fs.mkdir(agentSource, { recursive: true });
@@ -107,6 +108,8 @@ try {
 		.join("\n");
 	assert.ok(!projectText.includes("../../sdk/") && !projectText.includes("../../evaluations"));
 	await fs.writeFile(agentProject, projectText);
+	// The employee wheel comes from its clean export, never a maintainer's local ADK state.
+	await assert.rejects(fs.stat(path.join(agentSource, "app/.adk")), { code: "ENOENT" });
 	await run("uv", ["build", "--wheel", "--out-dir", path.join(root, "wheels")], agentSource);
 	for (const [relative, name] of [
 		["evaluations", "tool"],
@@ -196,6 +199,8 @@ try {
 	}
 	for (const name of [
 		"pair.py",
+		"external_employee.py",
+		"external_quality.py",
 		"archive-control.py",
 		"archive-negative.py",
 		"generic-client.mjs",
@@ -235,7 +240,45 @@ try {
 	);
 	passed("distribution-drift-denial");
 	console.log("Running the installed employee/tool reference outside the checkout");
-	await run(path.join(root, "employee/.venv", pythonName), ["-I", path.join(checksDirectory, "pair.py"), root], root);
+	const externalVenv = path.join(root, "external-employee/.venv");
+	const externalPython = path.join(externalVenv, pythonName);
+	const externalRequirements = path.join(root, "requirements-external-employee.txt");
+	await run(
+		"uv",
+		["export", "--locked", "--no-dev", "--no-emit-local", "--output-file", externalRequirements],
+		path.join(repo, "sdk/python"),
+	);
+	await run("uv", ["venv", "--python", "3.12", externalVenv]);
+	await run("uv", ["pip", "install", "--python", externalPython, "--require-hashes", "-r", externalRequirements]);
+	await run("uv", [
+		"pip",
+		"install",
+		"--python",
+		externalPython,
+		"--no-deps",
+		...(await fs.readdir(path.join(root, "wheels")))
+			.filter((name) => /^shaleyeah_(?:contracts|mcp_client)-.*\.whl$/.test(name))
+			.map((name) => path.join(root, "wheels", name)),
+	]);
+	await run("uv", ["pip", "check", "--python", externalPython]);
+	const version = (await run("git", ["rev-parse", "HEAD"])).trim();
+	const observationFile = path.join(checksDirectory, "http-observation.json");
+	await run(path.join(root, "employee/.venv", pythonName), ["-I", path.join(checksDirectory, "pair.py"), root], root, {
+		QUALIFICATION_CODE_REVISION: version,
+		GEOLOGIST_TEST_HTTP_OBSERVATION: observationFile,
+	});
+	await recordInstalledHttp({
+		repo,
+		root,
+		unit: "geologist",
+		server: "geowiz",
+		agent: "geologist",
+		tool: path.join(root, "tool"),
+		destination,
+		codeRevision: version,
+		observationFile,
+	});
+	passed("installed-http-native-review-restart");
 	for (const id of [
 		"agent-external-mcp",
 		"paired-source-context",
@@ -245,7 +288,6 @@ try {
 		"contract-version-denial",
 	])
 		passed(id);
-	const version = (await run("git", ["rev-parse", "HEAD"])).trim();
 	const report = {
 		schemaVersion: "0.1.0",
 		status: "passed",

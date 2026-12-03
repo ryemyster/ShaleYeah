@@ -134,6 +134,8 @@ async def main():
         [settings["nodeExecutable"], settings["stdioServer"]],
         token=token,
         env={"RESEARCH_CONFIG_FILE": settings["stdioBinding"]},
+        mode=settings.get("transport", "stdio"),
+        endpoint=endpoint,
     ):
         provider = settings["provider"]
         phase("settings-loaded", provider)

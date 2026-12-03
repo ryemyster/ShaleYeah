@@ -121,6 +121,7 @@ jobs:
         path: |
           /tmp/qa-scorecard.json
           /tmp/qa-extraction.json
+          /tmp/qa-installed-http.json
           /tmp/qa-container.json
           /tmp/qa-employee-scorecard.json
           /tmp/qa-employee-containers.json
@@ -236,5 +237,21 @@ jobs:
       with:
         name: ci-results-${{ github.run_id }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/ci-results.json
+        if-no-files-found: error
+        retention-days: 14
+    - name: Verify installed modes and mandatory composition execution
+      if: always()
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CI_PLAN_JSON: ${{ needs.impact.outputs.plan }}
+      run: node scripts/ci-technical-qualification.mjs --output "$RUNNER_TEMP/technical-qualification.json"
+    - name: Upload technical qualification and its supported-mode summary
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: technical-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/technical-qualification.json
+          ${{ runner.temp }}/technical-qualification.json.md
         if-no-files-found: error
         retention-days: 14

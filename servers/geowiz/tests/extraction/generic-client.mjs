@@ -1,5 +1,6 @@
 /** Installed third-party MCP client, with no agent or server implementation imports. */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
@@ -59,6 +60,23 @@ try {
 	});
 	assert.equal(denied.isError, true);
 	assert.ok(!JSON.stringify(result).includes(credential));
+	if (settings.outputCatalogFile) {
+		const hash = (value) =>
+			createHash("sha256")
+				.update(JSON.stringify(value ?? null))
+				.digest("hex");
+		await fs.writeFile(
+			settings.outputCatalogFile,
+			JSON.stringify(
+				tools.map((tool) => ({
+					name: tool.name,
+					inputSchemaSha256: hash(tool.inputSchema),
+					outputSchemaSha256: hash(tool.outputSchema),
+				})),
+			),
+			{ mode: 0o600 },
+		);
+	}
 	if (settings.outputSourceFile) {
 		const source = await client.callTool({ name: "fetch_source", arguments: { sourceId: settings.sourceId } });
 		assert.equal(source.isError, false);

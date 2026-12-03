@@ -11,3 +11,10 @@ node scripts/check-extraction.mjs --bundle /absolute/new/private/bundle --report
 ```
 
 It checks independent source, installed employee wheels, a production tool archive, generic/external clients and current protected continuation. It needs no Docker installation or new image. The archive and lock hashes belong to the exact report; do not substitute a source test result for installed-package evidence.
+
+The backend's installed extraction run separately exercises real HTTP through
+its packaged launcher. Explicit HTTP fixture mode leaves the MCP client's HTTP
+transport unpatched; the baseline stdio bridge remains a separate control.
+Unknown modes or foreign fixture endpoints fail before dispatch. See the
+[technical qualification runbook](../../../docs/mvp/technical-qualification.md)
+for the required mode evidence and current acceptance limits.

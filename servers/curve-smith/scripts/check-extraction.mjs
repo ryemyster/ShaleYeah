@@ -1,5 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
+import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -129,6 +130,11 @@ try {
 	passed("source-context-review-restart"); passed("source-revocation"); passed("installed-exact-qualification");
 	await fs.copyFile(path.join(packageRoot, "tests/extraction/pair-fixture.ts"), path.join(tool, "tests/pair-fixture.ts"));
 	await run(process.execPath, ["--import", "tsx", "tests/pair-fixture.ts", path.join(root, "pair")], tool);
+	await qualifyInstalledHttp({
+		repo, root, unit: "reservoir", server: "curve-smith", agent: "reservoir-engineer", tool, installed, destination,
+		codeRevision: code, testEnv, run,
+	});
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await run(process.execPath, ["--input-type=module", "-e", 'await import("@modelcontextprotocol/client"); await import("@modelcontextprotocol/client/stdio"); const { CurveSmithServer } = await import("@shaleyeah/server-curve-smith"); const server = new CurveSmithServer(); await server.stop()'], tool);
 	passed("production-independent-client");

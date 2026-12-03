@@ -1,6 +1,7 @@
 """Installed units with explicit offline native providers; never professional qualification."""
 
 import asyncio
+import copy
 import hashlib
 import importlib.resources
 import json
@@ -22,7 +23,12 @@ from app.model_provider import native_adapter, parse_reference_config
 from app.review_supervision import ReviewSupervisor
 from app.working_context import ContextCatalog
 from shaleyeah_contracts import ContractValidationError
-from shaleyeah_mcp import FileBearerCredential, MCPClientConfig, MCPClientError, call_tool
+from shaleyeah_mcp import (
+    FileBearerCredential,
+    MCPClientConfig,
+    MCPClientError,
+    call_tool,
+)
 
 ROOT = Path(sys.argv[1]).resolve()
 CHECKS = ROOT / "tool/checks"
@@ -75,6 +81,99 @@ def profile(provider, purpose, scope, credential):
     }
 
 
+async def native_composition_probe(
+    catalog,
+    models,
+    backend,
+    agent_key,
+    source_file,
+    source_hash,
+    *,
+    external=False,
+    quality_tool=False,
+):
+    """Run the installed native employee; only its provider response is injected."""
+    calls = []
+    purposes = []
+
+    async def credential(owner, reference, purpose):
+        purposes.append(purpose)
+        assert purpose == "agent" and reference == "file:" + agent_key
+        return Path(agent_key).read_text()
+
+    async def respond(request):
+        body = json.loads(request.content)
+        if "countTokens" in str(request.url):
+            return httpx.Response(200, json={"totalTokens": 400})
+        calls.append(body)
+        assert source_hash in json.dumps(body), (
+            "Native task must carry the permitted source commitment"
+        )
+        if (external or quality_tool) and len(calls) == 1:
+            part = {
+                "functionCall": {
+                    "name": "assess_geowiz_quality",
+                    "args": {"file_path": str(source_file)},
+                }
+            }
+        else:
+            if external or quality_tool:
+                responses = [
+                    part["functionResponse"]["response"]
+                    for content in body.get("contents", [])
+                    for part in content.get("parts", [])
+                    if "functionResponse" in part
+                ]
+                assert any(
+                    value.get("isError") is False
+                    and value.get("structuredContent", {}).get("success") is True
+                    for value in responses
+                ), "Native employee must consume successful structured tool work"
+            if external:
+                assert "compatible-external-mcp" in json.dumps(body), (
+                    "Native employee must consume the external tool result"
+                )
+            part = {
+                "text": "Permitted literal source commitment "
+                + source_hash
+                + "; interpretation and storage require human review"
+            }
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}
+                ],
+                "modelVersion": "fixture-native-001",
+            },
+        )
+
+    runtime = await GeologistRuntime.open(
+        catalog,
+        parse_reference_config(models),
+        backend_config=backend,
+        resolve_credential=credential,
+        adapter_factory=lambda settings, secret: native_adapter(
+            settings, secret, transport=httpx.MockTransport(respond)
+        ),
+    )
+    try:
+        result = await runtime.run(
+            "Inspect only the explicitly permitted source observations; preserve human review and surface unavailable tools"
+        )
+        assert result["status"] == "ready", result.get("code")
+        assert len(calls) == (2 if external or quality_tool else 1) and set(purposes) == {"agent"}
+        return {
+            "status": "passed",
+            "modelCalls": len(calls),
+            "sourceSha256": source_hash,
+            "review": "required",
+            "mcpTransportMocked": False,
+        }
+    finally:
+        await runtime.close()
+
+
 async def main():
     assert Path(sys.modules["app"].__file__).resolve().is_relative_to(ROOT / "employee/.venv")
     assets = importlib.resources.files("app").joinpath("reference")
@@ -82,7 +181,10 @@ async def main():
         json.loads(assets.joinpath("performance_profile.json").read_text())["roleId"] == "geologist"
     )
     with TemporaryDirectory(prefix="shale-installed-pair-") as directory:
+        server_starts = 0
+        wire_probe_successes = 0
         private = Path(directory).resolve()
+        catalog_file = private / "generic-catalog.json"
         source_file = private / "sample.las"
         shutil.copyfile(CHECKS / "sample.las", source_file)
         source_config = json.loads((CHECKS / "connector-records.json").read_text())["configuration"]
@@ -121,16 +223,23 @@ async def main():
         )
         sources_path = owned(private / "sources.json", source_config)
         credential = owned(private / "access-token", token_urlsafe(32))
+        external_credential = owned(private / "external-access-token", token_urlsafe(32))
         agent_key = owned(private / "agent-key", token_urlsafe(32))
         synthesis_key = owned(private / "synthesis-key", token_urlsafe(32))
         with socket.socket() as reserve:
             reserve.bind(("127.0.0.1", 0))
             external_port = reserve.getsockname()[1]
         external_settings = owned(
-            private / "external.json", {"port": external_port, "tokenFile": credential}
+            private / "external.json",
+            {
+                "port": external_port,
+                "tokenFile": external_credential,
+                "sourceFile": str(source_file),
+                "current": True,
+            },
         )
         external = await asyncio.create_subprocess_exec(
-            sys.executable,
+            str(ROOT / "external-employee/.venv/bin/python"),
             "-I",
             str(CHECKS / "external-mcp.py"),
             external_settings,
@@ -140,13 +249,13 @@ async def main():
         try:
             external_backend = MCPClientConfig(
                 endpoint=f"http://127.0.0.1:{external_port}/mcp",
-                credential=FileBearerCredential(credential),
+                credential=FileBearerCredential(external_credential),
                 allow_loopback_http=True,
             )
             for attempt in range(40):
                 try:
                     response = await bind_backend(assess_geowiz_quality, external_backend, None)(
-                        "fixture.las"
+                        str(source_file)
                     )
                     break
                 except MCPClientError:
@@ -195,7 +304,7 @@ async def main():
                     "pythonExecutable": str(ROOT / "tool/.venv/bin/python"),
                     "evidenceDirectory": str(qualification_dir),
                     "policyFile": str(qualification_dir / "policy.json"),
-                    "codeRevision": "a" * 40,
+                    "codeRevision": os.environ.get("QUALIFICATION_CODE_REVISION", "a" * 40),
                     "caseId": "control",
                 },
             )
@@ -234,6 +343,7 @@ async def main():
             )
 
             async def start_server(http_file=http_file):
+                nonlocal server_starts
                 process = await asyncio.create_subprocess_exec(
                     "node",
                     "--import",
@@ -253,6 +363,7 @@ async def main():
                     startup.append(line.decode(errors="replace"))
                     match = re.search(rb"HTTP transport listening on port (\d+)", line)
                     if match:
+                        server_starts += 1
                         return process, int(match.group(1))
                 diagnosis = await command("node", CHECKS / "diagnostic-config.mjs", http_file)
                 raise AssertionError(
@@ -329,9 +440,15 @@ async def main():
                     {
                         "tokenFile": credential,
                         "sourceFile": str(source_file),
+                        "outputCatalogFile": str(catalog_file),
                     },
                 )
                 await command("node", CHECKS / "generic-client.mjs", probe, backend.endpoint)
+                if provider == "gemini":
+                    wire_probe_successes = sum(
+                        json.loads(line).get("decision") == "allow"
+                        for line in (private / "access-audit.jsonl").read_text().splitlines()
+                    )
 
                 async def grant(principal, expected_scope, operation):
                     assert expected_scope == scope
@@ -596,6 +713,302 @@ async def main():
                 assert (await ReviewSupervisor(backend).resume(pending["reviewId"]))[
                     "outcome"
                 ] == completed["outcome"]
+                if provider == "gemini":
+                    # A separate employee implementation uses the same protected
+                    # tools and business/review records, with no ADK installation.
+                    charter = copy.deepcopy(records["charter"])
+                    charter["employeeId"] = scope["employeeId"]
+                    charter["owner"]["customerId"] = scope["customerId"]
+                    external_settings = {
+                        "charter": charter,
+                        "task": task,
+                        "policy": {
+                            "scope": scope,
+                            "authority": {
+                                "employeeId": scope["employeeId"],
+                                "customerId": scope["customerId"],
+                                "authorityPolicy": charter["authorityPolicy"],
+                                "capabilities": charter["capabilities"],
+                            },
+                        },
+                        "workTemplate": records["work"],
+                        "contextTemplate": records["context"],
+                        "taskStateFile": str(private / "external-task.json"),
+                        "contextPolicy": context_policy["contextPolicy"],
+                        "retentionPolicy": context_policy["retention"]["policy"],
+                        "expiresAt": expiry,
+                        "endpoint": backend.endpoint,
+                        "tokenFile": credential,
+                        "sourceId": source_id,
+                        "sourceFile": str(source_file),
+                        "expectedHead": pending["packetDigest"],
+                        "productRef": {
+                            "id": "product.external-geologist",
+                            "revision": "r1",
+                            "uri": "urn:example:external-geologist:r1",
+                        },
+                    }
+                    external_input = owned(private / "external-employee.json", external_settings)
+                    external_state = private / "external-state.json"
+                    external_python = ROOT / "external-employee/.venv/bin/python"
+                    await command(
+                        external_python,
+                        "-I",
+                        CHECKS / "external_employee.py",
+                        external_input,
+                        external_state,
+                    )
+                    external_draft = json.loads(external_state.read_text())
+                    assert external_draft["state"] == "awaiting-review"
+                    assert external_draft["adkInstalled"] is False
+                    assert external_draft["sourceSha256"] == source["evidence"]["hash"]["value"]
+                    assert (
+                        external_draft["work"]["findings"][0]["value"]
+                        == work["findings"][0]["value"]
+                    )
+                    assert external_draft["work"]["review"]["status"] == "unreviewed"
+                    external_settings.update(mode="resume", stateFile=str(external_state))
+                    owned(Path(external_input), external_settings)
+                    external_wait = private / "external-wait.json"
+                    await command(
+                        external_python,
+                        "-I",
+                        CHECKS / "external_employee.py",
+                        external_input,
+                        external_wait,
+                    )
+                    assert json.loads(external_wait.read_text())["state"] == "awaiting-review"
+                    external_pending = external_draft["pending"]
+                    external_packet = private / "external-packet.json"
+                    await command(
+                        "node",
+                        INSTALLED / "examples/review.mjs",
+                        "inspect",
+                        external_pending["reviewId"],
+                        external_packet,
+                        env=cli_env,
+                    )
+                    await command(
+                        ROOT / "tool/.venv/bin/python",
+                        "-I",
+                        CHECKS / "qualification_fixture.py",
+                        external_packet,
+                        qualification_dir,
+                        CHECKS / "performance-profile.json",
+                    )
+                    await command(
+                        "node",
+                        INSTALLED / "examples/review.mjs",
+                        "decide",
+                        external_pending["reviewId"],
+                        external_pending["packetDigest"],
+                        "approve",
+                        reason,
+                        env=cli_env,
+                    )
+                    await stop_server(process)
+                    process, port = await start_server()
+                    backend = MCPClientConfig(
+                        endpoint=f"http://127.0.0.1:{port}/mcp",
+                        credential=FileBearerCredential(credential),
+                        allow_loopback_http=True,
+                    )
+                    backend_ref[0] = backend
+                    external_settings["endpoint"] = backend.endpoint
+                    owned(Path(external_input), external_settings)
+                    external_completed = private / "external-completed.json"
+                    await command(
+                        external_python,
+                        "-I",
+                        CHECKS / "external_employee.py",
+                        external_input,
+                        external_completed,
+                    )
+                    external_outcome = json.loads(external_completed.read_text())
+                    assert (
+                        external_outcome["state"] == "completed"
+                        and external_outcome["outcome"]["stored"] is True
+                    )
+                    owned(
+                        CHECKS / "external-employee-observation.json",
+                        {
+                            "status": "passed",
+                            "composition": "C3",
+                            "adkInstalled": False,
+                            "sourceSha256": external_draft["sourceSha256"],
+                            "work": external_draft["work"],
+                            "pending": external_pending,
+                            "outcome": external_outcome["outcome"],
+                        },
+                    )
+                    with socket.socket() as reserve:
+                        reserve.bind(("127.0.0.1", 0))
+                        replacement_port = reserve.getsockname()[1]
+                    own_quality_context = await ContextCatalog.open(
+                        private / "own-quality-context",
+                        scope,
+                        {key: requester[key] for key in ("subjectId", "customerId", "employeeId")},
+                        context_policy,
+                        grant_provider=grant,
+                        source_authority=source_authority,
+                    )
+                    await own_quality_context.put_task(task)
+                    await own_quality_context.put_source(source)
+                    own_quality = await native_composition_probe(
+                        own_quality_context,
+                        models,
+                        backend,
+                        agent_key,
+                        source_file,
+                        source["evidence"]["hash"]["value"],
+                        quality_tool=True,
+                    )
+                    external_settings_file = str(private / "external.json")
+                    owned(
+                        Path(external_settings_file),
+                        {
+                            "port": replacement_port,
+                            "tokenFile": external_credential,
+                            "sourceFile": str(source_file),
+                            "sourceArtifact": source,
+                            "current": True,
+                        },
+                    )
+                    replacement = await asyncio.create_subprocess_exec(
+                        str(ROOT / "external-employee/.venv/bin/python"),
+                        "-I",
+                        str(CHECKS / "external-mcp.py"),
+                        external_settings_file,
+                        stdout=asyncio.subprocess.DEVNULL,
+                        stderr=asyncio.subprocess.DEVNULL,
+                    )
+                    replacement_backend = MCPClientConfig(
+                        endpoint=f"http://127.0.0.1:{replacement_port}/mcp",
+                        credential=FileBearerCredential(external_credential),
+                        allow_loopback_http=True,
+                    )
+                    try:
+                        for attempt in range(40):
+                            try:
+                                await bind_backend(
+                                    assess_geowiz_quality, replacement_backend, None
+                                )(str(source_file))
+                                break
+                            except MCPClientError:
+                                if attempt == 39 or replacement.returncode is not None:
+                                    raise
+                                await asyncio.sleep(0.1)
+                        replacement_context = await ContextCatalog.open(
+                            private / "replacement-context",
+                            scope,
+                            {
+                                key: requester[key]
+                                for key in ("subjectId", "customerId", "employeeId")
+                            },
+                            context_policy,
+                            grant_provider=grant,
+                            source_authority=source_authority,
+                        )
+                        await replacement_context.put_task(task)
+                        await replacement_context.put_source(source)
+                        replacement_observation = await native_composition_probe(
+                            replacement_context,
+                            models,
+                            replacement_backend,
+                            agent_key,
+                            source_file,
+                            source["evidence"]["hash"]["value"],
+                            external=True,
+                        )
+                        assert (
+                            replacement_observation["sourceSha256"] == own_quality["sourceSha256"]
+                        )
+                        try:
+                            await call_tool(replacement_backend, "prepare_review", {})
+                        except MCPClientError as failure:
+                            assert failure.code == "missing_tool"
+                        else:
+                            raise AssertionError(
+                                "An absent replacement review capability was invented"
+                            )
+                        owned(
+                            CHECKS / "external-mcp-observation.json",
+                            {
+                                **replacement_observation,
+                                "composition": "C2",
+                                "missingCapability": "missing_tool",
+                                "scope": "bounded read-only quality task; review remains unavailable",
+                            },
+                        )
+                    finally:
+                        replacement.terminate()
+                        await asyncio.wait_for(replacement.wait(), timeout=10)
+
+                    # Stop the paired service during C4. Source rights and bytes
+                    # now come solely from the explicitly supplied local input.
+                    await stop_server(process)
+
+                    async def local_source(
+                        evidence, principal, expected_scope, operation, source=source
+                    ):
+                        current = json.loads(Path(sources_path).read_text())
+                        allowed = (
+                            not current["grant"].get("revoked", False)
+                            and hashlib.sha256(source_file.read_bytes()).hexdigest()
+                            == evidence["hash"]["value"]
+                        )
+                        return {
+                            "subjectId": requester["subjectId"],
+                            "scope": scope,
+                            "allowed": allowed,
+                            "operations": ["read"],
+                            "evidence": source["evidence"],
+                            "retentionExpiresAt": expiry,
+                        }
+
+                    standalone = await ContextCatalog.open(
+                        private / "standalone-context",
+                        scope,
+                        {key: requester[key] for key in ("subjectId", "customerId", "employeeId")},
+                        context_policy,
+                        grant_provider=grant,
+                        source_authority=local_source,
+                    )
+                    await standalone.put_task(task)
+                    await standalone.put_source(source)
+                    await standalone.put_work(work)
+                    standalone_observation = await native_composition_probe(
+                        standalone,
+                        models,
+                        None,
+                        agent_key,
+                        source_file,
+                        source["evidence"]["hash"]["value"],
+                    )
+                    try:
+                        await assess_geowiz_quality(str(source_file))
+                    except MCPClientError as failure:
+                        assert failure.code == "authentication_required"
+                    else:
+                        raise AssertionError(
+                            "Absent paired-MCP work cannot return invented findings"
+                        )
+                    owned(
+                        CHECKS / "standalone-employee-observation.json",
+                        {
+                            **standalone_observation,
+                            "composition": "C4",
+                            "pairedServiceRunning": False,
+                            "absentDependency": "authentication_required",
+                        },
+                    )
+                    process, port = await start_server()
+                    backend = MCPClientConfig(
+                        endpoint=f"http://127.0.0.1:{port}/mcp",
+                        credential=FileBearerCredential(credential),
+                        allow_loopback_http=True,
+                    )
+                    backend_ref[0] = backend
                 source_config["grant"]["revoked"] = True
                 owned(Path(sources_path), source_config)
                 try:
@@ -616,6 +1029,35 @@ async def main():
             json.loads(line) for line in (private / "receipts.jsonl").read_text().splitlines()
         ]
         assert {receipt["provider"] for receipt in receipts} == {"gemini", "anthropic"}
+        if observation := os.environ.get("GEOLOGIST_TEST_HTTP_OBSERVATION"):
+            owned(
+                Path(observation),
+                {
+                    "unit": "geologist",
+                    "status": "passed",
+                    "serverStarts": server_starts,
+                    "wireAdditionalSuccesses": sum(
+                        json.loads(line).get("decision") == "allow"
+                        for line in (private / "access-audit.jsonl").read_text().splitlines()
+                    )
+                    - wire_probe_successes,
+                    "transport": {"mode": "http", "protocol": "2026-07-28", "mocked": False},
+                    "providers": ["gemini", "anthropic"],
+                    "catalog": json.loads(catalog_file.read_text()),
+                    "callerInputUtilities": [],
+                    "controls": [
+                        {"id": control, "status": "passed"}
+                        for control in (
+                            "authenticated-discovery",
+                            "anonymous-denied",
+                            "native-work",
+                            "exact-review",
+                            "restart-resume",
+                            "source-revocation",
+                        )
+                    ],
+                },
+            )
         print(
             "Installed pair/source/context/native-provider/review/qualification/restart controls pass"
         )

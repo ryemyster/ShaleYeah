@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadInvestmentBinding } from "../src/configuration.js";
 import { ref } from "./fixtures/investment.js";
@@ -12,6 +13,15 @@ import { runNativeChild } from "./fixtures/native-child.js";
 
 test("native Investment employees return graded work and resume exact human-approved private packet storage across restart and revocation", async () => {
 	const f = await localBindingFixture({ liveClock: true });
+	const transport = process.env.DECISION_TEST_TRANSPORT ?? "baseline";
+	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
+	let httpPeer:
+		| { endpoint: string; restart(): Promise<void>; finish(): Promise<void>; close(): Promise<void> }
+		| undefined;
+	const token = randomBytes(32).toString("hex");
+	const tokenFile = path.join(f.root, "mcp-token");
+	await fs.writeFile(tokenFile, token, { mode: 0o600 });
+	if (transport === "http") f.config.sensitiveFiles.push(tokenFile);
 	const qualificationFile = path.join(f.root, "qualification.json");
 	Object.assign(f.config.review, { qualificationConfigFile: qualificationFile });
 	await f.write();
@@ -23,10 +33,24 @@ test("native Investment employees return graded work and resume exact human-appr
 			env: { PATH: process.env.PATH ?? "", DECISION_CONFIG_FILE: f.file },
 			timeout: 30000,
 		});
-	const token = randomBytes(32).toString("hex");
 	try {
-		const tokenFile = path.join(f.root, "mcp-token");
-		await fs.writeFile(tokenFile, token, { mode: 0o600 });
+		if (transport === "http") {
+			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
+			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
+			const { startHttpPeer } = await import(pathToFileURL(module).href);
+			httpPeer = await startHttpPeer({
+				unit: "investment",
+				launcher: process.env.DECISION_TEST_HTTP_LAUNCHER ?? path.resolve("examples/local-http.mjs"),
+				configurationEnv: "DECISION_HTTP_CONFIG_FILE",
+				bindingKey: "investmentConfigFile",
+				bindingFile: f.file,
+				root: f.root,
+				tokenFile,
+				task: f.current.task,
+				correlation: f.config.correlation,
+				observationFile: process.env.DECISION_TEST_HTTP_OBSERVATION ?? path.join(f.root, "http-observed.json"),
+			});
+		}
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
@@ -35,6 +59,7 @@ test("native Investment employees return graded work and resume exact human-appr
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
 				provider,
+				transport: transport === "http" ? "http" : "stdio",
 				stdioServer: path.resolve("dist/index.js"),
 				stdioBinding: f.file,
 				nodeExecutable: process.execPath,
@@ -62,7 +87,7 @@ test("native Investment employees return graded work and resume exact human-appr
 							path.resolve("../../agents/investment-chair/tests/fixtures/context-step.py"),
 						input,
 						destination,
-						"https://stdio-fixture.invalid/mcp",
+						httpPeer?.endpoint ?? "https://stdio-fixture.invalid/mcp",
 					],
 					{ timeout: 60000 },
 				).then((result) => {
@@ -87,6 +112,7 @@ test("native Investment employees return graded work and resume exact human-appr
 				),
 			);
 			assert.ok(!JSON.stringify(actual).includes(token));
+			await httpPeer?.restart();
 			await fs.writeFile(
 				input,
 				JSON.stringify({ ...settings, mode: "verify_restart", reviewId: actual.pending.reviewId }),
@@ -195,6 +221,7 @@ test("native Investment employees return graded work and resume exact human-appr
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "resume", reviewId: actual.pending.reviewId }), {
 				mode: 0o600,
 			});
+			await httpPeer?.restart();
 			const resumedFile = path.join(f.root, `${provider}-resumed.json`);
 			await execute(resumedFile);
 			const resumed = JSON.parse(await fs.readFile(resumedFile, "utf8"));
@@ -210,8 +237,11 @@ test("native Investment employees return graded work and resume exact human-appr
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
 			f.config.sourceGrant.revoked = false;
 			await f.write();
+			await httpPeer?.restart();
 		}
+		await httpPeer?.finish();
 	} finally {
+		await httpPeer?.close();
 		binding.close();
 		await f.close();
 	}

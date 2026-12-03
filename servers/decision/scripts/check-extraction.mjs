@@ -1,5 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
+import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -299,6 +300,11 @@ try {
 		["--import", "tsx", "tests/fixtures/export-production.ts", path.join(root, "production")],
 		tool,
 	);
+	await qualifyInstalledHttp({
+		repo, root, unit: "investment", server: "decision", agent: "investment-chair", tool, installed, destination,
+		codeRevision: code, testEnv, run,
+	});
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await assert.rejects(fs.stat(path.join(tool, "node_modules/tsx")), { code: "ENOENT" });
 	await run(

@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadDevelopmentBinding } from "../src/configuration.js";
 import { DevelopmentServer } from "../src/server.js";
@@ -13,6 +14,15 @@ import { runNativeChild } from "./fixtures/native-child.js";
 
 test("native Development employees return graded work and resume exact human-approved private packet storage across restart and revocation", async () => {
 	const f = await localBindingFixture({ liveClock: true });
+	const transport = process.env.DEVELOPMENT_TEST_TRANSPORT ?? "baseline";
+	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
+	let httpPeer:
+		| { endpoint: string; restart(): Promise<void>; finish(): Promise<void>; close(): Promise<void> }
+		| undefined;
+	const token = randomBytes(32).toString("hex");
+	const tokenFile = path.join(f.root, "mcp-token");
+	await fs.writeFile(tokenFile, token, { mode: 0o600 });
+	if (transport === "http") f.config.sensitiveFiles.push(tokenFile);
 	const qualificationFile = path.join(f.root, "qualification.json");
 	Object.assign(f.config.review, { qualificationConfigFile: qualificationFile });
 	await f.write();
@@ -25,7 +35,6 @@ test("native Development employees return graded work and resume exact human-app
 			env: { PATH: process.env.PATH ?? "", DEVELOPMENT_CONFIG_FILE: f.file },
 			timeout: 30000,
 		});
-	const token = randomBytes(32).toString("hex");
 	const previousPort = process.env.PORT;
 	process.env.PORT = "0";
 	const tools = [
@@ -66,9 +75,25 @@ test("native Development employees return graded work and resume exact human-app
 	if (previousPort === undefined) delete process.env.PORT;
 	else process.env.PORT = previousPort;
 	try {
-		await server.initialize();
-		const tokenFile = path.join(f.root, "mcp-token");
-		await fs.writeFile(tokenFile, token, { mode: 0o600 });
+		if (transport === "baseline") await server.initialize();
+
+		if (transport === "http") {
+			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
+			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
+			const { startHttpPeer } = await import(pathToFileURL(module).href);
+			httpPeer = await startHttpPeer({
+				unit: "development",
+				launcher: process.env.DEVELOPMENT_TEST_HTTP_LAUNCHER ?? path.resolve("examples/local-http.mjs"),
+				configurationEnv: "DEVELOPMENT_HTTP_CONFIG_FILE",
+				bindingKey: "developmentConfigFile",
+				bindingFile: f.file,
+				root: f.root,
+				tokenFile,
+				task: f.current.task,
+				correlation: f.config.correlation,
+				observationFile: process.env.DEVELOPMENT_TEST_HTTP_OBSERVATION ?? path.join(f.root, "http-observed.json"),
+			});
+		}
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
@@ -101,7 +126,7 @@ test("native Development employees return graded work and resume exact human-app
 							path.resolve("../../agents/development-planner/tests/fixtures/context-step.py"),
 						input,
 						destination,
-						`http://127.0.0.1:${server.httpPort()}/mcp`,
+						httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`,
 					],
 					{ timeout: 60000 },
 				).then((result) => {
@@ -126,6 +151,7 @@ test("native Development employees return graded work and resume exact human-app
 				),
 			);
 			assert.ok(!JSON.stringify(actual).includes(token));
+			await httpPeer?.restart();
 			await fs.writeFile(
 				input,
 				JSON.stringify({ ...settings, mode: "verify_restart", reviewId: actual.pending.reviewId }),
@@ -234,6 +260,7 @@ test("native Development employees return graded work and resume exact human-app
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "resume", reviewId: actual.pending.reviewId }), {
 				mode: 0o600,
 			});
+			await httpPeer?.restart();
 			const resumedFile = path.join(f.root, `${provider}-resumed.json`);
 			await execute(resumedFile);
 			const resumed = JSON.parse(await fs.readFile(resumedFile, "utf8"));
@@ -249,8 +276,11 @@ test("native Development employees return graded work and resume exact human-app
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
 			f.config.sourceGrant.revoked = false;
 			await f.write();
+			await httpPeer?.restart();
 		}
+		await httpPeer?.finish();
 	} finally {
+		await httpPeer?.close();
 		await server.stop();
 		binding.close();
 		await f.close();

@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { qualifyInstalledHttp } from "../../../scripts/qualification-installed-http.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(packageRoot, "../..");
@@ -240,6 +241,21 @@ try {
 		tool,
 		testEnv,
 	);
+	await qualifyInstalledHttp({
+		repo,
+		root,
+		unit: "reporter",
+		server: "reporter",
+		agent: "reporter-agent",
+		tool,
+		installed: path.join(tool, "node_modules/@shaleyeah/server-reporter"),
+		destination,
+		codeRevision: code,
+		testEnv,
+		run,
+		testFile: "tests/http-review.test.ts",
+	});
+	passed("installed-http-native-review-restart");
 	await run(
 		toolPython,
 		[
