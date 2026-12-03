@@ -62,7 +62,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -126,7 +126,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -190,7 +190,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -254,7 +254,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -318,7 +318,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -383,7 +383,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -442,7 +442,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -501,7 +501,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -560,7 +560,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -619,7 +619,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -678,7 +678,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -739,7 +739,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: '0.12.21'
           python-version: '3.12'
@@ -842,7 +842,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: '0.12.21'
           python-version: '3.12'
