@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { mkdtemp, open, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -39,6 +40,9 @@ for (const status of [401, 503]) test(`required audit outage needs HTTP 503 and 
   if (status === 503) await probe;
   else await assert.rejects(probe);
   assert.equal(probes, 1);
-  assert.equal((await stat(eventFile)).isFile(), true);
-  assert.equal(await readFile(eventFile, 'utf8'), 'retained private audit\n');
+  const restored = await open(eventFile, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    assert.equal((await restored.stat()).isFile(), true);
+    assert.equal(await restored.readFile('utf8'), 'retained private audit\n');
+  } finally { await restored.close(); }
 });
