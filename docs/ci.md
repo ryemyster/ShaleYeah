@@ -148,3 +148,26 @@ candidate must still prove every adopted employee at the actual revision.
 SDLC completion still requires successful actual merged push runs for CI,
 CodeQL and secret detection. No earlier artifact substitutes for those runs.
 Fixture qualification does not grant human business approval or MVP acceptance.
+
+## Installed-mode and composition evidence
+
+The final gate also runs `scripts/ci-technical-qualification.mjs`. It admits the
+owning installed HTTP receipts and the reference composition report against the
+same actual run/attempt, source/tested revision, profiles, locks and artifacts.
+The installed receipts include actual generic catalogs/schema hashes, anonymous
+denial, native work, exact enrolled review, restart/continuation and source
+revocation. Caller-input numerical utilities retain their separate stock-policy
+denials and generic stdio controls.
+
+The reference job captures executed client/native/MCP/review cases and installed
+external/standalone observations for all 27 mandatory C1-C5 scenarios. A missing,
+skipped-required, stale, duplicate, failed or mocked-HTTP receipt blocks the gate.
+Artifact report discovery handles actual upload directory layouts and rejects
+ambiguous basenames. API/download failures remain infrastructure failures.
+
+`technical-qualification-<run>-<attempt>` contains JSON and Markdown. Full
+qualification requires all fourteen roles freshly selected and passed plus the
+complete composition evidence. A selective PR can pass its selected checks with
+`fullQualification: false`; it cannot establish whole-candidate acceptance.
+See the [runbook and support limits](mvp/technical-qualification.md). Existing
+security workflows, frozen evaluators and separate human acceptance remain required.

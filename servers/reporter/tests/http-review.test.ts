@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createQualificationGuard } from "@shaleyeah/sdk";
@@ -13,7 +14,12 @@ import { ReporterServer } from "../src/server.js";
 import { fixture } from "./fixtures/review-fixture.js";
 
 test("actual independent MCP client cannot approve; enrolled operator CLI requests changes on the exact packet", async () => {
-	const f = fixture();
+	const transport = process.env.REPORTER_TEST_TRANSPORT ?? "baseline";
+	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
+	const f = fixture(transport === "http" ? { now: new Date() } : {});
+	let httpPeer:
+		| { endpoint: string; restart(): Promise<void>; finish(): Promise<void>; close(): Promise<void> }
+		| undefined;
 	f.workflow.close();
 	const policy = await f.options.currentPolicy();
 	policy.expiresAt = new Date(Date.now() + 3600_000).toISOString();
@@ -41,6 +47,27 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 		qualificationGuard: createQualificationGuard(qualificationFile),
 	});
 	const token = randomBytes(32).toString("hex");
+	const tokenFile = path.join(f.directory, "employee-token"),
+		configFile = path.join(f.directory, "operator.json"),
+		reasonFile = path.join(f.directory, "reason.json");
+	writeFileSync(tokenFile, token, { mode: 0o600 });
+	const writeBinding = async () =>
+		writeFileSync(
+			configFile,
+			JSON.stringify({
+				version: "0.1.0",
+				sourceAuthority: "operator-attested-export",
+				directory: f.directory,
+				policy,
+				requirements: await f.options.currentRequirements(),
+				sources: [f.receipt],
+				localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
+				sensitiveFiles: [tokenFile],
+				contextMetadataGrants: [metadataGrant],
+				qualificationConfigFile: qualificationFile,
+			}),
+			{ mode: 0o600 },
+		);
 	const previous = process.env.PORT;
 	process.env.PORT = "0";
 	const server = new ReporterServer({
@@ -77,13 +104,33 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 	});
 	if (previous === undefined) delete process.env.PORT;
 	else process.env.PORT = previous;
-	const client = new Client(
-		{ name: "independent-reporter-client", version: "r1" },
-		{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
-	);
+	const createClient = () =>
+		new Client(
+			{ name: "independent-reporter-client", version: "r1" },
+			{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
+		);
+	let client = createClient();
 	try {
-		await server.initialize();
-		const endpoint = new URL(`http://127.0.0.1:${server.httpPort()}/mcp`);
+		if (transport === "baseline") await server.initialize();
+		else {
+			await writeBinding();
+			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
+			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
+			const { startHttpPeer } = await import(pathToFileURL(module).href);
+			httpPeer = await startHttpPeer({
+				unit: "reporter",
+				launcher: process.env.REPORTER_TEST_HTTP_LAUNCHER ?? path.resolve("examples/local-http.mjs"),
+				configurationEnv: "REPORTER_HTTP_CONFIG_FILE",
+				bindingKey: "reporterConfigFile",
+				bindingFile: configFile,
+				root: f.directory,
+				tokenFile,
+				task: policy.task,
+				correlation: { runId: "reporter.installed-http", traceId: "a".repeat(32) },
+				observationFile: process.env.REPORTER_TEST_HTTP_OBSERVATION ?? path.join(f.directory, "http-observed.json"),
+			});
+		}
+		let endpoint = new URL(httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`);
 		const denied = await fetch(endpoint, {
 			method: "POST",
 			headers: { "content-type": "application/json" },
@@ -100,6 +147,18 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 				requestInit: { headers: { Authorization: `Bearer ${token}` }, redirect: "error" },
 			}),
 		);
+		const restart = async () => {
+			if (!httpPeer) return;
+			await client.close();
+			await httpPeer.restart();
+			endpoint = new URL(httpPeer.endpoint);
+			client = createClient();
+			await client.connect(
+				new StreamableHTTPClientTransport(endpoint, {
+					requestInit: { headers: { Authorization: `Bearer ${token}` }, redirect: "error" },
+				}),
+			);
+		};
 		assert.equal(
 			(await client.listTools()).tools.some((tool) => /approve|decide/.test(tool.name)),
 			false,
@@ -116,8 +175,6 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 		});
 		assert.equal(pending.isError, false);
 		const receipt = (pending.structuredContent as { analysis: { reviewId: string; packetDigest: string } }).analysis;
-		const tokenFile = path.join(f.directory, "employee-token");
-		writeFileSync(tokenFile, token, { mode: 0o600 });
 		let nativeContext: { sharedKnowledge: unknown[] } | undefined;
 		for (const provider of ["gemini", "anthropic"]) {
 			const input = path.join(f.directory, `context-${provider}.json`),
@@ -153,29 +210,13 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 			assert.deepEqual(generated.work, f.candidate().work);
 			nativeContext = generated.context;
 		}
+		await restart();
 		const forged = await client.callTool({
 			name: "release_report",
 			arguments: { reviewId: receipt.reviewId, packetDigest: receipt.packetDigest, grantId: "grant.forged" },
 		});
 		assert.equal(forged.isError, true);
-		const configFile = path.join(f.directory, "operator.json"),
-			reasonFile = path.join(f.directory, "reason.json");
-		writeFileSync(
-			configFile,
-			JSON.stringify({
-				version: "0.1.0",
-				sourceAuthority: "operator-attested-export",
-				directory: f.directory,
-				policy,
-				requirements: await f.options.currentRequirements(),
-				sources: [f.receipt],
-				localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
-				sensitiveFiles: [],
-				contextMetadataGrants: [metadataGrant],
-				qualificationConfigFile: qualificationFile,
-			}),
-			{ mode: 0o600 },
-		);
+		await writeBinding();
 		writeFileSync(
 			reasonFile,
 			JSON.stringify({ reason: "Clarify the report purpose before publication", corrections: 1 }),
@@ -195,6 +236,7 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 		const updated = JSON.parse(readFileSync(configFile, "utf8"));
 		updated.requirements = await f.options.currentRequirements();
 		writeFileSync(configFile, JSON.stringify(updated));
+		await restart();
 		// The edited work's source-backed context comes from its durable native catalog after restart.
 		const revisedCandidate = f.candidate();
 		const input = path.join(f.directory, "context-revised.json"),
@@ -284,6 +326,7 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 		resumedInput.work = revisedCandidate.work;
 		resumedInput.reviewId = revisedReceipt.reviewId;
 		writeFileSync(input, JSON.stringify(resumedInput));
+		await restart();
 		const completedFile = path.join(f.directory, "native-completed.json");
 		await promisify(execFile)(python, [
 			"-I",
@@ -296,6 +339,7 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 		assert.equal(completed.state, "completed");
 		assert.equal(completed.outcome.stored, true);
 		f.receipt.current = false;
+		if (httpPeer) await writeBinding();
 		const replay = await client.callTool({
 			name: "release_report",
 			arguments: { reviewId: revisedReceipt.reviewId, packetDigest: revisedReceipt.packetDigest, grantId: grant },
@@ -314,8 +358,10 @@ test("actual independent MCP client cannot approve; enrolled operator CLI reques
 				endpoint.href,
 			],
 		);
+		await httpPeer?.finish();
 	} finally {
 		await client.close();
+		await httpPeer?.close();
 		await server.stop();
 		workflow.close();
 		f.close();

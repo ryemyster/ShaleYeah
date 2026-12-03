@@ -1,5 +1,6 @@
 /** Authoring-only export control; extracted units import only their own code and declared archives. */
 import assert from "node:assert/strict";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -13,7 +14,7 @@ assert.ok(reportIndex >= 2 && process.argv[reportIndex + 1], "Supply --report ME
 const destination = path.resolve(process.argv[reportIndex + 1]);
 const root = keepIndex >= 2 ? path.resolve(process.argv[keepIndex + 1]) : await fs.mkdtemp(path.join(os.tmpdir(), "qa-extracted-"));
 const controls = [], artifacts = {};
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(QA_|PYTHONPATH|PYTHONHOME)/.test(name)));
+const env = standaloneTestEnvironment(Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(QA_|PYTHONPATH|PYTHONHOME)/.test(name))));
 const passed = (id) => controls.push({ id, status: "passed" });
 const hash = async (file) => createHash("sha256").update(await fs.readFile(file)).digest("hex");
 async function run(command, args, cwd = repo, extra = {}) {
@@ -118,6 +119,9 @@ try {
 	await run(process.execPath, ["--import", "tsx", "--test", ...(await fs.readdir(path.join(tool, "tests"))).filter((name) => name.endsWith(".test.ts")).map((name) => path.join("tests", name))], tool, { ...testEnv, QA_TEST_ENTRY: path.join(installed, "dist/index.js") });
 	passed("installed-tool"); passed("generic-mcp"); passed("durable-observed-results");
 	passed("source-context-review-restart"); passed("source-revocation"); passed("installed-exact-qualification");
+	await qualifyInstalledHttp({ repo, root, unit: "qa", server: "qa", agent: "quality-assurance", tool, installed, destination,
+		codeRevision: code, testEnv, run });
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await run(process.execPath, ["--input-type=module", "-e", 'await import("@modelcontextprotocol/client"); await import("@modelcontextprotocol/client/stdio")'], tool);
 	passed("production-independent-client");

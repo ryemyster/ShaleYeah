@@ -1,5 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -13,7 +14,7 @@ assert.ok(reportIndex >= 2 && process.argv[reportIndex + 1], "Supply --report ME
 const destination = path.resolve(process.argv[reportIndex + 1]);
 const root = keepIndex >= 2 ? path.resolve(process.argv[keepIndex + 1]) : await fs.mkdtemp(path.join(os.tmpdir(), "economist-extracted-"));
 const controls = [], artifacts = {}, overrides = {};
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(ECONOMIST_|PYTHONPATH|PYTHONHOME)/.test(name)));
+const env = standaloneTestEnvironment(Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(ECONOMIST_|PYTHONPATH|PYTHONHOME)/.test(name))));
 const passed = (id) => { controls.push({ id, status: "passed" }); console.log(`Extraction: ${id}`); };
 const hash = async (file) => createHash("sha256").update(await fs.readFile(file)).digest("hex");
 async function run(command, args, cwd = repo, extra = {}) {
@@ -128,6 +129,11 @@ try {
 	passed("source-context-review-restart"); passed("source-revocation"); passed("installed-exact-qualification");
 	await fs.copyFile(path.join(packageRoot, "tests/extraction/pair-fixture.ts"), path.join(tool, "tests/pair-fixture.ts"));
 	await run(process.execPath, ["--import", "tsx", "tests/pair-fixture.ts", path.join(root, "pair")], tool);
+	await qualifyInstalledHttp({
+		repo, root, unit: "economist", server: "econobot", agent: "economist", tool, installed, destination,
+		codeRevision: code, testEnv, run,
+	});
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await run(process.execPath, ["--input-type=module", "-e", 'await import("@modelcontextprotocol/client"); await import("@modelcontextprotocol/client/stdio"); const { EconobotServer } = await import("@shaleyeah/server-econobot"); const server = new EconobotServer(); await server.stop()'], tool);
 	passed("production-independent-client");

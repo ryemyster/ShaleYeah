@@ -18,14 +18,16 @@ Legacy filePath/dataType, inferred prices/costs/production, arbitrary outputPath
 and variance-generated scenarios are rejected. The tools do not read or write
 caller-selected files.
 
-The current Economist TypeScript delegation surface is historical; its full
-contract adoption is issue 680. Callers must update request shapes rather than
-supply silent defaults. Source integrations prepare reviewed cash-flow revisions
-outside this calculator. References identify those revisions but do not
-substitute for current source rights or actual human approval.
+The [Economist employee](../../../agents/economist/README.md) uses ADK/Python
+with the installed model/context/evaluation/review components. Its source-backed
+scenario workflow and exact enrolled human review are implemented independently
+of these caller-input calculators. References identify supplied revisions;
+they do not replace current source rights or actual human approval.
 
-For HTTP, the embedding host provides identity, scopes and audit using the
-[SDK access contract](../../../sdk/docs/http-access.md). Employee context,
-qualification, exact human review and restart-safe approved continuation remain
-the responsibility of the independently deployed employee and its executing
-backend, to be adopted in issue 680.
+For HTTP, the embedding host supplies identity, scopes and audit using the
+[SDK access contract](../../../sdk/docs/http-access.md). The stock role launcher
+classifies its employee scenario tools. The three caller-input utilities remain
+available through generic stdio; serving them over HTTP requires an explicitly
+configured host policy. The [technical qualification matrix](../../../docs/mvp/technical-qualification.md)
+records catalog visibility, stock-policy denials, installed/native execution and
+the limits of fixture evidence.

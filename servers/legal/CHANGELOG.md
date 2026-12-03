@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
+
 - #788: report safe native child phases, elapsed/deadline, exit/termination and
   actual source/model/token-count request totals. Preserve the existing native
   and qualification deadlines, successful outputs and all protected review

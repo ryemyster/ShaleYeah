@@ -131,8 +131,11 @@ async def main():
     settings = json.loads(Path(input_file).read_text())
     token = Path(settings["tokenFile"]).read_text().strip()
     async with stdio_peer(
-        [settings["nodeExecutable"], settings["stdioServer"]], token=token,
+        [settings["nodeExecutable"], settings["stdioServer"]],
+        token=token,
         env={"DECISION_CONFIG_FILE": settings["stdioBinding"]},
+        mode=settings.get("transport", "stdio"),
+        endpoint=endpoint,
     ):
         provider = settings["provider"]
         phase("settings-loaded", provider)
@@ -221,7 +224,10 @@ async def main():
                     "retentionExpiresAt": settings["expiresAt"],
                 }
             actual = payload["analysis"]
-            assert actual["sourceArtifact"]["evidence"] == evidence and actual["operation"] == operation
+            assert (
+                actual["sourceArtifact"]["evidence"] == evidence
+                and actual["operation"] == operation
+            )
             return {
                 "subjectId": principal["subjectId"],
                 "scope": scope,
@@ -380,7 +386,9 @@ async def main():
                 )
                 text = json.dumps(final, allow_nan=False)
                 if provider == "gemini":
-                    part = {"functionCall": {"name": name, "args": args}} if tool else {"text": text}
+                    part = (
+                        {"functionCall": {"name": name, "args": args}} if tool else {"text": text}
+                    )
                     response = {
                         "candidates": [
                             {"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}
@@ -491,13 +499,17 @@ async def main():
                     questions=checkpoint["questions"],
                     conflicts=checkpoint["conflicts"],
                 )
-                assert requests == [], "An exact approved business-state transition needs no model call"
+                assert requests == [], (
+                    "An exact approved business-state transition needs no model call"
+                )
                 write_output(
                     output_file,
                     {
                         "state": completed["state"],
                         "outcome": completed["outcome"],
-                        "pendingReviewRefs": (await catalog.current_checkpoint())["pendingReviewRefs"],
+                        "pendingReviewRefs": (await catalog.current_checkpoint())[
+                            "pendingReviewRefs"
+                        ],
                     },
                 )
                 return
@@ -533,7 +545,9 @@ async def main():
             assert actual["work"] == work and actual["investment"] == draft["investment"]
             checkpoint = await runtime.catalog.current_checkpoint()
             assert checkpoint["workRefs"] == [work["artifact"]]
-            assert checkpoint["pendingReviewRefs"] == [{"id": pending["reviewId"], "revision": "r1"}]
+            assert checkpoint["pendingReviewRefs"] == [
+                {"id": pending["reviewId"], "revision": "r1"}
+            ]
             assert set(purposes) == {"agent"} and key not in json.dumps(requests[-1])
             final = next(
                 event.content

@@ -12,3 +12,10 @@ Run the matching backend's `pnpm test` for actual source files, generic MCP, hum
 `tests/eval/eval_config.json` supplies supplementary agents-cli trace fidelity. The installed configured scorecard remains mandatory; a literal expected-response comparison alone cannot qualify research truth or authority. Freeze labels before observing results and preserve the independent label and observation manifests.
 
 From the backend run `pnpm test:extraction` to check independent source, installed wheels, a production archive and a plain JavaScript client. Packaging verification requires declared dependency artifacts; it is distinct from production deployment.
+
+The backend's installed extraction run separately exercises real HTTP through
+its packaged launcher. Explicit HTTP fixture mode leaves the MCP client's HTTP
+transport unpatched; the baseline stdio bridge remains a separate control.
+Unknown modes or foreign fixture endpoints fail before dispatch. See the
+[technical qualification runbook](../../../docs/mvp/technical-qualification.md)
+for the required mode evidence and current acceptance limits.

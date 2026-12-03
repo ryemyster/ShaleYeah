@@ -106,6 +106,7 @@ jobs:
           name: economist-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/economist-extraction.json
+            ${{ runner.temp }}/economist-installed-http.json
             ${{ runner.temp }}/economist-containers.json
             ${{ runner.temp }}/economist-traces
             ${{ runner.temp }}/economist-cli-traces
@@ -169,6 +170,7 @@ jobs:
           name: reservoir-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/reservoir-extraction.json
+            ${{ runner.temp }}/reservoir-installed-http.json
             ${{ runner.temp }}/reservoir-containers.json
             ${{ runner.temp }}/reservoir-traces
             ${{ runner.temp }}/reservoir-cli-traces
@@ -232,6 +234,7 @@ jobs:
           name: risk-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/risk-extraction.json
+            ${{ runner.temp }}/risk-installed-http.json
             ${{ runner.temp }}/risk-containers.json
             ${{ runner.temp }}/risk-traces
             ${{ runner.temp }}/risk-cli-traces
@@ -295,6 +298,7 @@ jobs:
           name: legal-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/legal-extraction.json
+            ${{ runner.temp }}/legal-installed-http.json
             ${{ runner.temp }}/legal-containers.json
             ${{ runner.temp }}/legal-traces
             ${{ runner.temp }}/legal-cli-traces
@@ -359,6 +363,7 @@ jobs:
           name: market-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/market-extraction.json
+            ${{ runner.temp }}/market-installed-http.json
             ${{ runner.temp }}/market-containers.json
             ${{ runner.temp }}/market-traces
             ${{ runner.temp }}/market-cli-traces
@@ -418,6 +423,7 @@ jobs:
           name: title-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/title-extraction.json
+            ${{ runner.temp }}/title-installed-http.json
             ${{ runner.temp }}/title-traces
             ${{ runner.temp }}/title-cli-traces
             agents/title-analyst/artifacts/evals/title.json
@@ -476,6 +482,7 @@ jobs:
           name: drilling-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/drilling-extraction.json
+            ${{ runner.temp }}/drilling-installed-http.json
             ${{ runner.temp }}/drilling-traces
             ${{ runner.temp }}/drilling-cli-traces
             agents/drilling-engineer/artifacts/evals/drilling.json
@@ -534,6 +541,7 @@ jobs:
           name: development-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/development-extraction.json
+            ${{ runner.temp }}/development-installed-http.json
             ${{ runner.temp }}/development-traces
             ${{ runner.temp }}/development-cli-traces
             agents/development-planner/artifacts/evals/development.json
@@ -592,6 +600,7 @@ jobs:
           name: research-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/research-extraction.json
+            ${{ runner.temp }}/research-installed-http.json
             ${{ runner.temp }}/research-traces
             ${{ runner.temp }}/research-cli-traces
             agents/research-analyst/artifacts/evals/research.json
@@ -650,6 +659,7 @@ jobs:
           name: infrastructure-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/infrastructure-extraction.json
+            ${{ runner.temp }}/infrastructure-installed-http.json
             ${{ runner.temp }}/infrastructure-traces
             ${{ runner.temp }}/infrastructure-cli-traces
             agents/infrastructure-planner/artifacts/evals/infrastructure.json
@@ -708,6 +718,7 @@ jobs:
           name: investment-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/investment-extraction.json
+            ${{ runner.temp }}/investment-installed-http.json
             ${{ runner.temp }}/investment-traces
             ${{ runner.temp }}/investment-cli-traces
             agents/investment-chair/artifacts/evals/investment.json
@@ -721,6 +732,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
@@ -743,12 +756,12 @@ jobs:
         working-directory: sdk/python
         run: |
           uv run --locked ruff check .
-          uv run --locked pytest -q --cov=shaleyeah_mcp --cov-fail-under=90
+          uv run --locked pytest tests ../../servers/geowiz/tests/extraction/test_external_employee.py ../../servers/geowiz/tests/extraction/test_external_quality.py ../../scripts/tests/test_technical_compositions.py -q --cov=shaleyeah_mcp --cov-fail-under=90 --junitxml="$RUNNER_TEMP/composition-evidence/client.xml"
       - name: Geologist package and project-shape controls
         working-directory: agents/geologist
         run: |
           uv run --locked --extra lint ruff check app tests/eval/run_fixture_evals.py
-          uv run --locked pytest tests ../../sdk/employee/tests -q --cov=app --cov=shaleyeah_employee --cov-fail-under=90
+          uv run --locked pytest tests ../../sdk/employee/tests -q --cov=app --cov=shaleyeah_employee --cov-fail-under=90 --junitxml="$RUNNER_TEMP/composition-evidence/native.xml"
       - name: Source access, human approval and protected continuation
         working-directory: servers/geowiz
         run: |
@@ -766,6 +779,21 @@ jobs:
           pnpm --dir servers/geowiz exec node scripts/check-extraction.mjs \
             --bundle "$RUNNER_TEMP/shale-reference-bundle" \
             --report "$RUNNER_TEMP/reference-extraction.json"
+      - name: Execute and bind mandatory composition controls
+        run: |
+          pnpm --dir sdk exec node --import tsx --test \
+            --test-reporter=junit --test-reporter-destination="$RUNNER_TEMP/composition-evidence/mcp.xml" \
+            tests/mcp-client-connection.test.ts tests/mcp-tool-contract.test.ts \
+            tests/mcp-http-access.test.ts tests/mcp-http-lifecycle.test.ts \
+            tests/mcp-stateless.test.ts tests/mcp-provider-cancellation.test.ts
+          pnpm --dir servers/geowiz exec node --import tsx --test \
+            --test-reporter=junit --test-reporter-destination="$RUNNER_TEMP/composition-evidence/review.xml" \
+            tests/review-workflow.test.ts
+          uv run --project sdk/python --locked python scripts/qualify-compositions.py \
+            --evidence "$RUNNER_TEMP/composition-evidence" \
+            --bundle "$RUNNER_TEMP/shale-reference-bundle" \
+            --http-report "$RUNNER_TEMP/geologist-installed-http.json" \
+            --output "$RUNNER_TEMP/composition-qualification.json"
       - name: Separate container images and protected pair
         run: |
           uv run --project evaluations --locked python servers/geowiz/scripts/check-containers.py \
@@ -778,6 +806,9 @@ jobs:
           name: reference-extraction-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/reference-extraction.json
+            ${{ runner.temp }}/geologist-installed-http.json
+            ${{ runner.temp }}/composition-qualification.json
+            ${{ runner.temp }}/composition-evidence
             ${{ runner.temp }}/reference-containers.json
           if-no-files-found: error
           retention-days: 14
@@ -861,6 +892,7 @@ jobs:
           name: reporter-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/reporter-extraction.json
+            ${{ runner.temp }}/reporter-installed-http.json
             ${{ runner.temp }}/reporter-containers.json
             agents/reporter-agent/artifacts/evals/reference-qualification.json
           if-no-files-found: error

@@ -123,15 +123,15 @@ capital authority. Independent package/container results retain their own receip
 | `connectors/` | Installed read-only adapters, scoped current grants, verified source artifacts and private parser snapshots; Geowiz first consumer | Extractable source runtime independent of agent, model, warehouse and orchestration |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
-| `sdk/` | TypeScript contracts, models/parsers, server helpers, model client and legacy runtime | Small contract artifacts/bindings separated from installed utilities/adapters |
-| `sdk/python/` | Independently buildable `shaleyeah-mcp-client`; Geologist first consumer | Installed protocol adapter with no ADK/domain/root source imports |
+| `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
+| `sdk/python/` | Independently buildable `shaleyeah-mcp-client`; used by all fourteen employees | Installed protocol adapter with no ADK/domain/root source imports |
 | `sdk/employee/` | Installed scoped context, providers/events, native runtime and protected review client; role factories own persona/tool selection | Independently installable helpers with optional ADK adapter and no employee imports |
 | `orchestrator/` | Version-constant stub with a workspace SDK dependency | Optional Chief of Staff unit; #675 charter selects bounded ADK/Python pilot implemented in #676 |
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
 Infrastructure Planner and Investment Chair. Each role now has its source-bound employee workflow and owning qualification job; exact merged acceptance is recorded in its issue.
-Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Final integrated technical acceptance remains #693 after runtime cleanup #692.
+Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Runtime cleanup #692 is accepted through PR #808 (`c54567c`). Final integrated technical acceptance remains #693; the [qualification runbook](mvp/technical-qualification.md) binds installed HTTP, composition, native and actual-job evidence without replacing the role evaluators.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
 [Drilling Engineer](../agents/drilling-engineer/README.md) uses exact supplied

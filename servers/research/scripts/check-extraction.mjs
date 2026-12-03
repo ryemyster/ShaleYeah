@@ -1,5 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -20,9 +21,9 @@ const root =
 const controls = [],
 	artifacts = {},
 	overrides = {};
-const env = Object.fromEntries(
+const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(RESEARCH_|PYTHONPATH|PYTHONHOME)/.test(name)),
-);
+));
 const passed = (id) => {
 	controls.push({ id, status: "passed" });
 	console.log(`Extraction: ${id}`);
@@ -295,6 +296,11 @@ try {
 		["--import", "tsx", "tests/fixtures/export-production.ts", path.join(root, "production")],
 		tool,
 	);
+	await qualifyInstalledHttp({
+		repo, root, unit: "research", server: "research", agent: "research-analyst", tool, installed, destination,
+		codeRevision: code, testEnv, run,
+	});
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await assert.rejects(fs.stat(path.join(tool, "node_modules/tsx")), { code: "ENOENT" });
 	await run(

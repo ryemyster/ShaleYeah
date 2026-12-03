@@ -5,6 +5,7 @@ import base64
 import copy
 import hashlib
 import json
+import os
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -167,7 +168,7 @@ async def main():
     bundle = {
         "schemaVersion": "0.1.0",
         "kind": "qualification-evidence",
-        "codeRevision": "a" * 40,
+        "codeRevision": os.environ.get("QUALIFICATION_CODE_REVISION", "a" * 40),
         "profile": raw,
         "datasets": {"fixture.gate": base64.b64encode(dataset).decode()},
         "evidence": groups[0],

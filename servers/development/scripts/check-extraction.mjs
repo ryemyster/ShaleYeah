@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url)),
 	repo = path.resolve(packageRoot, "../..");
@@ -20,8 +21,10 @@ const root =
 const controls = [],
 	artifacts = {},
 	overrides = {};
-const env = Object.fromEntries(
-	Object.entries(process.env).filter(([name]) => !/^(DEVELOPMENT_|PYTHONPATH|PYTHONHOME)/.test(name)),
+const env = standaloneTestEnvironment(
+	Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => !/^(DEVELOPMENT_|PYTHONPATH|PYTHONHOME)/.test(name)),
+	),
 );
 const passed = (id) => {
 	controls.push({ id, status: "passed" });
@@ -298,6 +301,20 @@ try {
 		["--import", "tsx", "tests/fixtures/export-production.ts", path.join(root, "production")],
 		tool,
 	);
+	await qualifyInstalledHttp({
+		repo,
+		root,
+		unit: "development",
+		server: "development",
+		agent: "development-planner",
+		tool,
+		installed,
+		destination,
+		codeRevision: code,
+		testEnv,
+		run,
+	});
+	passed("installed-http-native-review-restart");
 	await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 	await assert.rejects(fs.stat(path.join(tool, "node_modules/tsx")), { code: "ENOENT" });
 	await run(

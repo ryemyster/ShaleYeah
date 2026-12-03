@@ -47,6 +47,28 @@ test("independent generic MCP client receives actual economics and rejects legac
 		};
 		assert.ok(Math.abs(result.analysis.irr.value - 0.1) < 1e-8);
 		assert.equal(result.analysis.authorizesInvestment, false);
+		const analysis = await client.callTool({
+			name: "analyze_economics",
+			arguments: { input: args, includeInterpretation: false },
+		});
+		assert.equal(analysis.isError, false);
+		const interpreted = analysis.structuredContent as {
+			analysis: { economics: unknown; interpretation: { status: string } };
+		};
+		assert.deepEqual(interpreted.analysis.economics, response.structuredContent!.analysis);
+		assert.equal(interpreted.analysis.interpretation.status, "not_requested");
+		const sensitivity = await client.callTool({
+			name: "sensitivity_analysis",
+			arguments: {
+				baseCase: args,
+				scenarios: [{ id: "lower-return", input: { ...args, cashFlows: [-100, 90] } }],
+			},
+		});
+		assert.equal(sensitivity.isError, false);
+		const compared = sensitivity.structuredContent as {
+			analysis: { baseCase: { npv: { value: number } }; scenarios: { economics: { npv: { value: number } } }[] };
+		};
+		assert.ok(compared.analysis.scenarios[0].economics.npv.value < compared.analysis.baseCase.npv.value);
 		const missing = await client.callTool({
 			name: "calculate_dcf",
 			arguments: { cashFlows: [-100, 110], discountRate: 0.1 },

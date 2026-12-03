@@ -28,9 +28,11 @@ try {
 			allowedHosts: ["127.0.0.1"], allowedOrigins: [],
 			policy: { id: "access.reservoir-engineer", version: "r1", connectionScopes: ["reservoir:read"], toolScopes, resourceScopes: {} },
 			audit: async (event) => {
-				await emitter.emit("tool", event.decision === "allow" ? "succeeded" : "denied", {
-					error: event.decision === "deny" ? { code: "access_denied", classification: "auth_required" } : undefined,
-				});
+				await emitter.emit(
+					"tool",
+					event.decision === "allow" ? "succeeded" : "blocked",
+					event.decision === "deny" ? { errorCode: "access_denied" } : {},
+				);
 			},
 		} },
 	});
