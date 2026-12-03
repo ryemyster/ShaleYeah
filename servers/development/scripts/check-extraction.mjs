@@ -21,9 +21,11 @@ const root =
 const controls = [],
 	artifacts = {},
 	overrides = {};
-const env = standaloneTestEnvironment(Object.fromEntries(
-	Object.entries(process.env).filter(([name]) => !/^(DEVELOPMENT_|PYTHONPATH|PYTHONHOME)/.test(name)),
-));
+const env = standaloneTestEnvironment(
+	Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => !/^(DEVELOPMENT_|PYTHONPATH|PYTHONHOME)/.test(name)),
+	),
+);
 const passed = (id) => {
 	controls.push({ id, status: "passed" });
 	console.log(`Extraction: ${id}`);

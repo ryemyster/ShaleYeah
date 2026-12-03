@@ -22,9 +22,11 @@ const checksDirectory = path.join(root, "tool/checks");
 const controls = [];
 const units = [];
 const passed = (id) => controls.push({ id, status: "passed" });
-const env = standaloneTestEnvironment(Object.fromEntries(
-	Object.entries(process.env).filter(([name]) => !/^(?:GEOLOGIST_|GEOWIZ_|PYTHONPATH|PYTHONHOME)/.test(name)),
-));
+const env = standaloneTestEnvironment(
+	Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => !/^(?:GEOLOGIST_|GEOWIZ_|PYTHONPATH|PYTHONHOME)/.test(name)),
+	),
+);
 const pythonName = process.platform === "win32" ? "Scripts/python.exe" : "bin/python";
 
 async function run(command, args, cwd = repo, extra = {}) {

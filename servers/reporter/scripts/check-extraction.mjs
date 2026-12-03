@@ -20,9 +20,9 @@ let root =
 		: await fs.mkdtemp(path.join(os.tmpdir(), "reporter-extracted-"));
 const controls = [],
 	units = [];
-const env = standaloneTestEnvironment(Object.fromEntries(
-	Object.entries(process.env).filter(([name]) => !/^(REPORTER_|PYTHONPATH|PYTHONHOME)/.test(name)),
-));
+const env = standaloneTestEnvironment(
+	Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(REPORTER_|PYTHONPATH|PYTHONHOME)/.test(name))),
+);
 const passed = (id) => controls.push({ id, status: "passed" });
 const fingerprint = async (file) =>
 	createHash("sha256")
