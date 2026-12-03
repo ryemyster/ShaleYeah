@@ -105,6 +105,9 @@ the evidence files. Missing or skipped required cases remain failures.
 The bounded C2 and C4 native probes use the configured Gemini fixture. The
 fourteen owning role journeys separately require both Gemini and Anthropic;
 that broader provider evidence does not certify every external composition/provider combination.
+The external quality fixture advertises its typed output schema and returns
+structured content. A dispatcher/client regression control verifies both;
+the installed native probe still requires the real tool result to reach the model.
 
 The 27 scenarios include admission/version/capability checks, discovery changes,
 structured failures/schemas, incomplete artifacts, input correction, review,

@@ -2,9 +2,24 @@
 
 import hashlib
 from pathlib import Path
+from typing import Literal, NotRequired, TypedDict
 
 
-def quality_result(settings, file_path, data_type):
+class QualityFacts(TypedDict):
+    fixture: Literal["compatible-external-mcp"]
+    dataType: Literal["las"]
+    sourceSha256: str
+    byteLength: int
+    empty: bool
+    sourceArtifact: NotRequired[dict[str, object]]
+
+
+class QualityResult(TypedDict):
+    success: Literal[True]
+    analysis: QualityFacts
+
+
+def quality_result(settings, file_path, data_type) -> QualityResult:
     file = Path(file_path)
     if (
         settings.get("current") is not True
