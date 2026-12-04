@@ -12,7 +12,6 @@ import { type StdioServerHandle, serveStdio } from "@modelcontextprotocol/server
 import type { z } from "zod";
 import { classifyToolError, isToolFailure } from "./errors.js";
 import { EventExportError } from "./events.js";
-import { FileIntegrationManager } from "./file-integration.js";
 import { type BoundMCPEvents, MCPCorrelationError, type MCPEventBinding } from "./mcp-events.js";
 import { type MCPExecutionContext, MCPHttpAccess } from "./mcp-http-access.js";
 import { type MCPHttpOptions, MCPHttpRequests } from "./mcp-http-requests.js";
@@ -90,7 +89,6 @@ export abstract class MCPServer {
 	private readonly resources: MCPResource[] = [];
 	public config: MCPServerConfig;
 	public dataPath: string;
-	public fileManager: FileIntegrationManager;
 	protected initialized = false;
 
 	constructor(config: MCPServerConfig) {
@@ -102,7 +100,6 @@ export abstract class MCPServer {
 		};
 		this._events = config.events;
 		this.dataPath = config.dataPath || path.join("./data", config.name.toLowerCase());
-		this.fileManager = new FileIntegrationManager();
 
 		this.server = new McpServer({
 			name: config.name,

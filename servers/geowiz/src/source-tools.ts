@@ -49,13 +49,9 @@ export function createSourceAnalysisTool(
 					const principal = context?.principal ?? options.localSourcePrincipal;
 					if (!sources || !principal) throw new SourceAccessError("access_denied");
 					if (args.outputPath !== undefined) throw new SourceAccessError("unsupported_capability");
-					if (
-						!["analyze_formation", "process_well_logs", "assess_quality"].includes(name) ||
-						(name === "assess_quality" && args.dataType !== "las") ||
-						(name === "process_well_logs" && !["auto", "las"].includes(args.format))
-					)
-						throw new SourceAccessError("unsupported_capability");
 					const result = await sources.fetch(sources.requestForPath(args.filePath), principal, signal);
+					// The tool schemas accept only LAS options; this check binds that to the verified bytes.
+					// A non-LAS source gets an explicit refusal, never a best-effort parse.
 					if (result.artifact.format !== "las") throw new SourceAccessError("unsupported_capability");
 					return sources.withSnapshot(
 						result,

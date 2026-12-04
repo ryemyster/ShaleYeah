@@ -534,14 +534,11 @@ def _definition(id, evaluate, properties=None, kind="deterministic", version="1"
     return RegisteredMetric(id, version, kind, Draft202012Validator(schema), evaluate)
 
 
+# Geologist tools a profile may expect. Only tools with a working Geowiz path are listed;
+# tools removed in #813 (GIS, Access, document, seismic, ARIES) return through #852.
 _TOOLS = [
     "analyze_geowiz_formation",
     "assess_geowiz_quality",
-    "process_geowiz_access_database",
-    "process_geowiz_aries_database",
-    "process_geowiz_document",
-    "process_geowiz_gis",
-    "process_geowiz_seismic_data",
     "process_geowiz_well_logs",
 ]
 REGISTRY = MappingProxyType(

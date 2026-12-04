@@ -1,4 +1,44 @@
-# SDK 0.4 migration
+# SDK migrations
+
+Each breaking `@shaleyeah/sdk` release lists what it removed and what to use
+instead. The newest release is first.
+
+## 0.5.0: file-integration placeholders removed
+
+`@shaleyeah/sdk` 0.5.0 removes the file-integration layer that every MCP server
+created but none used (#813). This is a breaking API change.
+
+**What changed**
+
+- `MCPServer` no longer creates a `fileManager` property.
+- The public exports `FileIntegrationManager`, `FileFormatDetector`,
+  `FileMetadata`, `ValidationResult`, `ParsedFileResult` and `FileFormatSupport`
+  are gone.
+- The internal LAS, GIS, Excel and SEG-Y parsers that only that layer called are
+  deleted, together with their `@turf/turf`, `exceljs`, `shapefile` and `xml2js`
+  dependencies.
+
+**Why**
+
+The layer recognized file extensions but returned placeholder records for most
+formats (for example "Parser not implemented"). Recognizing a file is not the
+same as reading it correctly, and a placeholder that looks like data can end up
+in a geological or financial answer. The reviewed path is safer and already in
+use.
+
+**What to use instead**
+
+| Previous API | Current boundary |
+| --- | --- |
+| `server.fileManager.processFile(...)` | Read source evidence through `@shaleyeah/connectors` (`createConnectorRuntime` plus an installed adapter). The runtime checks the grant, hash, revision and declared format, then hands the tool a verified local snapshot. |
+| `FileFormatDetector` | The connector source declaration names the format (`las`, `csv`, ...). The runtime rejects bytes that do not match it with `conflicting_evidence`. |
+| SDK LAS parser | Geowiz keeps its own reviewed LAS 2 parser (`servers/geowiz/src/tools/las-parse.ts`). Other servers add a format only as a reviewed format profile. |
+| GIS, Excel and SEG-Y parsing | No supported replacement yet. The Geologist's format decision (#852) records which formats return and how each is qualified. Until then, tools return `unsupported_capability`. |
+
+There is no compatibility shim. External consumers that used these exports should
+keep their pinned 0.4.0 artifact until they have moved to the connector runtime.
+
+## 0.4.0: obsolete employee runtime removed
 
 `@shaleyeah/sdk` 0.4.0 removes the custom TypeScript employee runtime exported by
 0.3.0. This is a breaking API change. It removes the loop, process-local context,
@@ -10,7 +50,7 @@ exports. External consumers should keep their existing pinned 0.3.0 artifact or
 checkout until they have migrated and tested their own application. This change
 does not publish an npm package or remove an existing registry version.
 
-## Choose the supported boundary
+### Choose the supported boundary
 
 | Previous API | Current boundary |
 | --- | --- |
@@ -23,48 +63,48 @@ does not publish an npm package or remove an existing registry version.
 | `FileUtils` | Use `readPrivateJson`/`readPrivateText` for bounded private configuration. Use Node filesystem APIs for trusted local build data; protected work-product writes remain behind the owning tool's review and authority boundary. |
 
 MCP servers/factories, typed failure handling, event export, model adapters,
-qualified review/source helpers, identifiers, schemas and domain/file parsers
-remain supported. `callLLM` remains available for its retained optional consumers;
+qualified review/source helpers, identifiers and schemas remain supported.
+(0.5.0 later removed the unused file parsers; see above.) `callLLM` remains available for its retained optional consumers;
 provider configuration and paid/live execution remain separate decisions.
 
-## Removed public exports
+### Removed public exports
 
 The following complete list covers runtime values and TypeScript-only interfaces
 and aliases. There is no compatibility shim in 0.4.0.
 
-### `contracts.ts`
+#### `contracts.ts`
 
 `AgentAutonomyLevelSchema`, `AgentAutonomyLevel`, `ToolTypeSchema`, `StandaloneToolType`, `ModelRequirementSchema`, `ModelRequirement`, `ApprovalModeSchema`, `ApprovalMode`, `AgentPersonaSchema`, `AgentPersona`, `AgentProviderRequirementSchema`, `AgentProviderRequirement`, `AgentToolManifestSchema`, `AgentToolManifest`, `ToolChainSchema`, `ToolChain`, `AgentManifestSchema`, `AgentManifest`, `ModelBindingSchema`, `ModelBinding`, `EvalPolicySchema`, `EvalPolicy`, `HitlPolicySchema`, `HitlPolicy`, `MemoryPolicySchema`, `MemoryPolicy`, `McpServerConnectionSchema`, `McpServerConnection`, `DataConnectorSchema`, `DataConnector`, `AgentRuntimeConfigSchema`, `AgentRuntimeConfig`, `DiscoveryLevel`, `AgentHealth`, `HumanApproval`, `HumanApprovalChallenge`, `EvalResult`, `SessionIdentity`, `AgentExecutionRequest`, `AgentExecutionMetadata`, `AgentExecutionResult`, `AgentRuntime`, `AgentDiscoverySummary`, `AgentToolSummary`, `AuditLogEntry`, `AuditLogger`.
 
-### `async-job.ts`
+#### `async-job.ts`
 
 `AsyncJobPollResult`, `AsyncJobPoller`, `ASYNC_THRESHOLD_MS`, `ASYNC_POLL_INTERVAL_MS`, `defaultAsyncJobPoller`.
 
-### `runtime.ts`
+#### `runtime.ts`
 
 `StandaloneToolHandlerContext`, `StandaloneToolHandler`, `LocalAgentRuntimeOptions`, `LocalAgentRuntime`, `redactSensitive`.
 
-### `compensation.ts`
+#### `compensation.ts`
 
 `CompensationFn`, `CompensationRegistry`.
 
-### `context-store.ts`
+#### `context-store.ts`
 
 `ContextStore`.
 
-### `agent-loop.ts`
+#### `agent-loop.ts`
 
 `AgentTaskLoopOptions`, `runAgentTask`, `buildAgentTranscript`, `parseAgentJsonResponse`.
 
-### `file-utils.ts`
+#### `file-utils.ts`
 
 `FileUtils`.
 
-### `service.ts`
+#### `service.ts`
 
 `AgentEndpointContract`, `LocalAgentEndpoint`.
 
-## Build and package behavior
+### Build and package behavior
 
 `pnpm build` cleans only this SDK's `dist` directory before compiling. A failed
 compile returns a failure and cannot leave the previous build in that directory.
