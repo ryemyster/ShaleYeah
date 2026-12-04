@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {
-  BASELINE, anyExemptions, approved, biomeFindings, compare, discoverPackages, duplication, guard, main, measure,
+  BASELINE, anyExemptions, approved, readIfPresent, biomeFindings, compare, discoverPackages, duplication, guard, main, measure,
   ruffFindings, scoreOf, symbolAt,
 } from '../ci-maintainability.mjs';
 
@@ -101,6 +101,12 @@ test('scores and symbols are read from linter messages and source positions', ()
   assert.equal(symbolAt('sources.withSnapshot(\n  result,\n  async (file) => {\n', 3, 17), 'sources.withSnapshot(…)');
   assert.equal(symbolAt('function resolver() {\n  return async (ref) => {\n', 2, 23), 'resolver(…)');
   assert.equal(symbolAt('export async function run() {}\n', 1, 8), 'line-1', 'keywords are not names');
+});
+
+test('missing files read as absent; other read errors still fail', (t) => {
+  const f = repo(t);
+  assert.equal(readIfPresent(path.join(f.root, 'missing.json')), null);
+  assert.throws(() => readIfPresent(f.root), { code: 'EISDIR' });
 });
 
 test('a new or worse entry is a regression; the same or lower score is not', () => {

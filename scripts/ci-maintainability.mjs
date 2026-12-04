@@ -28,7 +28,7 @@
  *   node scripts/ci-maintainability.mjs duplication <base-ref>
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +87,17 @@ function labelIn(code) {
       if (!['if', 'for', 'while', 'switch', 'catch', 'return', 'function', 'async'].includes(match[1]) && (!best || match.index > best.index))
         best = { index: match.index, label: label(match) };
   return best?.label ?? null;
+}
+
+// Reads a file, or returns null when it does not exist. Reading directly (rather than
+// checking first) avoids a check-then-read race.
+export function readIfPresent(file) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
 }
 
 const key = (entry) => `${entry.file}\u0000${entry.rule}\u0000${entry.symbol}`;
@@ -196,7 +207,7 @@ export function guard(root, base, packages, run = exec) {
   const bootstrap = [...before.values()].every((text) => text === null);
   for (const { dir, biome } of packages) {
     const file = path.join(root, dir, BASELINE);
-    const head = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const head = readIfPresent(file);
     if (!bootstrap)
       growth.push(...compare(baselineEntries(before.get(dir)), baselineEntries(head)).regressions.map((entry) => describe(dir, entry)));
     growth.push(...loosenedLimits(root, base, dir, run), ...addedSuppressions(root, base, dir, run), ...changedScope(root, base, dir, run));
@@ -234,7 +245,7 @@ function limitsIn(biomeText, ruffText) {
 }
 
 function loosenedLimits(root, base, dir, run) {
-  const current = (name) => (existsSync(path.join(root, dir, name)) ? readFileSync(path.join(root, dir, name), 'utf8') : null);
+  const current = (name) => readIfPresent(path.join(root, dir, name));
   const before = limitsIn(readAt(root, base, path.join(dir, 'biome.json'), run), readAt(root, base, path.join(dir, 'pyproject.toml'), run));
   const after = limitsIn(current('biome.json'), current('pyproject.toml'));
   return Object.entries(before).flatMap(([name, was]) => {
@@ -308,7 +319,7 @@ function changedScope(root, base, dir, run) {
     const scope = SCOPE[name] ?? ((text) => text);
     const file = path.join(root, dir, name);
     const before = readAt(root, base, path.join(dir, name), run);
-    const after = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const after = readIfPresent(file);
     const same = before === after || (before !== null && after !== null && scope(before) === scope(after));
     return same ? [] : [`${dir}: lint scope or ignore settings changed in ${name}`];
   });
@@ -317,9 +328,10 @@ function changedScope(root, base, dir, run) {
 // Copy-paste settings may only get stricter: smaller blocks, fewer ignores, more paths.
 function widenedDuplication(root, base, run) {
   const before = readAt(root, base, '.jscpd.json', run);
-  if (!before || !existsSync(path.join(root, '.jscpd.json'))) return [];
+  const after = readIfPresent(path.join(root, '.jscpd.json'));
+  if (!before || !after) return [];
   const was = JSON.parse(before);
-  const now = JSON.parse(readFileSync(path.join(root, '.jscpd.json'), 'utf8'));
+  const now = JSON.parse(after);
   const added = (a = [], b = []) => b.filter((item) => !a.includes(item));
   return [
     ...['minLines', 'minTokens'].filter((name) => (now[name] ?? Infinity) > was[name]).map((name) => `.jscpd.json: ${name} raised from ${was[name]} to ${now[name]}`),
@@ -396,7 +408,7 @@ export function main(argv, { root, env, log, error, tools = defaultTools(root), 
   let failed = false;
   for (const [dir, entries] of measure(root, packages, tools, run)) {
     const file = path.join(root, dir, BASELINE);
-    const { regressions, improvements } = compare(baselineEntries(existsSync(file) ? readFileSync(file, 'utf8') : null), entries);
+    const { regressions, improvements } = compare(baselineEntries(readIfPresent(file)), entries);
     for (const entry of regressions) error(`✖ ${describe(dir, entry)}`);
     // Tabs match Biome's JSON formatting, which every TypeScript package's lint checks.
     if (command === 'update' && (record || !regressions.length)) writeFileSync(file, `${JSON.stringify({ entries }, null, '\t')}\n`);
