@@ -1,0 +1,40 @@
+{
+	"entries": [
+		{
+			"file": "shaleyeah_contracts/__init__.py",
+			"rule": "C901",
+			"symbol": "_check_semantics",
+			"score": 12
+		},
+		{
+			"file": "shaleyeah_contracts/events.py",
+			"rule": "C901",
+			"symbol": "redact_event",
+			"score": 16
+		},
+		{
+			"file": "shaleyeah_contracts/events.py",
+			"rule": "C901",
+			"symbol": "clean",
+			"score": 12
+		},
+		{
+			"file": "src/events.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "clean",
+			"score": 44
+		},
+		{
+			"file": "src/index.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "checkSemantics",
+			"score": 23
+		},
+		{
+			"file": "src/index.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "checkExpectations",
+			"score": 25
+		}
+	]
+}

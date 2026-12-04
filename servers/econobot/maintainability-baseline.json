@@ -1,0 +1,40 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadEconomicBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 16
+		},
+		{
+			"file": "src/scenario-service.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "config.scenarios.map(…)",
+			"score": 19
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "map(…)",
+			"score": 18
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetch",
+			"score": 22
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

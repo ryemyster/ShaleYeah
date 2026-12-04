@@ -1,0 +1,52 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadTitleBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 30
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "TitleServiceError(\"configuration\")",
+			"score": 31
+		},
+		{
+			"file": "src/title-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "parseTitleInputs",
+			"score": 16
+		},
+		{
+			"file": "src/title-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "reconcileParsed",
+			"score": 124
+		},
+		{
+			"file": "tests/fixtures/native-child.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "safePhases",
+			"score": 38
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

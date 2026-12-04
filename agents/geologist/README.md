@@ -144,6 +144,7 @@ Run these from `agents/geologist`.
 | Test project shape and MCP result boundaries | `uv run --frozen pytest -q` |
 | Syntax check | `uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py` |
 | Inspect ADK project | `agents-cli info` |
+| Maintainability gate (from the repository root) | `pnpm maintainability`: function size/complexity against [`maintainability-baseline.json`](maintainability-baseline.json) and new copy-paste; see the [gate](../../docs/ci.md#maintainability-gate) |
 | Run a live local task | Follow [the ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally) with backend and provider configured |
 | Grade source/policy fixtures | `uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/fixture-results.json` |
 | Qualify against frozen baseline | See the [reference qualification command](docs/LOCAL_TESTING.md#reference-qualification) for policy, baseline and tested SHA |

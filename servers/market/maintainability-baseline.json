@@ -1,0 +1,70 @@
+{
+	"entries": [
+		{
+			"file": "src/analysis.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "marketView",
+			"score": 26
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadMarketBinding",
+			"score": 25
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 33
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/market-scenario.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "parseMarketScenarioInputs",
+			"score": 17
+		},
+		{
+			"file": "src/market-scenario.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "normalized",
+			"score": 19
+		},
+		{
+			"file": "src/market-service.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchBound",
+			"score": 18
+		},
+		{
+			"file": "src/prices.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchQuote",
+			"score": 27
+		},
+		{
+			"file": "src/prices.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchPrices",
+			"score": 20
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "MarketServiceError(\"configuration\")",
+			"score": 28
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

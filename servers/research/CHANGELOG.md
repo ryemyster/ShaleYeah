@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #984: `noExplicitAny` is an error; the existing `tests/employee-packet.test.ts` and `tests/fixtures/export-observations.ts` are listed as baseline exemptions to remove once typed. Existing complex functions are recorded in `maintainability-baseline.json`.
+
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
 
 - #692: align the HTTP example policy with current `conduct_market_research` and `analyze_competition` read tools, remove retired planning names and record policy r2. Compare the literal scope map with the configured public registry; keep review/record scopes distinct. Replace obsolete mandatory model-key environment samples with current private binding variables.

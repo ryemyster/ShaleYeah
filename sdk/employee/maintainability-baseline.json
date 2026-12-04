@@ -1,0 +1,118 @@
+{
+	"entries": [
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 9
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "C901",
+			"symbol": "_write",
+			"score": 16
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0913",
+			"symbol": "_write",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0912",
+			"symbol": "_write",
+			"score": 15
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "C901",
+			"symbol": "checkpoint",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "C901",
+			"symbol": "assemble",
+			"score": 20
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0912",
+			"symbol": "assemble",
+			"score": 18
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0915",
+			"symbol": "assemble",
+			"score": 71
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "C901",
+			"symbol": "_restore_records",
+			"score": 24
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0912",
+			"symbol": "_restore_records",
+			"score": 23
+		},
+		{
+			"file": "shaleyeah_employee/context.py",
+			"rule": "PLR0915",
+			"symbol": "_restore_records",
+			"score": 60
+		},
+		{
+			"file": "shaleyeah_employee/models.py",
+			"rule": "C901",
+			"symbol": "generate_content_async",
+			"score": 16
+		},
+		{
+			"file": "shaleyeah_employee/models.py",
+			"rule": "PLR0912",
+			"symbol": "generate_content_async",
+			"score": 17
+		},
+		{
+			"file": "shaleyeah_employee/models.py",
+			"rule": "PLR0915",
+			"symbol": "generate_content_async",
+			"score": 53
+		},
+		{
+			"file": "shaleyeah_employee/native.py",
+			"rule": "PLR0913",
+			"symbol": "__init__",
+			"score": 6
+		},
+		{
+			"file": "shaleyeah_employee/native.py",
+			"rule": "C901",
+			"symbol": "open",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_employee/native.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 9
+		},
+		{
+			"file": "shaleyeah_employee/native.py",
+			"rule": "C901",
+			"symbol": "guard_content",
+			"score": 13
+		},
+		{
+			"file": "tests/test_native.py",
+			"rule": "PLR0913",
+			"symbol": "role_factory",
+			"score": 6
+		}
+	]
+}

@@ -1,0 +1,70 @@
+{
+	"entries": [
+		{
+			"file": "app/agent.py",
+			"rule": "PLR0913",
+			"symbol": "create_geologist_agent",
+			"score": 6
+		},
+		{
+			"file": "app/context_runtime.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 6
+		},
+		{
+			"file": "app/eval_adapter.py",
+			"rule": "PLR0913",
+			"symbol": "observe_adk_run",
+			"score": 6
+		},
+		{
+			"file": "app/eval_adapter.py",
+			"rule": "PLR0913",
+			"symbol": "grade_dataset",
+			"score": 9
+		},
+		{
+			"file": "app/geowiz_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "analyze_geowiz_formation",
+			"score": 8
+		},
+		{
+			"file": "app/geowiz_mcp.py",
+			"rule": "C901",
+			"symbol": "_review_input",
+			"score": 12
+		},
+		{
+			"file": "app/geowiz_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "process_geowiz_well_logs",
+			"score": 7
+		},
+		{
+			"file": "tests/test_native_employee_events.py",
+			"rule": "PLR0915",
+			"symbol": "test_native_adk_and_actual_protected_geowiz_share_redacted_trace_and_source_hash",
+			"score": 75
+		},
+		{
+			"file": "tests/test_provider_journey.py",
+			"rule": "PLR0913",
+			"symbol": "run_fixture",
+			"score": 9
+		},
+		{
+			"file": "tests/test_provider_journey.py",
+			"rule": "PLR0913",
+			"symbol": "test_native_adk_preserves_all_role_tools_and_save_approval",
+			"score": 6
+		},
+		{
+			"file": "tests/test_working_context.py",
+			"rule": "PLR0913",
+			"symbol": "opened",
+			"score": 6
+		}
+	]
+}

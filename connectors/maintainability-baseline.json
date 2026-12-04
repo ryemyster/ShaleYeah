@@ -1,0 +1,22 @@
+{
+	"entries": [
+		{
+			"file": "src/content.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "inspectContent",
+			"score": 46
+		},
+		{
+			"file": "src/index.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetch",
+			"score": 25
+		},
+		{
+			"file": "src/index.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "bounded(…)",
+			"score": 29
+		}
+	]
+}

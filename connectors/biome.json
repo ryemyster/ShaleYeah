@@ -8,7 +8,18 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"suspicious": {
+				"noExplicitAny": "error"
+			},
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "info",
+					"options": {
+						"maxAllowedComplexity": 15
+					}
+				}
+			}
 		}
 	},
 	"assist": {

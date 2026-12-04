@@ -1,0 +1,82 @@
+{
+	"entries": [
+		{
+			"file": "scripts/check_geowiz.py",
+			"rule": "C901",
+			"symbol": "main",
+			"score": 11
+		},
+		{
+			"file": "scripts/check_geowiz.py",
+			"rule": "PLR0915",
+			"symbol": "main",
+			"score": 69
+		},
+		{
+			"file": "shaleyeah_mcp/client.py",
+			"rule": "PLR0911",
+			"symbol": "_failure",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_mcp/client.py",
+			"rule": "C901",
+			"symbol": "call_tool",
+			"score": 26
+		},
+		{
+			"file": "shaleyeah_mcp/client.py",
+			"rule": "PLR0915",
+			"symbol": "call_tool",
+			"score": 75
+		},
+		{
+			"file": "shaleyeah_mcp/client.py",
+			"rule": "C901",
+			"symbol": "enforce_response",
+			"score": 13
+		},
+		{
+			"file": "shaleyeah_mcp/client.py",
+			"rule": "PLR0912",
+			"symbol": "enforce_response",
+			"score": 13
+		},
+		{
+			"file": "shaleyeah_mcp/events.py",
+			"rule": "PLR0913",
+			"symbol": "__init__",
+			"score": 8
+		},
+		{
+			"file": "shaleyeah_mcp/events.py",
+			"rule": "PLR0913",
+			"symbol": "_record",
+			"score": 6
+		},
+		{
+			"file": "shaleyeah_mcp/results.py",
+			"rule": "C901",
+			"symbol": "read_result",
+			"score": 13
+		},
+		{
+			"file": "shaleyeah_mcp/results.py",
+			"rule": "PLR0912",
+			"symbol": "read_result",
+			"score": 13
+		},
+		{
+			"file": "tests/test_result_contract.py",
+			"rule": "PLR0913",
+			"symbol": "fake_backend",
+			"score": 6
+		},
+		{
+			"file": "tests/test_transport_boundary.py",
+			"rule": "PLR0913",
+			"symbol": "backend",
+			"score": 6
+		}
+	]
+}

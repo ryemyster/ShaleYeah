@@ -1,0 +1,64 @@
+{
+	"entries": [
+		{
+			"file": "app/agent.py",
+			"rule": "PLR0913",
+			"symbol": "create_research_analyst_agent",
+			"score": 6
+		},
+		{
+			"file": "app/context_runtime.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 6
+		},
+		{
+			"file": "app/evaluation.py",
+			"rule": "PLR0913",
+			"symbol": "observe_research",
+			"score": 14
+		},
+		{
+			"file": "app/research_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "read_research_evidence",
+			"score": 7
+		},
+		{
+			"file": "app/research_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "cite_research_evidence",
+			"score": 7
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "tool_analyses",
+			"score": 14
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "main",
+			"score": 22
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "PLR0915",
+			"symbol": "main",
+			"score": 145
+		},
+		{
+			"file": "tests/fixtures/stdio_peer.py",
+			"rule": "C901",
+			"symbol": "stdio_peer",
+			"score": 15
+		},
+		{
+			"file": "tests/test_native_runtime.py",
+			"rule": "PLR0915",
+			"symbol": "test_native_research_analyst_keeps_own_review_context_across_restart_and_revocation",
+			"score": 69
+		}
+	]
+}

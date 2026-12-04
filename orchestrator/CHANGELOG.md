@@ -4,6 +4,7 @@
 
 ### Changed
 
+- #984: add a `lint` script (Biome), so `noExplicitAny` and the formatter are enforced here like every other TypeScript package; record the (empty) maintainability baseline.
 - #813: correct the stub's description and source comment. It names the Chief of Staff pilot (#676) and fleet coordination (#827) instead of the retired Temporal plan (#362).
 
 ### Added

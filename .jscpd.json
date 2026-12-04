@@ -1,0 +1,30 @@
+{
+	"path": [
+		"."
+	],
+	"format": [
+		"typescript",
+		"python"
+	],
+	"minLines": 10,
+	"minTokens": 70,
+	"absolute": false,
+	"ignore": [
+		"**/node_modules/**",
+		"**/dist/**",
+		"**/.venv/**",
+		"**/__pycache__/**",
+		"**/tests/**",
+		"**/test/**",
+		"**/*.test.ts",
+		"**/fixtures/**",
+		"**/examples/**",
+		"**/scripts/**",
+		"scripts/**",
+		"agents/*/app/__init__.py",
+		"**/*.d.ts"
+	],
+	"reporters": [
+		"console"
+	]
+}

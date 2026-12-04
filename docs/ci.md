@@ -13,6 +13,8 @@ CI runs execute the full current suite. Security scans keep their own workflows.
   contracts, connector and Geowiz test suites run in the workspace job. Other
   complete MCP suites run once, in their selected required role jobs; suites for
   unselected roles stay in the workspace job. Tests remain serialized there.
+- The [maintainability gate](#maintainability-gate): function complexity against each
+  package's baseline everywhere; on PRs, baseline/exemption growth and new copy-paste.
 - Contracts/connector isolation and native model-adapter coverage.
 - The final protected `PR checks` gate. CodeQL and secret detection retain their
   existing required check identities and sources.
@@ -20,6 +22,80 @@ CI runs execute the full current suite. Security scans keep their own workflows.
 `Workspace checks` starts independently of container qualification. The final
 gate waits for both and explicitly checks their results. A failed dependency
 cannot silently turn the final gate into an accepted skip.
+
+## Maintainability gate
+
+The project rule is that code stays easy to extend: new agents, sources, providers
+and formats are added by configuration and small adapters, with no per-package
+copies of shared logic. The gate (#984, `scripts/ci-maintainability.mjs`) makes the
+measurable parts of that rule enforceable without blocking work on older code.
+
+| Check | Tool and limit | Where the limit lives | When |
+| --- | --- | --- | --- |
+| TypeScript function complexity | Biome `noExcessiveCognitiveComplexity`, max 15 | each `biome.json` (`info` level, so editors show it) | every CI run |
+| Python function size and complexity | Ruff `C901` max 10, `PLR0913` max 5 arguments, `PLR0912` max 12 branches, `PLR0911` max 6 returns, `PLR0915` max 50 statements (Ruff 0.15.21) | each `pyproject.toml` (`[tool.ruff.lint.mccabe]`, `[tool.ruff.lint.pylint]`) | every CI run |
+| Explicit `any` | Biome `noExplicitAny` is an error | each `biome.json` | every lint |
+| Loosening the gate needs approval | compared with the PR's base branch (full list below): baselines, `any` exemptions, complexity limits, inline suppressions (rule, rule-group or whole-linter `biome-ignore`; bare `# noqa` or `# noqa: C901`/`PLR091x`), lint scope and ignore settings (Biome `files`/`overrides`, Ruff `[tool.ruff*]` tables, `ruff.toml`) and `.jscpd.json` | baseline files, package configs, `.jscpd.json` | PRs |
+| New copy-paste | jscpd 5.4.3, blocks of 10+ lines / 70+ tokens, sources only (not tests, scripts or examples) | `.jscpd.json` | PRs |
+
+These limits are the tools' standard defaults, chosen when the gate was introduced
+(2026-12-04). A maintainer can change a limit in a package's config; re-record its
+baseline in the same PR.
+
+**Baselines.** Each package's `maintainability-baseline.json` lists the functions
+that were already over a limit, with their score. A function is identified by file,
+rule and name; an anonymous callback is named by what it is assigned or passed to
+(for example `test("resumes after restart")` or `sources.withSnapshot(…)`), so moving
+code does not change its entry. `check` fails when a function is new to the list or
+scores higher than recorded. Lower scores and removed entries always pass; run
+`pnpm maintainability:update` to write the smaller baseline. Introducing the gate
+recorded 362 existing entries across 35 packages; that first recording is the only
+growth accepted without approval.
+
+**Explicit `any` exemptions.** `sdk/src/mcp-server.ts` and `sdk/src/server-factory.ts`
+are permanent exemptions (Zod runtime interop, per `CLAUDE.md`). `sdk/tests/model-provider.test.ts`,
+`servers/research/tests/employee-packet.test.ts` and
+`servers/research/tests/fixtures/export-observations.ts` are a baseline: remove each
+override once its file is typed.
+
+**Copy-paste.** jscpd compares the PR with its base branch and reports only clones
+the PR adds, naming both copies. Existing duplication (362 clones, mostly per-server
+`configuration.ts` and `source-hooks.ts` copies, when the gate was introduced) is
+reduced as each employee is hardened. Expected ADK scaffold (`agents/*/app/__init__.py`)
+is excluded; repeated agent runtime, evaluation and security logic is not.
+
+**What needs approval.** On a PR, `guard` compares with the base branch and fails on
+any of these unless a maintainer approves:
+
+- a baseline entry that is new or has a higher score, including a package's first
+  baseline after the gate exists, and a package that no longer has a Biome or Ruff
+  configuration (it would leave the gate);
+- a new `noExplicitAny` exemption;
+- a raised complexity limit, or the complexity rule switched off;
+- an added suppression comment: rule, rule-group or whole-linter `biome-ignore`, or
+  `# noqa` (bare or naming `C901`/`PLR091x`, any letter case);
+- `noExplicitAny` set to anything other than `error` (a warning still passes lint),
+  at the top level or in an override;
+- a change to what a linter reads or ignores: any `biome.json` setting other than
+  the lint rules, `$schema`, `formatter`, `assist` and `any`-only exemptions (for
+  example `files`, `linter.includes`, `vcs`, `extends`); the Ruff
+  `[tool.ruff*]` tables other than the limit tables; any `ruff.toml` or `.ruff.toml`
+  in the package;
+- a widened `.jscpd.json` (larger minimum block, more ignores, fewer paths or formats),
+  and new copy-paste.
+
+Removing an exemption, removing a baseline entry or lowering a limit is not growth.
+Lowering a limit can push existing functions over it, though; recording those new
+entries is growth and needs approval like any other.
+
+To approve, a maintainer adds the `maintainability-approved` label to the PR and
+re-runs the failed job. The gate reads the label live from GitHub, so a workflow
+variable or a re-run without the label cannot approve. Locally, `pnpm maintainability`
+compares with `origin/develop`; `update --record` records growth for review.
+
+These checks catch the usual ways to loosen the gate. They are not a substitute for
+reviewing configuration changes in the PR; for example, a `.gitignore` entry for a
+tracked source file can hide it from Ruff and jscpd.
 
 ## Which qualification a PR selects
 
