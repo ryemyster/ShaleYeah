@@ -54,7 +54,7 @@ Versioned capability IDs will be published in #568.
 
 | Employee | Agent package | Current tool-server evidence | Adoption owner |
 | --- | --- | --- | --- |
-| Geologist | [geologist](../agents/geologist/README.md) | [geowiz](../servers/geowiz/src/index.ts): `process_well_logs`, `analyze_formation`, `assess_quality` and six other tools | #671–#674 |
+| Geologist | [geologist](../agents/geologist/README.md) | [geowiz](../servers/geowiz/src/index.ts): `process_well_logs`, `analyze_formation`, `assess_quality` (LAS 2 only; other formats return `unsupported_capability`, #852) plus review/save tools | #671–#674, #813 |
 | Reservoir Engineer | [reservoir-engineer](../agents/reservoir-engineer/README.md) | [curve-smith](../servers/curve-smith/src/index.ts): source discovery/read, `calculate_forecast`, `compare_forecasts`, `draft_forecast`, exact review/status and `record_forecast`; source-independent `generate_type_curve`/`calculate_eur` | #681 |
 | Economist | [economist](../agents/economist/README.md) | [econobot](../servers/econobot/src/index.ts): explicit cash-flow calculation, source-linked scenarios and exact private human review | #680 |
 | Risk Analyst | [risk-analyst](../agents/risk-analyst/README.md) | [risk-analysis](../servers/risk-analysis/src/index.ts): source-bound joint-scenario appraisal and exact human review | #682 |

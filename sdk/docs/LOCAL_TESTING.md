@@ -21,10 +21,9 @@ those controls when a sandbox forbids listeners.
 pnpm exec node --import tsx --test tests/runtime-retirement.test.ts
 pnpm exec node --import tsx --test tests/model-provider.test.ts tests/llm-client.test.ts
 pnpm exec node --import tsx --test tests/mcp-server-transport.test.ts tests/mcp-http-access.test.ts
-pnpm exec node --import tsx --test tests/file-formats.test.ts tests/parsers-las.test.ts tests/parsers-gis.test.ts tests/parsers-excel.test.ts
 ```
 
-Retirement checks cover the public 0.4 API, removal of stale compiled files and an
+Retirement checks cover each breaking release (0.4 runtime, 0.5 file layer), removal of stale compiled files and an
 actual packed archive. Their temporary dependency links are build/export fixtures,
 not independent-installation proof. Required source/archive/wheel checks in the
 owning role jobs exercise independent installed consumers. Model controls use

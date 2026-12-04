@@ -1,5 +1,5 @@
-// Orchestrator stub — Temporal workflow engine planned in issue #362.
-// This package will house the inter-agent coordination workflows
-// that replace the deleted kernel's scatter-gather patterns.
-// Do not add business logic here until #362 is worked.
+// Orchestrator stub for optional employee coordination.
+// Every employee runs on its own; coordination is opt-in and never grants authority.
+// The Chief of Staff pilot (#676) and fleet coordination (#827) replace this stub in
+// milestones 22–23. Do not add business logic here before those issues start.
 export const ORCHESTRATOR_VERSION = "0.1.0";

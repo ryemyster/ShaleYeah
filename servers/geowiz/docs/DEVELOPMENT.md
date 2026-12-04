@@ -11,11 +11,17 @@ pnpm build
 ## Test commands
 
 ```bash
-# Full test suite
-npx tsx tests/server.test.ts
-npx tsx tests/tools.test.ts
+# Full test suite (run from servers/geowiz)
+pnpm test
 
-# Or via Turborepo from repo root
+# One suite
+node --import tsx --test tests/tool-surface.test.ts
+
+# LAS and review suites with their 90% line-coverage gates (what CI requires)
+pnpm test:las
+pnpm test:review
+
+# Or via Turborepo from the repo root
 pnpm turbo test --filter=@shaleyeah/server-geowiz
 ```
 
@@ -39,7 +45,11 @@ are not evidence of professional geological quality. Domain repairs stay in #671
 - Enforce auth/scopes/ownership at the executing boundary; keep human confirmation
   distinct from backend authorization and professional acceptance.
 - Do not put keys in prompts, files of findings, logs or tool discovery.
-- Keep large format parsers dynamically loaded and results structured.
+- Register a tool only when it has a working, reviewed path. A tool whose only
+  answer is `unsupported_capability` wastes model calls and invites made-up
+  answers; leave it out until its format profile is reviewed (#852).
+- Never return sample, demo or rule-of-thumb values in place of missing input.
+  Return `unsupported_capability`, `unavailable` or a blocker instead.
 - Classify failures and preserve missing data. A missing provider is not a success.
 
 ## File structure
@@ -47,12 +57,22 @@ are not evidence of professional geological quality. Domain repairs stay in #671
 ```
 servers/geowiz/
   src/
-    index.ts           ← server template, all tool definitions
-    tools/             ← format-specific parsers (dynamically imported)
+    index.ts             ← server template and all tool definitions
+    source-tools.ts      ← wraps LAS tools: source grant, verified snapshot, LAS-only gate
+    source-config.ts     ← loads the operator's source declaration and audit sink
+    formation-synthesis.ts ← optional model note, kept separate from measurements
+    review-*.ts          ← exact-revision human review and private finding save
+    tools/
+      las-parse.ts       ← strict LAS 2 parser
+      las-review.ts      ← per-curve observations and supplied assumptions
+      curve-qc.ts        ← curve statistics
   tests/
-    server.test.ts     ← MCP tool call integration tests
-    tools.test.ts      ← unit tests for parsers in src/tools/
-  docs/                ← this directory
+    tool-surface.test.ts ← only working tools are listed; non-LAS gets unsupported_capability
+    las-*.test.ts        ← LAS parsing, review and reference checks
+    source-*.test.ts     ← grants, revisions, revocation and source diagnostics
+    review-workflow.test.ts, http-access.test.ts, model-provider-boundary.test.ts
+    sample-files/sample.las ← the one shared LAS fixture
+  docs/                  ← this directory
   package.json
   tsconfig.json
 ```

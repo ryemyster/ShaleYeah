@@ -40,14 +40,7 @@ sdk/src/
 ├── qualification.ts       Installed configured qualification launcher
 ├── private-json.ts        Bounded owner-only configuration reads
 ├── events.ts              Value-free correlated event export
-├── errors.ts              RetryableToolError, PermanentToolError — error classification
-├── file-detector.ts       FileFormatDetector — magic-byte + extension detection
-├── file-integration.ts    FileIntegrationManager — orchestrates parsers
-└── parsers/
-    ├── las-parser.ts      LAS 2.0 well log format
-    ├── excel-parser.ts    Excel workbooks (exceljs)
-    ├── gis-parser.ts      GeoJSON, Shapefile, KML (turf, shapefile, xml2js)
-    └── segy-parser.ts     SEG-Y seismic format
+└── errors.ts              RetryableToolError, PermanentToolError — error classification
 ```
 
 ## LLM calls
@@ -188,15 +181,14 @@ throw new PermanentToolError("Invalid input");  // agent sees error_type: "perma
 | `DecisionSchema` | Investment decision structure |
 | `WellAnalysisContextSchema` | Full well analysis context bundle |
 
-## File ingestion flow
+## Source files
 
-```
-FileFormatDetector → detects type
-FileIntegrationManager → routes to correct parser
-LASParser / ExcelParser / GISParser / SEGYParser → typed result
-```
-
-Results are typed `ParsedFileResult` — consumers never need to import individual parser types.
+The SDK does not read or parse source files. A server reads evidence through
+`@shaleyeah/connectors`, which checks the grant, hash, revision and declared
+format before handing the tool a private local snapshot. Each server owns the
+parser for the formats it has reviewed (Geowiz: `servers/geowiz/src/tools/las-parse.ts`).
+The unused `FileIntegrationManager`/`FileFormatDetector` layer and its parsers were
+removed in 0.5.0 (#813); see [MIGRATION.md](../MIGRATION.md).
 
 ## Orchestrator connection
 

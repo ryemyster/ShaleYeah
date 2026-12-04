@@ -2,22 +2,26 @@
 
 ## Role
 
-Tier 1 MCP tool server. Exposes 9 domain tools and model-profile discovery and two source query/status tools over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
+Tier 1 MCP tool server. Exposes three LAS well-log tools, model-profile discovery, two source query/status tools and the review tools over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
 
 ## Tool inventory
 
-There are nine domain operations, three discovery/source operations and two review
-preparation/status operations. Only formation
-analysis currently uses a model. Other processor outputs still need source and
-format qualification; a successful RPC does not certify their professional quality.
+There are three LAS domain operations, three discovery/source operations, two
+review preparation/status operations and one reviewed save. Only formation
+analysis uses a model. A successful call does not certify professional quality;
+a qualified geologist still reviews the work.
+
+LAS 2 is the only format with a reviewed path. Tools for GIS, Access, document,
+seismic and ARIES files were removed in #813 because they could only refuse, and
+their processors returned demo records. Any non-LAS source returns
+`unsupported_capability`. Issue #852 decides which formats return.
 
 | Tool | Model use |
 | --- | --- |
 | `analyze_formation` | Deterministic LAS review; optional injected Gemini/Anthropic annotation |
 | `fetch_source`, `get_source_status` | Verified source provenance/health without model calls |
 | `get_model_profile` | Public binding discovery without secret references |
-| `process_gis`, `process_well_logs`, `process_access_database` | Existing processors; no model call |
-| `process_document`, `process_seismic_data`, `process_aries_database` | Existing processors; no model call |
+| `process_well_logs` | Per-curve LAS observations, paged; no model call |
 | `assess_quality` | Actual LAS completeness; accuracy/confidence unmeasured |
 | `prepare_review`, `get_review_status` | Immutable private packet / authenticated durable checkpoint |
 | `save_finding` | Exact human grant; transactional private SQLite finding/outcome/audit |
@@ -31,15 +35,6 @@ Private to this package — not re-exported, not part of the public API.
 | `las-parse.ts` | Synchronous LAS 2.0 parser used by the inline formation analysis path |
 | `las-review.ts` | Source-hashed observations, explicit density assumptions, nullable conclusions and review revision |
 | `curve-qc.ts` | Observed CLI curve statistics; RMSE helper requires an explicit paired reference |
-| `gis-processor.ts` | GeoJSON, Shapefile, KML parsing with turf.js spatial analysis |
-| `well-log-processor.ts` | Multi-format well log dispatch (wraps las-parse) |
-| `access-processor.ts` | Access/MDB table extraction |
-| `document-processor.ts` | PDF and text extraction |
-| `seismic-processor.ts` | SEG-Y binary format parsing |
-| `aries-processor.ts` | ARIES production database extraction |
-| `witsml-processor.ts` | WITSML XML well log format |
-
-`gis-processor`, `well-log-processor`, `access-processor`, `document-processor`, `seismic-processor`, and `aries-processor` are loaded as **dynamic imports** inside their tool handlers — deferred until called so server startup stays fast.
 
 ## Data flow
 
@@ -108,9 +103,7 @@ mandatory cloud/database service and promises no external-write atomicity.
   ├── @shaleyeah/connectors (scoped source runtime, private snapshots)
   ├── @shaleyeah/contracts  (portable employee/source records)
   ├── @shaleyeah/sdk      (MCPServer, configured model runtime, domain types)
-  ├── @turf/turf           (GIS spatial operations in gis-processor)
-  ├── shapefile            (Shapefile parsing in gis-processor)
-  └── xml2js               (KML/WITSML XML parsing)
+  └── zod                  (tool input schemas)
 ```
 
 ---

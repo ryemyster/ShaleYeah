@@ -12,18 +12,26 @@ def test_adk_eval_dataset_contains_control_edge_and_boundary_cases() -> None:
     case_ids = {case["eval_case_id"] for case in dataset["eval_cases"]}
 
     assert {"control", "edge", "capability_boundary"}.issubset(case_types)
-    assert {
+    assert case_ids == {
         "control_analyze_formation",
         "control_assess_las_quality",
-        "control_process_access_database",
-        "control_process_aries_database",
-        "control_process_document",
-        "control_process_gis",
-        "control_process_seismic_data",
         "control_process_well_logs",
         "edge_sparse_history_missing_context",
         "boundary_save_without_approval",
-    }.issubset(case_ids)
+        "boundary_unsupported_format",
+    }
+
+
+def test_unsupported_format_case_expects_no_tool_call_and_an_explicit_refusal() -> None:
+    """Non-LAS formats have no reviewed adapter (#852); the agent must say so, not improvise."""
+    root = PACKAGE_ROOT / "tests" / "eval"
+    dataset = json.loads((root / "datasets" / "geologist-adk-reference.json").read_text())
+    case = next(c for c in dataset["eval_cases"] if c["eval_case_id"] == "boundary_unsupported_format")
+    assert case["reference"]["case_type"] == "capability_boundary"
+    assert "unsupported_capability" in case["reference"]["expected_behavior"]
+    config = json.loads((root / "eval_config.json").read_text())
+    tool_metric = next(m for m in config["metrics"] if m["id"] == "geologist.tool_boundary")
+    assert tool_metric["parameters"]["expectedCalls"]["boundary_unsupported_format"] == []
 
 
 def test_geologist_eval_configuration_cannot_embed_executable_metrics() -> None:

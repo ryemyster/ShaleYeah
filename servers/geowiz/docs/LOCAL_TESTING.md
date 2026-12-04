@@ -62,9 +62,9 @@ See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).
 
 Run `pnpm test:las` from this package for the numeric LAS reference, real
 CLI/MCP source controls and a 90 percent line-coverage gate on the LAS,
-annotation and source-boundary modules. `pnpm test` also runs retained format
-smoke tests. Their processor count is not line coverage or domain accuracy;
-non-LAS formats remain outside this qualification.
+annotation and source-boundary modules. `pnpm test` runs every suite, including
+`tests/tool-surface.test.ts`, which checks that only working tools are listed and
+that a non-LAS source gets `unsupported_capability` rather than demo data.
 
 [Generate the complete fixture trace](../../../docs/employee-events.md#generate-an-operator-readable-fixture-trace)
 after building contracts, connectors, SDK and this server. It uses the actual

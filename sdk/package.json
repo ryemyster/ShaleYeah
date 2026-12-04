@@ -1,7 +1,7 @@
 {
 	"name": "@shaleyeah/sdk",
-	"version": "0.4.0",
-	"description": "Shared language for ShaleYeah agents and MCP servers \u2014 types, LLM client, base server, parsers",
+	"version": "0.5.0",
+	"description": "Shared language for ShaleYeah MCP servers \u2014 base server, HTTP access, model profiles, review and events",
 	"private": false,
 	"type": "module",
 	"main": "dist/index.js",
@@ -25,18 +25,12 @@
 		"@modelcontextprotocol/node": "2.1.1",
 		"@modelcontextprotocol/server": "2.3.1",
 		"@shaleyeah/contracts": "workspace:*",
-		"@turf/turf": "^7.3.4",
-		"exceljs": "^4.4.0",
-		"shapefile": "^0.6.6",
-		"xml2js": "^0.6.2",
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
 		"@modelcontextprotocol/client": "2.3.1",
-		"@types/geojson": "^7946.0.16",
 		"@types/node": "^25.9.3",
-		"@types/xml2js": "^0.4.14",
 		"tsx": "^4.21.0",
 		"typescript": "^6.0.2"
 	},

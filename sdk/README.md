@@ -1,7 +1,8 @@
 # @shaleyeah/sdk
 
 TypeScript helpers for SHALE YEAH MCP tool servers: transport, models, review,
-source boundaries, events, domain types and file parsers.
+source boundaries, events and domain types. It does not read source files;
+servers get verified snapshots from `@shaleyeah/connectors`.
 
 ## What this package is
 
@@ -66,9 +67,12 @@ await server.start();
 | `ServerFactory` | Standardized server bootstrap |
 | `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |
-| `FileIntegrationManager` | Unified file ingestion (LAS, Excel, GIS, SEGY) |
-| `FileFormatDetector` | Auto-detect file type by extension + magic bytes |
 | Domain types | `LASData`, `GeologicalAnalysis`, `EconomicAnalysis`, `RiskAssessment`, etc. |
+
+The SDK does not read source files. Servers get verified source snapshots from
+`@shaleyeah/connectors` and parse them with their own reviewed parsers. The old
+`FileIntegrationManager`/`FileFormatDetector` layer was removed in 0.5.0; see
+[MIGRATION.md](MIGRATION.md).
 
 ## Running tests
 

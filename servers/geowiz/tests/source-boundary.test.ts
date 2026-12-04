@@ -115,6 +115,7 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 					"analyze_formation",
 					"process_well_logs",
 					"assess_quality",
+					// Granted on purpose: the call must fail because the tool is gone, not for lack of scope.
 					"process_document",
 					"fetch_source",
 					"get_source_status",
@@ -169,7 +170,8 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 		const baseline = calls;
 		for (const args of [{ filePath: sample }, { filePath: input, outputPath: path.join(directory, "unapproved.json") }])
 			assert.equal((await client.callTool({ name: "analyze_formation", arguments: args })).isError, true);
-		assert.equal((await client.callTool({ name: "process_document", arguments: { filePath: input } })).isError, true);
+		// Removed format tools (#813) are not registered, so the client cannot reach a refusing handler at all.
+		await assert.rejects(client.callTool({ name: "process_document", arguments: { filePath: input } }), /not found/);
 		await fs.appendFile(input, "0 1 2 3 4 5 6\n");
 		const changed = await client.callTool({ name: "analyze_formation", arguments: { filePath: input } });
 		assert.equal(changed.isError, true);

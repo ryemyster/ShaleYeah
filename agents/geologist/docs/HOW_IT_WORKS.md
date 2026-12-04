@@ -15,7 +15,7 @@ The Geologist agent is the reasoning layer for geological diligence. It decides 
 | Piece | What it does |
 |-------|--------------|
 | Geologist agent | ADK/Python reasoning, tool choice, instructions, and eval behavior |
-| Geowiz server | TypeScript MCP backend that parses logs, GIS, documents, seismic data, databases, and findings |
+| Geowiz server | TypeScript MCP backend that reads approved LAS 2 well logs and saves human-approved findings |
 
 This split is intentional. Agents are ADK/Python. Servers may remain TypeScript/pnpm.
 

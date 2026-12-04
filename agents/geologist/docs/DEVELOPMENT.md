@@ -67,6 +67,11 @@ those results separately; the MVP plan assigns their implementation owners.
 4. Run package-local pytest, syntax/import and project checks, then configured
    behavior evals when ready. Delete any displaced wrapper/path in the same PR.
 
+Do not add a wrapper for a Geowiz tool that can only refuse. The model treats
+every listed tool as usable, so a refusing tool costs a call and can prompt a
+made-up answer. Unsupported file types belong in `plan_geowiz_tool_call` as
+`unsupported_capability` (see #813, #852).
+
 ## Changing HITL policy
 
 `save_geowiz_finding` is registered as `FunctionTool(save_geowiz_finding, require_confirmation=True)` in `app/agent.py`. Keep persistence and other write-like operations behind ADK confirmation. The executing MCP backend must separately

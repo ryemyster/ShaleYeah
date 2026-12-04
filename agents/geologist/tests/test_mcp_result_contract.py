@@ -33,19 +33,6 @@ from app import geowiz_mcp
                 "page_size": 10,
             },
         ),
-        (geowiz_mcp.process_geowiz_gis, {"file_path": "licensed.geojson"}),
-        (
-            geowiz_mcp.process_geowiz_access_database,
-            {
-                "file_path": "licensed.accdb",
-                "extract_tables": ["wells"],
-                "cursor": "page-2",
-                "page_size": 10,
-            },
-        ),
-        (geowiz_mcp.process_geowiz_document, {"file_path": "licensed.pdf"}),
-        (geowiz_mcp.process_geowiz_seismic_data, {"file_path": "licensed.segy"}),
-        (geowiz_mcp.process_geowiz_aries_database, {"file_path": "licensed.adb"}),
         (
             geowiz_mcp.save_geowiz_finding,
             {
