@@ -1,0 +1,64 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadInfrastructureBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 30
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/infrastructure-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "reconcileInfrastructure",
+			"score": 24
+		},
+		{
+			"file": "src/infrastructure-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "plan.options.map(…)",
+			"score": 40
+		},
+		{
+			"file": "src/infrastructure-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "option.capacityRefs.map(…)",
+			"score": 42
+		},
+		{
+			"file": "src/infrastructure-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "option.layerRefs.map(…)",
+			"score": 21
+		},
+		{
+			"file": "src/infrastructure-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "option.quoteRefs.map(…)",
+			"score": 29
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "InfrastructureServiceError(\"configuration\")",
+			"score": 31
+		},
+		{
+			"file": "tests/fixtures/native-child.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "safePhases",
+			"score": 42
+		}
+	]
+}

@@ -119,8 +119,13 @@ pnpm build        # TypeScript compile
 pnpm start:http   # configured local HTTP example, after build/private setup
 pnpm test         # all test suites
 pnpm type-check   # tsc --noEmit
-pnpm lint         # Biome
+pnpm lint         # Biome (explicit `any` is an error)
 ```
+
+From the repository root, `pnpm maintainability` also checks this package's function
+complexity against [`maintainability-baseline.json`](maintainability-baseline.json)
+(4 existing entries, limit 15) and looks for new copy-paste. See the
+[maintainability gate](../../docs/ci.md#maintainability-gate).
 
 ---
 

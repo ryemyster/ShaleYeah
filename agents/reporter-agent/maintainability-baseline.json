@@ -1,0 +1,46 @@
+{
+	"entries": [
+		{
+			"file": "app/agent.py",
+			"rule": "PLR0913",
+			"symbol": "create_reporter_agent",
+			"score": 6
+		},
+		{
+			"file": "app/context_runtime.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 6
+		},
+		{
+			"file": "app/evaluation.py",
+			"rule": "PLR0913",
+			"symbol": "observe_reporter",
+			"score": 7
+		},
+		{
+			"file": "app/evaluation.py",
+			"rule": "PLR0913",
+			"symbol": "grade_case",
+			"score": 7
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "main",
+			"score": 16
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "PLR0915",
+			"symbol": "main",
+			"score": 102
+		},
+		{
+			"file": "tests/test_native_runtime.py",
+			"rule": "PLR0915",
+			"symbol": "test_actual_role_runtime_keeps_own_context_and_credentials_across_restart",
+			"score": 57
+		}
+	]
+}

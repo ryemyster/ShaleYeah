@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #984: `noExplicitAny` is an error and cognitive complexity (max 15) is reported; 4 existing over-limit functions recorded in `maintainability-baseline.json`.
+
 - #813: remove the `process_gis`, `process_access_database`, `process_document`, `process_seismic_data` and `process_aries_database` tools and all seven demo processors (GIS, Access, document, seismic, ARIES, WITSML and the multi-format well-log dispatcher with its DLIS demo path). `process_well_logs` accepts `format` `auto`/`las` and `assess_quality` accepts `dataType` `las`; a non-LAS source returns `unsupported_capability`. Drop `@turf/turf`, `shapefile`, `xml2js` and their type packages, the format smoke script and non-LAS sample files. Add `tests/tool-surface.test.ts`.
 
 - #692: accept the SDK's single root migration guide in extraction archives after validating its package identity. Keep foreign documents, nested content, directory substitutions, links, private data and dataset drift rejected; require a passing baseline before fault controls.

@@ -128,6 +128,46 @@ pnpm test:sdlc
 pnpm test:ci
 ```
 
+Every change, in any package, also runs the maintainability gate:
+
+```bash
+pnpm maintainability            # complexity, explicit any, copy-paste (compares with origin/develop)
+pnpm maintainability:update     # after simplifying code: shrink the recorded baselines
+```
+
+### What the maintainability gate checks, in plain terms
+
+Code is easier to change when each function does one small thing and shared logic
+lives in one place. The gate measures three things and fails a change that makes
+any of them worse:
+
+- **Complexity.** A function with many nested `if`s, loops and branches is hard to
+  read and test. TypeScript functions are scored by Biome's cognitive complexity
+  (limit 15). Python functions are scored by Ruff: complexity (limit 10), and at most
+  5 arguments, 12 branches, 6 `return`s and 50 statements. The limits live in each
+  package's `biome.json` or `pyproject.toml`.
+- **Explicit `any`.** TypeScript's `any` turns type checking off. `pnpm lint` rejects
+  it everywhere except `sdk/src/mcp-server.ts` and `sdk/src/server-factory.ts` (Zod
+  runtime interop) and three older test files listed in their package's `biome.json`.
+- **Copy-paste.** A block of 10 or more lines copied from elsewhere in the repo
+  (jscpd, settings in `.jscpd.json`). Copied business or security logic belongs in a
+  shared package (`sdk`, `connectors`, `contracts`) instead.
+
+Code that already broke a limit before the gate existed is recorded in each
+package's `maintainability-baseline.json`, so it does not block your work. For
+code, the gate fails when a change adds a new over-limit function, makes a recorded
+one worse, or adds copy-paste. When it fails, split the function or move the shared
+code; the message names the file, function, score and limit. If you improve a
+recorded function, run `pnpm maintainability:update` so the baseline shrinks.
+
+Changes that loosen the gate need a maintainer's approval: the
+`maintainability-approved` label on the PR. The gate checks for the usual ones:
+growing a baseline (for example, when adding a new package), raising a limit, adding
+a `biome-ignore` or `# noqa` suppression, changing a linter's file scope or ignore
+settings, and widening `.jscpd.json`. The exact list is in
+[CI selection and gates](docs/ci.md#maintainability-gate). Reviewers still read any
+change to lint configuration or `.gitignore` files.
+
 For a full local TypeScript workspace run on constrained hardware, use
 `pnpm turbo test --concurrency=1`. CI's workspace driver retains shared, Geowiz,
 unknown and unselected suites, and delegates complete MCP suites only to selected

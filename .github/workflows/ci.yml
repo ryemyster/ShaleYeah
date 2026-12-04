@@ -163,6 +163,21 @@ jobs:
       run: node scripts/sdlc.mjs ci "$SDLC_PR"
     - run: pnpm turbo type-check
     - run: pnpm turbo lint
+    # Maintainability gate (#984): complexity must not grow past each package's
+    # maintainability-baseline.json; on PRs, baselines and explicit-any exemptions may only
+    # shrink and new copy-paste blocks fail, unless a maintainer adds the
+    # maintainability-approved label. See docs/ci.md.
+    - name: Maintainability gate
+      run: node scripts/ci-maintainability.mjs check
+    - name: Maintainability baselines only shrink and no new copy-paste
+      if: github.event_name == 'pull_request'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MAINTAINABILITY_PR: ${{ github.event.pull_request.number }}
+        BASE_REF: origin/${{ github.base_ref }}
+      run: |
+        node scripts/ci-maintainability.mjs guard "$BASE_REF"
+        node scripts/ci-maintainability.mjs duplication "$BASE_REF"
     - run: pnpm turbo build
     - name: Install Reporter native runtime for protocol and context controls
       run: uv sync --project agents/reporter-agent --locked

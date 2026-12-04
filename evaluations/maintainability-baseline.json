@@ -1,0 +1,394 @@
+{
+	"entries": [
+		{
+			"file": "shaleyeah_evaluations/__init__.py",
+			"rule": "C901",
+			"symbol": "load_profile",
+			"score": 39
+		},
+		{
+			"file": "shaleyeah_evaluations/__init__.py",
+			"rule": "PLR0912",
+			"symbol": "load_profile",
+			"score": 38
+		},
+		{
+			"file": "shaleyeah_evaluations/__init__.py",
+			"rule": "PLR0915",
+			"symbol": "load_profile",
+			"score": 83
+		},
+		{
+			"file": "shaleyeah_evaluations/__init__.py",
+			"rule": "PLR0913",
+			"symbol": "from_trusted_runtime",
+			"score": 6
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "C901",
+			"symbol": "_inputs",
+			"score": 25
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "PLR0912",
+			"symbol": "_inputs",
+			"score": 24
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "PLR0915",
+			"symbol": "_inputs",
+			"score": 118
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "C901",
+			"symbol": "_schedule",
+			"score": 20
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "PLR0912",
+			"symbol": "_schedule",
+			"score": 20
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "PLR0915",
+			"symbol": "_schedule",
+			"score": 52
+		},
+		{
+			"file": "shaleyeah_evaluations/development.py",
+			"rule": "C901",
+			"symbol": "_progress",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_evaluations/drilling.py",
+			"rule": "C901",
+			"symbol": "_inputs",
+			"score": 15
+		},
+		{
+			"file": "shaleyeah_evaluations/drilling.py",
+			"rule": "PLR0912",
+			"symbol": "_inputs",
+			"score": 14
+		},
+		{
+			"file": "shaleyeah_evaluations/drilling.py",
+			"rule": "PLR0915",
+			"symbol": "_inputs",
+			"score": 75
+		},
+		{
+			"file": "shaleyeah_evaluations/economics.py",
+			"rule": "C901",
+			"symbol": "_check",
+			"score": 19
+		},
+		{
+			"file": "shaleyeah_evaluations/economics.py",
+			"rule": "PLR0911",
+			"symbol": "_check",
+			"score": 14
+		},
+		{
+			"file": "shaleyeah_evaluations/economics.py",
+			"rule": "PLR0912",
+			"symbol": "_check",
+			"score": 19
+		},
+		{
+			"file": "shaleyeah_evaluations/economics.py",
+			"rule": "C901",
+			"symbol": "_findings",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_evaluations/economics.py",
+			"rule": "PLR0911",
+			"symbol": "_findings",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/employee_output.py",
+			"rule": "C901",
+			"symbol": "parse_employee_response",
+			"score": 17
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "PLR0913",
+			"symbol": "_volume",
+			"score": 6
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "C901",
+			"symbol": "_check",
+			"score": 33
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "PLR0911",
+			"symbol": "_check",
+			"score": 30
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "PLR0912",
+			"symbol": "_check",
+			"score": 32
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "PLR0915",
+			"symbol": "_check",
+			"score": 62
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "C901",
+			"symbol": "forecast_accuracy",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_evaluations/forecasts.py",
+			"rule": "PLR0911",
+			"symbol": "forecast_accuracy",
+			"score": 9
+		},
+		{
+			"file": "shaleyeah_evaluations/legal.py",
+			"rule": "C901",
+			"symbol": "_inputs",
+			"score": 26
+		},
+		{
+			"file": "shaleyeah_evaluations/legal.py",
+			"rule": "PLR0912",
+			"symbol": "_inputs",
+			"score": 25
+		},
+		{
+			"file": "shaleyeah_evaluations/legal.py",
+			"rule": "PLR0915",
+			"symbol": "_inputs",
+			"score": 53
+		},
+		{
+			"file": "shaleyeah_evaluations/market.py",
+			"rule": "C901",
+			"symbol": "source_coverage",
+			"score": 17
+		},
+		{
+			"file": "shaleyeah_evaluations/market.py",
+			"rule": "PLR0911",
+			"symbol": "source_coverage",
+			"score": 13
+		},
+		{
+			"file": "shaleyeah_evaluations/market.py",
+			"rule": "PLR0912",
+			"symbol": "source_coverage",
+			"score": 17
+		},
+		{
+			"file": "shaleyeah_evaluations/market.py",
+			"rule": "PLR0911",
+			"symbol": "transformation_accuracy",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/metrics.py",
+			"rule": "PLR0911",
+			"symbol": "_business_provenance",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "C901",
+			"symbol": "_verify_record",
+			"score": 16
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "PLR0912",
+			"symbol": "_verify_record",
+			"score": 15
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "C901",
+			"symbol": "qualify",
+			"score": 29
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "PLR0913",
+			"symbol": "qualify",
+			"score": 6
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "PLR0912",
+			"symbol": "qualify",
+			"score": 28
+		},
+		{
+			"file": "shaleyeah_evaluations/qualification.py",
+			"rule": "PLR0915",
+			"symbol": "qualify",
+			"score": 70
+		},
+		{
+			"file": "shaleyeah_evaluations/research.py",
+			"rule": "PLR0911",
+			"symbol": "citation_fidelity",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/research.py",
+			"rule": "C901",
+			"symbol": "coverage_freshness_deduplication",
+			"score": 20
+		},
+		{
+			"file": "shaleyeah_evaluations/research.py",
+			"rule": "PLR0912",
+			"symbol": "coverage_freshness_deduplication",
+			"score": 19
+		},
+		{
+			"file": "shaleyeah_evaluations/risks.py",
+			"rule": "C901",
+			"symbol": "scenario_accuracy",
+			"score": 21
+		},
+		{
+			"file": "shaleyeah_evaluations/risks.py",
+			"rule": "PLR0911",
+			"symbol": "scenario_accuracy",
+			"score": 14
+		},
+		{
+			"file": "shaleyeah_evaluations/risks.py",
+			"rule": "PLR0912",
+			"symbol": "scenario_accuracy",
+			"score": 21
+		},
+		{
+			"file": "shaleyeah_evaluations/risks.py",
+			"rule": "C901",
+			"symbol": "register_coverage",
+			"score": 12
+		},
+		{
+			"file": "shaleyeah_evaluations/risks.py",
+			"rule": "PLR0911",
+			"symbol": "register_coverage",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/runner.py",
+			"rule": "C901",
+			"symbol": "run_case",
+			"score": 15
+		},
+		{
+			"file": "shaleyeah_evaluations/runner.py",
+			"rule": "PLR0913",
+			"symbol": "run_case",
+			"score": 7
+		},
+		{
+			"file": "shaleyeah_evaluations/runner.py",
+			"rule": "PLR0912",
+			"symbol": "run_case",
+			"score": 16
+		},
+		{
+			"file": "shaleyeah_evaluations/runner.py",
+			"rule": "PLR0915",
+			"symbol": "run_case",
+			"score": 59
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "C901",
+			"symbol": "_inputs",
+			"score": 28
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "PLR0912",
+			"symbol": "_inputs",
+			"score": 27
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "PLR0915",
+			"symbol": "_inputs",
+			"score": 52
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "C901",
+			"symbol": "_arithmetic",
+			"score": 20
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "PLR0912",
+			"symbol": "_arithmetic",
+			"score": 19
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "C901",
+			"symbol": "chain_scope_coverage",
+			"score": 11
+		},
+		{
+			"file": "shaleyeah_evaluations/title.py",
+			"rule": "PLR0911",
+			"symbol": "chain_scope_coverage",
+			"score": 8
+		},
+		{
+			"file": "tests/test_reservoir_metrics.py",
+			"rule": "C901",
+			"symbol": "test_independent_forecast_checks_reject_changed_math_units_counts_basis_or_authority",
+			"score": 14
+		},
+		{
+			"file": "tests/test_reservoir_metrics.py",
+			"rule": "PLR0912",
+			"symbol": "test_independent_forecast_checks_reject_changed_math_units_counts_basis_or_authority",
+			"score": 13
+		},
+		{
+			"file": "tests/test_risk_metrics.py",
+			"rule": "C901",
+			"symbol": "test_forged_joint_state_numerics_units_counts_and_authority_fail",
+			"score": 11
+		},
+		{
+			"file": "tests/test_title_metrics.py",
+			"rule": "C901",
+			"symbol": "test_completion_requires_the_current_supplied_scope_inventory_and_no_unknown_terms",
+			"score": 13
+		},
+		{
+			"file": "tests/test_title_metrics.py",
+			"rule": "PLR0912",
+			"symbol": "test_completion_requires_the_current_supplied_scope_inventory_and_no_unknown_terms",
+			"score": 13
+		}
+	]
+}

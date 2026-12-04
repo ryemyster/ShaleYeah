@@ -68,3 +68,14 @@ packages = ["app"]
 "tests/eval/datasets/geologist-performance.json" = "app/reference/geologist-performance.json"
 "tests/eval/qualification_policy.json" = "app/reference/qualification_policy.json"
 "tests/eval/fixtures/baseline-reports.json" = "app/reference/baseline-reports.json"
+
+[tool.ruff.lint.mccabe]
+# Maintainability gate (#984): limits measured by scripts/ci-maintainability.mjs.
+# Existing functions over a limit are recorded in maintainability-baseline.json.
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-returns = 6
+max-statements = 50

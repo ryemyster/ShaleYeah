@@ -14,10 +14,13 @@
     "sdlc": "node scripts/sdlc.mjs",
     "test:sdlc": "node --test scripts/tests/sdlc.test.mjs",
     "test:ci": "node --test --experimental-test-coverage --test-coverage-include='scripts/ci-*.mjs' --test-coverage-lines=90 scripts/tests/ci-*.test.mjs",
+    "maintainability": "node scripts/ci-maintainability.mjs check && node scripts/ci-maintainability.mjs guard origin/develop && node scripts/ci-maintainability.mjs duplication origin/develop",
+    "maintainability:update": "node scripts/ci-maintainability.mjs update",
     "clean": "pnpm turbo build --force && rm -rf sdk/dist agents/*/dist servers/*/dist orchestrator/dist"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.0",
+    "jscpd": "5.4.3",
     "turbo": "^2.9.18",
     "typescript": "^6.0.2"
   },

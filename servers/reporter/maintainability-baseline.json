@@ -1,0 +1,22 @@
+{
+	"entries": [
+		{
+			"file": "src/report-assembly.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "assembleReport",
+			"score": 36
+		},
+		{
+			"file": "src/reviewed-sources.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "verified",
+			"score": 22
+		},
+		{
+			"file": "tests/http-review.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 24
+		}
+	]
+}

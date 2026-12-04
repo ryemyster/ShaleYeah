@@ -1,0 +1,64 @@
+{
+	"entries": [
+		{
+			"file": "src/collection.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "plainText",
+			"score": 21
+		},
+		{
+			"file": "src/collection.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "stripHtmlTags",
+			"score": 50
+		},
+		{
+			"file": "src/collection.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "response.on(\"end\")",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadResearchBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 30
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/research-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "c.documents.map(…)",
+			"score": 19
+		},
+		{
+			"file": "src/research-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "proposed.findings.map(…)",
+			"score": 16
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "ResearchServiceError(\"configuration\")",
+			"score": 30
+		},
+		{
+			"file": "tests/fixtures/native-child.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "safePhases",
+			"score": 42
+		}
+	]
+}

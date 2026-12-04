@@ -52,3 +52,14 @@ shaleyeah-mcp-client = { path = "../../sdk/python", editable = true }
 shaleyeah-contracts = { path = "../../contracts", editable = true }
 shaleyeah-evaluations = { path = "../../evaluations", editable = true }
 shaleyeah-employee-runtime = { path = "../../sdk/employee", editable = true }
+
+[tool.ruff.lint.mccabe]
+# Maintainability gate (#984): limits measured by scripts/ci-maintainability.mjs.
+# Existing functions over a limit are recorded in maintainability-baseline.json.
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 12
+max-returns = 6
+max-statements = 50
