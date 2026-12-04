@@ -19,10 +19,10 @@
     "clean": "pnpm turbo build --force && rm -rf sdk/dist agents/*/dist servers/*/dist orchestrator/dist"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.0",
+    "@biomejs/biome": "^2.6.9",
     "jscpd": "5.4.3",
-    "turbo": "^2.9.18",
-    "typescript": "^6.0.2"
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=22.0.0",
