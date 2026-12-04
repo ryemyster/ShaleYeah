@@ -67,6 +67,13 @@ tracked `CONTRIBUTING.md`, this document and `scripts/`.
    Wait for green checks and complete review before merging through GitHub.
    Do not mark the issue complete just because the PR is open.
 
+   Write the complete PR description before opening the PR. Editing the
+   description later re-runs CI, and GitHub cancels the run already in progress.
+   Since #987, completion judges only the newest run of each check, so a replaced
+   run no longer blocks it. The re-run still costs a full CI cycle. Do not re-run a
+   cancelled PR run after the PR has merged: its develop-order check then fails
+   because develop has moved, and that failure becomes the newest run.
+
 4. After merging, wait for the push CI on the merged commit, verify the issue's
    acceptance criteria, then run:
 
@@ -75,7 +82,10 @@ tracked `CONTRIBUTING.md`, this document and `scripts/`.
    ```
 
    Complete verifies the exact issue branch head, PR base, merged state,
-   fetched develop ancestry and all reported checks on the current PR. For the
+   fetched develop ancestry and the newest run of every check reported on the
+   current PR. GitHub keeps older runs of a check on the same commit (for
+   example a run cancelled because a newer one started); those are ignored. If
+   two runs of a check started at the same time, the failing one counts. For the
    merged commit it requires successful push runs for `ci.yml`, `codeql.yml` and
    `gitleaks.yml`, and successful `PR checks` and other checks in those push suites.
    Other push workflows also must succeed. A different release PR or background
