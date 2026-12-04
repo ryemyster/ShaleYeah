@@ -93,6 +93,49 @@ test('unmerged, mismatched and failed PRs cannot clear an active issue', (t) => 
   assert.deepEqual(f.data.closed, []);
 });
 
+// #987: editing a PR body re-runs CI and cancels the in-flight run, but GitHub keeps the
+// cancelled run's entries on the PR. Only the newest run of each check decides.
+const run = (conclusion, startedAt, status = 'COMPLETED') =>
+  ({ name: 'PR checks', status, conclusion, startedAt, completedAt: status === 'COMPLETED' ? startedAt : null });
+
+test('a failed check superseded by a later successful run of the same check does not block completion', (t) => {
+  const f = fixture(t); f.api.start(1, 'first'); f.commit(); f.merge();
+  f.data.pr.statusCheckRollup = [
+    run('FAILURE', '2026-12-04T03:00:00Z'),
+    { name: 'Workspace checks', status: 'COMPLETED', conclusion: 'CANCELLED', startedAt: '2026-12-04T03:00:00Z' },
+    run('SUCCESS', '2026-12-04T03:05:00Z'),
+    { name: 'Workspace checks', status: 'COMPLETED', conclusion: 'SUCCESS', startedAt: '2026-12-04T03:05:00Z' },
+  ];
+  assert.equal(f.api.complete(10).issue, 1);
+  assert.equal(f.api.status().active, null);
+});
+
+test('the newest run decides: a later failure or a pending rerun still blocks completion', (t) => {
+  const f = fixture(t); f.api.start(1, 'first'); f.commit(); f.merge();
+  for (const rollup of [
+    [run('SUCCESS', '2026-12-04T03:00:00Z'), run('FAILURE', '2026-12-04T03:05:00Z')],
+    [run('SUCCESS', '2026-12-04T03:00:00Z'), run(null, '2026-12-04T03:05:00Z', 'IN_PROGRESS')],
+    [{ name: 'Workspace checks', status: 'COMPLETED', conclusion: 'SUCCESS', startedAt: '2026-12-04T03:00:00Z' }],
+    // Same start time (or none): the failing run wins the tie.
+    [run('FAILURE', '2026-12-04T03:00:00Z'), run('SUCCESS', '2026-12-04T03:00:00Z')],
+    [{ name: 'PR checks', status: 'COMPLETED', conclusion: 'SUCCESS' }, { name: 'PR checks', status: 'COMPLETED', conclusion: 'FAILURE' }],
+    // A queued re-run has not started; an unknown or zero start time counts as newest.
+    [run('SUCCESS', '2026-12-04T03:00:00Z'), { name: 'PR checks', status: 'QUEUED', conclusion: null, startedAt: null }],
+    [run('SUCCESS', '2026-12-04T03:00:00Z'), run(null, '0001-01-01T00:00:00Z', 'QUEUED')],
+    // A finished, passing run with no start time cannot hide an older failure.
+    [run('FAILURE', '2026-12-04T03:00:00Z'), { name: 'PR checks', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+    // Same job name in two workflows: a later pass in one cannot hide a failure in the other.
+    [{ ...run('SUCCESS', '2026-12-04T03:00:00Z'), workflowName: 'CI' },
+      { ...run('FAILURE', '2026-12-04T03:00:00Z'), name: 'lint', workflowName: 'Docs' },
+      { ...run('SUCCESS', '2026-12-04T03:05:00Z'), name: 'lint', workflowName: 'Release' }],
+  ]) {
+    f.data.pr.statusCheckRollup = rollup;
+    assert.throws(() => f.api.complete(10), /check/i);
+  }
+  assert.equal(f.api.status().active.issue, 1);
+  assert.deepEqual(f.data.closed, []);
+});
+
 test('missing or pending merged-commit CI fails closed; offline preserves receipt', (t) => {
   const f = fixture(t); f.api.start(1, 'first'); f.commit(); f.merge();
   for (const checks of [[], [{ name: 'PR checks', status: 'in_progress', conclusion: null }],
