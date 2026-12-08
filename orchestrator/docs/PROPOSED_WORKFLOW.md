@@ -182,6 +182,7 @@ flowchart TB
     end
     Reviewer["HITL: each domain owner on exact specialist work and action"]
     Checks["Eval placements: dispatch, source, output, handoff, synthesis and execution"]
+    Tools["Independent per-employee qualified MCP attachment policies"]
     Owner <-->|Conversation, status questions, clarification and direction| COS
     Triggers -->|Bounded standalone run, no coordinator required| Foundation
     Triggers -->|Bounded standalone run, no coordinator required| Engineering
@@ -216,14 +217,18 @@ flowchart TB
     Reviewer -.-> Foundation
     Reviewer -.-> Engineering
     Reviewer -.-> Synthesis
+    Tools -.->|Selected tools, config revisions and effective capability refs| Foundation
+    Tools -.->|Selected tools, config revisions and effective capability refs| Engineering
+    Tools -.->|Selected tools, config revisions and effective capability refs| Synthesis
+    Tools -.->|Chief of Staff has its own permissions, no inherited worker credentials| COS
     Checks -.-> Supervisor
     QA -.->|Observed checks at required input and output boundaries| Engineering
     QA -.->|Immutable defects remain visible| Synthesis
 ```
 
 Arrows represent artifact flow through the supervisor, not direct calls or shared
-private memory between employees. Every worker calls only its configured paired
-MCP backend. Independent authorized branches may proceed while another awaits
+private memory between employees. Every worker uses its default paired MCP and any additional
+owner-configured tools allowed by its own qualified harness bindings. Independent authorized branches may proceed while another awaits
 review; dependent work waits for current prerequisites and the required review.
 Planning feedback creates a new scoped revision with finite follow-ups, rather
 than an unlimited Development/Infrastructure cycle.
@@ -233,6 +238,22 @@ the diagram readable. The signal path includes Synthesis roles as well. All
 scheduling and signal delivery remains proposed implementation work. The two
 reactive diagrams above cover employee-originated runs; the following sequences
 cover owner-originated fleet work.
+
+## Additional MCP tools in organizational work
+
+Each employee can have a different permitted set of additional MCP tools.
+Chief of Staff delegates against current effective qualified capabilities, not an
+assumption that every role has every server. It can also use its **own** approved
+attachments. It cannot grant a tool to a worker or inherit that worker's access.
+The [shared attachment proposal](../../docs/proposed-mcp-tools.md) defines the
+mechanism and the milestone issues, including [#1010](https://github.com/ryemyster/ShaleYeah/issues/1010).
+
+Assignments, work and signals retain the relevant binding/schema/qualification
+revision and allowed tool/source identity. Required tool loss, revocation or
+schema change blocks affected dependencies and requests correction/requalification;
+optional failures are explicit. Current exact specialist review and any protected
+external operation remain enforced where the action executes. These are proposed
+behaviors, not an existing generic tool-loader service.
 
 ## Information crossing each handoff
 
@@ -244,6 +265,7 @@ versioned referenced artifacts, not extra fields added to employee 0.1.0.
 
 | Producer → recipient | Information passed | Gate before the recipient may use it |
 | --- | --- | --- |
+| Owner tool configuration → employee harness / Chief of Staff capability view | Current server/tool namespace, selected schema/profile/qualification and config revisions, required/optional capabilities, narrowed scope and health; no credential value | Approved per-principal binding and current rights; discovery is not domain or approval authority |
 | Independent autonomous run → Chief of Staff / owner | Stable signal/delivery ID, scoped employee/run/task/revision, status, causal and permitted work/source/eval/review refs, blocker and allowed next action | Authenticated origin, authorized subscription, dedup/revision/cancellation and current-state reconciliation; direct owner delivery works without coordinator |
 | Owner conversation → Chief of Staff → specialist harness | Status question, clarification/correction or permitted follow-up with exact task refs | Read-only questions do not mutate active work; new instructions are serialized/revisioned, and review decisions still use the exact backend interface |
 | Owner → Chief of Staff | Question, completion criteria, customer/asset scope, permitted sources/revisions, required roles/reviewers, budgets and deadline | Validate identity, scope, finite limits, source access and acceptance profile; HITL for unresolved plan/authority choices |

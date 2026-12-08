@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #690: Native configured employee with current source hooks, durable private context, actual-output qualification, original specialist review/limits/dissent and separate exact human review/resume. Preserve all three business purposes through named Decision tools. Delete the generic dispatcher, keyword planner, old inline YAML/reference and shape-only MCP/eval tests. Keep initial R1 bytes and record R2 metadata/provenance-control timing honestly.
 - #722: Use the installed modern MCP client with a private credential-file reference, bounded calls and validated structured results; remove copied session initialization/serialization and correct the `/mcp` endpoint. Role reasoning and later employee qualification remain separately owned.

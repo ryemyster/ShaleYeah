@@ -71,6 +71,25 @@ scoped assignment. Private chats, credentials and approval grants are excluded.
 A reviewed product is reauthorized for the recipient; review alone grants no
 cross-employee or cross-customer access.
 
+## Additional owner-provided MCP tools
+
+The paired **Decision MCP** remains the default role backend. The target
+also lets this employee attach multiple qualified existing MCP servers and select
+their namespaced tools through owner configuration. This is a confirmed gap:
+today the factory has a fixed tool list and a compatible endpoint replacement
+path. The [shared attachment proposal](../../../docs/proposed-mcp-tools.md)
+defines the common loader, credentials, discovery, allowed tools, qualification,
+revocation and authority behavior; this role adopts it through [#1009](https://github.com/ryemyster/ShaleYeah/issues/1009).
+
+The same tool-binding revision applies to conversational, autonomous and delegated
+runs. Compatible additions should need configuration rather than edits to this
+agent's source. New protocol/auth/normalization profiles need an explicitly
+reviewed adapter. Unknown metadata or returned text cannot widen source rights,
+change this role's meaning or bypass `prepare_investment_review` / `record_investment_packet`. Required
+tool loss/schema change blocks affected work; optional failures remain visible.
+An external protected command stays unavailable unless its executing authority
+can be enforced and qualified.
+
 ## Proposed topology
 
 ```mermaid
@@ -83,6 +102,8 @@ flowchart TB
     Context["Employee-private bounded context and turn references"]
     Backend["Decision MCP: evidence and bounded analysis"]
     Sources["Authorized exact source revisions"]
+    ToolPolicy["Per-employee MCP bindings: selected tools, schemas and current grants"]
+    Extra["Additional owner-provided qualified MCP servers"]
     Reviewer["HITL: Enrolled investment owner or committee reviewer"]
     Check["Eval placement: actual-output checks and independent judgment"]
     Stored["Exact authorized private work and receipt"]
@@ -95,7 +116,11 @@ flowchart TB
     Host <-->|Authorized turns and bounded continuation| Agent
     Agent -->|Reconsider within finite run limits| Agent
     Host <-->|Reauthorize on each turn and restart| Context
-    Agent <-->|Typed tool requests and observations| Backend
+    Host -->|Pin current tool/config qualification and bounded disclosure| ToolPolicy
+    ToolPolicy -->|Allowed namespaced tools, never credentials| Agent
+    Agent <-->|Extra tool requests through the guarded harness client| Extra
+    ToolPolicy -->|Separate principal/server rights and credentials| Extra
+    Agent <-->|Default typed role tools and observations| Backend
     Backend <-->|Source refs, exact bytes and current rights| Sources
     Agent -.->|Actual candidate and minimized evidence| Check
     Check -.->|Version-bound required results| Backend
@@ -129,6 +154,7 @@ sequenceDiagram
     participant A as Investment Chair
     participant M as Decision MCP
     participant S as Authorized source revisions
+    participant X as Additional qualified MCP tools
     actor R as Enrolled human reviewer
     alt Organization conversation through Chief of Staff
         O->>C: Question, clarification or follow-up for the organization
@@ -143,8 +169,20 @@ sequenceDiagram
     H->>A: Same employee harness, bounded assignment and permitted context
     loop Native ADK reasoning and tool loop within run limits
         A->>A: Reason about goal, choose evidence/tool or ask a clarification
-        A->>M: Typed bounded tool request under current authority
-        M-->>A: Observed facts, source refs, limitations or explicit failure
+        alt Default paired role tool
+            A->>M: Typed bounded tool request under current authority
+            M-->>A: Observed facts, source refs, limitations or explicit failure
+        else Selected additional MCP tool
+            A->>H: Server-qualified tool ID and typed arguments
+            H->>H: Validate current binding, schema, grant, limits and required authority
+            alt Binding and exact operation are currently permitted
+                H->>X: Guarded call with separate server credential
+                X-->>H: Bounded result, provenance or explicit failure
+                H-->>A: Permitted observation with origin and configuration refs
+            else Required qualification or exact action authority is missing
+                H-->>A: Blocked capability or HITL pending, no external dispatch
+            end
+        end
         A->>A: Reconsider plan, continue or stop with a scoped outcome
     end
     A->>M: Read exact inputs needed for the proposed work
@@ -230,13 +268,15 @@ stateDiagram-v2
     state running {
         [*] --> InputCheck
         state "P1 input and context check" as InputCheck
+        state "P1 current MCP bindings, schemas and allowed tools" as ToolsCheck
         state "Investment Chair reads exact evidence" as Evidence
         state "Reconcile diligence, supplied bid limits and portfolio fit" as Analysis
         state "P2 actual-output checks and P3 judgment" as Quality
         state "Prepare exact review packet" as Packet
         state "P4 revalidate and execute private action" as Execute
         state "Harness emits scoped status and review signals" as Signal
-        InputCheck --> Evidence: Reviewed diligence, mandate, economics and exposure
+        InputCheck --> ToolsCheck: Scoped task and current tool policy revision
+        ToolsCheck --> Evidence: Reviewed diligence, mandate, economics and exposure
         Evidence --> Analysis: Current source refs, units and limitations
         Analysis --> Evidence: Agent selects another authorized tool within limits
         Analysis --> Signal: Progress, blocker or review-needed observation
@@ -250,6 +290,7 @@ stateDiagram-v2
     Execute --> completed: Current bindings and idempotent private receipt
     awaiting_review --> blocked: Changes requested or rejected, reasons retained
     InputCheck --> blocked: Missing or unauthorized input
+    ToolsCheck --> blocked: Required tool, grant, schema or qualification unavailable
     Quality --> blocked: Required check or judge nonpassing or unavailable
     Execute --> blocked: Stale source, review, policy or qualification
     blocked --> assigned: Corrected assignment or product revision, fresh authority
@@ -295,7 +336,7 @@ advancing downstream work. Protected execution stops when audit is unavailable.
 
 | Placement | What needs checking | Judge / failure behavior |
 | --- | --- | --- |
-| P1 before evidence use | Conversation continuity or opted-in trigger identity, deduplication, scope, required inputs, current rights, exact revision, freshness, context and budget limits | Deterministic trusted host/backend checks; gaps block the affected work |
+| P1 before evidence use | Conversation continuity or opted-in trigger identity, deduplication, current additional-tool binding/schema qualification, scope, required inputs, rights, revision, freshness, context and finite limits | Deterministic trusted host/backend checks; gaps block the affected work |
 | P2 after analysis and actual final output | Original specialist work/request/decision hashes, current enrollment/policy, mandate arithmetic, price/cost bounds, portfolio fractions and actual output | Independent deterministic references and installed role gates; mandatory failures block qualification |
 | P3 before readiness for human review | Investment owner or committee judges trade-offs, mandate suitability, unresolved dissent and whether to proceed; domain questions return to their specialist | Domain professional; optional independent model judge for an approved qualitative rubric only; model score cannot waive a hard failure |
 | HITL before protected action | Exact input/work/context/policy/eval revision and action | Enrolled investment owner or committee reviewer; request changes, reject or approve through the separate reviewer interface |

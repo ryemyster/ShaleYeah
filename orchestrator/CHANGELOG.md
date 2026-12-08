@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Document the proposed end-to-end topology, specialist and pilot sequences, state/data handoffs, HITL, judge and eval placements, and revision/restart paths. The package remains a coordination stub.
+- Document the proposed end-to-end topology, specialist and pilot sequences, additional per-employee MCP tools, state/data handoffs, HITL, judge and eval placements, and revision/restart paths. The package remains a coordination stub.
 
 ### Changed
 

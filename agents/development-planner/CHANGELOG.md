@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #687 regression: independently qualify reordered option membership while retaining supplied scheduling priority and source progress comparison order; preserve the original frozen research labels.
 

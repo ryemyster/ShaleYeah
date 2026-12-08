@@ -89,6 +89,7 @@ dispositions for an authenticated human owner. An exception retains the original
 | Employee workflows, data, context, evaluations and human review | [Employee role matrix](docs/employee-role-matrix.md) |
 | Current topology and boundaries | [docs/topology.md](docs/topology.md) |
 | Proposed topology, per-agent sequences/states, HITL, judges and eval placements | [Workflow diagram set](docs/proposed-topology.md) |
+| Bring existing additional MCP servers and select tools per employee | [Proposed MCP attachment mechanism](docs/proposed-mcp-tools.md) |
 | Local reference setup and qualified deployment limits | [Deployment support](docs/deployment-support.md) |
 | MVP delivery order and acceptance gates | [docs/mvp-release-plan.md](docs/mvp-release-plan.md) |
 | Contributing and branch workflow | [CONTRIBUTING.md](CONTRIBUTING.md) |
