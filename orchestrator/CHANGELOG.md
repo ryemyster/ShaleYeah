@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed end-to-end topology, specialist and pilot sequences, state/data handoffs, HITL, judge and eval placements, and revision/restart paths. The package remains a coordination stub.
+
 ### Changed
 
 - #984: add a `lint` script (Biome), so `noExplicitAny` and the formatter are enforced here like every other TypeScript package; record the (empty) maintainability baseline.

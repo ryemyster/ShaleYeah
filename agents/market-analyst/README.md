@@ -1,5 +1,8 @@
 # Market Analyst
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Mercatus Analyticus helps a commercial owner compare dated benchmark and regional
 realized prices, inspect unit conversions and prepare explicit price scenarios.
 All calculations come from the separate [Market MCP backend](../../servers/market).

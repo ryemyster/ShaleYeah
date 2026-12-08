@@ -1,5 +1,8 @@
 # Geologist ADK Agent
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 **Marcus Aurelius Geologicus** — the ShaleYeah fleet's geological analyst.
 
 Tier 2 ADK/Python intelligence layer over the [`servers/geowiz`](../../servers/geowiz) Tier 1 MCP server. Accepts natural-language geological goals, reasons over 9 domain tools via MCP/HTTP, and returns synthesized answers.

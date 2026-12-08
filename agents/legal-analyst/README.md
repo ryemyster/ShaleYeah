@@ -1,5 +1,8 @@
 # Legal Analyst
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Legatus Juridicus prepares a cited requirement/exception memo for a human legal reviewer. It reads the actual supplied provisions, compares declared jurisdiction and effective-date scope, and proposes issues through the independent [Legal MCP backend](../../servers/legal/README.md).
 
 The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. The employee loads source detail when needed and uses its own scoped working context. A separately enrolled human reviews exact source, memo, context and evaluation revisions before a private advisory record can be saved.

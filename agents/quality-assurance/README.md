@@ -1,5 +1,8 @@
 # Quality-assurance employee
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Testius Validatus helps a data professional find defects in oil-and-gas inputs,
 explain the evidence and prepare the next review decision. A failed data check
 is useful work: the employee must report it accurately instead of making the

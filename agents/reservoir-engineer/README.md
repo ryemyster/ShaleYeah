@@ -1,5 +1,8 @@
 # Reservoir Engineer employee
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Lucius Technicus Engineer helps a reservoir engineer reconcile production evidence
 and compare declared decline-curve alternatives. It preserves well/completion
 identities, operating assumptions, source revisions, units, history coverage and

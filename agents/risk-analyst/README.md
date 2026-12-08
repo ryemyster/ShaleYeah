@@ -1,4 +1,7 @@
 # Risk Analyst
+
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
 Gaius Probabilis Assessor prepares a source-linked appraisal of declared downside scenarios for a human risk owner. The employee reads a risk register, operator risk policy and complete joint scenarios through the independent [Risk Analysis backend](../../servers/risk-analysis/README.md).
 
 The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. It loads exact evidence when needed, retains its own scoped working context and calls bounded tools. An enrolled human reviews the exact inputs and work before a private record can be saved.
