@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #681: replace the copied TypeScript employee with a native ADK/Python factory and installed context/provider/client/review helpers. Delete package/config/source/TS tests, generated outputs and the workspace importer.
 - #681: preserve exact source/work/review context across restart; grade actual returned forecasts with ten mandatory metrics over 21 frozen cases and eight independent synthetic references. Initial labels are provisional and cannot grant professional authority.

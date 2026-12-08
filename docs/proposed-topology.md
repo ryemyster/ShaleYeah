@@ -106,6 +106,7 @@ flowchart TB
     Boundary["Per-unit trust and data boundary: current rights, exact sources, review, qualification and audit"]
     Data["Authorized operator exports or qualified source connectors"]
     Context["Employee-private context and explicitly reviewed shared refs"]
+    Tools["Per-employee qualified additional MCP bindings and guarded clients"]
     Eval["Eval placements: intake, returned work, handoff, action and offline regression"]
     Owner -->|Question, limits and permitted sources| Clients
     Clients -.->|Standalone specialist access remains available| Specialists
@@ -119,6 +120,8 @@ flowchart TB
     COS <--> State
     COS -->|Independent child assignments and allowed artifact refs| Specialists
     Specialists <-->|Scoped refs, not merged private chats| Context
+    Tools <-->|Selected namespaced tools and permitted observations| Specialists
+    COS <-->|Its own separately permitted additional tools| Tools
     Specialists --> Boundary
     Boundary <-->|Only installed, authorized source adapters| Data
     Owner <-->|Separate exact-revision HITL interface| Boundary
@@ -131,6 +134,19 @@ imports of another agent's code. The trust box is a responsibility in every unit
 not a mandatory central service. Connector adoption varies by backend: operator
 exports and authorized normalization remain explicit where a live connector is
 not qualified. Credentials stay with the executing host/backend.
+
+## Additional MCP tools per employee
+
+The owner may already have MCP servers. The proposed harness must let each domain
+employee and Chief of Staff attach multiple qualified servers, select permitted
+tools and change compatible bindings through configuration. The default paired
+backend remains available. Compatible replacement support is already present;
+additive per-employee tool configuration is a confirmed gap. See the
+[attachment mechanism, diagrams and milestone issue map](proposed-mcp-tools.md).
+
+Employee discovery (#830), data connectors (#817), employee MCP access (#821) and
+an employee's additional MCP tool bindings are separate boundaries. A discovered
+tool does not acquire source rights, domain qualification or approval authority.
 
 ## Specialist map
 

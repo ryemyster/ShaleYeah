@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - Research employee (#688): current source snapshots, exact UTF-8 citations, coverage/dates/duplicates/disagreements, installed native context/evaluation and separately enrolled private human review. Delete generic wrappers, inline shape-only evaluation and the server model-synthesis/output-path runtime; retain host collection and both source-bound tool purposes. Provisional synthetic qualification grants no professional, investment, publication or memory authority.
 
