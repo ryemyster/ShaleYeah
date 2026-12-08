@@ -1,5 +1,8 @@
 # Development Planner
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 The Development Planner compares development options from supplied activities, dependencies, resource calendars, readiness constraints and quoted costs. It tracks dated reported progress, safety and quality without treating absent reports as zero. The human asset owner decides which plan to adopt.
 
 It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)**. A native ADK agent loads source sections and tool details as needed; the separate [Development MCP backend](../../servers/development/README.md) calculates bounded schedules and exact quoted amounts. The agent proposes cited observations and questions. Current source access, retained private context, installed evaluation and a separate human review bind the exact result before recording.

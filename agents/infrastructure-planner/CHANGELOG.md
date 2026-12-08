@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
 ### #689
 
 - Add source-bound native Infrastructure work with exact capacity/unit, declared map coverage, quoted costs and source requirement reconciliation.

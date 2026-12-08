@@ -1,5 +1,8 @@
 # Infrastructure Planner
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 The Infrastructure Planner prepares source-bound capacity, geographic coverage, quoted cost and requirement alternatives for a qualified planning owner. It compares explicitly available capacity with supplied peak demand and preserves missing evidence, source dates and conflicts.
 
 It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)** using native ADK, installed model/context/evaluation/review components and the independent [Infrastructure MCP](../../servers/infrastructure/README.md). The agent proposes literal cited observations; a separate enrolled human reviews the exact result before private recording.

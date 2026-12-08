@@ -1,6 +1,8 @@
 # Changelog — Market Analyst ADK Agent
 
 ## [Unreleased]
+
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 - #684: Adopt shared configured native runtime, current source/private context,
   declarative twelve-gate scorecard, actual final-output grading and the common
   review supervisor. Bind exact work/scenarios to installed qualification and a

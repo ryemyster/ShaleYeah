@@ -1,5 +1,9 @@
 # @shaleyeah/orchestrator
 
+See the [proposed end-to-end workflow](docs/PROPOSED_WORKFLOW.md) for the
+fleet topology, two-role pilot, specialist handoffs, state transitions, HITL,
+judge responsibilities and eval placements.
+
 This package is a stub for optional coordination. Its only export is
 `ORCHESTRATOR_VERSION = "0.1.0"`; it has no workflow, employee endpoint or deal
 analysis client.

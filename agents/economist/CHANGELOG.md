@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
 - #680: run Google's real local custom-metric handler without its credential-dependent cloud facade. Keep the strict two-provider gate, reject remote metrics, pin the private test-only SDK seam and record input hashes. Actual hosted traces pass without credentials; a changed returned value is rejected.
 
 - #680: pin the agents-cli 1.3.1 grading SDK compatibility set independently from production runtime dependencies. Keep actual native trace grading mandatory when upstream SDK releases change.

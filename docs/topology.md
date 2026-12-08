@@ -1,5 +1,9 @@
 # Shale Yeah Topology
 
+For the proposed per-agent and end-to-end information flows, see the
+[workflow diagram set](proposed-topology.md). The proposal labels planned
+coordination separately from current implementation.
+
 This document describes the target topology and unit boundaries. The accepted
 decision is [ADR 0001](adr/0001-durable-employee-contracts.md); current implementation
 and gaps are described in [ARCHITECTURE.md](ARCHITECTURE.md).

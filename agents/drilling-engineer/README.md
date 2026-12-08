@@ -1,5 +1,8 @@
 # Drilling Engineer
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Perforator Maximus prepares supplied drilling options and an evidence packet for a human drilling engineer. It checks design revisions, measured depth (MD) and true vertical depth (TVD), units and reference datums; reconciles quoted costs and sequential schedule phases; and surfaces hazards, missing evidence and offset applicability through the independent [Drilling MCP](../../servers/drilling/README.md).
 
 The mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK specialist loads source detail on demand and keeps private scoped working context. A separately enrolled engineer reviews the exact packet before private recording.
