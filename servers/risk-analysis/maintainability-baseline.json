@@ -1,0 +1,40 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadRiskBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 16
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/joint-scenarios.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "parseJointRiskInputs",
+			"score": 19
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "RiskAssessmentError(\"configuration\")",
+			"score": 28
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

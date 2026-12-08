@@ -1,5 +1,8 @@
 # Reporter employee
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Scriptor Reporticus Maximus helps an oil-and-gas team turn reviewed specialist
 work into a report for an explicit audience. It keeps numbers, units, assumptions,
 missing evidence and source revisions visible so the owner can review the result.

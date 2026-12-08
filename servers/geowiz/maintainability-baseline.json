@@ -1,0 +1,28 @@
+{
+	"entries": [
+		{
+			"file": "src/formation-synthesis.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "annotateLAS",
+			"score": 17
+		},
+		{
+			"file": "src/source-tools.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "sources.withSnapshot(…)",
+			"score": 24
+		},
+		{
+			"file": "src/tools/las-parse.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "parseLASFile",
+			"score": 47
+		},
+		{
+			"file": "src/tools/las-review.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "reviewLAS",
+			"score": 62
+		}
+	]
+}

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
 - #542: native ADK role, BYO profiles and external MCP, own durable context, configured job-quality grading and exact human disposition supervision. Preserve FAIL/UNTESTED/ERROR and zero/count evidence; delete package/config/copied TypeScript loop/client/tests and stale workspace entry. Provisional fixture labels do not establish field accuracy or professional acceptance.
 
 

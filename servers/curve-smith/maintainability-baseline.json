@@ -1,0 +1,46 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadForecastBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 16
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/forecast-service.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "load",
+			"score": 28
+		},
+		{
+			"file": "src/forecast-service.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "packet.history.wells.map(…)",
+			"score": 16
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "ProductionForecastError(\"configuration\")",
+			"score": 28
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

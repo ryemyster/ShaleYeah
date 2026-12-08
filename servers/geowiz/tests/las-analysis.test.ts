@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { assessDataQuality, performFormationAnalysis, processMultiFormatWellLog } from "../src/index.js";
+import { assessDataQuality, performFormationAnalysis, processLASWellLog } from "../src/index.js";
 
 function fixture({ unit = "G/C3", parameters = "", values = ["2.65", "2.485", "-999.25"] } = {}) {
 	return `~V\nVERS. 2.0\nWRAP. NO\n~W\nSTRT.FT 1000\nSTOP.FT 1001\nSTEP.FT 0.5\nNULL. -999.25\nWELL. CONTROL\n~C\nDEPT.FT : measured depth\nRHOB.${unit} : density\nNPHI.PU : neutron response\n~P\n${parameters}\n~A\n1000 ${values[0]} 0\n1000.5 ${values[1]} -999.25\n1001 ${values[2]} 12\n`;
@@ -154,7 +154,7 @@ test("all reference tools inspect the same approved bytes; accuracy stays unknow
 		const quality = Reflect.apply(assessDataQuality, undefined, [
 			{ filePath, dataType: "las", thresholds: { completeness: 0.8, accuracy: 0.85 } },
 		]);
-		const logs = await processMultiFormatWellLog({ filePath, format: "las" });
+		const logs = processLASWellLog({ filePath });
 		assert.equal(quality.metrics.completeness, 2 / 3);
 		assert.equal(quality.metrics.accuracy, null);
 		assert.equal(quality.passesThresholds, false);

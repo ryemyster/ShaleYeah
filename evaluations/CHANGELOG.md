@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #813: the `geologist.tool_boundary` registry accepts only `analyze_geowiz_formation`, `assess_geowiz_quality` and `process_geowiz_well_logs`; a profile cannot expect a call to a removed Geologist tool.
+
 - #690: Register Investment actual-output parsing, installed qualification and fifteen mandatory common/role gates. Independently check supplied numerical/mandate consistency, original specialist review/scope/hashes, dissent, citations and authority; keep the initial 42 case judgments unchanged and add the common provenance control in documented R2.
 
 - #688: register immutable Research source/citation/coverage/retrieval/authority floors, strict actual-output parsing and exact qualification binding. Independent UTF-8/source metadata checks and provisional frozen controls remain separate from professional truth.

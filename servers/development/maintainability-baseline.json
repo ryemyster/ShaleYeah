@@ -1,0 +1,76 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadDevelopmentBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 30
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "inputIssues",
+			"score": 125
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fits",
+			"score": 40
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "schedule",
+			"score": 22
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "map(…)",
+			"score": 21
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "plan.activities.map(…)",
+			"score": 17
+		},
+		{
+			"file": "src/development-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "map(…)#2",
+			"score": 19
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "DevelopmentServiceError(\"configuration\")",
+			"score": 31
+		},
+		{
+			"file": "tests/fixtures/native-child.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "safePhases",
+			"score": 42
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 16
+		}
+	]
+}

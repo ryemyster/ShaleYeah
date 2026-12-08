@@ -2,7 +2,7 @@
 
 **Marcus Aurelius Geologicus** — Tier 1 geological analysis MCP server.
 
-Tool server exposing nine domain operations, model-profile discovery, two source queries and two review preparation/status operations over the Model Context Protocol. It maintains HTTP transport sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. Advertised input formats require their own source/format qualification; see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
+Tool server exposing four LAS well-log operations, model-profile discovery, two source queries and two review preparation/status operations over the Model Context Protocol. It maintains HTTP transport sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. LAS 2 (Log ASCII Standard, the common text format for well logs) is the only input format it reads today. Other formats return `unsupported_capability` until each has a reviewed format profile (#852); see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
 
 ---
 
@@ -78,18 +78,20 @@ Live/domain performance and other formats remain separate acceptance work.
 | Tool | Input formats | LLM call |
 |------|--------------|----------|
 | `analyze_formation` | Approved numeric unwrapped LAS 2.0 | Optional configured Gemini/Anthropic review note; measurements remain deterministic |
-| `process_gis` | Unsupported at current source boundary | No — source/format qualification remains |
-| `process_well_logs` | Approved LAS snapshot; other formats declined | No — source/format qualification remains |
-| `assess_quality` | Approved LAS snapshot; observed sample completeness, unknown accuracy | No |
-| `process_access_database` | Unsupported at current source boundary | No — source/format qualification remains |
-| `process_document` | Unsupported at current source boundary | No — source/format qualification remains |
-| `process_seismic_data` | Unsupported at current source boundary | No — source/format qualification remains |
-| `process_aries_database` | Unsupported at current source boundary | No — source/format qualification remains |
+| `process_well_logs` | Approved LAS snapshot (`format`: `auto` or `las`) | No |
+| `assess_quality` | Approved LAS snapshot (`dataType`: `las`); observed sample completeness, unknown accuracy | No |
 | `prepare_review`, `get_review_status` | Exact private review packet / scoped checkpoint | No model; human decision uses a separate operator interface |
 | `save_finding` | Current exact packet/grant references | No model; authenticated human grant and transactional SQLite save |
 | `get_model_profile` | Empty object | No — authenticated discovery without keys/references |
 | `fetch_source` | Approved source ID | No — verified canonical provenance, no private paths |
 | `get_source_status` | Approved source ID | No — real permission/byte/revision/freshness checks |
+
+**Why there are no GIS, seismic, document, Access or ARIES tools.** Earlier
+versions listed tools for those formats that could only refuse, and shipped
+parsers that returned made-up demo records. A model that sees a tool will try
+to call it, so those tools were removed (#813). A source in any other format
+returns `unsupported_capability`, never demo data. Issue #852 decides which
+formats come back, each with its own reviewed format profile and tests.
 
 File reads need a separate server-owned source grant and audit; see
 [DATA_SOURCES.md](docs/DATA_SOURCES.md). Caller-supplied `outputPath` writes are
@@ -117,8 +119,13 @@ pnpm build        # TypeScript compile
 pnpm start:http   # configured local HTTP example, after build/private setup
 pnpm test         # all test suites
 pnpm type-check   # tsc --noEmit
-pnpm lint         # Biome
+pnpm lint         # Biome (explicit `any` is an error)
 ```
+
+From the repository root, `pnpm maintainability` also checks this package's function
+complexity against [`maintainability-baseline.json`](maintainability-baseline.json)
+(4 existing entries, limit 15) and looks for new copy-paste. See the
+[maintainability gate](../../docs/ci.md#maintainability-gate).
 
 ---
 

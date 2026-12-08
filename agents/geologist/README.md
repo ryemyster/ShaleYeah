@@ -1,12 +1,15 @@
 # Geologist ADK Agent
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 **Marcus Aurelius Geologicus** — the ShaleYeah fleet's geological analyst.
 
 Tier 2 ADK/Python intelligence layer over the [`servers/geowiz`](../../servers/geowiz) Tier 1 MCP server. Accepts natural-language geological goals, reasons over 9 domain tools via MCP/HTTP, and returns synthesized answers.
 
 ## What It Does
 
-Geologist turns geological diligence requests into the right Geowiz MCP tool call, sends structured data-processing inputs to the backend, and explains the returned formation, GIS, seismic, document, or data-quality result.
+Geologist turns geological diligence requests into the right Geowiz MCP tool call, sends structured inputs to the backend, and explains the returned well-log observations, formation review or data-quality result. It works from LAS 2 well logs today and says plainly when a request needs a format it cannot read.
 
 It exists so the fleet has one specialist for subsurface evidence and geological context while keeping persistence actions, such as saving a finding, behind explicit confirmation.
 
@@ -89,19 +92,24 @@ qualification; see [deployment limits](docs/DEPLOYMENT.md).
 
 ## Tools
 
+These are the exact tool names the model sees. Each one calls one Geowiz MCP tool.
+
 | Tool | What it does | Type | HITL |
 |------|-------------|------|------|
-| `geologist.analyze_formation` | Approved LAS observations, explicit density assumptions and missing geological evidence | query | No |
-| `geologist.process_gis` | GIS spatial analysis (.shp, .geojson, .kml) | query | No |
-| `geologist.process_well_logs` | Multi-format well log processing | query | No |
-| `geologist.assess_quality` | Data quality scoring | query | No |
-| `geologist.process_access_database` | Access DB / petroleum data extraction | query | No |
-| `geologist.process_document` | Geological document parsing and extraction | query | No |
-| `geologist.process_seismic_data` | SEG-Y seismic interpretation | query | No |
-| `geologist.process_aries_database` | ARIES reserves database processing | query | No |
+| `geowiz_backend_status` | Report which Geowiz backend this employee is configured to use | query | No |
+| `plan_geowiz_tool_call` | Pick the Geowiz tool for a file type; non-LAS types come back `unsupported_capability` | query | No |
+| `analyze_geowiz_formation` | Approved LAS observations, explicit density assumptions and missing geological evidence | query | No |
+| `process_geowiz_well_logs` | Per-curve LAS observations (units, coverage, statistics), paged | query | No |
+| `assess_geowiz_quality` | Observed LAS completeness; accuracy stays unknown without reference data | query | No |
 | `prepare_geowiz_review` | Prepare an immutable evidence/assumptions/eval/action packet | command | Returns pending review; cannot approve |
 | `get_geowiz_review_status` | Read the authenticated employee's durable review checkpoint | query | No decision authority |
-| `geologist.save_finding` | Execute the exact reviewed private finding save in Geowiz SQLite | **command** | **Yes**, authenticated human grant plus ADK confirmation |
+| `save_geowiz_finding` | Execute the exact reviewed private finding save in Geowiz SQLite | **command** | **Yes**, authenticated human grant plus ADK confirmation |
+
+**Supported input today: LAS 2 well logs only.** GIS maps, seismic (SEG-Y),
+documents, Access and ARIES databases, DLIS and WITSML have no reviewed
+adapter. The Geologist says so (`unsupported_capability`) instead of guessing.
+Tools for those formats were removed in #813 because they could only refuse;
+#852 decides which formats return.
 
 ## HITL Boundary
 
@@ -139,6 +147,7 @@ Run these from `agents/geologist`.
 | Test project shape and MCP result boundaries | `uv run --frozen pytest -q` |
 | Syntax check | `uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py` |
 | Inspect ADK project | `agents-cli info` |
+| Maintainability gate (from the repository root) | `pnpm maintainability`: function size/complexity against [`maintainability-baseline.json`](maintainability-baseline.json) and new copy-paste; see the [gate](../../docs/ci.md#maintainability-gate) |
 | Run a live local task | Follow [the ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally) with backend and provider configured |
 | Grade source/policy fixtures | `uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/fixture-results.json` |
 | Qualify against frozen baseline | See the [reference qualification command](docs/LOCAL_TESTING.md#reference-qualification) for policy, baseline and tested SHA |

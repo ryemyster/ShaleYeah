@@ -4,6 +4,10 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #984: `noExplicitAny` is an error except in `src/mcp-server.ts` and `src/server-factory.ts` (Zod runtime interop) and the baselined `tests/model-provider.test.ts`; cognitive complexity (max 15) is reported and existing functions are recorded in `maintainability-baseline.json`.
+
+- **Breaking 0.5.0 API (#813):** remove `FileIntegrationManager`, `FileFormatDetector` and their record types, the `MCPServer.fileManager` property, and the LAS/GIS/Excel/SEG-Y parsers only they called. No server used them and most formats returned placeholder records. Drop `@turf/turf`, `exceljs`, `shapefile` and `xml2js`. `MIGRATION.md` lists the replacements (connector runtime plus server-owned reviewed parsers).
+
 - **Breaking 0.4 API (#692):** remove the complete unused custom employee runtime and its 66 exported values/types after native role adoption; publish the exact retirement/replacement list in MIGRATION.md. Remove displaced tests/worker and manifest script. Clean only this SDK output before compiling and inspect real packed artifacts; preserve supported MCP, model, domain, error, event, private-file and review APIs. No registry publication is performed.
 
 

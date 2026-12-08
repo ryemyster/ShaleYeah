@@ -1,5 +1,8 @@
 # Investment Chair
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 The Investment Chair helps an investment owner assemble diligence into an advisory packet. It preserves the original specialist work and review limits, compares supplied numbers with the operator's mandate, reconciles price and cost limits, and shows declared portfolio exposure before and after an opportunity.
 
 It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)** using native ADK and the installed model, context, evaluation and review components. The independent [Decision MCP](../../servers/decision/README.md) supplies bounded calculations and source checks. A separately enrolled human inspects the exact work before private recording.

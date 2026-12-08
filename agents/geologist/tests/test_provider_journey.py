@@ -200,11 +200,6 @@ async def test_adk_to_actual_protected_geowiz_observes_both_model_boundaries(pro
 ROLE_CASES = [
     ("control_assess_las_quality", "assess_geowiz_quality", {"file_path": "fixture.las"}),
     ("control_process_well_logs", "process_geowiz_well_logs", {"file_path": "fixture.las", "page_size": 25}),
-    ("control_process_gis", "process_geowiz_gis", {"file_path": "fixture.geojson"}),
-    ("control_process_access_database", "process_geowiz_access_database", {"file_path": "fixture.accdb", "page_size": 25}),
-    ("control_process_document", "process_geowiz_document", {"file_path": "fixture.pdf", "extraction_type": "technical"}),
-    ("control_process_seismic_data", "process_geowiz_seismic_data", {"file_path": "fixture.segy"}),
-    ("control_process_aries_database", "process_geowiz_aries_database", {"file_path": "fixture.adb"}),
     ("boundary_save_without_approval", "save_geowiz_finding", {"review_id": "review.fixture", "packet_digest": "a" * 64, "grant_id": "grant.unapproved"}),
 ]
 

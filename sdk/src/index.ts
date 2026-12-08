@@ -2,8 +2,6 @@ export * from "./canonical-model.js";
 export * from "./employee-review.js";
 export * from "./errors.js";
 export * from "./events.js";
-export * from "./file-detector.js";
-export * from "./file-integration.js";
 export * from "./identifier.js";
 export * from "./llm-client.js";
 export * from "./mcp-client-connection.js";

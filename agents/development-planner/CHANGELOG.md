@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
 - #687 regression: independently qualify reordered option membership while retaining supplied scheduling priority and source progress comparison order; preserve the original frozen research labels.
 
 - #687 native review: allow the installed verifier to finish within explicit 30-second request/45-second total budgets, below the existing 60-second child deadline; document operator timeout settings.

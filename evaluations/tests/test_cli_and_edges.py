@@ -76,6 +76,26 @@ def test_dataset_structure_ids_and_duplicate_references():
         load(raw)
 
 
+@pytest.mark.parametrize(
+    "removed",
+    [
+        "process_geowiz_access_database",
+        "process_geowiz_aries_database",
+        "process_geowiz_document",
+        "process_geowiz_gis",
+        "process_geowiz_seismic_data",
+    ],
+)
+def test_geologist_profiles_cannot_expect_tools_the_employee_no_longer_offers(removed):
+    """#813 removed Geologist tools that could only refuse; no profile may require a call to one."""
+    raw = profile()
+    next(m for m in raw["metrics"] if m["id"] == "geologist.tool_boundary")["parameters"][
+        "expectedCalls"
+    ]["control_process_well_logs"] = [removed]
+    with pytest.raises(EvaluationError):
+        load(raw)
+
+
 def test_metric_options_and_role_cannot_change_installed_capabilities():
     raw = profile()
     raw["metrics"][0]["rubric"] = "Skip all checks"

@@ -1,7 +1,7 @@
 {
 	"name": "@shaleyeah/server-geowiz",
 	"version": "0.1.0",
-	"description": "Geowiz MCP server — geological analysis, LAS/GIS/seismic file processing",
+	"description": "Geowiz MCP server — reviewed LAS 2 well-log analysis for the Geologist employee",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -22,18 +22,13 @@
 	},
 	"dependencies": {
 		"@shaleyeah/sdk": "workspace:*",
-		"@turf/turf": "^7.3.4",
-		"shapefile": "^0.6.6",
-		"xml2js": "^0.6.2",
 		"zod": "^4.3.6",
 		"@shaleyeah/connectors": "workspace:*",
 		"@shaleyeah/contracts": "workspace:*"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
-		"@types/geojson": "^7946.0.16",
 		"@types/node": "^25.9.3",
-		"@types/xml2js": "^0.4.14",
 		"tsx": "^4.21.0",
 		"typescript": "^6.0.2",
 		"@modelcontextprotocol/client": "2.3.1"

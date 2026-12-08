@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
+- #984: Ruff complexity limits in `pyproject.toml`; 11 existing over-limit functions recorded in `maintainability-baseline.json` for the maintainability gate.
+
+- #813: remove the five Geowiz wrappers that could only refuse (`process_geowiz_gis`, `_access_database`, `_document`, `_seismic_data`, `_aries_database`). `plan_geowiz_tool_call` maps only LAS data types and returns `unsupported_capability` for others. The instruction tells the model to name unsupported formats instead of describing them. Eval dataset `r2` drops the five matching control cases and adds `boundary_unsupported_format`; the reference profile moves to `r3`.
+
 - #722: pin the shared MCP 2026-07-28 profile and maintained client dependencies; preserve existing role/source/review behavior and migrate direct protocol fixtures and standalone checks.
 
 ### Changed

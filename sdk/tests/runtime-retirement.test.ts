@@ -19,6 +19,13 @@ const retiredModules = [
 	"agent-loop",
 	"file-utils",
 	"service",
+	// 0.5.0 (#813): unused file-integration placeholders and the parsers only they called.
+	"file-integration",
+	"file-detector",
+	"parsers/las-parser",
+	"parsers/gis-parser",
+	"parsers/excel-parser",
+	"parsers/segy-parser",
 ];
 const retiredExports = [
 	"AgentAutonomyLevelSchema",
@@ -87,6 +94,12 @@ const retiredExports = [
 	"FileUtils",
 	"AgentEndpointContract",
 	"LocalAgentEndpoint",
+	"FileIntegrationManager",
+	"FileFormatDetector",
+	"FileMetadata",
+	"ValidationResult",
+	"ParsedFileResult",
+	"FileFormatSupport",
 ];
 const supported = [
 	"MCPServer",
@@ -98,8 +111,6 @@ const supported = [
 	"createQualificationGuard",
 	"readPrivateJson",
 	"createJsonlSink",
-	"FileIntegrationManager",
-	"FileFormatDetector",
 	"FormationSchema",
 	"normalizeIdentifier",
 ];
@@ -116,9 +127,13 @@ test("supported MCP, model, review, source and domain interfaces survive runtime
 	for (const name of supported) assert.ok(Object.hasOwn(sdk, name), name);
 });
 
-test("the breaking SDK 0.4 API retires the complete legacy surface with an explicit consumer migration", async () => {
+test("each breaking SDK release retires its legacy surface with an explicit consumer migration", async () => {
 	const manifest = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
-	assert.equal(manifest.version, "0.4.0");
+	assert.equal(manifest.version, "0.5.0");
+	// Parsing dependencies leave with the parsers; servers declare their own format libraries.
+	for (const name of ["@turf/turf", "exceljs", "shapefile", "xml2js"])
+		assert.equal(Object.hasOwn(manifest.dependencies, name), false, name);
+	assert.doesNotMatch(await fs.readFile(path.join(root, "src/mcp-server.ts"), "utf8"), /fileManager/);
 	const migration = await fs.readFile(path.join(root, "MIGRATION.md"), "utf8");
 	for (const name of retiredExports) {
 		assert.equal(Object.hasOwn(sdk, name), false, name);
@@ -136,6 +151,7 @@ test("the breaking SDK 0.4 API retires the complete legacy surface with an expli
 	await missing(path.resolve(root, "../scripts/add-perf-hints.mjs"));
 	assert.match(migration, /0\.3\.0/);
 	assert.match(migration, /0\.4\.0/);
+	assert.match(migration, /0\.5\.0/);
 });
 
 test("the actual SDK build removes orphaned JS, declarations and maps while preserving adjacent files", {
@@ -157,8 +173,11 @@ test("the actual SDK build removes orphaned JS, declarations and maps while pres
 	await fs.mkdir(path.join(fixture, "dist"));
 	const names = [...retiredModules, "orphaned-output-control"];
 	for (const name of names)
-		for (const suffix of [".js", ".d.ts", ".js.map", ".d.ts.map"])
-			await fs.writeFile(path.join(fixture, "dist", `${name}${suffix}`), "stale generated output");
+		for (const suffix of [".js", ".d.ts", ".js.map", ".d.ts.map"]) {
+			const stale = path.join(fixture, "dist", `${name}${suffix}`);
+			await fs.mkdir(path.dirname(stale), { recursive: true });
+			await fs.writeFile(stale, "stale generated output");
+		}
 	const adjacent = path.join(directory, "keep.txt");
 	await fs.writeFile(adjacent, "keep");
 	await run("pnpm", ["build"], { cwd: fixture, timeout: 45000 });
@@ -213,7 +232,7 @@ test("the real packed SDK excludes retired binaries and loads supported exports 
 	await run("tar", ["-xzf", archive, "-C", directory]);
 	const installed = path.join(directory, "package");
 	const packed = JSON.parse(await fs.readFile(path.join(installed, "package.json"), "utf8"));
-	assert.equal(packed.version, "0.4.0");
+	assert.equal(packed.version, "0.5.0");
 	for (const name of Object.keys(packed.dependencies)) {
 		const destination = path.join(installed, "node_modules", name);
 		await fs.mkdir(path.dirname(destination), { recursive: true });

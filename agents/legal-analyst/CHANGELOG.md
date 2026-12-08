@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
 - #788: add safe phase/count telemetry to the offline native qualification
   fixture. Count actual generation and token-count requests separately from the
   scripted response cursor, including restart's single generation. Domain

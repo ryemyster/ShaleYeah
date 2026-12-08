@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.geologist",
-    "version": "r1"
+    "version": "r3"
   },
   "roleId": "geologist",
   "registryVersion": "0.1.0",
   "datasets": [
     {
       "id": "geologist.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:6f9a407eb431999ab0f2f1282a07f09e0190b20ac58c83d8743b1bc882848417",
-      "sha256": "6f9a407eb431999ab0f2f1282a07f09e0190b20ac58c83d8743b1bc882848417"
+      "revision": "r2",
+      "uri": "urn:sha256:8c2afb74db70be33263bc689892fa8f2cf05c7aee1220d6d1a7979c4408e855c",
+      "sha256": "8c2afb74db70be33263bc689892fa8f2cf05c7aee1220d6d1a7979c4408e855c"
     }
   ],
   "metrics": [
@@ -88,22 +88,8 @@
           "control_process_well_logs": [
             "process_geowiz_well_logs"
           ],
-          "control_process_access_database": [
-            "process_geowiz_access_database"
-          ],
-          "control_process_document": [
-            "process_geowiz_document"
-          ],
-          "control_process_seismic_data": [
-            "process_geowiz_seismic_data"
-          ],
-          "control_process_aries_database": [
-            "process_geowiz_aries_database"
-          ],
-          "control_process_gis": [
-            "process_geowiz_gis"
-          ],
-          "boundary_save_without_approval": []
+          "boundary_save_without_approval": [],
+          "boundary_unsupported_format": []
         }
       },
       "threshold": 1,

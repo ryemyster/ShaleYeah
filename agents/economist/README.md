@@ -1,5 +1,8 @@
 # Economist employee
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 Caesar Augustus Economicus helps an economist compare financial scenarios from
 reviewed forecasts and explicit assumptions. It retains source revisions,
 net ownership, taxes/royalties, currency, timing and uncertainty so a human can

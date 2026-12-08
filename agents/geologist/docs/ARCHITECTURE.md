@@ -41,11 +41,8 @@ app/agent.py
   |-- analyze_geowiz_formation()
   |-- assess_geowiz_quality()
   |-- process_geowiz_well_logs()
-  |-- process_geowiz_gis()
-  |-- process_geowiz_access_database()
-  |-- process_geowiz_document()
-  |-- process_geowiz_seismic_data()
-  |-- process_geowiz_aries_database()
+  |-- prepare_geowiz_review()
+  |-- get_geowiz_review_status()
   `-- save_geowiz_finding() with ADK confirmation
        |
        v
@@ -65,12 +62,14 @@ servers/geowiz
 | `analyze_formation` | `analyze_geowiz_formation` |
 | `assess_quality` | `assess_geowiz_quality` |
 | `process_well_logs` | `process_geowiz_well_logs` |
-| `process_gis` | `process_geowiz_gis` |
-| `process_access_database` | `process_geowiz_access_database` |
-| `process_document` | `process_geowiz_document` |
-| `process_seismic_data` | `process_geowiz_seismic_data` |
-| `process_aries_database` | `process_geowiz_aries_database` |
+| `prepare_review` | `prepare_geowiz_review` |
+| `get_review_status` | `get_geowiz_review_status` |
 | `save_finding` | `save_geowiz_finding` with `FunctionTool(..., require_confirmation=True)` |
+
+Only tools with a working Geowiz path are wrapped. GIS, Access, document,
+seismic and ARIES wrappers were removed in #813 because their server tools could
+only refuse; `plan_geowiz_tool_call` reports those file types as
+`unsupported_capability`.
 
 ## MCP result boundary
 

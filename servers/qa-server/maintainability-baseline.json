@@ -1,0 +1,34 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadQABinding",
+			"score": 17
+		},
+		{
+			"file": "src/tools/qa-rules.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "evaluateQARules",
+			"score": 37
+		},
+		{
+			"file": "src/tools/qa-rules.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "profile.rules.map(…)",
+			"score": 44
+		},
+		{
+			"file": "src/tools/qa-rules.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "rows.forEach(…)",
+			"score": 46
+		},
+		{
+			"file": "tests/native-context.test.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "test(…)",
+			"score": 22
+		}
+	]
+}

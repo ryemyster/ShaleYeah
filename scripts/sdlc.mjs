@@ -50,12 +50,42 @@ export function validatePullRequest(pr, pulls, developSha) {
   }
 }
 
+const PASSING = ['success', 'neutral', 'skipped'];
+
+// GitHub keeps every run of a check on a commit, including runs that a later run of the
+// same check replaced (for example, CI cancelled when the PR body was edited). Only the
+// newest run of each check, identified by workflow and check name, describes the current
+// result. Missing start times and ties are resolved in favour of the non-passing run, so
+// every ambiguity fails closed.
+const UNKNOWN_START = '\uffff';
+function latestPerCheck(checks) {
+  const latest = new Map();
+  for (const check of checks) {
+    const id = `${check.workflow}\u0000${check.name}`;
+    const current = latest.get(id);
+    if (!current || check.started > current.started ||
+        (check.started === current.started && !PASSING.includes(check.result))) latest.set(id, check);
+  }
+  return [...latest.values()];
+}
+
+// An unknown start time makes a non-passing run newest and a passing run oldest, so a
+// missing timestamp can only block completion, never hide a failure.
+function startTime(check, passing) {
+  const value = check.startedAt ?? check.started_at ?? check.completedAt ?? check.completed_at;
+  if (value && !value.startsWith('0001-01-01')) return value;
+  return passing ? '' : UNKNOWN_START;
+}
+
 function green(checks, context) {
-  const normalized = checks.map((check) => ({ name: check.name ?? check.context,
-    done: check.status ? check.status.toLowerCase() === 'completed' : true,
-    result: (check.conclusion ?? check.state ?? '').toLowerCase() }));
+  const normalized = latestPerCheck(checks.map((check) => {
+    const done = check.status ? check.status.toLowerCase() === 'completed' : true;
+    const result = (check.conclusion ?? check.state ?? '').toLowerCase();
+    return { name: check.name ?? check.context, workflow: check.workflowName ?? '', done, result,
+      started: startTime(check, done && PASSING.includes(result)) };
+  }));
   if (!normalized.some((check) => check.name === 'PR checks' && check.done && check.result === 'success') ||
-      normalized.some((check) => !check.done || !['success', 'neutral', 'skipped'].includes(check.result))) {
+      normalized.some((check) => !check.done || !PASSING.includes(check.result))) {
     throw new Error(`${context} checks are missing, pending or failed. Wait for green CI; active issue stays locked.`);
   }
 }

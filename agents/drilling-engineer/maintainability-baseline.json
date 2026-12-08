@@ -1,0 +1,64 @@
+{
+	"entries": [
+		{
+			"file": "app/agent.py",
+			"rule": "PLR0913",
+			"symbol": "create_drilling_engineer_agent",
+			"score": 6
+		},
+		{
+			"file": "app/context_runtime.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 6
+		},
+		{
+			"file": "app/drilling_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "read_drilling_evidence",
+			"score": 7
+		},
+		{
+			"file": "app/drilling_mcp.py",
+			"rule": "PLR0913",
+			"symbol": "cite_drilling_evidence",
+			"score": 7
+		},
+		{
+			"file": "app/evaluation.py",
+			"rule": "PLR0913",
+			"symbol": "observe_drilling",
+			"score": 11
+		},
+		{
+			"file": "tests/eval/run_fixture_evals.py",
+			"rule": "C901",
+			"symbol": "cases",
+			"score": 12
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "tool_analyses",
+			"score": 14
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "main",
+			"score": 22
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "PLR0915",
+			"symbol": "main",
+			"score": 143
+		},
+		{
+			"file": "tests/test_native_runtime.py",
+			"rule": "PLR0915",
+			"symbol": "test_native_drilling_engineer_keeps_own_review_context_across_restart_and_revocation",
+			"score": 69
+		}
+	]
+}

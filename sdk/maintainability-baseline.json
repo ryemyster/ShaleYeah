@@ -1,0 +1,64 @@
+{
+	"entries": [
+		{
+			"file": "src/employee-review.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "this.guarded(\"prepare\")",
+			"score": 23
+		},
+		{
+			"file": "src/employee-review.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "this.transaction(\"decide\")",
+			"score": 29
+		},
+		{
+			"file": "src/mcp-client-connection.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "discoverMCPTool",
+			"score": 17
+		},
+		{
+			"file": "src/mcp-http-access.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "constructor",
+			"score": 32
+		},
+		{
+			"file": "src/mcp-http-access.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "authenticate",
+			"score": 39
+		},
+		{
+			"file": "src/mcp-http-access.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "authorize",
+			"score": 31
+		},
+		{
+			"file": "src/mcp-http-requests.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "handleRequest",
+			"score": 16
+		},
+		{
+			"file": "src/mcp-server.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "server.registerTool(…)",
+			"score": 34
+		},
+		{
+			"file": "src/model-provider.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "generate",
+			"score": 23
+		},
+		{
+			"file": "src/model-provider.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "Promise.race(…)",
+			"score": 31
+		}
+	]
+}

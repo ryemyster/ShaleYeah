@@ -1,5 +1,8 @@
 # Research Analyst
 
+See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
+for data handoffs, human review, judge responsibilities and eval placements.
+
 The Research Analyst gathers what permitted sources actually report about a research question. It produces attributed excerpts, dates, coverage gaps and unresolved disagreements for a human research owner. Commercial interpretation belongs to Market Analyst.
 
 The agent uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one native ADK agent reads source detail as needed. The separately installed Research MCP backend validates evidence and enforces private human review.

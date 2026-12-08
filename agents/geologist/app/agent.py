@@ -17,11 +17,6 @@ from app.geowiz_mcp import (
     geowiz_backend_url,
     get_geowiz_review_status,
     prepare_geowiz_review,
-    process_geowiz_access_database,
-    process_geowiz_aries_database,
-    process_geowiz_document,
-    process_geowiz_gis,
-    process_geowiz_seismic_data,
     process_geowiz_well_logs,
     save_geowiz_finding,
 )
@@ -65,27 +60,15 @@ def plan_geowiz_tool_call(goal: str, file_path: str, data_type: str = "las") -> 
     its intended deterministic backend call.
     """
 
-    tool_by_data_type = {
-        "las": "assess_quality",
-        "well-log": "process_well_logs",
-        "gis": "process_gis",
-        "seismic": "process_seismic_data",
-        "document": "process_document",
-        "aries": "process_aries_database",
-        "access": "process_access_database",
+    # Only LAS has a reviewed Geowiz path. Other formats (GIS, seismic, documents,
+    # ARIES, Access, DLIS, WITSML) return an explicit refusal here instead of a tool
+    # that would only refuse on the server; #852 decides which ones come back.
+    routes = {
+        "las": ("assess_quality", "assess_geowiz_quality"),
+        "well-log": ("process_well_logs", "process_geowiz_well_logs"),
     }
-    tool_name = tool_by_data_type.get(data_type, "assess_quality")
-    execution_tool_by_tool_name = {
-        "assess_quality": "assess_geowiz_quality",
-        "analyze_formation": "analyze_geowiz_formation",
-        "process_access_database": "process_geowiz_access_database",
-        "process_aries_database": "process_geowiz_aries_database",
-        "process_document": "process_geowiz_document",
-        "process_gis": "process_geowiz_gis",
-        "process_seismic_data": "process_geowiz_seismic_data",
-        "process_well_logs": "process_geowiz_well_logs",
-    }
-    return {
+    tool_name, execution_tool = routes.get(data_type, (None, None))
+    plan = {
         "backendUrl": geowiz_backend_url(),
         "mcpServer": "geowiz",
         "toolName": tool_name,
@@ -96,8 +79,12 @@ def plan_geowiz_tool_call(goal: str, file_path: str, data_type: str = "las") -> 
         "goal": goal,
         "architectureMode": "stand-alone-with-progressive-disclosure-skills",
         "executionBoundary": "adk-mcp",
-        "executionTool": execution_tool_by_tool_name.get(tool_name),
+        "executionTool": execution_tool,
     }
+    if tool_name is None:
+        plan["status"] = "unsupported_capability"
+        plan["reason"] = f"No reviewed Geowiz adapter exists for {data_type!r} data; only LAS is supported."
+    return plan
 
 
 def create_geologist_agent(
@@ -154,7 +141,10 @@ def create_geologist_agent(
             "Architecture mode: Stand-alone Agent with Progressive Disclosure (Skills). "
             "Use Geowiz-compatible MCP tools for deterministic file processing and "
             "keep reasoning, tool selection, safety policy, and eval behavior in ADK. "
-            "Never assume Geowiz is colocated; use the configured backend URL."
+            "Never assume Geowiz is colocated; use the configured backend URL. "
+            "Only approved LAS 2 well-log sources are supported. For any other format "
+            "(GIS, seismic, documents, ARIES, Access, DLIS, WITSML), say it is "
+            "unsupported_capability and never describe or invent results for it."
         ),
         tools=[
             bind(geowiz_backend_status, backend, expected),
@@ -162,11 +152,6 @@ def create_geologist_agent(
             bind(analyze_geowiz_formation, backend, expected),
             bind(assess_geowiz_quality, backend, expected),
             bind(process_geowiz_well_logs, backend, expected),
-            bind(process_geowiz_gis, backend, expected),
-            bind(process_geowiz_access_database, backend, expected),
-            bind(process_geowiz_document, backend, expected),
-            bind(process_geowiz_seismic_data, backend, expected),
-            bind(process_geowiz_aries_database, backend, expected),
             bind(prepare_geowiz_review, backend, expected),
             bind(get_geowiz_review_status, backend, expected),
             FunctionTool(bind(save_geowiz_finding, backend, expected), require_confirmation=True),

@@ -1,0 +1,52 @@
+{
+	"entries": [
+		{
+			"file": "app/agent.py",
+			"rule": "PLR0913",
+			"symbol": "create_economist_agent",
+			"score": 6
+		},
+		{
+			"file": "app/context_runtime.py",
+			"rule": "PLR0913",
+			"symbol": "open",
+			"score": 6
+		},
+		{
+			"file": "app/econobot_mcp.py",
+			"rule": "C901",
+			"symbol": "prepare_scenario_review",
+			"score": 14
+		},
+		{
+			"file": "app/evaluation.py",
+			"rule": "PLR0913",
+			"symbol": "observe_economist",
+			"score": 9
+		},
+		{
+			"file": "tests/eval/run_fixture_evals.py",
+			"rule": "C901",
+			"symbol": "cases",
+			"score": 12
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "C901",
+			"symbol": "main",
+			"score": 20
+		},
+		{
+			"file": "tests/fixtures/context-step.py",
+			"rule": "PLR0915",
+			"symbol": "main",
+			"score": 115
+		},
+		{
+			"file": "tests/test_native_runtime.py",
+			"rule": "PLR0915",
+			"symbol": "test_native_economist_keeps_own_review_context_across_restart_and_revocation",
+			"score": 69
+		}
+	]
+}

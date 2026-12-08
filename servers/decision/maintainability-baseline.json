@@ -1,0 +1,58 @@
+{
+	"entries": [
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "loadInvestmentBinding",
+			"score": 17
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "current",
+			"score": 30
+		},
+		{
+			"file": "src/configuration.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "fetchSource",
+			"score": 19
+		},
+		{
+			"file": "src/investment-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "reconcileInvestment",
+			"score": 86
+		},
+		{
+			"file": "src/investment-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "plan.requiredSpecialists.map(…)",
+			"score": 50
+		},
+		{
+			"file": "src/investment-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "map(…)",
+			"score": 24
+		},
+		{
+			"file": "src/investment-packet.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "buildInvestmentPacket",
+			"score": 20
+		},
+		{
+			"file": "src/source-hooks.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "InvestmentServiceError(\"configuration\")",
+			"score": 31
+		},
+		{
+			"file": "tests/fixtures/native-child.ts",
+			"rule": "noExcessiveCognitiveComplexity",
+			"symbol": "safePhases",
+			"score": 42
+		}
+	]
+}
