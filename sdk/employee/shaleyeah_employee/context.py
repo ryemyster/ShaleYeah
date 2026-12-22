@@ -33,6 +33,8 @@ _SECRET_KEYS = {
 # and anything before the last twelve stays in the record but out of the model's input.
 _NEWEST_TURNS = 2
 _MAX_TURNS = 12
+# How an installed skill is named in a context manifest, and where its hash is kept.
+SKILL_PREFIX, HASH_URI = "skill.", "urn:sha256:"
 _RESTORE_RETENTION = ContextVar("employee_restore_retention", default=None)
 
 
@@ -891,28 +893,33 @@ class ContextCatalog:
         ]
         return request
 
-    async def assemble(self, base_request, counter):
+    @staticmethod
+    def _missing(required, records):
+        """A blocker for each required record that is absent or has another revision."""
+        return [
+            {
+                "code": "missing_input",
+                "references": [{"id": ref["id"], "revision": ref["revision"]}],
+                "message": "Required evidence or work is unavailable",
+            }
+            for ref in required
+            if ref["id"] not in records
+            or records[ref["id"]]["body"]["artifact"]["revision"] != ref["revision"]
+        ]
+
+    async def assemble(self, base_request, counter, skills=()):
+        """Choose what the model may read. `skills` are references to procedures that are already
+        in the request; they take up places in the item budget and are listed in the manifest."""
         await self._authorize("assemble")
         task, checkpoint, records, omitted = await self._snapshot()
         required = [*task["inputs"], *checkpoint["workRefs"]]
         required_ids = {ref["id"] for ref in required}
-        blockers = []
-        for ref in required:
-            if (
-                ref["id"] not in records
-                or records[ref["id"]]["body"]["artifact"]["revision"] != ref["revision"]
-            ):
-                blockers.append(
-                    {
-                        "code": "missing_input",
-                        "references": [{"id": ref["id"], "revision": ref["revision"]}],
-                        "message": "Required evidence or work is unavailable",
-                    }
-                )
+        blockers = self._missing(required, records)
         entries = [records[id] for id in sorted(required_ids) if id in records]
         optional, old_turns = self._optional_entries(records, required_ids, base_request)
         limit = self.policy["budget"]
-        if len(entries) > limit["maxItems"]:
+        places = limit["maxItems"] - len(skills)
+        if len(entries) > places:
             blockers.append(
                 {
                     "code": "context_limit",
@@ -920,7 +927,7 @@ class ContextCatalog:
                 }
             )
             entries = []
-        slots = max(0, limit["maxItems"] - len(entries))
+        slots = max(0, places - len(entries))
         entries += optional[:slots]
         omitted += [
             {
@@ -992,7 +999,7 @@ class ContextCatalog:
             for entry in entries:
                 await self._eligible(self._record_metadata(entry["body"]), phase=phase)
             self._finish_traversal(phase)
-        sources, working, shared = [], [], []
+        sources, working, shared = [], list(skills), []
         for entry in entries:
             row, body = entry["row"], entry["body"]
             if row["kind"] == "source":

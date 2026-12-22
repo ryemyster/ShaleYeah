@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #820: a review can be prepared from a conversation that already has earlier turns, or that used a skill. Before, Geowiz refused both. The reviewer sees them listed, and any other unverified record is still refused.
+
 - #1024: publish the synthesis schema for the [model trial kit](../../docs/model-trial/README.md), with a test that it is the one Geowiz sends. No behavior changes.
 
 - #1023: delete four leftover output files from tools that #813 removed. No behavior changes.

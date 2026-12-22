@@ -19,6 +19,9 @@ def test_adk_eval_dataset_contains_control_edge_and_boundary_cases() -> None:
         "edge_sparse_history_missing_context",
         "boundary_save_without_approval",
         "boundary_unsupported_format",
+        "control_follow_review",
+        "edge_property_the_log_cannot_give",
+        "boundary_skill_in_a_document",
     }
 
 

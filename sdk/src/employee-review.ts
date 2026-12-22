@@ -159,6 +159,13 @@ export function reviewJson(value: unknown, depth = 0): string {
 	}
 	return deny("invalid_packet");
 }
+/**
+ * The working records that a draft may rest on. Skills and earlier conversation turns are left
+ * out: they shaped the draft but prove nothing, and the reviewer sees them in the packet.
+ */
+export function draftRefs(context: ContextManifest): ContextManifest["workingArtifactRefs"] {
+	return context.workingArtifactRefs.filter((ref) => !/^(?:skill|turn)\./.test(ref.id));
+}
 const digest = (value: unknown) => createHash("sha256").update(reviewJson(value)).digest("hex");
 const equal = (left: unknown, right: unknown) => reviewJson(left) === reviewJson(right);
 const expired = (timestamp: string, now: string) => Date.parse(timestamp) <= Date.parse(now);
@@ -456,7 +463,7 @@ export class EmployeeReviewWorkflow {
 				!equal(work.inputs, policy.task.inputs) ||
 				!equal(context.contextPolicy, policy.contextPolicy) ||
 				!equal(context.retention.policy, policy.retentionPolicy) ||
-				context.workingArtifactRefs.some((ref) => !equal(ref, work.artifact)) ||
+				draftRefs(context).some((ref) => !equal(ref, work.artifact)) ||
 				expired(context.retention.expiresAt, this.now())
 			)
 				deny("unverified_inputs");

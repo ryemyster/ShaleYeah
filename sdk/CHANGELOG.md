@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #820: the shared review workflow accepts a draft whose context lists skills or earlier conversation turns, and shows them to the reviewer. New helper `draftRefs` returns the working records that a draft may rest on.
+
 - #1024: an OpenAI-compatible server that refuses JSON-schema output gives the error code `capability` instead of `provider`.
 
 - #1023: update `@modelcontextprotocol/server` and `client` to 2.6.0 and `node` to 2.1.3. No API change. OpenTelemetry, which the libraries now install, stays off.

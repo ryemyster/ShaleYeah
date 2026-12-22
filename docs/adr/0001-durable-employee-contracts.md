@@ -145,6 +145,14 @@ transitions without becoming a fleet hierarchy.
 | Ambient (Event-Driven) | An authenticated event/upload/schedule/queue record starts bounded work | Event identity/provenance, idempotency key, deduplication, scoped task, retry/dead-letter policy and observable review state | Opt in per workflow; an event is not approval and redelivery cannot repeat protected effects |
 | Capability-First | A deterministic parser/calculation/lookup can satisfy a declared capability before model reasoning | Capability metadata, validation, provenance, fallback/errors and role regressions | Layer over the primary mode; no extra employee or global arbitrator required |
 
+Skills use the open Agent Skills format and ship in the role's installed package
+with a version and hash lock (#820). A role's charter and authority limits stay in
+its instruction and in the executing backend, never only in a skill. Skills are
+instructions and references: they are never loaded from retrieved documents, tool
+output or user paths, and cannot run scripts or add tools. The context manifest and
+events name each skill and version that the model could read. The Geologist is the
+reference; see the [skills guide](../../sdk/employee/docs/SKILLS.md).
+
 Specialists default to standalone plus skills. Chief of Staff uses hierarchy
 only for bounded #676 delegation. #673 selects a tested implementation of explicit
 Geologist review transitions; an ADK confirmation flag is not the entire review

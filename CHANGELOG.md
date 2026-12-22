@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Skills for the Geologist (#820):** the Geologist's procedures are now separate skills in the open Agent Skills format: LAS quality review, formation analysis and review preparation. It reads one only when a task needs it, and records which version it used. Skills ship with the package and are checked against a lock at startup. Text in a well log or a message can never become a skill, and no skill can add tools, run code or approve work. The loader is shared, so the other employees can add theirs in their own milestones. This also fixes a fault from #821: Geowiz refused to prepare a review once a conversation had an earlier turn.
+
 - **OpenAI compatibility proven (#1024):** the OpenAI-compatible provider is now tested against the official OpenAI client's own definitions. A server that lacks tool calls or JSON-schema output is named as such instead of looking like an outage, and a gateway that answers with another model no longer passes the model check. A small [trial kit](docs/model-trial/README.md) lets anyone try a model service in minutes, and the model guide now says where to start.
 
 - **More tools for the Geologist (#996):** the Geologist can use tools from MCP servers that its owner attaches, next to Geowiz's, in the same conversation. Set `GEOLOGIST_TOOLS_CONFIG_FILE`. Attached results are named by origin, never count as reviewed evidence, and cannot fill in missing log values.

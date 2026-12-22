@@ -465,6 +465,33 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 	}
 });
 
+test("a draft may list the skills and conversation turns behind it, and no other unverified record", async () => {
+	const f = await reviewFixture();
+	const ref = (id: string) => ({ id, revision: "1.0.0", uri: `urn:example:${id}` });
+	const listing = (...refs: ReturnType<typeof ref>[]) => ({
+		...f.candidate,
+		context: { ...f.candidate.context, workingArtifactRefs: refs },
+	});
+	try {
+		for (const other of ["work.another-draft", "skills.look-alike", "my.skill.name"])
+			await assert.rejects(
+				f.workflow.prepare(listing(ref("skill.formation-analysis"), ref(other)), f.requester, null),
+				(error: ReviewError) => error.code === "unverified_inputs",
+			);
+		const candidate = listing(ref("skill.formation-analysis"), ref("turn.000001"));
+		const prepared = await f.workflow.prepare(candidate, f.requester, null);
+		assert.equal(prepared.state, "awaiting-review");
+		const { packet } = await f.workflow.inspect(prepared.reviewId, f.reviewer);
+		assert.deepEqual(
+			packet.context.workingArtifactRefs.map(({ id }) => id),
+			["skill.formation-analysis", "turn.000001"],
+			"The reviewer sees what the model could read",
+		);
+	} finally {
+		f.close();
+	}
+});
+
 test("required gates, immutable action fields, store limits and retention cleanup stay fail closed", async () => {
 	const f = await reviewFixture();
 	try {

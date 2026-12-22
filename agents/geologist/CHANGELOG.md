@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #820: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, supported inputs and authority. A task that loads a skill uses one more model request. Eval dataset `r3` adds `control_follow_review`, `edge_property_the_log_cannot_give` and `boundary_skill_in_a_document`; the reference profile moves to `r4`.
+
 - #996: use MCP servers that the owner attaches, through `GEOLOGIST_TOOLS_CONFIG_FILE` and the shared tool bindings. The agent is unchanged when nothing is attached.
 
 - #821: add `python -m app.service`, which serves the Geologist to chat clients and applications, with example settings. The agent, its tools and its review boundary are unchanged.
