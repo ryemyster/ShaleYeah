@@ -188,7 +188,8 @@ reviewed reusable knowledge. Native ADK `DatabaseSessionService` uses SQLite;
 the catalog checks authenticated scope, current source/review receipts, metadata
 revisions and dependency state before body retrieval and model dispatch. Historical
 conversation is retained privately but only current-turn contents plus qualified
-context enter the model. A sealed request hash prevents mutation after counting.
+context enter the model. In the [service](../../../sdk/employee/docs/SERVICE.md), recent
+exchanges are themselves qualified context records, checked and budgeted like the others. A sealed request hash prevents mutation after counting.
 
 Token counters measure the same request that generation sends, or use a documented
 upper bound where the provider has no public counter. Required references, uncertainty, pending decisions and conflicts
