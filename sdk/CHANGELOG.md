@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1023: update `@modelcontextprotocol/server` and `client` to 2.6.0 and `node` to 2.1.3. No API change. OpenTelemetry, which the libraries now install, stays off.
+
 - #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only. Model endpoint checks now use the address rules in `@shaleyeah/contracts/network`; their results are unchanged.
 
 - #816: split `model-provider.ts` into `model-profiles.ts` (rules) and `model-adapters.ts` (one adapter per family). Add profile 0.2.0, Gemini on Vertex AI and an OpenAI-compatible adapter with private CA and client-certificate support. `ModelProfile.credentialRef` can be `null` for a local server, `PublicModelProfile` omits `trust`, and `ModelMetadata` gains optional `residency`. `createModelRuntime` now rejects a provider without an installed adapter at creation. Adds `google-auth-library` as a direct dependency; it was already installed through `@google/genai`.

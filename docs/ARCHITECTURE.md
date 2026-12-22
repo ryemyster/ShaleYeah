@@ -41,7 +41,7 @@ remain owned by #671/#674 and their role peers.
 [ADR 0004](../contracts/docs/0004-composition-conformance.md), delivered by #572,
 specifies our/third-party employee and MCP combinations, standalone use and optional
 coordination. #722 selects MCP 2026-07-28 for stdio and Streamable HTTP;
-previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.3.0 client. TypeScript uses server/client 2.3.1 and Node adapter 2.1.1 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
+previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.4.0 client. TypeScript uses server/client 2.6.0 and Node adapter 2.1.3 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
 A2A remains unconfigured and unqualified. Executed external employee record cases
 prove structure/binding; future adapter scenarios define discovery, error, scope,
 review, cancellation and credential acceptance checks.

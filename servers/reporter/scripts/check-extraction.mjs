@@ -191,7 +191,7 @@ try {
 			private: true,
 			type: "module",
 			devDependencies: { tsx: "4.21.0" },
-			dependencies: { "@modelcontextprotocol/client": "2.3.1" },
+			dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
 	await run(

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1023: update the MCP library versions stated in ADR 0004. No schema changes.
+
 - #819: add `@shaleyeah/contracts/network` with `addressNetwork`, the public/private/loopback address rules that model endpoints and data sources share. No schema changes.
 
 - #817: add private connector configuration 0.2.0 (`PluggableConnectorConfiguration`) with separate transport and sign-in selections, JSON sources and the `list` operation, validated by the existing Python and TypeScript functions. `validateConnectorConfiguration` returns `AnyConnectorConfiguration`. Existing 0.1.0 configuration and all wire records are unchanged.

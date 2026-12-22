@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1023: delete four leftover output files from tools that #813 removed. No behavior changes.
+
 - #819: read permitted LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 or stored-key sign-in, selected in connector configuration 0.2.0.
 
 - #817: read sources through the pluggable connector runtime and accept connector configuration 0.2.0. Existing 0.1.0 source files give the same evidence.

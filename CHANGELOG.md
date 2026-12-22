@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Current MCP libraries (#1023):** every server and employee now uses the TypeScript MCP libraries 2.6.0 and the Python library 2.4.0, with protocol `2026-07-28`. Older protocol versions are still refused, and the libraries' experimental extensions stay off.
+
+- **Contact and cleanup (#1023):** security and conduct reports go to `support@ascendvent.life`; the repository link in `package.json` is corrected; four leftover output files from removed Geowiz tools are deleted.
+
 - **Live source transports (#819):** Geowiz can read LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 client-credentials sign-in. Each source must be below an allowed folder, on the declared network and behind trusted TLS or a pinned SSH host key; anything else is refused before a credential is sent. Redirects are never followed. An SFTP private key can now be stored as a source credential. `check_geowiz.py --live-sources` runs an opt-in check of a real location. No operator data room is qualified yet.
 
 - **Pluggable connectors (#817):** the connector runtime now selects transport, sign-in and format separately, so a new source needs configuration and at most one small adapter. JSON joins LAS and CSV. Expiring credentials are renewed once before a read, retried once if the source refuses them, and never shared between employees or sources. Every plug-in runs the same published conformance checks. Connector configuration 0.2.0 adds the separate selections, JSON sources and a paged, separately permitted `list` operation; 0.1.0 files work as before. Access checks, hash verification, audit and private snapshots are unchanged, and a grant revoked during parsing is now audited as denied. Geowiz and Econobot use the new interface. See `connectors/README.md`.
