@@ -60,8 +60,9 @@ The task's inputs must match the fetched canonical source ArtifactRefs, not
 manually invented hashes. The connector verifies current grants and actual
 bytes at preparation, human inspection/decision, status and execution. This
 reference accepts source-backed LAS/CSV inputs; it declines unverified working
-artifacts/shared context. Skills and earlier conversation turns are listed in the
-packet so that you can see what shaped the draft. They are not evidence. Select versions granting this specific private
+artifacts/shared context. Skills, earlier conversation turns and findings that the Geologist
+remembers are listed in the packet so that you can see what shaped the draft. They are not
+evidence for it. Select versions granting this specific private
 retention and configure expiry within source retention rights. The caller
 cannot add destinations or approve licensed export through metadata.
 
@@ -156,6 +157,11 @@ still marks confirmation experimental and DatabaseSessionService unsupported.
 Our durable business approval is independent of that observed UI behavior.
 The original draft remains immutable: saving records its decision separately;
 it does not overwrite its review metadata or promote it to shared context.
+
+A saved finding stays with its task. To let the Geologist use it in later tasks, run `inspect`
+again after the decision and keep the packet with the employee's
+[memory command](../../../sdk/employee/docs/MEMORY.md#keep-a-finding). This is the reviewer's
+separate choice; approving a finding does not do it.
 
 Expired content is inaccessible. Run the operator cleanup periodically:
 

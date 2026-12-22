@@ -122,7 +122,9 @@ class ScopedSessions(DatabaseSessionService):
         await self._gate("read", app_name, user_id, session_id)
         # A current catalog check happens before SQLite materializes even session metadata.
         _, _, _, omitted = await self.catalog._snapshot()
-        if omitted:
+        # An earlier answer may rest on a memory that is gone. That answer stays hidden, and the
+        # task goes on; losing this task's own evidence still stops it.
+        if any(item["reason"] != "memory_unavailable" for item in omitted):
             raise ContextError("history_unavailable")
         metadata = await super().get_session(
             app_name=app_name,
@@ -429,6 +431,7 @@ class EmployeeRuntime:
                     session_id=self.session_id,
                     state={"taskRevision": task["revision"]},
                 )
+            await self.catalog.recall(text)
             for tool in self.agent.tools:
                 if hasattr(tool, "prepare_turn"):
                     await tool.prepare_turn()

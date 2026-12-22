@@ -6,9 +6,11 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -35,6 +37,22 @@ def owned(file, value):
     file.write_text(value if isinstance(value, str) else json.dumps(value))
     file.chmod(0o600)
     return str(file)
+
+
+def refusals(operator):
+    """The refusal codes Geowiz recorded. The employee is only told that its request was blocked."""
+    found = []
+    audit = operator / "source-audit.jsonl"
+    if audit.exists():
+        events = map(json.loads, audit.read_text().splitlines())
+        found += [f"source: {event['errorCode']}" for event in events if event["errorCode"]]
+    store = operator / "review-state" / "review.sqlite"
+    if store.exists():
+        with closing(sqlite3.connect(store)) as database:
+            events = [json.loads(row[0]) for row in database.execute("SELECT body FROM audit")]
+        # The reviewer's decision is stored there too, as an event with no operation.
+        found += [f"{e['operation']}: {e['outcome']}" for e in events if "operation" in e]
+    return found[-12:]
 
 
 def timestamp():
@@ -186,6 +204,9 @@ def main():
                 (operator / "sample.las").read_bytes()
             ).hexdigest()
             source["sources"][0]["evidence"]["asOf"] = timestamp()
+            # Each fetch flushes three audit records to disk. The shared fixture allows one second
+            # for that, which a runner that has just written two images can exceed.
+            source["manifest"]["limits"]["timeoutMs"] = 30000
             expiry = (
                 (datetime.now(UTC) + timedelta(hours=1))
                 .isoformat(timespec="milliseconds")
@@ -259,25 +280,28 @@ def main():
                 return invoke("docker", "exec", "--user", uid, name, *cmd, expected=expected)
 
             def employee(phase):
-                invoke(
-                    "docker",
-                    "run",
-                    "--rm",
-                    "--network",
-                    "container:" + name,
-                    *common,
-                    *mount_checks,
-                    "--mount",
-                    f"type=bind,src={client},dst=/run/client,readonly",
-                    "--mount",
-                    f"type=bind,src={state},dst=/run/state",
-                    name + "-geologist",
-                    "python",
-                    "-I",
-                    "/opt/reference/tool/checks/employee-step.py",
-                    phase,
-                    "/run/client/job.json",
-                )
+                try:
+                    invoke(
+                        "docker",
+                        "run",
+                        "--rm",
+                        "--network",
+                        "container:" + name,
+                        *common,
+                        *mount_checks,
+                        "--mount",
+                        f"type=bind,src={client},dst=/run/client,readonly",
+                        "--mount",
+                        f"type=bind,src={state},dst=/run/state",
+                        name + "-geologist",
+                        "python",
+                        "-I",
+                        "/opt/reference/tool/checks/employee-step.py",
+                        phase,
+                        "/run/client/job.json",
+                    )
+                except RuntimeError as error:
+                    raise RuntimeError(f"{error}\nRecorded by Geowiz: {refusals(operator)}") from None
 
             records = json.loads((checks / "employee-records.json").read_text())
             context_policy = {

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #823: add `memory` with `load_employee_memory` and a reviewer command (`remember`, `list`, `forget`, `export`, `purge`), and `ContextCatalog.use_memory`. Recalled work appears in the manifest's `sharedKnowledge`. New error codes: `memory_unavailable` and `audit_unavailable`. `put_shared` is unchanged and stays in one task.
+
 - #820: add `skills` with `load_employee_skills`, which loads a role's Agent Skills from its installed package, and `lock` and `check` commands. Context manifests list loaded skills in `workingArtifactRefs` as `skill.<name>`, and context events carry them with the kind `profile`. `ContextCatalog.assemble` takes an optional `skills` argument.
 
 - #1024: `model_conformance` fails when an OpenAI-compatible server answers with another model, reports `servedModels`, and gives each check an `errorCode`. The suite is now version 2, so earlier reports must be run again. New error code `capability_refused`.

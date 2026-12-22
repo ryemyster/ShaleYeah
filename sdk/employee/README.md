@@ -96,6 +96,13 @@ Agent Skills format. The model sees what each skill is for and reads one only wh
 it. A skill is text: it cannot run code, add tools or grant authority, and one that differs from
 its lock file stops startup. See [give an employee skills](docs/SKILLS.md).
 
+## Remember approved work
+
+`memory.load_employee_memory` opens what one employee remembers across tasks: findings that a
+reviewer approved and chose to keep. `ContextCatalog.use_memory` lets a task recall them, within
+the same budget and source checks as its own evidence. The employee cannot add or change a
+memory. See [let an employee remember approved work](docs/MEMORY.md).
+
 ## Install and test
 
 From this directory in the authoring workspace:

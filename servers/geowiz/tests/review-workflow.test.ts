@@ -492,6 +492,33 @@ test("a draft may list the skills and conversation turns behind it, and no other
 	}
 });
 
+test("a draft may list a finding this employee remembers, and nothing another employee shares", async () => {
+	const f = await reviewFixture();
+	const remembered = (origin: object) => ({
+		artifact: { id: "work.earlier", revision: "r1", uri: "urn:example:work.earlier" },
+		origin: { ...f.config.scope, taskId: "task.earlier", ...origin },
+		evidence: f.candidate.work.evidence,
+		reviewDecisionRef: { id: "decision.earlier", revision: "r1" },
+		usagePolicy: { id: "policy.employee-memory", version: "r1" },
+		retentionPolicy: { id: "policy.memory-retention", version: "r1" },
+	});
+	const listing = (origin: object) => ({
+		...f.candidate,
+		context: { ...f.candidate.context, sharedKnowledge: [remembered(origin)] },
+	});
+	try {
+		await assert.rejects(
+			f.workflow.prepare(listing({ employeeId: "employee.reporter" }), f.requester, null),
+			(error: ReviewError) => error.code === "unverified_inputs",
+		);
+		const prepared = await f.workflow.prepare(listing({}), f.requester, null);
+		const { packet } = await f.workflow.inspect(prepared.reviewId, f.reviewer);
+		assert.equal(packet.context.sharedKnowledge[0].reviewDecisionRef.id, "decision.earlier");
+	} finally {
+		f.close();
+	}
+});
+
 test("required gates, immutable action fields, store limits and retention cleanup stay fail closed", async () => {
 	const f = await reviewFixture();
 	try {

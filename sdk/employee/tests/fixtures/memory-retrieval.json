@@ -1,0 +1,35 @@
+{
+  "note": "Made-up findings and questions. They measure word search, not geology.",
+  "memories": {
+    "work.north-porosity": "Apparent density porosity averages 0.18 over the Wolfcamp interval, using matrix density 2.65 g/cm3",
+    "work.north-gamma": "Gamma ray is above 90 GAPI from 8120 to 8260 FT, so shale content is high there",
+    "work.north-gaps": "The RHOB curve has 412 missing samples between 7900 and 8010 FT",
+    "work.north-units": "The LAS header declares feet, and the vendor report uses metres",
+    "work.north-washout": "Caliper reads 4 inches over bit size near 8300 FT; density readings there are unreliable",
+    "work.north-tops": "Reviewed formation tops: Wolfcamp at 8090 FT, Strawn at 8402 FT",
+    "work.north-resistivity": "Deep resistivity rises from 4 to 35 ohm.m below 8150 FT",
+    "work.north-core": "Core plug permeability is 0.02 mD at 8175 FT, measured by the laboratory",
+    "work.north-survey": "The deviation survey shows 2.1 degrees inclination at total depth",
+    "work.north-toc": "Laboratory TOC is 3.4 weight percent in two cuttings samples",
+    "work.north-water": "Produced water salinity is 120,000 ppm in the offset lease",
+    "work.north-datum": "Depths refer to the kelly bushing, 24 FT above ground level"
+  },
+  "questions": [
+    { "kind": "words", "ask": "What porosity did we get in the Wolfcamp?", "relevant": ["work.north-porosity", "work.north-tops"] },
+    { "kind": "words", "ask": "Are samples missing from the density curve?", "relevant": ["work.north-gaps"] },
+    { "kind": "words", "ask": "Which formation tops were reviewed?", "relevant": ["work.north-tops"] },
+    { "kind": "words", "ask": "What is the core permeability?", "relevant": ["work.north-core"] },
+    { "kind": "words", "ask": "Tell me about gamma ray and shale", "relevant": ["work.north-gamma"] },
+    { "kind": "words", "ask": "How high is the TOC?", "relevant": ["work.north-toc"] },
+    { "kind": "words", "ask": "What is the resistivity below 8150 FT?", "relevant": ["work.north-resistivity"] },
+    { "kind": "words", "ask": "Is the inclination small enough to ignore?", "relevant": ["work.north-survey"] },
+    { "kind": "id", "ask": "Open work.north-datum again", "relevant": ["work.north-datum"] },
+    { "kind": "id", "ask": "What did work.north-washout say?", "relevant": ["work.north-washout"] },
+    { "kind": "other words", "ask": "Is the hole enlarged anywhere?", "relevant": ["work.north-washout"] },
+    { "kind": "other words", "ask": "How salty is the brine?", "relevant": ["work.north-water"] },
+    { "kind": "other words", "ask": "Is the well vertical?", "relevant": ["work.north-survey"] },
+    { "kind": "other words", "ask": "What elevation is zero measured from?", "relevant": ["work.north-datum"] },
+    { "kind": "no answer", "ask": "Who signed the surface lease agreement?", "relevant": [] },
+    { "kind": "no answer", "ask": "When does the rig arrive?", "relevant": [] }
+  ]
+}

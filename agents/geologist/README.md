@@ -97,6 +97,15 @@ Attached tools can only read. The Geologist names the server as the origin of wh
 never treats it as reviewed evidence, and never uses it to fill a missing LAS value, unit or
 depth. Geowiz stays the only source of LAS evidence and the only way to save a finding.
 
+### Let the Geologist remember approved findings
+
+By default, each task starts fresh. With a memory, the Geologist can use findings that your
+reviewer approved in earlier tasks on the same asset. It names the task and review they came
+from. Your reviewer chooses each one, and can make the Geologist forget it.
+
+Follow [let an employee remember approved work](../../sdk/employee/docs/MEMORY.md), and set
+`GEOLOGIST_MEMORY_CONFIG_FILE` when you start the service.
+
 ## I want to connect this to Claude Desktop
 
 This connects Geowiz's tools, not the Geologist. Your chat client's own model then uses them.
@@ -163,6 +172,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 | `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private model profile. Version 0.2.0 files also need a passed [model qualification](../../docs/model-providers.md#prove-the-model-before-you-use-it) |
 | `GEOLOGIST_SERVICE_CONFIG_FILE` | For the service | None | Private [service settings](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) |
 | `GEOLOGIST_TOOLS_CONFIG_FILE` | No | None | Private [list of attached MCP servers](../../sdk/employee/docs/TOOLS.md), used by the service |
+| `GEOLOGIST_MEMORY_CONFIG_FILE` | No | None | Private [memory settings](../../sdk/employee/docs/MEMORY.md), used by the service |
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |

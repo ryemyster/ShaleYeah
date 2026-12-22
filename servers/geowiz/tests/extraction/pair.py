@@ -22,7 +22,9 @@ from app.geowiz_mcp import assess_geowiz_quality, bind_backend
 from app.model_provider import native_adapter, parse_reference_config
 from app.review_supervision import ReviewSupervisor
 from app.working_context import ContextCatalog
+from google.adk.models.llm_request import LlmRequest
 from shaleyeah_contracts import ContractValidationError
+from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_mcp import (
     FileBearerCredential,
     MCPClientConfig,
@@ -79,6 +81,48 @@ def profile(provider, purpose, scope, credential):
             "maxInputChars": 262144,
         },
     }
+
+
+async def recalled_by_a_later_task(private, packet_file, open_task, usage_policy, scope):
+    """The reviewer keeps an approved finding, and the employee's next task can use it."""
+    owner = {key: scope[key] for key in ("customerId", "employeeId")}
+    settings = {
+        "version": "0.1.0",
+        "owner": owner,
+        "directory": str(private / "memory"),
+        "auditFile": str(private / "memory/audit.jsonl"),
+        "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
+        "reviewerIds": ["human-fixture"],
+        "sources": [{"usagePolicy": usage_policy, "export": False}],
+        "policy": {"id": "policy.employee-memory", "version": "r1"},
+        "retention": {"policy": {"id": "policy.memory-retention", "version": "r1"}, "seconds": 3600},
+        "maxEntries": 10,
+        "maxRecalled": 4,
+    }
+    file = owned(private / "memory.json", settings)
+    kept = json.loads(
+        await command(
+            sys.executable, "-I", "-m", "shaleyeah_employee.memory",
+            "--settings", file, "remember", packet_file,
+        )
+    )
+    memory = load_employee_memory(file, owner)
+    catalog = await open_task({**scope, "taskId": "task-later"})
+    try:
+        catalog.use_memory(memory)
+        await catalog.recall("Which depth did the earlier finding give?")
+        request = LlmRequest(model="fixture", contents=[])
+
+        async def count(prepared):
+            return {"tokens": 1, "model": prepared.model}
+
+        packet = await catalog.assemble(request, count)
+        [found] = packet["manifest"]["sharedKnowledge"]
+        assert found["artifact"]["id"] == kept["id"] and found["origin"]["taskId"] == scope["taskId"]
+        assert found["evidence"][0]["usagePolicy"] == usage_policy
+    finally:
+        await catalog.close()
+        memory.close()
 
 
 async def native_composition_probe(
@@ -213,6 +257,8 @@ async def main():
         source_config["sources"][0]["evidence"]["asOf"] = (
             datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         )
+        # The shared fixture allows one second for a fetch and its three flushed audit records.
+        source_config["manifest"]["limits"]["timeoutMs"] = 30000
         expiry = (
             (datetime.now(UTC) + timedelta(hours=1))
             .isoformat(timespec="milliseconds")
@@ -726,6 +772,38 @@ async def main():
                     "outcome"
                 ] == completed["outcome"]
                 if provider == "gemini":
+                    approved_file = private / "approved.json"
+                    await command(
+                        "node",
+                        INSTALLED / "examples/review.mjs",
+                        "inspect",
+                        pending["reviewId"],
+                        approved_file,
+                        env=cli_env,
+                    )
+
+                    async def open_task(later):
+                        async def allow(principal, wanted, operation):
+                            return {**await grant(principal, scope, operation), "scope": wanted}
+
+                        async def rights(evidence, principal, wanted, operation):
+                            current = await source_authority(evidence, principal, scope, operation)
+                            return {**current, "scope": wanted}
+
+                        opened = await ContextCatalog.open(
+                            private / "context-later",
+                            later,
+                            {key: requester[key] for key in ("subjectId", "customerId", "employeeId")},
+                            context_policy,
+                            grant_provider=allow,
+                            source_authority=rights,
+                        )
+                        await opened.put_task({**task, "scope": later, "id": later["taskId"], "inputs": []})
+                        return opened
+
+                    await recalled_by_a_later_task(
+                        private, approved_file, open_task, source["evidence"]["usagePolicy"], scope
+                    )
                     # A separate employee implementation uses the same protected
                     # tools and business/review records, with no ADK installation.
                     charter = copy.deepcopy(records["charter"])

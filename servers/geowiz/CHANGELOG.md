@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #823: a draft may list earlier findings that the Geologist remembers, and the reviewer sees them. Findings shared by another employee are still refused. The review guide explains how to keep an approved finding for later tasks.
+
+- #823: the container check gives source reads 30 seconds, and names the refusals Geowiz recorded when an employee step fails. One slow disk flush could exceed the previous second and block an approved save. No change to the server.
+
 - #820: a review can be prepared from a conversation that already has earlier turns, or that used a skill. Before, Geowiz refused both. The reviewer sees them listed, and any other unverified record is still refused.
 
 - #1024: publish the synthesis schema for the [model trial kit](../../docs/model-trial/README.md), with a test that it is the one Geowiz sends. No behavior changes.

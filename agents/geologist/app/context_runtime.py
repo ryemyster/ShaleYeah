@@ -19,10 +19,13 @@ class GeologistRuntime(EmployeeRuntime):
         *,
         backend_config=None,
         tool_bindings=None,
+        memory=None,
         **native,
     ):
         """`native` is passed on: resolve_credential, adapter_factory and events."""
         backend = backend_config or _backend_config()
+        if memory is not None:
+            catalog.use_memory(memory)
 
         def agent(settings, **options):
             created = create_geologist_agent(settings, **options)
