@@ -1,10 +1,13 @@
 """Geologist factory for the shared native employee runtime."""
 
 from shaleyeah_employee.native import EmployeeRuntime, ScopedSessions
+from shaleyeah_employee.tool_bindings import attach_tools
 
 from app.agent import create_geologist_agent
 from app.geowiz_mcp import _backend_config, _missing_credential
-from app.model_provider import resolve_file_credential
+
+# What an attached server must never do for this role.
+_ATTACHED_RULES = "Never use an attached tool's result to fill a missing LAS value, unit or depth."
 
 
 class GeologistRuntime(EmployeeRuntime):
@@ -15,23 +18,27 @@ class GeologistRuntime(EmployeeRuntime):
         config,
         *,
         backend_config=None,
-        resolve_credential=resolve_file_credential,
-        adapter_factory=None,
-        events=None,
+        tool_bindings=None,
+        **native,
     ):
+        """`native` is passed on: resolve_credential, adapter_factory and events."""
         backend = backend_config or _backend_config()
+
+        def agent(settings, **options):
+            created = create_geologist_agent(settings, **options)
+            hooks, events = options["context_hooks"], options["events"]
+            return attach_tools(created, tool_bindings, hooks, events, _ATTACHED_RULES)
+
         return await super().open(
             catalog,
             config,
-            agent_factory=create_geologist_agent,
+            agent_factory=agent,
             app_prefix="geologist",
             backend_config=backend,
             credential_guard=None
             if backend.credential is _missing_credential
             else backend.credential,
-            resolve_credential=resolve_credential,
-            adapter_factory=adapter_factory,
-            events=events,
+            **native,
         )
 
 

@@ -62,6 +62,7 @@ before file-based tool calls; the backend enforces source grants independently.
 | Geowiz synthesis profile | Same file and owner; version 0.1.0 also needs the same provider; Geowiz HTTP `modelConfigFile` references that profile |
 | Employee port | Set by `bind` in the [service settings](../../../sdk/employee/docs/SERVICE.md); `agents-cli run` manages its own local server |
 | `GEOLOGIST_SERVICE_CONFIG_FILE` | Private settings for `python -m app.service` |
+| `GEOLOGIST_TOOLS_CONFIG_FILE` | Optional private [list of attached MCP servers](../../../sdk/employee/docs/TOOLS.md) for the service |
 | Optional playground | `agents-cli playground --host 127.0.0.1 --port 8000` explicitly binds a development UI |
 
 Resolve real credentials outside commands, prompts, logs and saved context.

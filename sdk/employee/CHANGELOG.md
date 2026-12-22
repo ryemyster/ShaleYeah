@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #996: add `tool_bindings.attach_tools`, which gives a finished role agent the owner's tools and the shared rules for using them.
+
 - #995: add `tool_bindings` with `load_employee_tool_bindings`, a private file of attached MCP servers, and a command that shows a server's tools and digests. The runtime checks attached tools before each turn.
 
 - #821: add `service`, a host that offers an employee over MCP and HTTP with the same rules, records and audit, and `EmployeeRuntime.converse`, which keeps each exchange as a task-scoped context record. `run` is unchanged. New optional dependency group `service`.

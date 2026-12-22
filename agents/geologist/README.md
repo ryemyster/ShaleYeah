@@ -84,6 +84,18 @@ cannot approve or save anything from a chat. Follow
 [talk to an employee](../../sdk/employee/docs/SERVICE.md), and start from the
 [example settings](examples/service.json) and [task list](examples/tasks.json).
 
+### Give the Geologist more tools
+
+You can attach MCP servers that you already run, for example one that finds offset wells, and
+use their tools next to Geowiz's. Write the private file described in
+[attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set
+`GEOLOGIST_TOOLS_CONFIG_FILE` to it when you start the service. Adding or removing a server
+later needs no restart.
+
+Attached tools can only read. The Geologist names the server as the origin of what it returns,
+never treats it as reviewed evidence, and never uses it to fill a missing LAS value, unit or
+depth. Geowiz stays the only source of LAS evidence and the only way to save a finding.
+
 ## I want to connect this to Claude Desktop
 
 This connects Geowiz's tools, not the Geologist. Your chat client's own model then uses them.
@@ -149,6 +161,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 |----------|----------|---------|---------|
 | `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private model profile. Version 0.2.0 files also need a passed [model qualification](../../docs/model-providers.md#prove-the-model-before-you-use-it) |
 | `GEOLOGIST_SERVICE_CONFIG_FILE` | For the service | None | Private [service settings](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) |
+| `GEOLOGIST_TOOLS_CONFIG_FILE` | No | None | Private [list of attached MCP servers](../../sdk/employee/docs/TOOLS.md), used by the service |
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |

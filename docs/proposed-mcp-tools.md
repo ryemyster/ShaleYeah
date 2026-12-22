@@ -1,7 +1,7 @@
 # Proposed additional MCP tools for every employee
 
-Status: **the shared mechanism is implemented (#995); employees adopt it one by one**, starting
-with the Geologist in #996. See [attach your own MCP servers](../sdk/employee/docs/TOOLS.md) for
+Status: **the shared mechanism is implemented (#995), and the Geologist uses it (#996)**. The other
+employees adopt it one by one. See [attach your own MCP servers](../sdk/employee/docs/TOOLS.md) for
 what works today: reading only, one HTTP profile, and tools approved by digest. The rest of this
 page is the original proposal. An owner should be
 able to bring existing Model Context Protocol (MCP) servers, attach more than one
