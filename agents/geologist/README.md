@@ -128,9 +128,11 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
 | `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private explicit provider/model/credential profile |
+| `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |
 | `GEOWIZ_MCP_ACCESS_TOKEN_FILE` | For HTTP tools | None | Owned private file with the launcher's dedicated MCP credential |
+| `GEOWIZ_MCP_ACCESS_TOKEN_REF` | No | None | Credential reference used instead of the token file; needs the resolver settings |
 | `GEOWIZ_MCP_TIMEOUT_SECONDS` | No | `30` | Total call deadline, at most 120 seconds |
 | `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS` | No | `10` | HTTP request deadline, at most 120 seconds |
 | `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS` | No | `2` | 1–3 setup attempts; tool actions are never automatically replayed |

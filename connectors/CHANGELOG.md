@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #815: document the SDK resolver for `resolveCredential`. No runtime behavior changes.
+
 - #542: keep the implemented LAS/CSV producer explicitly bound to source profile 0.1.0 when shared validation also recognizes JSON-source 0.2.0. Existing parsing and source authority are preserved.
 
 

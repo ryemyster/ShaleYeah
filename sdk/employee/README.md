@@ -55,6 +55,8 @@ measurements. The owning tests also compare parallel chains and a deeper chain,
 retain all seven sources, and test revocation and record changes between phases.
 
 `models` contains the qualified configurable Gemini/Anthropic native adapters.
+`credentials` resolves owner-scoped `file:`, `secret:` and `identity:` references
+for models and MCP bearer tokens; see [credentials](../../docs/credentials.md).
 `events.EmployeeEvents` emits correlated metadata with exact record bindings.
 `native.EmployeeRuntime` uses ADK's runner and durable session service.
 

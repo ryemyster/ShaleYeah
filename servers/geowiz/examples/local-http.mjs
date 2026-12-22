@@ -4,7 +4,9 @@ import {
 	bindMCPEvents,
 	createFileModelCredentialResolver,
 	createModelRuntime,
+	credentialResolverFromConfig,
 	loadJsonlEmitter,
+	modelCredentialResolver,
 	parseReferenceModelConfig,
 } from "@shaleyeah/sdk";
 import { GeowizServer } from "../dist/index.js";
@@ -56,6 +58,7 @@ try {
 		accessTokenFile: _tokenFile,
 		auditFile: _auditFile,
 		modelConfigFile,
+		credentialConfigFile,
 		sourceConfigFile,
 		eventConfigFile,
 		reviewConfigFile,
@@ -65,9 +68,12 @@ try {
 	const modelConfig = modelConfigFile
 		? parseReferenceModelConfig(JSON.parse(await readPrivate(modelConfigFile, 65_536)))
 		: undefined;
+	const credentials = credentialConfigFile ? await credentialResolverFromConfig(credentialConfigFile) : undefined;
 	const modelRuntime = modelConfig
 		? createModelRuntime(modelConfig.synthesis, {
-				resolveCredential: createFileModelCredentialResolver(modelConfig.synthesis.owner),
+				resolveCredential: credentials
+					? modelCredentialResolver(modelConfig.synthesis.owner, credentials)
+					: createFileModelCredentialResolver(modelConfig.synthesis.owner),
 			})
 		: undefined;
 	const audit = (event) => {
@@ -81,8 +87,8 @@ try {
 			queued--;
 		});
 	};
-	const sourceBinding = sourceConfigFile ? await loadSourceBinding(sourceConfigFile, audit) : undefined;
-	review = reviewConfigFile ? await loadReviewBinding(reviewConfigFile) : undefined;
+	const sourceBinding = sourceConfigFile ? await loadSourceBinding(sourceConfigFile, audit, credentials) : undefined;
+	review = reviewConfigFile ? await loadReviewBinding(reviewConfigFile, credentials) : undefined;
 	const eventEmitter = eventConfigFile ? await loadJsonlEmitter(eventConfigFile, [accessToken]) : undefined;
 
 	process.env.PORT ??= "3001";

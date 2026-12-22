@@ -66,3 +66,24 @@ def test_cross_employee_synthesis_profile_is_rejected():
     raw["synthesis"]["owner"] = {"customerId": "operator-demo", "employeeId": "other"}
     with pytest.raises(ModelProviderError):
         parse_reference_config(raw)
+
+
+@pytest.mark.parametrize(
+    "reference, accepted",
+    [
+        ("identity:gcp/operator-demo/reporter", True),
+        ("secret:vault/operator-demo/reporter/agent", True),
+        ("file:/srv/keys/reporter-agent", True),
+        ("env:GEMINI_API_KEY", False),
+        ("identity:gcp/operator demo", False),
+    ],
+)
+def test_profiles_accept_keyless_identity_references_and_never_environment_fallbacks(reference, accepted):
+    """#815: `identity:` joins `secret:` and `file:`; the resolver checks the owner at use."""
+    raw = configuration()
+    raw["agent"]["credentialRef"] = reference
+    if accepted:
+        assert parse_reference_config(raw).agent["credentialRef"] == reference
+    else:
+        with pytest.raises(ModelProviderError):
+            parse_reference_config(raw)

@@ -81,10 +81,9 @@ they do not establish live model quality or professional risk calibration.
 
 For Anthropic, use its endpoint and approved model ID. Set the agent's
 `structuredOutput` to `false` and synthesis's to `true`. A judge cannot reuse
-either production credential reference. Bundled local resolvers accept `file:`;
-`secret:` requires an injected owner-scoped secret-manager resolver.
-The bundled file resolvers require POSIX ownership and permission checks. Other
-hosts need a separately qualified secret-manager resolver.
+either production credential reference. `file:` references work without further
+setup and need POSIX ownership and permission checks. For Vault, the OS keychain,
+rotation and a usage audit, configure the [credential resolver](credentials.md).
 
 Limits are mandatory: timeout 1–120000 ms, attempts 1–3, output tokens 1–16384,
 requests 1–100 and input characters 1–262144. Native retries stay inside the

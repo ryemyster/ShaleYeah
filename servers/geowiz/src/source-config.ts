@@ -8,7 +8,7 @@ import {
 	type SourceAuditEvent,
 } from "@shaleyeah/connectors";
 import { validateConnectorConfiguration } from "@shaleyeah/contracts";
-import { readPrivateJson } from "@shaleyeah/sdk";
+import { type CredentialResolver, connectorCredentialResolver, readPrivateJson } from "@shaleyeah/sdk";
 
 /** Local private-file bootstrap. Other runtimes inject their own policy/secret services. */
 export async function readPrivateSourceConfig(file: string): Promise<unknown> {
@@ -19,11 +19,16 @@ export async function readPrivateSourceConfig(file: string): Promise<unknown> {
 	}
 }
 
-export async function loadSourceBinding(file: string, audit: (event: SourceAuditEvent) => Promise<void>) {
+export async function loadSourceBinding(
+	file: string,
+	audit: (event: SourceAuditEvent) => Promise<void>,
+	credentials?: CredentialResolver,
+) {
 	const config = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 	const runtime = createConnectorRuntime(config, {
 		installedAdapters: [operatorFileAdapter],
 		audit,
+		resolveCredential: credentials && connectorCredentialResolver(credentials),
 		currentGrant: async () => {
 			const current = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 			if (!isDeepStrictEqual({ ...current, grant: null }, { ...config, grant: null }))

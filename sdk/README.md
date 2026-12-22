@@ -154,6 +154,8 @@ private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.
 Missing/unsupported configuration and synthesis failures are explicit errors.
+`credentialResolverFromConfig` resolves those references from private files, Vault,
+the OS keychain or cloud identity; see [credentials](../docs/credentials.md).
 See [configuration and offline qualification](../docs/model-providers.md).
 
 ## Correlated employee events
