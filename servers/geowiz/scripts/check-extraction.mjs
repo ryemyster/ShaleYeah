@@ -176,7 +176,7 @@ try {
 		JSON.stringify({
 			private: true,
 			type: "module",
-			dependencies: { "@modelcontextprotocol/client": "2.3.1" },
+			dependencies: { "@modelcontextprotocol/client": packageManifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
 	await run(

@@ -67,7 +67,7 @@ This approach is consistent with established legal precedent (*Sega v. Accolade*
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do not** open a public GitHub issue
-2. Email: security@ascendvent.com
+2. Email: support@ascendvent.life
 3. Include: description, reproduction steps, and potential impact
 4. We will acknowledge within 48 hours and provide a fix timeline
 

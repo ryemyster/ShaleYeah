@@ -96,11 +96,11 @@ keychain or cloud identity; see [credentials](../../docs/credentials.md).
 | `protocol_versions` | `("2026-07-28",)` | This exact qualified profile; other revisions fail before credential resolution |
 | `allow_loopback_http` | `False` | Explicit boolean; affects loopback only |
 
-The transport pins MCP 2.3.0, HTTPX2 2.13.1, AnyIO 4.14.2 and JSON Schema 4.26.0.
+The transport pins MCP 2.4.0, HTTPX2 2.13.1, AnyIO 4.14.2 and JSON Schema 4.26.0.
 Locks and qualification record transitive dependencies; a new pin/profile needs
 the conformance suite again. Primary implementation references:
-[modern HTTP transport](https://github.com/modelcontextprotocol/python-sdk/blob/v2.3.0/src/mcp/client/streamable_http.py),
-[client call boundary](https://github.com/modelcontextprotocol/python-sdk/blob/v2.3.0/src/mcp/client/session.py)
+[modern HTTP transport](https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.0/src/mcp/client/streamable_http.py),
+[client call boundary](https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.0/src/mcp/client/session.py)
 and the [official migration guide](https://py.sdk.modelcontextprotocol.io/migration/).
 
 ## Results and failures

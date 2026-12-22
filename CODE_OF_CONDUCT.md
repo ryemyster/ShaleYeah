@@ -28,7 +28,7 @@ SHALE YEAH exists to democratize oil & gas decision-making by breaking down the 
 
 ## Enforcement
 
-Issues should be reported to: conduct@ascendvent.com
+Issues should be reported to: support@ascendvent.life
 
 We'll respond within 72 hours and take appropriate action to maintain our community standards.
 
