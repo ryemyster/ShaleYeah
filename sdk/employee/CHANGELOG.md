@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #995: add `tool_bindings` with `load_employee_tool_bindings`, a private file of attached MCP servers, and a command that shows a server's tools and digests. The runtime checks attached tools before each turn.
+
+- #821: add `service`, a host that offers an employee over MCP and HTTP with the same rules, records and audit, and `EmployeeRuntime.converse`, which keeps each exchange as a task-scoped context record. `run` is unchanged. New optional dependency group `service`.
+
 - #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only, matching the TypeScript resolver.
 
 - #816: add `model_profiles`, `model_adapters`, `model_conformance` and `model_qualification`. Seven provider families, profile 0.2.0, an endpoint and residency allowlist, private CA and client certificates, and a qualification gate in `read_private_config`. Remove the private ADK/genai token-counting code. `ModelProviderError` has a `code`, and model events report it (`model_unavailable` for provider failures, previously `model_failed`). An answer that Claude or an OpenAI-compatible server refuses is an explicit `model_refused` error.

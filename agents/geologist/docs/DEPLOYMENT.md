@@ -60,7 +60,8 @@ before file-based tool calls; the backend enforces source grants independently.
 | Transport limits | `GEOWIZ_MCP_TIMEOUT_SECONDS=30`, `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS=10`, `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS=2`; see [client bounds](../../../sdk/python/README.md) |
 | `GEOLOGIST_MODEL_CONFIG_FILE` | Required for model execution; owned private production profiles and optional separate judge; version 0.2.0 also needs a [model qualification](../../../docs/model-providers.md#prove-the-model-before-you-use-it) |
 | Geowiz synthesis profile | Same file and owner; version 0.1.0 also needs the same provider; Geowiz HTTP `modelConfigFile` references that profile |
-| Employee port | No fixed production port; CLI run manages its local server |
+| Employee port | Set by `bind` in the [service settings](../../../sdk/employee/docs/SERVICE.md); `agents-cli run` manages its own local server |
+| `GEOLOGIST_SERVICE_CONFIG_FILE` | Private settings for `python -m app.service` |
 | Optional playground | `agents-cli playground --host 127.0.0.1 --port 8000` explicitly binds a development UI |
 
 Resolve real credentials outside commands, prompts, logs and saved context.

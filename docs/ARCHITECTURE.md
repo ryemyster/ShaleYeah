@@ -121,6 +121,7 @@ capital authority. Independent package/container results retain their own receip
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
 | `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `sdk/employee/` | Scoped context, model adapters, credentials, native ADK runtime and the [service host](../sdk/employee/docs/SERVICE.md) that offers an employee over MCP and HTTP; used by the Geologist | Extractable employee runtime; a role supplies only its agent, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
