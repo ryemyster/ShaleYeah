@@ -145,6 +145,13 @@ guarantee server termination or rollback; operation-specific recovery remains
 required. Employee context and reviewed continuation persist through their own
 durable records. There is no custom protocol loop or pooled transport authority.
 
+## Review a server's tools
+
+`describe_tools(config)` lists what a server offers, with the same limits as a call, and runs
+nothing. `tool_digest(tool)` identifies its name, description, inputs, outputs and annotations.
+Pass that value as `call_tool(..., expected_digest=...)`, and a tool that has changed since the
+review is refused with `tool_changed` before anything is sent to it.
+
 ## Verify interoperability and extraction
 
 From the repository root after building the SDK and Geowiz:

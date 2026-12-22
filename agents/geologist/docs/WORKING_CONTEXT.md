@@ -25,7 +25,9 @@ automatically turned into reusable knowledge.
 
 Native ADK uses `include_contents="none"` for this runtime: it carries the current
 turn and tool results, while a callback adds newly assembled working context.
-Past conversation text is not replayed into the model. The ordinary
+`GeologistRuntime.run` does not replay past conversation text into the model.
+`GeologistRuntime.converse`, which the [service](../../../sdk/employee/docs/SERVICE.md) uses,
+keeps each exchange as a catalog record and offers recent ones within the same budget. The ordinary
 `agents-cli run` development entrypoint still uses its in-memory session; selecting
 a framework session URL alone does not install these business checks.
 

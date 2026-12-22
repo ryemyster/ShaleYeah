@@ -37,7 +37,7 @@ they are not the whole agent.
 | Solo autonomous | An opted-in schedule, source revision or authorized assignment starts a bounded run of the same reasoning/tool loop without a person prompting each step | Host validates the trigger, deduplicates, assigns exact scope/limits, checkpoints and emits outcome/review/blocker signals; protected actions still need current authority |
 
 Current source has the native specialist/runner and scoped context/review pieces.
-The complete conversational service is #821; scheduled/event activation is #828.
+The [conversational service](../../../sdk/employee/docs/SERVICE.md) was added in #821; scheduled/event activation is #828.
 Other roles adopt the shared host in their hardening work. Autonomous execution
 does not require a Chief of Staff. If configured, the host sends scoped signals
 to the **conversational Chief of Staff**, which can explain them, coordinate
