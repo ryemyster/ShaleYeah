@@ -77,7 +77,7 @@ Live/domain performance and other formats remain separate acceptance work.
 
 | Tool | Input formats | LLM call |
 |------|--------------|----------|
-| `analyze_formation` | Approved numeric unwrapped LAS 2.0 | Optional configured Gemini/Anthropic review note; measurements remain deterministic |
+| `analyze_formation` | Approved numeric unwrapped LAS 2.0 | Optional review note from the configured model; measurements remain deterministic |
 | `process_well_logs` | Approved LAS snapshot (`format`: `auto` or `las`) | No |
 | `assess_quality` | Approved LAS snapshot (`dataType`: `las`); observed sample completeness, unknown accuracy | No |
 | `prepare_review`, `get_review_status` | Exact private review packet / scoped checkpoint | No model; human decision uses a separate operator interface |

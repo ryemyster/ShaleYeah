@@ -51,8 +51,8 @@ not prove authenticated revision-bound professional review or restart recovery.
 Its development manifest declares in-memory sessions. The
 [retained embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) now
 provides native ADK/SQLite context, current-source checks and scoped recovery;
-authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses explicit
-Gemini/Anthropic profiles with independent judge configuration;
+authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses
+explicit, qualified [model profiles](model-providers.md) with independent judge configuration;
 [provider setup](model-providers.md) states its fixture qualification and limits.
 
 Geowiz now separates source authority from model/tool authority through the
@@ -235,7 +235,8 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.

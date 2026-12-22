@@ -89,7 +89,7 @@ porosity or drilling targets. Those legacy top-level fields are now explicitly
 null; `formations` is empty. Requested formation names remain request labels.
 No unqualified values populate the shared canonical formation section.
 
-A configured Gemini or Anthropic runtime may add a short `synthesis` note
+A configured model may add a short `synthesis` note
 with observation IDs and its actual provider/model receipt. The note is
 unreviewed prose and cannot write numeric measurements or approval. Missing
 configuration yields `not_configured`; outages yield `unavailable`; invalid

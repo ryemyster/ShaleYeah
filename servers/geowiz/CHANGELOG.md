@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #816: optional synthesis accepts model profile 0.2.0 (Gemini, Gemini on Vertex AI, Claude, OpenAI-compatible) and reports `residency` in its model metadata. Claude on Vertex AI, Bedrock and Azure is refused at startup.
+
 - #815: optional `GEOWIZ_CREDENTIAL_CONFIG_FILE` (stdio) and `credentialConfigFile` (HTTP) resolve model and source keys through the shared credential resolver. Without them, `file:` model keys work as before.
 
 - #984: `noExplicitAny` is an error and cognitive complexity (max 15) is reported; 4 existing over-limit functions recorded in `maintainability-baseline.json`.

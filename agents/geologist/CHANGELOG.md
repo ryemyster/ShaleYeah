@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #816: run on any qualified model through profile 0.2.0. Startup names `eval.geologist` so the model's qualification evidence must be for this role. Role control, edge and boundary cases run on five new provider families, and the Geologist/Geowiz pair runs end to end on an OpenAI-compatible gateway and Vertex AI (offline).
+
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #815: optional `GEOLOGIST_CREDENTIAL_CONFIG_FILE` and `GEOWIZ_MCP_ACCESS_TOKEN_REF` resolve the model key and Geowiz bearer through the shared credential resolver. Ambiguous or incomplete setup stops at startup. `.env.example` no longer lists a provider key and model override that the agent never read.

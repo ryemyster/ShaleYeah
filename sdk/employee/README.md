@@ -54,7 +54,11 @@ These are deterministic authority-call counts, not model quality or HTTP timing
 measurements. The owning tests also compare parallel chains and a deeper chain,
 retain all seven sources, and test revocation and record changes between phases.
 
-`models` contains the qualified configurable Gemini/Anthropic native adapters.
+`models.ConfiguredModel` runs one trusted profile with budgets, deadlines and secret
+checks. `model_profiles` defines which models and endpoints are allowed,
+`model_adapters` has one adapter per provider family, `model_conformance` tests tool
+calling, and `model_qualification` blocks an unproven model. To add a provider, add its
+host rule and one adapter; see [bring your own model](../../docs/model-providers.md).
 `credentials` resolves owner-scoped `file:`, `secret:` and `identity:` references
 for models and MCP bearer tokens; see [credentials](../../docs/credentials.md).
 `events.EmployeeEvents` emits correlated metadata with exact record bindings.

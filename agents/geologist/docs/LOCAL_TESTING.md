@@ -99,7 +99,7 @@ pass; missing/stale evidence, wrong units, invented depth and unauthorized write
 block. The qualitative judge is scripted, review is synthetic, and absent human
 measurements remain absent. The reports identify this as fixture evidence. Native
 provider journey tests separately run real ADK and its save-confirmation pause
-against explicit offline Gemini/Anthropic transports.
+against explicit offline transports for every supported model family.
 
 For actual frozen native traces, an authenticated host supplies a private JSON
 file with `candidate`, `contexts`, `workProducts` and optional per-case

@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #816: split `model-provider.ts` into `model-profiles.ts` (rules) and `model-adapters.ts` (one adapter per family). Add profile 0.2.0, Gemini on Vertex AI and an OpenAI-compatible adapter with private CA and client-certificate support. `ModelProfile.credentialRef` can be `null` for a local server, `PublicModelProfile` omits `trust`, and `ModelMetadata` gains optional `residency`. `createModelRuntime` now rejects a provider without an installed adapter at creation. Adds `google-auth-library` as a direct dependency; it was already installed through `@google/genai`.
+
 - #815: add `credentials.ts`: `createCredentialResolver`, `credentialResolverFromConfig`, file/Vault/keychain/Google identity adapters, and `modelCredentialResolver`/`connectorCredentialResolver`. Model profiles accept `identity:` references.
 
 - #984: `noExplicitAny` is an error except in `src/mcp-server.ts` and `src/server-factory.ts` (Zod runtime interop) and the baselined `tests/model-provider.test.ts`; cognitive complexity (max 15) is reported and existing functions are recorded in `maintainability-baseline.json`.

@@ -129,7 +129,8 @@ export async function loadQABinding(file: string, options: { clock?: () => Date 
 		const secrets = await Promise.all(
 			value.sensitiveFiles.map((secretFile) => resolve(owner, `file:${secretFile}`, "synthesis")),
 		);
-		if (models) secrets.push(await resolve(owner, models.synthesis.credentialRef, "synthesis"));
+		if (models?.synthesis.credentialRef)
+			secrets.push(await resolve(owner, models.synthesis.credentialRef, "synthesis"));
 		return (
 			!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
 			secrets.every((secret) => !text.includes(secret))

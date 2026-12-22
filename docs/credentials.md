@@ -27,9 +27,10 @@ never read.
 
 ## Current limits
 
-- `identity:gcp` returns a Google OAuth2 access token. The Gemini and Anthropic
-  model adapters available today accept API keys only, so an identity reference
-  cannot run a model until the cloud model adapters arrive (#816).
+- `identity:gcp` returns a Google OAuth2 access token. Use it with the Vertex AI
+  model providers (`vertex-gemini` and `vertex-anthropic`); see
+  [bring your own model](model-providers.md). The direct Gemini and Claude APIs need
+  an API key.
 - Data-source configuration (`credentialRef` in connector profile 0.1.0) accepts
   `secret:` and `file:` references. Sources that use cloud identity arrive with
   the network transports (#819).

@@ -18,7 +18,7 @@ their processors returned demo records. Any non-LAS source returns
 
 | Tool | Model use |
 | --- | --- |
-| `analyze_formation` | Deterministic LAS review; optional injected Gemini/Anthropic annotation |
+| `analyze_formation` | Deterministic LAS review; optional annotation from the configured model |
 | `fetch_source`, `get_source_status` | Verified source provenance/health without model calls |
 | `get_model_profile` | Public binding discovery without secret references |
 | `process_well_logs` | Per-curve LAS observations, paged; no model call |

@@ -47,18 +47,6 @@
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "server.registerTool(…)",
 			"score": 34
-		},
-		{
-			"file": "src/model-provider.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "generate",
-			"score": 23
-		},
-		{
-			"file": "src/model-provider.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "Promise.race(…)",
-			"score": 31
 		}
 	]
 }
