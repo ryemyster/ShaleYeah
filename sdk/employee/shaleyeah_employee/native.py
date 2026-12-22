@@ -27,6 +27,7 @@ from .models import (
     resolve_file_credential,
     resolve_profile_secrets,
 )
+from .skills import EmployeeSkills
 
 _DEFAULT_CREDENTIAL_GUARD = object()
 
@@ -309,7 +310,13 @@ class EmployeeRuntime:
 
     async def before_model(self, callback_context, llm_request):
         prepared = self.model.prepare_request(llm_request)
-        packet = await self.catalog.assemble(prepared, self._count)
+        skills = [
+            skill
+            for tool in self.agent.tools
+            if isinstance(tool, EmployeeSkills)
+            for skill in tool.loaded(callback_context.invocation_id)
+        ]
+        packet = await self.catalog.assemble(prepared, self._count, skills)
         self._packet = packet
         await self.catalog.record_selection(packet)
         if self._events:

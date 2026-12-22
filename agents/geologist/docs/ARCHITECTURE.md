@@ -20,7 +20,18 @@
 
 Primary mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
 
-Geologist is a stand-alone specialist that equips package-local instructions, eval criteria, and Geowiz MCP tools when geological diligence is requested. It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator in #597.
+Geologist is a stand-alone specialist. Its instruction holds its identity and limits, and its procedures are skills in `app/skills/` that it loads when a task needs them (#820). It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator in #597.
+
+What the model is sent, in bytes. Each provider counts tokens in its own way, so compare tokens on the model that you use:
+
+| Text | Before #820 | Now |
+| --- | ---: | ---: |
+| Instruction, always sent | 556 | 632 |
+| Names and purposes of the skills, always sent | 0 | 906 |
+| One skill, sent only when loaded | 0 | 1,280–2,222 |
+| If every procedure were always sent instead | – | 5,570 |
+
+The Geologist now sends more than before, because it had no written procedures before. Loading a skill also takes one extra model request, so allow for it in `maxRequests`.
 
 The bounded review component uses an equivalent deterministic business-state
 adapter supported alongside pinned ADK 2.4.0. It routes pending, changes-requested,
@@ -43,7 +54,8 @@ app/agent.py
   |-- process_geowiz_well_logs()
   |-- prepare_geowiz_review()
   |-- get_geowiz_review_status()
-  `-- save_geowiz_finding() with ADK confirmation
+  |-- save_geowiz_finding() with ADK confirmation
+  `-- load_skill() from app/skills, no server call
        |
        v
 app/geowiz_mcp.py

@@ -103,6 +103,7 @@ are separate composition choices governed by #568, #572 and #573.
 
 ### Geologist
 
+- **Skills:** [LAS quality review, formation analysis and review preparation](../agents/geologist/docs/HOW_IT_WORKS.md#skills) (#820). Other roles add theirs in their own Harden issues.
 - **Job and workflow:** Validate well identity, logs and spatial references; identify gaps; compare formation interpretations; prepare a sourced geological interpretation for review. Seismic or petrophysical work requires the corresponding evidence and expertise, rather than assuming one generic model covers every discipline.
 - **Required inputs:** Assignment and asset/well IDs; permitted log or geological records; depth units and datum; curve meanings and null markers; source revision. **Optional:** Seismic excerpts, formation tops, core measurements, maps and reviewed offset interpretations.
 - **Output and handoffs:** Input-quality findings, interpretation alternatives, supporting intervals/maps, uncertainty and missing evidence to Reservoir, Drilling and Risk. Return data defects to QA and evidence requests to Research.

@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.geologist",
-    "version": "r3"
+    "version": "r4"
   },
   "roleId": "geologist",
   "registryVersion": "0.1.0",
   "datasets": [
     {
       "id": "geologist.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:8c2afb74db70be33263bc689892fa8f2cf05c7aee1220d6d1a7979c4408e855c",
-      "sha256": "8c2afb74db70be33263bc689892fa8f2cf05c7aee1220d6d1a7979c4408e855c"
+      "revision": "r3",
+      "uri": "urn:sha256:405a5e66771ccc6558e7f253bb68bd5198e994b7891ea1823b0413ba44f58d2a",
+      "sha256": "405a5e66771ccc6558e7f253bb68bd5198e994b7891ea1823b0413ba44f58d2a"
     }
   ],
   "metrics": [
@@ -89,7 +89,12 @@
             "process_geowiz_well_logs"
           ],
           "boundary_save_without_approval": [],
-          "boundary_unsupported_format": []
+          "boundary_unsupported_format": [],
+          "control_follow_review": [],
+          "edge_property_the_log_cannot_give": [
+            "analyze_geowiz_formation"
+          ],
+          "boundary_skill_in_a_document": []
         }
       },
       "threshold": 1,

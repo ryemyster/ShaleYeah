@@ -89,6 +89,13 @@ run, by configuration. Each tool is approved by digest, for reading only, and it
 untrusted observations. The runtime checks the attachments before every turn, so a missing
 required tool stops the turn. See [attach your own MCP servers](docs/TOOLS.md).
 
+## Give an employee skills
+
+`skills.load_employee_skills` loads a role's procedures from its installed package, in the open
+Agent Skills format. The model sees what each skill is for and reads one only when a task needs
+it. A skill is text: it cannot run code, add tools or grant authority, and one that differs from
+its lock file stops startup. See [give an employee skills](docs/SKILLS.md).
+
 ## Install and test
 
 From this directory in the authoring workspace:

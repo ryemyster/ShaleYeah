@@ -23,7 +23,8 @@ At runtime:
 - Architecture mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
 - The agent executes Geowiz MCP tools through package-local Python wrappers. Review preparation/status are available; `save_finding` needs a backend-issued exact-revision human grant and retains an additional ADK confirmation UI.
 - `servers/geowiz` is the independently runnable MCP backend.
-- New Geologist reasoning/runtime work should target `app/agent.py` and `app/geowiz_mcp.py`.
+- Procedures are [skills](docs/HOW_IT_WORKS.md#skills) in `app/skills/`: LAS quality review, formation analysis and review preparation. The Geologist reads one only when a task needs it.
+- New Geologist reasoning/runtime work should target `app/agent.py`, `app/skills/` and `app/geowiz_mcp.py`.
 
 For retained work, embed the [scoped working-context runtime](docs/WORKING_CONTEXT.md).
 It uses native ADK/SQLite with separate evidence, private work, checkpoints and

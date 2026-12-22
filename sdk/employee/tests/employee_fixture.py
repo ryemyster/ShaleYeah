@@ -30,6 +30,7 @@ class FixtureEmployee:
         self.release = None  # Set to an Event to hold the model until it is released.
         self.waiting = asyncio.Event()
         self.bindings = None  # Extra MCP tools, as a role package would pass them on.
+        self.skills = None  # Procedures, as a role package would install them.
         self.before_reply, self.repeat = None, 1
 
     async def _respond(self, request):
@@ -99,6 +100,7 @@ class FixtureEmployee:
                 read_log,
                 FunctionTool(save_finding, require_confirmation=True),
                 *(self.bindings.toolsets(context_hooks.catalog.scope, runtime["events"]) if self.bindings else ()),
+                *([self.skills] if self.skills else ()),
             ],
         )
 

@@ -34,13 +34,13 @@
 			"file": "shaleyeah_employee/context.py",
 			"rule": "C901",
 			"symbol": "assemble",
-			"score": 19
+			"score": 17
 		},
 		{
 			"file": "shaleyeah_employee/context.py",
 			"rule": "PLR0912",
 			"symbol": "assemble",
-			"score": 18
+			"score": 16
 		},
 		{
 			"file": "shaleyeah_employee/context.py",

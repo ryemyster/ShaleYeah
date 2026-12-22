@@ -513,11 +513,15 @@ async def main():
                         )
                     calls.append(body)
                     args = {"file_path": str(source_file)}
+                    skill = {"skill_name": "formation-analysis"}
                     if provider == "gemini":
-                        part = (
-                            {"functionCall": {"name": "analyze_geowiz_formation", "args": args}}
-                            if len(calls) == 1
-                            else {"text": "Offline source-backed draft; human review required"}
+                        steps = {
+                            1: {"functionCall": {"name": "load_skill", "args": skill}},
+                            2: {"functionCall": {"name": "analyze_geowiz_formation", "args": args}},
+                        }
+                        part = steps.get(
+                            len(calls),
+                            {"text": "Offline source-backed draft; human review required"},
                         )
                         payload = {
                             "candidates": [
@@ -529,14 +533,18 @@ async def main():
                             "modelVersion": "fixture-native-001",
                         }
                     else:
+                        tool = {
+                            1: ("load_skill", skill),
+                            2: ("analyze_geowiz_formation", args),
+                        }.get(len(calls))
                         part = (
                             {
                                 "type": "tool_use",
-                                "id": "fixture-call",
-                                "name": "analyze_geowiz_formation",
-                                "input": args,
+                                "id": f"fixture-call-{len(calls)}",
+                                "name": tool[0],
+                                "input": tool[1],
                             }
-                            if len(calls) == 1
+                            if tool
                             else {
                                 "type": "text",
                                 "text": "Offline source-backed draft; human review required",
@@ -548,7 +556,7 @@ async def main():
                             "role": "assistant",
                             "model": "fixture-native-001",
                             "content": [part],
-                            "stop_reason": "tool_use" if len(calls) == 1 else "end_turn",
+                            "stop_reason": "tool_use" if tool else "end_turn",
                             "usage": {"input_tokens": 400, "output_tokens": 16},
                         }
                     return package.Response(200, json=payload)
@@ -564,8 +572,12 @@ async def main():
                 result = await runtime.run(
                     "Inspect the authorized LAS and defer interpretation/save to review"
                 )
-                assert result["status"] == "ready" and len(calls) == 2, result
+                assert result["status"] == "ready" and len(calls) == 3, result
                 manifest = result["context"]["manifest"]
+                # The review below accepts a draft that was made with a skill, and lists the skill.
+                assert [ref["id"] for ref in manifest["workingArtifactRefs"]] == [
+                    "skill.formation-analysis"
+                ]
                 await runtime.close()
                 analysis = (
                     await call_tool(backend, "analyze_formation", {"filePath": str(source_file)})

@@ -44,10 +44,13 @@ def test_python_mcp_client_module_exists_for_geowiz_execution() -> None:
 
 def test_adk_root_agent_offers_only_tools_with_a_working_server_path() -> None:
     from google.adk.tools import FunctionTool
+    from shaleyeah_employee.skills import EmployeeSkills
 
     from app.agent import root_agent
 
-    names = {getattr(tool, "name", None) or tool.__name__ for tool in root_agent.tools}
+    # Skills give text, not a way to act, so they are not one of these.
+    acting = [tool for tool in root_agent.tools if not isinstance(tool, EmployeeSkills)]
+    names = {getattr(tool, "name", None) or tool.__name__ for tool in acting}
     assert names == {"geowiz_backend_status", "plan_geowiz_tool_call", *SUPPORTED_EXECUTION_TOOLS}
     agent = (PACKAGE_ROOT / "app" / "agent.py").read_text()
     for removed in REMOVED_TOOLS:

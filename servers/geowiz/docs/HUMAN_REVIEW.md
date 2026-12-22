@@ -60,7 +60,8 @@ The task's inputs must match the fetched canonical source ArtifactRefs, not
 manually invented hashes. The connector verifies current grants and actual
 bytes at preparation, human inspection/decision, status and execution. This
 reference accepts source-backed LAS/CSV inputs; it declines unverified working
-artifacts/shared context. Select versions granting this specific private
+artifacts/shared context. Skills and earlier conversation turns are listed in the
+packet so that you can see what shaped the draft. They are not evidence. Select versions granting this specific private
 retention and configure expiry within source retention rights. The caller
 cannot add destinations or approve licensed export through metadata.
 
