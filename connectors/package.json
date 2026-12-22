@@ -38,7 +38,7 @@
 	"dependencies": {
 		"@shaleyeah/contracts": "workspace:*",
 		"csv-parse": "7.0.3",
-		"ssh2": "1.17.0"
+		"ssh2": "2.0.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
