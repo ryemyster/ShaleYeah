@@ -2486,6 +2486,7 @@ provides-extras = ["adk", "service"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "openai", specifier = "==3.72.0" },
     { name = "pytest", specifier = ">=9,<10" },
     { name = "pytest-asyncio", specifier = ">=1,<2" },
     { name = "pytest-cov", specifier = ">=7,<8" },

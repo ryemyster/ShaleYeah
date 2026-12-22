@@ -115,17 +115,31 @@ CHECKS: dict[str, Check] = {
 }
 
 
-async def _attempt(model: ConfiguredModel, check: Check) -> tuple[bool, str | None]:
+def answers_as_configured(profile: dict[str, Any], served: str) -> bool:
+    """Whether the name in a reply is the configured model. A gateway can route to another one.
+
+    Accepted: the configured name, that name with a dated suffix, either with a vendor prefix,
+    or the `modelRevision` that the operator declared, for a server that uses other names.
+    """
+    if profile["provider"] != "openai-compatible":
+        return True  # These go straight to the vendor's own address.
+    configured, served = (name.rsplit("/", 1)[-1] for name in (profile["model"], served))
+    return served in (configured, profile["modelRevision"]) or served.startswith(configured + "-")
+
+
+async def _attempt(model: ConfiguredModel, check: Check) -> tuple[bool, str | None, str | None]:
+    """Returns whether it passed, the model that answered, and a safe error code."""
     build, accept = check
     try:
         responses = [item async for item in model.generate_content_async(build())]
     except ModelProviderError as error:
         if error.code in _NOT_THE_MODEL:
             raise
-        return False, None
+        return False, None, error.code
     parts = [part for item in responses if item.content for part in item.content.parts or []]
     calls = [part.function_call for part in parts if part.function_call]
-    return accept(calls, "".join(part.text or "" for part in parts)), responses[-1].model_version
+    text = "".join(part.text or "" for part in parts)
+    return accept(calls, text), responses[-1].model_version, None
 
 
 async def run_conformance(
@@ -136,9 +150,14 @@ async def run_conformance(
     checks, revisions = [], set()
     for name, check in CHECKS.items():
         outcomes = [await _attempt(model, check) for _ in range(repeats)]
-        revisions |= {revision for _, revision in outcomes if revision}
-        passed = sum(accepted for accepted, _ in outcomes)
-        checks.append({"id": name, "passed": passed == repeats, "accepted": passed, "attempts": repeats})
+        revisions |= {revision for _, revision, _ in outcomes if revision}
+        passed = sum(accepted for accepted, _, _ in outcomes)
+        code = next((code for _, _, code in outcomes if code), None)
+        checks.append({"id": name, "passed": passed == repeats, "accepted": passed,
+                       "attempts": repeats, "errorCode": code})
+    expected = sum(answers_as_configured(profile, name) for name in revisions)
+    checks.append({"id": "answers-as-the-configured-model", "passed": expected == len(revisions),
+                   "accepted": expected, "attempts": len(revisions), "errorCode": None})
     return {
         "schemaVersion": "0.1.0",
         "kind": "model-conformance-report",
@@ -147,6 +166,7 @@ async def run_conformance(
         "profileHash": profile_hash(profile),
         "model": model_identity(profile),
         "reportedRevision": sorted(revisions)[0] if len(revisions) == 1 else None,
+        "servedModels": sorted(revisions),
         "residency": profile.get("residency"),
         "checks": checks,
         "completedAt": clock().isoformat(),

@@ -33,11 +33,22 @@ from .model_profiles import ModelProviderError
 
 _TOOL_ID = re.compile(r"[a-zA-Z0-9_-]{1,64}")
 _TRANSIENT = frozenset({408, 409, 429, 500, 502, 503, 504, 529})
+_REFUSED = frozenset({400, 404, 422, 501})
 _MAX_RESPONSE_BYTES = 8_388_608
 
 
 def _unavailable() -> ModelProviderError:
     return ModelProviderError("Model provider unavailable", "model_unavailable")
+
+
+def _capability_refused(body: dict[str, Any]) -> ModelProviderError | None:
+    """Name what the server probably lacks, so an operator does not look for an outage."""
+    used = {"tools": "tool calls", "response_format": "JSON-schema output"}
+    missing = " and ".join(text for field, text in used.items() if field in body)
+    if not missing:
+        return None
+    message = f"The model server refused a request that uses {missing}. Check that it supports this"
+    return ModelProviderError(message, "capability_refused")
 
 
 def _receipt(request: LlmRequest, tokens: int, qualification: str, counter: tuple[str, str]) -> dict[str, Any]:
@@ -411,6 +422,8 @@ class _OpenAICompatibleAdapter:
                 if len(response.content) > _MAX_RESPONSE_BYTES:
                     raise ModelProviderError("Invalid model output or secret reflection")
                 return response.json()
+            if status in _REFUSED and (refused := _capability_refused(body)):
+                raise refused
             if status not in _TRANSIENT or attempt == attempts:
                 break
             await asyncio.sleep(min(0.25 * 2 ** (attempt - 1), 1))

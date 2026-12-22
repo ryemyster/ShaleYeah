@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1024: publish the synthesis schema for the [model trial kit](../../docs/model-trial/README.md), with a test that it is the one Geowiz sends. No behavior changes.
+
 - #1023: delete four leftover output files from tools that #813 removed. No behavior changes.
 
 - #819: read permitted LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 or stored-key sign-in, selected in connector configuration 0.2.0.
