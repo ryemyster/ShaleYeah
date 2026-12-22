@@ -149,7 +149,8 @@ See its package-local checks, wheel-isolation and actual-Geowiz controls.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.

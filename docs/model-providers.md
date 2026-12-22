@@ -1,45 +1,183 @@
-# Configure model providers for Geologist and Geowiz
+# Bring your own model
 
-A model provider supplies the AI that reasons or writes an analysis. Its key
-does not grant permission to read a source, save a finding or approve geology.
-Geologist uses Google's Agent Development Kit (ADK). Geowiz remains a separate
-Model Context Protocol (MCP) tool server. The production bindings must select
-the same provider; they can use different fixed models and dedicated keys.
-An optional evaluation judge has a separate profile and credential reference.
+You choose the AI model that each employee runs on, and where it runs: a vendor's
+API, your own cloud account, or a server inside your network. You choose it in a
+private configuration file. Prompts, tool arguments and model output can never
+change the model, its address or its key.
+
+A model does not grant permission to read a source, save a finding or approve
+geology. Those checks stay in the tool server.
+
+This guide covers the Geologist (reasoning, built on Google's Agent Development
+Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
+(optional written synthesis). The other thirteen employees still use the
+[version 0.1.0 configuration](#create-a-010-configuration) until their own milestones
+add the newer one.
+
+## Which models can I use?
+
+| `provider` | Where it runs | Geologist | Geowiz synthesis | Token count before each request |
+| --- | --- | --- | --- | --- |
+| `gemini` | Google's Gemini API | Yes | Yes | From the provider |
+| `anthropic` | Anthropic's Claude API | Yes | Yes | From the provider |
+| `vertex-gemini` | Gemini in your Google Cloud project | Yes | Yes | From the provider |
+| `vertex-anthropic` | Claude in your Google Cloud project | Yes | No | From the provider |
+| `bedrock-anthropic` | Claude in your AWS account (Bedrock) | Yes | No | Upper bound |
+| `foundry-anthropic` | Claude in your Azure resource | Yes | No | From the provider |
+| `openai-compatible` | Any server with the OpenAI chat completions API | Yes | Yes | Upper bound |
+
+`openai-compatible` covers other vendors, Azure OpenAI, local servers such as
+Ollama, vLLM or llama.cpp, and a company gateway or router. Servers differ in how
+well they support tools and structured output, so every model must
+[prove itself](#prove-the-model-before-you-use-it) first.
+
+Current limits:
+
+- All tests use offline stand-ins. No live vendor, cloud account or local model
+  has been qualified by this project.
+- Geowiz refuses the three Claude cloud providers when it starts. Their official
+  packages need a newer major version of the Anthropic SDK than this project uses.
+  Give synthesis another provider; it does not have to match the Geologist's.
+- Structured output is not available to the Geologist on Claude providers.
+- Bedrock needs a Bedrock API key and Azure needs a resource API key. AWS roles and
+  Azure managed identity are not available yet. Google Cloud can use
+  [keyless identity](credentials.md).
+- Proxy settings in the environment, such as `HTTPS_PROXY`, are ignored. The server
+  must reach the address in the profile directly.
+- There is no automatic switch to another model. If a model fails, the request
+  stops with `model_unavailable`.
+
+## Configure a model (version 0.2.0)
+
+Create the file outside the repository, owned by you, with permissions `0600`.
+This example runs the Geologist and Geowiz on a gateway inside your network:
+
+```json
+{
+  "version": "0.2.0",
+  "agent": {
+    "version": "0.2.0", "id": "geologist-agent", "revision": "r1",
+    "purpose": "agent",
+    "owner": { "customerId": "your-customer", "employeeId": "geologist" },
+    "provider": "openai-compatible",
+    "model": "your-pinned-model-id", "modelRevision": "your-approved-revision",
+    "endpoint": "https://models.your-company.example/v1",
+    "credentialRef": "secret:vault/your-customer/geologist/agent",
+    "deployment": { "project": null, "region": null, "apiVersion": null, "maxTokensField": "max_tokens" },
+    "residency": "on-premises",
+    "trust": {
+      "network": "private",
+      "caFile": "/absolute/private/company-ca.pem",
+      "clientCertificateFile": "/absolute/private/client.pem",
+      "clientKeyFile": "/absolute/private/client-key.pem"
+    },
+    "capabilities": { "toolUse": true, "structuredOutput": true },
+    "limits": { "timeoutMs": 60000, "maxAttempts": 2, "maxOutputTokens": 2048, "maxRequests": 8, "maxInputChars": 65536 }
+  },
+  "synthesis": { "...": "the same fields, with purpose \"synthesis\" and its own credentialRef" },
+  "judge": null,
+  "endpointPolicy": {
+    "allowedEndpoints": ["https://models.your-company.example/v1"],
+    "allowedResidency": ["on-premises"]
+  },
+  "qualificationFile": "/absolute/private/geologist-qualification.json"
+}
+```
+
+| Field | What to enter |
+| --- | --- |
+| `model` | A fixed model ID. An ID that contains `latest` is refused |
+| `endpoint` | The base address, without a trailing slash, query or password. For `openai-compatible`, the part before `/chat/completions` |
+| `credentialRef` | A [credential reference](credentials.md). Use `null` only for a server on the same machine |
+| `deployment` | `project` and `region` for Google Cloud; `region` for Bedrock; `apiVersion` only if your server needs an `api-version` value. Some newer models need `maxTokensField` set to `max_completion_tokens` |
+| `residency` | Where the model runs: `vendor-hosted`, `customer-cloud` or `on-premises`. It is recorded with every answer |
+| `trust.network` | `public`, `private` (your network) or `loopback` (this machine). Encryption (HTTPS) is required except on `loopback` |
+| `trust` files | Your company's certificate authority, and a client certificate if the gateway asks for one. The key file must have permissions `0600` |
+| `endpointPolicy` | Every address and residency this employee may use. A profile outside the list stops the load. To keep a sensitive role inside your network, allow only `on-premises` |
+
+Addresses for the other providers:
+
+| `provider` | `endpoint` |
+| --- | --- |
+| `vertex-gemini`, `vertex-anthropic` | `https://<region>-aiplatform.googleapis.com`. For region `global`: `https://aiplatform.googleapis.com`. For `us` or `eu`: `https://aiplatform.<region>.rep.googleapis.com` |
+| `bedrock-anthropic` | `https://bedrock-runtime.<region>.amazonaws.com` |
+| `foundry-anthropic` | `https://<resource>.services.ai.azure.com/anthropic` |
+
+Agent, synthesis and judge can each use a different provider. A judge must use a
+different model and a different credential from the work it grades.
+
+"Upper bound" in the first table means that the provider has no public token
+counter that this project can call. The employee then assumes one token for each
+byte of the request. That is always at least the real count, and often several
+times higher, so allow for it when you set the context token limit.
+
+## Prove the model before you use it
+
+A Geologist with a 0.2.0 file starts only when `qualificationFile` holds current
+evidence for exactly this configuration. Without it, startup stops with "Model is
+not qualified for this role". Run these steps from `agents/geologist`.
+
+1. Check that the model calls tools reliably. This sends nine short requests with
+   made-up data; a hosted vendor bills you for them.
+
+   ```bash
+   uv run --locked python -m shaleyeah_employee.model_conformance check \
+     --models /absolute/private/models.json \
+     --credentials /absolute/private/credentials.json \
+     --output /absolute/private/conformance.json
+   ```
+
+   Leave out `--credentials` if the profile uses a `file:` reference or none. The
+   model must choose the right tool with correct values, use the tool's result, and
+   answer without a tool when told to. One miss fails the check.
+
+2. Qualify the Geologist with this model. Follow
+   [reference qualification](../evaluations/docs/qualification.md) with a policy whose
+   candidate names the same provider, model ID and revision, and keep the decision
+   file. The role's control, edge and boundary cases must all have their expected
+   result.
+
+3. Join the two results into the qualification file:
+
+   ```bash
+   uv run --locked python -m shaleyeah_employee.model_conformance record \
+     --models /absolute/private/models.json \
+     --conformance /absolute/private/conformance.json \
+     --decision /absolute/private/decision.json \
+     --output /absolute/private/geologist-qualification.json
+   ```
+
+The evidence is tied to the profile. If you change the model, address, limits or any
+other setting except the credential and certificate paths, repeat the steps. It also
+stops working when the decision expires. Passing shows that the model fits the
+offline cases. It is not professional acceptance of its geology.
+
+Geowiz checks the configuration but not this evidence, because synthesis is optional,
+is always labelled unreviewed, and cannot change measured results.
+
+To change models, prepare and qualify a second file, then point
+`GEOLOGIST_MODEL_CONFIG_FILE` and Geowiz's model setting at it and restart both. Events
+record the model you configured and the model the provider says it used.
+
+## Adapter versions
+
+| Part | Version |
+| --- | --- |
+| Python | ADK 2.4.0, google-genai 2.11.0, anthropic 1.13.0 |
+| Node | @google/genai 2.28.0, @anthropic-ai/sdk 0.104.1 |
+
+Only public ADK and vendor interfaces are used. Changing one of these versions needs
+the conformance and role tests again. If a provider does not report the model it
+served, that field stays empty; a declared revision does not prove that a provider's
+model never changes.
 
 Geowiz file tools also need [private source setup](../servers/geowiz/docs/DATA_SOURCES.md).
-The connector grant is separate from reasoning/synthesis credentials and human
-review. Missing source configuration denies reads even with a valid model key.
+Without it, reads are denied even with a valid model key.
 
-## Supported capabilities
+## Create a 0.1.0 configuration
 
-| Binding | Gemini | Anthropic |
-| --- | --- | --- |
-| ADK reasoning and function calls | Native ADK Gemini | Native ADK AnthropicLlm, direct API |
-| ADK response schema | Supported when declared | Rejected by this pinned ADK adapter |
-| Geowiz structured synthesis | Native JSON schema | Forced `submit_result` tool with schema, validated locally |
-| Default, failover or ambient credential | None | None |
-
-Approved endpoints are `https://generativelanguage.googleapis.com` and
-`https://api.anthropic.com`. Custom proxies, Vertex credentials and other vendors
-need a separately tested adapter. Unsupported configuration fails explicitly.
-Moving `latest` aliases are rejected. Receipts include configured model ID,
-declared revision, profile revision, adapter version and provider-reported model
-version. An unavailable reported version stays unavailable. A declared revision
-does not prove that a provider's alias is immutable.
-
-Locked Python adapters: ADK 2.4.0, google-genai 2.11.0 and anthropic 1.13.0.
-Node adapters: @google/genai 2.28.0 and @anthropic-ai/sdk 0.104.1.
-Provider or adapter changes require conformance and role regressions before
-promotion; real model and domain quality require separate evaluations.
-
-Risk Analyst uses the installed native provider helper with its own explicit
-agent profile and private credential reference. Its Risk Analysis backend is a
-deterministic source/policy calculator and makes no synthesis-model call. Native
-Gemini/Anthropic fixtures and actual-output grading qualify that bounded path;
-they do not establish live model quality or professional risk calibration.
-
-## Create a private configuration
+Version 0.1.0 covers the direct Gemini and Claude APIs. It keeps working, needs no
+qualification file, and is the only version the other thirteen employees accept today.
 
 1. Create an agent key file, synthesis key file and `models.json` outside the
    repository. Make them owned private regular files with permissions `0600`;

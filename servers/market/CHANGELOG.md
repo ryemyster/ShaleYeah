@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #816: the content guard accepts a shared SDK model profile without a credential (a model server on the same machine). Checks for configured keys are unchanged.
+
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
 - #684: Add exact source-bound scenario calculations, freshness/unit/region gates,
   current private operator exports, source hooks, durable separate human review,

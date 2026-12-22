@@ -3,10 +3,16 @@ import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
 	createConnectorRuntime,
-	operatorFileAdapter,
+	httpsTransport,
+	oauth2ClientCredentials,
+	operatorFileTransport,
 	SourceAccessError,
 	type SourceAuditEvent,
+	s3Transport,
+	standardFormats,
+	staticKeyAuth,
 } from "@shaleyeah/connectors";
+import { sftpTransport } from "@shaleyeah/connectors/sftp";
 import { validateConnectorConfiguration } from "@shaleyeah/contracts";
 import { type CredentialResolver, connectorCredentialResolver, readPrivateJson } from "@shaleyeah/sdk";
 
@@ -26,7 +32,9 @@ export async function loadSourceBinding(
 ) {
 	const config = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 	const runtime = createConnectorRuntime(config, {
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport, httpsTransport, s3Transport, sftpTransport],
+		authProviders: [staticKeyAuth, oauth2ClientCredentials],
+		formats: standardFormats,
 		audit,
 		resolveCredential: credentials && connectorCredentialResolver(credentials),
 		currentGrant: async () => {

@@ -57,7 +57,7 @@ outputs. [Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash cont
 source audit; [correlated metadata export](../../../docs/employee-events.md) is optional.
 
 Provider credentials must be injected through secret references outside prompts
-and command history. Geologist and Geowiz share a configured production provider, with dedicated key
+and command history. Geologist and Geowiz share one model configuration file, with dedicated key
 references. Follow [provider setup](../../../docs/model-providers.md).
 
 ## Use with the employee

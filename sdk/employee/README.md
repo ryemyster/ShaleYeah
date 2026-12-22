@@ -54,7 +54,11 @@ These are deterministic authority-call counts, not model quality or HTTP timing
 measurements. The owning tests also compare parallel chains and a deeper chain,
 retain all seven sources, and test revocation and record changes between phases.
 
-`models` contains the qualified configurable Gemini/Anthropic native adapters.
+`models.ConfiguredModel` runs one trusted profile with budgets, deadlines and secret
+checks. `model_profiles` defines which models and endpoints are allowed,
+`model_adapters` has one adapter per provider family, `model_conformance` tests tool
+calling, and `model_qualification` blocks an unproven model. To add a provider, add its
+host rule and one adapter; see [bring your own model](../../docs/model-providers.md).
 `credentials` resolves owner-scoped `file:`, `secret:` and `identity:` references
 for models and MCP bearer tokens; see [credentials](../../docs/credentials.md).
 `events.EmployeeEvents` emits correlated metadata with exact record bindings.
@@ -66,6 +70,24 @@ The runtime rejects incomplete factories before model dispatch. The host owns
 the role, endpoint, identity and policy; model text cannot change them. Each
 employee scans its own credentials and rejects configured credential references.
 Remote tool/judge keys stay with their respective actors.
+
+## Talk to an employee
+
+`service` lets people reach an employee from any MCP chat client or over HTTP, with sign-in,
+conversation memory, live progress, cancellation and restart. It can show review requests but
+cannot approve or save. See [talk to an employee](docs/SERVICE.md).
+
+`EmployeeRuntime.run` is one stand-alone turn. `EmployeeRuntime.converse` also keeps the
+exchange as a task-scoped context record (`turn`), so a later turn can use it within the same
+budget. A turn depends on the records that its answer used, and is gone when they are.
+Conversation records are never exported.
+
+## Attach more MCP servers
+
+`tool_bindings.load_employee_tool_bindings` lets an owner attach MCP servers that they already
+run, by configuration. Each tool is approved by digest, for reading only, and its results are
+untrusted observations. The runtime checks the attachments before every turn, so a missing
+required tool stops the turn. See [attach your own MCP servers](docs/TOOLS.md).
 
 ## Install and test
 

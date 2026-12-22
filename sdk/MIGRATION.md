@@ -3,6 +3,19 @@
 Each breaking `@shaleyeah/sdk` release lists what it removed and what to use
 instead. The newest release is first.
 
+## 0.5.0: model profile types cover more providers
+
+Model profile 0.2.0 (#816) widens the exported types. Running code and 0.1.0
+configuration files behave as before, but TypeScript code that reads a profile may
+need a change:
+
+- `ModelProfile` is now a union of the 0.1.0 and 0.2.0 shapes. Check
+  `profile.version === "0.2.0"` before reading `deployment`, `residency` or `trust`.
+- `credentialRef` can be `null`, for a model server on the same machine.
+- `ModelProfile["provider"]` has seven values. Do not treat "not Gemini" as Claude.
+- `createModelRuntime` throws a `capability` error at creation when no adapter is
+  installed for the provider.
+
 ## 0.5.0: file-integration placeholders removed
 
 `@shaleyeah/sdk` 0.5.0 removes the file-integration layer that every MCP server

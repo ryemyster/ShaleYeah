@@ -72,8 +72,8 @@ Factory constructors accept optional runtime HTTP/data-path settings. See
 [configured access and verified handler context](http-access.md) and the
 [Geowiz local launcher](../../servers/geowiz/docs/HTTP_ACCESS.md).
 
-SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.3.1 and
-Node adapter 2.1.1. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
+SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.6.0 and
+Node adapter 2.1.3. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
 `serveStdio`. Both explicitly reject the historical protocol profile. A plain
 library upgrade would keep the old wire behavior, so clients must also pin
 2026-07-28. See the [official migration guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28.html).

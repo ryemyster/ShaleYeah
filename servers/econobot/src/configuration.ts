@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats, staticKeyAuth } from "@shaleyeah/connectors";
 import { validateConnectorConfiguration, validateContract } from "@shaleyeah/contracts";
 import {
 	bindMCPEvents,
@@ -153,7 +153,9 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 		clock: options.clock ? () => options.clock!().toISOString() : undefined,
 	});
 	const sources = createConnectorRuntime(initialConnector, {
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport],
+		authProviders: [staticKeyAuth],
+		formats: standardFormats,
 		currentGrant: async () => (await current()).connectorConfiguration.grant,
 		clock: options.clock,
 		audit: async (event) => {

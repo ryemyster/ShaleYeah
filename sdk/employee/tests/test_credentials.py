@@ -198,6 +198,33 @@ async def test_file_references_keep_working_for_local_development_and_reject_bad
 
 
 @pytest.mark.asyncio
+async def test_only_a_data_source_may_use_a_several_line_value_and_only_a_private_key(tmp_path):
+    resolver = CredentialResolver({"file": FileAdapter()})
+
+    def pem(label, body):
+        return f"-----BEGIN {label}-----\n{body}\n-----END {label}-----"
+
+    async def resolve(value, purpose):
+        return await resolver.resolve(OWNER, f"file:{private_file(tmp_path, f'key-{abs(hash(value))}', value)}", purpose)
+
+    for label in ("PRIVATE KEY", "OPENSSH PRIVATE KEY"):
+        key = pem(label, "Zml4dHVyZQ==\nZml4dHVyZQ==")
+        assert await resolve(key + "\n", "source") == key
+        for purpose in ("agent", "synthesis", "tool", "mcp"):
+            with pytest.raises(CredentialError):
+                await resolve(key, purpose)
+    for value in (
+        pem("CERTIFICATE", "Zml4dHVyZQ=="),
+        pem("PRIVATE KEY", "header: injected"),
+        pem("PRIVATE KEY", ""),
+        pem("PRIVATE KEY", "Zml4dHVyZQ==") + "\nextra-line",
+        "two-lines\nof-text",
+    ):
+        with pytest.raises(CredentialError):
+            await resolve(value, "source")
+
+
+@pytest.mark.asyncio
 async def test_old_keys_and_soon_expiring_credentials_raise_health_warnings(tmp_path):
     fake, clock, events = VaultFake(), Clock(), []
     clock.now = datetime.datetime(2027, 6, 1, tzinfo=datetime.UTC).timestamp()

@@ -55,7 +55,7 @@ Files resolve on the tool host under separately configured source/workspace
 controls. The initial [LAS review contract](LAS_REVIEW.md) returns exact-byte
 provenance, observed completeness and explicit missing evidence. Preserve its
 nullable measurements, assumptions, packet revision and unreviewed status.
-Optional formation annotation uses an injected Gemini/Anthropic runtime; see
+Optional formation annotation uses the configured model runtime; see
 [provider setup](../../../docs/model-providers.md). Outages yield a marked
 partial result; they do not fabricate geological measurements.
 

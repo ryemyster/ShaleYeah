@@ -162,7 +162,8 @@ they do not choose missing rock/fluid defaults. Optional backend model notes
 remain unreviewed. Professional interpretation, persistence approval and
 restart-safe human continuation require their separate qualification.
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.
@@ -187,10 +188,11 @@ reviewed reusable knowledge. Native ADK `DatabaseSessionService` uses SQLite;
 the catalog checks authenticated scope, current source/review receipts, metadata
 revisions and dependency state before body retrieval and model dispatch. Historical
 conversation is retained privately but only current-turn contents plus qualified
-context enter the model. A sealed request hash prevents mutation after counting.
+context enter the model. In the [service](../../../sdk/employee/docs/SERVICE.md), recent
+exchanges are themselves qualified context records, checked and budgeted like the others. A sealed request hash prevents mutation after counting.
 
-Selected Gemini/Anthropic token counters share pinned native serialization with
-generation. Required references, uncertainty, pending decisions and conflicts
+Token counters measure the same request that generation sends, or use a documented
+upper bound where the provider has no public counter. Required references, uncertainty, pending decisions and conflicts
 cannot disappear to make a budget pass. Context blocks produce blocked employee
 events; an unexecuted model is not logged as a success. Scoped export/restore
 preserves original expiry and current deletion markers. The adapter has a single

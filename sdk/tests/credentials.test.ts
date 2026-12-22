@@ -159,6 +159,27 @@ test("file references keep working and reject loose permissions or unusable valu
 	await assert.rejects(resolver.resolve(owner, `file:${spaced}`, "agent"), { code: "credential_unavailable" });
 });
 
+test("only a data source may use a several-line value, and only a private key", async (t) => {
+	const resolver = createCredentialResolver({ file: fileAdapter() });
+	const pem = (label: string, body: string) => `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----`;
+	const resolve = async (value: string, purpose: string) =>
+		resolver.resolve(owner, `file:${await privateFile(t, `${value}\n`)}`, purpose);
+	for (const label of ["PRIVATE KEY", "OPENSSH PRIVATE KEY"]) {
+		const key = pem(label, "Zml4dHVyZQ==\nZml4dHVyZQ==");
+		assert.equal(await resolve(key, "source"), key);
+		for (const purpose of ["agent", "synthesis", "tool", "mcp"])
+			await assert.rejects(resolve(key, purpose), { code: "credential_unavailable" });
+	}
+	const unusable = [
+		pem("CERTIFICATE", "Zml4dHVyZQ=="),
+		pem("PRIVATE KEY", "header: injected"),
+		pem("PRIVATE KEY", ""),
+		`${pem("PRIVATE KEY", "Zml4dHVyZQ==")}\nextra-line`,
+		"two-lines\nof-text",
+	];
+	for (const value of unusable) await assert.rejects(resolve(value, "source"), { code: "credential_unavailable" });
+});
+
 test("the OS keychain is read through the platform command", async () => {
 	const calls: string[][] = [];
 	const run = async (command: string[]) => {

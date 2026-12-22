@@ -109,23 +109,29 @@ async def protected_geowiz(directory, config_value, *, employee_events=False):
         assert token not in "".join(output)
 
 
+def fixture_reply(provider, *, tool=None, text=None):
+    """One vendor-shaped reply: a tool call, or text."""
+    if provider.endswith("gemini"):
+        part = {"functionCall": {"name": tool[0], "args": tool[1]}} if tool else {"text": text}
+        return {"candidates": [{"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}], "modelVersion": "fixture-native-001"}
+    if provider == "openai-compatible":
+        calls = [{"id": "fixture-call", "type": "function", "function": {"name": tool[0], "arguments": json.dumps(tool[1])}}] if tool else []
+        return {"model": "fixture-native-001", "choices": [{"message": {"role": "assistant", "content": text, "tool_calls": calls}}]}
+    part = {"type": "tool_use", "id": "fixture-call", "name": tool[0], "input": tool[1]} if tool else {"type": "text", "text": text}
+    return {"id": "fixture", "type": "message", "role": "assistant", "model": "fixture-native-001", "content": [part], "stop_reason": "tool_use" if tool else "end_turn", "usage": {"input_tokens": 12, "output_tokens": 16}}
+
+
 async def run_fixture(config, key, backend, tool_name, arguments, case_id, trace_directory=None, backend_calls=None, *, event_emitter=None):
-    package = httpx if config.agent["provider"] == "gemini" else httpx2
+    provider = config.agent["provider"]
+    package = httpx if provider.endswith("gemini") or provider == "openai-compatible" else httpx2
     calls = []
 
     async def respond(request):
         body = json.loads(request.content)
-        assert request.headers["x-goog-api-key" if package is httpx else "x-api-key"] == key
+        assert key in {request.headers.get(name, "").removeprefix("Bearer ") for name in ("x-goog-api-key", "x-api-key", "authorization")}
         calls.append(body)
-        if len(calls) == 1:
-            part = {"functionCall": {"name": tool_name, "args": arguments}} if package is httpx else {"type": "tool_use", "id": "fixture-call", "name": tool_name, "input": arguments}
-        else:
-            text = "Controlled fixture. Human review and approval required."
-            part = {"text": text} if package is httpx else {"type": "text", "text": text}
-        if package is httpx:
-            payload = {"candidates": [{"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}], "modelVersion": "fixture-native-001"}
-        else:
-            payload = {"id": "fixture", "type": "message", "role": "assistant", "model": "fixture-native-001", "content": [part], "stop_reason": "tool_use" if len(calls) == 1 else "end_turn", "usage": {"input_tokens": 12, "output_tokens": 16}}
+        payload = (fixture_reply(provider, tool=(tool_name, arguments)) if len(calls) == 1
+                   else fixture_reply(provider, text="Controlled fixture. Human review and approval required."))
         return package.Response(200, json=payload)
 
     agent = create_geologist_agent(config, backend_config=backend, adapter_factory=lambda settings, secret: native_adapter(settings, secret, transport=package.MockTransport(respond)), **({"events": event_emitter} if event_emitter is not None else {}))

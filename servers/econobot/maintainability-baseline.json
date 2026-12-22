@@ -25,12 +25,6 @@
 			"score": 18
 		},
 		{
-			"file": "src/source-hooks.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "fetch",
-			"score": 22
-		},
-		{
 			"file": "tests/native-context.test.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "test(…)",

@@ -244,7 +244,7 @@ try {
 			overrides,
 			devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript },
 			dependencies: {
-				"@modelcontextprotocol/client": "2.3.1",
+				"@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"],
 				...Object.fromEntries(
 					Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`]),
 				),

@@ -6,6 +6,7 @@ import type {
 	ContractErrorCode,
 	ContractVersion,
 	EmployeeContract,
+	PluggableConnectorConfiguration,
 	SourceContract,
 	ValidationOptions,
 } from "./generated.js";
@@ -28,9 +29,17 @@ const jsonSourceSchema = JSON.parse(
 	readFileSync(new URL("../shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json", import.meta.url), "utf8"),
 );
 const checkJsonSource = ajv.compile<SourceContract>(jsonSourceSchema);
-const checkConnector = ajv.compile<ConnectorConfiguration>({
-	$ref: `${sourceSchema.$id}#/$defs/ConnectorConfiguration`,
-});
+/** 0.1.0 names one adapter and a workspace; 0.2.0 selects transport, sign-in and format separately. */
+export type AnyConnectorConfiguration = ConnectorConfiguration | PluggableConnectorConfiguration;
+const connectorChecks = new Map([
+	["0.1.0", ajv.compile<AnyConnectorConfiguration>({ $ref: `${sourceSchema.$id}#/$defs/ConnectorConfiguration` })],
+	[
+		"0.2.0",
+		ajv.compile<AnyConnectorConfiguration>({
+			$ref: `${jsonSourceSchema.$id}#/$defs/PluggableConnectorConfiguration`,
+		}),
+	],
+]);
 
 export class ContractValidationError extends Error {
 	constructor(
@@ -129,11 +138,19 @@ function checkSourceUri(uri: string): void {
 		fail("invalid_contract", "/evidence/uri", "publicSourceIdentifier");
 }
 
-export function validateConnectorConfiguration(value: unknown): ConnectorConfiguration {
+/** Narrow to the connector profile that the value names; a value without one is not a configuration. */
+function connectorProfile(value: unknown): AnyConnectorConfiguration {
 	if (!isJson(value)) fail("invalid_contract", "", "jsonValue");
-	if (value && typeof value === "object" && "contractVersion" in value && value.contractVersion !== CONTRACT_VERSION)
-		fail("unsupported_version", "/contractVersion", "supportedVersion");
-	if (!checkConnector(value)) fail("invalid_contract", "", "connectorConfiguration");
+	const version = value && typeof value === "object" && "contractVersion" in value ? value.contractVersion : undefined;
+	if (typeof version !== "string") fail("invalid_contract", "", "connectorConfiguration");
+	const check = connectorChecks.get(version);
+	if (!check) fail("unsupported_version", "/contractVersion", "supportedVersion");
+	if (!check(value)) fail("invalid_contract", "", "connectorConfiguration");
+	return value;
+}
+
+export function validateConnectorConfiguration(input: unknown): AnyConnectorConfiguration {
+	const value = connectorProfile(input);
 	if (
 		value.manifest.owner.customerId !== value.scope.customerId ||
 		value.manifest.owner.employeeId !== value.scope.employeeId ||
@@ -150,7 +167,8 @@ export function validateConnectorConfiguration(value: unknown): ConnectorConfigu
 	);
 	for (const source of value.sources) {
 		checkSourceUri(source.evidence.uri);
-		if (!value.manifest.formats.includes(source.format) || !value.manifest.sourceKinds.includes(source.sourceKind))
+		const formats: readonly string[] = value.manifest.formats;
+		if (!formats.includes(source.format) || !value.manifest.sourceKinds.includes(source.sourceKind))
 			fail("unsupported_capability", "/sources", "connectorCapability");
 		if (new Set(source.units.map((unit) => unit.field)).size !== source.units.length)
 			fail("invalid_contract", "/sources/units", "uniqueFields");

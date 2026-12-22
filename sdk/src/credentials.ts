@@ -54,6 +54,15 @@ const SECRET_BACKENDS = new Set(["vault", "keychain"]);
 const IDENTITY_PROVIDERS = new Set(["gcp"]);
 const FETCH_TIMEOUT_MS = 10_000;
 const EXPIRY_SKEW_MS = 30_000;
+/** The one value with several lines: an unencrypted private key, such as an SFTP login. */
+const PRIVATE_KEY =
+	/^-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\n(?:[A-Za-z0-9+/=]+\n)+-----END (?:[A-Z]+ )?PRIVATE KEY-----$/;
+
+/** Keys and tokens are one word, so a stray line cannot end up in a header or a log. */
+function usableValue(value: unknown, purpose: string): value is string {
+	if (typeof value !== "string" || value.length < 8 || value.length > 8192) return false;
+	return !/\s/.test(value) || (purpose === "source" && PRIVATE_KEY.test(value));
+}
 const KEYCHAIN_SERVICE = "shaleyeah";
 
 const invalid = () => new CredentialError("invalid_reference");
@@ -312,13 +321,11 @@ export function createCredentialResolver(
 	}
 
 	// Step 2: read the current value from the backend; anything unusable fails closed.
-	async function fetchUsable(parsed: CredentialReference) {
+	async function fetchUsable(parsed: CredentialReference, purpose: string) {
 		const adapter = adapters[parsed.backend];
 		if (!adapter) throw new Error("backend not configured");
 		const secret = await adapter.fetch(parsed, AbortSignal.timeout(FETCH_TIMEOUT_MS));
-		const value = secret.value;
-		if (typeof value !== "string" || value.length < 8 || value.length > 8192 || /\s/.test(value))
-			throw new Error("unusable credential value");
+		if (!usableValue(secret.value, purpose)) throw new Error("unusable credential value");
 		return secret;
 	}
 
@@ -358,7 +365,7 @@ export function createCredentialResolver(
 		}
 		let secret: CredentialSecret;
 		try {
-			secret = await fetchUsable(parsed);
+			secret = await fetchUsable(parsed, purpose);
 		} catch {
 			cache.delete(key);
 			await record({ ...event, backend: parsed.backend, outcome: "unavailable" });

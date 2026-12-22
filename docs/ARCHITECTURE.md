@@ -41,7 +41,7 @@ remain owned by #671/#674 and their role peers.
 [ADR 0004](../contracts/docs/0004-composition-conformance.md), delivered by #572,
 specifies our/third-party employee and MCP combinations, standalone use and optional
 coordination. #722 selects MCP 2026-07-28 for stdio and Streamable HTTP;
-previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.3.0 client. TypeScript uses server/client 2.3.1 and Node adapter 2.1.1 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
+previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.4.0 client. TypeScript uses server/client 2.6.0 and Node adapter 2.1.3 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
 A2A remains unconfigured and unqualified. Executed external employee record cases
 prove structure/binding; future adapter scenarios define discovery, error, scope,
 review, cancellation and credential acceptance checks.
@@ -51,8 +51,8 @@ not prove authenticated revision-bound professional review or restart recovery.
 Its development manifest declares in-memory sessions. The
 [retained embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) now
 provides native ADK/SQLite context, current-source checks and scoped recovery;
-authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses explicit
-Gemini/Anthropic profiles with independent judge configuration;
+authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses
+explicit, qualified [model profiles](model-providers.md) with independent judge configuration;
 [provider setup](model-providers.md) states its fixture qualification and limits.
 
 Geowiz now separates source authority from model/tool authority through the
@@ -120,7 +120,8 @@ capital authority. Independent package/container results retain their own receip
 | Area | Current responsibility | Target boundary |
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
-| `connectors/` | Installed read-only adapters, scoped current grants, verified source artifacts and private parser snapshots; Geowiz first consumer | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `sdk/employee/` | Scoped context, model adapters, credentials, native ADK runtime and the [service host](../sdk/employee/docs/SERVICE.md) that offers an employee over MCP and HTTP; used by the Geologist | Extractable employee runtime; a role supplies only its agent, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
@@ -235,7 +236,8 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.

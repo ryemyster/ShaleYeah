@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #1023: delete four leftover output files from tools that #813 removed. No behavior changes.
+
+- #819: read permitted LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 or stored-key sign-in, selected in connector configuration 0.2.0.
+
+- #817: read sources through the pluggable connector runtime and accept connector configuration 0.2.0. Existing 0.1.0 source files give the same evidence.
+
+- #816: optional synthesis accepts model profile 0.2.0 (Gemini, Gemini on Vertex AI, Claude, OpenAI-compatible) and reports `residency` in its model metadata. Claude on Vertex AI, Bedrock and Azure is refused at startup.
+
 - #815: optional `GEOWIZ_CREDENTIAL_CONFIG_FILE` (stdio) and `credentialConfigFile` (HTTP) resolve model and source keys through the shared credential resolver. Without them, `file:` model keys work as before.
 
 - #984: `noExplicitAny` is an error and cognitive complexity (max 15) is reported; 4 existing over-limit functions recorded in `maintainability-baseline.json`.

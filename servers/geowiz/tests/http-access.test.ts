@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import type { MCPHttpAccessConfig, MCPHttpSecurityEvent } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
@@ -106,7 +106,8 @@ test("real Geowiz enforces configured ingress for an external MCP client", async
 			dataPath,
 			sourceRuntime: createConnectorRuntime(source, {
 				audit: async () => {},
-				installedAdapters: [operatorFileAdapter],
+				transports: [operatorFileTransport],
+				formats: standardFormats,
 				currentGrant: async () => source.grant,
 			}),
 			http: {

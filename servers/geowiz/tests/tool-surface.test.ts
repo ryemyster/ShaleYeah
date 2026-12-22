@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import type { MCPHttpAccessConfig } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
@@ -47,7 +47,8 @@ async function connect(t: { after: (fn: () => Promise<void>) => void }, file: st
 		audit: async (event) => {
 			sourceEvents.push(event);
 		},
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport],
+		formats: standardFormats,
 		currentGrant: async () => config.grant,
 	});
 	const token = randomBytes(32).toString("base64url");

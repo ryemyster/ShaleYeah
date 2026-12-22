@@ -56,8 +56,8 @@ GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
 ```
 
 Complete [model provider setup](../../docs/model-providers.md) before this live command;
-Gemini and Anthropic are configured across both reasoning and formation synthesis.
-Start Geowiz with the same production provider profile;
+you can use a vendor API, your own cloud account, or a local or internal server.
+Start Geowiz with the same profile file;
 follow the [ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally).
 The fixture path resolves on the Geowiz host. This path uses `app/agent.py` and
 the role adapter in `app/geowiz_mcp.py` and its installed MCP client; it remains subject to provider,
@@ -67,7 +67,27 @@ Start Geowiz separately through its [configured local HTTP launcher](../../serve
 
 ---
 
+## Talk to the Geologist
+
+Run the Geologist as a service and reach it from any chat client that supports MCP protocol
+`2026-07-28`, from your own application, or from a terminal:
+
+```bash
+GEOLOGIST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+GEOLOGIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+GEOWIZ_MCP_ACCESS_TOKEN_FILE=/absolute/private/mcp-token \
+uv run --locked python -m app.service
+```
+
+It remembers the conversation about a task, shows its progress, and lists review requests. It
+cannot approve or save anything from a chat. Follow
+[talk to an employee](../../sdk/employee/docs/SERVICE.md), and start from the
+[example settings](examples/service.json) and [task list](examples/tasks.json).
+
 ## I want to connect this to Claude Desktop
+
+This connects Geowiz's tools, not the Geologist. Your chat client's own model then uses them.
+
 
 Add the server (Tier 1) to your MCP config. The Geologist ADK agent consumes that MCP backend through `GEOWIZ_MCP_URL`.
 
@@ -127,7 +147,8 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
-| `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private explicit provider/model/credential profile |
+| `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private model profile. Version 0.2.0 files also need a passed [model qualification](../../docs/model-providers.md#prove-the-model-before-you-use-it) |
+| `GEOLOGIST_SERVICE_CONFIG_FILE` | For the service | None | Private [service settings](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) |
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |
@@ -177,6 +198,7 @@ or backend approval enforcement.
 | [`app/geowiz_mcp.py`](app/geowiz_mcp.py) | Role configuration and ADK execution mappings using the installed MCP client |
 | [`app/working_context.py`](app/working_context.py) | Scoped durable catalog, source dependencies, bounded assembly and export/deletion |
 | [`app/context_runtime.py`](app/context_runtime.py) | Native ADK/SQLite session and dispatch adapter |
+| [`app/service.py`](app/service.py) | Starts the Geologist as a service for chat clients and applications |
 | [`agents-cli-manifest.yaml`](agents-cli-manifest.yaml) | agents-cli project marker for this package only |
 | [`.agents-cli-spec.md`](.agents-cli-spec.md) | ADK reference-pair spec and boundaries |
 | [`tests/test_adk_project_shape.py`](tests/test_adk_project_shape.py) | Regression tests for package-local ADK shape |

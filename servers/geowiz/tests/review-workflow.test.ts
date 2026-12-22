@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import { GeowizServer } from "../src/index.js";
 import { createQualificationGuard } from "../src/qualification-config.js";
 import { loadReviewBinding } from "../src/review-config.js";
@@ -32,7 +32,8 @@ export async function reviewFixture() {
 	const reviewer = { ...requester, subjectId: "human-owner", scopes: ["geowiz:human-review"] };
 	const config = await sourceConfig(new URL("sample-files/sample.las", import.meta.url).pathname, requester);
 	const sources = createConnectorRuntime(config, {
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport],
+		formats: standardFormats,
 		audit: async () => {},
 		currentGrant: async () => config.grant,
 	});
