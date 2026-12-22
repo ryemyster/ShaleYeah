@@ -14,6 +14,11 @@ After building contracts, connectors, SDK and Geowiz, copy
 0700 configuration directory as `sources.json`, with mode 0600. The template's
 dates, root and hash are placeholders and will not fetch a real file.
 
+The template uses configuration version 0.1.0. A 0.2.0 file works too: it replaces
+`adapterRef`, `workspaceRoot` and `credentialRef` with separate `transport` and `auth`
+selections. See [configuration versions](../../../connectors/README.md#configuration-versions).
+Geowiz reads only LAS files in either version.
+
 Before enabling it, set:
 
 1. The actual customer/employee owner and customer/asset/task/revision. Match the

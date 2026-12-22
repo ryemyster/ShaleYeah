@@ -31,8 +31,8 @@ never read.
   model providers (`vertex-gemini` and `vertex-anthropic`); see
   [bring your own model](model-providers.md). The direct Gemini and Claude APIs need
   an API key.
-- Data-source configuration (`credentialRef` in connector profile 0.1.0) accepts
-  `secret:` and `file:` references. Sources that use cloud identity arrive with
+- Connector configuration 0.2.0 accepts `identity:` references; 0.1.0 accepts only
+  `secret:` and `file:`. Sources that use cloud identity arrive with
   the network transports (#819).
 - In TypeScript, `identity:gcp` reads the Google metadata server (GKE, Cloud Run,
   Compute Engine). In Python it uses Application Default Credentials, which also

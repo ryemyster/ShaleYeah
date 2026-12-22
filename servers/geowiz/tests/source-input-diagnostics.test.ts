@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import { z } from "zod";
 import { createSourceAnalysisTool } from "../src/source-tools.js";
 import { parseLASFile } from "../src/tools/las-parse.js";
@@ -24,7 +24,8 @@ test("contradictory approved depth is a permanent input error with provenance", 
 		const config = await sourceConfig(file, principal);
 		const sources = createConnectorRuntime(config, {
 			audit: async () => {},
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 		});
 		const tool = createSourceAnalysisTool({ sourceRuntime: sources, localSourcePrincipal: principal })(

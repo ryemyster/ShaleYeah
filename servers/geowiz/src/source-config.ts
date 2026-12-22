@@ -3,9 +3,11 @@ import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
 	createConnectorRuntime,
-	operatorFileAdapter,
+	operatorFileTransport,
 	SourceAccessError,
 	type SourceAuditEvent,
+	standardFormats,
+	staticKeyAuth,
 } from "@shaleyeah/connectors";
 import { validateConnectorConfiguration } from "@shaleyeah/contracts";
 import { type CredentialResolver, connectorCredentialResolver, readPrivateJson } from "@shaleyeah/sdk";
@@ -26,7 +28,9 @@ export async function loadSourceBinding(
 ) {
 	const config = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 	const runtime = createConnectorRuntime(config, {
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport],
+		authProviders: [staticKeyAuth],
+		formats: standardFormats,
 		audit,
 		resolveCredential: credentials && connectorCredentialResolver(credentials),
 		currentGrant: async () => {

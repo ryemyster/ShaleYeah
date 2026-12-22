@@ -1,7 +1,7 @@
 {
 	"name": "@shaleyeah/connectors",
-	"version": "0.1.0",
-	"description": "Scoped source connector runtime and operator-file adapter",
+	"version": "0.2.0",
+	"description": "Scoped source connector runtime with installed transport, sign-in and format plug-ins",
 	"type": "module",
 	"private": false,
 	"license": "Apache-2.0",
@@ -11,6 +11,10 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
+		},
+		"./conformance": {
+			"types": "./dist/conformance.d.ts",
+			"import": "./dist/conformance.js"
 		}
 	},
 	"files": [
