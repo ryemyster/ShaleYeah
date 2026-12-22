@@ -107,6 +107,7 @@ These checks establish an initial open-source baseline, not field accuracy.
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
 | `GEOWIZ_MODEL_CONFIG_FILE` | Model-backed stdio calls | None | Private model profile; [setup](../../docs/model-providers.md) |
+| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | No | None | Private [credential resolver](../../docs/credentials.md) for stdio; HTTP uses `credentialConfigFile` in its access JSON |
 | `PORT` | No | — | HTTP requires configured access; omit for stdio (Claude Desktop) |
 | `GEOWIZ_HTTP_CONFIG_FILE` | Local HTTP example | — | Private operator policy with credential/audit file references |
 

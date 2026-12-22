@@ -149,6 +149,7 @@ command and what its result proves.
 |----------|---------|---------|
 | `GEOWIZ_MCP_URL` | `http://127.0.0.1:3001/mcp` | Geowiz-compatible MCP backend URL |
 | `GEOLOGIST_MODEL_CONFIG_FILE` | None | Private production/judge profile; [setup](../../../docs/model-providers.md) |
+| `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | None | Optional owner-scoped [credential resolver](../../../docs/credentials.md) for the model key and `GEOWIZ_MCP_ACCESS_TOKEN_REF` |
 
 The agent does not depend on the orchestrator or any other agent. It can run standalone as long as a compatible Geowiz MCP backend is reachable when execution tools are invoked.
 

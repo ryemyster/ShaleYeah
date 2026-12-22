@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #815: optional `GEOWIZ_CREDENTIAL_CONFIG_FILE` (stdio) and `credentialConfigFile` (HTTP) resolve model and source keys through the shared credential resolver. Without them, `file:` model keys work as before.
+
 - #984: `noExplicitAny` is an error and cognitive complexity (max 15) is reported; 4 existing over-limit functions recorded in `maintainability-baseline.json`.
 
 - #813: remove the `process_gis`, `process_access_database`, `process_document`, `process_seismic_data` and `process_aries_database` tools and all seven demo processors (GIS, Access, document, seismic, ARIES, WITSML and the multi-format well-log dispatcher with its DLIS demo path). `process_well_logs` accepts `format` `auto`/`las` and `assess_quality` accepts `dataType` `las`; a non-LAS source returns `unsupported_capability`. Drop `@turf/turf`, `shapefile`, `xml2js` and their type packages, the format smoke script and non-LAS sample files. Add `tests/tool-surface.test.ts`.

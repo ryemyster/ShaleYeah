@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #815: add `fixtures/credential-parity.json`, the reference-parsing cases shared by the Python and TypeScript resolvers. No schema changes.
+
 - #542: publish explicitly selected JSON-source artifact profile 0.2.0 and generated/validated Python/TypeScript bindings. Preserve closed LAS/CSV source and employee 0.1.0 values; unknown versions and automatic format downgrade fail.
 
 

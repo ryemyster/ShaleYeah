@@ -11,10 +11,12 @@ import {
 	checkMutualExclusivity,
 	createFileModelCredentialResolver,
 	createModelRuntime,
+	credentialResolverFromConfig,
 	type MCPExecutionContext,
 	type MCPServer,
 	ModelProviderError,
 	type ModelRuntime,
+	modelCredentialResolver,
 	normalizeIdentifier,
 	paginateArray,
 	readPrivateReferenceModelConfig,
@@ -389,16 +391,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 	try {
 		const file = process.env.GEOWIZ_MODEL_CONFIG_FILE;
 		const config = file ? await readPrivateReferenceModelConfig(file) : undefined;
+		const credentialFile = process.env.GEOWIZ_CREDENTIAL_CONFIG_FILE;
+		const credentials = credentialFile ? await credentialResolverFromConfig(credentialFile) : undefined;
 		const modelRuntime = config
 			? createModelRuntime(config.synthesis, {
-					resolveCredential: createFileModelCredentialResolver(config.synthesis.owner),
+					resolveCredential: credentials
+						? modelCredentialResolver(config.synthesis.owner, credentials)
+						: createFileModelCredentialResolver(config.synthesis.owner),
 				})
 			: undefined;
 		const sourceFile = process.env.GEOWIZ_SOURCE_CONFIG_FILE;
 		const sourceAudit = process.env.GEOWIZ_SOURCE_AUDIT_FILE;
 		if (sourceFile && !sourceAudit) throw new SourceAccessError("access_denied");
 		const sourceBinding =
-			sourceFile && sourceAudit ? await loadSourceBinding(sourceFile, createFileSourceAudit(sourceAudit)) : undefined;
+			sourceFile && sourceAudit
+				? await loadSourceBinding(sourceFile, createFileSourceAudit(sourceAudit), credentials)
+				: undefined;
 		runMCPServer(
 			new GeowizServer({
 				modelRuntime,

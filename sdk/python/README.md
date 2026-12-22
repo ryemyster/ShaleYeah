@@ -82,7 +82,9 @@ are disabled; TLS verification remains enabled. Use an approved exact destinatio
 Group/other permissions and final-component symlinks are rejected. This adapter
 needs POSIX `O_NOFOLLOW`; operators must protect parent directories. Its reference
 and credential provider are excluded from representations. It rereads on the next
-call/attempt; no token is returned in the result envelope.
+call/attempt; no token is returned in the result envelope. The employee runtime's
+`credentials.bearer_credential` supplies the same interface from Vault, the OS
+keychain or cloud identity; see [credentials](../../docs/credentials.md).
 
 | Setting | Default | Accepted bound |
 | --- | --- | --- |

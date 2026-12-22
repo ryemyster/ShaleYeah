@@ -1,5 +1,6 @@
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
+import type { CredentialResolver } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { createQualificationGuard } from "./qualification-config.js";
 import { parseReviewPolicy, ReviewError, ReviewWorkflow } from "./review-workflow.js";
@@ -46,10 +47,14 @@ async function readSecret(file: string) {
 }
 
 /** Restricted single-operator launcher. Remote hosts supply a verified reviewer to the same API. */
-export async function loadReviewBinding(file: string) {
+export async function loadReviewBinding(file: string, credentials?: CredentialResolver) {
 	const read = async () => configSchema.parse(await readPrivateSourceConfig(file));
 	const config = await read();
-	const source = await loadSourceBinding(config.sourceConfigFile, createFileSourceAudit(config.sourceAuditFile));
+	const source = await loadSourceBinding(
+		config.sourceConfigFile,
+		createFileSourceAudit(config.sourceAuditFile),
+		credentials,
+	);
 	const workflow = new ReviewWorkflow(config.directory, {
 		qualificationGuard: config.qualificationConfigFile
 			? createQualificationGuard(config.qualificationConfigFile)

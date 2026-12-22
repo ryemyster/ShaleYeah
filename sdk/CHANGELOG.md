@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #815: add `credentials.ts`: `createCredentialResolver`, `credentialResolverFromConfig`, file/Vault/keychain/Google identity adapters, and `modelCredentialResolver`/`connectorCredentialResolver`. Model profiles accept `identity:` references.
+
 - #984: `noExplicitAny` is an error except in `src/mcp-server.ts` and `src/server-factory.ts` (Zod runtime interop) and the baselined `tests/model-provider.test.ts`; cognitive complexity (max 15) is reported and existing functions are recorded in `maintainability-baseline.json`.
 
 - **Breaking 0.5.0 API (#813):** remove `FileIntegrationManager`, `FileFormatDetector` and their record types, the `MCPServer.fileManager` property, and the LAS/GIS/Excel/SEG-Y parsers only they called. No server used them and most formats returned placeholder records. Drop `@turf/turf`, `exceljs`, `shapefile` and `xml2js`. `MIGRATION.md` lists the replacements (connector runtime plus server-owned reviewed parsers).
