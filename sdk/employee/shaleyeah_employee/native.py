@@ -422,6 +422,9 @@ class EmployeeRuntime:
                     session_id=self.session_id,
                     state={"taskRevision": task["revision"]},
                 )
+            for tool in self.agent.tools:
+                if hasattr(tool, "prepare_turn"):
+                    await tool.prepare_turn()
             message = types.Content(role="user", parts=[types.Part(text=text)])
             async with aclosing(
                 self.runner.run_async(

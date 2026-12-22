@@ -82,6 +82,13 @@ exchange as a task-scoped context record (`turn`), so a later turn can use it wi
 budget. A turn depends on the records that its answer used, and is gone when they are.
 Conversation records are never exported.
 
+## Attach more MCP servers
+
+`tool_bindings.load_employee_tool_bindings` lets an owner attach MCP servers that they already
+run, by configuration. Each tool is approved by digest, for reading only, and its results are
+untrusted observations. The runtime checks the attachments before every turn, so a missing
+required tool stops the turn. See [attach your own MCP servers](docs/TOOLS.md).
+
 ## Install and test
 
 From this directory in the authoring workspace:

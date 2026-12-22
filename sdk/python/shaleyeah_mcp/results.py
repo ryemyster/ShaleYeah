@@ -6,6 +6,8 @@ from jsonschema.validators import validator_for
 
 from .errors import MCPClientError
 
+_MAX_TOOLS = 256
+
 
 def validate_schema(value: Any, schema: dict[str, Any], label: str) -> None:
     try:
@@ -23,28 +25,42 @@ def validate_schema(value: Any, schema: dict[str, Any], label: str) -> None:
         ) from None
 
 
-async def discover_tool(session: Any, name: str) -> Any:
+async def _pages(session: Any):
+    """Every page of a server's tool list, with limits on what a faulty server can cause."""
     cursor = None
-    selected = None
     seen_cursors: set[str] = set()
     for _ in range(32):
         page = await session.list_tools(**({"cursor": cursor} if cursor else {}))
-        matches = [tool for tool in page.tools if tool.name == name]
-        if len(matches) > 1 or (matches and selected is not None):
-            raise MCPClientError("ambiguous_tool")
-        if matches:
-            selected = matches[0]
+        yield page.tools
         cursor = getattr(page, "next_cursor", None)
         if cursor is None:
-            if selected is not None:
-                return selected
-            raise MCPClientError("missing_tool")
+            return
         if not isinstance(cursor, str) or not cursor or len(cursor) > 512:
             raise MCPClientError("protocol_error")
         if cursor in seen_cursors:
             raise MCPClientError("repeated_cursor")
         seen_cursors.add(cursor)
     raise MCPClientError("discovery_limit")
+
+
+async def discover_tool(session: Any, name: str) -> Any:
+    selected = [tool async for page in _pages(session) for tool in page if tool.name == name]
+    if len(selected) > 1:
+        raise MCPClientError("ambiguous_tool")
+    if not selected:
+        raise MCPClientError("missing_tool")
+    return selected[0]
+
+
+async def list_tools(session: Any) -> list[Any]:
+    found: list[Any] = []
+    async for page in _pages(session):
+        found += page
+        if len(found) > _MAX_TOOLS:
+            raise MCPClientError("discovery_limit")
+    if len({tool.name for tool in found}) != len(found):
+        raise MCPClientError("ambiguous_tool")
+    return found
 
 
 def legacy_failure(payload: Any, depth: int = 0) -> bool:

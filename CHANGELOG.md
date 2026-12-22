@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Attach your own MCP servers (#995):** an owner can attach several existing MCP servers to an employee by configuration, and choose which tools it may read from. Each tool is approved exactly as reviewed; if the server changes it, it stops being available. Results are marked as untrusted and never become evidence or approval. Tools that write stay unavailable. This is the shared mechanism; the Geologist adopts it in #996.
+
 - **Talk to the Geologist (#821):** people can reach the Geologist from any chat client that supports MCP `2026-07-28`, over an HTTP API with live progress, or from a terminal. It remembers the conversation about a task, can be cancelled, and continues after a restart. Only enrolled people get in, with a private token or an OAuth2 sign-in. Chat can show review requests but cannot approve or save. The service is shared; the other employees join in their own milestones.
 
 - **Current MCP libraries (#1023):** every server and employee now uses the TypeScript MCP libraries 2.6.0 and the Python library 2.4.0, with protocol `2026-07-28`. Older protocol versions are still refused, and the libraries' experimental extensions stay off.

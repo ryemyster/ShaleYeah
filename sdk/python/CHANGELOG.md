@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #995: add `describe_tools`, `tool_digest` and `call_tool(expected_digest=...)`. New error code `tool_changed`. Listing accepts at most 256 tools. Existing calls behave as before.
+
 - #1023: update `mcp` to 2.4.0. No client behavior changes.
 
 - #819: `scripts/check_geowiz.py` accepts `--live-sources` and `--credentials` to check one real source and print a redacted record. The default run stays offline.
