@@ -6,7 +6,8 @@
  * endpoint is trusted (`trust`). The rules match `shaleyeah_employee.model_profiles`; both
  * are tested against contracts/fixtures/model-profile-parity.json.
  */
-import { BlockList, isIPv4, isIPv6 } from "node:net";
+import { isIPv4, isIPv6 } from "node:net";
+import { addressNetwork } from "@shaleyeah/contracts/network";
 import { z } from "zod";
 
 const messages = {
@@ -117,34 +118,14 @@ type Network = ModelTrust["network"];
 
 const ORIGINS = { gemini: "https://generativelanguage.googleapis.com", anthropic: "https://api.anthropic.com" };
 
-function blockList(...networks: [string, number, "ipv4" | "ipv6"][]): BlockList {
-	const list = new BlockList();
-	for (const [address, prefix, type] of networks) list.addSubnet(address, prefix, type);
-	return list;
-}
-const LOOPBACK = blockList(["127.0.0.0", 8, "ipv4"], ["::1", 128, "ipv6"]);
-const PRIVATE = blockList(
-	["10.0.0.0", 8, "ipv4"],
-	["172.16.0.0", 12, "ipv4"],
-	["192.168.0.0", 16, "ipv4"],
-	["100.64.0.0", 10, "ipv4"],
-	["fc00::", 7, "ipv6"],
-);
-// Never a model server: cloud metadata services, unspecified, multicast and mapped addresses.
-// One list per address type: Node also matches IPv4 addresses against mapped IPv6 ranges.
-const FORBIDDEN = {
-	ipv4: blockList(["0.0.0.0", 8, "ipv4"], ["169.254.0.0", 16, "ipv4"], ["224.0.0.0", 3, "ipv4"]),
-	ipv6: blockList(["::", 128, "ipv6"], ["::ffff:0:0", 96, "ipv6"], ["fe80::", 10, "ipv6"], ["ff00::", 8, "ipv6"]),
-};
-
 function required(condition: unknown): asserts condition {
 	if (!condition) throw new ModelProviderError("configuration");
 }
 
-function addressNetwork(address: string, type: "ipv4" | "ipv6"): Network {
-	required(!FORBIDDEN[type].check(address, type));
-	if (LOOPBACK.check(address, type)) return "loopback";
-	return PRIVATE.check(address, type) ? "private" : "public";
+function literalNetwork(address: string): Network {
+	const network = addressNetwork(address);
+	required(network);
+	return network;
 }
 
 /** The network of an address literal; undefined for a DNS name, whose network only the
@@ -153,7 +134,7 @@ function hostNetwork(host: string): Network | undefined {
 	if (host === "localhost") return "loopback";
 	if (host.startsWith("[")) {
 		required(isIPv6(host.slice(1, -1)));
-		return addressNetwork(host.slice(1, -1), "ipv6");
+		return literalNetwork(host.slice(1, -1));
 	}
 	const labels = host.split(".");
 	if (/^[a-z]/.test(labels[labels.length - 1])) {
@@ -163,7 +144,7 @@ function hostNetwork(host: string): Network | undefined {
 	// A last label that starts with a digit must be a plain dotted address: forms such as
 	// "2130706433" or "0x7f.1" are read as 127.0.0.1 by some HTTP clients.
 	required(isIPv4(host));
-	return addressNetwork(host, "ipv4");
+	return literalNetwork(host);
 }
 
 // One strict shape for every endpoint: no user info, query, fragment or trailing slash.

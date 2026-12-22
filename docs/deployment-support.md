@@ -21,6 +21,7 @@ format. Follow the [MVP plan](mvp-release-plan.md) for implementation order.
 | Model provider | Operator-chosen [model profiles](model-providers.md) for Geologist reasoning (seven provider families) and Geowiz synthesis (four); the other employees use Gemini or Claude directly | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
 | Context and review storage | Geologist embedding runtime uses scoped SQLite catalog/native sessions; Geowiz uses a separate transactional review/finding store | Current grants, exact qualified human decisions, original expiry and durable state are required; development CLI sessions remain in memory |
 | Protocol adapter | Python MCP (Model Context Protocol) client and TypeScript MCP server using Streamable HTTP; server also has a stdio launch mode | #668/#677/#678/#679 repair lifecycle, schemas/errors, identity and shared client handling; #674 tests composition |
+| Data source location | Geowiz reads LAS files from an operator folder, HTTPS, SFTP or S3-compatible storage ([connectors](../connectors/README.md#read-from-a-network-location)) | Loopback tests, OpenSSH and one public HTTPS file pass; no operator data room or vendor service is qualified |
 | Hosting | Development workstation today | Local package/container minimum is the target; VM/Fly.io/Cloud Run/GKE/Agent Runtime remain optional adapters |
 
 Geologist remains a **Stand-alone Agent with Progressive Disclosure (Skills)**.

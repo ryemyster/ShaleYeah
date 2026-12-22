@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #819: read permitted LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 or stored-key sign-in, selected in connector configuration 0.2.0.
+
 - #817: read sources through the pluggable connector runtime and accept connector configuration 0.2.0. Existing 0.1.0 source files give the same evidence.
 
 - #816: optional synthesis accepts model profile 0.2.0 (Gemini, Gemini on Vertex AI, Claude, OpenAI-compatible) and reports `residency` in its model metadata. Claude on Vertex AI, Bedrock and Azure is refused at startup.

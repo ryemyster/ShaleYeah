@@ -3,8 +3,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
+import { createConnectorRuntime, httpsTransport, operatorFileTransport, s3Transport, standardFormats } from "@shaleyeah/connectors";
 import { checkTransport } from "@shaleyeah/connectors/conformance";
+import { sftpTransport } from "@shaleyeah/connectors/sftp";
 import { validateSourceContract } from "@shaleyeah/contracts";
 
 const records = JSON.parse(await fs.readFile("records.json", "utf8"));
@@ -34,4 +35,15 @@ try {
 	}
 	// The packed archive also carries the checks that a new plug-in runs in its own tests.
 	await checkTransport(operatorFileTransport, { settings: { workspaceRoot: directory }, source: { ...config.sources[0], sourceKind: "operator-file" }, expected: bytes, denied: ["../input.csv"] });
+	// The network transports load from the archive and keep their allowlist without a connection.
+	const network = [
+		[httpsTransport, "https://data.example/room/", {}],
+		[s3Transport, "s3://room/wells/", { endpoint: "https://s3.example", region: "us-east-1", accessKeyId: "FIXTUREKEY" }],
+		[sftpTransport, "sftp://data.example/room/", { username: "fixture", signIn: "password", hostKeys: [`SHA256:${"A".repeat(43)}`] }],
+	];
+	for (const [transport, folder, settings] of network) {
+		const opened = transport.open({ allowedLocations: [folder], ...settings });
+		const outside = { ...config.sources[0], locator: folder.replace(/\/\/[a-z.]+/, "//elsewhere") };
+		await assert.rejects(opened.fetch(outside, { maxBytes: 1, signal: AbortSignal.timeout(1000) }), { code: "access_denied" });
+	}
 } finally { await fs.rm(directory, { recursive: true, force: true }); }

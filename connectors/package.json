@@ -15,6 +15,10 @@
 		"./conformance": {
 			"types": "./dist/conformance.d.ts",
 			"import": "./dist/conformance.js"
+		},
+		"./sftp": {
+			"types": "./dist/transport-sftp.d.ts",
+			"import": "./dist/transport-sftp.js"
 		}
 	},
 	"files": [
@@ -33,11 +37,13 @@
 	},
 	"dependencies": {
 		"@shaleyeah/contracts": "workspace:*",
-		"csv-parse": "7.0.3"
+		"csv-parse": "7.0.3",
+		"ssh2": "1.17.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
 		"@types/node": "25.9.3",
+		"@types/ssh2": "1.15.6",
 		"tsx": "4.21.0",
 		"typescript": "6.0.2"
 	}

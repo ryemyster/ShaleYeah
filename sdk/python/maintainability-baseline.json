@@ -10,7 +10,7 @@
 			"file": "scripts/check_geowiz.py",
 			"rule": "PLR0915",
 			"symbol": "main",
-			"score": 69
+			"score": 66
 		},
 		{
 			"file": "shaleyeah_mcp/client.py",

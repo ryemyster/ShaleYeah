@@ -137,7 +137,7 @@ test("a 0.2.0 file that selects the file transport and static key gives the same
 		await fs.writeFile(inside("credentials.json"), JSON.stringify({ version: "0.1.0" }), { mode: 0o600 });
 		assert.deepEqual(await fetchWith(selected), await fetchWith(old));
 		await assert.rejects(
-			fetchWith({ ...selected, transport: { ref: { id: "sftp", version: "0.1.0" }, settings: {} } }),
+			fetchWith({ ...selected, transport: { ref: { id: "not-installed", version: "0.1.0" }, settings: {} } }),
 			{ code: "unsupported_capability" },
 		);
 	} finally {

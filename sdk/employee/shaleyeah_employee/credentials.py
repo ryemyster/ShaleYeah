@@ -42,6 +42,10 @@ _SEGMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 _SECRET_BACKENDS = frozenset({"vault", "keychain"})
 _IDENTITY_PROVIDERS = frozenset({"gcp"})
 _FETCH_TIMEOUT_SECONDS = 10
+# The one value with several lines: an unencrypted private key, such as an SFTP login.
+_PRIVATE_KEY = re.compile(
+    r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\n(?:[A-Za-z0-9+/=]+\n)+-----END (?:[A-Z]+ )?PRIVATE KEY-----"
+)
 _EXPIRY_SKEW_SECONDS = 30
 _KEYCHAIN_SERVICE = "shaleyeah"
 # Bounded so a long-running host cannot accumulate unlimited cached credentials.
@@ -70,6 +74,13 @@ class Reference:
 def _owned(customer: str, employee: str, owner: Mapping[str, str]) -> None:
     if customer != owner.get("customerId") or employee != owner.get("employeeId"):
         raise CredentialError("credential_denied")
+
+
+def _usable_value(value: Any, purpose: str) -> bool:
+    """Keys and tokens are one word, so a stray line cannot end up in a header or a log."""
+    if not isinstance(value, str) or not 8 <= len(value) <= 8192:
+        return False
+    return not any(c.isspace() for c in value) or (purpose == "source" and bool(_PRIVATE_KEY.fullmatch(value)))
 
 
 def parse_reference(reference: str, owner: Mapping[str, str]) -> Reference:
@@ -321,8 +332,7 @@ class CredentialResolver:
             adapter = self._adapters[parsed.backend]
             async with asyncio.timeout(_FETCH_TIMEOUT_SECONDS):
                 secret = await adapter.fetch(parsed)
-            value = secret.value
-            if not isinstance(value, str) or not 8 <= len(value) <= 8192 or any(c.isspace() for c in value):
+            if not _usable_value(secret.value, purpose):
                 raise ValueError("unusable credential value")
         except Exception:
             self._cache.pop(key, None)
