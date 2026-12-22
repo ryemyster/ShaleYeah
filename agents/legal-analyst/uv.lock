@@ -2422,14 +2422,21 @@ requires-dist = [
     { name = "google-adk", extras = ["db", "gcp"], marker = "extra == 'adk'", specifier = "==2.4.0" },
     { name = "google-cloud-aiplatform", marker = "extra == 'adk'", specifier = "==1.160.0" },
     { name = "google-genai", specifier = "==2.11.0" },
+    { name = "httpx", marker = "extra == 'service'", specifier = "==0.28.1" },
     { name = "httpx2", marker = "extra == 'adk'", specifier = "==2.13.1" },
+    { name = "jsonschema", marker = "extra == 'service'", specifier = "==4.26.0" },
+    { name = "mcp", marker = "extra == 'service'", specifier = "==2.4.0" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'service'", specifier = "==2.15.1" },
     { name = "rfc8785", specifier = "==0.1.4" },
     { name = "shaleyeah-contracts", editable = "../../contracts" },
     { name = "shaleyeah-evaluations", editable = "../../evaluations" },
     { name = "shaleyeah-mcp-client", editable = "../../sdk/python" },
     { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'adk'", specifier = "==2.1.4" },
+    { name = "sse-starlette", marker = "extra == 'service'", specifier = "==3.5.0" },
+    { name = "starlette", marker = "extra == 'service'", specifier = "==1.7.0" },
+    { name = "uvicorn", marker = "extra == 'service'", specifier = "==0.54.0" },
 ]
-provides-extras = ["adk"]
+provides-extras = ["adk", "service"]
 
 [package.metadata.requires-dev]
 dev = [

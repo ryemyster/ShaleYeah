@@ -11,15 +11,22 @@ import re
 from contextlib import aclosing
 
 from google.adk.apps import App
+from google.adk.flows.llm_flows.functions import REQUEST_CONFIRMATION_FUNCTION_CALL_NAME
 from google.adk.models.llm_response import LlmResponse
 from google.adk.runners import Runner
 from google.adk.sessions import DatabaseSessionService
 from google.adk.sessions.base_session_service import GetSessionConfig, ListSessionsResponse
 from google.genai import types
+from shaleyeah_mcp import MCPClientError
 
 from .context import ContextError, _guard, canonical, private_file
 from .events import EmployeeEvents
-from .models import ConfiguredModel, resolve_file_credential, resolve_profile_secrets
+from .models import (
+    ConfiguredModel,
+    ModelProviderError,
+    resolve_file_credential,
+    resolve_profile_secrets,
+)
 
 _DEFAULT_CREDENTIAL_GUARD = object()
 
@@ -33,6 +40,37 @@ def _request_hash(request):
             }
         )
     ).hexdigest()
+
+
+def _progress(event):
+    """What a person may see while a turn runs: which step, never its arguments or data."""
+    steps = []
+    for call in event.get_function_calls():
+        if call.name != REQUEST_CONFIRMATION_FUNCTION_CALL_NAME:
+            steps.append({"type": "tool", "name": call.name, "state": "started"})
+    for reply in event.get_function_responses():
+        failed = bool((reply.response or {}).get("isError"))
+        steps.append(
+            {"type": "tool", "name": reply.name, "state": "failed" if failed else "finished"}
+        )
+    if text := _answer(event):
+        steps.append({"type": "message", "text": text})
+    return steps
+
+
+def _answer(event):
+    parts = event.content.parts if event.content and event.content.role == "model" else None
+    return "".join(part.text for part in parts or [] if part.text and not part.thought)
+
+
+def _needs_review(events):
+    """The model asked to run a protected action. Chat cannot confirm it: the reviewer decides
+    in the review system, and the executing backend checks that decision."""
+    return any(
+        call.name == REQUEST_CONFIRMATION_FUNCTION_CALL_NAME
+        for event in events
+        for call in event.get_function_calls()
+    )
 
 
 class ScopedSessions(DatabaseSessionService):
@@ -331,6 +369,38 @@ class EmployeeRuntime:
             await self.catalog.put_source(source, expected=self.catalog._head(ref["id"]))
 
     async def run(self, text):
+        """One stand-alone turn. Earlier turns are not carried over; `converse` does that."""
+        return await self._turn(text)
+
+    async def converse(self, text, *, subject_id, on_progress=None):
+        """One turn of a conversation. The finished exchange becomes context for later turns.
+
+        Returns a status, a safe code and the answer. Failures are returned, not raised, so a
+        caller never has to interpret vendor or tool errors. Cancelling the task stops the turn.
+        """
+        reply = {"status": "failed", "code": None, "reply": None, "turnRef": None}
+        try:
+            result = await self._turn(text, on_progress)
+            blockers = (result["context"] or {}).get("blockers", [])
+            if result["status"] != "ready":
+                code = result.get("code") or next((item["code"] for item in blockers), "blocked")
+                return {**reply, "status": "blocked", "code": code}
+            if _needs_review(result["events"]):
+                return {**reply, "status": "review-required", "code": "approval_required"}
+            answer = next(filter(None, map(_answer, reversed(result["events"]))), None)
+            if answer is None:
+                return {**reply, "code": "empty_answer"}
+            kept = await self.catalog.put_turn(
+                subject_id=subject_id,
+                message=text,
+                reply=answer,
+                references=[body["artifact"] for body in result["context"]["records"].values()],
+            )
+            return {"status": "completed", "code": None, "reply": answer, "turnRef": kept}
+        except (ContextError, ModelProviderError, MCPClientError) as error:
+            return {**reply, "code": error.code}
+
+    async def _turn(self, text, on_progress=None):
         if self._running:
             raise ContextError("writer_unavailable")
         self._running = True
@@ -358,7 +428,11 @@ class EmployeeRuntime:
                     user_id=self.user_id, session_id=self.session_id, new_message=message
                 )
             ) as stream:
-                events = [event async for event in stream]
+                events = []
+                async for event in stream:
+                    events.append(event)
+                    for step in _progress(event) if on_progress else ():
+                        await on_progress(step)
             return {
                 "status": self._packet["status"] if self._packet else "blocked",
                 "context": self._packet,

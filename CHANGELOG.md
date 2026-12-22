@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Talk to the Geologist (#821):** people can reach the Geologist from any chat client that supports MCP `2026-07-28`, over an HTTP API with live progress, or from a terminal. It remembers the conversation about a task, can be cancelled, and continues after a restart. Only enrolled people get in, with a private token or an OAuth2 sign-in. Chat can show review requests but cannot approve or save. The service is shared; the other employees join in their own milestones.
+
 - **Current MCP libraries (#1023):** every server and employee now uses the TypeScript MCP libraries 2.6.0 and the Python library 2.4.0, with protocol `2026-07-28`. Older protocol versions are still refused, and the libraries' experimental extensions stay off.
 
 - **Contact and cleanup (#1023):** security and conduct reports go to `support@ascendvent.life`; the repository link in `package.json` is corrected; four leftover output files from removed Geowiz tools are deleted.

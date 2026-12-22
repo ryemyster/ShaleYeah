@@ -34,7 +34,7 @@
 			"file": "shaleyeah_employee/context.py",
 			"rule": "C901",
 			"symbol": "assemble",
-			"score": 20
+			"score": 19
 		},
 		{
 			"file": "shaleyeah_employee/context.py",
@@ -46,7 +46,7 @@
 			"file": "shaleyeah_employee/context.py",
 			"rule": "PLR0915",
 			"symbol": "assemble",
-			"score": 71
+			"score": 64
 		},
 		{
 			"file": "shaleyeah_employee/context.py",
