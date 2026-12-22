@@ -21,8 +21,8 @@ The backend must independently enforce authority; model prose cannot approve wor
 1. Geologist discovers and checks the public synthesis profile.
 2. Protected MCP ingress verifies identity, scopes and access audit.
 3. Geowiz checks customer/employee ownership, reads LAS and checks curves.
-4. If selected, its private Gemini/Anthropic runtime validates capabilities and bounded limits,
-   resolves a dedicated secret reference, and calls the native provider SDK.
+4. If selected, its private model runtime validates capabilities and bounded limits,
+   resolves a dedicated secret reference, and calls the configured provider.
 5. It validates a cited review note and returns it separately from observations.
 
 See the [tool inventory](ARCHITECTURE.md) and [provider setup](../../../docs/model-providers.md).

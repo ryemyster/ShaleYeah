@@ -19,7 +19,7 @@ from google.genai import types
 
 from .context import ContextError, _guard, canonical, private_file
 from .events import EmployeeEvents
-from .models import ConfiguredModel, resolve_file_credential
+from .models import ConfiguredModel, resolve_file_credential, resolve_profile_secrets
 
 _DEFAULT_CREDENTIAL_GUARD = object()
 
@@ -245,20 +245,11 @@ class EmployeeRuntime:
                 await guarded
         try:
             for profile in (self.config.agent, self.config.synthesis):
-                if profile["credentialRef"] in serialized:
+                if profile["credentialRef"] and profile["credentialRef"] in serialized:
                     raise ContextError("secret_in_context")
             # The remote synthesis key belongs to the executing tool, not this employee.
-            profile = self.config.agent
-            key = await self._resolve(
-                copy.deepcopy(profile["owner"]), profile["credentialRef"], profile["purpose"]
-            )
-            if (
-                not isinstance(key, str)
-                or not 8 <= len(key) <= 4096
-                or any(character.isspace() for character in key)
-            ):
-                raise ContextError("credential_unavailable")
-            if key in serialized:
+            secrets = await resolve_profile_secrets(self.config.agent, self._resolve)
+            if any(secret in serialized for secret in secrets):
                 raise ContextError("secret_in_context")
             if self._credential_guard is not None:
                 key = await self._credential_guard()

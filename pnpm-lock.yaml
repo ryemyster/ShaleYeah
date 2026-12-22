@@ -101,6 +101,9 @@ importers:
       '@shaleyeah/contracts':
         specifier: workspace:*
         version: link:../contracts
+      google-auth-library:
+        specifier: 10.9.1
+        version: 10.9.1
       zod:
         specifier: ^4.3.6
         version: 4.4.3

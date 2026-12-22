@@ -67,24 +67,6 @@
 			"score": 60
 		},
 		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "C901",
-			"symbol": "generate_content_async",
-			"score": 16
-		},
-		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "PLR0912",
-			"symbol": "generate_content_async",
-			"score": 17
-		},
-		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "PLR0915",
-			"symbol": "generate_content_async",
-			"score": 53
-		},
-		{
 			"file": "shaleyeah_employee/native.py",
 			"rule": "PLR0913",
 			"symbol": "__init__",
@@ -106,7 +88,7 @@
 			"file": "shaleyeah_employee/native.py",
 			"rule": "C901",
 			"symbol": "guard_content",
-			"score": 13
+			"score": 12
 		},
 		{
 			"file": "tests/test_native.py",

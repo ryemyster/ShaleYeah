@@ -12,6 +12,13 @@ from shaleyeah_contracts import validate_contract, validate_source_contract
 from shaleyeah_contracts.events import EventValidationError
 from shaleyeah_evaluations.runner import validate_report
 
+from .model_profiles import ModelProviderError
+
+
+def _error_code(error) -> str:
+    """Only our own safe errors name a code; anything else could carry vendor detail."""
+    return error.code if isinstance(error, ModelProviderError) else "model_failed"
+
 
 def _hash(value):
     return hashlib.sha256(rfc8785.dumps(value)).hexdigest()
@@ -280,7 +287,7 @@ class EmployeeEvents:
 
     async def model_error(self, callback_context, llm_request, error):
         pending = self._models.pop(callback_context.invocation_id, None)
-        details = {"versions": self._versions(), "errorCode": "model_failed"}
+        details = {"versions": self._versions(), "errorCode": _error_code(error)}
         if pending:
             details.update(
                 spanId=pending[1],

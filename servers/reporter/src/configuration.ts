@@ -79,7 +79,8 @@ export async function loadReporterBinding(file: string) {
 				),
 			),
 		);
-		if (models) secrets.push(await resolve(models.synthesis.owner, models.synthesis.credentialRef, "synthesis"));
+		if (models?.synthesis.credentialRef)
+			secrets.push(await resolve(models.synthesis.owner, models.synthesis.credentialRef, "synthesis"));
 		return (
 			!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
 			secrets.every((secret) => !text.includes(secret))

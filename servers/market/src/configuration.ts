@@ -190,8 +190,8 @@ export async function loadMarketBinding(file: string, options: { clock?: () => D
 	const resolve = createFileModelCredentialResolver(owner);
 	const modelReferences = modelConfig
 		? [modelConfig.agent, modelConfig.synthesis, modelConfig.judge]
-				.filter((profile) => profile !== null)
-				.map((profile) => profile.credentialRef)
+				.map((profile) => profile?.credentialRef)
+				.filter((reference) => typeof reference === "string")
 		: [];
 	const secrets = async () =>
 		Promise.all(

@@ -56,8 +56,8 @@ GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
 ```
 
 Complete [model provider setup](../../docs/model-providers.md) before this live command;
-Gemini and Anthropic are configured across both reasoning and formation synthesis.
-Start Geowiz with the same production provider profile;
+you can use a vendor API, your own cloud account, or a local or internal server.
+Start Geowiz with the same profile file;
 follow the [ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally).
 The fixture path resolves on the Geowiz host. This path uses `app/agent.py` and
 the role adapter in `app/geowiz_mcp.py` and its installed MCP client; it remains subject to provider,
@@ -127,7 +127,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
-| `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private explicit provider/model/credential profile |
+| `GEOLOGIST_MODEL_CONFIG_FILE` | For live models | None | Private model profile. Version 0.2.0 files also need a passed [model qualification](../../docs/model-providers.md#prove-the-model-before-you-use-it) |
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #816: add `model_profiles`, `model_adapters`, `model_conformance` and `model_qualification`. Seven provider families, profile 0.2.0, an endpoint and residency allowlist, private CA and client certificates, and a qualification gate in `read_private_config`. Remove the private ADK/genai token-counting code. `ModelProviderError` has a `code`, and model events report it (`model_unavailable` for provider failures, previously `model_failed`). An answer that Claude or an OpenAI-compatible server refuses is an explicit `model_refused` error.
+
 - #815: add `credentials`: an owner-scoped resolver with file, Vault, OS keychain and Google identity adapters, rotation, fail-closed errors and fingerprint-only audit. `model_credential_resolver` and `bearer_credential` connect it to models and the MCP client. Model profiles accept `identity:` references.
 
 - #757: bind exports to the captured task, raw checkpoint and record metadata;
