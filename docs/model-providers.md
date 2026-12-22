@@ -14,6 +14,24 @@ Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
 [version 0.1.0 configuration](#create-a-010-configuration) until their own milestones
 add the newer one.
 
+## Where to start
+
+**If you work alone, use Gemini or Claude directly.** You need one key and nothing to run. Follow
+[create a 0.1.0 configuration](#create-a-010-configuration).
+
+Use a gateway, another vendor or a local server when you have a reason:
+
+| Your reason | Choose |
+| --- | --- |
+| Data may not leave your network or this machine | A local or internal server (`openai-compatible`) |
+| Your company already runs a gateway, or has a contract with another vendor | `openai-compatible` |
+| Your cloud account must hold the data and the bill | `vertex-*`, `bedrock-anthropic` or `foundry-anthropic` |
+
+A gateway is one more service to run, pay for and trust. Whoever runs it can read every prompt and
+answer, and it can quietly send your request to a different model. Before you configure one here,
+[try it in a few minutes](model-trial/README.md) with made-up data. This project recommends no
+particular gateway.
+
 ## Which models can I use?
 
 | `provider` | Where it runs | Geologist | Geowiz synthesis | Token count before each request |
@@ -29,7 +47,8 @@ add the newer one.
 `openai-compatible` covers other vendors, Azure OpenAI, local servers such as
 Ollama, vLLM or llama.cpp, and a company gateway or router. Servers differ in how
 well they support tools and structured output, so every model must
-[prove itself](#prove-the-model-before-you-use-it) first.
+[prove itself](#prove-the-model-before-you-use-it) first. Our requests and the replies that we
+read are tested against the official OpenAI client's published types.
 
 Current limits:
 
@@ -130,6 +149,11 @@ not qualified for this role". Run these steps from `agents/geologist`.
    Leave out `--credentials` if the profile uses a `file:` reference or none. The
    model must choose the right tool with correct values, use the tool's result, and
    answer without a tool when told to. One miss fails the check.
+
+   For `openai-compatible`, the check also fails if another model answered than the one you
+   configured. The report lists who answered in `servedModels`. If your server uses other names, for
+   example an Azure deployment name, set `modelRevision` to the exact name that it reports.
+   `capability_refused` means that the server does not support tool calls or JSON-schema output.
 
 2. Qualify the Geologist with this model. Follow
    [reference qualification](../evaluations/docs/qualification.md) with a policy whose

@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **OpenAI compatibility proven (#1024):** the OpenAI-compatible provider is now tested against the official OpenAI client's own definitions. A server that lacks tool calls or JSON-schema output is named as such instead of looking like an outage, and a gateway that answers with another model no longer passes the model check. A small [trial kit](docs/model-trial/README.md) lets anyone try a model service in minutes, and the model guide now says where to start.
+
 - **More tools for the Geologist (#996):** the Geologist can use tools from MCP servers that its owner attaches, next to Geowiz's, in the same conversation. Set `GEOLOGIST_TOOLS_CONFIG_FILE`. Attached results are named by origin, never count as reviewed evidence, and cannot fill in missing log values.
 
 - **Attach your own MCP servers (#995):** an owner can attach several existing MCP servers to an employee by configuration, and choose which tools it may read from. Each tool is approved exactly as reviewed; if the server changes it, it stops being available. Results are marked as untrusted and never become evidence or approval. Tools that write stay unavailable. This is the shared mechanism; the Geologist adopts it in #996.

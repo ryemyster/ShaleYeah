@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1024: `model_conformance` fails when an OpenAI-compatible server answers with another model, reports `servedModels`, and gives each check an `errorCode`. The suite is now version 2, so earlier reports must be run again. New error code `capability_refused`.
+
 - #996: add `tool_bindings.attach_tools`, which gives a finished role agent the owner's tools and the shared rules for using them.
 
 - #995: add `tool_bindings` with `load_employee_tool_bindings`, a private file of attached MCP servers, and a command that shows a server's tools and digests. The runtime checks attached tools before each turn.

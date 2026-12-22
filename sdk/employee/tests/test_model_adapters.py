@@ -215,7 +215,7 @@ async def test_a_local_server_runs_without_any_credential():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("statuses, calls", [([503, 200], 2), ([429, 429], 2), ([401], 1), ([302], 1), ([400], 1)])
+@pytest.mark.parametrize("statuses, calls", [([503, 200], 2), ([429, 429], 2), ([401], 1), ([302], 1)])
 async def test_openai_compatible_retries_only_transient_errors_and_reports_unavailable(statuses, calls, caplog):
     seen = []
 

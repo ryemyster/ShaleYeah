@@ -121,6 +121,8 @@ test("a local server needs no credential; retries stay bounded; bad replies are 
 		[[503, 200], 2, null],
 		[[429, 429], 2, "provider"],
 		[[401], 1, "provider"],
+		[[400], 1, "capability"],
+		[[422], 1, "capability"],
 	] as const) {
 		let seen = 0;
 		const model = runtime(named("internal gateway"), () => {

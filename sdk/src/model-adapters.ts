@@ -166,6 +166,9 @@ const pause = (attempt: number) => new Promise((resolve) => setTimeout(resolve, 
 
 /** Retry only failures that are safe and likely to clear, within the attempt limit. */
 async function postJson(send: Fetch, url: string, init: RequestInit, attempts: number): Promise<unknown> {
+	// Every request here asks for JSON-schema output. These answers mean that the server does not
+	// offer it, which an operator must not mistake for an outage.
+	const refused = new Set([400, 404, 422, 501]);
 	for (let attempt = 1; ; attempt++) {
 		const response = await send(url, init).catch(() => undefined);
 		if (response?.status === 200) {
@@ -173,6 +176,7 @@ async function postJson(send: Fetch, url: string, init: RequestInit, attempts: n
 			if (text.length > MAX_RESPONSE_BYTES) throw new ModelProviderError("output");
 			return JSON.parse(text);
 		}
+		if (response && refused.has(response.status)) throw new ModelProviderError("capability");
 		const transient = !response || TRANSIENT.has(response.status);
 		if (!transient || attempt >= attempts || init.signal?.aborted) throw new ModelProviderError("provider");
 		await pause(attempt - 1);

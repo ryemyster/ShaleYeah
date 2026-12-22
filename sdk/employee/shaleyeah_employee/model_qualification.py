@@ -27,7 +27,7 @@ from .model_profiles import (
     read_private_json,
 )
 
-SUITE = {"id": "tool-call-conformance", "version": "1"}
+SUITE = {"id": "tool-call-conformance", "version": "2"}
 _MAX_EVIDENCE_BYTES = 1_048_576
 Clock = Callable[[], datetime.datetime]
 

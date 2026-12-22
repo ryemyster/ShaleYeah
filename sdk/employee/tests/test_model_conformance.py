@@ -23,6 +23,10 @@ NOW = datetime.datetime(2027, 1, 1, tzinfo=datetime.UTC)
 
 def behaves(body, fault=None):
     """A scripted OpenAI-compatible model: correct, or with one specific fault."""
+    return {**_behaves(body, fault), "model": body["model"]}
+
+
+def _behaves(body, fault):
     messages = body["messages"]
     if messages[-1]["role"] == "tool":
         depth = json.loads(messages[-1]["content"])["depth"]
@@ -50,10 +54,10 @@ def scripted(fault=None, value=None):
 @pytest.mark.asyncio
 async def test_a_reliable_model_passes_every_check_and_the_report_names_what_was_tested():
     report = await run_conformance(scripted(), repeats=2, clock=lambda: NOW)
-    assert report["status"] == "passed" and [item["id"] for item in report["checks"]] == list(CHECKS)
+    assert report["status"] == "passed" and [item["id"] for item in report["checks"]] == [*CHECKS, "answers-as-the-configured-model"]
     assert report["profileHash"] == profile_hash(family("openai-compatible"))
     assert report["model"] == {"provider": "openai-compatible", "id": "fixture-model-001", "revision": "fixture-001"}
-    assert report["reportedRevision"] == "served-001" and report["residency"] == "on-premises"
+    assert report["reportedRevision"] == "fixture-model-001" and report["residency"] == "on-premises"
     assert "fixture-credential-value" not in json.dumps(report)
 
 

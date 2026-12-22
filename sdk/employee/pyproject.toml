@@ -38,7 +38,7 @@ shaleyeah-mcp-client = { path = "../python", editable = true }
 shaleyeah-evaluations = { path = "../../evaluations", editable = true }
 
 [dependency-groups]
-dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1"]
+dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1", "openai==3.72.0"]
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

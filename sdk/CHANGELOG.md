@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1024: an OpenAI-compatible server that refuses JSON-schema output gives the error code `capability` instead of `provider`.
+
 - #1023: update `@modelcontextprotocol/server` and `client` to 2.6.0 and `node` to 2.1.3. No API change. OpenTelemetry, which the libraries now install, stays off.
 
 - #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only. Model endpoint checks now use the address rules in `@shaleyeah/contracts/network`; their results are unchanged.
