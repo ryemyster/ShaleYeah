@@ -129,7 +129,10 @@ function httpsOrLoopback(address: string): string {
 	const loopback = host === "localhost" || (isIP(host) === 4 && host.startsWith("127.")) || host === "::1";
 	if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback))
 		throw new CredentialError("invalid_configuration");
-	return address.replace(/\/+$/, "");
+	// A loop, not /\/+$/: that pattern backtracks quadratically on long runs of slashes.
+	let end = address.length;
+	while (address[end - 1] === "/") end--;
+	return address.slice(0, end);
 }
 
 /** HashiCorp Vault KV version 2: the current version on every fetch; 404 fails closed. */

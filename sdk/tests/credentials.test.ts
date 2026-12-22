@@ -309,3 +309,20 @@ test("a plain-HTTP remote Vault address is an invalid configuration", () => {
 		code: "invalid_configuration",
 	});
 });
+
+test("trailing slashes in the Vault address do not change the request path", async (t) => {
+	const token = await privateFile(t, "vault-token-fixture\n");
+	const urls: string[] = [];
+	const fake = vaultFake();
+	const adapter = vaultAdapter({
+		address: "http://127.0.0.1:8200///",
+		tokenRef: `file:${token}`,
+		fetch: (url, init) => {
+			urls.push(String(url));
+			return fake.fetch(url, init);
+		},
+	});
+	const reference = "secret:vault/operator-demo/employee.geologist/synthesis";
+	assert.equal(await createCredentialResolver({ vault: adapter }).resolve(owner, reference, "synthesis"), V1);
+	assert.deepEqual(urls, ["http://127.0.0.1:8200/v1/secret/data/operator-demo/employee.geologist/synthesis"]);
+});
