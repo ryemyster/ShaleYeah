@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #996: use MCP servers that the owner attaches, through `GEOLOGIST_TOOLS_CONFIG_FILE` and the shared tool bindings. The agent is unchanged when nothing is attached.
+
 - #821: add `python -m app.service`, which serves the Geologist to chat clients and applications, with example settings. The agent, its tools and its review boundary are unchanged.
 
 - #816: run on any qualified model through profile 0.2.0. Startup names `eval.geologist` so the model's qualification evidence must be for this role. Role control, edge and boundary cases run on five new provider families, and the Geologist/Geowiz pair runs end to end on an OpenAI-compatible gateway and Vertex AI (offline).

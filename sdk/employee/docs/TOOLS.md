@@ -4,8 +4,9 @@ An employee starts with the tools of its own server. You can attach more MCP ser
 already run, and choose which of their tools the employee may use. A compatible server needs
 only configuration.
 
-The mechanism is shared. An employee uses it once its role package passes the bindings to its
-agent. The Geologist does this in #996, and the others in their own milestones.
+The mechanism is shared. The Geologist is the first employee to use it: set
+`GEOLOGIST_TOOLS_CONFIG_FILE` when you start [its service](SERVICE.md). The others join in their
+own milestones, by calling `attach_tools` with the rules of their role.
 
 ## What attaching does and does not do
 

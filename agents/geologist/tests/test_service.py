@@ -155,3 +155,16 @@ def test_the_service_needs_its_settings_and_a_model(monkeypatch):
     monkeypatch.delenv("GEOLOGIST_MODEL_CONFIG_FILE", raising=False)
     with pytest.raises(SystemExit, match="GEOLOGIST_SERVICE_CONFIG_FILE"):
         service.main()
+
+
+def test_attached_tools_need_a_safe_file_for_this_employee(tmp_path):
+    from shaleyeah_employee.tool_bindings import ToolBindingError
+
+    from app.service import attached_tools
+
+    config = model_config("gemini")
+    empty = {"version": "0.1.0", "revision": "r1", "owner": config.agent["owner"], "servers": []}
+    assert attached_tools(private(tmp_path, "tools.json", empty), config, {})
+    other = {**empty, "owner": {**config.agent["owner"], "employeeId": "economist"}}
+    with pytest.raises(ToolBindingError):
+        attached_tools(private(tmp_path, "tools.json", other), config, {})

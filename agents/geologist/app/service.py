@@ -5,9 +5,11 @@ This file only binds them to the Geologist's own agent, model and Geowiz connect
 """
 
 import os
+from pathlib import Path
 
 from shaleyeah_employee.service.local_host import LocalService, load_local_service, serve
-from shaleyeah_mcp import call_tool
+from shaleyeah_employee.tool_bindings import EmployeeToolBindings, load_employee_tool_bindings
+from shaleyeah_mcp import FileBearerCredential, MCPClientError, call_tool
 
 from app.context_runtime import GeologistRuntime
 from app.geowiz_mcp import _backend_config
@@ -25,6 +27,19 @@ def review_requests(backend, client=call_tool):
         return [await supervisor.checkpoint()]
 
     return current
+
+
+async def _file_credential(owner, reference, purpose):
+    """Without a credential resolver, only private files can hold an attached server's token."""
+    if not reference.startswith("file:/"):
+        raise MCPClientError("authentication_required", "auth_required")
+    return await FileBearerCredential(Path(reference.removeprefix("file:")))()
+
+
+def attached_tools(file, config, options: dict) -> EmployeeToolBindings:
+    """The MCP servers that the owner attached. An unsafe file stops startup."""
+    resolve = options.get("resolve_credential", _file_credential)
+    return load_employee_tool_bindings(file, config.agent["owner"], resolve)
 
 
 def load_service(settings_file: str, config, options: dict) -> LocalService:
@@ -48,7 +63,10 @@ def main() -> None:
     if not settings or not models:
         raise SystemExit("Set GEOLOGIST_SERVICE_CONFIG_FILE and GEOLOGIST_MODEL_CONFIG_FILE")
     config = read_private_config(models, eval_profile="eval.geologist")
-    serve(load_service(settings, config, host_credential_options(config)))
+    options = host_credential_options(config)
+    if tools := os.getenv("GEOLOGIST_TOOLS_CONFIG_FILE"):
+        options["tool_bindings"] = attached_tools(tools, config, options)
+    serve(load_service(settings, config, options))
 
 
 if __name__ == "__main__":

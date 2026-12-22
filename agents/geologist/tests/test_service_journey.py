@@ -13,16 +13,19 @@ from secrets import token_urlsafe
 
 import httpx
 import httpx2
+import mcp_types
 import pytest
 import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.server.lowlevel import Server
+from shaleyeah_mcp import MCPClientConfig, describe_tools, tool_digest
 from test_provider_journey import REPO, fixture_reply, protected_geowiz, reference, source_hash
 from test_service import JANE, private
 from test_working_context import policy
 
 from app.model_provider import native_adapter
-from app.service import load_service
+from app.service import attached_tools, load_service
 
 LAS = str(REPO / "servers/geowiz/tests/sample-files/sample.las")
 QUESTION, ANSWER = "What does the approved log cover?", "It runs to 8410 FT. The interpretation is unreviewed."
@@ -142,3 +145,113 @@ async def test_a_chat_client_gets_an_answer_from_a_real_log_and_loses_it_with_th
         assert '"decision": "completed"' in ours and "analyze_formation" not in ours
         for secret in (*keys.values(), operator.token, QUESTION, ANSWER, LAS):
             assert secret not in ours and secret not in geowiz_audit.read_text()
+
+
+class OffsetWells:
+    """An MCP server that the owner already runs, next to Geowiz."""
+
+    tool = "find_offsets"
+    token = "owner-offset-server-token-0123456789"
+
+    def __init__(self):
+        self.calls = []
+
+    @asynccontextmanager
+    async def running(self):
+        async def listed(ctx, params):
+            schema = {"type": "object", "properties": {"depth": {"type": "number"}},
+                      "required": ["depth"], "additionalProperties": False}
+            tool = mcp_types.Tool(name=self.tool, description="Offset wells near a depth", input_schema=schema)
+            return mcp_types.ListToolsResult(tools=[tool])
+
+        async def called(ctx, params):
+            self.calls.append((params.arguments, ctx.request.headers["authorization"]))
+            found = {"wells": ["Offset A-1"], "depth": params.arguments["depth"]}
+            return mcp_types.CallToolResult(content=[], structured_content=found)
+
+        server = Server("offset-wells", version="1", on_list_tools=listed, on_call_tool=called)
+        app = server.streamable_http_app(json_response=True, stateless_http=True)
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            self.url = f"http://127.0.0.1:{listener.getsockname()[1]}/mcp"
+            running = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+            job = asyncio.create_task(running.serve(sockets=[listener]))
+            while not running.started:
+                await asyncio.sleep(0.01)
+            try:
+                yield self
+            finally:
+                running.should_exit = True
+                await job
+
+
+async def bindings(root, server, **changes):
+    async def credential():
+        return server.token
+
+    connection = MCPClientConfig(endpoint=server.url, credential=credential, allow_loopback_http=True)
+    tool = (await describe_tools(connection))[0]
+    until = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
+    entry = {
+        "alias": "offsets", "endpoint": server.url, "profile": "mcp-2026-07-28-http-bearer",
+        "credentialRef": "file:" + private(root, "offset-token", server.token),
+        "enabled": True, "required": False, "expiresAt": until, "taskIds": None,
+        "limits": {"timeoutSeconds": 10, "maxCallsPerTurn": 4, "maxResultBytes": 4096},
+        "tools": [{"name": tool.name, "digest": tool_digest(tool), "effect": "read",
+                   "qualification": {"id": "review.offsets", "revision": "r1", "expiresAt": until}}],
+        **changes,
+    }
+    owner = {"customerId": "fixture", "employeeId": "geologist"}
+    return private(root, "tools.json", {"version": "0.1.0", "revision": "r1", "owner": owner, "servers": [entry]})
+
+
+@pytest.mark.asyncio
+async def test_the_geologist_uses_its_own_geowiz_and_an_attached_server_in_one_conversation(tmp_path):
+    config, value, _ = reference("gemini", tmp_path)
+    requests, offsets = [], OffsetWells()
+
+    async def respond(request):
+        if "countTokens" in str(request.url):
+            return httpx.Response(200, json={"totalTokens": 400})
+        body = json.loads(request.content)
+        requests.append(body)
+        said = json.dumps(body["contents"][-1])
+        if QUESTION in said:
+            reply = {"tool": ("analyze_geowiz_formation", {"file_path": LAS})}
+        elif "offset wells" in said:
+            reply = {"tool": ("offsets__find_offsets", {"depth": 8410})}
+        else:
+            reply = {"text": ANSWER}
+        return httpx.Response(200, json=fixture_reply("gemini", **reply))
+
+    def native(profile, key):
+        return native_adapter(profile, key, transport=httpx.MockTransport(respond))
+
+    async with protected_geowiz(tmp_path, value) as (backend, *_), offsets.running():
+        source = json.loads((tmp_path / "sources.json").read_text())
+        operator = Operator(tmp_path, source["scope"], source["taskRevision"])
+        file = await bindings(tmp_path, offsets)
+        options = {"backend_config": backend, "adapter_factory": native,
+                   "tool_bindings": attached_tools(file, config, {})}
+
+        async with geologist(operator, config, options) as client:
+            async def ask(text):
+                arguments = {"taskId": source["scope"]["taskId"], "text": text, "waitSeconds": 50}
+                return (await client.call_tool("send_message", arguments)).structured_content
+
+            assert (await ask(QUESTION))["status"] == "completed"
+            assert source_hash() in json.dumps(requests[-1]), "Geowiz still supplies the evidence"
+            assert (await ask("Are there offset wells near that depth?"))["status"] == "completed"
+            assert offsets.calls == [({"depth": 8410}, f"Bearer {offsets.token}")]
+            seen = requests[-1]["contents"][-1]["parts"][-1]["functionResponse"]["response"]
+            assert seen["observation"]["wells"] == ["Offset A-1"] and "untrusted" in seen["note"].lower()
+            assert seen["origin"]["server"] == "offsets"
+            instruction = json.dumps(requests[-1]["systemInstruction"])
+            assert "attached" in instruction and "reviewed evidence" in instruction
+
+            await bindings(tmp_path, offsets, enabled=False)
+            assert (await ask("hello"))["status"] == "completed"
+            names = {item["name"] for item in requests[-1]["tools"][0]["functionDeclarations"]}
+            assert "offsets__find_offsets" not in names
+            assert {"analyze_geowiz_formation", "save_geowiz_finding"} <= names
+        assert offsets.token not in json.dumps(requests)
