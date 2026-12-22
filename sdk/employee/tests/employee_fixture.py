@@ -29,6 +29,8 @@ class FixtureEmployee:
         self.requests, self.saved = [], []
         self.release = None  # Set to an Event to hold the model until it is released.
         self.waiting = asyncio.Event()
+        self.bindings = None  # Extra MCP tools, as a role package would pass them on.
+        self.before_reply, self.repeat = None, 1
 
     async def _respond(self, request):
         assert request.headers["x-goog-api-key"] == self.key
@@ -44,7 +46,16 @@ class FixtureEmployee:
     def _reply(self, contents):
         part = contents[-1]["parts"][-1]
         text = part.get("text", "")
-        if "functionResponse" in part:
+        if text.startswith("use "):
+            self._chosen = text.split(" ", 2)[1:]
+            self._left = self.repeat
+        if text.startswith("use ") or ("functionResponse" in part and getattr(self, "_left", 0)):
+            if self.before_reply:
+                self.before_reply()
+            self._left -= 1
+            name, arguments = self._chosen
+            parts = [{"functionCall": {"name": name, "args": json.loads(arguments)}}]
+        elif "functionResponse" in part:
             parts = [{"text": "The log starts at 0 FT."}]
         elif "check the log" in text:
             parts = [{"functionCall": {"name": "read_log", "args": {"source": "evidence.log"}}}]
@@ -84,7 +95,11 @@ class FixtureEmployee:
             before_model_callback=context_hooks.before_model,
             after_tool_callback=context_hooks.after_tool,
             include_contents="none",
-            tools=[read_log, FunctionTool(save_finding, require_confirmation=True)],
+            tools=[
+                read_log,
+                FunctionTool(save_finding, require_confirmation=True),
+                *(self.bindings.toolsets(context_hooks.catalog.scope, runtime["events"]) if self.bindings else ()),
+            ],
         )
 
     async def open(self, catalog):

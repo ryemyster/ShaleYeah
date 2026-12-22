@@ -22,25 +22,7 @@
 			"file": "shaleyeah_mcp/client.py",
 			"rule": "C901",
 			"symbol": "call_tool",
-			"score": 26
-		},
-		{
-			"file": "shaleyeah_mcp/client.py",
-			"rule": "PLR0915",
-			"symbol": "call_tool",
-			"score": 75
-		},
-		{
-			"file": "shaleyeah_mcp/client.py",
-			"rule": "C901",
-			"symbol": "enforce_response",
-			"score": 13
-		},
-		{
-			"file": "shaleyeah_mcp/client.py",
-			"rule": "PLR0912",
-			"symbol": "enforce_response",
-			"score": 13
+			"score": 11
 		},
 		{
 			"file": "shaleyeah_mcp/events.py",

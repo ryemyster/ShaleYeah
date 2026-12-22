@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #995: ADR 0004 distinguishes replacing a role's server (C2) from attaching extra servers. No schema changes.
+
 - #1023: update the MCP library versions stated in ADR 0004. No schema changes.
 
 - #819: add `@shaleyeah/contracts/network` with `addressNetwork`, the public/private/loopback address rules that model endpoints and data sources share. No schema changes.

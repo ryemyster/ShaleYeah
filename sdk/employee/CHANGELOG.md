@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #995: add `tool_bindings` with `load_employee_tool_bindings`, a private file of attached MCP servers, and a command that shows a server's tools and digests. The runtime checks attached tools before each turn.
+
 - #821: add `service`, a host that offers an employee over MCP and HTTP with the same rules, records and audit, and `EmployeeRuntime.converse`, which keeps each exchange as a task-scoped context record. `run` is unchanged. New optional dependency group `service`.
 
 - #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only, matching the TypeScript resolver.

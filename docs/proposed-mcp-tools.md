@@ -1,10 +1,12 @@
 # Proposed additional MCP tools for every employee
 
-Status: **design proposal and confirmed implementation gap**. An owner should be
+Status: **the shared mechanism is implemented (#995); employees adopt it one by one**, starting
+with the Geologist in #996. See [attach your own MCP servers](../sdk/employee/docs/TOOLS.md) for
+what works today: reading only, one HTTP profile, and tools approved by digest. The rest of this
+page is the original proposal. An owner should be
 able to bring existing Model Context Protocol (MCP) servers, attach more than one
 to an employee, and choose which tools it may use through configuration. This
-page specifies the mechanism and qualification points; it does not install a
-loader, server, credential, transport or permission.
+page specifies the mechanism and qualification points.
 
 The [fleet proposal](proposed-topology.md) makes Chief of Staff the organizational
 entry point. Each domain employee also remains independently useful. Additional

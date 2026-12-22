@@ -41,7 +41,7 @@ own versioned evidence. C6 becomes mandatory when claiming the coordinator pilot
 | ID | Composition | Requirement and minimum proof | Implementation owner |
 | --- | --- | --- | --- |
 | C1 | Our employee / our tools | Mandatory: Geologist + Geowiz preserve inputs, scoped context, results and reviewed continuation through the installed client | #674 and its prerequisites |
-| C2 | Our employee / third-party MCP | Mandatory: a fixture MCP peer exposes explicitly mapped required capabilities and schemas; employee performs the same bounded task; unavailable capabilities fail explicitly | #677/#679/#674 |
+| C2 | Our employee / third-party MCP | Replaces a role's own server; attaching extra servers is separate, see [tool bindings](../../sdk/employee/docs/TOOLS.md). Mandatory: a fixture MCP peer exposes explicitly mapped required capabilities and schemas; employee performs the same bounded task; unavailable capabilities fail explicitly | #677/#679/#674 |
 | C3 | Third-party employee / our MCP | Mandatory: fake external employee uses installed contracts and an MCP client, with no ADK dependency; same evidence/review cases pass; generic-client calls also verify our tool boundary | #678/#674 |
 | C4 | Employee without its paired MCP | Mandatory: bounded input-only task runs with permitted local artifacts; dependencies are declared; work requiring absent tools returns a blocker rather than inventing findings | #674 and role adoption |
 | C5 | MCP without our employee | Mandatory: generic permitted MCP client discovers/calls tools; no agent/coordinator package or model credential is needed for the deterministic control | #668/#677/#678/#674 |
