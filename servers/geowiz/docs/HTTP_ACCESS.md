@@ -99,10 +99,18 @@ SIEM integration or protected-action transactionality. Correlated local employee
 events are configured separately below. [Human review](HUMAN_REVIEW.md) adds a
 separate owned `reviewConfigFile` and exact-grant enforcement at the local save.
 
+## Model and source credentials
+
+Add `credentialConfigFile` with an absolute path to the private access JSON to
+resolve model and source keys from Vault, the OS keychain or cloud identity, with
+rotation and a fingerprint-only audit. See [credentials](../../../docs/credentials.md).
+The server's own `accessTokenFile` stays a private file.
+
 ## Employee client and qualification
 
 Geologist uses the installed [Python client](../../../sdk/python/README.md) and
-loads the same private credential file through `GEOWIZ_MCP_ACCESS_TOKEN_FILE`.
+loads the same private credential file through `GEOWIZ_MCP_ACCESS_TOKEN_FILE`, or resolves a
+reference named by `GEOWIZ_MCP_ACCESS_TOKEN_REF`.
 The actual pair's ingress controls and isolated installed-wheel checks pass;
 see [employee testing](../../../agents/geologist/docs/LOCAL_TESTING.md).
 These controls and the generic-client backend test supply bounded connection

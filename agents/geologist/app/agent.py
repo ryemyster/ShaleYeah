@@ -20,6 +20,7 @@ from app.geowiz_mcp import (
     process_geowiz_well_logs,
     save_geowiz_finding,
 )
+from app.host_credentials import host_credential_options
 from app.model_provider import (
     ConfiguredModel,
     begin_model_budget,
@@ -161,7 +162,9 @@ def create_geologist_agent(
 
 reference_file = os.getenv("GEOLOGIST_MODEL_CONFIG_FILE")
 event_file = os.getenv("GEOLOGIST_EVENT_CONFIG_FILE")
-root_agent = create_geologist_agent(read_private_config(reference_file) if reference_file else None,
-    events=load_jsonl_emitter(event_file) if event_file else None)
+model_config = read_private_config(reference_file) if reference_file else None
+root_agent = create_geologist_agent(model_config,
+    events=load_jsonl_emitter(event_file) if event_file else None,
+    **host_credential_options(model_config))
 
 app = App(root_agent=root_agent, name="app")

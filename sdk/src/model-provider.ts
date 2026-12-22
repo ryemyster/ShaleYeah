@@ -23,7 +23,7 @@ const profileSchema = z.strictObject({
 	credentialRef: z
 		.string()
 		.max(512)
-		.regex(/^(secret|file):[^\s]+$/),
+		.regex(/^(secret|file|identity):[^\s]+$/),
 	capabilities: z.strictObject({ toolUse: z.boolean(), structuredOutput: z.boolean() }),
 	limits: z.strictObject({
 		timeoutMs: z.number().int().min(1).max(120_000),

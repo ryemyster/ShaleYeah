@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { SourceAccessError } from "@shaleyeah/connectors";
+import { credentialResolverFromConfig } from "@shaleyeah/sdk";
 import { createFileSourceAudit, loadSourceBinding, readPrivateSourceConfig } from "../src/source-config.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
@@ -65,6 +66,46 @@ test("private source binding reloads revocations and audit failures stop publica
 		await fs.writeFile(file, JSON.stringify(config));
 		await fs.chmod(auditFile, 0o644);
 		await assert.rejects(runtime.fetch(request, principal), SourceAccessError);
+	} finally {
+		await fs.rm(directory, { recursive: true, force: true });
+	}
+});
+
+test("a source credential resolves as the source's own employee and is audited without its value", async () => {
+	const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "geowiz-source-credential-")));
+	const inside = (name: string) => path.join(directory, name);
+	const sample = new URL("sample-files/sample.las", import.meta.url).pathname;
+	const config = await sourceConfig(sample, { subjectId: "operator", customerId: "fixture", employeeId: "geologist" });
+	const load = async (credentialRef: string) => {
+		await fs.writeFile(inside("sources.json"), JSON.stringify({ ...config, credentialRef }), { mode: 0o600 });
+		const credentials = await credentialResolverFromConfig(inside("credentials.json"));
+		return loadSourceBinding(inside("sources.json"), createFileSourceAudit(inside("audit.jsonl")), credentials);
+	};
+	try {
+		await fs.writeFile(inside("key"), "source-key-fixture-value\n", { mode: 0o600 });
+		await fs.writeFile(
+			inside("credentials.json"),
+			JSON.stringify({ version: "0.1.0", auditFile: inside("credential-audit.jsonl") }),
+			{ mode: 0o600 },
+		);
+		const allowed = await load(`file:${inside("key")}`);
+		const request = allowed.runtime.request(config.sources[0].evidence.id);
+		await allowed.runtime.fetch(request, allowed.principal);
+		const denied = await load("secret:vault/fixture/another-employee/source");
+		await assert.rejects(denied.runtime.fetch(request, denied.principal), SourceAccessError);
+		const audit = await fs.readFile(inside("credential-audit.jsonl"), "utf8");
+		const events = audit
+			.trim()
+			.split("\n")
+			.map((line) => JSON.parse(line));
+		assert.deepEqual(
+			events.map((event) => [event.purpose, event.outcome]),
+			[
+				["source", "resolved"],
+				["source", "denied"],
+			],
+		);
+		assert.ok(!audit.includes("source-key-fixture-value"));
 	} finally {
 		await fs.rm(directory, { recursive: true, force: true });
 	}

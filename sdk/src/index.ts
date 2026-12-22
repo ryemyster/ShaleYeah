@@ -1,4 +1,5 @@
 export * from "./canonical-model.js";
+export * from "./credentials.js";
 export * from "./employee-review.js";
 export * from "./errors.js";
 export * from "./events.js";

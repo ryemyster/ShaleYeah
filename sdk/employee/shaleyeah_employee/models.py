@@ -112,7 +112,7 @@ def parse_model_profile(value: Any) -> dict[str, Any]:
         if (
             not isinstance(reference, str)
             or len(reference) > 512
-            or not re.fullmatch(r"(?:secret|file):[^\s]+", reference)
+            or not re.fullmatch(r"(?:secret|file|identity):[^\s]+", reference)
         ):
             raise ValueError()
         _exact(value["capabilities"], {"toolUse", "structuredOutput"})

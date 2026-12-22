@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #815: add `credentials`: an owner-scoped resolver with file, Vault, OS keychain and Google identity adapters, rotation, fail-closed errors and fingerprint-only audit. `model_credential_resolver` and `bearer_credential` connect it to models and the MCP client. Model profiles accept `identity:` references.
+
 - #757: bind exports to the captured task, raw checkpoint and record metadata;
   finish revision, integrity and deadline checks after the final awaited grant.
   Deny expired, replaced, deleted or corrupt checkpoint content, retain the

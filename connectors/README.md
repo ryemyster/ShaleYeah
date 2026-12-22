@@ -92,7 +92,9 @@ Implement `InstalledSourceAdapter.fetch` to return bytes, revision, as-of time
 and whether those assertions were supplied by the source or operator. Accept
 the abort signal and byte limit. The runtime verifies the configured hash and
 metadata independently. Inject a private credential resolver when the adapter
-requires one; do not return SDK/session objects or credentials in artifacts.
+requires one; do not return SDK/session objects or credentials in artifacts. The
+SDK's `connectorCredentialResolver` supplies one for `ConnectorOptions.resolveCredential`
+and resolves only as the source's own employee; see [credentials](../docs/credentials.md).
 The fake internal API is an offline conformance test, not a deployed integration.
 Vendor endpoints, pagination, permitted egress and credentials need their own
 review and qualification before installing an adapter.
