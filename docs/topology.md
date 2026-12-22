@@ -317,8 +317,8 @@ keeps employee 0.1.0 unchanged. Its manifest, request, artifact and health recor
 compose the existing scope/evidence definitions. The independently installable
 [`connectors/`](../connectors/README.md) adapter runtime enforces current source
 grants, byte/revision/freshness/unit checks and audit outside prompts. Geowiz
-consumes private LAS snapshots and emits canonical provenance. Public/internal/
-licensed adapter hooks are reviewed installed code; no vendor API, cloud,
+consumes private LAS snapshots and emits canonical provenance. Transports, sign-in
+providers and formats are separate, reviewed, installed plug-ins; no vendor API, cloud,
 warehouse, coordinator or runtime plugin download is mandatory.
 
 [`evaluations/`](../evaluations/README.md) adds a separately versioned JSON

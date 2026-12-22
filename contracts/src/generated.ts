@@ -172,6 +172,16 @@ export type SourceFormat = "las" | "csv";
  * via the `definition` "SourceOperation".
  */
 export type SourceOperation = "fetch" | "health";
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceFormat".
+ */
+export type PluggableSourceFormat = "las" | "csv" | "json";
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceOperation".
+ */
+export type PluggableSourceOperation = "fetch" | "health" | "list";
 
 /**
  * Portable employee records. Structural validity is not authorization or professional acceptance.
@@ -625,4 +635,134 @@ export interface ConnectorConfiguration {
 	 * @maxItems 128
 	 */
 	sources: ConfiguredSource[];
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceGrant".
+ */
+export interface PluggableSourceGrant {
+	subjectId: StableId;
+	scope: Scope;
+	taskRevision: Revision;
+	connectorId: StableId;
+	/**
+	 * @minItems 1
+	 * @maxItems 128
+	 */
+	sourceIds: StableId[];
+	/**
+	 * @minItems 1
+	 * @maxItems 3
+	 */
+	operations: PluggableSourceOperation[];
+	/**
+	 * @minItems 1
+	 * @maxItems 16
+	 */
+	requiredScopes: Text[];
+	usagePolicy: VersionedRef;
+	expiresAt: Timestamp;
+	revoked: boolean;
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConnectorManifest".
+ */
+export interface PluggableConnectorManifest {
+	kind: "data-connector-manifest";
+	contractVersion: "0.2.0";
+	id: StableId;
+	revision: Revision;
+	owner: {
+		customerId: StableId;
+		employeeId: StableId;
+	};
+	/**
+	 * @minItems 1
+	 * @maxItems 4
+	 */
+	sourceKinds: SourceKind[];
+	/**
+	 * @minItems 1
+	 * @maxItems 3
+	 */
+	formats: PluggableSourceFormat[];
+	/**
+	 * @minItems 1
+	 * @maxItems 3
+	 */
+	allowedOperations: PluggableSourceOperation[];
+	/**
+	 * @minItems 1
+	 * @maxItems 16
+	 */
+	requiredScopes: Text[];
+	limits: {
+		maxBytes: number;
+		maxAgeSeconds: number;
+		timeoutMs: number;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConfiguredSource".
+ */
+export interface PluggableConfiguredSource {
+	evidence: SourceEvidence;
+	sourceKind: SourceKind;
+	format: PluggableSourceFormat;
+	locator: Text;
+	jurisdiction: Text;
+	/**
+	 * @minItems 0
+	 * @maxItems 128
+	 */
+	units: SourceUnit[];
+	accessNotes: Text;
+	licenseNotes: Text;
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "ConnectorTransportSelection".
+ */
+export interface ConnectorTransportSelection {
+	ref: VersionedRef;
+	/**
+	 * Trusted operator settings, checked by the installed plug-in. Never a secret.
+	 */
+	settings: {
+		[k: string]: unknown;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "ConnectorAuthSelection".
+ */
+export interface ConnectorAuthSelection {
+	ref: VersionedRef;
+	credentialRef: string;
+	/**
+	 * Trusted operator settings, checked by the installed plug-in. Never a secret.
+	 */
+	settings: {
+		[k: string]: unknown;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConnectorConfiguration".
+ */
+export interface PluggableConnectorConfiguration {
+	contractVersion: "0.2.0";
+	manifest: PluggableConnectorManifest;
+	scope: Scope;
+	taskRevision: Revision;
+	grant: PluggableSourceGrant;
+	/**
+	 * @minItems 1
+	 * @maxItems 128
+	 */
+	sources: PluggableConfiguredSource[];
+	transport: ConnectorTransportSelection;
+	auth: null | ConnectorAuthSelection;
 }

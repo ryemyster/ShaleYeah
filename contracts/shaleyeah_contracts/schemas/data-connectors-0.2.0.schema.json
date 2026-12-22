@@ -95,6 +95,337 @@
           ]
         }
       }
+    },
+    "PluggableSourceFormat": {
+      "type": "string",
+      "enum": [
+        "las",
+        "csv",
+        "json"
+      ]
+    },
+    "PluggableSourceOperation": {
+      "type": "string",
+      "enum": [
+        "fetch",
+        "health",
+        "list"
+      ]
+    },
+    "PluggableSourceGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectId",
+        "scope",
+        "taskRevision",
+        "connectorId",
+        "sourceIds",
+        "operations",
+        "requiredScopes",
+        "usagePolicy",
+        "expiresAt",
+        "revoked"
+      ],
+      "properties": {
+        "subjectId": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+        },
+        "scope": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Scope"
+        },
+        "taskRevision": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Revision"
+        },
+        "connectorId": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PluggableSourceOperation"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "requiredScopes": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "usagePolicy": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/VersionedRef"
+        },
+        "expiresAt": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Timestamp"
+        },
+        "revoked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PluggableConnectorManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "contractVersion",
+        "id",
+        "revision",
+        "owner",
+        "sourceKinds",
+        "formats",
+        "allowedOperations",
+        "requiredScopes",
+        "limits"
+      ],
+      "properties": {
+        "kind": {
+          "const": "data-connector-manifest"
+        },
+        "contractVersion": {
+          "const": "0.2.0"
+        },
+        "id": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+        },
+        "revision": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Revision"
+        },
+        "owner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "customerId",
+            "employeeId"
+          ],
+          "properties": {
+            "customerId": {
+              "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+            },
+            "employeeId": {
+              "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/StableId"
+            }
+          }
+        },
+        "sourceKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:shaleyeah:data-connectors:0.1.0#/$defs/SourceKind"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PluggableSourceFormat"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "allowedOperations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PluggableSourceOperation"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "requiredScopes": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxBytes",
+            "maxAgeSeconds",
+            "timeoutMs"
+          ],
+          "properties": {
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16777216
+            },
+            "maxAgeSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31536000
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            }
+          }
+        }
+      }
+    },
+    "PluggableConfiguredSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence",
+        "sourceKind",
+        "format",
+        "locator",
+        "jurisdiction",
+        "units",
+        "accessNotes",
+        "licenseNotes"
+      ],
+      "properties": {
+        "evidence": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/SourceEvidence"
+        },
+        "sourceKind": {
+          "$ref": "urn:shaleyeah:data-connectors:0.1.0#/$defs/SourceKind"
+        },
+        "format": {
+          "$ref": "#/$defs/PluggableSourceFormat"
+        },
+        "locator": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+        },
+        "jurisdiction": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:shaleyeah:data-connectors:0.1.0#/$defs/SourceUnit"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "accessNotes": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+        },
+        "licenseNotes": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Text"
+        }
+      }
+    },
+    "ConnectorTransportSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "settings"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/VersionedRef"
+        },
+        "settings": {
+          "type": "object",
+          "maxProperties": 32,
+          "description": "Trusted operator settings, checked by the installed plug-in. Never a secret."
+        }
+      }
+    },
+    "ConnectorAuthSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "credentialRef",
+        "settings"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/VersionedRef"
+        },
+        "credentialRef": {
+          "type": "string",
+          "pattern": "^(secret|file|identity):[^\\s]+$",
+          "maxLength": 2048
+        },
+        "settings": {
+          "type": "object",
+          "maxProperties": 32,
+          "description": "Trusted operator settings, checked by the installed plug-in. Never a secret."
+        }
+      }
+    },
+    "PluggableConnectorConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "manifest",
+        "transport",
+        "auth",
+        "scope",
+        "taskRevision",
+        "grant",
+        "sources"
+      ],
+      "properties": {
+        "contractVersion": {
+          "const": "0.2.0"
+        },
+        "manifest": {
+          "$ref": "#/$defs/PluggableConnectorManifest"
+        },
+        "scope": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Scope"
+        },
+        "taskRevision": {
+          "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Revision"
+        },
+        "grant": {
+          "$ref": "#/$defs/PluggableSourceGrant"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PluggableConfiguredSource"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "transport": {
+          "$ref": "#/$defs/ConnectorTransportSelection"
+        },
+        "auth": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ConnectorAuthSelection"
+            }
+          ]
+        }
+      }
     }
   }
 }

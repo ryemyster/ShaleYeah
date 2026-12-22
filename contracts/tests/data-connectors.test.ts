@@ -89,3 +89,30 @@ test("source artifact rejects a different byte hash and credential-bearing URI",
 		);
 	}
 });
+
+const v2 = JSON.parse(readFileSync(new URL("../fixtures/data-connectors-0.2.0.json", import.meta.url), "utf8"));
+
+test("connector configuration 0.2.0 selects a transport, sign-in and format separately", () => {
+	assert.deepEqual(validateConnectorConfiguration(v2.configuration), v2.configuration);
+	const anonymous = { ...v2.configuration, auth: null };
+	assert.deepEqual(validateConnectorConfiguration(anonymous), anonymous);
+	assert.throws(() => validateConnectorConfiguration({ ...records.configuration, contractVersion: "0.2.0" }));
+	assert.throws(() => validateConnectorConfiguration({ ...v2.configuration, contractVersion: "0.1.0" }));
+	const mutations: ((value: typeof v2.configuration) => void)[] = [
+		(value) => (value.workspaceRoot = "/srv/sources"),
+		(value) => (value.auth.credentialRef = "env:SOURCE_KEY"),
+		(value) => (value.auth.credentialRef = "inline-secret"),
+		(value) => delete value.transport.settings,
+		(value) => (value.transport.settings = ["not", "an", "object"]),
+		(value) => (value.manifest.formats = ["segy"]),
+		(value) => (value.sources[0].format = "csv"),
+		(value) => (value.grant.operations = ["delete"]),
+		(value) => (value.grant.scope.taskId = "different"),
+		(value) => (value.sources[0].evidence.uri = "https://user:password@example.com/log"),
+	];
+	for (const mutate of mutations) {
+		const value = structuredClone(v2.configuration);
+		mutate(value);
+		assert.throws(() => validateConnectorConfiguration(value), ContractValidationError, mutate.toString());
+	}
+});

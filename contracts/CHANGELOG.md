@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #817: add private connector configuration 0.2.0 (`PluggableConnectorConfiguration`) with separate transport and sign-in selections, JSON sources and the `list` operation, validated by the existing Python and TypeScript functions. `validateConnectorConfiguration` returns `AnyConnectorConfiguration`. Existing 0.1.0 configuration and all wire records are unchanged.
+
 - #816: add `fixtures/model-profile-parity.json`, the model profile 0.2.0 cases shared by Python and TypeScript. No schema changes.
 
 - #815: add `fixtures/credential-parity.json`, the reference-parsing cases shared by the Python and TypeScript resolvers. No schema changes.

@@ -120,7 +120,7 @@ capital authority. Independent package/container results retain their own receip
 | Area | Current responsibility | Target boundary |
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
-| `connectors/` | Installed read-only adapters, scoped current grants, verified source artifacts and private parser snapshots; Geowiz first consumer | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `connectors/` | Installed read-only transport, sign-in and format plug-ins, scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |

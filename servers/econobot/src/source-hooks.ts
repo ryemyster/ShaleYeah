@@ -1,4 +1,4 @@
-import { type InstalledSourceAdapter, SourceAccessError } from "@shaleyeah/connectors";
+import { type OpenTransport, SourceAccessError, type SourceTransport } from "@shaleyeah/connectors";
 import { z } from "zod";
 import { EconomicScenarioError } from "./scenario-service.js";
 
@@ -87,40 +87,54 @@ export interface EiaSnapshotHook {
 	}) => Promise<{ payload: unknown; revision: string; asOf: string }>;
 	clock?: () => Date;
 }
-/** Optional installed connector hook. The default CLI uses operator-file exports, with no live API claim. */
-export function createEiaSnapshotAdapter(options: EiaSnapshotHook): InstalledSourceAdapter {
+/** The host reads the snapshot; the only setting is the workspace a 0.1.0 file always names. */
+function checkSettings(settings: Readonly<Record<string, unknown>>): void {
+	if (Object.keys(settings).some((key) => key !== "workspaceRoot"))
+		throw new SourceAccessError("unsupported_capability");
+}
+
+/** Only a safe code leaves; the host's own error text could hold a credential or payload. */
+function safeError(error: unknown): SourceAccessError {
+	if (error instanceof SourceAccessError) return error;
+	if (!(error instanceof EconomicScenarioError)) return new SourceAccessError("source_unavailable");
+	return new SourceAccessError(error.code === "stale_price_snapshot" ? "stale_evidence" : "conflicting_evidence");
+}
+
+function stopIfCancelled(signal: AbortSignal): void {
+	if (signal.aborted) throw new SourceAccessError("source_unavailable");
+}
+
+/** Optional installed transport. The default CLI uses operator-file exports, with no live API claim. */
+export function createEiaSnapshotTransport(options: EiaSnapshotHook): SourceTransport {
 	const profile = profileSchema.parse(options.profile);
 	if (typeof options.readSnapshot !== "function") throw new EconomicScenarioError("configuration");
+	const read: OpenTransport["fetch"] = async (source, { maxBytes, credential, signal }) => {
+		if (credential && credential.kind !== "secret") throw new SourceAccessError("unsupported_capability");
+		stopIfCancelled(signal);
+		const { payload, revision, asOf } = await options.readSnapshot({
+			locator: source.locator,
+			credential: credential?.value,
+			signal,
+		});
+		stopIfCancelled(signal);
+		if (revision !== source.evidence.revision || asOf !== source.evidence.asOf)
+			throw new SourceAccessError("revision_mismatch");
+		const bytes = Buffer.from(normalizeEiaPriceSnapshot(payload, profile, options.clock?.() ?? new Date()));
+		if (bytes.byteLength > maxBytes) throw new SourceAccessError("source_unavailable");
+		return { bytes, revision, asOf, revisionOrigin: "operator-declared" };
+	};
 	return {
 		id: "eia-price-snapshot",
 		version: "0.1.0",
 		sourceKinds: ["public-download", "internal-api"],
-		async fetch(source, context) {
-			try {
-				if (context.signal.aborted) throw new SourceAccessError("source_unavailable");
-				const snapshot = await options.readSnapshot({
-					locator: source.locator,
-					credential: context.credential,
-					signal: context.signal,
-				});
-				if (context.signal.aborted) throw new SourceAccessError("source_unavailable");
-				if (snapshot.revision !== source.evidence.revision || snapshot.asOf !== source.evidence.asOf)
-					throw new SourceAccessError("revision_mismatch");
-				const bytes = Buffer.from(
-					normalizeEiaPriceSnapshot(snapshot.payload, profile, options.clock?.() ?? new Date()),
-				);
-				if (bytes.byteLength > context.maxBytes) throw new SourceAccessError("source_unavailable");
-				return { bytes, revision: snapshot.revision, asOf: snapshot.asOf, revisionOrigin: "operator-declared" };
-			} catch (error) {
-				if (error instanceof SourceAccessError) throw error;
-				throw new SourceAccessError(
-					error instanceof EconomicScenarioError
-						? error.code === "stale_price_snapshot"
-							? "stale_evidence"
-							: "conflicting_evidence"
-						: "source_unavailable",
-				);
-			}
+		open(settings) {
+			checkSettings(settings);
+			return {
+				fetch: (source, context) =>
+					read(source, context).catch((error) => {
+						throw safeError(error);
+					}),
+			};
 		},
 	};
 }

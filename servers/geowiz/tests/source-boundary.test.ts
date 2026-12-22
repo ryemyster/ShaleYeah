@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileAdapter } from "@shaleyeah/connectors";
+import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import type { MCPHttpAccessConfig, ModelRuntime } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
@@ -87,7 +87,8 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 	const config = await sourceConfig(input, principal);
 	const sources = createConnectorRuntime(config, {
 		audit: async () => {},
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport],
+		formats: standardFormats,
 		currentGrant: async () => config.grant,
 	});
 	const runtime = {
