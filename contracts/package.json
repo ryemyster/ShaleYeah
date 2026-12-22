@@ -19,6 +19,10 @@
 			"types": "./dist/events.d.ts",
 			"import": "./dist/events.js"
 		},
+		"./network": {
+			"types": "./dist/network.d.ts",
+			"import": "./dist/network.js"
+		},
 		"./json-connector-schema": "./shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json"
 	},
 	"files": [

@@ -7,11 +7,9 @@ Three kinds of installed plug-in do the work. Each one is chosen separately:
 
 | Plug-in | What it does | Included today |
 | --- | --- | --- |
-| Transport | Gets the bytes from a place | `operatorFileTransport`: files in a folder that the operator owns |
-| Sign-in | Supplies a credential for the transport | `staticKeyAuth`: an API key or password |
+| Transport | Gets the bytes from a place | `operatorFileTransport` (a folder that the operator owns), `httpsTransport`, `s3Transport`, `sftpTransport` |
+| Sign-in | Supplies a credential for the transport | `staticKeyAuth` (an API key, password or private key), `oauth2ClientCredentials` |
 | Format | Checks that the bytes have the declared shape and units | `lasFormat`, `csvFormat`, `jsonFormat` |
-
-Network transports (HTTPS, SFTP, object storage) and OAuth2 sign-in come in #819.
 
 The host installs reviewed plug-ins, and a private configuration file selects them by
 ID and version. Nothing is downloaded while running. A model can never supply a
@@ -45,6 +43,76 @@ plug-ins. None of that appears in the published records.
 
 LAS and CSV sources are published as 0.1.0 source artifacts, and JSON sources as 0.2.0.
 
+## Read from a network location
+
+A network transport reads only from the folders in `allowedLocations`. A source's
+`locator` is the full URL of one file below one of them. Anything else is refused
+before a connection is opened.
+
+| Transport | Locator | Required settings | Credential |
+| --- | --- | --- | --- |
+| `https` | `https://data.example/room/well.las` | `allowedLocations` | An OAuth2 token or key, sent as a bearer token. Set `apiKeyHeader` to use another header. None for public files |
+| `s3` | `s3://bucket/wells/well.las` | `allowedLocations`, `endpoint`, `region`, `accessKeyId` | The secret access key |
+| `sftp` | `sftp://data.example/room/well.las` | `allowedLocations`, `username`, `signIn` (`password` or `private-key`), `hostKeys` | The password or private key |
+
+```json
+"transport": {
+  "ref": { "id": "sftp", "version": "0.1.0" },
+  "settings": {
+    "allowedLocations": ["sftp://data.example/room/wells/"],
+    "username": "geologist-reader",
+    "signIn": "private-key",
+    "hostKeys": ["SHA256:replace-with-the-43-character-fingerprint"]
+  }
+},
+"auth": {
+  "ref": { "id": "static-key", "version": "0.1.0" },
+  "credentialRef": "secret:vault/your-customer/geologist/data-room",
+  "settings": {}
+}
+```
+
+Write each URL in its normal form: lower-case host, spaces as `%20`, no default port for
+HTTPS, no user name and no `..`. An allowed folder ends with `/`.
+
+Optional settings:
+
+| Setting | Applies to | Default | Meaning |
+| --- | --- | --- | --- |
+| `network` | All, and OAuth2 | `public` | Where the host must be: `public`, `private` or `loopback`. DNS answers are checked too. Cloud metadata addresses are always refused |
+| `caFile` | `https`, `s3`, OAuth2 | Public authorities | Absolute path of a private certificate authority. Only that authority is then trusted |
+| `requestsPerSecond` | `https`, `s3`, OAuth2 | 5 | Spacing between requests |
+| `revision` | `https`, `s3` | `operator-declared` | `source-reported` compares your configured revision with the object version or ETag |
+| `addressing` | `s3` | `path` | `virtual-host` puts the bucket in the host name |
+
+**OAuth2 client credentials** (`oauth2-client-credentials`) needs `tokenUrl` and
+`clientId`, and accepts `scope`, `audience` and `clientAuthentication` (`basic` or
+`body`). The credential reference holds the client secret.
+
+**SFTP host keys** prove which server you reached. The key is checked before any
+credential is sent. Ask the data room's owner for the fingerprint, or compare with
+them what `ssh-keyscan data.example | ssh-keygen -lf -` prints. List each key that the
+server offers. One connector reads from one SFTP server.
+
+What the transports do not do:
+
+- They never follow a redirect, so a site that hands out signed download links needs its
+  final address in `allowedLocations`.
+- They connect directly and ignore proxy settings.
+- HTTPS and S3 ask a busy server (429, 502, 503, 504) at most three times. SFTP does not
+  retry.
+- S3 needs a long-lived access key. Temporary session tokens are not supported.
+- `list` works only with the file transport.
+- Encrypted private keys and SFTP agents are not supported.
+
+`sftpTransport` has its own import, `@shaleyeah/connectors/sftp`, so that only hosts that
+use it load the [`ssh2`](https://github.com/mscdex/ssh2) library (1.17.0). Its optional
+native code is not built.
+
+Tests run against local servers on loopback. The object-storage signature is checked
+against the examples that AWS publishes. To also test SFTP against your system's OpenSSH
+server, set `SFTP_OPENSSH_CHECK=1`. No vendor's service has been qualified.
+
 ## Use and verify
 
 From the repository root, install locked dependencies and build the two packages:
@@ -61,7 +129,8 @@ pnpm --dir connectors check:isolation
 The last command packs and installs both packages in a temporary consumer and
 checks file/API controls and the conformance checks without an agent, coordinator, warehouse or model client.
 The packages have not been published to a registry. Extraction needs the built
-contracts archive, this archive and the pinned `csv-parse` dependency.
+contracts archive, this archive and the pinned `csv-parse` and `ssh2` dependencies.
+The tests need the `openssl` command to make throwaway certificates.
 
 ```typescript
 import {

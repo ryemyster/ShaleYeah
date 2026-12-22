@@ -32,8 +32,8 @@ never read.
   [bring your own model](model-providers.md). The direct Gemini and Claude APIs need
   an API key.
 - Connector configuration 0.2.0 accepts `identity:` references; 0.1.0 accepts only
-  `secret:` and `file:`. Sources that use cloud identity arrive with
-  the network transports (#819).
+  `secret:` and `file:`. With the HTTPS transport, an identity reference is sent as a
+  bearer token. This has not been tested against a live Google Cloud Storage bucket.
 - In TypeScript, `identity:gcp` reads the Google metadata server (GKE, Cloud Run,
   Compute Engine). In Python it uses Application Default Credentials, which also
   covers workload identity federation. On a developer machine, Application
@@ -94,6 +94,10 @@ security add-generic-password -s shaleyeah -a your-customer/geologist/agent -w
 # Linux Secret Service: prompts for the value.
 secret-tool store --label="ShaleYeah" service shaleyeah account your-customer/geologist/agent
 ```
+
+A value must be one word of 8 to 8192 characters. The one exception is an unencrypted
+private key for a data source, such as an SFTP login: store the whole key, including its
+`BEGIN` and `END` lines. A private key is refused for any other purpose.
 
 In Vault, write the key to `<customer>/<employee>/<name>` under the configured
 mount, in a field called `value`. For another field, add `#field` to the

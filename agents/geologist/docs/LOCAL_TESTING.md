@@ -45,6 +45,8 @@ bash sdk/python/scripts/check-isolation.sh
 
 These start a temporary protected backend and test isolated installed wheels.
 They do not accept a geological interpretation or a human-review workflow.
+To run the first one against your own data room, see
+[check a live source](../../../servers/geowiz/docs/DATA_SOURCES.md#check-a-live-source).
 
 With model configuration ready, run the ADK agent:
 

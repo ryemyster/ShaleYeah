@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #819: `scripts/check_geowiz.py` accepts `--live-sources` and `--credentials` to check one real source and print a redacted record. The default run stays offline.
+
 - #815: document the employee runtime's resolver as a credential provider for this client. No client behavior changes.
 
 - #688: move Research out of the displaced generic-wrapper inventory. Its owned typed tools, independent compatible peer and current source/context/review checks run in the Research employee qualification; the shared client still covers the two remaining wrappers.
