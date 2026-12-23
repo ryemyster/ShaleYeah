@@ -131,7 +131,7 @@ const formats = [...standardFormats, ...geologyFormats, accessFormat];
 | | `feed` | Atom and RSS 2.0, with GeoRSS positions |
 | | `dlis`, `witsml` | Well logs: DLIS (RP 66 version 1) and WITSML 1.4 |
 | | `segy` | SEG-Y headers; the recorded samples are counted only |
-| `accessFormat` | `access` | `.mdb` and `.accdb`. Install `mdb-reader` 3.2.0 with it |
+| `accessFormat` | `access` | `.mdb` and `.accdb`. Install `mdb-reader` 3.2.2 with it |
 
 `await sources.describe(fetched, principal)` returns what a fetched file holds: its layers, fields,
 declared units, gaps, ranges, reference system, extent, five sample rows, and in `notRead` whatever

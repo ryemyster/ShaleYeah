@@ -54,8 +54,8 @@ importers:
         specifier: 1.15.6
         version: 1.15.6
       mdb-reader:
-        specifier: 3.2.0
-        version: 3.2.0
+        specifier: 3.2.2
+        version: 3.2.2
       tsx:
         specifier: 4.23.16
         version: 4.23.16
@@ -314,8 +314,8 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
       mdb-reader:
-        specifier: 3.2.0
-        version: 3.2.0
+        specifier: 3.2.2
+        version: 3.2.2
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1424,8 +1424,8 @@ packages:
   md5.js@1.3.5:
     resolution: {integrity: sha512-xitP+WxNPcTTOgnTJcrhM0xvdPepipPSf3I8EIpGKeFLjt3PlJLIDG3u8EX53ZIubkb+5U2+3rELYpEhHhzdkg==}
 
-  mdb-reader@3.2.0:
-    resolution: {integrity: sha512-ShIlblasXhXGHmbHNztKdEGftALGo9NNrOviHCoSHqhYnAnMjbJSlsfHluCV5BrXpoeYNnaefviRTdik42qOAg==}
+  mdb-reader@3.2.2:
+    resolution: {integrity: sha512-CJe1Dcn4xW8GIR2a8VkBkHnMDEuo+q6eYEfXafi9WnfBPNwGAo3iwtCk3T77zAo5bqf41jvXSlPZrRlOCguZiw==}
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
@@ -2321,7 +2321,7 @@ snapshots:
       inherits: 2.0.4
       safe-buffer: 5.2.1
 
-  mdb-reader@3.2.0:
+  mdb-reader@3.2.2:
     dependencies:
       browserify-aes: 1.2.0
       create-hash: 1.2.0

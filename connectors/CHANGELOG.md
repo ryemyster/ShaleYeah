@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- #1044: update `ssh2` to 2.0.0. The SFTP transport behaves as before.
+- #1044: update `ssh2` to 2.0.0 and `mdb-reader` to 3.2.2. The SFTP transport and the Access reader behave as before.
 
 - #1034: `lasFormat` 0.2.0 accepts LAS 1.2, wrapped logs and curves without a unit. Add `dlisFormat`, `witsmlFormat` and `segyFormat` to `geologyFormats`. A described layer can have `facts` that the file states about itself, and units that a file states win over none.
 
