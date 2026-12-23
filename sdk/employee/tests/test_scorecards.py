@@ -8,7 +8,7 @@ from memory_fixture import private, when
 from service_fixture import JANE, service
 
 from shaleyeah_employee.context import ContextError
-from shaleyeah_employee.scorecards import ScorecardStore, main
+from shaleyeah_employee.scorecards import ScorecardStore, gate_work, main
 
 CUSTOMER = "operator-demo"
 POLICY = {
@@ -35,7 +35,7 @@ def outcomes(runs, status="approved"):
         "reviews": [{
             "reviewId": f"review.{index}", "state": "completed", "expiresAt": when(hours=1), "requestedAt": when(minutes=-2),
             "workRef": {"id": f"work.{index}", "revision": "r1"}, "contextRef": run["contextRefs"][-1],
-            "decision": {"status": status, "decidedAt": when(minutes=-1), "measurements": {"humanReviewSeconds": 60}},
+            "decision": {"status": status, "approver": "person", "decidedAt": when(minutes=-1), "measurements": {"humanReviewSeconds": 60}},
         } for index, run in enumerate(runs)],
     }
 
@@ -98,6 +98,34 @@ async def test_a_decision_never_changes_and_outlives_the_erased_packet(tmp_path,
     with pytest.raises(ContextError, match="revision_mismatch"):
         store.record(runs=[{**runs[0], "id": "turn.new"}, changed])
     assert len(store.records()["runs"]) == 1, "All or nothing"
+
+
+@pytest.mark.asyncio
+async def test_a_policy_approval_can_be_taken_back_or_replaced_by_a_person(tmp_path, store):
+    runs = await turns(tmp_path, ["hello"])
+    by_policy = outcomes(runs)
+    by_policy["reviews"][0]["decision"]["approver"] = "policy"
+    withdrawn = copy.deepcopy(by_policy)
+    withdrawn["reviews"][0].update(state="awaiting-review", decision=None)
+    person = copy.deepcopy(by_policy)
+    person["reviews"][0]["decision"].update(approver="person", status="rejected")
+    for export in (by_policy, withdrawn, by_policy, person):
+        store.record(outcomes=export, runs=runs)
+        assert store.records()["reviews"][0]["decision"] == export["reviews"][0]["decision"]
+    with pytest.raises(ContextError, match="revision_mismatch"):
+        store.record(outcomes=by_policy)
+
+
+@pytest.mark.asyncio
+async def test_the_gate_answers_for_the_version_that_made_one_work(tmp_path, store):
+    runs = await turns(tmp_path, ["hello"] * 6)
+    store.record(outcomes=outcomes(runs[:5]), runs=runs[:5])
+    context = runs[5]["contextRefs"][0]
+    ref = (context["id"], context["revision"])
+    assert gate_work(store, runs, ref, POLICY)["status"] == "passed", "The newest run may not be stored yet"
+    assert gate_work(store, [], ref, POLICY)["reasons"] == [{"code": "unknown_version"}]
+    changed = {**runs[5], "model": {**runs[5]["model"], "id": "another-model"}}
+    assert gate_work(store, [changed], ref, POLICY)["status"] == "insufficient_evidence"
 
 
 @pytest.mark.asyncio

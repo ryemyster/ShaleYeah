@@ -103,6 +103,12 @@ reviewer approved and chose to keep. `ContextCatalog.use_memory` lets a task rec
 the same budget and source checks as its own evidence. The employee cannot add or change a
 memory. See [let an employee remember approved work](docs/MEMORY.md).
 
+## Learn from corrections
+
+`learning` turns corrections that repeat into proposals for the reviewer. Approved ones become
+advice in the employee's memory, and can become a skill edit that must score as well as the text
+it replaces. See [let an employee learn from corrections](docs/LEARNING.md).
+
 ## Keep production scorecards
 
 The service records which model and skills each turn used. `scorecards.ScorecardStore` joins that

@@ -28,7 +28,7 @@ FAMILIES = {
 }
 CASES = [
     *ROLE_CASES,
-    ("edge_unsupported_format", "plan_geowiz_tool_call", {"goal": "Read seismic", "file_path": "line.segy", "data_type": "seismic"}),
+    ("edge_unsupported_format", "plan_geowiz_tool_call", {"goal": "Read a report", "file_path": "report.pdf", "data_type": "document"}),
 ]
 
 

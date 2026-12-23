@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<rss version="2.0" xmlns:georss="http://www.georss.org/georss">
+  <channel>
+    <title>title</title>
+    <description>channel_description</description>
+    <link>channel_link</link>
+    <item>
+      <title>Feature 1</title>
+      <georss:point>42.0002141287997 -104.998792523454</georss:point>
+    </item>
+    <item>
+      <title>Feature 2</title>
+      <georss:point>42.0101204673219 -104.984898163262</georss:point>
+    </item>
+    <item>
+      <title>Feature 3</title>
+      <georss:point>41.9840014761678 -105.012071701661</georss:point>
+    </item>
+  </channel>
+</rss>

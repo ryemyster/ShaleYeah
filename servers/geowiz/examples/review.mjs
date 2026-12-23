@@ -2,13 +2,13 @@ import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import { loadReviewBinding } from "../dist/review-config.js";
 
-async function readPrivate(file) {
+async function readPrivate(file, maximum = 2048) {
 	const handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
 	try {
 		const stat = await handle.stat();
-		if (!stat.isFile() || stat.nlink !== 1 || stat.mode & 0o077 || stat.uid !== process.getuid() || stat.size > 2048)
+		if (!stat.isFile() || stat.nlink !== 1 || stat.mode & 0o077 || stat.uid !== process.getuid() || stat.size > maximum)
 			throw new Error("Private bounded file required");
-		const bytes = Buffer.alloc(2049);
+		const bytes = Buffer.alloc(maximum + 1);
 		let length = 0;
 		while (length < bytes.length) {
 			const next = await handle.read(bytes, length, bytes.length - length, length);
@@ -51,6 +51,12 @@ try {
 		const outcomes = await binding.workflow.outcomes(reviewer);
 		await writeNew(reviewId, outcomes);
 		console.log(JSON.stringify({ reviews: outcomes.reviews.length }));
+	} else if (command === "later" && reviewId === undefined) {
+		console.log(JSON.stringify(await binding.workflow.reviewLater(reviewer), null, 2));
+	} else if (command === "autonomy" && reviewId && args.length === 0) {
+		console.log(
+			JSON.stringify(await binding.workflow.setAutonomy(JSON.parse(await readPrivate(reviewId, 65536)), reviewer)),
+		);
 	} else if (command === "inspect" && args.length === 1) {
 		const packet = await binding.workflow.inspect(reviewId, reviewer);
 		await writeNew(args[0], packet);
@@ -63,7 +69,7 @@ try {
 		console.log(JSON.stringify({ reviewId: result.reviewId, state: result.state }));
 	} else {
 		throw new Error(
-			"Use inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE, outcomes NEW_PRIVATE_FILE or decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes PRIVATE_REASON_FILE",
+			"Use inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE, outcomes NEW_PRIVATE_FILE, later, autonomy PRIVATE_POLICY_FILE or decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes PRIVATE_REASON_FILE",
 		);
 	}
 } catch {

@@ -70,7 +70,8 @@ test('a docs-only decision still requires workspace and internal qualification g
 test('malformed plans and revision/scope mismatches never become success', async () => {
   const { assertGate } = await import('../ci-gates.mjs');
   const plan = await planFor(['servers/econobot/src/index.ts']);
-  for (const broken of [null, {}, { ...plan, units: {} }, { ...plan, callers: ['unknown'] },
+  for (const broken of [null, {}, { ...plan, units: {} }, { ...plan, e2e: {} }, { ...plan, testedRun: 7 },
+    { ...plan, e2e: { ...plan.e2e, legal: true } },
     { ...plan, units: { ...plan.units, economist: 'false' } }, { ...plan, full: true },
     { ...plan, eventName: 'push' }]) {
     assert.throws(() => assertGate({ scope: 'reference', plan: broken, codeRevision, results: referenceResults }));
@@ -79,14 +80,14 @@ test('malformed plans and revision/scope mismatches never become success', async
   assert.throws(() => assertGate({ scope: 'unknown', plan, codeRevision, results: referenceResults }), /scope/);
 });
 
-test('effective reusable inputs must match the recorded plan, including retired-field rejection', async () => {
+test('effective reusable inputs must match the recorded plan, including what runs end to end', async () => {
   const { assertGate } = await import('../ci-gates.mjs');
   const plan = await planFor(['agents/investment-chair/app/agent.py']);
   const results = { reference: 'skipped', reporter: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'success', economist: 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: true };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: true, e2e: ',investment,' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, codeRevision, results, inputs }));
   assert.throws(() => assertGate({ scope: 'reference', plan, codeRevision, results,
-    inputs: { ...inputs, callers: '["investment-chair"]' } }), /input/);
+    inputs: { ...inputs, e2e: ',,' } }), /input/, 'the end-to-end part cannot be switched off');
   assert.throws(() => assertGate({ scope: 'reference', plan, codeRevision, results,
     inputs: { ...inputs, geologist: true } }), /input/);
 });
@@ -98,7 +99,7 @@ test('Actions gate checks real needs-result objects and requires effective refer
   const needs = Object.fromEntries(Object.entries(referenceResults).map(([key, result]) => [key, { result, outputs: {} }]));
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: actual, CI_PLAN_JSON: JSON.stringify(plan),
     CI_NEEDS_JSON: JSON.stringify(needs),
-    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false }) };
+    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false, e2e: ',economist,' }) };
   assert.doesNotThrow(() => runGate(env, () => {}));
   assert.throws(() => runGate({ ...env, CI_INPUTS_JSON: '' }, () => {}), /input/);
   assert.throws(() => runGate({ ...env, CI_NEEDS_JSON: '{}' }, () => {}));
@@ -108,7 +109,7 @@ test('Actions gate checks real needs-result objects and requires effective refer
 test('default reusable qualification is full and cannot be reduced through its input flags', async () => {
   const { runGate } = await import('../ci-gates.mjs');
   const needs = Object.fromEntries(Object.keys(referenceResults).map((key) => [key, { result: 'success' }]));
-  const inputs = { geologist: true, reporter: true, economist: true, reservoir: true, risk: true, legal: true, market: true, title: true, drilling: true, development: true, research: true, infrastructure: true, investment: true };
+  const inputs = { geologist: true, reporter: true, economist: true, reservoir: true, risk: true, legal: true, market: true, title: true, drilling: true, development: true, research: true, infrastructure: true, investment: true, e2e: 'all' };
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: checkedOutRevision(), CI_NEEDS_JSON: JSON.stringify(needs),
     CI_INPUTS_JSON: JSON.stringify(inputs) };
   assert.doesNotThrow(() => runGate(env, () => {}));
@@ -123,7 +124,7 @@ test('a gate cannot accept a matching envelope and environment for a different c
   const needs = Object.fromEntries(Object.keys(referenceResults).map((key) => [key, { result: 'success' }]));
   const env = { CI_GATE_SCOPE: 'reference', GITHUB_SHA: wrong, CI_PLAN_JSON: JSON.stringify(plan),
     CI_NEEDS_JSON: JSON.stringify(needs),
-    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false }) };
+    CI_INPUTS_JSON: JSON.stringify({ geologist: false, reporter: false, economist: true, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false, e2e: ',economist,' }) };
   assert.throws(() => runGate(env, () => {}), /revision/);
 });
 
@@ -144,7 +145,8 @@ test('Actions final entry point requires the workspace job output and rejects di
   needs.workspace.outputs = { plan: JSON.stringify(plan) };
   const env = { CI_GATE_SCOPE: 'final', GITHUB_SHA: actual, CI_PLAN_JSON: JSON.stringify(plan), CI_NEEDS_JSON: JSON.stringify(needs) };
   assert.doesNotThrow(() => runGate(env, () => {}));
-  needs.workspace.outputs.plan = JSON.stringify({ ...plan, full: true, units: Object.fromEntries(Object.keys(plan.units).map((unit) => [unit, true])) });
+  needs.workspace.outputs.plan = JSON.stringify({ ...plan, full: true, units: Object.fromEntries(Object.keys(plan.units).map((unit) => [unit, true])),
+    e2e: Object.fromEntries(Object.keys(plan.units).map((unit) => [unit, true])) });
   assert.throws(() => runGate({ ...env, CI_NEEDS_JSON: JSON.stringify(needs) }, () => {}), /workspace/);
   delete needs.workspace.outputs;
   assert.throws(() => runGate({ ...env, CI_NEEDS_JSON: JSON.stringify(needs) }, () => {}), /workspace/);

@@ -23,7 +23,7 @@ At runtime:
 - Architecture mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
 - The agent executes Geowiz MCP tools through package-local Python wrappers. Review preparation/status are available; `save_finding` needs a backend-issued exact-revision human grant and retains an additional ADK confirmation UI.
 - `servers/geowiz` is the independently runnable MCP backend.
-- Procedures are [skills](docs/HOW_IT_WORKS.md#skills) in `app/skills/`: LAS quality review, formation analysis and review preparation. The Geologist reads one only when a task needs it.
+- Procedures are [skills](docs/HOW_IT_WORKS.md#skills) in `app/skills/`: LAS quality review, formation analysis, dataset review and review preparation. The Geologist reads one only when a task needs it.
 - New Geologist reasoning/runtime work should target `app/agent.py`, `app/skills/` and `app/geowiz_mcp.py`.
 
 For retained work, embed the [scoped working-context runtime](docs/WORKING_CONTEXT.md).
@@ -106,6 +106,18 @@ from. Your reviewer chooses each one, and can make the Geologist forget it.
 Follow [let an employee remember approved work](../../sdk/employee/docs/MEMORY.md), and set
 `GEOLOGIST_MEMORY_CONFIG_FILE` when you start the service.
 
+### Teach the Geologist from your corrections
+
+If you ask for the same change on two tasks, you can turn it into a lesson that the Geologist
+follows from then on. You approve each one. Follow
+[let an employee learn from corrections](../../sdk/employee/docs/LEARNING.md).
+
+### Let routine findings through
+
+By default, a person approves every finding. You can write a policy that approves routine ones,
+with limits, a stop switch and a list to look at later. Follow
+[let a policy approve routine findings](../../servers/geowiz/docs/AUTONOMY.md).
+
 ### See how the Geologist does over time
 
 [Scorecards](../../evaluations/docs/scorecards.md) show how often your reviewer approves its work,
@@ -144,19 +156,20 @@ These are the exact tool names the model sees. Each one calls one Geowiz MCP too
 | Tool | What it does | Type | HITL |
 |------|-------------|------|------|
 | `geowiz_backend_status` | Report which Geowiz backend this employee is configured to use | query | No |
-| `plan_geowiz_tool_call` | Pick the Geowiz tool for a file type; non-LAS types come back `unsupported_capability` | query | No |
+| `plan_geowiz_tool_call` | Pick the Geowiz tool for a file type; types without a reader come back `unsupported_capability` | query | No |
 | `analyze_geowiz_formation` | Approved LAS observations, explicit density assumptions and missing geological evidence | query | No |
 | `process_geowiz_well_logs` | Per-curve LAS observations (units, coverage, statistics), paged | query | No |
 | `assess_geowiz_quality` | Observed LAS completeness; accuracy stays unknown without reference data | query | No |
+| `review_geowiz_dataset` | Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file: layers, fields, units, gaps and coverage | query | No |
 | `prepare_geowiz_review` | Prepare an immutable evidence/assumptions/eval/action packet | command | Returns pending review; cannot approve |
 | `get_geowiz_review_status` | Read the authenticated employee's durable review checkpoint | query | No decision authority |
 | `save_geowiz_finding` | Execute the exact reviewed private finding save in Geowiz SQLite | **command** | **Yes**, authenticated human grant plus ADK confirmation |
 
-**Supported input today: LAS 2 well logs only.** GIS maps, seismic (SEG-Y),
-documents, Access and ARIES databases, DLIS and WITSML have no reviewed
-adapter. The Geologist says so (`unsupported_capability`) instead of guessing.
-Tools for those formats were removed in #813 because they could only refuse;
-#852 decides which formats return.
+**Supported input.** The Geologist measures LAS 1.2 and 2.0 well logs. It describes, and never
+interprets, GeoJSON, shapefiles, GeoPackage, KML, Excel, Access, text tables, RSS or Atom feeds,
+DLIS and WITSML logs, and SEG-Y seismic. Documents and ARIES have no reviewed reader, and it says so
+(`unsupported_capability`) instead of guessing. See
+[formats and public data](../../servers/geowiz/docs/FORMATS.md) for where to find public files.
 
 ## HITL Boundary
 
@@ -178,6 +191,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 | `GEOLOGIST_SERVICE_CONFIG_FILE` | For the service | None | Private [service settings](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) |
 | `GEOLOGIST_TOOLS_CONFIG_FILE` | No | None | Private [list of attached MCP servers](../../sdk/employee/docs/TOOLS.md), used by the service |
 | `GEOLOGIST_MEMORY_CONFIG_FILE` | No | None | Private [memory settings](../../sdk/employee/docs/MEMORY.md), used by the service |
+| `GEOLOGIST_POLICY_SAVES` | No | Off | `enabled` lets the Geologist save a finding that the owner's [policy](../../servers/geowiz/docs/AUTONOMY.md) approved, without a pause in the chat |
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | No | None | Private credential resolver settings for Vault, keychain or cloud identity; [setup](../../docs/credentials.md) |
 | `GEOLOGIST_EVENT_CONFIG_FILE` | No | None | Private correlated-event configuration and JSONL sink |
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |

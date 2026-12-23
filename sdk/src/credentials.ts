@@ -23,7 +23,6 @@ import { isIP } from "node:net";
 import { readPrivateText } from "./private-json.js";
 
 export const CREDENTIAL_PURPOSES = ["agent", "synthesis", "judge", "source", "tool", "mcp"] as const;
-export type CredentialPurpose = (typeof CREDENTIAL_PURPOSES)[number];
 export type CredentialErrorCode =
 	| "invalid_reference"
 	| "invalid_configuration"

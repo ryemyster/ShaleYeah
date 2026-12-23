@@ -1,6 +1,6 @@
 # Running the Reporter service
 
-Use Node 22.13 or newer and the declared package dependencies. In a checkout,
+Use Node 26 or newer and the declared package dependencies. In a checkout,
 build contracts and SDK first, then run this package's `pnpm build`. `pnpm start`
 starts stdio MCP with `REPORTER_CONFIG_FILE` pointing to owner-only configuration.
 

@@ -21,7 +21,7 @@ format. Follow the [MVP plan](mvp-release-plan.md) for implementation order.
 | Model provider | Operator-chosen [model profiles](model-providers.md) for Geologist reasoning (seven provider families) and Geowiz synthesis (four); the other employees use Gemini or Claude directly | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
 | Context and review storage | Geologist embedding runtime uses scoped SQLite catalog/native sessions; Geowiz uses a separate transactional review/finding store | Current grants, exact qualified human decisions, original expiry and durable state are required; development CLI sessions remain in memory |
 | Protocol adapter | Python MCP (Model Context Protocol) client and TypeScript MCP server using Streamable HTTP; server also has a stdio launch mode | #668/#677/#678/#679 repair lifecycle, schemas/errors, identity and shared client handling; #674 tests composition |
-| Data source location | Geowiz reads LAS files from an operator folder, HTTPS, SFTP or S3-compatible storage ([connectors](../connectors/README.md#read-from-a-network-location)) | Loopback tests, OpenSSH and one public HTTPS file pass; no operator data room or vendor service is qualified |
+| Data source location | Geowiz reads LAS files and [other formats](../servers/geowiz/docs/FORMATS.md) from an operator folder, HTTPS, SFTP or S3-compatible storage ([connectors](../connectors/README.md#read-from-a-network-location)) | Loopback tests, OpenSSH and one public HTTPS file pass; no operator data room or vendor service is qualified |
 | Hosting | Development workstation today | Local package/container minimum is the target; VM/Fly.io/Cloud Run/GKE/Agent Runtime remain optional adapters |
 
 Geologist remains a **Stand-alone Agent with Progressive Disclosure (Skills)**.
@@ -39,7 +39,7 @@ Platform features do not turn an untested SHALE YEAH deployment into a verified 
 | Target | Repository status | State and ingress requirements | Evidence required before a support claim |
 | --- | --- | --- | --- |
 | Current checkout, local processes | **Verified, bounded:** locked packages, protected Geowiz connection and native ADK/SQLite restart/selection/recovery controls | Offline provider fixtures; trusted host/source callbacks and private persistent directory required; CLI development sessions remain in memory | Live complete employee/tool/review task and professional acceptance remain unqualified |
-| Extracted local packages | **Verified, bounded:** exported source builds and installed employee/tool pair with public LAS, native offline providers, context and exact qualified review/resume | Explicit helper archives/wheels, locks and private authority/state; [reproduction](reference-packages.md) | Live/domain acceptance and other employees/formats remain separate |
+| Extracted local packages | **Verified, bounded:** exported source builds and installed employee/tool pair with public LAS, native offline providers, context, exact qualified review/resume and an owner's policy | Explicit helper archives/wheels, locks and private authority/state; [reproduction](reference-packages.md) | Live/domain acceptance and other employees/formats remain separate |
 | Portable containers | **Required CI qualification:** separate Geologist/Geowiz recipes and protected Linux fixture journey | Private actor-specific mounts, UID ownership, loopback network namespace, credential/audit/qualified review and persistent state | Support is limited to the architecture/image digests in a passing [container report](reference-packages.md); other networks/hosts require evidence |
 | VM | **Untested** optional host | Supervised processes/containers, durable disk, TLS/private network, backup/restore | VM recipe and observed install/restart/permissions/resource checks on a named revision |
 | Fly.io | **Untested** optional host | Declared app/image, mounted volume or external state, private connectivity; replication/backup explicit | Actual image/Machine/volume configuration and restart/restore/access tests; no tracked `fly.toml` today |
@@ -80,7 +80,7 @@ protected review and extraction/hosted qualification remain separate. The instal
 checks results and bounds setup retries without replaying dispatched tools.
 
 1. From the repository root, install locked TypeScript dependencies and build
-   the shared SDK, then the tool. Node 22 is the CI baseline; use the repository's
+   the shared SDK, then the tool. Node 26 is the CI baseline; use the repository's
    pinned pnpm version where available.
 
    ```bash
@@ -220,7 +220,7 @@ Historical #578 development evidence: macOS 26.6.2 arm64, Node 26.10.0, pnpm 11.
 uv 0.12.21, Python 3.12.13, ADK 2.4.0 and Python MCP 1.28.1. One offline agent
 import took 0.99 seconds and 127,778,816 bytes maximum resident memory using
 `/usr/bin/time -l`; that is a single import measurement, **not a deployment
-capacity/minimum**. Existing CI uses Node 22/Python 3.12; no Linux image or load
+capacity/minimum**. Existing CI uses Node 26/Python 3.12; no Linux image or load
 measurement is supplied by this issue. Pin dependencies/images and record the
 actual model/profile/SDK versions in qualification receipts.
 

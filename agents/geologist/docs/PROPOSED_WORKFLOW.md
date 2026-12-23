@@ -56,7 +56,7 @@ create that authority. Binding-action limits remain subject to the reviewed ADR.
 | Item | Role-specific content |
 | --- | --- |
 | Agent used | Geologist; no child agents. Proposed consumers below are separate employees |
-| Inputs | LAS 2 well logs; well/formation identity; depth and curve units; geological question; current source grants |
+| Inputs | LAS well logs; well/formation identity; depth and curve units; geological question; current source grants |
 | Analysis | Log processing, formation observations and source-quality checks |
 | Output | A finding with the exact log/source revisions, measured observations, declared units, geological interpretation, gaps and uncertainty. |
 | Proposed upstream handoff | Operator-supplied log revisions and research questions; Research Analyst may supply reviewed corroboration in the future pilot |

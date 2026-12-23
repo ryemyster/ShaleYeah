@@ -17,7 +17,13 @@ from pathlib import Path
 from typing import Any
 
 from shaleyeah_evaluations import EvaluationError
-from shaleyeah_evaluations.production import alerts, gate, scorecards, validate_record
+from shaleyeah_evaluations.production import (
+    alerts,
+    gate,
+    scorecards,
+    validate_record,
+    version_of,
+)
 from shaleyeah_evaluations.runner import validate_report
 
 from .context import ContextError, _timestamp, canonical, open_private_database
@@ -85,10 +91,14 @@ class ScorecardStore:
         return {kind: len(found) for kind, found in self.records().items()}
 
     def _put_review(self, review: dict[str, Any]) -> None:
-        """A review moves on, and the review system erases old packets. A decision never changes."""
+        """A review moves on, and the review system erases old packets. A person's decision never
+        changes; one that a policy made can be taken back, or replaced by a person."""
         known = self._find("review", review["reviewId"])
         if known is not None:
+            by_policy = known["decision"] is not None and known["decision"]["approver"] == "policy"
             for name in _DECIDED:
+                if name == "decision" and by_policy:
+                    continue
                 if review[name] is None:
                     review[name] = known[name]
                 elif known[name] is not None and known[name] != review[name]:
@@ -120,6 +130,24 @@ class ScorecardStore:
         }
 
 
+def gate_work(store: ScorecardStore, runs: list[dict[str, Any]], context_ref: tuple[str, str], policy: dict[str, Any]) -> dict[str, Any]:
+    """The gate's answer for whatever model and skills made one piece of work."""
+    records = store.records()
+    known = {run["id"] for run in records["runs"]}
+    records["runs"] += [
+        run for run in runs
+        if validate_record(run, "production-run")["id"] not in known and run["scope"]["customerId"] == store.customer_id
+    ]
+    made_by = next(
+        (run for run in records["runs"] if context_ref in {(ref["id"], ref["revision"]) for ref in run["contextRefs"]}), None
+    )
+    now, answer = datetime.now(UTC), {"policy": {"id": policy["id"], "revision": policy["revision"]}}
+    if made_by is None:
+        return {**answer, "status": "insufficient_evidence", "reasons": [{"code": "unknown_version"}]}
+    result = gate(records, version_of(made_by), policy=policy, now=now)
+    return {**answer, "status": result["status"], "reasons": result["reasons"]}
+
+
 def _lines(path: str) -> list[Any]:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     with os.fdopen(fd) as file:
@@ -141,6 +169,8 @@ def _run(store: ScorecardStore, options: argparse.Namespace) -> Any:
     if options.command == "defect":
         return store.defect({"id": options.work, "revision": options.revision}, options.reported_by)
     policy = validate_record(read_private_json(options.policy), "scorecard-policy")
+    if options.command == "gate-work":
+        return gate_work(store, _lines(options.runs), (options.context, options.context_revision), policy)
     now, records = datetime.now(UTC), store.records()
     if options.command == "alerts":
         return alerts(records, policy=policy, now=now)
@@ -172,6 +202,9 @@ def main(arguments: list[str] | None = None) -> int:
         command.add_argument("--since", help="start of the period, instead of the policy's window")
         if name == "gate":
             command.add_argument("--employee", required=True)
+    work = commands.add_parser("gate-work", help="the gate's answer for the version that made one work")
+    for name in ("--runs", "--policy", "--context", "--context-revision"):
+        work.add_argument(name, required=True)
     options = parser.parse_args(arguments)
     store = None
     try:

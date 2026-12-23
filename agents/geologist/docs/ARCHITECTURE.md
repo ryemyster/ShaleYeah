@@ -74,13 +74,13 @@ servers/geowiz
 | `analyze_formation` | `analyze_geowiz_formation` |
 | `assess_quality` | `assess_geowiz_quality` |
 | `process_well_logs` | `process_geowiz_well_logs` |
+| `review_dataset` | `review_geowiz_dataset` |
 | `prepare_review` | `prepare_geowiz_review` |
 | `get_review_status` | `get_geowiz_review_status` |
 | `save_finding` | `save_geowiz_finding` with `FunctionTool(..., require_confirmation=True)` |
 
-Only tools with a working Geowiz path are wrapped. GIS, Access, document,
-seismic and ARIES wrappers were removed in #813 because their server tools could
-only refuse; `plan_geowiz_tool_call` reports those file types as
+Only tools with a working Geowiz path are wrapped. `plan_geowiz_tool_call` reports file
+types without a reviewed reader, such as documents and ARIES, as
 `unsupported_capability`.
 
 ## MCP result boundary

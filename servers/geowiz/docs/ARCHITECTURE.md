@@ -2,19 +2,18 @@
 
 ## Role
 
-Tier 1 MCP tool server. Exposes three LAS well-log tools, model-profile discovery, two source query/status tools and the review tools over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
+Tier 1 MCP tool server. Exposes three LAS well-log tools, one tool that describes other files, model-profile discovery, two source query/status tools and the review tools over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
 
 ## Tool inventory
 
-There are three LAS domain operations, three discovery/source operations, two
+There are three LAS domain operations, one description of other formats, three discovery/source operations, two
 review preparation/status operations and one reviewed save. Only formation
 analysis uses a model. A successful call does not certify professional quality;
 a qualified geologist still reviews the work.
 
-LAS 2 is the only format with a reviewed path. Tools for GIS, Access, document,
-seismic and ARIES files were removed in #813 because they could only refuse, and
-their processors returned demo records. Any non-LAS source returns
-`unsupported_capability`. Issue #852 decides which formats return.
+Only LAS 1.2 and 2.0 is measured. Maps, tables, databases, feeds, other logs and seismic are described, and the readers
+for them live in `@shaleyeah/connectors`, not here. Any other format returns
+`unsupported_capability`. [Formats and public data](FORMATS.md) has the decision for each.
 
 | Tool | Model use |
 | --- | --- |
@@ -23,6 +22,7 @@ their processors returned demo records. Any non-LAS source returns
 | `get_model_profile` | Public binding discovery without secret references |
 | `process_well_logs` | Per-curve LAS observations, paged; no model call |
 | `assess_quality` | Actual LAS completeness; accuracy/confidence unmeasured |
+| `review_dataset` | Layers, fields, units, gaps and coverage of a map, table, database, feed, DLIS or WITSML log, or SEG-Y file; no model call |
 | `prepare_review`, `get_review_status` | Immutable private packet / authenticated durable checkpoint |
 | `save_finding` | Exact human grant; transactional private SQLite finding/outcome/audit |
 
@@ -32,7 +32,7 @@ Private to this package — not re-exported, not part of the public API.
 
 | File | Purpose |
 |------|---------|
-| `las-parse.ts` | Synchronous LAS 2.0 parser used by the inline formation analysis path |
+| `las-parse.ts` | Synchronous LAS 1.2 and 2.0 parser used by the inline formation analysis path |
 | `las-review.ts` | Source-hashed observations, explicit density assumptions, nullable conclusions and review revision |
 | `curve-qc.ts` | Observed CLI curve statistics; RMSE helper requires an explicit paired reference |
 
@@ -72,9 +72,9 @@ are displaced at that boundary. Existing domain helpers are not secured APIs.
 The primary employee mode remains **Stand-alone Agent with Progressive Disclosure
 (Skills)**; this is deterministic tool/data enforcement. Human geologists must
 review interpretation and independently approve persistence; read grants do not
-approve findings. The current source transport supports narrow LAS/CSV; only LAS
-is consumed by Geowiz analysis/QC handlers. Other format handlers decline until
-their adapter profile is qualified. See [source setup](DATA_SOURCES.md).
+approve findings. `source-config.ts` lists the installed formats; a source in any other
+format is refused at startup. A review of a binary file keeps its size and hash instead
+of its text. See [source setup](DATA_SOURCES.md).
 
 ## Dependencies
 
@@ -94,7 +94,7 @@ trusted qualification adapter invokes the installed framework-neutral evaluation
 verifier through a bounded, key-free child process, with exact packet/work/receipt
 binding on approval and continuation. Its private settings are operator-owned;
 ordinary review gates or employee-reported scores cannot disable this check.
-Node's built-in SQLite (>=22.13, still experimental in Node 22) supplies one local
+Node's built-in SQLite supplies one local
 transaction for finding, audit and durable consumed outcome. This adds no
 mandatory cloud/database service and promises no external-write atomicity.
 

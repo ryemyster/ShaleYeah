@@ -103,7 +103,8 @@ export function loadUnitInventory(repoRoot) {
   });
 }
 
-/** Keep shared/unknown tests local; a role is delegated only after its complete owning command was audited. */
+/** Shared packages are always tested here. A role's server is tested by its own job if the role is
+ * selected, and not at all if the change cannot affect it. */
 export function planWorkspaceTests({ inventory, packages,
   selectedUnits = Object.fromEntries(EMPLOYEE_UNITS.map(({ unit }) => [unit, true])) }) {
   if (!Array.isArray(inventory) || inventory.length !== EMPLOYEE_UNITS.length || !Array.isArray(packages)) fail('invalid_workspace_inventory');
@@ -130,7 +131,8 @@ export function planWorkspaceTests({ inventory, packages,
   for (const item of packages) {
     const unit = inventory.find((unit) => unit.serverDir === item.dir);
     if (unit && (item.name !== unit.serverPackage || item.testScript !== unit.serverTestScript)) fail(`workspace_owner_mismatch:${item.dir}`);
-    if (unit?.ownsFullSuite && selectedUnits[unit.unit]) delegated.push({ ...item, unit: unit.unit, jobName: unit.jobName });
+    if (unit && !selectedUnits[unit.unit]) notApplicable.push({ ...item, reason: 'unaffected-by-this-change' });
+    else if (unit?.ownsFullSuite) delegated.push({ ...item, unit: unit.unit, jobName: unit.jobName });
     else if (item.dir === '.' && item.name === 'shaleyeah') notApplicable.push({ ...item, reason: 'workspace-command-root' });
     else if (item.dir === 'orchestrator' && item.name === '@shaleyeah/orchestrator' && item.testScript === null)
       notApplicable.push({ ...item, reason: 'optional-control-plane-no-declared-test-script' });

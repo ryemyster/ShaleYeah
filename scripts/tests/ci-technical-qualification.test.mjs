@@ -47,6 +47,17 @@ function fixture(eventName = 'push', changedPaths = ['scripts/ci-technical-quali
   };
 }
 
+test('quick checks need no installed evidence, and never add up to a full qualification', async () => {
+  const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
+  const input = fixture('pull_request', ['contracts/src/index.ts']);
+  const evidence = (units) => input.modeEvidence.filter(({ unit }) => units.includes(unit));
+  const report = buildTechnicalQualification({ ...input, modeEvidence: evidence(['geologist']) });
+  assert.deepEqual([report.passed, report.fullQualification], [true, false]);
+  assert.equal(report.units.find(({ unit }) => unit === 'legal').installedHttp.status, 'not-run');
+  assert.equal(report.compositions.status, 'passed');
+  assert.equal(buildTechnicalQualification({ ...input, modeEvidence: [] }).passed, false, 'the reference pair must prove it');
+});
+
 test('full qualification requires fresh actual role outcomes and installed HTTP evidence for all fourteen roles', async () => {
   const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
   const report = buildTechnicalQualification(fixture());
@@ -116,6 +127,21 @@ test('every applicable adapter scenario needs current executed evidence, includi
     const input = fixture(); mutate(input);
     assert.equal(buildTechnicalQualification(input).fullQualification, false);
   }
+});
+
+test('evidence from an earlier attempt counts only for the job that made it then', async () => {
+  const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
+  const input = fixture();
+  const legal = input.inventory.findIndex(({ unit }) => unit === 'legal');
+  Object.assign(input.jobs[legal], { started_at: '2026-12-22T19:40:00Z', completed_at: '2026-12-22T19:55:00Z' });
+  Object.assign(input.artifacts.find(({ name }) => name.startsWith('legal-')),
+    { name: 'legal-qualification-123-1', created_at: '2026-12-22T19:50:00Z' });
+  const receipt = input.modeEvidence.find(({ unit }) => unit === 'legal');
+  assert.equal(buildTechnicalQualification(input).passed, false, 'the receipt still names the other attempt');
+  receipt.runAttempt = 1;
+  assert.equal(buildTechnicalQualification(input).passed, true);
+  input.modeEvidence.find(({ unit }) => unit === 'risk').runAttempt = 1;
+  assert.equal(buildTechnicalQualification(input).passed, false, 'risk ran again, so its old receipt is stale');
 });
 
 test('selective PR feedback preserves unaffected roles and cannot claim full candidate qualification', async () => {

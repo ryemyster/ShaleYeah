@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	type ArtifactRef,
-	type JsonSourceArtifact,
+	type PluggableSourceArtifact,
 	validateContract,
 	validateSourceContract,
 } from "@shaleyeah/contracts";
@@ -22,7 +22,7 @@ const configSchema = z
 	.strict();
 export interface DrillingSource {
 	bytes: Uint8Array;
-	artifact: JsonSourceArtifact;
+	artifact: PluggableSourceArtifact;
 }
 export interface DrillingServiceOptions {
 	current: () => Promise<unknown>;

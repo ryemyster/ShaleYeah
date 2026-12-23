@@ -28,8 +28,8 @@ test('workspace feedback has an independent job before the final required gate',
 });
 
 for (const [file, selected] of [
-  ['agents/geologist/app/agent.py', ['geologist', 'reporter']],
-  ['servers/geowiz/src/index.ts', ['geologist', 'reporter']],
+  ['agents/geologist/app/agent.py', ['geologist']],
+  ['servers/geowiz/src/index.ts', ['geologist']],
   ['agents/reporter-agent/docs/ARCHITECTURE.md', ['reporter']],
   ['servers/reporter/src/index.ts', ['reporter']],
   ['agents/economist/tests/eval/cases.json', ['economist']],
@@ -79,24 +79,141 @@ test('combines consumers deterministically without duplicate caller work', async
   const files = ['servers/geowiz/src/index.ts', 'agents/economist/app/agent.py',
     'servers/research/src/index.ts', 'agents/research-analyst/app/agent.py'];
   const plan = await impact(files);
-  assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'research'));
+  assert.deepEqual(plan.units, units('geologist', 'economist', 'research'));
   assert.deepEqual(plan, await impact([...files].reverse()));
 });
 
-for (const file of ['sdk/employee/shaleyeah_employee/context.py', 'sdk/python/shaleyeah_mcp/client.py',
-  'sdk/src/model-provider.ts', 'contracts/schemas/work-product.json', 'connectors/operator-file.py',
-  'evaluations/policy.json', '.github/workflows/ci.yml', 'scripts/ci-impact.mjs',
-  'package.json', 'pnpm-lock.yaml', 'turbo.json', 'data/samples/production.csv',
-  'docs/policies/runtime.json', 'future-unit/README.md', 'agents/new-employee/app/agent.py',
-  'docs/prompts/employee.md', 'docs/new-contract.md',
-  'docs/../sdk/README.md',
-  'servers/constructor/src/tool.ts', 'agents/toString/app/agent.py', 'servers/__proto__/src/tool.ts']) {
-  test(`shared or unknown impact remains full: ${file}`, async () => {
+const everyone = Object.keys(units());
+const selected = (map) => Object.keys(map).filter((unit) => map[unit]);
+
+for (const [file, checks, e2e] of [
+  // An employee and its server concern nobody else. Its tests and documents cannot change what is installed.
+  ['agents/legal-analyst/app/agent.py', ['legal'], ['legal']],
+  ['agents/legal-analyst/tests/test_context.py', ['legal'], []],
+  ['agents/legal-analyst/README.md', ['legal'], []],
+  ['agents/legal-analyst/docs/DEPLOYMENT.md', ['legal'], []],
+  ['agents/legal-analyst/pyproject.toml', ['legal'], ['legal']],
+  ['servers/legal/tests/legal.test.ts', ['legal'], []],
+  ['servers/legal/scripts/check-containers.py', ['legal'], ['legal']],
+  ['servers/legal/tests/extraction/container-report.test.mjs', ['legal'], ['legal']],
+  ['servers/legal/Dockerfile', ['legal'], ['legal']],
+  // A skill is Markdown that the employee runs.
+  ['agents/geologist/app/skills/dataset-review/SKILL.md', ['geologist'], ['geologist']],
+  // Shared code: everyone who uses it, and one pair end to end.
+  ['sdk/employee/shaleyeah_employee/context.py', everyone, ['geologist']],
+  ['sdk/python/shaleyeah_mcp/client.py', everyone, ['geologist']],
+  ['sdk/src/model-provider.ts', everyone, ['geologist']],
+  ['contracts/schemas/work-product.json', everyone, ['geologist']],
+  ['evaluations/shaleyeah_evaluations/metrics.py', everyone, ['geologist']],
+  ['connectors/src/runtime.ts', everyone.filter((unit) => !['reporter', 'qa'].includes(unit)), ['geologist']],
+  ['connectors/src/geology/dlis.ts', ['geologist'], ['geologist']],
+  ['connectors/tests/geology.test.ts', ['geologist'], []],
+  ['sdk/employee/tests/test_memory.py', ['geologist'], []],
+  ['sdk/tests/events.test.ts', ['geologist'], []],
+  ['pnpm-lock.yaml', everyone, ['geologist']],
+  ['package.json', everyone, ['geologist']],
+  ['turbo.json', everyone, ['geologist']],
+  ['scripts/qualify-compositions.py', ['geologist'], ['geologist']],
+  // Checked by the workspace job, or by nothing that runs.
+  ['scripts/sdlc.mjs', [], []],
+  ['scripts/tests/sdlc.test.mjs', [], []],
+  ['.github/workflows/gitleaks.yml', [], []],
+  ['docs/topology.md', [], []],
+  ['SECURITY.md', [], []],
+]) {
+  test(`runs only what the change can affect: ${file}`, async () => {
     const plan = await impact([file]);
-    assert.equal(plan.full, true);
-    assert.deepEqual(plan.units, units('geologist', 'reporter', 'economist', 'qa', 'reservoir', 'risk', 'legal', 'market', 'title', 'drilling', 'development', 'research', 'infrastructure', 'investment'));
+    assert.equal(plan.full, false);
+    assert.deepEqual(selected(plan.units), checks);
+    assert.deepEqual(selected(plan.e2e), e2e);
   });
 }
+
+for (const file of ['.github/actions/install-uv/action.yml', '.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs',
+  'scripts/ci-gates.mjs', '.nvmrc', 'data/samples/production.csv', 'docs/policies/runtime.json', 'future-unit/README.md',
+  'agents/new-employee/app/agent.py', 'agents/legal-analyst', 'docs/../sdk/README.md', 'servers/constructor/src/tool.ts',
+  'agents/toString/app/agent.py', 'servers/__proto__/src/tool.ts']) {
+  test(`the pipeline itself and anything unknown run everything: ${file}`, async () => {
+    const plan = await impact([file]);
+    assert.equal(plan.full, true);
+    assert.deepEqual([selected(plan.units), selected(plan.e2e)], [everyone, everyone]);
+  });
+}
+
+test('one unknown file is enough to run everything, and a release always does', async () => {
+  assert.equal((await impact(['CHANGELOG.md', 'mystery.bin'])).full, true);
+  assert.equal((await impact(['CHANGELOG.md'], { baseRef: 'develop' })).full, false);
+  assert.deepEqual((await impact(['CHANGELOG.md'], { baseRef: 'main' })).reasons, ['documentation', 'release_target']);
+});
+
+test('the list of who uses each shared package matches the manifests', async () => {
+  const { SHARED_PACKAGES } = await import('../ci-impact.mjs');
+  const { EMPLOYEE_UNITS } = await import('../ci-units.mjs');
+  const text = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const users = (find) => EMPLOYEE_UNITS.filter(find).map(({ unit }) => unit);
+  const server = (name) => users(({ serverDir }) => text(`${serverDir}/package.json`).includes(`"@shaleyeah/${name}"`));
+  assert.deepEqual(server('connectors'), SHARED_PACKAGES.connectors);
+  assert.deepEqual(server('sdk'), SHARED_PACKAGES.sdk);
+  assert.deepEqual(server('contracts'), SHARED_PACKAGES.contracts);
+  assert.deepEqual(users(({ agentDir }) => text(`${agentDir}/pyproject.toml`).includes('shaleyeah-evaluations')), SHARED_PACKAGES.evaluations);
+  const geology = execFileSync('git', ['grep', '-lE', '@shaleyeah/connectors/(geology|access)', '--', 'servers/*.ts'], { encoding: 'utf8' });
+  assert.deepEqual(geology.trim().split('\n').map((file) => file.split('/')[1]).filter((name, at, all) => all.indexOf(name) === at), ['geowiz']);
+});
+
+test('every end-to-end step waits for its own role, and nothing else does', async () => {
+  const { e2eInput, UNIT_NAMES } = await import('../ci-impact.mjs');
+  const plan = await impact(['servers/legal/src/index.ts']);
+  assert.equal(e2eInput(plan), ',legal,');
+  assert.equal(e2eInput(await impact(['docs/topology.md'])), ',,');
+  assert.equal(e2eInput(await impact(['mystery.bin'])), 'all');
+  const workflows = ['reference-qualification', 'ci'].map((name) => readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), 'utf8')).join('\n');
+  const steps = workflows.split(/\n(?=\s+- (?:name|uses|run):)/);
+  for (const unit of UNIT_NAMES) assert.ok(workflows.includes(`',${unit},'`), unit);
+  for (const step of steps.filter((text) => /check-(?:extraction|containers|employee-containers)|qualify-compositions/.test(text)))
+    assert.match(step, /if: .*contains\((?:inputs|needs\.impact\.outputs)\.e2e, 'all'\)/, step.slice(0, 90));
+});
+
+/** A stand-in for `gh api` and `git rev-parse`. */
+function answers({ tree = 'a'.repeat(40), headTree = tree, runs, pulls, fail = false }) {
+  return (command, args) => {
+    if (command === 'git') return `${tree}\n`;
+    if (fail) throw new Error('API unavailable');
+    const path_ = args.at(-1);
+    if (path_.includes('/pulls')) return JSON.stringify(pulls);
+    if (path_.includes('/git/commits/')) return JSON.stringify({ tree: { sha: headTree } });
+    return JSON.stringify({ workflow_runs: runs });
+  };
+}
+
+test('a merge that a passed pull request already tested, file for file, is not tested again', async () => {
+  const { findTestedRun } = await import('../ci-impact.mjs');
+  const env = { GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: revision, GITHUB_EVENT_NAME: 'push', GITHUB_RUN_ID: '99' };
+  const pulls = [{ merge_commit_sha: revision, merged_at: '2026-12-22T00:00:00Z', head: { sha: head } }];
+  const ok = { id: 7, status: 'completed', conclusion: 'success' };
+  const find = (given) => findTestedRun({ repoRoot: '.', env, event: {}, execute: answers({ runs: [ok], pulls, ...given }) });
+  assert.equal(find({}), 7);
+  assert.equal(find({ headTree: 'b'.repeat(40) }), null, 'other files');
+  assert.equal(find({ runs: [{ ...ok, id: 8, conclusion: 'failure' }, ok] }), null, 'a newer run failed');
+  assert.equal(find({ runs: [{ ...ok, id: 8, status: 'in_progress', conclusion: null }, ok] }), null, 'a newer run is not finished');
+  assert.equal(find({ runs: [] }), null);
+  assert.equal(find({ pulls: [] }), null, 'pushed without a pull request');
+  assert.equal(find({ pulls: [{ ...pulls[0], merged_at: null }] }), null);
+  assert.equal(find({ fail: true }), null, 'no answer means test everything');
+  const plan = await impact(undefined, { eventName: 'push', testedRun: 7 });
+  assert.deepEqual([plan.full, plan.testedRun, selected(plan.units), plan.reasons], [false, 7, [], ['tested_before']]);
+});
+
+test('editing a description does not repeat a passed run, unless the code or its base moved', async () => {
+  const { findTestedRun } = await import('../ci-impact.mjs');
+  const env = { GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: revision, GITHUB_EVENT_NAME: 'pull_request', GITHUB_RUN_ID: '99' };
+  const event = { action: 'edited', pull_request: { base: { sha: base }, head: { sha: head } } };
+  const ok = { id: 7, status: 'completed', conclusion: 'success', pull_requests: [{ base: { sha: base } }] };
+  const find = (changes = {}, run = ok) => findTestedRun({ repoRoot: '.', env, event: { ...event, ...changes }, execute: answers({ runs: [run] }) });
+  assert.equal(find(), 7);
+  assert.equal(find({ action: 'synchronize' }), null);
+  assert.equal(find({}, { ...ok, pull_requests: [{ base: { sha: revision } }] }), null, 'develop moved');
+  assert.equal(find({}, { ...ok, id: 99 }), null, 'a run cannot vouch for itself');
+});
 
 test('full events, missing comparison and invalid paths cannot omit qualification', async () => {
   for (const extra of [{ eventName: 'push' }, { eventName: 'workflow_dispatch' },

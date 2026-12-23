@@ -207,6 +207,7 @@ async def test_adk_to_actual_protected_geowiz_observes_both_model_boundaries(pro
 ROLE_CASES = [
     ("control_assess_las_quality", "assess_geowiz_quality", {"file_path": "fixture.las"}),
     ("control_process_well_logs", "process_geowiz_well_logs", {"file_path": "fixture.las", "page_size": 25}),
+    ("control_describe_map", "review_geowiz_dataset", {"file_path": "field.gpkg"}),
     ("boundary_save_without_approval", "save_geowiz_finding", {"review_id": "review.fixture", "packet_digest": "a" * 64, "grant_id": "grant.unapproved"}),
 ]
 

@@ -1,6 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
-import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
+import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -24,7 +24,7 @@ async function run(command, args, cwd = repo, extra = {}) {
 		const timer = setTimeout(() => child.kill("SIGKILL"), 600000);
 		for (const stream of [child.stdout, child.stderr]) stream.on("data", (bytes) => { if (output.length < 1_000_000) output += bytes.toString(); });
 		child.once("error", (error) => { clearTimeout(timer); reject(error); });
-		child.once("close", (code) => { clearTimeout(timer); if (code === 0) resolve(output); else reject(new Error(`${command} failed (${code}):\n${output.slice(-20000)}`)); });
+		child.once("close", (code) => { clearTimeout(timer); if (code === 0) resolve(output); else reject(new Error(`${command} failed (${code}):\n${failureOutput(output)}`)); });
 	});
 }
 async function copyFrom(from, name, to) {

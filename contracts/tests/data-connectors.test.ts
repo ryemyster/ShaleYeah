@@ -104,7 +104,7 @@ test("connector configuration 0.2.0 selects a transport, sign-in and format sepa
 		(value) => (value.auth.credentialRef = "inline-secret"),
 		(value) => delete value.transport.settings,
 		(value) => (value.transport.settings = ["not", "an", "object"]),
-		(value) => (value.manifest.formats = ["segy"]),
+		(value) => (value.manifest.formats = ["aries"]),
 		(value) => (value.sources[0].format = "csv"),
 		(value) => (value.grant.operations = ["delete"]),
 		(value) => (value.grant.scope.taskId = "different"),
@@ -115,4 +115,27 @@ test("connector configuration 0.2.0 selects a transport, sign-in and format sepa
 		mutate(value);
 		assert.throws(() => validateConnectorConfiguration(value), ContractValidationError, mutate.toString());
 	}
+});
+
+test("only logs, maps and well records may be older than a year (#1021, #852)", () => {
+	const aged = (formats: string[], maxAgeSeconds: number) => {
+		const value = structuredClone(v2.configuration);
+		value.manifest.formats = formats;
+		value.sources[0].format = formats[0];
+		value.manifest.limits.maxAgeSeconds = maxAgeSeconds;
+		return () => validateConnectorConfiguration(value);
+	};
+	const year = 31_536_000;
+	assert.doesNotThrow(aged(["las"], 100 * year));
+	assert.throws(aged(["las"], 100 * year + 1), ContractValidationError);
+	assert.doesNotThrow(aged(["json"], year));
+	assert.throws(aged(["json"], year + 1), ContractValidationError);
+	const maps = ["delimited", "xlsx", "access", "geojson", "shapefile", "geopackage", "kml", "dlis", "witsml", "segy"];
+	assert.doesNotThrow(aged([...maps, "las"], 100 * year));
+	assert.doesNotThrow(aged([...maps, "las", "csv", "json", "feed"], year), "every format in one connector");
+	assert.throws(aged(["feed"], year + 1), ContractValidationError);
+	assert.throws(aged(["las", "csv"], year + 1), ContractValidationError, "Prices and forecasts do go out of date");
+	const old = structuredClone(records.configuration);
+	old.manifest.limits.maxAgeSeconds = year + 1;
+	assert.throws(() => validateConnectorConfiguration(old), ContractValidationError, "0.1.0 keeps its limit");
 });

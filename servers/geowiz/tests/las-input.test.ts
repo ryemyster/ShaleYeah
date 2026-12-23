@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parseLASFile, readLASNumber } from "../src/tools/las-parse.js";
+import { reviewLAS } from "../src/tools/las-review.js";
 
 function fixture(overrides: { unit?: string; start?: number; stop?: number; step?: number; rows?: string[] } = {}) {
 	const {
@@ -70,7 +71,8 @@ test("descending metre index preserves its signed step and unit", () => {
 for (const [name, alter, code] of [
 	["missing version", (text: string) => text.replace("VERS. 2.0 : version\n", ""), "invalid_header"],
 	["unsupported version", (text: string) => text.replace("VERS. 2.0", "VERS. 3.0"), "unsupported_version"],
-	["wrapped input", (text: string) => text.replace("WRAP. NO", "WRAP. YES"), "unsupported_layout"],
+	["unknown layout", (text: string) => text.replace("WRAP. NO", "WRAP. MAYBE"), "unsupported_layout"],
+	["repeated depth range", (text: string) => text.replace("NULL.", "STOP.FT 1001 : stop\nNULL."), "invalid_header"],
 	["missing declared null", (text: string) => text.replace("NULL. -999.25 : null\n", ""), "invalid_header"],
 	["missing index unit", (text: string) => text.replace("DEPT.FT", "DEPT."), "invalid_units"],
 	["conflicting units", (text: string) => text.replace("STRT.FT", "STRT.M"), "invalid_units"],
@@ -87,6 +89,33 @@ for (const [name, alter, code] of [
 		assert.throws(() => parse(alter(fixture())), { code });
 	});
 }
+
+test("the same depth unit may be written in several ways, but metres are not feet", () => {
+	const mixed = fixture().replace("DEPT.FT", "DEPT.F").replace("STEP.FT", "STEP.FEET");
+	assert.deepEqual([parse(mixed).depth_unit, parse(mixed).rows], ["F", 3]);
+	assert.throws(() => parse(fixture().replace("STEP.FT", "STEP.METRES")), { code: "invalid_units" });
+});
+
+test("a small step far down the well is not refused for rounding", () => {
+	const rows = ["5632.6 1 0 2", "5632.5 1 0 2", "5632.4 1 0 2"];
+	assert.equal(parse(fixture({ start: 5632.6, stop: 5632.4, step: -0.1, rows })).rows, 3);
+	const off = ["5632.6 1 0 2", "5632.5001 1 0 2", "5632.4 1 0 2"];
+	assert.throws(() => parse(fixture({ start: 5632.6, stop: 5632.4, step: -0.1, rows: off })), {
+		code: "invalid_depth",
+	});
+});
+
+test("a header item given twice with different values is unknown, never the last one", () => {
+	const twice = (second: string) =>
+		parse(fixture().replace("~A", `~Parameter\nMDEN.G/C3 2.68 : matrix\nFDEN.G/C3 1.1 : fluid\n${second}\n~A`));
+	const same = twice("MDEN.G/C3 2.68 : matrix");
+	assert.deepEqual([same.conflicting_items, same.parameters.MDEN.value], [[], "2.68"]);
+	const different = twice("MDEN.G/C3 2.71 : matrix");
+	assert.deepEqual([different.conflicting_items, different.parameters.MDEN], [["MDEN"], undefined]);
+	const review = reviewLAS(different);
+	assert.equal(review.derived.densityPorosity, null);
+	assert.ok(review.qc.warnings.some(({ code, item }) => code === "conflicting_header_item" && item === "MDEN"));
+});
 
 test("empty input is not zero-depth measured data", () => {
 	assert.throws(() => parse(""), { code: "invalid_header" });

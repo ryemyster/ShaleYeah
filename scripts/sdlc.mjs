@@ -274,7 +274,8 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
         throw new Error('An open issue must exist before implementation.');
       }
     }
-    const compare = gh(['api', `repos/${REPO}/compare/${developSha}...${pr.head.sha}`]);
+    const compare = gh(['api', `repos/${REPO}/compare/${developSha}...${pr.head.sha}`,
+      '--jq', '{merge_base_commit: {sha: .merge_base_commit.sha}}']);
     if (compare.merge_base_commit.sha !== developSha) throw new Error('PR head was not based on current develop.');
     return 'Sequential PR gate passed.';
   };

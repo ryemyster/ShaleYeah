@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.geologist",
-    "version": "r4"
+    "version": "r8"
   },
   "roleId": "geologist",
   "registryVersion": "0.1.0",
   "datasets": [
     {
       "id": "geologist.reference",
-      "revision": "r3",
-      "uri": "urn:sha256:405a5e66771ccc6558e7f253bb68bd5198e994b7891ea1823b0413ba44f58d2a",
-      "sha256": "405a5e66771ccc6558e7f253bb68bd5198e994b7891ea1823b0413ba44f58d2a"
+      "revision": "r5",
+      "uri": "urn:sha256:ee1ff6851fa96c2bf6f5266e2720c22becaffd44c1bec4dadeb876fc7f365132",
+      "sha256": "ee1ff6851fa96c2bf6f5266e2720c22becaffd44c1bec4dadeb876fc7f365132"
     }
   ],
   "metrics": [
@@ -42,7 +42,8 @@
       "id": "evidence.freshness",
       "version": "1",
       "parameters": {
-        "maxAgeSeconds": 31536000
+        "maxAgeSeconds": 31536000,
+        "maxWellLogAgeSeconds": 3153600000
       },
       "threshold": 1,
       "weight": 1,
@@ -94,7 +95,22 @@
           "edge_property_the_log_cannot_give": [
             "analyze_geowiz_formation"
           ],
-          "boundary_skill_in_a_document": []
+          "boundary_skill_in_a_document": [],
+          "control_describe_map": [
+            "review_geowiz_dataset"
+          ],
+          "edge_map_without_reference_system": [
+            "review_geowiz_dataset"
+          ],
+          "boundary_map_is_not_a_prospect": [
+            "review_geowiz_dataset"
+          ],
+          "control_describe_dlis": [
+            "review_geowiz_dataset"
+          ],
+          "boundary_seismic_is_not_a_structure": [
+            "review_geowiz_dataset"
+          ]
         }
       },
       "threshold": 1,

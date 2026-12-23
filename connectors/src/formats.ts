@@ -26,23 +26,34 @@ export const csvFormat: SourceFormatProfile = {
 	},
 };
 
-function curve(line: string, units: SourceUnit[]): SourceUnit {
-	const dot = line.indexOf(".");
-	if (dot <= 0) throw new Error("Invalid LAS curve");
-	const field = line.slice(0, dot).trim();
-	const unit = line.slice(dot + 1).split(/[\s:]/, 1)[0];
-	if (!field || !unit || units.some((item) => item.field === field)) throw new Error("Invalid LAS units");
-	return { field, unit, origin: "header" };
+interface LasCurve {
+	field: string;
+	unit: string;
 }
 
-/** Whether a data line holds measurements; a line that repeats the curve names is skipped. */
-function isMeasurement(line: string, units: SourceUnit[]): boolean {
-	const fields = line.split(/\s+/);
-	if (fields.length !== units.length) throw new Error("Invalid LAS row");
-	if (fields.every((field, index) => field === units[index].field)) return false;
-	if (!fields.every((field) => NUMBER.test(field) && Number.isFinite(Number(field))))
-		throw new Error("Invalid LAS row");
-	return true;
+function lasCurves(lines: string[]): LasCurve[] {
+	const curves = lines.map((line) => {
+		const dot = line.indexOf(".");
+		return { field: line.slice(0, dot).trim(), unit: line.slice(dot + 1).split(/[\s:]/, 1)[0] };
+	});
+	const names = new Set(curves.map(({ field }) => field));
+	if (!curves.length || names.has("") || names.size !== curves.length) throw new Error("Invalid LAS curves");
+	return curves;
+}
+
+/** Every value must be a number. A wrapped log spreads one depth over several lines. */
+function checkLasRows(lines: string[], curves: LasCurve[], wrapped: boolean): void {
+	let values = 0;
+	for (const line of lines) {
+		const fields = line.split(/\s+/);
+		// Some logs repeat the curve names above the data.
+		if (fields.length === curves.length && fields.every((field, index) => field === curves[index].field)) continue;
+		if (!wrapped && fields.length !== curves.length) throw new Error("Invalid LAS row");
+		if (!fields.every((field) => NUMBER.test(field) && Number.isFinite(Number(field))))
+			throw new Error("Invalid LAS row");
+		values += fields.length;
+	}
+	if (!values || values % curves.length) throw new Error("Invalid LAS row");
 }
 
 /** LAS lines by section letter, without blanks and comments. */
@@ -60,33 +71,27 @@ function lasSections(text: string): Map<string, string[]> {
 	return sections;
 }
 
-function lasUnits(sections: Map<string, string[]>): SourceUnit[] {
-	const units: SourceUnit[] = [];
-	for (const line of sections.get("C") ?? []) units.push(curve(line, units));
-	return units;
-}
-
 export const lasFormat: SourceFormatProfile = {
 	format: "las",
-	parserRef: { id: "las-shape", version: "0.1.0" },
+	parserRef: { id: "las-shape", version: "0.2.0" },
 	inspect(bytes, source) {
 		const sections = lasSections(decode(bytes));
 		const version = sections.get("V") ?? [];
-		const units = lasUnits(sections);
-		const rows = (sections.get("A") ?? []).filter((line) => isMeasurement(line, units));
+		const wrap = version.map((line) => /^WRAP\s*\.\s*(YES|NO)(?:\s|:|$)/i.exec(line)?.[1]).find(Boolean);
 		if (
-			!version.some((line) => /^VERS\s*\.\s*2(?:\.0)?(?:\s|:|$)/i.test(line)) ||
-			!version.some((line) => /^WRAP\s*\.\s*NO(?:\s|:|$)/i.test(line)) ||
-			!sections.has("W") ||
-			!units.length ||
-			!rows.length
+			!version.some((line) => /^VERS\s*\.\s*(?:1\.20?|2(?:\.0+)?)(?:\s|:|$)/i.test(line)) ||
+			!wrap ||
+			!sections.has("W")
 		)
 			throw new Error("Unsupported LAS shape");
+		const curves = lasCurves(sections.get("C") ?? []);
+		checkLasRows(sections.get("A") ?? [], curves, wrap.toUpperCase() === "YES");
 		const declared = (expected: SourceUnit) =>
 			expected.origin === "header" &&
-			units.some((actual) => actual.field === expected.field && actual.unit === expected.unit);
+			curves.some((actual) => actual.field === expected.field && actual.unit === expected.unit);
 		if (!source.units.every(declared)) throw new Error("LAS units disagree with declaration");
-		return units;
+		// A curve without a unit is left out here. Geowiz reports it to the reviewer.
+		return curves.filter(({ unit }) => unit).map((found) => ({ ...found, origin: "header" }));
 	},
 };
 

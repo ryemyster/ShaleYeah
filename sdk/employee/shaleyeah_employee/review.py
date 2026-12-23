@@ -43,7 +43,9 @@ class EmployeeReviewSupervisor:
         receipt = await self._call(
             "prepare_review", {"candidate": candidate, "expectedHead": expected_head}
         )
-        if receipt.get("state") != "awaiting-review" or receipt.get("grantId"):
+        # The owner's policy may have approved it at once; the backend says so and checks it again.
+        by_policy = receipt.get("state") == "approved" and receipt.get("approver") == "policy"
+        if not by_policy and (receipt.get("state") != "awaiting-review" or receipt.get("grantId")):
             raise MCPClientError("invalid_review_checkpoint", "user_action")
         return receipt
 

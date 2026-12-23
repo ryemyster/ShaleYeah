@@ -51,23 +51,28 @@ function fixture() {
   return { directory, close: () => rmSync(directory, { recursive: true, force: true }) };
 }
 
-test('all fourteen existing Python and MCP owners select their native role; shared changes and pushes select all', () => {
+test('all fourteen existing Python and MCP owners select their native role; shared changes, unknown files and pushes select all', () => {
   for (const [unit, agent, server] of owners) {
     for (const file of [`agents/${agent}/app/agent.py`, `servers/${server}/src/index.ts`]) {
       const plan = planFor(file);
       assert.equal(plan.full, false, file);
-      assert.equal(plan.units[unit], true, file);
+      assert.deepEqual(Object.keys(plan.units).filter((name) => plan.units[name]), [unit], `${file} concerns nobody else`);
+      assert.deepEqual(Object.keys(plan.e2e).filter((name) => plan.e2e[name]), [unit], file);
     }
   }
-  for (const plan of [planFor('sdk/employee/shaleyeah_employee/models.py'), planFor('unknown-runtime/config.json'), planFor('README.md', 'push')]) {
+  const shared = planFor('sdk/employee/shaleyeah_employee/models.py');
+  assert.equal(shared.full, false);
+  assert.ok(Object.values(shared.units).every(Boolean));
+  assert.deepEqual(Object.keys(shared.e2e).filter((name) => shared.e2e[name]), ['geologist'], 'one reference pair runs end to end');
+  for (const plan of [planFor('unknown-runtime/config.json'), planFor('README.md', 'push')]) {
     assert.equal(plan.full, true);
     assert.equal(Object.keys(plan.units).length, 14);
-    assert.ok(Object.values(plan.units).every(Boolean));
+    assert.ok(Object.values(plan.units).every(Boolean) && Object.values(plan.e2e).every(Boolean));
   }
 });
 
 test('the current CI plan retires generic callers as a versioned contract change', () => {
-  assert.equal(impact.PLAN_KIND, 'shaleyeah.ci-impact/v2');
+  assert.equal(impact.PLAN_KIND, 'shaleyeah.ci-impact/v3');
   assert.equal(Object.hasOwn(impact, 'CALLER_ROLES'), false);
   assert.equal(Object.hasOwn(planFor('README.md'), 'callers'), false);
 });
@@ -162,7 +167,7 @@ test('obsolete generic-caller job and driver are removed; matrix and explicit wo
   assert.match(main, /actions:\s*read/);
 });
 
-test('narrow and documentation PRs keep unselected MCP full suites in workspace execution', async () => {
+test('a PR runs the shared suites, its own server and nothing it cannot affect', async () => {
   const { loadUnitInventory, planWorkspaceTests } = await import('../ci-units.mjs');
   const inventory = loadUnitInventory(root);
   const dirs = [...owners.map(([, , server]) => `servers/${server}`), 'sdk', 'contracts', 'connectors', 'orchestrator'];
@@ -173,10 +178,13 @@ test('narrow and documentation PRs keep unselected MCP full suites in workspace 
   const selectedUnits = Object.fromEntries(owners.map(([unit]) => [unit, false]));
   const docs = planWorkspaceTests({ inventory, packages, selectedUnits });
   assert.equal(docs.delegated.length, 0);
-  assert.equal(docs.run.length, 17);
+  assert.deepEqual(docs.run.map((row) => row.dir), ['sdk', 'contracts', 'connectors']);
+  assert.equal(docs.notApplicable.filter((row) => row.reason === 'unaffected-by-this-change').length, 14);
   selectedUnits.investment = true;
   const narrow = planWorkspaceTests({ inventory, packages, selectedUnits });
   assert.deepEqual(narrow.delegated.map((row) => row.unit), ['investment']);
-  assert.equal(narrow.run.length, 16);
+  assert.equal(narrow.run.length, 3);
+  selectedUnits.geologist = true;
+  assert.ok(planWorkspaceTests({ inventory, packages, selectedUnits }).run.some((row) => row.dir === 'servers/geowiz'));
   assert.throws(() => planWorkspaceTests({ inventory, packages, selectedUnits: {} }));
 });

@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 _MESSAGE_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}")
 _MAX_MESSAGE = 16_000
 _KEPT_LOGS = 32
-_REVIEW_FIELDS = ("reviewId", "state", "packetDigest", "expiresAt")
+_REVIEW_FIELDS = ("reviewId", "state", "packetDigest", "expiresAt", "approver", "waitsForPerson")
 
 
 class ServiceError(RuntimeError):

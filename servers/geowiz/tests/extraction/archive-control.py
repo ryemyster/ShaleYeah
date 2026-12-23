@@ -78,7 +78,7 @@ with zipfile.ZipFile(
     ).data()
     assert policy["profile"]["sha256"] == profile.config_hash
     baseline = json.loads(wheel.read("app/reference/baseline-reports.json"))
-    assert len(baseline) == 7 and all(
+    assert len(baseline) == 8 and all(
         report["configHash"] == profile.config_hash for report in baseline
     )
 assert hashlib.sha256((root / "tool/checks/sample.las").read_bytes()).hexdigest()

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- #1034: describe DLIS and WITSML logs and SEG-Y files. The `dataset-review` skill is 1.1.0. The reference profile is `r8` with dataset `r5`: the unsupported-format case now uses ARIES, and there are new DLIS and seismic cases.
+
+- #852: add the `review_geowiz_dataset` tool and the `dataset-review` skill, which describe approved maps, tables, databases and feeds without interpreting them. The reference profile is `r7` with dataset `r4`, which adds a control, an edge and a boundary case.
+
+- #1021: the scorecard accepts LAS sources of up to 100 years old; every other source keeps one year. The performance profile is `r5` with dataset `r3`, which adds `control_old_well_log`. `edge_stale_source` now uses a log beyond a century and is still blocked. The reference profile is `r6`. The frozen reports were regenerated: no existing case changed its result. The `las-quality-review` skill is 1.1.0 and says how old a log is.
+
+- #831: with `GEOLOGIST_POLICY_SAVES=enabled`, save a finding that the owner's policy approved without a pause in the chat. The `review-preparation` skill is 1.1.0 and tells people when a policy approved, and why work waits.
+
+- #826: follow lessons that the reviewer approved, when a memory is configured.
+
 - #834: the service records which model and skills each turn used, for scorecards.
 
 - #823: recall findings that a reviewer kept from earlier tasks, through `GEOLOGIST_MEMORY_CONFIG_FILE`. Behavior is unchanged when it is not set.

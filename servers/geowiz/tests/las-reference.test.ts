@@ -23,6 +23,7 @@ for (const reference of oracle.cases) {
 		assert.equal(result.depth_stop, reference.reference.stop);
 		assert.equal(result.depth_step, reference.reference.step);
 		assert.equal(result.null_value, reference.reference.null);
+		assert.deepEqual([result.well_name, result.company], [reference.reference.well, reference.reference.company]);
 		assert.deepEqual(
 			result.curves.map(({ name, unit }) => ({ name, unit })),
 			reference.reference.curves,
@@ -53,6 +54,40 @@ test("signed zero and small negative observations survive an explicitly correcte
 			parsed.curves[2].data,
 			reference.reference.data.map((row: number[]) => row[2]),
 		);
+	} finally {
+		fs.rmSync(directory, { recursive: true, force: true });
+	}
+});
+
+test("wrapping a log, or writing it as LAS 1.2, changes no measurement", () => {
+	const samples = new URL("reference/lasio-0.32/", import.meta.url);
+	const original = fs.readFileSync(new URL("sample_2.0.las", samples), "utf8");
+	const [head, data] = original.split(/(?<=~A[^\n]*\n)/);
+	const wrapped = data.replace(/^(\s*\S+)((?:\s+\S+){4})(.*)$/gm, "$1\n$2\n$3");
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "geowiz-wrapped-"));
+	const parse = (text: string) => {
+		const file = path.join(directory, "log.las");
+		fs.writeFileSync(file, text);
+		return parseLASFile(file);
+	};
+	try {
+		const layout = head.replace(/WRAP\.(\s+)NO/, "WRAP.$1YES");
+		assert.notEqual(layout, head);
+		const { content_hash: _one, ...expected } = parse(original);
+		const { content_hash: _two, ...actual } = parse(layout + wrapped);
+		assert.deepEqual(actual, expected);
+		const older = parseLASFile(fileURLToPath(new URL("sample_1.2.las", samples)));
+		assert.deepEqual(
+			older.curves.map(({ data: values }) => values),
+			expected.curves.map(({ data: values }) => values),
+		);
+		assert.throws(
+			() => parse(layout + wrapped.trimEnd().replace(/\n[^\n]*$/, "")),
+			{ code: "invalid_data" },
+			"a cut depth",
+		);
+		assert.throws(() => parse(head.replace(/WRAP\.(\s+)NO/, "WRAP.$1MAYBE") + data), { code: "unsupported_layout" });
+		assert.throws(() => parse(original.replace(/VERS\.(\s+)2\.0/, "VERS.$13.0")), { code: "unsupported_version" });
 	} finally {
 		fs.rmSync(directory, { recursive: true, force: true });
 	}

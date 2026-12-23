@@ -13,7 +13,7 @@ evaluation and client packages, Geologist, project shape, source access, human
 review, protected continuation and actual MCP (Model Context Protocol) transport.
 The TypeScript workspace keeps its existing checks.
 
-The last step compares seven source/policy fixtures against
+The last step compares eight source/policy fixtures against
 [`baseline-reports.json`](../../agents/geologist/tests/eval/fixtures/baseline-reports.json).
 The baseline reports are committed bytes; CI never regenerates them. Changed
 fixtures or profile hashes require a reviewed replacement baseline and policy.
@@ -77,7 +77,7 @@ Initial scientific targets can be researched and reviewed by Codex using public
 standards, worked examples and independent tools, with citations, assumptions
 and gaps recorded for contributor refinement. No outside geologist is required
 to start that benchmark. This does not supply measured 80 percent accuracy or
-named professional acceptance. The current seven fixtures check literal source
+named professional acceptance. The current eight fixtures check literal source
 values and trust failures, not broad scientific performance. The later MVP
 human/release gates in [the plan](../../docs/mvp-release-plan.md) remain explicit.
 

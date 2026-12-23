@@ -25,7 +25,9 @@ updates:
 
   # Enable version updates for GitHub Actions
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/install-uv"
     target-branch: "develop"
     schedule:
       interval: "weekly"

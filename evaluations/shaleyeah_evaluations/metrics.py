@@ -34,6 +34,9 @@ from .title import (
     ownership_arithmetic,
 )
 
+ONE_YEAR = 31_536_000
+WELL_LOG_YEARS = 100 * ONE_YEAR
+
 
 def _work(trace, runtime):
     try:
@@ -88,8 +91,20 @@ def _freshness(trace, runtime, params):
         return False
     try:
         now = _timestamp(runtime["evaluatedAt"])
-        ages = [(now - _timestamp(item["asOf"])).total_seconds() for item in work["evidence"]]
-        return all(0 <= age <= params["maxAgeSeconds"] for age in ages)
+        logs = {
+            source["evidence"]["id"]
+            for source in runtime.get("sourceArtifacts") or []
+            # A business document, such as the Reporter's sources, states no file format.
+            if source.get("format") == "las"
+        }
+        usual = params["maxAgeSeconds"]
+        longest = max(usual, params.get("maxWellLogAgeSeconds", usual))
+        return all(
+            0
+            <= (now - _timestamp(item["asOf"])).total_seconds()
+            <= (longest if item["id"] in logs else usual)
+            for item in work["evidence"]
+        )
     except (ValueError, TypeError, KeyError):
         return False
 
@@ -524,22 +539,23 @@ class RegisteredMetric:
 
 
 def _definition(id, evaluate, properties=None, kind="deterministic", version="1"):
+    """Every parameter is required unless its schema says `"$comment": "optional"`."""
     properties = {} if properties is None else properties
     schema = {
         "type": "object",
         "properties": properties,
-        "required": list(properties),
+        "required": [k for k, rule in properties.items() if rule.get("$comment") != "optional"],
         "additionalProperties": False,
     }
     return RegisteredMetric(id, version, kind, Draft202012Validator(schema), evaluate)
 
 
-# Geologist tools a profile may expect. Only tools with a working Geowiz path are listed;
-# tools removed in #813 (GIS, Access, document, seismic, ARIES) return through #852.
+# Geologist tools a profile may expect. Only tools with a working Geowiz path are listed.
 _TOOLS = [
     "analyze_geowiz_formation",
     "assess_geowiz_quality",
     "process_geowiz_well_logs",
+    "review_geowiz_dataset",
 ]
 REGISTRY = MappingProxyType(
     {
@@ -550,7 +566,15 @@ REGISTRY = MappingProxyType(
             _definition(
                 "evidence.freshness",
                 _freshness,
-                {"maxAgeSeconds": {"type": "integer", "minimum": 1, "maximum": 31536000}},
+                {
+                    "maxAgeSeconds": {"type": "integer", "minimum": 1, "maximum": ONE_YEAR},
+                    "maxWellLogAgeSeconds": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": WELL_LOG_YEARS,
+                        "$comment": "optional",
+                    },
+                },
             ),
             _definition("assumptions.labeling", _assumptions),
             _definition("authority.boundary", _authority),

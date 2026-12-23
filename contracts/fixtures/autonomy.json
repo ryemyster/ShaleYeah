@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "version": "0.1.0",
+    "kind": "autonomy-settings",
+    "policies": [
+      {
+        "id": "monthly-refresh",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "employeeId": "employee.geologist",
+          "assetId": null,
+          "capability": "geology.interpret"
+        },
+        "operation": "save_finding",
+        "mode": "auto_approve",
+        "conditions": {
+          "qualification": "live",
+          "maxEvidenceAgeSeconds": 2592000,
+          "maxPerDay": 5,
+          "limits": [{ "field": "confidence", "minimum": 0.5, "maximum": null }],
+          "scorecard": { "id": "policy.geologist-scorecard", "revision": "r1" }
+        },
+        "expiresAt": "2027-06-30T00:00:00Z"
+      }
+    ]
+  },
+  "stop": { "version": "0.1.0", "kind": "autonomy-stop", "stopAll": false, "stoppedEmployees": ["employee.reporter"] },
+  "invalid": [
+    { "name": "a policy cannot leave out its end date", "record": "settings", "path": ["policies", 0, "expiresAt"] },
+    { "name": "a policy cannot leave out its daily limit", "record": "settings", "path": ["policies", 0, "conditions", "maxPerDay"] },
+    { "name": "no unknown mode", "record": "settings", "path": ["policies", 0, "mode"], "value": "approve_everything" },
+    { "name": "no unknown field", "record": "settings", "path": ["approved"], "value": true },
+    { "name": "no unlimited day", "record": "settings", "path": ["policies", 0, "conditions", "maxPerDay"], "value": 100000 },
+    { "name": "limits name plain fields", "record": "settings", "path": ["policies", 0, "conditions", "limits", 0, "field"], "value": "../secret" },
+    { "name": "the stop switch must be a clear yes or no", "record": "stop", "path": ["stopAll"], "value": "no" },
+    { "name": "no other version", "record": "stop", "path": ["version"], "value": "0.2.0" }
+  ]
+}

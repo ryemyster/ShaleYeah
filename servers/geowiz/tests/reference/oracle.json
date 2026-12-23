@@ -2,11 +2,11 @@
   "referenceTool": "lasio",
   "referenceTag": "v0.32",
   "sourceRevision": "aef25d50b9b36c08a9bde8c53181ed244ee2a035",
-  "runtimeVersion": "0.26.0.dev0+unknown-post-dist-version.d20261012",
-  "numpyVersion": "2.5.1",
+  "runtimeVersion": "0.32",
+  "numpyVersion": "2.5.5",
   "readPolicy": [],
   "nullPolicy": "strict",
-  "readerSha256": "3fa31d534c99236f6ac500ab52e3f0731a7ab9e22728bccff36827415847cb19",
+  "readerSha256": "ec034f5c108709b98b62146747eeeded5d74444e2ae144f35b83228263985510",
   "license": "MIT; see lasio-0.32/LICENSE",
   "qualification": "format/reference controls only; no petrophysical or field accuracy score",
   "cases": [
@@ -20,6 +20,8 @@
         "stop": 1669.75,
         "step": -0.125,
         "null": -999.25,
+        "well": "AAAAA_2",
+        "company": "ANY OIL COMPANY INC.",
         "curves": [
           {
             "name": "DEPT",
@@ -99,6 +101,8 @@
         "stop": 1660.0,
         "step": -0.125,
         "null": -999.25,
+        "well": "AAAAA_2",
+        "company": "ANY OIL COMPANY INC.",
         "curves": [
           {
             "name": "DEPT",
@@ -178,6 +182,8 @@
         "stop": 909.5,
         "step": -0.125,
         "null": -999.25,
+        "well": "ANY ET AL 12-34-12-34",
+        "company": "ANY OIL COMPANY INC.",
         "curves": [
           {
             "name": "DEPT",
@@ -403,7 +409,7 @@
           ]
         ]
       },
-      "geowizDiagnostic": "unsupported_layout"
+      "geowizDiagnostic": "invalid_depth"
     },
     {
       "file": "lasio-0.32/sample_2.0_wrong_stop_value.las",
@@ -415,6 +421,8 @@
         "stop": 1660.0,
         "step": -0.125,
         "null": -999.25,
+        "well": "AAAAA_2",
+        "company": "ANY OIL COMPANY INC.",
         "curves": [
           {
             "name": "DEPT",
@@ -483,6 +491,440 @@
         ]
       },
       "geowizDiagnostic": "invalid_depth"
+    },
+    {
+      "file": "lasio-0.32/sample_1.2.las",
+      "source": "https://github.com/kinverarity1/lasio/blob/aef25d50b9b36c08a9bde8c53181ed244ee2a035/tests/examples/1.2/sample.las",
+      "sha256": "ea50d48860aa6db3ce86dbaf2435c0a88ff4af6f726d1b64bf0d4a56b2189d94",
+      "reference": {
+        "version": "1.2",
+        "start": 1670.0,
+        "stop": 1669.75,
+        "step": -0.125,
+        "null": -999.25,
+        "well": "ANY ET AL OIL WELL #12",
+        "company": "# ANY OIL COMPANY LTD.",
+        "curves": [
+          {
+            "name": "DEPT",
+            "unit": "M"
+          },
+          {
+            "name": "DT",
+            "unit": "US/M"
+          },
+          {
+            "name": "RHOB",
+            "unit": "K/M3"
+          },
+          {
+            "name": "NPHI",
+            "unit": "V/V"
+          },
+          {
+            "name": "SFLU",
+            "unit": "OHMM"
+          },
+          {
+            "name": "SFLA",
+            "unit": "OHMM"
+          },
+          {
+            "name": "ILM",
+            "unit": "OHMM"
+          },
+          {
+            "name": "ILD",
+            "unit": "OHMM"
+          }
+        ],
+        "data": [
+          [
+            1670.0,
+            123.45,
+            2550.0,
+            0.45,
+            123.45,
+            123.45,
+            110.2,
+            105.6
+          ],
+          [
+            1669.875,
+            123.45,
+            2550.0,
+            0.45,
+            123.45,
+            123.45,
+            110.2,
+            105.6
+          ],
+          [
+            1669.75,
+            123.45,
+            2550.0,
+            0.45,
+            123.45,
+            123.45,
+            110.2,
+            105.6
+          ]
+        ]
+      },
+      "geowizDiagnostic": null
+    },
+    {
+      "file": "lasio-0.32/sample_1.2_wrapped.las",
+      "source": "https://github.com/kinverarity1/lasio/blob/aef25d50b9b36c08a9bde8c53181ed244ee2a035/tests/examples/1.2/sample_wrapped.las",
+      "sha256": "04b66a6c40cc139e8f2ef82f407702262f119d54c318034c4133674d7533ebe0",
+      "reference": {
+        "version": "1.2",
+        "start": 910.0,
+        "stop": 909.5,
+        "step": -0.125,
+        "null": -999.25,
+        "well": "ANY ET AL XX-XX-XX-XX",
+        "company": "ANY OIL COMPANY INC.",
+        "curves": [
+          {
+            "name": "DEPT",
+            "unit": "M"
+          },
+          {
+            "name": "DT",
+            "unit": "US/M"
+          },
+          {
+            "name": "RHOB",
+            "unit": "K/M"
+          },
+          {
+            "name": "NPHI",
+            "unit": "V/V"
+          },
+          {
+            "name": "RX0",
+            "unit": "OHMM"
+          },
+          {
+            "name": "RESS",
+            "unit": "OHMM"
+          },
+          {
+            "name": "RESM",
+            "unit": "OHMM"
+          },
+          {
+            "name": "RESD",
+            "unit": "OHMM"
+          },
+          {
+            "name": "SP",
+            "unit": "MV"
+          },
+          {
+            "name": "GR",
+            "unit": "GAPI"
+          },
+          {
+            "name": "CALI",
+            "unit": "MM"
+          },
+          {
+            "name": "DRHO",
+            "unit": "K/M3"
+          },
+          {
+            "name": "EATT",
+            "unit": "DBM"
+          },
+          {
+            "name": "TPL",
+            "unit": "NS/M"
+          },
+          {
+            "name": "PEF",
+            "unit": ""
+          },
+          {
+            "name": "FFI",
+            "unit": "V/V"
+          },
+          {
+            "name": "DCAL",
+            "unit": "MM"
+          },
+          {
+            "name": "RHGF",
+            "unit": "K/M3"
+          },
+          {
+            "name": "RHGA",
+            "unit": "K/M3"
+          },
+          {
+            "name": "SPBL",
+            "unit": "MV"
+          },
+          {
+            "name": "GRC",
+            "unit": "GAPI"
+          },
+          {
+            "name": "PHIA",
+            "unit": "V/V"
+          },
+          {
+            "name": "PHID",
+            "unit": "V/V"
+          },
+          {
+            "name": "PHIE",
+            "unit": "V/V"
+          },
+          {
+            "name": "PHIN",
+            "unit": "V/V"
+          },
+          {
+            "name": "PHIC",
+            "unit": "V/V"
+          },
+          {
+            "name": "R0",
+            "unit": "OHMM"
+          },
+          {
+            "name": "RWA",
+            "unit": "OHMM"
+          },
+          {
+            "name": "SW",
+            "unit": ""
+          },
+          {
+            "name": "MSI",
+            "unit": ""
+          },
+          {
+            "name": "BVW",
+            "unit": ""
+          },
+          {
+            "name": "FGAS",
+            "unit": ""
+          },
+          {
+            "name": "PIDX",
+            "unit": ""
+          },
+          {
+            "name": "FBH",
+            "unit": ""
+          },
+          {
+            "name": "FHCC",
+            "unit": ""
+          },
+          {
+            "name": "LSWB",
+            "unit": ""
+          }
+        ],
+        "data": [
+          [
+            910.0,
+            null,
+            2692.7075,
+            0.314,
+            19.4086,
+            19.4086,
+            13.1709,
+            12.2681,
+            -1.501,
+            96.5306,
+            204.7177,
+            30.5822,
+            null,
+            null,
+            3.2515,
+            null,
+            4.7177,
+            3025.0264,
+            3025.0264,
+            -1.501,
+            93.1378,
+            0.1641,
+            0.0101,
+            0.1641,
+            0.314,
+            0.1641,
+            11.1397,
+            0.3304,
+            0.9529,
+            0.0,
+            0.1564,
+            0.0,
+            11.1397,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            909.875,
+            null,
+            2712.646,
+            0.2886,
+            23.3987,
+            23.3987,
+            13.6129,
+            12.4744,
+            -1.472,
+            90.2803,
+            203.1093,
+            18.7566,
+            null,
+            null,
+            3.7058,
+            null,
+            3.1093,
+            3004.605,
+            3004.605,
+            -1.472,
+            86.9078,
+            0.1456,
+            -0.0015,
+            0.1456,
+            0.2886,
+            0.1456,
+            14.1428,
+            0.2646,
+            1.0,
+            0.0,
+            0.1456,
+            0.0,
+            14.1428,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            909.75,
+            null,
+            2692.8137,
+            0.273,
+            22.5909,
+            22.5909,
+            13.6821,
+            12.6146,
+            -1.4804,
+            89.8492,
+            201.9287,
+            3.1551,
+            null,
+            null,
+            4.3124,
+            null,
+            1.9287,
+            2976.4451,
+            2976.4451,
+            -1.4804,
+            86.3465,
+            0.1435,
+            0.0101,
+            0.1435,
+            0.273,
+            0.1435,
+            14.5674,
+            0.2598,
+            1.0,
+            0.0,
+            0.1435,
+            0.0,
+            14.5674,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            909.625,
+            null,
+            2644.365,
+            0.2765,
+            18.4831,
+            18.4831,
+            13.4159,
+            12.69,
+            -1.501,
+            93.3999,
+            201.5826,
+            -6.5861,
+            null,
+            null,
+            4.3822,
+            null,
+            1.5826,
+            2955.3528,
+            2955.3528,
+            -1.501,
+            89.7142,
+            0.159,
+            0.0384,
+            0.159,
+            0.2765,
+            0.159,
+            11.86,
+            0.321,
+            0.9667,
+            0.0,
+            0.1538,
+            0.0,
+            11.86,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            909.5,
+            null,
+            2586.2822,
+            0.2996,
+            13.9187,
+            13.9187,
+            12.9195,
+            12.7016,
+            -1.4916,
+            98.1214,
+            201.7126,
+            -4.5574,
+            null,
+            null,
+            3.5967,
+            null,
+            1.7126,
+            2953.594,
+            2953.594,
+            -1.4916,
+            94.267,
+            0.188,
+            0.0723,
+            0.188,
+            0.2996,
+            0.188,
+            8.4863,
+            0.449,
+            0.8174,
+            0.0,
+            0.1537,
+            0.0,
+            8.4863,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "geowizDiagnostic": null
     }
   ]
 }

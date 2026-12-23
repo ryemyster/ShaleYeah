@@ -2,7 +2,7 @@ import { type ConnectorRuntime, SourceAccessError, type SourcePrincipal } from "
 import { type MCPExecutionContext, ModelProviderError, ServerFactory } from "@shaleyeah/sdk";
 import { LASInputError } from "./tools/las-parse.js";
 
-interface SourceBinding {
+export interface SourceBinding {
 	sourceRuntime?: ConnectorRuntime;
 	localSourcePrincipal?: SourcePrincipal;
 }
@@ -33,6 +33,19 @@ export async function withSourceErrors<T>(run: () => Promise<T>) {
 	}
 }
 
+/** Read one configured source as the authenticated caller. A path argument can name nothing else. */
+export async function fetchApproved(
+	options: SourceBinding,
+	filePath: string,
+	context?: MCPExecutionContext,
+	signal?: AbortSignal,
+) {
+	const sources = options.sourceRuntime;
+	const principal = context?.principal ?? options.localSourcePrincipal;
+	if (!sources || !principal) throw new SourceAccessError("access_denied");
+	return { sources, principal, result: await sources.fetch(sources.requestForPath(filePath), principal, signal) };
+}
+
 export function createSourceAnalysisTool(
 	options: SourceBinding,
 	beforeQuery?: (name: string, context?: MCPExecutionContext) => void,
@@ -45,11 +58,8 @@ export function createSourceAnalysisTool(
 			async (args, context, signal) =>
 				withSourceErrors(async () => {
 					beforeQuery?.(name, context);
-					const sources = options.sourceRuntime;
-					const principal = context?.principal ?? options.localSourcePrincipal;
-					if (!sources || !principal) throw new SourceAccessError("access_denied");
 					if (args.outputPath !== undefined) throw new SourceAccessError("unsupported_capability");
-					const result = await sources.fetch(sources.requestForPath(args.filePath), principal, signal);
+					const { sources, principal, result } = await fetchApproved(options, args.filePath, context, signal);
 					// The tool schemas accept only LAS options; this check binds that to the verified bytes.
 					// A non-LAS source gets an explicit refusal, never a best-effort parse.
 					if (result.artifact.format !== "las") throw new SourceAccessError("unsupported_capability");

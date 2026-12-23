@@ -70,7 +70,7 @@ those results separately; the MVP plan assigns their implementation owners.
 Do not add a wrapper for a Geowiz tool that can only refuse. The model treats
 every listed tool as usable, so a refusing tool costs a call and can prompt a
 made-up answer. Unsupported file types belong in `plan_geowiz_tool_call` as
-`unsupported_capability` (see #813, #852).
+`unsupported_capability`.
 
 ## Changing HITL policy
 

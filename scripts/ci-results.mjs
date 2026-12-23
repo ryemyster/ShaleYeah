@@ -10,6 +10,22 @@ const positive = (value) => Number.isSafeInteger(value) && value > 0;
 const sha256 = (value) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
 const fail = (reason) => { throw new Error(reason); };
 
+/**
+ * The attempt whose artifacts belong to this job. "Re-run failed jobs" starts a new attempt and lists the
+ * jobs that did not run again with their first times, so an earlier attempt counts only when the artifact
+ * was made while exactly this job ran.
+ */
+function evidenceAttempt({ artifacts, prefix, runId, runAttempt, job }) {
+  if (artifacts.some((artifact) => artifact.name === `${prefix}-${runId}-${runAttempt}`)) return runAttempt;
+  const [start, end] = [Date.parse(job?.started_at), Date.parse(job?.completed_at)];
+  for (let attempt = runAttempt - 1; attempt > 0; attempt--) {
+    const made = artifacts.filter((artifact) => artifact.name === `${prefix}-${runId}-${attempt}`)
+      .map((artifact) => Date.parse(artifact.created_at));
+    if (made.length === 1 && made[0] >= start && made[0] <= end) return attempt;
+  }
+  return runAttempt;
+}
+
 /** Job outcomes and artifact metadata, not a second evaluator or a professional accuracy score. */
 export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repository, runId, runAttempt, codeRevision }) {
   validatePlan(plan);
@@ -22,6 +38,7 @@ export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repos
       !Array.isArray(jobs) || !Array.isArray(artifacts)) fail('invalid_result_inventory');
   const units = inventory.map((unit) => {
     const selected = plan.units[unit.unit];
+    const endToEnd = plan.e2e[unit.unit];
     const matches = jobs.filter((job) => job.name === unit.jobName);
     const job = matches.length === 1 ? matches[0] : null;
     const problems = [];
@@ -31,25 +48,28 @@ export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repos
     else if (job.conclusion !== 'success' && !(job.conclusion === 'skipped' && !selected))
       problems.push(`job_${job.conclusion ?? 'unknown'}`);
     const evidence = [];
-    if (selected) for (const prefix of unit.artifactPrefixes) {
-      const name = `${prefix}-${runId}-${runAttempt}`;
+    // The extraction artifact comes from the end-to-end part only.
+    const expected = unit.artifactPrefixes.filter((prefix) => selected && (endToEnd || prefix !== 'reference-extraction'));
+    for (const prefix of expected) {
+      const attempt = evidenceAttempt({ artifacts, prefix, runId, runAttempt, job });
+      const name = `${prefix}-${runId}-${attempt}`;
       const found = artifacts.filter((artifact) => artifact.name === name);
       const artifact = found.length === 1 ? found[0] : null;
       if (!artifact || !positive(artifact.id) || artifact.expired !== false || !positive(artifact.size_in_bytes) ||
           !sha256(artifact.digest) || artifact.workflow_run?.id !== runId || artifact.workflow_run.head_sha !== run.head_sha)
         problems.push(`missing_or_invalid_artifact:${name}`);
-      else evidence.push({ id: artifact.id, name, digest: artifact.digest, sizeBytes: artifact.size_in_bytes,
+      else evidence.push({ id: artifact.id, name, attempt, digest: artifact.digest, sizeBytes: artifact.size_in_bytes,
         url: `https://github.com/${repository}/actions/runs/${runId}/artifacts/${artifact.id}` });
     }
-    return { unit: unit.unit, roleId: unit.roleId, selected,
-      status: problems.length ? 'qualification-failed' : selected ? 'qualification-passed' : 'unaffected',
-      freshQualification: selected && !problems.length, problems,
+    return { unit: unit.unit, roleId: unit.roleId, selected, endToEnd,
+      status: problems.length ? 'qualification-failed' : endToEnd ? 'qualification-passed' : selected ? 'checks-passed' : 'unaffected',
+      freshQualification: endToEnd && !problems.length, problems,
       job: job ? { id: job.id, name: job.name, status: job.status, conclusion: job.conclusion,
         url: `https://github.com/${repository}/actions/runs/${runId}/job/${job.id}` } : null,
       profilePath: unit.profilePath, profileRef: unit.profileRef, profileSha256: unit.profileSha256,
       agentLockPath: `${unit.agentDir}/uv.lock`, agentLockSha256: unit.agentLockSha256, artifacts: evidence };
   });
-  return { kind: 'shaleyeah.ci-results/v1', repository, runId, runAttempt, eventName: plan.eventName,
+  return { kind: 'shaleyeah.ci-results/v1', repository, runId, runAttempt, eventName: plan.eventName, testedRun: plan.testedRun,
     sourceRevision: run.head_sha, codeRevision, passed: units.every((unit) => !unit.problems.length),
     professionalAcceptanceEstablishedByThisRun: false,
     separateAcceptance: { status: 'pending-separate-evidence', issue: 694,
@@ -57,7 +77,7 @@ export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repos
     limits: ['Required offline/configured job outcomes and artifact metadata only.',
       'Artifact digests are reported by GitHub; archive bytes are not downloaded or recomputed here.',
       'Fixture qualification does not establish expert, live-provider or human acceptance.',
-      'Unaffected roles have no fresh qualification claim from this run.'], units };
+      'Roles that are unaffected, or ran only their quick checks, have no fresh qualification claim from this run.'], units };
 }
 
 /** Read the current attempt, including pagination. API failures are never converted into passing outcomes. */
@@ -78,8 +98,9 @@ export function collectRunEvidence({ repository, runId, runAttempt, execute = ex
 
 export function renderResultSummary(report) {
   return ['## Fourteen-role CI results', '', `Tested revision: \`${report.codeRevision}\`. Run ${report.runId}, attempt ${report.runAttempt}.`, '',
+    ...(report.testedRun ? [`These files already passed in run ${report.testedRun}, so no role ran again.`, ''] : []),
     '| Role | Selected | Outcome | Actual job | Profile | Agent lock SHA-256 |', '| --- | --- | --- | --- | --- | --- |',
-    ...report.units.map((unit) => `| ${unit.roleId ?? unit.unit} | ${unit.selected === null ? 'unknown' : unit.selected ? 'yes' : 'no'} | ${unit.status} | ${unit.job ? `[${unit.job.conclusion}](${unit.job.url})` : 'unavailable'} | ${unit.profileRef ? `${unit.profileRef.id}@${unit.profileRef.version}` : 'unavailable'} | ${unit.agentLockSha256 ?? 'unavailable'} |`), '',
+    ...report.units.map((unit) => `| ${unit.roleId ?? unit.unit} | ${unit.selected === null ? 'unknown' : unit.endToEnd ? 'end to end' : unit.selected ? 'quick checks' : 'no'} | ${unit.status} | ${unit.job ? `[${unit.job.conclusion}](${unit.job.url})` : 'unavailable'} | ${unit.profileRef ? `${unit.profileRef.id}@${unit.profileRef.version}` : 'unavailable'} | ${unit.agentLockSha256 ?? 'unavailable'} |`), '',
     ...(report.limits ?? []).map((limit) => `- ${limit}`), '', 'Full artifact links, digests and failure reasons are in the attached JSON report.', ''].join('\n');
 }
 

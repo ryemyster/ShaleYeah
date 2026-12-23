@@ -149,6 +149,83 @@ def scored_by_version(private, reviews_file, observed):
     store.close()
 
 
+def autonomy_files(private, scope):
+    """The owner's stop switch, and how Geowiz asks the scorecard gate."""
+    stop = {"version": "0.1.0", "kind": "autonomy-stop", "stopAll": False, "stoppedEmployees": []}
+    (private / "autonomy-scores").mkdir(mode=0o700, exist_ok=True)
+    gate_policy = {
+        "version": "0.1.0", "kind": "scorecard-policy", "id": "policy.fixture", "revision": "r1",
+        "windowDays": 1, "minDecisions": 5, "maxUnattributedShare": 0, "judgeShare": 0,
+        "limits": {"approvalRate": {"bound": 0.8, "mayWorsenBy": None}},
+    }
+    scorecards_file = {
+        "version": "0.1.0",
+        "pythonExecutable": sys.executable,
+        "storeDirectory": str(private / "autonomy-scores"),
+        "customerId": scope["customerId"],
+        "runsFile": owned(private / "runs.jsonl", ""),
+        "policyFile": owned(private / "scorecard-policy.json", gate_policy),
+    }
+    return {
+        "ownerIds": ["human-fixture"],
+        "stopFile": owned(private / "stop.json", stop),
+        "scorecardConfigFile": owned(private / "scorecards.json", scorecards_file),
+    }
+
+
+async def saved_by_the_owners_policy(private, candidate, backend, head, qualification_dir, cli_env):
+    """The owner lets a policy approve private findings. Every check runs in its real process."""
+    review = INSTALLED / "examples/review.mjs"
+    scope = candidate["work"]["scope"]
+
+    async def set_policy(revision, scorecard):
+        settings = {"version": "0.1.0", "kind": "autonomy-settings", "policies": [{
+            "id": "routine",
+            "revision": revision,
+            "scope": {**{key: scope[key] for key in ("customerId", "employeeId")}, "assetId": None, "capability": None},
+            "operation": "save_finding",
+            "mode": "auto_approve",
+            "conditions": {
+                "qualification": "fixture", "maxEvidenceAgeSeconds": 315360000, "maxPerDay": 5,
+                "limits": [{"field": "confidence", "minimum": 0, "maximum": 1}], "scorecard": scorecard,
+            },
+            "expiresAt": (datetime.now(UTC) + timedelta(hours=1)).isoformat(),
+        }]}
+        await command("node", review, "autonomy", owned(private / "policy.json", settings), env=cli_env)
+
+    async def submit(revision, expected_head):
+        changed = copy.deepcopy(candidate)
+        changed["work"]["artifact"]["revision"] = revision
+        receipt = await ReviewSupervisor(backend).prepare(changed, expected_head=expected_head)
+        packet = private / f"packet-{revision}.json"
+        await command("node", review, "inspect", receipt["reviewId"], packet, env=cli_env)
+        await command(
+            ROOT / "tool/.venv/bin/python", "-I", CHECKS / "qualification_fixture.py",
+            packet, qualification_dir, CHECKS / "performance-profile.json",
+        )
+        return receipt, await ReviewSupervisor(backend).checkpoint(receipt["reviewId"])
+
+    await set_policy("r1", {"id": "policy.fixture", "revision": "r1"})
+    first, qualified = await submit("p1", head)
+    assert first["waitsForPerson"] == ["qualification_blocked"], first
+    assert qualified["waitsForPerson"] == ["scorecard_insufficient_evidence"], qualified
+
+    await set_policy("r2", None)
+    waiting = await ReviewSupervisor(backend).checkpoint(first["reviewId"])
+    assert waiting["waitsForPerson"] == ["submitted_before_policy"], waiting
+    _, approved = await submit("p2", first["packetDigest"])
+    assert (approved["state"], approved["approver"]) == ("approved", "policy"), approved
+    saved = await ReviewSupervisor(backend).resume(approved["reviewId"])
+    assert saved["state"] == "completed" and saved["outcome"]["stored"] is True
+    later = json.loads(await command("node", review, "later", env=cli_env))
+    assert [item["reviewId"] for item in later] == [approved["reviewId"]]
+
+    stop = {"version": "0.1.0", "kind": "autonomy-stop", "stopAll": True, "stoppedEmployees": []}
+    owned(private / "stop.json", stop)
+    _, stopped = await submit("p3", approved["packetDigest"])
+    assert stopped["waitsForPerson"] == ["switched_off"], stopped
+
+
 async def native_composition_probe(
     catalog,
     models,
@@ -492,6 +569,7 @@ async def main():
                         "qualificationConfigFile": qualification_file,
                         "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
                         "sensitiveFiles": [credential, agent_key, synthesis_key],
+                        "autonomy": autonomy_files(private, scope),
                     },
                 )
                 http_config = json.loads(Path(http_file).read_text())
@@ -796,6 +874,10 @@ async def main():
                 assert (await ReviewSupervisor(backend).resume(pending["reviewId"]))[
                     "outcome"
                 ] == completed["outcome"]
+                if provider == "anthropic":
+                    await saved_by_the_owners_policy(
+                        private, candidate, backend, pending["packetDigest"], qualification_dir, cli_env
+                    )
                 if provider == "gemini":
                     approved_file = private / "approved.json"
                     await command(

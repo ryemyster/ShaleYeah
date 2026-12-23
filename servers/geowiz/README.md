@@ -2,7 +2,7 @@
 
 **Marcus Aurelius Geologicus** — Tier 1 geological analysis MCP server.
 
-Tool server exposing four LAS well-log operations, model-profile discovery, two source queries and two review preparation/status operations over the Model Context Protocol. It maintains HTTP transport sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. LAS 2 (Log ASCII Standard, the common text format for well logs) is the only input format it reads today. Other formats return `unsupported_capability` until each has a reviewed format profile (#852); see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
+Tool server that measures well logs, describes maps, tables and feeds, and keeps reviewed findings, over the Model Context Protocol. It maintains HTTP transport sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. It measures LAS 1.2 and 2.0 files (Log ASCII Standard, the common text format for well logs), and describes [other formats](docs/FORMATS.md) without interpreting them. Anything else returns `unsupported_capability`; see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
 
 ---
 
@@ -77,21 +77,21 @@ Live/domain performance and other formats remain separate acceptance work.
 
 | Tool | Input formats | LLM call |
 |------|--------------|----------|
-| `analyze_formation` | Approved numeric unwrapped LAS 2.0 | Optional review note from the configured model; measurements remain deterministic |
+| `analyze_formation` | Approved numeric LAS 1.2 or 2.0 | Optional review note from the configured model; measurements remain deterministic |
 | `process_well_logs` | Approved LAS snapshot (`format`: `auto` or `las`) | No |
 | `assess_quality` | Approved LAS snapshot (`dataType`: `las`); observed sample completeness, unknown accuracy | No |
+| `review_dataset` | Approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file ([formats](docs/FORMATS.md)); layers, fields, units, gaps and coverage, never an interpretation | No |
 | `prepare_review`, `get_review_status` | Exact private review packet / scoped checkpoint | No model; human decision uses a separate operator interface |
 | `save_finding` | Current exact packet/grant references | No model; authenticated human grant and transactional SQLite save |
 | `get_model_profile` | Empty object | No — authenticated discovery without keys/references |
 | `fetch_source` | Approved source ID | No — verified canonical provenance, no private paths |
 | `get_source_status` | Approved source ID | No — real permission/byte/revision/freshness checks |
 
-**Why there are no GIS, seismic, document, Access or ARIES tools.** Earlier
-versions listed tools for those formats that could only refuse, and shipped
-parsers that returned made-up demo records. A model that sees a tool will try
-to call it, so those tools were removed (#813). A source in any other format
-returns `unsupported_capability`, never demo data. Issue #852 decides which
-formats come back, each with its own reviewed format profile and tests.
+**Which files work, and where to find public ones:** see
+[formats and public data](docs/FORMATS.md). Earlier versions listed tools for
+documents and ARIES that could only refuse, or returned made-up demo
+records. They were removed (#813), because a model that sees a tool will try to
+call it. A format without a reviewed reader returns `unsupported_capability`.
 
 File reads need a separate server-owned source grant and audit; see
 [DATA_SOURCES.md](docs/DATA_SOURCES.md). Caller-supplied `outputPath` writes are

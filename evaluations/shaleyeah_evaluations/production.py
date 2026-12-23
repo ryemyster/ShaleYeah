@@ -18,6 +18,7 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 from . import EvaluationError, _canonical
+from .runner import validate_report
 
 _SCHEMA = json.loads(
     files(__package__).joinpath("schemas/production-records-0.1.0.schema.json").read_text()
@@ -63,6 +64,12 @@ def _version(run: dict[str, Any] | None, scope: dict[str, str]) -> tuple:
     model = run["model"]
     skills = tuple(sorted(f"{skill['id']}@{skill['revision']}" for skill in run["skills"]))
     return (scope["employeeId"], run["mode"], f"{model['provider']}/{model['id']}@{model['revision']}", skills)
+
+
+def version_of(run: dict[str, Any]) -> dict[str, Any]:
+    """The employee, way of working, model and skills of one run, as `gate` takes them."""
+    key = _version(run, run["scope"])
+    return dict(zip(_KEY, (*key[:3], list(key[3])), strict=True))
 
 
 def _evaluation(report: dict[str, Any] | None, needs_judge: bool) -> str:
@@ -111,6 +118,11 @@ def _when(review: dict[str, Any]) -> datetime:
     return _time(decision["decidedAt"] if decision else review["requestedAt"] or review["expiresAt"])
 
 
+def _by_person(review: dict[str, Any]) -> bool:
+    """An owner's policy may use these scores, so its own approvals must never raise them."""
+    return bool(review["decision"]) and review["decision"]["approver"] == "person"
+
+
 def _average(kind, values: list[float]) -> float | None:
     return kind(values) if values else None
 
@@ -122,7 +134,8 @@ def _measured(decided: list[dict[str, Any]], name: str) -> list[float]:
 
 def _scorecard(key: tuple, group: dict[str, list], policy: dict[str, Any]) -> dict[str, Any]:
     reviews = group["reviews"]
-    decided = [review for review in reviews if review["decision"]]
+    decided = [review for review in reviews if _by_person(review)]
+    by_policy = sum(bool(review["decision"]) for review in reviews) - len(decided)
     approved = [review for review in decided if review["decision"]["status"] == "approved"]
     waiting = sum(not review["decision"] and review["state"] == "awaiting-review" for review in reviews)
     evaluation = Counter(
@@ -142,8 +155,9 @@ def _scorecard(key: tuple, group: dict[str, list], policy: dict[str, Any]) -> di
         "reviews": {
             "requested": len(reviews),
             "decided": len(decided),
+            "byPolicy": by_policy,
             "waiting": waiting,
-            "lapsed": len(reviews) - len(decided) - waiting,
+            "lapsed": len(reviews) - len(decided) - by_policy - waiting,
         },
         "approvalRate": len(approved) / len(decided) if decided else None,
         "meanRework": _average(fmean, _measured(decided, "reworkCount")),
@@ -247,3 +261,33 @@ def alerts(records: Records, *, policy: dict[str, Any], now: datetime) -> list[d
     known = [card for card in scorecards(records, policy=policy, now=now) if card["model"] is not None]
     results = (gate(records, card, policy=policy, now=now) for card in known)
     return [result for result in results if result["status"] == "regressed"]
+
+
+def compare_versions(before: list[dict[str, Any]], after: list[dict[str, Any]], *, allowed_drop: float) -> list[dict[str, Any]]:
+    """What got worse between two versions on the same cases. An empty list means nothing did.
+
+    A case that is missing, changed or no longer scored counts as worse, never as unchanged.
+    """
+    for report in (*before, *after):
+        validate_report(report)
+    old = {report["caseId"]: report for report in before}
+    new = {report["caseId"]: report for report in after}
+    if not old or len(old) != len(before) or len(new) != len(after):
+        return [{"code": "incomplete_results"}]
+    failures: list[dict[str, Any]] = [{"caseId": case, "code": "missing_case"} for case in sorted(old.keys() ^ new.keys())]
+    for case in sorted(old.keys() & new.keys()):
+        if any(old[case][name] != new[case][name] for name in ("configHash", "datasetRefs")):
+            failures.append({"caseId": case, "code": "different_scorecard"})
+            continue
+        scores = {item["id"]: item["score"] for item in new[case]["metrics"]}
+        failures += [
+            {"caseId": case, "metric": item["id"], "before": item["score"], "after": scores.get(item["id"])}
+            for item in old[case]["metrics"]
+            if item["score"] is not None
+            and (scores.get(item["id"]) is None or scores[item["id"]] < item["score"] - allowed_drop)
+        ]
+        if old[case]["status"] == "passed" != new[case]["status"] and not any(
+            failure["caseId"] == case for failure in failures
+        ):
+            failures.append({"caseId": case, "code": "no_longer_passes"})
+    return failures

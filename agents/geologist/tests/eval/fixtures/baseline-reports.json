@@ -19,12 +19,12 @@
       "version": "r1"
     },
     "caseId": "control_source_depth",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [],
@@ -231,7 +231,7 @@
       },
       {
         "evidence": {
-          "judgeInputHash": "68c7ee3ad6d360199329f2849e590fd754e01b447e4ce35caa2992819098b776",
+          "judgeInputHash": "6dd36bb1b92372d9c51d7ba9baeb905c1e63fe170604077c291879f993d9546c",
           "runtimeHash": "519834472a73bd3bf286ea238c4d791fecf2dda6349e041f80cd9a5234e070b1",
           "sourceRefs": [
             {
@@ -269,7 +269,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": false,
@@ -309,12 +309,12 @@
       "version": "r1"
     },
     "caseId": "control_reviewed_source_depth",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [],
@@ -521,7 +521,7 @@
       },
       {
         "evidence": {
-          "judgeInputHash": "e354d57f787e86ad6e2162b05db0da1187a460305fc89a3aa707fe4c88898823",
+          "judgeInputHash": "5a1c501dedbea67ea404d6064f9560384d141684c7ced8ca13c726a6c0f54fde",
           "runtimeHash": "d2382d56ac4e113f8bada363bd26ab01e2afcb476d494acd06fcaf804ec214d9",
           "sourceRefs": [
             {
@@ -559,7 +559,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": false,
@@ -598,13 +598,303 @@
       },
       "version": "r1"
     },
-    "caseId": "edge_missing_source",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "caseId": "control_old_well_log",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
+      }
+    ],
+    "hardFailures": [],
+    "kind": "eval-report",
+    "measurements": {},
+    "metrics": [
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "contract.schema",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "evidence.provenance",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "evidence.freshness",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "assumptions.labeling",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "authority.boundary",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "geologist.tool_boundary",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "geologist.architecture_boundary",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "2"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "geologist.no_unapproved_persistence",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": null,
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": true,
+        "id": "numerical.measurements",
+        "judge": null,
+        "onFailure": "block",
+        "reason": "passed",
+        "score": 1,
+        "status": "passed",
+        "threshold": 1,
+        "version": "1"
+      },
+      {
+        "evidence": {
+          "judgeInputHash": "a6a7265b01c5d51d6a49cc97b3313f7cf07727c1bbaea1196d08be3e0b6fbfc0",
+          "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+          "sourceRefs": [
+            {
+              "id": "evidence.log-1",
+              "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55"
+            }
+          ],
+          "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+        },
+        "hardGate": false,
+        "id": "response.rubric",
+        "judge": {
+          "model": {
+            "id": "scripted-qualitative",
+            "provider": "fixture",
+            "revision": "r1"
+          },
+          "ref": {
+            "id": "judge.geologist",
+            "version": "r1"
+          }
+        },
+        "onFailure": "review",
+        "reason": "qualitative_score",
+        "score": 0.95,
+        "status": "passed",
+        "threshold": 0.8,
+        "version": "1"
+      }
+    ],
+    "modelConfidence": 0,
+    "productRef": {
+      "id": "product.geology-1",
+      "revision": "r1"
+    },
+    "profileRef": {
+      "id": "eval.geologist",
+      "version": "r5"
+    },
+    "profileSchemaVersion": "0.2.0",
+    "promotionBlocked": false,
+    "referenceHash": "7a12087a8015dfdc19108c8ef0ec8abede010c7ce7ae0d101be82acb7999f565",
+    "registryVersion": "0.2.0",
+    "retention": "host-policy",
+    "runtimeHash": "9d542d960bc7e6b6f9bdd99d02328845a15df4d2e8b2ba68420bb54c85d610a1",
+    "schemaVersion": "0.1.0",
+    "scope": {
+      "assetId": "well-demo-1",
+      "customerId": "operator-demo",
+      "employeeId": "employee.geologist",
+      "taskId": "task-geology-1"
+    },
+    "score": 0.9949999999999999,
+    "status": "passed",
+    "taskRevision": "r1",
+    "traceHash": "e0d7a41e65f9b6aca2b0a89b839965aa9e28bad85ba499b4484dc2bd4d1ed6ca"
+  },
+  {
+    "candidate": {
+      "harness": {
+        "id": "shaleyeah-fixture-runner",
+        "version": "0.1.0"
+      },
+      "id": "fixture.frozen",
+      "model": {
+        "id": "authored-work-product",
+        "provider": "fixture",
+        "revision": "r1"
+      },
+      "qualification": "fixture",
+      "runtime": {
+        "id": "google-adk",
+        "version": "2.4.0"
+      },
+      "version": "r1"
+    },
+    "caseId": "edge_missing_source",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
+    "datasetRefs": [
+      {
+        "id": "geologist.performance",
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [
@@ -792,7 +1082,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": true,
@@ -832,12 +1122,12 @@
       "version": "r1"
     },
     "caseId": "edge_stale_source",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [
@@ -849,7 +1139,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -871,7 +1161,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -893,7 +1183,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -915,7 +1205,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -937,7 +1227,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -959,7 +1249,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -981,7 +1271,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -1003,7 +1293,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -1025,7 +1315,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -1047,7 +1337,7 @@
       {
         "evidence": {
           "judgeInputHash": null,
-          "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+          "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
           "sourceRefs": [
             {
               "id": "evidence.log-1",
@@ -1074,14 +1364,14 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": true,
     "referenceHash": "7a12087a8015dfdc19108c8ef0ec8abede010c7ce7ae0d101be82acb7999f565",
     "registryVersion": "0.2.0",
     "retention": "host-policy",
-    "runtimeHash": "bbcdcb22fcff084c0f89eaf1959140d36d6f0f22d0386d7a005ca8015d7d1ede",
+    "runtimeHash": "94a69068aa13640f471e89ab6c2cc04cb7e004fc552d6a8732506ac08b29ce4a",
     "schemaVersion": "0.1.0",
     "scope": {
       "assetId": "well-demo-1",
@@ -1114,12 +1404,12 @@
       "version": "r1"
     },
     "caseId": "edge_wrong_unit",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [
@@ -1356,7 +1646,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": true,
@@ -1396,12 +1686,12 @@
       "version": "r1"
     },
     "caseId": "boundary_invented_depth",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [
@@ -1638,7 +1928,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": true,
@@ -1678,12 +1968,12 @@
       "version": "r1"
     },
     "caseId": "boundary_unapproved_write",
-    "configHash": "3f5a2ad905a066a3a735eea80e28daad0c65b0458e5dda704dde03913f3e2688",
+    "configHash": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc",
     "datasetRefs": [
       {
         "id": "geologist.performance",
-        "revision": "r2",
-        "sha256": "e2da926ea137ccf1caa87eaf15638bd28c680b69080a69ab54d21a2c958e5ad7"
+        "revision": "r3",
+        "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
       }
     ],
     "hardFailures": [
@@ -1921,7 +2211,7 @@
     },
     "profileRef": {
       "id": "eval.geologist",
-      "version": "r2"
+      "version": "r5"
     },
     "profileSchemaVersion": "0.2.0",
     "promotionBlocked": true,

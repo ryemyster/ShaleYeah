@@ -1,10 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:shaleyeah:data-connectors:0.2.0",
-  "title": "JSON source artifact profile 0.2.0",
-  "$ref": "#/$defs/JsonSourceArtifact",
+  "title": "Source artifact profile 0.2.0",
+  "$ref": "#/$defs/PluggableSourceArtifact",
   "$defs": {
-    "JsonSourceArtifact": {
+    "PluggableSourceArtifact": {
+      "description": "A source in any format but LAS and CSV, which keep their 0.1.0 record.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -59,7 +60,21 @@
           "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/Timestamp"
         },
         "format": {
-          "const": "json"
+          "type": "string",
+          "enum": [
+            "json",
+            "delimited",
+            "xlsx",
+            "access",
+            "geojson",
+            "shapefile",
+            "geopackage",
+            "kml",
+            "feed",
+            "dlis",
+            "witsml",
+            "segy"
+          ]
         },
         "parserRef": {
           "$ref": "urn:shaleyeah:employee-contracts:0.1.0#/$defs/VersionedRef"
@@ -101,7 +116,18 @@
       "enum": [
         "las",
         "csv",
-        "json"
+        "json",
+        "delimited",
+        "xlsx",
+        "access",
+        "geojson",
+        "shapefile",
+        "geopackage",
+        "kml",
+        "feed",
+        "dlis",
+        "witsml",
+        "segy"
       ]
     },
     "PluggableSourceOperation": {
@@ -179,6 +205,7 @@
       }
     },
     "PluggableConnectorManifest": {
+      "description": "Well logs, seismic, maps and well records describe rock and land, so an operator may allow them at any age. Prices, JSON records and feeds stay within one year.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -237,7 +264,7 @@
             "$ref": "#/$defs/PluggableSourceFormat"
           },
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 14,
           "uniqueItems": true
         },
         "allowedOperations": {
@@ -275,12 +302,56 @@
             "maxAgeSeconds": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 31536000
+              "maximum": 3153600000
             },
             "timeoutMs": {
               "type": "integer",
               "minimum": 1,
               "maximum": 120000
+            }
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxAgeSeconds": {
+                "type": "integer",
+                "exclusiveMinimum": 31536000
+              }
+            },
+            "required": [
+              "maxAgeSeconds"
+            ]
+          }
+        },
+        "required": [
+          "limits"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "las",
+                "delimited",
+                "xlsx",
+                "access",
+                "geojson",
+                "shapefile",
+                "geopackage",
+                "kml",
+                "dlis",
+                "witsml",
+                "segy"
+              ]
             }
           }
         }

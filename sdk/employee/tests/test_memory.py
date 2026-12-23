@@ -166,6 +166,7 @@ def forged(path, value):
         (refused(expiresAt="2026-01-01T00:00:00Z"), "expired"),
         (forged(["decision", "decision"], "reject"), "approval_required"),
         (forged(["decision", "reviewer", "principalId"], "service.reporter"), "approval_required"),
+        (forged(["decision", "reviewer", "principalId"], "autonomy:routine:r1"), "approval_required"),
         (forged(["decision", "productRef", "revision"], "r2"), "approval_required"),
         (forged(["packet", "work", "uncertainty"], "None at all"), "integrity_failure"),
         (forged(["packet", "extra"], 1), "integrity_failure"),
@@ -307,7 +308,7 @@ async def test_an_export_holds_only_what_its_sources_allow(tmp_path):
     opened.close()
     opened = load_employee_memory(memory_settings(tmp_path), OWNER)
     [entry] = opened.export()["entries"]
-    assert entry["work"]["review"]["status"] == "approved" and entry["rememberedBy"] == REVIEWER
+    assert entry["record"]["review"]["status"] == "approved" and entry["rememberedBy"] == REVIEWER
     opened.close()
 
 

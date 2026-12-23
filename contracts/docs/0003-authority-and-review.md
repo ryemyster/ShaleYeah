@@ -10,6 +10,9 @@ contracts package. It applies to all specialist employees, compatible external
 employees and the optional Chief of Staff. No coordinator or cloud service is
 required to enforce the same policy locally.
 
+[ADR 0005](0005-owner-autonomy.md) changes one point: for a private record that can be undone, the
+approver may be a policy that the owner wrote. A person approves everything else.
+
 ## Decision and professional workflow
 
 A human owns the employee's work and grants its limits. The employee can read

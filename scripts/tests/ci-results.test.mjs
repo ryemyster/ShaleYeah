@@ -50,6 +50,34 @@ for (const status of ['failure', 'cancelled', 'skipped', 'timed_out', null]) {
   });
 }
 
+test('a role that ran only its quick checks passes without claiming a fresh qualification', async () => {
+  const { buildResultMatrix, renderResultSummary } = await import('../ci-results.mjs');
+  const input = fixture('pull_request', ['sdk/src/events.ts']);
+  const without = (prefix) => ({ ...input, artifacts: input.artifacts.filter(({ name }) => !name.startsWith(prefix)) });
+  const report = buildResultMatrix(input);
+  const row = (unit) => report.units.find((item) => item.unit === unit);
+  assert.equal(report.passed, true);
+  assert.deepEqual([row('legal').status, row('legal').freshQualification], ['checks-passed', false]);
+  assert.deepEqual([row('geologist').status, row('geologist').freshQualification], ['qualification-passed', true]);
+  assert.match(renderResultSummary(report), /quick checks/);
+  assert.equal(buildResultMatrix(without('legal-qualification')).passed, false, 'quick checks still publish their scorecard');
+  assert.equal(buildResultMatrix(without('reference-extraction')).passed, false, 'the reference pair ran end to end');
+  const quick = fixture('pull_request', ['agents/geologist/tests/test_service.py']);
+  quick.artifacts = quick.artifacts.filter(({ name }) => !name.startsWith('reference-extraction'));
+  assert.equal(buildResultMatrix(quick).passed, true, 'without the end-to-end part there is no such artifact');
+});
+
+test('a reused result names the run that tested the files and claims nothing itself', async () => {
+  const { buildResultMatrix, renderResultSummary } = await import('../ci-results.mjs');
+  const input = fixture('push');
+  input.plan = selectImpact({ eventName: 'push', codeRevision: revision, testedRun: 77 });
+  input.jobs = input.jobs.map((job) => ({ ...job, conclusion: 'skipped' }));
+  const report = buildResultMatrix({ ...input, artifacts: [] });
+  assert.deepEqual([report.passed, report.testedRun], [true, 77]);
+  assert.ok(report.units.every((row) => row.status === 'unaffected' && !row.freshQualification));
+  assert.match(renderResultSummary(report), /already passed in run 77/);
+});
+
 test('missing, duplicate, stale and incomplete jobs or artifacts fail closed', async () => {
   const { buildResultMatrix } = await import('../ci-results.mjs');
   for (const mutate of [
@@ -69,6 +97,32 @@ test('missing, duplicate, stale and incomplete jobs or artifacts fail closed', a
     const input = fixture(); mutate(input);
     assert.equal(buildResultMatrix(input).passed, false);
   }
+});
+
+test('after "re-run failed jobs", a job that did not run again keeps its own evidence, and nothing else counts', async () => {
+  const { buildResultMatrix } = await import('../ci-results.mjs');
+  // GitHub lists such a job under the new attempt with its first times. Its artifact keeps the old name.
+  const kept = (created = '2026-12-22T19:50:00Z', name) => {
+    const input = fixture();
+    const [first] = input.inventory;
+    Object.assign(input.jobs[0], { started_at: '2026-12-22T19:40:00Z', completed_at: '2026-12-22T19:55:00Z' });
+    for (const prefix of first.artifactPrefixes) {
+      const artifact = input.artifacts.find((item) => item.name === `${prefix}-123-2`);
+      Object.assign(artifact, { name: name ?? `${prefix}-123-1`, created_at: created });
+    }
+    return input;
+  };
+  const report = buildResultMatrix(kept());
+  assert.equal(report.passed, true);
+  assert.deepEqual(new Set(report.units[0].artifacts.map((item) => item.attempt)), new Set([1]));
+  assert.deepEqual(new Set(report.units[1].artifacts.map((item) => item.attempt)), new Set([2]));
+
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:39:59Z')).passed, false, 'made before the job started');
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:55:01Z')).passed, false, 'made after the job ended');
+  assert.equal(buildResultMatrix(kept(null)).passed, false, 'without a time');
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:50:00Z', 'reference-qualification-123-3')).passed, false, 'a later attempt');
+  const failed = kept(); failed.jobs[0].conclusion = 'failure';
+  assert.equal(buildResultMatrix(failed).passed, false, 'the job itself must have passed');
 });
 
 test('run identity cannot substitute a different event, workflow, attempt or PR source SHA', async () => {

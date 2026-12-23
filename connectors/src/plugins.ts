@@ -97,4 +97,44 @@ export interface SourceFormatProfile {
 	parserRef: { id: string; version: string };
 	/** Return the units found, or throw when the bytes do not match the declaration. */
 	inspect(bytes: Uint8Array, source: SourceDescriptor): SourceUnit[];
+	/** Optional: say what a file holds, for a person or an employee to review. */
+	describe?(bytes: Uint8Array, source: SourceDescriptor): Dataset;
 }
+
+/**
+ * What every geological file format is read into (#852): layers of rows with named fields, so that
+ * one review tool can describe them all. It holds counts, ranges and a few sample rows. It never
+ * holds an interpretation, and nothing in a file is run or followed.
+ */
+export interface Dataset {
+	kind: "table" | "map" | "feed" | "log" | "seismic";
+	title: string | null;
+	layers: DatasetLayer[];
+	/** What the file also holds and this reader does not read, so that a gap is never silent. */
+	notRead: string[];
+}
+export interface DatasetLayer {
+	name: string;
+	/** What the file says about itself, such as the well's name or the sample interval. */
+	facts?: Record<string, DatasetValue>;
+	rows: number;
+	fields: DatasetField[];
+	/** Present for layers with positions. A missing reference system is a fact, not a default. */
+	positions?: {
+		crs: string | null;
+		geometries: Record<string, number>;
+		empty: number;
+		extent: { minX: number; minY: number; maxX: number; maxY: number } | null;
+	};
+	sample: Record<string, DatasetValue>[];
+}
+export interface DatasetField {
+	name: string;
+	/** `binary` values are counted and never shown. */
+	type: "number" | "text" | "boolean" | "date" | "binary" | "mixed" | "empty";
+	unit: string | null;
+	values: number;
+	missing: number;
+	statistics: { min: number; max: number; mean: number } | null;
+}
+export type DatasetValue = string | number | boolean | null;

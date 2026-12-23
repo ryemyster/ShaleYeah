@@ -15,8 +15,8 @@ const mandatory = ['C1', 'C2', 'C3', 'C4', 'C5'];
 const scenarios = specification.adapterScenarios.filter((row) => row.compositions.some((id) => mandatory.includes(id)));
 const controls = ['authenticated-discovery', 'anonymous-denied', 'native-work', 'exact-review', 'restart-resume', 'source-revocation'];
 const digest = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
-const identity = (value, input) => value?.codeRevision === input.codeRevision &&
-  value.runId === input.runId && value.runAttempt === input.runAttempt &&
+const identity = (value, input, row) => value?.codeRevision === input.codeRevision &&
+  value.runId === input.runId && value.runAttempt === row.artifacts[0]?.attempt &&
   value.qualification === 'fixture' && value.professionalAcceptance === false;
 const unique = (rows, key) => Array.isArray(rows) && new Set(rows.map((row) => row?.[key])).size === rows.length;
 
@@ -28,14 +28,14 @@ export function buildTechnicalQualification(input) {
   if (!unique(evidence, 'unit') || evidence.some((row) => !input.inventory.some((unit) => unit.unit === row?.unit)))
     problems.push('invalid_mode_inventory');
   const units = matrix.units.map((row) => {
-    if (!row.selected) return { ...row, installedHttp: { status: 'unaffected', problems: [] } };
+    if (!row.endToEnd) return { ...row, installedHttp: { status: row.selected ? 'not-run' : 'unaffected', problems: [] } };
     const reports = evidence.filter((report) => report?.unit === row.unit);
     const report = reports.length === 1 ? reports[0] : null;
     const failures = [];
     let catalog;
     try { catalog = validateInstalledCatalog(report ?? {}); }
     catch { failures.push('missing_catalog_or_utility_policy_evidence'); }
-    if (!report || report.kind !== 'shaleyeah.installed-http/v1' || !identity(report, input) || report.status !== 'passed')
+    if (!report || report.kind !== 'shaleyeah.installed-http/v1' || !identity(report, input, row) || report.status !== 'passed')
       failures.push('missing_failed_or_foreign_execution');
     if (report?.profileSha256 !== row.profileSha256 || report?.agentLockSha256 !== row.agentLockSha256)
       failures.push('profile_or_lock_mismatch');
@@ -57,11 +57,12 @@ export function buildTechnicalQualification(input) {
         ...(report ? { transport: report.transport, installation: report.installation, wireAdditionalSuccesses: report.wireAdditionalSuccesses,
           providers: report.providers, controls: report.controls } : {}) } };
   });
-  const compositionRequired = input.plan.units.geologist;
+  const compositionRequired = input.plan.e2e.geologist;
   const composition = input.compositionEvidence;
+  const geologist = matrix.units.find((row) => row.unit === 'geologist');
   const compositionProblems = [];
   if (compositionRequired) {
-    if (!composition || composition.kind !== 'shaleyeah.compositions/v1' || composition.status !== 'passed' || !identity(composition, input) ||
+    if (!composition || composition.kind !== 'shaleyeah.compositions/v1' || composition.status !== 'passed' || !identity(composition, input, geologist) ||
         !unique(composition.scenarios, 'id') || composition.scenarios.length !== scenarios.length ||
         composition.scenarios.some((row) => !scenarios.some((expected) => expected.id === row.id)))
       compositionProblems.push('missing_or_foreign_composition_execution');
@@ -127,11 +128,12 @@ export function collectQualificationEvidence(input, { execute = execFileSync } =
   try {
     const modeEvidence = [];
     let compositionEvidence;
-    for (const unit of input.inventory.filter((unit) => input.plan.units[unit.unit])) {
+    for (const unit of input.inventory.filter((unit) => input.plan.e2e[unit.unit])) {
+      const { artifacts } = matrix.units.find((row) => row.unit === unit.unit);
       for (const prefix of unit.artifactPrefixes) {
         const destination = path.join(directory, prefix);
         execute('gh', ['run', 'download', String(input.runId), '--repo', input.repository,
-          '--name', `${prefix}-${input.runId}-${input.runAttempt}`, '--dir', destination],
+          '--name', artifacts.find(({ name }) => name.startsWith(`${prefix}-`)).name, '--dir', destination],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1024 * 1024 });
         const read = (name) => readExecutionReport(destination, name);
         // The reference has separate native and extraction artifacts; mode receipts

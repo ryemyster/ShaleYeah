@@ -54,7 +54,7 @@ Versioned capability IDs will be published in #568.
 
 | Employee | Agent package | Current tool-server evidence | Adoption owner |
 | --- | --- | --- | --- |
-| Geologist | [geologist](../agents/geologist/README.md) | [geowiz](../servers/geowiz/src/index.ts): `process_well_logs`, `analyze_formation`, `assess_quality` (LAS 2 only; other formats return `unsupported_capability`, #852) plus review/save tools | #671–#674, #813 |
+| Geologist | [geologist](../agents/geologist/README.md) | [geowiz](../servers/geowiz/src/index.ts): `process_well_logs`, `analyze_formation`, `assess_quality` for LAS, `review_dataset` for [other formats](../servers/geowiz/docs/FORMATS.md), plus review/save tools | #671–#674, #813 |
 | Reservoir Engineer | [reservoir-engineer](../agents/reservoir-engineer/README.md) | [curve-smith](../servers/curve-smith/src/index.ts): source discovery/read, `calculate_forecast`, `compare_forecasts`, `draft_forecast`, exact review/status and `record_forecast`; source-independent `generate_type_curve`/`calculate_eur` | #681 |
 | Economist | [economist](../agents/economist/README.md) | [econobot](../servers/econobot/src/index.ts): explicit cash-flow calculation, source-linked scenarios and exact private human review | #680 |
 | Risk Analyst | [risk-analyst](../agents/risk-analyst/README.md) | [risk-analysis](../servers/risk-analysis/src/index.ts): source-bound joint-scenario appraisal and exact human review | #682 |
@@ -103,13 +103,14 @@ are separate composition choices governed by #568, #572 and #573.
 
 ### Geologist
 
-- **Skills:** [LAS quality review, formation analysis and review preparation](../agents/geologist/docs/HOW_IT_WORKS.md#skills) (#820). Other roles add theirs in their own Harden issues.
+- **Skills:** [LAS quality review, formation analysis, dataset review and review preparation](../agents/geologist/docs/HOW_IT_WORKS.md#skills) (#820). Other roles add theirs in their own Harden issues.
 - **Job and workflow:** Validate well identity, logs and spatial references; identify gaps; compare formation interpretations; prepare a sourced geological interpretation for review. Seismic or petrophysical work requires the corresponding evidence and expertise, rather than assuming one generic model covers every discipline.
 - **Required inputs:** Assignment and asset/well IDs; permitted log or geological records; depth units and datum; curve meanings and null markers; source revision. **Optional:** Seismic excerpts, formation tops, core measurements, maps and reviewed offset interpretations.
 - **Output and handoffs:** Input-quality findings, interpretation alternatives, supporting intervals/maps, uncertainty and missing evidence to Reservoir, Drilling and Risk. Return data defects to QA and evidence requests to Research.
 - **Own context:** Well/formation identifiers, curve dictionary, depth corrections, coordinate reference system, raw-versus-corrected revisions, interpretation rationale and reviewer decisions. Do not mix an offset's assumptions into the subject well without labeling them.
-- **Sources and hooks:** Operator LAS files and metadata first; [S01](#s01-open-well-log-parsers), optional [S02](#s02-volve-study-data) and [S10](#s10-proprietary-geoscience). Energistics formats [S08](#s08-energistics-interchange) are optional version-specific inputs. The three deeper candidates below define the file, study-data and internal-system paths.
+- **Sources and hooks:** Operator LAS files and metadata first, and [public maps, tables and feeds](../servers/geowiz/docs/FORMATS.md#public-sources); [S01](#s01-open-well-log-parsers), optional [S02](#s02-volve-study-data) and [S10](#s10-proprietary-geoscience). Energistics formats [S08](#s08-energistics-interchange) are optional version-specific inputs. The three deeper candidates below define the file, study-data and internal-system paths.
 - **Configurable evaluation:** Unit/null fidelity, well/interval matching, source-supported assertions, missing-data disclosure, reviewer agreement and required-tool behavior. Deterministic parser checks complement a geologist's rubric; factual accuracy cannot be replaced by confident prose.
+- **Policy approval:** Saving a private finding may be approved by an [owner's policy](../servers/geowiz/docs/AUTONOMY.md) (#831). Every other role's save still needs a person until its own issue declares it.
 - **Human decisions:** Approve source corrections, geological assumptions, interpretation and any promotion to reusable knowledge. Design, reserves and capital approvals remain with their owners. A correction creates a new revision and invalidates approval of the old one.
 - **Unresolved validation:** Geologist/petrophysicist supplies labeled intervals, acceptable interpretations, curve/unit tolerances and permitted examples. Seismic scope and cross-basin applicability require separate evidence. Owner #671–#674.
 
@@ -520,10 +521,8 @@ review for comprehension; preserve source fidelity and required disclosures.
 
 **Assignment:** An operator asks for a reviewed interpretation from supplied
 logs. **Format:** LAS 1.2/2.0 first, accompanied by CSV well/curve metadata and
-an optional agreed GIS file. The registered Geowiz
-[`process_well_logs`](../servers/geowiz/src/index.ts) already declares LAS/DLIS/WITSML
-inputs; that declaration alone does not certify all parser/version behavior.
-Compare existing parsing against S01 before keeping, replacing or wrapping it.
+an optional agreed GIS file. [Formats and public data](../servers/geowiz/docs/FORMATS.md)
+says what Geowiz reads today, DLIS, WITSML and SEG-Y included.
 
 **Boundary:** #670 owns the restricted operator-file adapter; #671 owns Geowiz
 normalization and evidence output. Resolve a permitted artifact ID under a
@@ -621,9 +620,9 @@ The [delivery ledger](mvp-release-plan.md) retains the sequential order.
 | Evidence or open question | Keep / change / cut decision | Owner and required evidence |
 | --- | --- | --- |
 | Original four TypeScript employee implementations replaced by their owning migrations | Native role factories use installed helpers; displaced employee source, configuration, tests and generated artifacts are deleted | #541/#542/#680/#681 replace employee surfaces; #576 inventories callers, #692 performs final shared-runtime/API deletion |
-| [Title ownership](../servers/title/src/tools/ownership.ts) estimates interests from description/basin or model output | Replace unsupported estimates as ownership facts; retain verifiable arithmetic under supplied terms | #685: instrument-backed interests, missing-chain and conflicting-record cases; cut displaced guesses |
+| Title ownership (code since removed) estimated interests from description/basin or model output | Replace unsupported estimates as ownership facts; retain verifiable arithmetic under supplied terms | #685: instrument-backed interests, missing-chain and conflicting-record cases; cut displaced guesses |
 | [QA tool](../servers/qa-server/README.md) replaces unobserved estimates in #716 | Source/profile/version-linked rule results, actual denominators and explicit untested/error states; professional/operator and employee qualification remain separate | #538 charter; #716 observed server checks before #542 employee adoption; expert labels and actual operator evidence remain required |
-| [Research evidence](../servers/research/src/tools/research-evidence.ts) binds captured source quotes and exposes gaps | #709 removes generic competitor/source/market defaults, retains collection/parsing and separates unverified interpretation; no source-count confidence | #688: qualify the employee's source access, context, actual output and exact review/resume boundaries |
+| Research evidence (code since replaced) bound captured source quotes and exposed gaps | #709 removes generic competitor/source/market defaults, retains collection/parsing and separates unverified interpretation; no source-count confidence | #688: qualify the employee's source access, context, actual output and exact review/resume boundaries |
 | [Reporter source](../servers/reporter/src/index.ts) includes decision synthesis and fallback narrative | Retain draft/report transforms that reconcile inputs; require source/revision links and remove unsupported decision authority | #541/#675/#690: faithful reporting, conflict retention, approved authority split |
 | All employees need private context and controlled shared handoffs | Specify lifecycle; persist/retrieve bounded references rather than every employee receiving a global transcript | #568/#571/#672 and role adoption: isolation, staleness, retention, restart and reviewed promotion |
 | Connector availability, rights, errors and schema versions are not guaranteed by source links | Implement a shared connector boundary and operator-file path first; defer entitled vendor adapters | #670/#671 and role adoption: permitted fixture, provenance, missing/denied/malformed/stale cases |

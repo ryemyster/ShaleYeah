@@ -27,6 +27,7 @@ import {
 	wrapWithGuiUrl,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
+import { createDatasetTool } from "./dataset-review.js";
 import { annotateLAS } from "./formation-synthesis.js";
 import { ReviewError, type ReviewWorkflow, reviewCandidateSchema, reviewExecutionSchema } from "./review-workflow.js";
 import { createFileSourceAudit, loadSourceBinding } from "./source-config.js";
@@ -68,7 +69,7 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 		tools: [
 			sourceTool(
 				"analyze_formation",
-				"Review approved unwrapped LAS 2 observations and supplied density assumptions; unknown geology stays unmeasured",
+				"Review approved LAS 1.2 or 2.0 observations and supplied density assumptions; unknown geology stays unmeasured",
 				z.object({
 					filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
 					formations: z.array(z.string()).optional().describe("Target formations"),
@@ -176,6 +177,7 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 					return assessDataQuality(args);
 				},
 			),
+			createDatasetTool(options),
 			ServerFactory.createAnalysisTool(
 				"save_finding",
 				"Execute one exact human-reviewed private finding save. Requires a current server-issued grant; an ADK confirmation boolean cannot authorize this command. Exact retry returns its recorded outcome.",
@@ -278,7 +280,7 @@ export function assessDataQuality(args: {
 }
 
 // LAS well-log review. The connector runtime has already verified that the source
-// is an approved LAS artifact; other formats return only through reviewed adapters (#852).
+// is an approved LAS artifact; maps, tables and feeds go through `review_dataset` (#852).
 export function processLASWellLog(args: { filePath: string }) {
 	const las = parseLASFile(args.filePath);
 	const inputReview = reviewLAS(las);

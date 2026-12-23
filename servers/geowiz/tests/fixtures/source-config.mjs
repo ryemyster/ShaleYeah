@@ -16,3 +16,16 @@ export async function sourceConfig(file, principal) {
 	config.sources[0].evidence.asOf = now.toISOString();
 	return config;
 }
+
+/** The same declaration in configuration 0.2.0, which every format but LAS and CSV needs. */
+export async function pluggableSourceConfig(file, principal, format, units) {
+	const { adapterRef: _adapter, workspaceRoot, credentialRef: _none, ...shared } = await sourceConfig(file, principal);
+	Object.assign(shared.sources[0], { format, units });
+	return {
+		...shared,
+		contractVersion: "0.2.0",
+		manifest: { ...shared.manifest, contractVersion: "0.2.0", formats: [format] },
+		transport: { ref: { id: "operator-file", version: "0.1.0" }, settings: { workspaceRoot } },
+		auth: null,
+	};
+}

@@ -11,16 +11,25 @@ test("LAS validation reports header units, preserves zero and does not reinterpr
 		{ field: "DEPT", unit: "FT", origin: "header" },
 		{ field: "GR", unit: "GAPI", origin: "header" },
 	]);
-	assert.deepEqual(lasFormat.parserRef, { id: "las-shape", version: "0.1.0" });
+	assert.deepEqual(lasFormat.parserRef, { id: "las-shape", version: "0.2.0" });
+});
+test("LAS 1.2, wrapped logs and a curve without a unit are accepted as they are", () => {
+	const inspect = (text: string) => lasFormat.inspect(Buffer.from(text), source);
+	const units = inspect(las);
+	assert.deepEqual(inspect(las.replace("2.0", "1.2")), units);
+	assert.deepEqual(inspect(las.replace("2.0", "1.20")), units);
+	const wrapped = las.replace("NO", "YES").replace("0 12\n1 13\n", "0\n12\n1\n13\n");
+	assert.deepEqual(inspect(wrapped), units);
+	assert.throws(() => inspect(wrapped.replace("13\n", "")), /Invalid LAS row/, "a cut depth");
+	assert.deepEqual(inspect(las.replace("GR.GAPI", "GR.")), [units[0]]);
 });
 test("unsupported, malformed and unit-conflicting LAS fails before domain processing", () => {
 	for (const text of [
 		las.replace("2.0", "3.0"),
-		las.replace("NO", "YES"),
+		las.replace("NO", "MAYBE"),
 		las.replace("~Well", "~Other"),
 		las.replace("GR.GAPI", "GR"),
 		las.replace("GR.GAPI", "DEPT.GAPI"),
-		las.replace("GR.GAPI", "GR."),
 		las.replace("0 12", "0 bad"),
 		las.replace("0 12", "0"),
 		las.replace("~ASCII", "~Other"),

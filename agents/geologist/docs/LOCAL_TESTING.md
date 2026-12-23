@@ -156,7 +156,7 @@ uv run --locked python tests/eval/run_fixture_evals.py \
   --baseline tests/eval/fixtures/baseline-reports.json --code-revision <tested-sha>
 ```
 
-This compares seven public source/policy fixtures with committed baseline
+This compares eight public source/policy fixtures with committed baseline
 receipts and writes metadata only. Missing inputs, changed hashes/versions or
 regressions exit with failure. The approved JSON policy controls score-drop
 limits and records review evidence. CI and release packaging use this command;

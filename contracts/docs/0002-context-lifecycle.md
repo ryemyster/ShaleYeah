@@ -256,7 +256,14 @@ the exact approved revision from the review system's packet; the employee can on
   finds the right work when people use its words and misses paraphrases. A vector adapter needs
   a better result on the same kind of corpus, and on an operator's own findings.
 
-Memory shared between employees is #833. Lessons from reviewer corrections are #826.
+Memory shared between employees is #833.
+
+## Implementation: lessons (#826)
+
+`shaleyeah_employee.learning` proposes a lesson when a reviewer made the same correction on two
+tasks. An approved lesson is advice in the same memory: it is listed in `workingArtifactRefs` as
+`lesson.<id>`, never as evidence or shared knowledge, and earlier answers do not depend on it.
+Lessons cannot change scopes or authority. Skill edits follow the package's review and release.
 
 ## Framework mapping and reference evidence
 

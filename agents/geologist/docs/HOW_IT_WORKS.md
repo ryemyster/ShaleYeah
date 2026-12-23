@@ -16,20 +16,22 @@ The Geologist agent is the reasoning layer for geological diligence. It decides 
 | Piece | What it does |
 |-------|--------------|
 | Geologist agent | ADK/Python reasoning, tool choice, instructions, and eval behavior |
-| Geowiz server | TypeScript MCP backend that reads approved LAS 2 well logs and saves human-approved findings |
+| Geowiz server | TypeScript MCP backend that measures approved LAS well logs, describes other approved files, and saves human-approved findings |
 
 This split is intentional. Agents are ADK/Python. Servers may remain TypeScript/pnpm.
 
 ## Skills
 
 The instruction says who the Geologist is and what always applies: measurements come only from
-tool results, only LAS 2 is supported, and only the enrolled reviewer can approve. The steps for
+tool results, only LAS logs are analyzed, other files are described but never interpreted, and
+only the enrolled reviewer can approve. The steps for
 each kind of task are in skills, and only the one that a task needs is read.
 
 | Skill | Used for |
 | --- | --- |
 | [las-quality-review](../app/skills/las-quality-review/SKILL.md) | Coverage, missing samples, units and depth range of a well log |
 | [formation-analysis](../app/skills/formation-analysis/SKILL.md) | Measurements for a named formation, and what the log cannot establish |
+| [dataset-review](../app/skills/dataset-review/SKILL.md) | What a map, table, database, feed, DLIS or WITSML log, or SEG-Y file holds, and what is missing |
 | [review-preparation](../app/skills/review-preparation/SKILL.md) | Preparing, following and finishing a human review |
 
 To change one, edit the text, raise its version and run

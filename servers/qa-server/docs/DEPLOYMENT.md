@@ -1,6 +1,6 @@
 # Deployment
 
-Build and run the TypeScript MCP server with Node >=22.13. The README shows
+Build and run the TypeScript MCP server with Node >=26. The README shows
 repository setup. The standalone check exports the QA package plus its declared
 SDK and contract archives, installs a clean source copy, and installs the
 production package separately. It does not depend on another employee package.

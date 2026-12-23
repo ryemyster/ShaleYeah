@@ -90,7 +90,7 @@ uv run --project evaluations --locked python servers/geowiz/scripts/check-contai
   --bundle /tmp/shale-reference-bundle --report /tmp/reference-containers.json
 ```
 
-The harness resolves Python 3.12 and Node 22 base tags to immutable digests and
+The harness resolves Python 3.12 and Node 26 base tags to immutable digests and
 passes those digests into the recipes. The report records bases, built image IDs,
 architecture, declared user, code revision, artifact/lock hashes and actual
 outcomes. Missing Docker, failed builds or failed behavior block; they are never
