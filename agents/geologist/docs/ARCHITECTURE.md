@@ -9,10 +9,11 @@
 | `agents-cli-manifest.yaml` | agents-cli project marker for this package |
 | `.agents-cli-spec.md` | reference-pair spec and package boundary |
 | `pyproject.toml` | Python ADK dependencies |
-| `app/agent.py` | ADK `root_agent`, instructions, model choice, and tool registration |
+| `app/agent.py` | Instruction, tools and the `EmployeeRole` declaration. The installed employee runtime adds the model, limits, events and context |
 | `app/geowiz_mcp.py` | Geowiz role mappings/configuration using installed `shaleyeah-mcp-client` |
 | `app/working_context.py` | Role-local SQLite catalog, canonical records, dependency invalidation and bounded selection |
-| `app/context_runtime.py` | Native ADK session/runner binding and current-source dispatch gate |
+| `app/context_runtime.py` | Binds the role to the installed runtime, which owns sessions and the current-source dispatch gate |
+| `app/service.py` | Starts the role with the shared service launcher |
 | `tests/` | pytest shape/result-boundary tests plus ADK eval dataset/config |
 | `servers/geowiz` | independent TypeScript MCP backend |
 

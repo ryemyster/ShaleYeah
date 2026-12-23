@@ -1,12 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "app/agent.py",
-			"rule": "PLR0913",
-			"symbol": "create_geologist_agent",
-			"score": 6
-		},
-		{
 			"file": "app/eval_adapter.py",
 			"rule": "PLR0913",
 			"symbol": "observe_adk_run",

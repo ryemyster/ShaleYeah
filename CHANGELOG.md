@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Shared agent wiring (#1054):** one function builds an agent with its limits, events and context, and one launcher starts any agent as a service. The Geologist uses both, and its own copies are gone. The other agents switch in their milestones.
+
 - **Current Claude models (#1063):** servers that write their own analysis no longer force a tool, which Claude refuses from Opus and Sonnet 5.5 and Fable 5.1. An answer that was cut off or refused never counts as a result.
 
 - **Safer Python libraries (#1061):** the Python packages had never been checked for known vulnerabilities. Eleven that we ship had some, three of them critical. All are updated, together with ADK 2.17.1, and none is left. The weekly run now checks every npm and Python library.

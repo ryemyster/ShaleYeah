@@ -19,13 +19,14 @@ import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.server.lowlevel import Server
+from shaleyeah_employee.service.launcher import file_credential
+from shaleyeah_employee.tool_bindings import load_employee_tool_bindings
 from shaleyeah_mcp import MCPClientConfig, describe_tools, tool_digest
 from test_provider_journey import REPO, fixture_reply, protected_geowiz, reference, source_hash
-from test_service import JANE, private
+from test_service import JANE, load_service, private
 from test_working_context import policy
 
 from app.model_provider import native_adapter
-from app.service import attached_tools, load_service
 
 LAS = str(REPO / "servers/geowiz/tests/sample-files/sample.las")
 QUESTION, ANSWER = "What does the approved log cover?", "It runs to 8410 FT. The interpretation is unreviewed."
@@ -232,7 +233,7 @@ async def test_the_geologist_uses_its_own_geowiz_and_an_attached_server_in_one_c
         operator = Operator(tmp_path, source["scope"], source["taskRevision"])
         file = await bindings(tmp_path, offsets)
         options = {"backend_config": backend, "adapter_factory": native,
-                   "tool_bindings": attached_tools(file, config, {})}
+                   "tool_bindings": load_employee_tool_bindings(file, config.agent["owner"], file_credential)}
 
         async with geologist(operator, config, options) as client:
             async def ask(text):

@@ -2,18 +2,20 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import httpx
 import pytest
+from shaleyeah_employee.service import launcher
 from shaleyeah_employee.service.conversations import Caller
-from shaleyeah_mcp import MCPClientConfig, MCPClientError
 from test_context_runtime import model_config, offline
 from test_working_context import SCOPE, policy, records
 
+from app.context_runtime import GeologistRuntime
 from app.model_provider import native_adapter
-from app.service import load_service, review_requests
 
+load_service = partial(launcher.load_service, GeologistRuntime)
 JANE = Caller("geologist.jane")
 
 
@@ -114,26 +116,6 @@ async def test_approve_this_for_me_reaches_neither_the_save_nor_geowiz(tmp_path,
 
 
 @pytest.mark.asyncio
-async def test_review_requests_come_from_geowiz_and_an_outage_is_reported():
-    async def token():
-        return "fixture"
-
-    backend = MCPClientConfig(endpoint="https://geowiz.invalid/mcp", credential=token)
-    receipt = {"reviewId": "review-1", "state": "awaiting-review", "packetDigest": "a" * 64}
-
-    async def answer(config, name, arguments):
-        assert (config, name, arguments) == (backend, "get_review_status", {})
-        return {"isError": False, "structuredContent": {"success": True, "analysis": receipt}}
-
-    async def outage(config, name, arguments):
-        raise MCPClientError("backend_unavailable", "retryable")
-
-    assert await review_requests(backend, client=answer)("task") == [receipt]
-    with pytest.raises(MCPClientError):
-        await review_requests(backend, client=outage)("task")
-
-
-@pytest.mark.asyncio
 async def test_the_published_examples_work_once_the_paths_are_filled_in(tmp_path):
     examples = Path(__file__).resolve().parents[1] / "examples"
     for name in ("service.json", "tasks.json", "context-policy.json"):
@@ -149,22 +131,19 @@ async def test_the_published_examples_work_once_the_paths_are_filled_in(tmp_path
 
 
 def test_the_service_needs_its_settings_and_a_model(monkeypatch):
-    from app import service
-
     monkeypatch.delenv("GEOLOGIST_SERVICE_CONFIG_FILE", raising=False)
     monkeypatch.delenv("GEOLOGIST_MODEL_CONFIG_FILE", raising=False)
     with pytest.raises(SystemExit, match="GEOLOGIST_SERVICE_CONFIG_FILE"):
-        service.main()
+        launcher.launch(GeologistRuntime)
 
 
-def test_attached_tools_need_a_safe_file_for_this_employee(tmp_path):
-    from shaleyeah_employee.tool_bindings import ToolBindingError
-
-    from app.service import attached_tools
-
-    config = model_config("gemini")
-    empty = {"version": "0.1.0", "revision": "r1", "owner": config.agent["owner"], "servers": []}
-    assert attached_tools(private(tmp_path, "tools.json", empty), config, {})
-    other = {**empty, "owner": {**config.agent["owner"], "employeeId": "economist"}}
-    with pytest.raises(ToolBindingError):
-        attached_tools(private(tmp_path, "tools.json", other), config, {})
+@pytest.mark.asyncio
+async def test_the_documented_credential_settings_reach_the_model_and_geowiz(tmp_path, monkeypatch):
+    monkeypatch.delenv("GEOWIZ_MCP_ACCESS_TOKEN_FILE", raising=False)
+    settings = {"version": "0.1.0", "auditFile": str(tmp_path / "credential-audit.jsonl")}
+    monkeypatch.setenv("GEOLOGIST_CREDENTIAL_CONFIG_FILE", private(tmp_path, "credentials.json", settings))
+    bearer = "file:" + private(tmp_path, "bearer", "geowiz-bearer-fixture")
+    monkeypatch.setenv("GEOWIZ_MCP_ACCESS_TOKEN_REF", bearer)
+    options = GeologistRuntime.role.credential_options(model_config("gemini"))
+    assert await options["backend_config"].credential() == "geowiz-bearer-fixture"
+    assert "resolve_credential" in options
