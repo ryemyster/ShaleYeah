@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: update the locked libraries to versions without known vulnerabilities.
+
 - #852: a Geologist profile may expect `review_geowiz_dataset`.
 
 - #1021: `evidence.freshness` takes an optional `maxWellLogAgeSeconds` that applies to LAS sources only, and `TrustedEvalPolicy` has `max_well_log_age_seconds`. Only the Geologist's role is trusted with more than one year by default.

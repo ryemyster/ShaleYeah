@@ -28,9 +28,9 @@ from app.model_provider import (
     read_private_config,
 )
 
-ADK_VERSION = "2.4.0"
+ADK_VERSION = "2.17.1"
 AGENTS_CLI_VERSION = "1.3.1"
-VERTEX_VERSION = "1.160.0"
+VERTEX_VERSION = "2.13.0"
 
 
 def observe_adk_run(

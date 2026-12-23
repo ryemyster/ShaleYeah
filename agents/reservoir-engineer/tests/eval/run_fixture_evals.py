@@ -28,7 +28,7 @@ CANDIDATE = {
     "id": "fixture.reservoir",
     "version": "r1",
     "model": {"provider": "fixture", "id": "forecast-reference", "revision": "r1"},
-    "runtime": {"id": "google-adk", "version": "2.4.0"},
+    "runtime": {"id": "google-adk", "version": "2.17.1"},
     "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
     "qualification": "fixture",
 }

@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Safer Python libraries (#1061):** the Python packages had never been checked for known vulnerabilities. Eleven that we ship had some, three of them critical. All are updated, together with ADK 2.17.1, and none is left. The weekly run now checks every npm and Python library.
+
 - **Agent guide (#1053):** [one page](docs/agent-guide.md) says how to bring an agent to the Geologist's standard: what is shared, what the agent adds, in which order, and when it is done.
 
 - **Fewer CI runs (#1049):** a change to shared code checks the Geologist, which uses all of it, instead of all fourteen roles. Library and CI changes still check every role. Files that an earlier run tested are not tested again, also when a merge comes before that run has finished. A pull request that breaks a delivery rule stops before anything else starts. Editing a pull request's description no longer restarts its checks, and Dependabot no longer restarts its open updates after every merge.
@@ -18,7 +20,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Node 26:** CI, containers and packages use Node 26. Older versions are no longer supported. The version is set once, in `.nvmrc`.
 
-- **Safer dependencies:** the packages we ship had 62 known vulnerabilities, two of them critical, almost all through libraries of libraries. One moderate one is left, in the web adapter of the official MCP library, which does not allow the fixed version yet. An unused MCP package that Google's library brought along is gone.
+- **Safer dependencies:** the npm packages we ship had 62 known vulnerabilities, two of them critical, almost all through libraries of libraries. One moderate one is left, in the web adapter of the official MCP library, which does not allow the fixed version yet. An unused MCP package that Google's library brought along is gone.
 
 - **Milestone 08 clean-up:** the delivery plan, architecture and topology pages now cover the Geologist milestone. A review of the code that it changed found one unused type, which is removed.
 

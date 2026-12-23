@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. No interface changes.
+
 - #1039: remove `Reference.as_dict`, which only a test used.
 
 - #1021: a context policy can allow sources of up to 100 years old (`maxSourceAgeSeconds`). It was about three years.

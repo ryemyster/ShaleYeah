@@ -7,15 +7,15 @@ license = "Apache-2.0"
 dependencies = [
   "shaleyeah-contracts==0.3.0",
   "rfc8785==0.1.4",
-  "google-genai==2.11.0",
+  "google-genai==2.34.0",
   "shaleyeah-mcp-client==0.3.0",
   "shaleyeah-evaluations==0.3.0",
 ]
 
 [project.optional-dependencies]
 adk = [
-  "google-adk[db,gcp]==2.4.0",
-  "google-cloud-aiplatform==1.160.0",
+  "google-adk[db,gcp]==2.17.1",
+  "google-cloud-aiplatform==2.13.0",
   "anthropic==1.13.0",
   "httpx2==2.13.1",
   "sqlalchemy[asyncio]==2.1.4",

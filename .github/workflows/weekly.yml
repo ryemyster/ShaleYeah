@@ -7,13 +7,30 @@ on:
     - cron: '17 6 * * 1'
 
 permissions:
-  actions: write
+  contents: read
 
 jobs:
+  known-vulnerabilities:
+    name: Check the libraries for known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: develop
+      - uses: ./.github/actions/install-uv
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - run: bash scripts/audit-libraries.sh
+
   full-run:
     name: Run every role end to end on develop
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}

@@ -153,7 +153,7 @@ Concurrent exact retries return the same result. Interruption before commit
 rolls all of them back; restart reads the durable checkpoint. This guarantee is
 for this local SQLite save, not arbitrary external systems or replicas.
 
-Native pinned ADK 2.4.0 SQLite pause/resume passes an offline restart control.
+Native pinned ADK 2.17.1 SQLite pause/resume passes an offline restart control.
 [ADK documentation](https://adk.dev/tools-custom/confirmation/#known-limitations)
 still marks confirmation experimental and DatabaseSessionService unsupported.
 Our durable business approval is independent of that observed UI behavior.

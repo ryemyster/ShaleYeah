@@ -144,7 +144,7 @@ async def test_portable_evaluation_outcome_keeps_profile_hash_and_observed_revie
     candidate = {
         "id": "fixture.gemini", "version": "r1",
         "model": {"provider": "gemini", "id": "fixture-model", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "agents-cli", "version": "1.3.1"}, "qualification": "fixture",
     }
     profile = performance()

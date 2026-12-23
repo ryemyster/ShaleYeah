@@ -81,7 +81,7 @@ changing a library version alone does not change its selected protocol era.
 | MCP tool protocol | `2026-07-28`, self-contained requests; stdio and Streamable HTTP | #722 owns actual modern client/server, protected workflow and extraction receipts; initialized legacy protocols and optional extensions are not selected |
 | TypeScript MCP | [sdk/package.json](../../sdk/package.json) pins server/client 2.6.0 and Node adapter 2.1.3; [workspace lock](../../pnpm-lock.yaml) records exact dependencies | Explicit modern serving/client options required; supported SDK legacy modes do not qualify our profile |
 | Python MCP callers | [client metadata](../../sdk/python/pyproject.toml) pins MCP 2.4.0 and HTTPX2 2.13.1; all fourteen ADK/Python employees declare client 0.3.0 directly or through installed employee helpers and use shared connection configuration | Connection compatibility does not qualify a job; each adoption issue must establish its own source/context/review, independent operation and job-quality proof |
-| Reference ADK | Same Geologist lock resolves `google-adk` 2.4.0 | ADK is our authoring choice, not a requirement imposed on external employees |
+| Reference ADK | Same Geologist lock resolves `google-adk` 2.17.1 | ADK is our authoring choice, not a requirement imposed on external employees |
 | A2A | Deferred: no configured `RemoteA2aAgent`/`to_a2a` path or `a2a-sdk` in the reference lock | No A2A transport/version is certified by this PR |
 
 [MCP's official 2026-07-28 migration guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28)
@@ -93,8 +93,8 @@ No existing receipt is relabeled as modern protocol evidence.
 
 [A2A 1.0.0](https://a2a-protocol.org/v1.0.0/specification/) provides discovery,
 task/artifact operations and interrupted states. Its wire version is `1.0`;
-its part/interface format differs from 0.3. The installed ADK 2.4.0 distribution
-metadata declares optional `a2a-sdk>=0.3.4,<0.4` under the `a2a` extra, which this
+its part/interface format differs from 0.3. The installed ADK 2.17.1 distribution
+metadata declares optional `a2a-sdk>=0.3.4,<2` under the `a2a` extra, which this
 reference package does not install. [ADK's A2A documentation](https://adk.dev/a2a/)
 labels the integration experimental. Therefore selecting ADK does not establish
 A2A 1.0 compatibility. A future owner must pin a compatible implementation and
