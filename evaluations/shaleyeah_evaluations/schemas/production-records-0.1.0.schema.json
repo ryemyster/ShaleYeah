@@ -79,6 +79,7 @@
               "type": "object",
               "properties": {
                 "status": { "enum": ["approved", "rejected", "revision-requested"] },
+                "approver": { "enum": ["person", "policy"] },
                 "decidedAt": { "$ref": "#/$defs/time" },
                 "measurements": {
                   "type": "object",
@@ -90,7 +91,7 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["status", "decidedAt", "measurements"],
+              "required": ["status", "approver", "decidedAt", "measurements"],
               "additionalProperties": false
             }
           ]

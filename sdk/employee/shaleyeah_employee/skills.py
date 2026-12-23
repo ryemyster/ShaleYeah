@@ -208,7 +208,15 @@ class _LoadSkill(BaseTool):
         )
 
 
-def _write_lock(root: Path) -> None:
+def installed_skill(root: Path, name: str) -> InstalledSkill:
+    """One skill of a role's skills folder, if the whole folder still matches its lock."""
+    skills = _load_all(root)
+    if _lock(skills) != _read_lock(root) or name not in skills:
+        raise SkillError()
+    return skills[name]
+
+
+def write_skill_lock(root: Path) -> None:
     """Record reviewed skills. Changed text needs a new version, or old records would name it."""
     skills = _load_all(root)
     earlier = _read_lock(root)["skills"] if (root / LOCK_FILE).exists() else {}
@@ -226,7 +234,7 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     try:
         if options.action == "lock":
-            _write_lock(options.folder)
+            write_skill_lock(options.folder)
         elif _lock(_load_all(options.folder)) != _read_lock(options.folder):
             raise SkillError()
         return 0

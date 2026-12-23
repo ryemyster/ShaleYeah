@@ -25,9 +25,9 @@ def texts(skill):
 
 
 def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
-    assert set(SKILLS) == {"las-quality-review", "formation-analysis", "review-preparation"}
+    assert set(SKILLS) == {"las-quality-review", "formation-analysis", "dataset-review", "review-preparation"}
     assert root_agent.instruction == INSTRUCTION
-    for rule in ("unsupported_capability", "only the enrolled reviewer", "Only approved LAS 2"):
+    for rule in ("unsupported_capability", "only the enrolled reviewer", "Only approved LAS 1.2 and 2.0", "described, never interpreted"):
         assert rule in INSTRUCTION
     assert "_geowiz_" not in INSTRUCTION, "Steps that name tools belong in a skill"
 

@@ -12,3 +12,11 @@ allowBuilds:
   esbuild: true
   protobufjs: false
   ssh2: false
+# Patched versions that the parent packages already allow, and one package that nothing loads.
+overrides:
+  '@google/genai>@modelcontextprotocol/sdk': '-'
+  '@hono/node-server@^1.19.0': '^1.19.20'
+  'cross-spawn@^7.0.0': '^7.1.1'
+  'fast-uri@^3.0.0': '^3.1.9'
+  'hono@^4.0.0': '^4.13.26'
+  'ws@^8.0.0': '^8.23.0'

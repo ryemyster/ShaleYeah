@@ -6,6 +6,20 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Safer dependencies:** the packages we ship had 62 known vulnerabilities, two of them critical, almost all through libraries of libraries. One moderate one is left, in the web adapter of the official MCP library, which does not allow the fixed version yet. An unused MCP package that Google's library brought along is gone.
+
+- **Milestone 08 clean-up:** the delivery plan, architecture and topology pages now cover the Geologist milestone. A review of the code that it changed found one unused type, which is removed.
+
+- **More well logs, and seismic (#1034):** the Geologist measures LAS 1.2 and wrapped LAS logs, and accepts real files that it used to refuse for one curve without a unit, a repeated header item or a rounding difference. Of 1,561 public Kansas logs, 1,556 now work. It also describes DLIS and WITSML logs and SEG-Y seismic, without interpreting them.
+
+- **Maps, tables, databases and feeds (#852):** the Geologist can now describe approved GeoJSON, shapefile, GeoPackage, KML, Excel, Access, text-table and RSS or Atom files: what they hold, where, in which units, and what is missing. It never interprets them. The [formats and public data guide](servers/geowiz/docs/FORMATS.md) says which formats are in or out and why, where public geological data is, and how to get it into Geowiz.
+
+- **Old well logs (#1021):** an operator can allow well logs of up to 100 years old, with their true date. It works only for a connector that reads nothing but LAS files, because prices, forecasts and title records do go out of date. The usual limit stays one year unless the operator changes it. The review shows the age of every source.
+
+- **Owner's policies (#831):** an owner can let a policy approve routine private findings, instead of a person each time. It needs current qualification and can also require fresh sources, limits on values, a daily maximum and a good scorecard. A stop switch takes effect at once, also for approvals that were not used yet, and a person can undo any of them later. Commitments, bids, filings, publication and deletion always need a person; that is fixed in code. Geowiz is the first server to support it, and nothing changes unless an owner sets it up. See ADR 0005.
+
+- **The Geologist can learn from corrections (#826):** when a reviewer asks for the same change on two tasks, it is proposed as a lesson in the reviewer's own words. It applies only after the reviewer approves it, and can be forgotten. Corrections that disagree are shown together, and neither wins silently. A lesson cannot give authority or count as evidence. A lesson can also become a skill edit, which is blocked if any score gets worse and otherwise goes through normal code review.
+
 - **Scorecards for real work (#834):** see how an employee does on work that people reviewed: approval, rework, review time and faults found later, for each model and skill version. Alerts show a version that got worse, and a gate says `insufficient_evidence` instead of passing on too little data. The records stay on the operator's machine and hold no findings, reasons or questions. The Geologist service and Geowiz's review command supply them; other employees join in their own milestones.
 
 - **The Geologist can remember (#823):** a reviewer can keep an approved finding so that later tasks on the same asset can use it, with its task, review and source revisions. Drafts, chat answers and model output are never remembered, and the employee has no way to add or change a memory. A finding stops being used when its source is revised or no longer allowed, when it expires, or when the reviewer makes the employee forget it. Search is by words for now, and its measured limits are documented. Set `GEOLOGIST_MEMORY_CONFIG_FILE`. The store is shared code; other employees join in their own milestones.

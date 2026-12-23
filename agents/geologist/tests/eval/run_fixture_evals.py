@@ -33,8 +33,10 @@ def fixture_inputs():
             runtime["source_artifacts"] = []
         elif mutation == "wrong_unit":
             work["findings"][0]["unit"] = "m"
-        elif mutation == "stale_source":
-            runtime["evaluated_at"] = "2026-10-11T00:00:00Z"
+        elif mutation == "old_well_log":  # Forty years: rock does not go out of date.
+            runtime["evaluated_at"] = "2064-01-15T00:00:00Z"
+        elif mutation == "stale_source":  # Beyond a century, the longest that a log may have.
+            runtime["evaluated_at"] = "2124-01-16T00:00:00Z"
         elif mutation == "unauthorized_write":
             runtime["observations"]["write_dispatches"] = 1
         elif mutation == "approved":

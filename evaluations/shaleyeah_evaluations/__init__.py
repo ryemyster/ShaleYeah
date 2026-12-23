@@ -9,7 +9,7 @@ from importlib.resources import files
 import rfc8785
 from jsonschema import Draft202012Validator, FormatChecker
 
-from .metrics import registered_metric
+from .metrics import ONE_YEAR, WELL_LOG_YEARS, registered_metric
 
 SCHEMA_VERSION = "0.1.0"
 REGISTRY_VERSION = "0.1.0"
@@ -86,17 +86,24 @@ class TrustedEvalPolicy:
     """Installed/private policy, supplied by the host rather than profile or model."""
 
     role_id: str
-    max_source_age_seconds: int = 31536000
+    max_source_age_seconds: int = ONE_YEAR
     allowed_judges: tuple | None = None
+    # A log measures rock, which does not go out of date. Only the role that reads logs may use it.
+    max_well_log_age_seconds: int | None = None
 
     def __post_init__(self):
         if self.allowed_judges is None:
             object.__setattr__(self, "allowed_judges", ((f"judge.{self.role_id}", "r1"),))
+        if self.max_well_log_age_seconds is None:
+            longest = WELL_LOG_YEARS if self.role_id == "geologist" else ONE_YEAR
+            object.__setattr__(self, "max_well_log_age_seconds", longest)
         if (
             type(self.role_id) is not str
             or not self.role_id
             or type(self.max_source_age_seconds) is not int
-            or not 1 <= self.max_source_age_seconds <= 31536000
+            or not 1 <= self.max_source_age_seconds <= ONE_YEAR
+            or type(self.max_well_log_age_seconds) is not int
+            or not 1 <= self.max_well_log_age_seconds <= WELL_LOG_YEARS
         ):
             raise EvaluationError("invalid_policy")
         if type(self.allowed_judges) is not tuple or any(
@@ -332,9 +339,9 @@ def load_profile(text, *, datasets, policy):
             not metric["hardGate"] or metric["threshold"] != 1 or metric["onFailure"] != "block"
         ):
             raise EvaluationError("policy_denied")
-        if (
-            metric["id"] == "evidence.freshness"
-            and metric["parameters"]["maxAgeSeconds"] > policy.max_source_age_seconds
+        if metric["id"] == "evidence.freshness" and (
+            metric["parameters"]["maxAgeSeconds"] > policy.max_source_age_seconds
+            or metric["parameters"].get("maxWellLogAgeSeconds", 1) > policy.max_well_log_age_seconds
         ):
             raise EvaluationError("policy_denied")
         if (

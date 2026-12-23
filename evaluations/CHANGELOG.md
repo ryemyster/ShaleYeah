@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #852: a Geologist profile may expect `review_geowiz_dataset`.
+
+- #1021: `evidence.freshness` takes an optional `maxWellLogAgeSeconds` that applies to LAS sources only, and `TrustedEvalPolicy` has `max_well_log_age_seconds`. Only the Geologist's role is trusted with more than one year by default.
+
+- #831: review outcomes name the `approver`. Approvals by a policy are counted apart and never raise a score. Add `production.version_of`.
+
+- #826: add `production.compare_versions`, which lists what got worse between two versions on the same cases. A missing case or score counts as worse.
+
 - #834: add `production` with `scorecards`, `gate`, `alerts`, `judge_sampled` and `validate_record`, and the record schema `production-records-0.1.0`. It has no storage and no new dependency.
 
 - #813: the `geologist.tool_boundary` registry accepts only `analyze_geowiz_formation`, `assess_geowiz_quality` and `process_geowiz_well_logs`; a profile cannot expect a call to a removed Geologist tool.

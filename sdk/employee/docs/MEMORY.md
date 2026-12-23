@@ -75,6 +75,8 @@ has expired, or a source licence does not allow it. Delete the packet file after
 | `export NEW_FILE` | Writes what the licences allow to a new private file |
 | `purge` | Deletes what has reached the end of its retention |
 
+Approved [lessons](LEARNING.md) are kept here too, and `forget` removes them the same way.
+
 ## When a memory is not used
 
 Every use checks it again. It is left out when:

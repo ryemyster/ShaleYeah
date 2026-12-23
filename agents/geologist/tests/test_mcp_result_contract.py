@@ -34,6 +34,10 @@ from app import geowiz_mcp
             },
         ),
         (
+            geowiz_mcp.review_geowiz_dataset,
+            {"file_path": "licensed.gpkg", "layer": "wells", "cursor": "page-2", "page_size": 10},
+        ),
+        (
             geowiz_mcp.save_geowiz_finding,
             {
                 "review_id": "review.fixture",
@@ -73,6 +77,8 @@ async def test_role_hooks_preserve_arguments_and_backend_failures(monkeypatch, w
     if "page_size" in arguments:
         assert values["pageSize"] == arguments["page_size"]
         assert values["cursor"] == arguments["cursor"]
+    if "layer" in arguments:
+        assert values["layer"] == arguments["layer"]
 
 
 @pytest.mark.asyncio

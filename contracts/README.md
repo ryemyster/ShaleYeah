@@ -49,8 +49,8 @@ for declarations; it does not create another wire profile.
 Private connector configuration has two versions, and the validator picks by
 `contractVersion`. 0.1.0 names one adapter and a workspace. 0.2.0, in the
 [0.2.0 schema](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json), selects a
-transport and a sign-in provider separately, and adds JSON sources and the `list`
-operation. In TypeScript both are `AnyConnectorConfiguration`.
+transport and a sign-in provider separately, and adds the `list` operation, JSON sources and the
+[geological formats](../connectors/README.md#geological-formats). In TypeScript both are `AnyConnectorConfiguration`.
 
 Source artifact validation binds content-hash/reference identity, time order,
 credential-free logical URI and unique unit fields. Private configuration is
@@ -156,8 +156,8 @@ required fields fail rather than gaining silent defaults.
 ## Versions and compatibility
 
 Employee records and LAS/CSV connector records declare `contractVersion: "0.1.0"`.
-JSON source artifacts explicitly declare `contractVersion: "0.2.0"` and use the
-[JSON-source profile](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json).
+Source artifacts in any other format declare `contractVersion: "0.2.0"` and use the
+[0.2.0 source profile](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json).
 The profile uses the same scope/evidence fields and content-hash semantics; it
 adds no employee fields. Package versions track
 public API releases; each schema profile has its own version. Package 0.3.0

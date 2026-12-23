@@ -29,11 +29,13 @@ from shaleyeah_contracts import validate_contract
 
 from .audit import open_audit
 from .context import (
+    LESSON,
     ContextError,
     _guard,
     _timestamp,
     approved_by,
     canonical,
+    decided_on,
     open_private_database,
 )
 from .model_profiles import read_private_json
@@ -101,7 +103,7 @@ _COMMON = frozenset(
 )
 
 
-def _words(text: str) -> list[str]:
+def key_words(text: str) -> list[str]:
     """Lower-case words without a plural ending, so that `curves` finds `curve`."""
     found = (word for word in re.findall(r"[a-z0-9]+", text.lower()) if word not in _COMMON)
     return [word[:-1] if len(word) > 3 and word.endswith("s") else word for word in found]
@@ -109,8 +111,8 @@ def _words(text: str) -> list[str]:
 
 def rank(query: str, texts: list[str]) -> list[int]:
     """The texts that share a word with the question, best first (the BM25 formula)."""
-    asked = set(_words(query))
-    documents = [Counter(_words(text)) for text in texts]
+    asked = set(key_words(query))
+    documents = [Counter(key_words(text)) for text in texts]
     usual = sum(sum(words.values()) for words in documents) / max(1, len(documents))
     holding = {word: sum(word in words for words in documents) for word in asked}
 
@@ -135,10 +137,10 @@ def _subject(work: dict[str, Any]) -> str:
 
 @dataclass(frozen=True)
 class Remembered:
-    """One finding that may still be used, with the decision that approved it."""
+    """One finding or lesson that may still be used. A finding has the decision behind it."""
 
-    work: dict[str, Any]
-    shared: dict[str, Any]
+    body: dict[str, Any]
+    shared: dict[str, Any] | None
 
 
 class EmployeeMemory:
@@ -162,7 +164,7 @@ class EmployeeMemory:
         self._db.close()
         self._ledger.close()
 
-    def _record(self, operation: str, **details: Any) -> None:
+    def audited(self, operation: str, details: dict[str, Any]) -> None:
         try:
             self._audit({"event": "memory", "operation": operation, **self.owner, **details})
         except OSError:
@@ -174,7 +176,7 @@ class EmployeeMemory:
             self._db.execute("BEGIN IMMEDIATE")
             for statement, values in statements:
                 self._db.execute(statement, values)
-            self._record(operation, **details)
+            self.audited(operation, details)
             self._db.execute("COMMIT")
         except BaseException as error:
             if self._db.in_transaction:
@@ -183,7 +185,7 @@ class EmployeeMemory:
                 raise ContextError("storage_unavailable") from None
             raise
 
-    def _reviewer(self) -> str:
+    def reviewer(self) -> str:
         """The enrolled person at this machine. It is never the employee or a message."""
         person = self.settings["localReviewer"]
         if person["uid"] != os.getuid() or person["subjectId"] not in self.settings["reviewerIds"]:
@@ -211,22 +213,18 @@ class EmployeeMemory:
 
     def remember(self, packet: Any, *, everywhere: bool = False) -> dict[str, str]:
         """Keep the exact work that a reviewer approved, for its asset or for every asset."""
-        reviewer = self._reviewer()
+        reviewer = self.reviewer()
         work, decision = self._approved(packet)
         id, revision = work["artifact"]["id"], work["artifact"]["revision"]
         body = canonical(work)
         digest = hashlib.sha256(body).hexdigest()
         if self._deleted(id, revision):
             raise ContextError("deleted")
-        rows = self._rows()
-        same = next((row for row in rows if (row["id"], row["revision"]) == (id, revision)), None)
+        same = next((row for row in self._rows() if (row["id"], row["revision"]) == (id, revision)), None)
         if same is not None:
             if same["digest"] != digest or self._status(same) != "current":
                 raise ContextError("revision_mismatch")
             return dict(work["artifact"])
-        if len(rows) >= self.settings["maxEntries"]:
-            raise ContextError("record_limit")
-        now = self.clock()
         shared = {
             "artifact": work["artifact"],
             "origin": work["scope"],
@@ -235,30 +233,61 @@ class EmployeeMemory:
             "usagePolicy": self.settings["policy"],
             "retentionPolicy": self.settings["retention"]["policy"],
         }
-        expires = now + timedelta(seconds=self.settings["retention"]["seconds"])
         asset = None if everywhere else work["scope"]["assetId"]
         self._change(
             "remember",
             {"id": id, "revision": revision, "subjectId": reviewer, "asset": asset,
              "decisionId": decision["id"]},
             ("UPDATE memories SET status='superseded', reason='newer_revision' WHERE id=? AND status='current'", (id,)),
-            ("INSERT INTO memories VALUES (?,?,?,?,?,?,?,?,?,'current',NULL)",
-             (id, revision, asset, body, digest, json.dumps(shared), now.isoformat(), reviewer, expires.isoformat())),
+            self._insertion(work, asset, shared, reviewer),
         )
         return dict(work["artifact"])
 
-    def _approved(self, packet: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+    def _insertion(self, body: dict[str, Any], asset: str | None, shared: Any, reviewer: str) -> tuple[str, tuple]:
+        if len(self._rows()) >= self.settings["maxEntries"]:
+            raise ContextError("record_limit")
+        now, stored = self.clock(), canonical(body)
+        expires = now + timedelta(seconds=self.settings["retention"]["seconds"])
+        values = (
+            body["artifact"]["id"], body["artifact"]["revision"], asset, stored,
+            hashlib.sha256(stored).hexdigest(), json.dumps(shared), now.isoformat(), reviewer, expires.isoformat(),
+        )
+        return "INSERT INTO memories VALUES (?,?,?,?,?,?,?,?,?,'current',NULL)", values
+
+    def learn(self, lesson: dict[str, Any], *, asset: str | None, replaces: str | None = None) -> dict[str, str]:
+        """Keep advice that the reviewer approved (see `learning`). It is never evidence."""
+        reviewer = self.reviewer()
+        _guard(lesson)
+        self._change(
+            "lesson",
+            {"id": lesson["artifact"]["id"], "subjectId": reviewer, "asset": asset, "replaces": replaces,
+             "decisions": [item["decisionId"] for item in lesson["learnedFrom"]]},
+            ("UPDATE memories SET status='superseded', reason='replaced' WHERE id=? AND status='current'", (replaces,)),
+            self._insertion(lesson, asset, None, reviewer),
+        )
+        return dict(lesson["artifact"])
+
+    def lessons(self) -> list[dict[str, Any]]:
+        """The advice in force, newest first."""
+        rows = sorted(self._current_rows(), key=lambda row: row["remembered_at"], reverse=True)
+        return [body for row in rows if (body := self._read(row).body)["kind"] == LESSON]
+
+    def decided(self, packet: Any, *, approved: bool) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Check that an enrolled reviewer decided on exactly this work, and it is unchanged."""
         if not _PACKET.is_valid(packet):
             raise ContextError("invalid_contract")
         content, decision = packet["packet"], packet["decision"]
         if hashlib.sha256(canonical(content)).hexdigest() != packet["packetDigest"]:
             raise ContextError("integrity_failure")
-        if packet["state"] not in ("approved", "completed"):
+        states = ("approved", "completed") if approved else ("changes-requested", "rejected")
+        if packet["state"] not in states:
             raise ContextError("approval_required")
         if _timestamp(packet["expiresAt"]) <= self.clock():
             raise ContextError("expired")
-        approval = {"status": "approved", "decisionRefs": [{"id": decision.get("id"), "revision": decision.get("revision")}]}
-        work = {**content["work"], "status": "final", "review": approval}
+        work, bound = content["work"], decided_on
+        if approved:
+            refs = [{"id": decision.get("id"), "revision": decision.get("revision")}]
+            work, bound = {**work, "status": "final", "review": {"status": "approved", "decisionRefs": refs}}, approved_by
         try:
             for record in (work, decision, content["request"], content["task"]):
                 validate_contract(record)
@@ -267,10 +296,14 @@ class EmployeeMemory:
         if any(work["scope"][name] != value for name, value in self.owner.items()):
             raise ContextError("scope_mismatch")
         if (
-            not approved_by(work, decision, content["request"], content["task"])
+            not bound(work, decision, content["request"], content["task"])
             or decision["reviewer"]["principalId"] not in self.settings["reviewerIds"]
         ):
             raise ContextError("approval_required")
+        return work, decision
+
+    def _approved(self, packet: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+        work, decision = self.decided(packet, approved=True)
         if self._withheld(work, "keep"):
             raise ContextError("access_denied")
         _guard(work)
@@ -286,11 +319,11 @@ class EmployeeMemory:
 
     def forget(self, id: str) -> None:
         """Delete every revision for good. The ledger remembers only its ID and revision."""
-        reviewer = self._reviewer()
+        reviewer = self.reviewer()
         found = [row["revision"] for row in self._rows() if row["id"] == id]
         if not found:
             raise ContextError("missing_input")
-        self._record("forget", id=id, revisions=found, subjectId=reviewer)
+        self.audited("forget", {"id": id, "revisions": found, "subjectId": reviewer})
         self._remove([(id, revision) for revision in found])
 
     def _remove(self, removed: list[tuple[str, str]]) -> None:
@@ -307,7 +340,7 @@ class EmployeeMemory:
             (row["id"], row["revision"]) for row in self._rows() if self._status(row) in ("expired", "deleted")
         ]
         if gone:
-            self._record("purge", memories=[{"id": id, "revision": revision} for id, revision in gone])
+            self.audited("purge", {"memories": [{"id": id, "revision": revision} for id, revision in gone]})
             self._remove(gone)
         return len(gone)
 
@@ -322,18 +355,18 @@ class EmployeeMemory:
 
     def export(self) -> dict[str, Any]:
         """Everything still remembered, except what its source licence keeps here."""
-        reviewer = self._reviewer()
+        reviewer = self.reviewer()
         entries, withheld = [], []
         for row in self._current_rows():
             known = self._read(row)
-            if self._withheld(known.work, "export"):
+            if self._withheld(known.body, "export"):
                 withheld.append({"id": row["id"], "revision": row["revision"], "reason": "access_denied"})
                 continue
             entries.append({
-                "work": known.work, "reviewDecisionRef": known.shared["reviewDecisionRef"], "asset": row["asset"],
+                "record": known.body, "asset": row["asset"],
                 "rememberedAt": row["remembered_at"], "rememberedBy": row["remembered_by"], "expiresAt": row["expires_at"],
             })
-        self._record("export", subjectId=reviewer, exported=len(entries), withheld=len(withheld))
+        self.audited("export", {"subjectId": reviewer, "exported": len(entries), "withheld": len(withheld)})
         return {"version": _VERSION, "owner": self.owner, "entries": entries, "withheld": withheld}
 
     # What the employee's runtime can do.
@@ -346,20 +379,28 @@ class EmployeeMemory:
     def recall(self, scope: Mapping[str, str], query: str, inputs: list[dict[str, Any]]) -> list[dict[str, str]]:
         """Choose memories that may help with this question. Reading one checks it again."""
         given = {item["id"]: item["revision"] for item in inputs}
-        found = []
+        found, lessons = [], []
         for row in self._current_rows():
-            work = self._read(row).work
+            work = self._read(row).body
+            if row["asset"] not in (None, scope["assetId"]):
+                continue
+            if work["kind"] == LESSON:
+                lessons.append((row["remembered_at"], work))
+                continue
             other_revision = any(
                 given.get(evidence["id"]) not in (None, evidence["revision"], evidence["hash"]["value"])
                 for evidence in work["evidence"]
             )
             # A task already has its own work, and an assigned source outranks what an older one said.
-            if row["asset"] in (None, scope["assetId"]) and work["scope"]["taskId"] != scope["taskId"] and not other_revision:
+            if work["scope"]["taskId"] != scope["taskId"] and not other_revision:
                 found.append(work)
-        best = rank(query, [_subject(work) for work in found])[: self.settings["maxRecalled"]]
-        chosen = [{"id": found[index]["artifact"]["id"], "revision": found[index]["artifact"]["revision"]} for index in best]
+        limit = self.settings["maxRecalled"]
+        # Advice applies whatever the question is about; a finding has to match it.
+        newest = [work for _, work in sorted(lessons, key=lambda item: item[0], reverse=True)[:limit]]
+        best = [found[index] for index in rank(query, [_subject(work) for work in found])[:limit]]
+        chosen = [{name: body["artifact"][name] for name in ("id", "revision")} for body in [*newest, *best]]
         if chosen:
-            self._record("recall", taskId=scope["taskId"], memories=chosen)
+            self.audited("recall", {"taskId": scope["taskId"], "memories": chosen})
         return chosen
 
     def current(self, ref: Mapping[str, str]) -> Remembered:
@@ -371,7 +412,7 @@ class EmployeeMemory:
         return self._read(row)
 
     def deny(self, ref: Mapping[str, str], scope: Mapping[str, str], reason: str) -> None:
-        self._record("denied", id=ref["id"], revision=ref["revision"], taskId=scope["taskId"], reason=reason)
+        self.audited("denied", {"id": ref["id"], "revision": ref["revision"], "taskId": scope["taskId"], "reason": reason})
 
     def supersede(self, evidence: dict[str, Any]) -> None:
         """Retire findings that rest on an older revision of a source that was just read."""
@@ -380,7 +421,7 @@ class EmployeeMemory:
                 old["id"] == evidence["id"]
                 and old["hash"] != evidence["hash"]
                 and _timestamp(old["asOf"]) <= _timestamp(evidence["asOf"])
-                for old in self._read(row).work["evidence"]
+                for old in self._read(row).body["evidence"]
             ):
                 self._change(
                     "supersede",

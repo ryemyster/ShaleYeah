@@ -236,6 +236,7 @@ async def test_revoked_authority_blocks_reopening_existing_context(tmp_path):
         ({"ranking": {"id": "unregistered", "version": "1"}}, "unsupported_version"),
         ({"budget": []}, "invalid_configuration"),
         ({"maxRecords": False}, "invalid_configuration"),
+        ({"maxSourceAgeSeconds": 100 * 31_536_000 + 1}, "invalid_configuration"),
         ({"maxSourceAgeSeconds": 0}, "invalid_configuration"),
         ({"retention": {}}, "invalid_configuration"),
         (

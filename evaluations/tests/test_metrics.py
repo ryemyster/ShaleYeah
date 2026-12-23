@@ -3,6 +3,7 @@
 import copy
 import hashlib
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -98,9 +99,8 @@ def test_source_age_uses_trusted_clock_and_config_tuning_changes_same_trace():
     initial = load()
     assert score("evidence.freshness", runtime=runtime, loaded=initial).score == 1
     raw = initial.configuration()
-    next(m for m in raw["metrics"] if m["id"] == "evidence.freshness")["parameters"][
-        "maxAgeSeconds"
-    ] = 86400
+    freshness = next(m for m in raw["metrics"] if m["id"] == "evidence.freshness")
+    freshness["parameters"] = {"maxAgeSeconds": 86400}
     assert score("evidence.freshness", runtime=runtime, loaded=load(raw)).score == 0
     assert (
         score("evidence.freshness", runtime=context(evaluated_at="2026-10-06T12:00:00Z")).score == 0
@@ -108,6 +108,30 @@ def test_source_age_uses_trusted_clock_and_config_tuning_changes_same_trace():
     value = trace()
     value["workProduct"]["evidence"] = []
     assert score("evidence.freshness", value).score == 0
+
+
+def test_a_well_log_may_be_older_than_other_sources_up_to_its_own_limit():
+    as_of = datetime.fromisoformat(trace()["workProduct"]["evidence"][0]["asOf"].replace("Z", "+00:00"))
+    raw = load().configuration()
+    freshness = next(m for m in raw["metrics"] if m["id"] == "evidence.freshness")
+    freshness["parameters"] = {"maxAgeSeconds": 86400, "maxWellLogAgeSeconds": 40 * 31_536_000}
+    loaded = load(raw)
+
+    def scored(seconds, format="las"):
+        artifacts = copy.deepcopy(FROZEN["trustedRuntime"]["source_artifacts"])
+        artifacts[0]["format"] = format
+        if format is None:
+            del artifacts[0]["format"]
+        at = (as_of + timedelta(seconds=seconds)).isoformat()
+        return score(
+            "evidence.freshness", runtime=context(evaluated_at=at, source_artifacts=artifacts), loaded=loaded
+        ).score
+
+    assert scored(40 * 31_536_000) == 1
+    assert scored(40 * 31_536_000 + 1) == 0
+    assert scored(-1) == 0
+    assert (scored(86400, "csv"), scored(86401, "csv")) == (1, 0), "Prices and forecasts go out of date"
+    assert (scored(86400, None), scored(86401, None)) == (1, 0), "A document may state no format"
 
 
 def test_assumed_and_unknown_findings_cannot_be_presented_as_measured():

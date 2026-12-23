@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Schema name="wells" id="wells">
+	<SimpleField name="well_id" type="string"></SimpleField>
+	<SimpleField name="depth_m" type="float"></SimpleField>
+	<SimpleField name="logs" type="string"></SimpleField>
+	<SimpleField name="spud" type="string"></SimpleField>
+	<SimpleField name="operator" type="string"></SimpleField>
+</Schema>
+<Folder><name>wells</name>
+  <Placemark id="wells.1">
+	<ExtendedData><SchemaData schemaUrl="#wells">
+		<SimpleData name="well_id">00101</SimpleData>
+		<SimpleData name="depth_m">2100.5</SimpleData>
+		<SimpleData name="logs">3</SimpleData>
+		<SimpleData name="spud">1974/05/02 00:00:00</SimpleData>
+		<SimpleData name="operator">Müller Test Co</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>-104.998792523454,42.0002141287997</coordinates></Point>
+  </Placemark>
+  <Placemark id="wells.2">
+	<ExtendedData><SchemaData schemaUrl="#wells">
+		<SimpleData name="well_id">00102</SimpleData>
+		<SimpleData name="depth_m">1875</SimpleData>
+		<SimpleData name="logs">0</SimpleData>
+		<SimpleData name="spud">1988/11/30 00:00:00</SimpleData>
+		<SimpleData name="operator">Example, Inc</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>-104.984898163262,42.0101204673219</coordinates></Point>
+  </Placemark>
+  <Placemark id="wells.3">
+	<ExtendedData><SchemaData schemaUrl="#wells">
+		<SimpleData name="well_id">00103</SimpleData>
+		<SimpleData name="logs">2</SimpleData>
+		<SimpleData name="spud">2003/07/14 00:00:00</SimpleData>
+		<SimpleData name="operator">Example, Inc</SimpleData>
+	</SchemaData></ExtendedData>
+      <Point><coordinates>-105.012071701661,41.9840014761678</coordinates></Point>
+  </Placemark>
+  <Placemark id="wells.4">
+	<ExtendedData><SchemaData schemaUrl="#wells">
+		<SimpleData name="well_id">00104</SimpleData>
+		<SimpleData name="depth_m">2410.25</SimpleData>
+		<SimpleData name="logs">5</SimpleData>
+	</SchemaData></ExtendedData>
+  </Placemark>
+</Folder>
+</Document></kml>

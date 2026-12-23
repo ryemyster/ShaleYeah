@@ -35,7 +35,7 @@ const output = await compile(
 			...sourceDefs,
 			...jsonSourceDefs,
 			EmployeeContract: { oneOf },
-			SourceContract: { oneOf: [...sourceSchema.oneOf, { $ref: "#/$defs/JsonSourceArtifact" }] },
+			SourceContract: { oneOf: [...sourceSchema.oneOf, { $ref: "#/$defs/PluggableSourceArtifact" }] },
 		},
 	},
 	"ContractBindings",
@@ -51,17 +51,19 @@ if (process.argv.includes("--check")) {
 	if (readFileSync(target, "utf8") !== output) throw new Error("Generated types are stale. Run pnpm generate.");
 } else writeFileSync(target, output);
 
-const eventSchema = JSON.parse(
-	readFileSync(new URL("../shaleyeah_contracts/schemas/employee-events-0.1.0.schema.json", import.meta.url), "utf8"),
-);
-const eventTarget = new URL("../src/event-generated.ts", import.meta.url);
-const eventOutput = await compile(eventSchema, "EmployeeEvent", {
-	bannerComment: "/* Generated from employee-events 0.1.0. Run pnpm generate; do not edit. */",
-	unreachableDefinitions: true,
-	ignoreMinAndMaxItems: true,
-	style: { useTabs: true, printWidth: 120 },
-});
-if (process.argv.includes("--check")) {
-	if (readFileSync(eventTarget, "utf8") !== eventOutput)
-		throw new Error("Generated event types are stale. Run pnpm generate.");
-} else writeFileSync(eventTarget, eventOutput);
+for (const [file, name, output, label] of [
+	["employee-events-0.1.0", "EmployeeEvent", "event-generated", "event types"],
+	["autonomy-0.1.0", "AutonomyRecord", "autonomy-generated", "autonomy types"],
+] as const) {
+	const text = readFileSync(new URL(`../shaleyeah_contracts/schemas/${file}.schema.json`, import.meta.url), "utf8");
+	const types = new URL(`../src/${output}.ts`, import.meta.url);
+	const generated = await compile(JSON.parse(text), name, {
+		bannerComment: `/* Generated from ${file.replace(/-(?=\d)/, " ")}. Run pnpm generate; do not edit. */`,
+		unreachableDefinitions: true,
+		ignoreMinAndMaxItems: true,
+		style: { useTabs: true, printWidth: 120 },
+	});
+	if (!process.argv.includes("--check")) writeFileSync(types, generated);
+	else if (readFileSync(types, "utf8") !== generated)
+		throw new Error(`Generated ${label} are stale. Run pnpm generate.`);
+}

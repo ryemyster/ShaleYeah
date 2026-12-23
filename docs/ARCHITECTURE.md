@@ -64,8 +64,9 @@ The [initial LAS review packet](../servers/geowiz/docs/LAS_REVIEW.md) carries
 source hashes, observed curve coverage, explicit density assumptions and unknown
 geological conclusions. The model may add an unreviewed cited annotation;
 it cannot replace deterministic measurements or approve interpretation.
-Other file formats and domain correctness remain unqualified; non-LAS MCP
-handlers explicitly decline until their adapters are reviewed. Existing
+Geowiz also describes approved maps, tables, databases and feeds through one tool,
+without interpreting them; [formats and public data](../servers/geowiz/docs/FORMATS.md)
+records every format's decision. Any other format is refused. Existing
 source-independent helper APIs are not an access boundary.
 
 The Reporter now uses the same installed helpers through its own role factory.
@@ -120,13 +121,12 @@ capital authority. Independent package/container results retain their own receip
 | Area | Current responsibility | Target boundary |
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
-| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
-| `sdk/employee/` | Scoped context, model adapters, credentials, native ADK runtime and the [service host](../sdk/employee/docs/SERVICE.md) that offers an employee over MCP and HTTP; used by the Geologist | Extractable employee runtime; a role supplies only its agent, model settings and tool connection |
+| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist so far | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
 | `sdk/python/` | Independently buildable `shaleyeah-mcp-client`; used by all fourteen employees | Installed protocol adapter with no ADK/domain/root source imports |
-| `sdk/employee/` | Installed scoped context, providers/events, native runtime and protected review client; role factories own persona/tool selection | Independently installable helpers with optional ADK adapter and no employee imports |
 | `orchestrator/` | Version-constant stub with a workspace SDK dependency | Optional Chief of Staff unit; #675 charter selects bounded ADK/Python pilot implemented in #676 |
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
@@ -194,6 +194,11 @@ hosted memory are optional adapters selected through measured qualification.
 [Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
 faults per employee, model and skill version, from content-free local records. Too little evidence
 is never a pass. The Geologist and Geowiz are the first to supply them.
+
+A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
+approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
+approve routine private findings (#831). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
 [evaluation package](../evaluations/README.md); portable run results and reference

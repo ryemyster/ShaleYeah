@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	type ArtifactRef,
-	type JsonSourceArtifact,
+	type PluggableSourceArtifact,
 	validateContract,
 	validateSourceContract,
 } from "@shaleyeah/contracts";
@@ -28,7 +28,7 @@ const configSchema = z
 	.strict();
 export interface ResearchSource {
 	bytes: Uint8Array;
-	artifact: JsonSourceArtifact;
+	artifact: PluggableSourceArtifact;
 }
 export interface ResearchServiceOptions {
 	current: () => Promise<unknown>;

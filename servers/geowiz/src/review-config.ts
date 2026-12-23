@@ -1,6 +1,6 @@
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
-import type { CredentialResolver } from "@shaleyeah/sdk";
+import { type AutonomyOptions, type CredentialResolver, createScorecardGate } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { createQualificationGuard } from "./qualification-config.js";
 import { parseReviewPolicy, ReviewError, ReviewWorkflow } from "./review-workflow.js";
@@ -15,6 +15,16 @@ const configSchema = z
 		qualificationConfigFile: z.string().min(1).optional(),
 		localReviewer: z.object({ uid: z.number().int().nonnegative(), subjectId: z.string().min(1).max(128) }).strict(),
 		sensitiveFiles: z.array(z.string().min(1)).min(1).max(32),
+		// Lets the owner's policies approve private findings (ADR 0005). Without it, a person does.
+		autonomy: z
+			.object({
+				ownerIds: z.array(z.string().min(1).max(128)).min(1).max(16),
+				stopFile: z.string().min(1),
+				scorecardConfigFile: z.string().min(1).optional(),
+				notifyFile: z.string().min(1).optional(),
+			})
+			.strict()
+			.optional(),
 	})
 	.strict();
 async function readSecret(file: string) {
@@ -46,6 +56,35 @@ async function readSecret(file: string) {
 	}
 }
 
+/** The local files behind an owner's policies. Each one is read when it is needed. */
+function autonomyOptions(
+	config: z.infer<typeof configSchema>["autonomy"],
+	ownerIds: AutonomyOptions["ownerIds"],
+): AutonomyOptions | undefined {
+	if (!config) return undefined;
+	const { stopFile, scorecardConfigFile, notifyFile } = config;
+	return {
+		ownerIds,
+		stop: () => readPrivateSourceConfig(stopFile),
+		scorecard: scorecardConfigFile ? createScorecardGate(scorecardConfigFile) : undefined,
+		notify: notifyFile
+			? (approval) => appendPrivate(notifyFile, { at: new Date().toISOString(), ...approval })
+			: undefined,
+	};
+}
+async function appendPrivate(file: string, value: object) {
+	const flags = constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW;
+	const handle = await fs.open(file, flags, 0o600);
+	try {
+		const stat = await handle.stat();
+		if (!stat.isFile() || stat.mode & 0o077) throw new ReviewError("notification_unavailable");
+		await handle.writeFile(`${JSON.stringify(value)}\n`);
+		await handle.sync();
+	} finally {
+		await handle.close();
+	}
+}
+
 /** Restricted single-operator launcher. Remote hosts supply a verified reviewer to the same API. */
 export async function loadReviewBinding(file: string, credentials?: CredentialResolver) {
 	const read = async () => configSchema.parse(await readPrivateSourceConfig(file));
@@ -56,6 +95,7 @@ export async function loadReviewBinding(file: string, credentials?: CredentialRe
 		credentials,
 	);
 	const workflow = new ReviewWorkflow(config.directory, {
+		autonomy: autonomyOptions(config.autonomy, async () => (await read()).autonomy?.ownerIds ?? []),
 		qualificationGuard: config.qualificationConfigFile
 			? createQualificationGuard(config.qualificationConfigFile)
 			: undefined,

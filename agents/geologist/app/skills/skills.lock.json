@@ -1,17 +1,21 @@
 {
   "version": "0.1.0",
   "skills": {
+    "dataset-review": {
+      "version": "1.1.0",
+      "sha256": "942f5af9f4aaa3e1b7a7c89f9e14881e4cd9e978509df68bcb2cb6d1006115a2"
+    },
     "formation-analysis": {
       "version": "1.0.0",
       "sha256": "708c3e3434ceab70b557c4556313a8c62a04313897c3094feccaa7ff7f117729"
     },
     "las-quality-review": {
-      "version": "1.0.0",
-      "sha256": "56754a03d0308ff11d9788dd5c8b9b325969cafa19e58acfd9a2e0059e10b8bf"
+      "version": "1.1.0",
+      "sha256": "bfd2e75cf9e3f7eca44efa327c04b1f491c607f630de33ae70640652fbfeeb50"
     },
     "review-preparation": {
-      "version": "1.0.0",
-      "sha256": "79c13515afdda561b43e73cced3cae7a173292d9dc8e659039df28999b98c31a"
+      "version": "1.1.0",
+      "sha256": "693a204da8570703c54c3e83f0f11b072eaa878a99abff5e557450d40965f2ce"
     }
   }
 }

@@ -28,6 +28,8 @@ interface LASData {
 	field?: string;
 	location?: string;
 	parameters: Record<string, LASHeaderItem>;
+	/** Header items given twice with different values. Neither value is used. */
+	conflicting_items: string[];
 	content_hash: string;
 }
 
@@ -84,103 +86,189 @@ function header(line: string, number: number): { name: string } & LASHeaderItem 
 	return { name, unit, value, description: colon < 0 ? "" : line.slice(colon + 1).trim() };
 }
 
-function close(a: number, b: number): boolean {
-	return Math.abs(a - b) <= 32 * Number.EPSILON * Math.max(1, Math.abs(a), Math.abs(b));
+/** Equal but for rounding. `size` is the size of the numbers that `a` and `b` were worked out from. */
+function close(a: number, b: number, size = Math.max(Math.abs(a), Math.abs(b))): boolean {
+	return Math.abs(a - b) <= 32 * Number.EPSILON * Math.max(1, size);
 }
 
-/** Deliberately bounded LAS 2.0 subset: unwrapped, unique curves, numeric depth index. */
-function parseLASFile(filePath: string): LASData {
-	const sections = new Set<string>();
-	const headers: Record<string, Record<string, LASHeaderItem>> = { V: {}, W: {}, P: {} };
-	const curves: LASCurve[] = [];
-	const rows: Array<{ values: string[]; line: number }> = [];
-	let section = "";
-	const bytes = fs.readFileSync(filePath);
-	let content: string;
+/** Logs write the same unit in several ways. */
+const DEPTH_UNITS: Record<string, string> = {
+	M: "m",
+	METER: "m",
+	METERS: "m",
+	METRE: "m",
+	METRES: "m",
+	F: "ft",
+	FT: "ft",
+	FEET: "ft",
+};
+
+interface Row {
+	values: string[];
+	line: number;
+}
+interface Sections {
+	seen: Set<string>;
+	headers: Record<"V" | "W" | "P", Record<string, LASHeaderItem>>;
+	conflicts: Set<string>;
+	curves: LASCurve[];
+	rows: Row[];
+}
+
+const DEPTH_RANGE = new Set(["STRT", "STOP", "STEP", "NULL"]);
+
+function decode(bytes: Uint8Array): string {
 	try {
-		content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+		const content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+		if (!content.includes("\0")) return content;
 	} catch {
-		throw new LASInputError("invalid_data");
+		// Reported below, like a null byte.
 	}
-	if (content.includes("\0")) throw new LASInputError("invalid_data");
-	const lines = content.split(/\r?\n/);
-	for (const [index, raw] of lines.entries()) {
+	throw new LASInputError("invalid_data");
+}
+
+function addLine({ headers, conflicts, curves, rows }: Sections, section: string, text: string, line: number): void {
+	if (section === "O") return;
+	if (section === "A") {
+		rows.push({ values: text.split(/\s+/), line });
+		return;
+	}
+	const { name, ...item } = header(text, line);
+	if (section === "C") {
+		if (curves.some((curve) => curve.name === name)) throw new LASInputError("duplicate_curve", line);
+		curves.push({ name, unit: item.unit, description: item.description, data: [] });
+		return;
+	}
+	if (section !== "V" && section !== "W" && section !== "P") throw new LASInputError("invalid_header", line);
+	const known = Object.hasOwn(headers[section], name) ? headers[section][name] : undefined;
+	if (known && (section === "V" || DEPTH_RANGE.has(name))) throw new LASInputError("invalid_header", line);
+	if (known && (known.unit !== item.unit || known.value !== item.value || known.description !== item.description))
+		conflicts.add(name);
+	headers[section][name] = item;
+}
+
+function readSections(content: string): Sections {
+	const found: Sections = {
+		seen: new Set(),
+		headers: { V: {}, W: {}, P: {} },
+		conflicts: new Set(),
+		curves: [],
+		rows: [],
+	};
+	let section = "";
+	for (const [index, raw] of content.split(/\r?\n/).entries()) {
 		const line = raw.trim();
 		if (!line || line.startsWith("#")) continue;
 		if (line.startsWith("~")) {
 			section = line.slice(1, 2).toUpperCase();
-			if (sections.has(section)) throw new LASInputError("invalid_header", index + 1);
-			sections.add(section);
-			continue;
-		}
-		if (section === "A") rows.push({ values: line.split(/\s+/), line: index + 1 });
-		else if (section === "C") {
-			const item = header(line, index + 1);
-			if (curves.some((curve) => curve.name === item.name)) throw new LASInputError("duplicate_curve", index + 1);
-			curves.push({ name: item.name, unit: item.unit, description: item.description, data: [] });
-		} else if (headers[section]) {
-			const { name, ...item } = header(line, index + 1);
-			if (Object.hasOwn(headers[section], name)) throw new LASInputError("invalid_header", index + 1);
-			headers[section][name] = item;
-		} else if (section !== "O") throw new LASInputError("invalid_header", index + 1);
+			if (found.seen.has(section)) throw new LASInputError("invalid_header", index + 1);
+			found.seen.add(section);
+		} else addLine(found, section, line, index + 1);
 	}
-	const required = (section: string, name: string): LASHeaderItem => {
-		const item = headers[section][name];
-		if (!item?.value) throw new LASInputError("invalid_header");
-		return item;
-	};
-	if (!["V", "W", "C", "A"].every((s) => sections.has(s)) || !curves.length) throw new LASInputError("invalid_header");
-	const version = required("V", "VERS").value;
-	if (numeric(version, "invalid_header") !== 2) throw new LASInputError("unsupported_version");
-	if (required("V", "WRAP").value.toUpperCase() !== "NO") throw new LASInputError("unsupported_layout");
-	const start = required("W", "STRT"),
-		stop = required("W", "STOP"),
-		step = required("W", "STEP");
-	const unit = curves[0].unit.toUpperCase();
-	if (!["M", "F", "FT"].includes(unit) || [start, stop, step].some((item) => item.unit.toUpperCase() !== unit))
+	if (!["V", "W", "C", "A"].every((name) => found.seen.has(name)) || !found.curves.length)
+		throw new LASInputError("invalid_header");
+	for (const name of found.conflicts) {
+		delete found.headers.W[name];
+		delete found.headers.P[name];
+	}
+	return found;
+}
+
+function required(items: Record<string, LASHeaderItem>, name: string): LASHeaderItem {
+	const item = items[name];
+	if (!item?.value) throw new LASInputError("invalid_header");
+	return item;
+}
+
+/** LAS 1.2 writes the text items of ~W the other way round: description first, then the value. */
+function wellItems(items: Record<string, LASHeaderItem>, version: number): Record<string, LASHeaderItem> {
+	if (version !== 1.2) return items;
+	const turned = ([name, item]: [string, LASHeaderItem]) =>
+		[name, DEPTH_RANGE.has(name) ? item : { ...item, value: item.description, description: item.value }] as const;
+	return Object.fromEntries(Object.entries(items).map(turned));
+}
+
+/** A wrapped log spreads one depth over several lines. A depth must end where a line ends. */
+function depthRows(rows: Row[], wrapped: boolean, count: number): Row[] {
+	if (!wrapped) return rows;
+	const joined: Row[] = [];
+	for (const { values, line } of rows) {
+		const open = joined.at(-1);
+		if (open && open.values.length < count) open.values.push(...values);
+		else joined.push({ values: [...values], line });
+	}
+	return joined;
+}
+
+/** The depth must move in one direction, by the declared step if there is one. */
+function checkDepth(depth: number, previous: number | undefined, direction: number, step: number, line: number): void {
+	if (previous === undefined) return;
+	const difference = depth - previous;
+	if (
+		difference === 0 ||
+		Math.sign(difference) !== direction ||
+		(step !== 0 && !close(difference, step, Math.abs(depth)))
+	)
+		throw new LASInputError("invalid_depth", line);
+}
+
+function layout(version: Record<string, LASHeaderItem>): { version: string; number: number; wrapped: boolean } {
+	const { value } = required(version, "VERS");
+	const number = numeric(value, "invalid_header");
+	if (number !== 2 && number !== 1.2) throw new LASInputError("unsupported_version");
+	const wrap = required(version, "WRAP").value.toUpperCase();
+	if (wrap !== "NO" && wrap !== "YES") throw new LASInputError("unsupported_layout");
+	return { version: value, number, wrapped: wrap === "YES" };
+}
+
+function depthRange(well: Record<string, LASHeaderItem>, curve: LASCurve) {
+	const items = [required(well, "STRT"), required(well, "STOP"), required(well, "STEP")];
+	const unitOf = (unit: string) => DEPTH_UNITS[unit.toUpperCase()];
+	if (!unitOf(curve.unit) || items.some((item) => unitOf(item.unit) !== unitOf(curve.unit)))
 		throw new LASInputError("invalid_units");
-	const depthStart = numeric(start.value, "invalid_header");
-	const depthStop = numeric(stop.value, "invalid_header");
-	const depthStep = numeric(step.value, "invalid_header");
-	const nullValue = numeric(required("W", "NULL").value, "invalid_header");
-	const depthData: number[] = [];
+	const [start, stop, step] = items.map((item) => numeric(item.value, "invalid_header"));
+	return { start, stop, step };
+}
+
+/** LAS 1.2 and 2.0, wrapped or not, with unique curves and a numeric depth index. */
+function parseLASFile(filePath: string): LASData {
+	const bytes = fs.readFileSync(filePath);
+	const { headers, conflicts, curves, rows: lines } = readSections(decode(bytes));
+	const { version, number, wrapped } = layout(headers.V);
+	const well = wellItems(headers.W, number);
+	const { start, stop, step } = depthRange(well, curves[0]);
+	const nullValue = numeric(required(well, "NULL").value, "invalid_header");
+	const rows = depthRows(lines, wrapped, curves.length);
 	if (!rows.length) throw new LASInputError("invalid_data");
-	for (const row of rows) {
-		if (row.values.length !== curves.length) throw new LASInputError("invalid_data", row.line);
-		const values = row.values.map((v) => numeric(v, "invalid_data", row.line));
+	const depthData: number[] = [];
+	for (const { values: texts, line } of rows) {
+		if (texts.length !== curves.length) throw new LASInputError("invalid_data", line);
+		const values = texts.map((text) => numeric(text, "invalid_data", line));
 		const depth = values[0];
-		const previous = depthData.at(-1);
-		if (depth === nullValue) throw new LASInputError("invalid_depth", row.line);
-		if (previous !== undefined) {
-			const difference = depth - previous;
-			if (
-				difference === 0 ||
-				Math.sign(difference) !== Math.sign(depthStop - depthStart) ||
-				(depthStep !== 0 && !close(difference, depthStep))
-			)
-				throw new LASInputError("invalid_depth", row.line);
-		}
+		if (depth === nullValue) throw new LASInputError("invalid_depth", line);
+		checkDepth(depth, depthData.at(-1), Math.sign(stop - start), step, line);
 		depthData.push(depth);
-		values.forEach((v, index) => curves[index].data.push(v === nullValue ? NaN : v));
+		values.forEach((value, index) => curves[index].data.push(value === nullValue ? NaN : value));
 	}
-	if (!close(depthData[0], depthStart) || !close(depthData[depthData.length - 1], depthStop))
+	if (!close(depthData[0], start) || !close(depthData[depthData.length - 1], stop))
 		throw new LASInputError("invalid_depth");
 	return {
 		version,
-		well_name: headers.W.WELL?.value ?? "",
+		well_name: well.WELL?.value ?? "",
 		depth_unit: curves[0].unit,
-		depth_start: depthStart,
-		depth_stop: depthStop,
-		depth_step: depthStep,
+		depth_start: start,
+		depth_stop: stop,
+		depth_step: step,
 		null_value: nullValue,
 		curves,
 		depth_data: depthData,
 		rows: rows.length,
 		parameters: headers.P,
+		conflicting_items: [...conflicts],
 		content_hash: createHash("sha256").update(bytes).digest("hex"),
-		company: headers.W.COMP?.value,
-		field: headers.W.FLD?.value,
-		location: headers.W.LOC?.value,
+		company: well.COMP?.value,
+		field: well.FLD?.value,
+		location: well.LOC?.value,
 	};
 }
 

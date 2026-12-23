@@ -12,9 +12,17 @@
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
 		},
+		"./access": {
+			"types": "./dist/geology/access.d.ts",
+			"import": "./dist/geology/access.js"
+		},
 		"./conformance": {
 			"types": "./dist/conformance.d.ts",
 			"import": "./dist/conformance.js"
+		},
+		"./geology": {
+			"types": "./dist/geology/index.d.ts",
+			"import": "./dist/geology/index.js"
 		},
 		"./sftp": {
 			"types": "./dist/transport-sftp.d.ts",
@@ -38,12 +46,22 @@
 	"dependencies": {
 		"@shaleyeah/contracts": "workspace:*",
 		"csv-parse": "7.0.3",
+		"saxes": "6.0.0",
 		"ssh2": "1.17.0"
+	},
+	"peerDependencies": {
+		"mdb-reader": "3.2.0"
+	},
+	"peerDependenciesMeta": {
+		"mdb-reader": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
 		"@types/node": "25.9.3",
 		"@types/ssh2": "1.15.6",
+		"mdb-reader": "3.2.0",
 		"tsx": "4.21.0",
 		"typescript": "6.0.2"
 	}

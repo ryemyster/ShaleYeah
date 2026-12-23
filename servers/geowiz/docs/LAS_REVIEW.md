@@ -31,7 +31,7 @@ or row contents.
 
 ## Supported input subset
 
-The initial flow accepts numeric, unwrapped LAS 2.0 with unique curve mnemonics,
+The flow accepts numeric LAS 1.2 and 2.0, wrapped or not, with unique curve mnemonics,
 matching declared index units (`M`, `F`, or `FT`), finite complete rows and a
 strictly ascending or descending depth index. The declared start and stop must
 match the first and last rows. A nonzero step must match each increment;

@@ -9,19 +9,21 @@ older initialization/session clients are rejected.
 ## HTTP client boundary
 
 Configure [HTTP identity/scopes](HTTP_ACCESS.md) first. The endpoint is `/mcp`.
-Clients send a dedicated MCP bearer credential on every request, including
-initialization, SSE GET and DELETE. Provider keys grant no MCP authority.
+Clients send a dedicated MCP bearer credential on every request. There are no
+sessions to open or end. Provider keys grant no MCP authority.
 
 A TypeScript client declares the official MCP dependency:
 
 ```typescript
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
 const transport = new StreamableHTTPClientTransport(endpoint, {
   requestInit: { headers: { Authorization: `Bearer ${resolvedMcpCredential}` } },
 });
-const client = new Client({ name: "external-geology-client", version: "0.1.0" });
+const client = new Client(
+  { name: "external-geology-client", version: "0.1.0" },
+  { versionNegotiation: { mode: { pin: "2026-07-28" } } },
+);
 await client.connect(transport);
 try {
   const result = await client.callTool({
@@ -29,7 +31,6 @@ try {
   });
   consumeValidatedResult(result);
 } finally {
-  await transport.terminateSession();
   await client.close();
 }
 ```

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #1034: connector configuration 0.2.0 accepts the formats `dlis`, `witsml` and `segy`, at any age.
+
+- #852: connector configuration 0.2.0 accepts the formats `delimited`, `xlsx`, `access`, `geojson`, `shapefile`, `geopackage`, `kml` and `feed`. `JsonSourceArtifact` is now `PluggableSourceArtifact` and covers them. All of them but `feed` may be up to 100 years old, like well logs.
+
+- #1021: connector configuration 0.2.0 accepts `maxAgeSeconds` up to 100 years if `formats` is only `las`. Other formats and 0.1.0 keep one year. An autonomy policy can allow evidence of the same age.
+
+- #831: add the `autonomy-0.1.0` records, an owner's policies and the stop switch, with `validateAutonomySettings` and `validateAutonomyStop` in `@shaleyeah/contracts/autonomy` and `shaleyeah_contracts.autonomy`. Add ADR 0005.
+
 - #995: ADR 0004 distinguishes replacing a role's server (C2) from attaching extra servers. No schema changes.
 
 - #1023: update the MCP library versions stated in ADR 0004. No schema changes.

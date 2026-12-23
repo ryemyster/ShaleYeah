@@ -4,6 +4,14 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #852: a review can rest on a binary source, such as a map database. The packet names its size and hash instead of its text, and the hash still ties the review to those exact bytes.
+
+- #1021: `inspect` lists `sourceAges`, the date and age of each source, for the reviewer.
+
+- #831: `EmployeeReviewWorkflow` can let an owner's policy approve work, through the new `autonomy` option, `setAutonomy` and `reviewLater`. A role allows it by declaring `consequence: "private-record"`. New exports: `decideAutonomy`, `policyApprover`, `approvingPolicy` and `createScorecardGate`. Receipts can have `approver`, `policyRef` and `waitsForPerson`, and `outcomes` says whether a person or a policy decided. Nothing changes without the option.
+
+- #826: `draftRefs` also leaves out lessons, which the reviewer sees listed.
+
 - #834: add `EmployeeReviewWorkflow.outcomes`, which gives an enrolled reviewer the state, decision, times and measurements of every review, without content. It still knows the decisions after `purgeExpired`.
 
 - #820: the shared review workflow accepts a draft whose context lists skills or earlier conversation turns, and shows them to the reviewer. New helper `draftRefs` returns the working records that a draft may rest on.

@@ -9,7 +9,7 @@ Three kinds of installed plug-in do the work. Each one is chosen separately:
 | --- | --- | --- |
 | Transport | Gets the bytes from a place | `operatorFileTransport` (a folder that the operator owns), `httpsTransport`, `s3Transport`, `sftpTransport` |
 | Sign-in | Supplies a credential for the transport | `staticKeyAuth` (an API key, password or private key), `oauth2ClientCredentials` |
-| Format | Checks that the bytes have the declared shape and units | `lasFormat`, `csvFormat`, `jsonFormat` |
+| Format | Checks that the bytes have the declared shape and units, and can say what a file holds | `lasFormat`, `csvFormat`, `jsonFormat`, and the [geological formats](#geological-formats) |
 
 The host installs reviewed plug-ins, and a private configuration file selects them by
 ID and version. Nothing is downloaded while running. A model can never supply a
@@ -41,7 +41,7 @@ plug-ins. None of that appears in the published records.
   sign-in. See the
   [schema](../contracts/shaleyeah_contracts/schemas/data-connectors-0.1.0.schema.json).
 
-LAS and CSV sources are published as 0.1.0 source artifacts, and JSON sources as 0.2.0.
+LAS and CSV sources are published as 0.1.0 source artifacts, and every other format as 0.2.0.
 
 ## Read from a network location
 
@@ -113,6 +113,40 @@ Tests run against local servers on loopback. The object-storage signature is che
 against the examples that AWS publishes. To also test SFTP against your system's OpenSSH
 server, set `SFTP_OPENSSH_CHECK=1`. No vendor's service has been qualified.
 
+## Geological formats
+
+A host that reads geological data installs these next to `standardFormats`:
+
+```typescript
+import { accessFormat } from "@shaleyeah/connectors/access";
+import { geologyFormats } from "@shaleyeah/connectors/geology";
+
+const formats = [...standardFormats, ...geologyFormats, accessFormat];
+```
+
+| Import | `format` | Reads |
+| --- | --- | --- |
+| `geologyFormats` | `delimited`, `xlsx` | Text tables, alone or several in a zip archive; Excel workbooks |
+| | `geojson`, `shapefile`, `geopackage`, `kml` | Maps; shapefiles as one zip archive |
+| | `feed` | Atom and RSS 2.0, with GeoRSS positions |
+| | `dlis`, `witsml` | Well logs: DLIS (RP 66 version 1) and WITSML 1.4 |
+| | `segy` | SEG-Y headers; the recorded samples are counted only |
+| `accessFormat` | `access` | `.mdb` and `.accdb`. Install `mdb-reader` 3.2.0 with it |
+
+`await sources.describe(fetched, principal)` returns what a fetched file holds: its layers, fields,
+declared units, gaps, ranges, reference system, extent, five sample rows, and in `notRead` whatever
+it left out. It checks the grant again first. It never interprets or converts a value.
+
+The files are not trusted. An archive can unpack to at most 128 MB, and a name that leaves it is
+refused. XML with a document type is refused, so it cannot define or fetch anything. A GeoPackage is
+opened read-only from a private copy, and only its plain tables are read, never a view. Excel
+formulas and links in a map are never followed. Encrypted DLIS records are counted and left out. A password-protected Access file is refused.
+
+To add a format, write one `SourceFormatProfile`, normally with `datasetFormat` in
+`src/geology/dataset.ts`, and add its name to the 0.2.0 schema. The tests in
+`tests/geology.test.ts` compare each reader with an
+[independent tool](tests/fixtures/geology/README.md).
+
 ## Use and verify
 
 From the repository root, install locked dependencies and build the two packages:
@@ -129,7 +163,7 @@ pnpm --dir connectors check:isolation
 The last command packs and installs both packages in a temporary consumer and
 checks file/API controls and the conformance checks without an agent, coordinator, warehouse or model client.
 The packages have not been published to a registry. Extraction needs the built
-contracts archive, this archive and the pinned `csv-parse` and `ssh2` dependencies.
+contracts archive, this archive and the pinned `csv-parse`, `saxes` and `ssh2` dependencies.
 The tests need the `openssl` command to make throwaway certificates.
 
 ```typescript

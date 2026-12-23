@@ -19,7 +19,7 @@ from google.adk.sessions.base_session_service import GetSessionConfig, ListSessi
 from google.genai import types
 from shaleyeah_mcp import MCPClientError
 
-from .context import SKILL_PREFIX, ContextError, _guard, canonical, private_file
+from .context import LESSON, SKILL_PREFIX, ContextError, _guard, canonical, private_file
 from .events import EmployeeEvents, skill_references
 from .models import (
     ConfiguredModel,
@@ -404,7 +404,12 @@ class EmployeeRuntime:
                 subject_id=subject_id,
                 message=text,
                 reply=answer,
-                references=[body["artifact"] for body in result["context"]["records"].values()],
+                # An answer rests on evidence. Advice may change without hiding earlier answers.
+                references=[
+                    body["artifact"]
+                    for body in result["context"]["records"].values()
+                    if body["kind"] != LESSON
+                ],
             )
             return {"status": "completed", "code": None, "reply": answer, "turnRef": kept}
         except (ContextError, ModelProviderError, MCPClientError) as error:

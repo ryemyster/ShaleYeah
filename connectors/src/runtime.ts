@@ -14,7 +14,7 @@ import {
 	type ConnectorStatus,
 	type ContractErrorCode,
 	ContractValidationError,
-	type JsonSourceArtifact,
+	type PluggableSourceArtifact,
 	type PluggableSourceGrant,
 	type Scope,
 	type SourceArtifact,
@@ -27,6 +27,7 @@ import {
 import { createSignIn, type SignIn } from "./auth.js";
 import { bounded, cancelled, reject, SourceAccessError, SourceAuthenticationError } from "./errors.js";
 import type {
+	Dataset,
 	SourceAuthProvider,
 	SourceBytes,
 	SourceDescriptor,
@@ -70,7 +71,7 @@ export interface SourceAuditEvent {
 	errorCode: ContractErrorCode | null;
 }
 export interface FetchedSource {
-	artifact: SourceArtifact | JsonSourceArtifact;
+	artifact: SourceArtifact | PluggableSourceArtifact;
 	bytes: Uint8Array;
 }
 
@@ -288,7 +289,7 @@ export function createConnectorRuntime(value: unknown, options: ConnectorOptions
 		const hash = sha256(bytes);
 		const record = validateSourceContract({
 			kind: "source-artifact",
-			contractVersion: source.format === "json" ? "0.2.0" : "0.1.0",
+			contractVersion: source.format === "las" || source.format === "csv" ? "0.1.0" : "0.2.0",
 			scope,
 			taskRevision,
 			connectorRef: { id: manifest.id, revision: manifest.revision },
@@ -414,6 +415,19 @@ export function createConnectorRuntime(value: unknown, options: ConnectorOptions
 		}
 	}
 
+	/** What a fetched file holds: its layers, fields and coverage, without any interpretation. */
+	async function describe(result: FetchedSource, principal: SourcePrincipal, signal?: AbortSignal): Promise<Dataset> {
+		if (issued.get(result) !== JSON.stringify(result.artifact)) reject("invalid_contract");
+		const source = sourceFor(result.artifact.evidence.id);
+		const access = accessFor(request(source.evidence.id), principal);
+		const execution = within(signal);
+		return audited(access, execution, async () => {
+			await authorize(access, execution);
+			if (sha256(result.bytes) !== source.evidence.hash.value) reject("revision_mismatch");
+			return formats.get(source.format)?.describe?.(result.bytes, source) ?? reject("unsupported_capability");
+		});
+	}
+
 	/** Match a tool's path argument to a configured source; it can never name anything else. */
 	function requestForPath(locator: string): SourceFetchRequest {
 		const source = config.sources.find(
@@ -422,6 +436,6 @@ export function createConnectorRuntime(value: unknown, options: ConnectorOptions
 		return request((source ?? reject("access_denied")).evidence.id);
 	}
 
-	return { request, requestForPath, fetch: fetchSource, list, health, withSnapshot };
+	return { request, requestForPath, fetch: fetchSource, list, health, withSnapshot, describe };
 }
 export type ConnectorRuntime = ReturnType<typeof createConnectorRuntime>;

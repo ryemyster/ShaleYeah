@@ -108,6 +108,31 @@ def test_all_required_trust_metrics_and_observed_approval_are_mandatory():
         )
 
 
+@pytest.mark.parametrize(
+    ("policy", "accepted"),
+    [
+        (TrustedEvalPolicy("geologist"), True),
+        (TrustedEvalPolicy("geologist", max_well_log_age_seconds=31_536_000), False),
+    ],
+)
+def test_a_profile_cannot_ask_for_older_logs_than_the_trusted_policy_allows(policy, accepted):
+    raw = json.dumps(profile())
+    datasets = {"geologist.reference": DATA}
+    if accepted:
+        assert load_profile(raw, datasets=datasets, policy=policy)
+    else:
+        with pytest.raises(EvaluationError, match="policy_denied"):
+            load_profile(raw, datasets=datasets, policy=policy)
+
+
+def test_only_the_geologist_is_trusted_with_old_logs_by_default():
+    assert TrustedEvalPolicy("geologist").max_well_log_age_seconds == 100 * 31_536_000
+    assert TrustedEvalPolicy("reservoir-engineer").max_well_log_age_seconds == 31_536_000
+    for age in (0, 100 * 31_536_000 + 1, True):
+        with pytest.raises(EvaluationError, match="invalid_policy"):
+            TrustedEvalPolicy("geologist", max_well_log_age_seconds=age)
+
+
 def test_dataset_must_exist_and_match_exact_reviewed_bytes():
     for datasets in ({}, {"geologist.reference": DATA + b" "}, {"geologist.reference": "wrong"}):
         with pytest.raises(EvaluationError):

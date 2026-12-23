@@ -2,7 +2,7 @@
 name: las-quality-review
 description: Check whether a LAS well log is complete and consistent enough for first-pass geology. Use for questions about data quality, coverage, missing samples, curves, units or depth range.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Review the quality of a LAS well log
@@ -20,6 +20,8 @@ metadata:
 
 - The well name, depth range, depth unit and number of rows, exactly as returned. Measured depth
   is not true vertical depth.
+- The date of the log (`asOf` in its source). If it is more than a year old, say how old, and that
+  tools and standards have changed since. Age alone does not make a measurement wrong.
 - `completeness`, as the share of samples that are present. It says nothing about accuracy.
 - Every curve that is empty, has missing samples, or declares no unit.
 - Each warning code, in plain words.

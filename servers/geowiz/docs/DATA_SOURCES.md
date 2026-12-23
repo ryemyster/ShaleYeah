@@ -17,7 +17,7 @@ dates, root and hash are placeholders and will not fetch a real file.
 The template uses configuration version 0.1.0. A 0.2.0 file works too: it replaces
 `adapterRef`, `workspaceRoot` and `credentialRef` with separate `transport` and `auth`
 selections. See [configuration versions](../../../connectors/README.md#configuration-versions).
-Geowiz reads only LAS files in either version.
+LAS and CSV files work in either version. Every [other format](FORMATS.md) needs 0.2.0.
 
 With 0.2.0, the files can stay in a data room: Geowiz can read them over HTTPS, SFTP or
 S3-compatible object storage. See
@@ -70,10 +70,10 @@ canonical approved path. They parse a private snapshot of the verified bytes
 and return `analysis.sourceArtifact`; legacy `fileInfo`/`fileMetadata` no longer
 act as provenance at the MCP boundary.
 
-The current implemented source transport is narrow LAS 2/unwrapped and CSV.
-Geowiz's formation, well-log and LAS quality handlers consume LAS snapshots.
-CSV can be fetched for independent consumers. Other Geowiz format handlers stay
-registered and return `unsupported_capability` until their adapters are reviewed.
+The formation, well-log and quality tools read LAS 1.2 and 2.0. `review_dataset` describes
+maps, tables, databases, feeds, other well logs and seismic. [Formats and public data](FORMATS.md) lists what each
+one accepts, where public files are and how to prepare them. Any other format returns
+`unsupported_capability`.
 File-tool `outputPath` writes are disabled; saving a finding remains a separate
 authorized operation with the employee's existing confirmation boundary.
 
@@ -107,8 +107,14 @@ The record has the transport, hash, size, usage policy, code revision and time. 
 out the location, customer, login and log values. A pass shows that Geowiz can reach the
 source, sign in and verify the bytes. It says nothing about geological quality.
 
-A source older than `maxAgeSeconds` is refused, and that limit cannot exceed one year. Do
-not declare a false date for an older log.
+A source older than `maxAgeSeconds` is refused before it is read. Never declare a false date to
+get around this.
+
+A well log or a map can be decades old and still right. To allow old files, use a connector
+configuration 0.2.0 without `csv`, `json` or `feed` in its `formats`. There, `maxAgeSeconds` can go
+up to 3153600000 (100 years). With one of those three, and in configuration 0.1.0, one year stays
+the most. Set the same limit as `maxSourceAgeSeconds` in the Geologist's context policy. The file keeps
+its true date everywhere, and the reviewer sees its age in `sourceAges`.
 
 ## Verify without external keys
 

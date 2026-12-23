@@ -60,8 +60,8 @@ The task's inputs must match the fetched canonical source ArtifactRefs, not
 manually invented hashes. The connector verifies current grants and actual
 bytes at preparation, human inspection/decision, status and execution. This
 reference accepts source-backed LAS/CSV inputs; it declines unverified working
-artifacts/shared context. Skills, earlier conversation turns and findings that the Geologist
-remembers are listed in the packet so that you can see what shaped the draft. They are not
+artifacts/shared context. Skills, lessons, earlier conversation turns and findings that the
+Geologist remembers are listed in the packet so that you can see what shaped the draft. They are not
 evidence for it. Select versions granting this specific private
 retention and configure expiry within source retention rights. The caller
 cannot add destinations or approve licensed export through metadata.
@@ -71,6 +71,9 @@ scopes for `prepare_review`, `get_review_status` and `save_finding`. Restart the
 launcher. Unconfigured review fails closed even when ingress permits a save.
 Current review/source policy files are reread for every operation; changing
 storage or connector binding requires a deliberate restart.
+
+You can let a policy of your own approve routine findings instead; see
+[autonomy](AUTONOMY.md). Without that setup, a person approves every one.
 
 ## Prepare, inspect and decide
 
@@ -109,7 +112,7 @@ GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
 ```
 
 This creates a new private file and refuses to overwrite an existing file.
-Inspect its task/inputs, source text/provenance, draft findings/assumptions,
+Inspect its task/inputs, the age of each source (`sourceAges`), source text/provenance, draft findings/assumptions,
 uncertainty/blockers, context/evaluation versions, concrete action and expiry.
 Keep the packet private and delete the preview within the same retention window.
 Write a nonsecret review reason in an owned mode-0600 file, then decide:
@@ -162,6 +165,10 @@ A saved finding stays with its task. To let the Geologist use it in later tasks,
 again after the decision and keep the packet with the employee's
 [memory command](../../../sdk/employee/docs/MEMORY.md#keep-a-finding). This is the reviewer's
 separate choice; approving a finding does not do it.
+
+If you ask for the same change more than once, the Geologist can
+[learn from it](../../../sdk/employee/docs/LEARNING.md). Run `inspect` after `request_changes` or
+`reject`, before the work is prepared again.
 
 To see how the Geologist does over time, export what happened to every review of this task.
 The file has identities, times and your measurements, and no findings or reasons. Export it

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	type ArtifactRef,
-	type JsonSourceArtifact,
+	type PluggableSourceArtifact,
 	validateContract,
 	validateSourceContract,
 } from "@shaleyeah/contracts";
@@ -29,7 +29,7 @@ const configurationSchema = z
 	.strict();
 export interface MarketSource {
 	bytes: Uint8Array;
-	artifact: JsonSourceArtifact;
+	artifact: PluggableSourceArtifact;
 }
 export interface MarketServiceOptions {
 	/** Trusted current task, source bindings and rights revision; revalidated at delivery. */

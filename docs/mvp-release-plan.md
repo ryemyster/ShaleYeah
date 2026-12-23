@@ -261,6 +261,35 @@ Independent defects discovered during adoption receive their own repair issue.
 | 41 | [#692](https://github.com/ryemyster/ShaleYeah/issues/692) | Delete obsolete shared runtime after its last consumer migrates | #576, #541, #542, #680–#690 as required by the actual import graph | develop | Import/export and command audit has no retained caller; obsolete runtime/tests/docs removed; replacement regression checks pass |
 | 42 | [#693](https://github.com/ryemyster/ShaleYeah/issues/693) | Qualify the completed standalone refactor on develop | Required technical implementation rows and repairs, #691 and #692 | develop | Exact candidate revision, clean installed-package setup, all 14 role/reference and substitution checks, supported modes and known limitations recorded |
 
+### Geologist and shared foundations (milestone 08)
+
+Epic [#812](https://github.com/ryemyster/ShaleYeah/issues/812) takes the employees one at a time. This milestone builds what every employee
+needs and proves it on the Geologist. Other employees adopt each piece in their own milestones.
+
+| Issue | Single output | Where it is described |
+| --- | --- | --- |
+| [#815](https://github.com/ryemyster/ShaleYeah/issues/815) | One credential resolver for models, tools and sources | [Credentials](credentials.md) |
+| [#816](https://github.com/ryemyster/ShaleYeah/issues/816) | Employees run on any qualified model by configuration | [Model providers](model-providers.md) |
+| [#817](https://github.com/ryemyster/ShaleYeah/issues/817) | Separate transport, sign-in and format plug-ins | [Connectors](../connectors/README.md) |
+| [#819](https://github.com/ryemyster/ShaleYeah/issues/819) | Sources over HTTPS, SFTP and object storage | [Connectors](../connectors/README.md#read-from-a-network-location) |
+| [#1023](https://github.com/ryemyster/ShaleYeah/issues/1023) | Current MCP libraries | [HTTP access](../sdk/docs/http-access.md) |
+| [#821](https://github.com/ryemyster/ShaleYeah/issues/821) | Talk to an employee over MCP, HTTP or a terminal | [Service](../sdk/employee/docs/SERVICE.md) |
+| [#995](https://github.com/ryemyster/ShaleYeah/issues/995) | Attach an owner's own MCP servers | [Tools](../sdk/employee/docs/TOOLS.md) |
+| [#996](https://github.com/ryemyster/ShaleYeah/issues/996) | The Geologist uses attached servers | [Geologist](../agents/geologist/README.md) |
+| [#1024](https://github.com/ryemyster/ShaleYeah/issues/1024) | Proven OpenAI compatibility | [Model providers](model-providers.md) |
+| [#820](https://github.com/ryemyster/ShaleYeah/issues/820) | Skills, loaded when a task needs them | [How the Geologist works](../agents/geologist/docs/HOW_IT_WORKS.md#skills) |
+| [#823](https://github.com/ryemyster/ShaleYeah/issues/823) | Memory of findings that a person approved | [Memory](../sdk/employee/docs/MEMORY.md) |
+| [#834](https://github.com/ryemyster/ShaleYeah/issues/834) | Scorecards from real work | [Scorecards](../evaluations/docs/scorecards.md) |
+| [#826](https://github.com/ryemyster/ShaleYeah/issues/826) | Lessons from a reviewer's corrections | [Learning](../sdk/employee/docs/LEARNING.md) |
+| [#831](https://github.com/ryemyster/ShaleYeah/issues/831) | Owner's policies, with decisions that stay with people | [Autonomy](../servers/geowiz/docs/AUTONOMY.md) |
+| [#1021](https://github.com/ryemyster/ShaleYeah/issues/1021) | Well logs older than a year | [Data sources](../servers/geowiz/docs/DATA_SOURCES.md) |
+| [#852](https://github.com/ryemyster/ShaleYeah/issues/852) | Maps, tables, databases and feeds | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
+| [#1034](https://github.com/ryemyster/ShaleYeah/issues/1034) | Older LAS versions, DLIS, WITSML and SEG-Y | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
+
+Tests here use offline stand-ins for models and invented or public data. A live run and a named
+geologist or petrophysicist's sign-off are still open in [#853](https://github.com/ryemyster/ShaleYeah/issues/853); passing tests are not
+professional acceptance.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

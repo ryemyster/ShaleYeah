@@ -47,7 +47,7 @@ are not evidence of professional geological quality. Domain repairs stay in #671
 - Do not put keys in prompts, files of findings, logs or tool discovery.
 - Register a tool only when it has a working, reviewed path. A tool whose only
   answer is `unsupported_capability` wastes model calls and invites made-up
-  answers; leave it out until its format profile is reviewed (#852).
+  answers; leave it out until its format profile is reviewed.
 - Never return sample, demo or rule-of-thumb values in place of missing input.
   Return `unsupported_capability`, `unavailable` or a blocker instead.
 - Classify failures and preserve missing data. A missing provider is not a success.
@@ -59,19 +59,21 @@ servers/geowiz/
   src/
     index.ts             ← server template and all tool definitions
     source-tools.ts      ← wraps LAS tools: source grant, verified snapshot, LAS-only gate
-    source-config.ts     ← loads the operator's source declaration and audit sink
+    source-config.ts     ← loads the operator's source declaration and audit sink; lists the installed formats
+    dataset-review.ts    ← describes maps, tables, databases and feeds
     formation-synthesis.ts ← optional model note, kept separate from measurements
     review-*.ts          ← exact-revision human review and private finding save
     tools/
-      las-parse.ts       ← strict LAS 2 parser
+      las-parse.ts       ← strict LAS 1.2 and 2.0 parser
       las-review.ts      ← per-curve observations and supplied assumptions
       curve-qc.ts        ← curve statistics
   tests/
     tool-surface.test.ts ← only working tools are listed; non-LAS gets unsupported_capability
+    dataset-review.test.ts ← each other format through the real server, and a review that rests on a map
     las-*.test.ts        ← LAS parsing, review and reference checks
     source-*.test.ts     ← grants, revisions, revocation and source diagnostics
     review-workflow.test.ts, http-access.test.ts, model-provider-boundary.test.ts
-    sample-files/sample.las ← the one shared LAS fixture
+    sample-files/        ← the shared LAS fixture, and invented maps and tables in geology/
   docs/                  ← this directory
   package.json
   tsconfig.json

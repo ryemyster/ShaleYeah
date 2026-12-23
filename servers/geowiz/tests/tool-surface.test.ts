@@ -8,15 +8,12 @@
  * non-LAS format returns only as a reviewed format profile (#852).
  */
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
-import type { MCPHttpAccessConfig } from "@shaleyeah/sdk";
-import { GeowizServer } from "../src/index.js";
+import { standardFormats } from "@shaleyeah/connectors";
+import { connectedServer, principal } from "./fixtures/connected-server.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const REMOVED_TOOLS = [
@@ -29,69 +26,13 @@ const REMOVED_TOOLS = [
 // Demo strings the deleted processors used to return; none may ever reach a caller.
 const DEMO_MARKERS = ["Demo Energy", "DLIS_DEMO_WELL", "Demo Company", "WITSML_WELL", "placeholder"];
 
-async function connect(t: { after: (fn: () => Promise<void>) => void }, file: string) {
-	const principal = {
-		subjectId: "operator",
-		customerId: "operator-demo",
-		employeeId: "employee.geologist",
-		scopes: ["mcp:connect", "geowiz:analyze", "source:read"],
-	};
+async function connect(t: Parameters<typeof connectedServer>[0], file: string) {
 	const config = await sourceConfig(file, principal);
 	if (file.endsWith(".csv")) {
 		config.sources[0].format = "csv";
 		config.sources[0].units = [{ field: "DEPT", unit: "FT", origin: "operator-declared" }];
 	}
-	// Counts connector audit records, so a test can prove a call never reached the source.
-	const sourceEvents: unknown[] = [];
-	const sources = createConnectorRuntime(config, {
-		audit: async (event) => {
-			sourceEvents.push(event);
-		},
-		transports: [operatorFileTransport],
-		formats: standardFormats,
-		currentGrant: async () => config.grant,
-	});
-	const token = randomBytes(32).toString("base64url");
-	const access: MCPHttpAccessConfig = {
-		mode: "local",
-		accessToken: token,
-		allowedHosts: ["127.0.0.1"],
-		principal,
-		policy: {
-			id: "fixture",
-			version: "r1",
-			connectionScopes: ["mcp:connect"],
-			toolScopes: Object.fromEntries(
-				["process_well_logs", "assess_quality", ...REMOVED_TOOLS].map((name) => [name, ["geowiz:analyze"]]),
-			),
-			resourceScopes: {},
-		},
-		audit: () => {},
-	};
-	const prior = process.env.PORT;
-	process.env.PORT = "0";
-	const server = new GeowizServer({
-		dataPath: path.join(path.dirname(file), "data"),
-		sourceRuntime: sources,
-		http: { access },
-	});
-	if (prior === undefined) delete process.env.PORT;
-	else process.env.PORT = prior;
-	const client = new Client(
-		{ name: "tool-surface", version: "0.1.0" },
-		{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
-	);
-	await server.initialize();
-	await client.connect(
-		new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${server.httpPort()}/mcp`), {
-			requestInit: { headers: { Authorization: `Bearer ${token}` } },
-		}),
-	);
-	t.after(async () => {
-		await client.close();
-		await server.stop();
-	});
-	return { client, sourceEvents };
+	return connectedServer(t, config, standardFormats, ["process_well_logs", "assess_quality", ...REMOVED_TOOLS]);
 }
 
 async function workspace(t: { after: (fn: () => Promise<void>) => void }) {

@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "wells",
+"features": [
+{ "type": "Feature", "properties": { "well_id": "00101", "depth_m": 2100.5, "logs": 3, "spud": "1974-05-02T00:00:00", "operator": "Müller Test Co" }, "geometry": { "type": "Point", "coordinates": [ -104.9987925, 42.0002141 ] } },
+{ "type": "Feature", "properties": { "well_id": "00102", "depth_m": 1875.0, "logs": 0, "spud": "1988-11-30T00:00:00", "operator": "Example, Inc" }, "geometry": { "type": "Point", "coordinates": [ -104.9848982, 42.0101205 ] } },
+{ "type": "Feature", "properties": { "well_id": "00103", "depth_m": null, "logs": 2, "spud": "2003-07-14T00:00:00", "operator": "Example, Inc" }, "geometry": { "type": "Point", "coordinates": [ -105.0120717, 41.9840015 ] } },
+{ "type": "Feature", "properties": { "well_id": "00104", "depth_m": 2410.25, "logs": 5, "spud": null, "operator": null }, "geometry": null }
+]
+}

@@ -1,3 +1,4 @@
+export * from "./autonomy.js";
 export * from "./canonical-model.js";
 export * from "./credentials.js";
 export * from "./employee-review.js";
@@ -12,5 +13,6 @@ export * from "./model-provider.js";
 export * from "./mutual-exclusivity.js";
 export * from "./private-json.js";
 export * from "./qualification.js";
+export * from "./scorecard-gate.js";
 export * from "./server-factory.js";
 export * from "./types.js";

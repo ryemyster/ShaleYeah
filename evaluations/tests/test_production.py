@@ -15,6 +15,7 @@ import pytest
 from shaleyeah_evaluations import EvaluationError
 from shaleyeah_evaluations.production import (
     alerts,
+    compare_versions,
     gate,
     judge_sampled,
     scorecards,
@@ -47,7 +48,8 @@ class Month:
         self.count += 1
         number = f"{self.count:03d}"
         usual = {"days": 10, "seconds": 100, "rework": 0, "run": True, "report": "passed",
-                 "mode": "conversational", "skills": ("las-quality-review@1.0.0",), "employee": "economist"}
+                 "mode": "conversational", "skills": ("las-quality-review@1.0.0",), "employee": "economist",
+                 "approver": "person"}
         about = {**usual, **changes}
         scope = {**SCOPE, "taskId": f"task.{number}", "employeeId": about["employee"]}
         at = NOW - timedelta(days=about["days"])
@@ -67,7 +69,7 @@ class Month:
             measured = {"reworkCount": about["rework"]}
             if about["seconds"] is not None:
                 measured["humanReviewSeconds"] = about["seconds"]
-            decision = {"status": status, "decidedAt": (at + timedelta(hours=2)).isoformat(), "measurements": measured}
+            decision = {"status": status, "approver": about["approver"], "decidedAt": (at + timedelta(hours=2)).isoformat(), "measurements": measured}
         state = {"approved": "completed", "revision-requested": "superseded"}.get(status, status)
         self.records["reviews"].append({
             "scope": scope, "reviewId": f"review.{number}", "state": state, "expiresAt": NOW.isoformat(),
@@ -109,7 +111,7 @@ def test_a_month_on_two_models_shows_what_changed():
     old, new = month.cards()
     assert (old["model"], old["approvalRate"], old["medianReviewSeconds"]) == ("vendor/m1@1", 1, 100)
     assert (new["model"], new["approvalRate"], new["meanRework"]) == ("vendor/m2@1", 0.5, 1)
-    assert new["reviews"] == {"requested": 6, "decided": 6, "waiting": 0, "lapsed": 0}
+    assert new["reviews"] == {"requested": 6, "decided": 6, "byPolicy": 0, "waiting": 0, "lapsed": 0}
     assert new["medianWaitSeconds"] == 7200
 
     assert month.gate("m1")["status"] == "passed"
@@ -138,10 +140,22 @@ def test_only_decisions_count_and_everything_else_stays_visible():
     for status in ("awaiting-review", "expired", "superseded"):
         month.work(status=status)
     [card] = month.cards()
-    assert card["approvalRate"] == 1 and card["reviews"] == {"requested": 8, "decided": 5, "waiting": 1, "lapsed": 2}
+    assert card["approvalRate"] == 1 and card["reviews"] == {"requested": 8, "decided": 5, "byPolicy": 0, "waiting": 1, "lapsed": 2}
     month.records["runs"].append({**month.records["runs"][0], "id": "turn.extra", "status": "cancelled", "contextRefs": []})
     [card] = month.cards()
     assert card["runs"] == {"completed": 8, "cancelled": 1} and card["reviews"]["decided"] == 5
+
+
+def test_a_policy_cannot_earn_its_own_trust():
+    month = Month()
+    for _ in range(4):
+        month.work(status="rejected")
+    for _ in range(50):
+        month.work(approver="policy")
+    [card] = month.cards()
+    assert card["approvalRate"] == 0
+    assert card["reviews"] == {"requested": 54, "decided": 4, "byPolicy": 50, "waiting": 0, "lapsed": 0}
+    assert month.gate()["reasons"] == [{"code": "too_few_decisions", "found": 4, "needed": 5}]
 
 
 def test_work_without_a_matching_run_is_not_credited_to_a_model():
@@ -234,3 +248,21 @@ def test_old_work_leaves_the_window_but_stays_the_comparison():
 def test_a_loose_or_unknown_policy_is_refused(change):
     with pytest.raises(EvaluationError, match="invalid_production_record"):
         validate_record({**POLICY, **change}, "scorecard-policy")
+
+
+def test_two_versions_are_compared_case_by_case_and_metric_by_metric():
+    def results(score, case="control"):
+        report = Month.report({"id": "work.1", "revision": "r1"}, {**SCOPE, "taskId": "task.1"}, "passed")
+        next(item for item in report["metrics"] if item["judge"])["score"] = score
+        return [{**report, "caseId": case}]
+
+    assert compare_versions(results(0.95), results(0.94), allowed_drop=0.02) == []
+    assert compare_versions(results(0.95), results(0.85), allowed_drop=0.02) == [
+        {"caseId": "control", "metric": "response.rubric", "before": 0.95, "after": 0.85}
+    ]
+    assert compare_versions(results(0.9), results(0.9, "other"), allowed_drop=0)[0]["code"] == "missing_case"
+    assert compare_versions([], [], allowed_drop=0) == [{"code": "incomplete_results"}]
+    other = [{**results(0.9)[0], "configHash": "0" * 64}]
+    assert compare_versions(results(0.9), other, allowed_drop=0)[0]["code"] == "different_scorecard"
+    with pytest.raises(EvaluationError, match="invalid_report"):
+        compare_versions(results(0.9), [{"caseId": "control"}], allowed_drop=0)

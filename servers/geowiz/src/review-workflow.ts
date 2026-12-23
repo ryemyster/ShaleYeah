@@ -52,6 +52,7 @@ export const geowizReviewAdapter: ReviewRoleAdapter = {
 	operation: "save_finding",
 	destination: "private-reviewed-findings",
 	humanScope: "geowiz:human-review",
+	consequence: "private-record",
 	employeeScopes: ["geowiz:review", "geowiz:save"],
 	packetVersion: "geowiz-review-0.1.0",
 	payloadKey: "finding",

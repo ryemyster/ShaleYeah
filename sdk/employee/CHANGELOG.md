@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1021: a context policy can allow sources of up to 100 years old (`maxSourceAgeSeconds`). It was about three years.
+
+- #831: `EmployeeReviewSupervisor.prepare` accepts work that the backend says an owner's policy approved. The scorecard command has `gate-work`, which answers for the version that made one work. The service shows `approver` and `waitsForPerson` for reviews.
+
+- #826: add `learning`, with a reviewer command that proposes, approves and declines lessons and drafts skill edits. Memory holds approved lessons, and its export lists entries under `record`. A turn does not depend on the lessons it was given.
+
 - #834: add `scorecards`, a private store and command for production records. The service writes `service/runs.jsonl`, and `EmployeeRuntime.observed` says which model, skills and contexts the last turn used.
 
 - #823: add `memory` with `load_employee_memory` and a reviewer command (`remember`, `list`, `forget`, `export`, `purge`), and `ContextCatalog.use_memory`. Recalled work appears in the manifest's `sharedKnowledge`. New error codes: `memory_unavailable` and `audit_unavailable`. `put_shared` is unchanged and stays in one task.

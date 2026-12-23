@@ -7,12 +7,12 @@ model or skill.
 ## What counts
 
 Only a person's decision counts as an outcome. A finished turn, a fast answer or a notification
-does not. Each scorecard covers one employee, one way of working (`conversational`, `autonomous`
+does not, and neither does an approval by the owner's [policy](../../contracts/docs/0005-owner-autonomy.md). Each scorecard covers one employee, one way of working (`conversational`, `autonomous`
 or `delegated`), one model and one set of skill versions.
 
 | Field | Meaning |
 | --- | --- |
-| `reviews` | Requested, decided, still waiting, and lapsed without a decision |
+| `reviews` | Requested, decided by a person, approved by a policy, still waiting, and lapsed without a decision |
 | `approvalRate` | Approved, of those decided |
 | `meanRework` | Earlier revisions that the task needed, on average |
 | `medianReviewSeconds`, `meanCorrections` | What the reviewer reported. Unknown when they reported nothing |

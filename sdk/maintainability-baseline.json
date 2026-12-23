@@ -1,18 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/employee-review.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "this.guarded(\"prepare\")",
-			"score": 23
-		},
-		{
-			"file": "src/employee-review.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "this.transaction(\"decide\")",
-			"score": 29
-		},
-		{
 			"file": "src/mcp-client-connection.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "discoverMCPTool",
