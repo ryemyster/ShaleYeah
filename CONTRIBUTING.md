@@ -175,6 +175,8 @@ SDK 0.4 removes the old custom employee runtime API. Consult its
 [public migration guide](sdk/MIGRATION.md) when updating a TypeScript consumer;
 Python helper and business-record package versions are separate.
 
+To work on another agent, follow the [agent guide](docs/agent-guide.md): the Geologist is the reference.
+
 CI runs only what your change can affect. [What CI runs, and when](docs/ci.md) has the
 table, and says how to run a failed job again and how to add an employee.
 

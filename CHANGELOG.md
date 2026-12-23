@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Agent guide (#1053):** [one page](docs/agent-guide.md) says how to bring an agent to the Geologist's standard: what is shared, what the agent adds, in which order, and when it is done.
+
 - **Fewer CI runs (#1049):** a change to shared code checks the Geologist, which uses all of it, instead of all fourteen roles. Library and CI changes still check every role. Files that an earlier run tested are not tested again, also when a merge comes before that run has finished. A pull request that breaks a delivery rule stops before anything else starts. Editing a pull request's description no longer restarts its checks, and Dependabot no longer restarts its open updates after every merge.
 
 - **Library updates (#1044):** TypeScript 7, Biome 2.6, the Anthropic library 1.23, the Google model library 3.12, `ssh2` 2, `zod` 4.6 and current GitHub Actions. Requests to Claude use API version 2026-10-21. `google-auth-library` stays at 10, because the Google model library does not accept 11 yet.
