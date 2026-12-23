@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Reservoir Engineer reads sources the shared way (#854):** `curve-smith` uses the shared connector runtime for permission, hash, age and format checks, and its own copy is gone. Its private configuration changes, see [how to move it](servers/curve-smith/docs/EMPLOYEE_INPUTS.md#move-a-010-binding). Changes to this role are now also tested end to end.
+
 - **Shared agent wiring (#1054):** one function builds an agent with its limits, events and context, and one launcher starts any agent as a service. The Geologist uses both, and its own copies are gone. The other agents switch in their milestones.
 
 - **Current Claude models (#1063):** servers that write their own analysis no longer force a tool, which Claude refuses from Opus and Sonnet 5.5 and Fable 5.1. An answer that was cut off or refused never counts as a result.

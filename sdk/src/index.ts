@@ -5,6 +5,7 @@ export * from "./errors.js";
 export * from "./events.js";
 export * from "./identifier.js";
 export * from "./llm-client.js";
+export * from "./local-binding.js";
 export * from "./mcp-client-connection.js";
 export * from "./mcp-events.js";
 export * from "./mcp-server.js";

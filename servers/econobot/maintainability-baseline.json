@@ -3,12 +3,6 @@
 		{
 			"file": "src/configuration.ts",
 			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "loadEconomicBinding",
-			"score": 17
-		},
-		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "current",
 			"score": 16
 		},

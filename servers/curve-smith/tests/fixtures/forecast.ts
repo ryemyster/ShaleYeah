@@ -136,7 +136,10 @@ export function forecastFixture() {
 			format: "json",
 			parserRef: { id: "json", version: "1" },
 			jurisdiction: "US-TX",
-			units: key === "history" ? [{ field: "rate", unit: history.rateUnit, origin: "operator-declared" }] : [],
+			units:
+				key === "history"
+					? [{ field: "wells.observations.rate", unit: history.rateUnit, origin: "operator-declared" }]
+					: [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator-only",
 			licenseNotes: "Synthetic fixture",

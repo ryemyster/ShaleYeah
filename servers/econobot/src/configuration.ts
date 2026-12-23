@@ -1,16 +1,15 @@
 import { createHash } from "node:crypto";
-import fs from "node:fs/promises";
 import path from "node:path";
 import { createConnectorRuntime, operatorFileTransport, standardFormats, staticKeyAuth } from "@shaleyeah/connectors";
 import { validateConnectorConfiguration, validateContract } from "@shaleyeah/contracts";
 import {
 	bindMCPEvents,
-	createFileModelCredentialResolver,
-	createJsonlSink,
 	createQualificationGuard,
-	EventEmitter,
+	localBindingFields,
+	openLocalRecords,
 	readPrivateJson,
 	reviewJson,
+	sourceAccessEvents,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { EconomicScenarioWorkflow, parseEconomicReviewPolicy } from "./review-workflow.js";
@@ -21,35 +20,13 @@ import {
 	scenarioDefinitionSchema,
 } from "./scenario-service.js";
 
-const enrolled = z.object({ uid: z.number().int().nonnegative(), subjectId: z.string().min(1).max(128) }).strict();
 const schema = z
 	.object({
+		...localBindingFields,
 		version: z.literal("0.1.0"),
-		sourceAuthority: z.literal("operator-attested-export"),
-		qualification: z.enum(["fixture", "live"]),
-		directory: z.string().min(1).max(4096),
-		auditFile: z.string().min(1).max(4096),
-		correlation: z.object({ runId: z.string().min(1).max(128), traceId: z.string().regex(/^[a-f0-9]{32}$/) }).strict(),
-		task: z.unknown(),
 		cashFlowSourceRef: economicRefSchema,
 		scenarios: z.array(scenarioDefinitionSchema).min(1).max(100),
-		connectorConfiguration: z.unknown(),
-		sourceOperations: z
-			.array(z.enum(["read", "export"]))
-			.min(1)
-			.max(2),
-		localOperator: enrolled,
-		sensitiveFiles: z.array(z.string().min(1).max(4096)).max(32),
 		maxPriceAgeSeconds: z.number().int().min(1).max(31536000),
-		maxSourceAgeSeconds: z.number().int().min(1).max(31536000),
-		review: z
-			.object({
-				policy: z.unknown(),
-				localReviewer: enrolled,
-				qualificationConfigFile: z.string().min(1).max(4096).optional(),
-			})
-			.strict()
-			.optional(),
 	})
 	.strict();
 
@@ -121,36 +98,18 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 		return { ...value, task: activeTask, connectorConfiguration: connector };
 	};
 	await current();
-	await fs.mkdir(initial.directory, { recursive: true, mode: 0o700 });
-	const directory = await fs.lstat(initial.directory);
-	if (
-		!directory.isDirectory() ||
-		directory.isSymbolicLink() ||
-		directory.mode & 0o077 ||
-		(process.getuid && directory.uid !== process.getuid()) ||
-		(await fs.realpath(initial.directory)) !== initial.directory
-	)
-		throw new EconomicScenarioError("storage_policy");
-	const resolve = createFileModelCredentialResolver(owner);
-	const secrets = async () =>
-		Promise.all(
-			(await current()).sensitiveFiles.map((secretFile) => resolve(owner, `file:${secretFile}`, "synthesis")),
-		);
-	const contentGuard = async (text: string) =>
-		!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
-		(await secrets()).every((secret) => !text.includes(secret));
-	const emitter = new EventEmitter({
+	const { emitter, contentGuard } = await openLocalRecords({
+		directory: initial.directory,
+		auditFile: initial.auditFile,
+		producer: { id: "econobot", version: "0.1.0" },
 		context: {
 			scope: task.scope,
 			taskRevision: task.revision,
 			...initial.correlation,
 			qualification: initial.qualification,
 		},
-		producer: { id: "econobot", version: "0.1.0" },
-		sink: createJsonlSink(initial.auditFile),
-		required: true,
-		sensitiveValues: await secrets(),
-		clock: options.clock ? () => options.clock!().toISOString() : undefined,
+		sensitiveFiles: async () => (await current()).sensitiveFiles,
+		clock: options.clock,
 	});
 	const sources = createConnectorRuntime(initialConnector, {
 		transports: [operatorFileTransport],
@@ -158,25 +117,7 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 		formats: standardFormats,
 		currentGrant: async () => (await current()).connectorConfiguration.grant,
 		clock: options.clock,
-		audit: async (event) => {
-			await emitter.emit(
-				"source",
-				event.stage === "denied" ? "blocked" : event.stage === "retrieved" ? "succeeded" : "started",
-				{
-					refs:
-						event.sourceId && event.sourceRevision && event.contentHash
-							? [
-									{
-										kind: "source",
-										id: event.sourceId,
-										revision: event.sourceRevision,
-										sha256: event.contentHash,
-									},
-								]
-							: [],
-				},
-			);
-		},
+		audit: sourceAccessEvents(emitter, initialConnector.sources),
 	});
 	const service = new EconomicScenarioService({
 		current: async () => {

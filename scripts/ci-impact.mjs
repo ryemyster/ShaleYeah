@@ -12,7 +12,7 @@ const isRun = (value) => Number.isSafeInteger(value) && value > 0;
  * The roles that also run end to end when their code changes: installed outside the checkout, and in containers.
  * Add a role when its milestone starts. Until then it runs end to end every week and before a release.
  */
-export const END_TO_END_ON_CHANGE = Object.freeze(['geologist']);
+export const END_TO_END_ON_CHANGE = Object.freeze(['geologist', 'reservoir']);
 /** Uses all shared code, so it stands for the others when that changes. They follow in the weekly run. */
 const REFERENCE = 'geologist';
 const agentOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.agentDir), unit.unit]));

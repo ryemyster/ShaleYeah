@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #854: add `sourceAccessEvents`, which records what a connector runtime reports as employee events; `preparePrivateDirectory`; and `localBindingFields` and `openLocalRecords`, the configuration, audit file and secret check that locally run servers share. They replace copies in the servers.
+
 - #1063: the Claude adapter lets the model choose `submit_result` and asks for it in the instruction, because current Claude models refuse a forced tool. Only a completed call counts as a result.
 
 - #1044: update `@anthropic-ai/sdk` to 1.23.0 and `@google/genai` to 3.12.0. Requests to Claude use API version 2026-10-21 and send the key as `Authorization: Bearer`. What the requests ask is unchanged. A Gemini request still uses the API version that the adapter names.
