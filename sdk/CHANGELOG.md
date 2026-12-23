@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1063: the Claude adapter lets the model choose `submit_result` and asks for it in the instruction, because current Claude models refuse a forced tool. Only a completed call counts as a result.
+
 - #1044: update `@anthropic-ai/sdk` to 1.23.0 and `@google/genai` to 3.12.0. Requests to Claude use API version 2026-10-21 and send the key as `Authorization: Bearer`. What the requests ask is unchanged. A Gemini request still uses the API version that the adapter names.
 
 - #1039, breaking: remove exports that nothing called: the second domain model (`canonical-model.ts`), twelve result types, `ServerUtils`, `fuzzyMatch`, `editDistance`, the mutual-exclusivity helpers, and `wrapWithGuiUrl` with its `DASHBOARD_BASE_URL` setting. [MIGRATION.md](MIGRATION.md) lists each one.

@@ -84,6 +84,9 @@ const gemini: Adapter = async (profile, key, input, signal, transport) => {
 	return { output: JSON.parse(response.text ?? ""), reportedModelRevision: response.modelVersion };
 };
 
+/** Current Claude models refuse a request that forces a tool, so the instruction asks for it. */
+const SUBMIT_RESULT = "Return your result by calling the submit_result tool exactly once. Do not answer in text.";
+
 const anthropic: Adapter = async (profile, key, input, signal, transport) => {
 	const client = new Anthropic({
 		apiKey: key,
@@ -97,7 +100,7 @@ const anthropic: Adapter = async (profile, key, input, signal, transport) => {
 		{
 			model: profile.model,
 			max_tokens: profile.limits.maxOutputTokens,
-			system: input.system,
+			system: [input.system, SUBMIT_RESULT].filter(Boolean).join("\n\n"),
 			messages: [{ role: "user", content: input.prompt }],
 			tools: [
 				{
@@ -106,12 +109,14 @@ const anthropic: Adapter = async (profile, key, input, signal, transport) => {
 					input_schema: input.schema as Anthropic.Tool.InputSchema,
 				},
 			],
-			tool_choice: { type: "tool", name: "submit_result", disable_parallel_tool_use: true },
+			tool_choice: { type: "auto", disable_parallel_tool_use: true },
 		},
 		{ signal },
 	);
 	const result = response.content.filter((item) => item.type === "tool_use" && item.name === "submit_result");
-	if (result.length !== 1 || result[0].type !== "tool_use") throw new ModelProviderError("output");
+	// After any other stop reason, a call can be cut off and still fit the schema.
+	if (response.stop_reason !== "tool_use" || result.length !== 1 || result[0].type !== "tool_use")
+		throw new ModelProviderError("output");
 	return { output: result[0].input, reportedModelRevision: response.model };
 };
 
