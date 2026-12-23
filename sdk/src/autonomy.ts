@@ -5,12 +5,7 @@ import type { AutonomyPolicy, AutonomySettings, AutonomyStop } from "@shaleyeah/
  * policy. The others are the floor of ADR 0005: they need a person, and no setting changes that.
  */
 export type ActionConsequence =
-	| "private-record"
-	| "capital-commitment"
-	| "binding-bid"
-	| "legal-filing"
-	| "external-publication"
-	| "record-deletion";
+	"private-record" | "capital-commitment" | "binding-bid" | "legal-filing" | "external-publication" | "record-deletion";
 
 /** Facts that the executing backend established itself. None of them comes from the employee. */
 export interface AutonomyFacts {
@@ -32,8 +27,7 @@ export interface AutonomyFacts {
 }
 
 export type AutonomyDecision =
-	| { policy: AutonomyPolicy; reasons: [] }
-	| { policy: undefined; reasons: [string, ...string[]] };
+	{ policy: AutonomyPolicy; reasons: [] } | { policy: undefined; reasons: [string, ...string[]] };
 
 const person = (...reasons: [string, ...string[]]): AutonomyDecision => ({ policy: undefined, reasons });
 

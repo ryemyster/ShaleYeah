@@ -82,6 +82,7 @@ dispositions for an authenticated human owner. An exception retains the original
 | --- | --- |
 | Choose a package, set it up and deliver one issue | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
 | Architecture details | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Bring the next agent to the Geologist's standard | [Agent guide](docs/agent-guide.md) |
 | Durable employee contracts and technology boundaries | [ADR 0001](docs/adr/0001-durable-employee-contracts.md) |
 | Permitted role data sources, exact-byte provenance and installed adapter hooks | [connectors/README.md](connectors/README.md) |
 | Employee record schemas, Python/TypeScript validation and compatibility | [contracts/README.md](contracts/README.md) |

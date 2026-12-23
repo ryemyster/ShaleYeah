@@ -214,13 +214,13 @@ const openAICompatible: Adapter = async (profile, key, input, signal, transport)
 	}
 };
 
-const GOOGLE = "@google/genai@2.28.0";
+const GOOGLE = "@google/genai@3.12.0";
 // Claude on Vertex AI, Bedrock and Azure needs vendor packages that require a newer major
 // version of the Anthropic SDK, so no server adapter is installed for those providers yet.
 const FAMILIES: Partial<Record<ModelProfile["provider"], Family>> = {
 	gemini: { adapter: gemini, revision: GOOGLE },
 	"vertex-gemini": { adapter: gemini, revision: GOOGLE },
-	anthropic: { adapter: anthropic, revision: "@anthropic-ai/sdk@0.104.1" },
+	anthropic: { adapter: anthropic, revision: "@anthropic-ai/sdk@1.23.0" },
 	"openai-compatible": { adapter: openAICompatible, revision: "shaleyeah-openai-compatible@1" },
 };
 

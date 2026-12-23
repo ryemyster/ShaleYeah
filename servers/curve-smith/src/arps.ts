@@ -41,8 +41,7 @@ export const forecastInputSchema = forecastContextSchema.safeExtend({
 
 export type ForecastPoint = { time: number; rate: number; cumulativeProduction: number };
 export type NumericMetric =
-	| { status: "available"; value: number }
-	| { status: "unavailable"; value: null; reason: string };
+	{ status: "available"; value: number } | { status: "unavailable"; value: null; reason: string };
 
 /** Continuous ratios also handle products that underflow to exact zero. */
 export const log1pRatio = (value: number) => (value === 0 ? 1 : Math.log1p(value) / value);

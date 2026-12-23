@@ -8,10 +8,10 @@ on:
     branches: [ main, develop ]
   workflow_dispatch:
 
-# Supersede only older PR events. Each push keeps its own revision and event key.
+# A new commit stops the older run of its pull request. An edited description waits for it, and then reuses its result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}-{2}', github.event_name, github.ref, github.sha) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
 
 permissions:
   contents: read
@@ -30,17 +30,25 @@ jobs:
     outputs:
       checks: ${{ steps.plan.outputs.checks }}
       e2e: ${{ steps.plan.outputs.e2e }}
+      tested: ${{ steps.plan.outputs.tested }}
     steps:
-    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         fetch-depth: 0
-    - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version-file: .nvmrc
+    # First, so that a broken delivery rule does not start anything else.
+    - name: Sequential develop delivery
+      if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SDLC_PR: ${{ github.event.pull_request.number }}
+      run: node scripts/sdlc.mjs ci "$SDLC_PR"
     - name: Select what the change can affect
       id: plan
       env:
-        # Finds the run that already tested the same files. Without an answer, everything runs.
+        # Finds the run that already tested the same files, and waits for it if it is still going.
         GH_TOKEN: ${{ github.token }}
       run: node scripts/ci-impact.mjs
   reference-qualification:
@@ -55,9 +63,9 @@ jobs:
     if: contains(needs.impact.outputs.checks, ',qa,')
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-    - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093
-    - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version-file: .nvmrc
         cache: 'pnpm'
@@ -90,7 +98,7 @@ jobs:
       run: uv run --project evaluations --locked python servers/qa-server/scripts/check-employee-containers.py --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-employee-containers.json
     - name: Publish QA decision metadata
       if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: qa-observed-qualification-${{ github.run_id }}-${{ github.run_attempt }}
         path: |
@@ -105,16 +113,17 @@ jobs:
   workspace:
     name: Workspace checks
     needs: impact
+    if: needs.impact.outputs.tested != 'true'
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         fetch-depth: 0
 
-    - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093  # v6.0.8
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
 
     - name: Setup Node.js
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f  # v6.3.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
       with:
         node-version-file: .nvmrc
         cache: 'pnpm'
@@ -125,12 +134,6 @@ jobs:
     - run: pnpm check:issue-template
     - run: pnpm test:sdlc
     - run: pnpm test:ci
-    - name: Sequential develop delivery
-      if: github.event_name == 'pull_request' && github.base_ref == 'develop'
-      env:
-        GH_TOKEN: ${{ github.token }}
-        SDLC_PR: ${{ github.event.pull_request.number }}
-      run: node scripts/sdlc.mjs ci "$SDLC_PR"
     - run: pnpm turbo type-check
     - run: pnpm turbo lint
     # Maintainability gate (#984): complexity must not grow past each package's

@@ -9,11 +9,17 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 4
+    # Otherwise every merge to develop starts all checks of every open update again.
+    rebase-strategy: "disabled"
     groups:
       runtime-dependencies:
         dependency-type: "production"
       development-tooling:
         dependency-type: "development"
+    ignore:
+      # @google/genai passes its sign-in through version 10 and does not accept 11. Remove this when it does.
+      - dependency-name: "google-auth-library"
+        update-types: ["version-update:semver-major"]
     reviewers:
       - "ryemyster"
     assignees:
@@ -34,6 +40,8 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 3
+    # Otherwise every merge to develop starts all checks of every open update again.
+    rebase-strategy: "disabled"
     groups:
       github-actions:
         patterns:

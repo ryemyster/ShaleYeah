@@ -19,7 +19,7 @@ sample rows. It never interprets, converts or joins anything.
 | KML and KMZ | OGC 12-007r2 | **Described** | `saxes` 6.0.0 (ISC) | GDAL |
 | Text tables: comma, tab, bar or semicolon, plain or zipped | None. Agencies publish them this way | **Described** | `csv-parse` 7.0.3 (MIT) | Python's `csv`, and real agency files |
 | Excel `.xlsx` | ECMA-376 | **Described**; formulas are not run | `saxes` 6.0.0 (ISC) | openpyxl |
-| Access `.mdb` and `.accdb` | Microsoft, no open standard | **Described**; password-protected files are refused | `mdb-reader` 3.2.0 (MIT) | Jackcess |
+| Access `.mdb` and `.accdb` | Microsoft, no open standard | **Described**; password-protected files are refused | `mdb-reader` 3.2.2 (MIT) | Jackcess |
 | Atom and RSS 2.0, with GeoRSS | IETF RFC 4287; RSS Advisory Board; GeoRSS (OGC 17-002r1) | **Described** | `saxes` 6.0.0 (ISC) | GDAL, and real USGS feeds |
 | DLIS | API RP 66, version 1 | **Described** | Our own reader | `dlisio`, also on a real North Sea log |
 | WITSML logs 1.4 | Energistics | **Described** | `saxes` 6.0.0 (ISC) | A sample written by hand; no independent tool |

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -11,11 +11,14 @@ test("independent build uses its installed compiler without invoking a package m
 	try {
 		for (const name of ["src", "scripts", "bin", "node_modules/typescript"])
 			mkdirSync(path.join(directory, name), { recursive: true });
-		cpSync(
-			path.dirname(createRequire(import.meta.url).resolve("typescript/package.json")),
-			path.join(directory, "node_modules/typescript"),
-			{ recursive: true },
+		const compiler = path.dirname(createRequire(import.meta.url).resolve("typescript/package.json"));
+		cpSync(compiler, path.join(directory, "node_modules/typescript"), { recursive: true });
+		// TypeScript 7 keeps the compiler itself in a package for each platform, next to its own.
+		const platform = `@typescript/typescript-${process.platform}-${process.arch}`;
+		const installed = createRequire(path.join(realpathSync(compiler), "package.json")).resolve(
+			`${platform}/package.json`,
 		);
+		cpSync(path.dirname(installed), path.join(directory, "node_modules", platform), { recursive: true });
 		cpSync("scripts/build.mjs", path.join(directory, "scripts/build.mjs"));
 		writeFileSync(path.join(directory, "package.json"), '{"type":"module"}');
 		writeFileSync(

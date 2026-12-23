@@ -13,24 +13,18 @@ const isRun = (value) => Number.isSafeInteger(value) && value > 0;
  * Add a role when its milestone starts. Until then it runs end to end every week and before a release.
  */
 export const END_TO_END_ON_CHANGE = Object.freeze(['geologist']);
-/** The pair that proves shared code end to end, so that the others need not. */
+/** Uses all shared code, so it stands for the others when that changes. They follow in the weekly run. */
 const REFERENCE = 'geologist';
 const agentOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.agentDir), unit.unit]));
 const serverOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.serverDir), unit.unit]));
-/** Who uses each shared package. `ci-impact.test.mjs` compares this with the packages' own manifests. */
-export const SHARED_PACKAGES = Object.freeze({
-  sdk: UNIT_NAMES,
-  contracts: UNIT_NAMES,
-  evaluations: UNIT_NAMES,
-  connectors: UNIT_NAMES.filter((unit) => !['reporter', 'qa'].includes(unit)),
-});
-/** The map, table and log readers are in a shared package, but only Geowiz installs them. */
-const GEOLOGY = /^connectors\/(?:src|tests)\/(?:geology|fixtures\/geology|support\/geology)/;
-/** These decide what is tested at all, so a change to them checks every role. */
+const shared = /^(?:sdk|contracts|connectors|evaluations)\/(?:(?:employee|python)\/)?(.+)$/;
+const buildSettings = /^(?:turbo|tsconfig(?:\.base)?)\.json$/;
+/** These can break any role, whatever it uses: library versions, and what decides what is tested at all. */
+const libraries = /^(?:pnpm-lock\.yaml|pnpm-workspace\.yaml|(?:.+\/)?uv\.lock)$/;
 const pipeline = [/^\.github\/actions\//, /^\.github\/workflows\/(?:ci|reference-qualification)\.yml$/, /^scripts\/ci-[a-z-]+\.mjs$/, /^\.nvmrc$/];
-const workspaceOnly = [/^\.github\//, /^scripts\/(?:tests|git-hooks)\//, /^scripts\/[a-z-]+\.(?:mjs|md|sh)$/, /^\.agents\//];
-const workspaceSettings = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json',
-  'tsconfig.json', 'tsconfig.base.json', '.jscpd.json']);
+/** The workspace job tests these. */
+const workspaceOnly = [/^\.github\//, /^scripts\/(?:tests|git-hooks)\//, /^scripts\/[a-z-]+\.(?:mjs|md|sh)$/, /^\.agents\//,
+  /^(?:package\.json|\.jscpd\.json|\.gitignore)$/];
 const own = (map, key) => typeof key === 'string' && Object.hasOwn(map, key) ? map[key] : undefined;
 
 function validPath(value) {
@@ -38,32 +32,26 @@ function validPath(value) {
     !/[\x00-\x1f\x7f\\]/.test(value) && !value.split('/').some((part) => part === '.' || part === '..');
 }
 
-/** Tests and documents of a package cannot change what is installed or shipped. Skills are Markdown
- * that runs, and the extraction tests and fixtures are themselves the end-to-end run. */
-function isQuiet(inside) {
-  if (inside.startsWith('app/') || /^tests\/(?:extraction|fixtures)\//.test(inside)) return false;
-  return inside.startsWith('tests/') || inside.startsWith('docs/') || inside === '.env.example' || /(?:^|\/)[A-Z_]+\.md$/.test(inside);
-}
+const isDocument = (inside) => inside.startsWith('docs/') || inside === '.env.example' || /^[A-Z_]+\.md$/.test(inside);
+/** Tests cannot change what is installed. The extraction tests and fixtures are themselves the end-to-end run. */
+const isTest = (inside) => inside.startsWith('tests/') && !/^tests\/(?:extraction|fixtures)\//.test(inside);
 
 /** What one changed file needs: whose quick checks, and whose end-to-end run. `broad` means every role's checks. */
 function needsOf(file) {
   if (!validPath(file)) return { broad: 'invalid_path' };
   if (pipeline.some((rule) => rule.test(file))) return { broad: 'pipeline' };
-  const [, root, name, inside = ''] = /^([^/]+)\/([^/]+)(?:\/(.*))?$/.exec(file) ?? [];
+  const [, root, name, rest = ''] = /^([^/]+)\/([^/]+)(?:\/(.*))?$/.exec(file) ?? [];
   if (root === 'agents' || root === 'servers') {
     const owner = own(root === 'agents' ? agentOwners : serverOwners, name);
-    if (!owner || !inside) return { broad: 'unknown_path' };
+    if (!owner || !rest) return { broad: 'unknown_path' };
     // An employee and its server concern nobody else.
-    return { reason: `unit:${owner}`, checks: [owner], e2e: isQuiet(inside) ? [] : [owner] };
+    return { reason: `unit:${owner}`, checks: [owner], e2e: isDocument(rest) || isTest(rest) ? [] : [owner] };
   }
-  if (GEOLOGY.test(file)) return { reason: 'geology_readers', checks: [REFERENCE], e2e: file.includes('/tests/') ? [] : [REFERENCE] };
-  const users = own(SHARED_PACKAGES, root);
-  if (users) {
-    const within = file.slice(root.length + 1).replace(/^(?:employee|python)\//, '');
-    if (isQuiet(within)) return { reason: `shared_tests:${root}`, checks: [REFERENCE], e2e: [] };
-    return { reason: `shared:${root}`, checks: users, e2e: [REFERENCE] };
-  }
-  if (workspaceSettings.has(file)) return { reason: 'workspace_settings', checks: UNIT_NAMES, e2e: [REFERENCE] };
+  if (libraries.test(file)) return { broad: 'libraries' };
+  const inside = shared.exec(file)?.[1];
+  if (inside && isDocument(inside)) return { reason: 'documentation', checks: [], e2e: [] };
+  if (inside) return { reason: 'shared_code', checks: [REFERENCE], e2e: isTest(inside) ? [] : [REFERENCE] };
+  if (buildSettings.test(file)) return { reason: 'build_settings', checks: [REFERENCE], e2e: [REFERENCE] };
   if (/^scripts\/qualif/.test(file)) return { reason: 'reference_scripts', checks: [REFERENCE], e2e: [REFERENCE] };
   if (workspaceOnly.some((rule) => rule.test(file))) return { reason: 'workspace_only', checks: [], e2e: [] };
   if (/^(?:docs\/.+|[A-Za-z_]+)\.md$/.test(file)) return { reason: 'documentation', checks: [], e2e: [] };
@@ -110,35 +98,41 @@ export function rolesIn(list) {
 }
 
 /**
- * The passed CI run of a pull request that already tested exactly these files, or null.
+ * An earlier CI run that tested exactly these files, for at least the same roles, or null.
  *
- * After a merge, the pushed commit must have the same Git tree as the pull request's head. For a pull
- * request whose text was edited, head, base and target branch must be unchanged. The newest other run has
- * to be the one that passed. Any doubt or API problem means null, and everything runs.
+ * The commit must have the same Git tree as the pull request's head, so nothing else was merged in between.
+ * If that run is still going, for example after a merge before its checks finished, this waits for it instead
+ * of testing the same files twice. The newest such run decides. Any doubt or API problem means null.
  */
 export function findTestedRun({ repoRoot, env, event, execute = execFileSync }) {
   const { GITHUB_REPOSITORY: repository, GITHUB_SHA: sha, GITHUB_EVENT_NAME: eventName, GITHUB_RUN_ID: runId } = env;
   const get = (suffix) => JSON.parse(execute('gh', ['api', '--method', 'GET', `repos/${repository}/${suffix}`],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 }));
-  const newestRun = (head) => get(`actions/workflows/ci.yml/runs?event=pull_request&head_sha=${head}&per_page=50`)
-    .workflow_runs.filter((run) => String(run.id) !== String(runId)).sort((a, b) => b.id - a.id)[0];
-  const passed = (run) => run?.status === 'completed' && run.conclusion === 'success' && isRun(run.id);
   try {
     if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? '') || !isRevision(sha)) return null;
-    if (eventName === 'push') {
+    let head, branch;
+    if (eventName === 'pull_request') [head, branch] = [event.pull_request.head.sha, event.pull_request.base.ref];
+    else if (eventName === 'push') {
       const merged = get(`commits/${sha}/pulls`).filter((pull) => pull.merge_commit_sha === sha && pull.merged_at);
-      if (merged.length !== 1 || !isRevision(merged[0].head?.sha)) return null;
-      const tree = execute('git', ['rev-parse', `${sha}^{tree}`], { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe' }).trim();
-      if (get(`git/commits/${merged[0].head.sha}`).tree?.sha !== tree) return null;
-      const run = newestRun(merged[0].head.sha);
-      return passed(run) ? run.id : null;
+      if (merged.length === 1) [head, branch] = [merged[0].head?.sha, env.GITHUB_REF_NAME];
     }
-    if (eventName !== 'pull_request' || event?.action !== 'edited' || event.changes?.base) return null;
-    const { base, head } = event.pull_request ?? {};
-    if (!isRevision(base?.sha) || !isRevision(head?.sha)) return null;
-    const run = newestRun(head.sha);
-    return passed(run) && run.pull_requests?.some((pull) => pull.base?.sha === base.sha) ? run.id : null;
-  } catch { return null; }
+    if (!isRevision(head)) return null;
+    const tree = execute('git', ['rev-parse', `${sha}^{tree}`], { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe' }).trim();
+    if (get(`git/commits/${head}`).tree?.sha !== tree) return null;
+    // For main, only a run by hand or the pull request from our own develop branch ran every role.
+    const enough = (run) => run.event === 'workflow_dispatch' || (run.event === 'pull_request' &&
+      (branch === 'develop' || (run.head_branch === 'develop' && run.head_repository?.full_name === repository)));
+    for (let minutes = 0; minutes < 60; minutes++) {
+      const [run] = get(`actions/workflows/ci.yml/runs?head_sha=${head}&per_page=50`).workflow_runs
+        // Only older runs: two runs that wait for each other would never end.
+        .filter((item) => isRun(item.id) && item.id < Number(runId) && item.conclusion !== 'cancelled' && enough(item))
+        .sort((a, b) => b.id - a.id);
+      if (!run) return null;
+      if (run.status === 'completed') return run.conclusion === 'success' ? run.id : null;
+      execute('sleep', ['60']);
+    }
+  } catch { /* No clear answer. */ }
+  return null;
 }
 
 /** The files between the base and the head of a pull request, with both sides of a rename. Null if Git cannot tell. */
@@ -159,7 +153,7 @@ export function runImpact({ repoRoot = process.cwd(), env = process.env, execute
   const plan = selectImpact({ eventName, branch: eventName === 'pull_request' ? base?.ref : env.GITHUB_REF_NAME,
     baseSha: base?.sha, headSha: head?.sha, testedRun: findTestedRun({ repoRoot, env, event, execute }),
     changedPaths: isRevision(base?.sha) && isRevision(head?.sha) ? changedFiles({ repoRoot, baseSha: base.sha, headSha: head.sha }) : null });
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `checks=${roleList(plan.checks)}\ne2e=${roleList(plan.e2e)}\n`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `checks=${roleList(plan.checks)}\ne2e=${roleList(plan.e2e)}\ntested=${plan.testedRun !== null}\n`);
   const names = (units) => units.length === UNIT_NAMES.length ? 'all fourteen roles' : units.join(', ') || 'none';
   const summary = `Checks: ${names(plan.checks)}. End to end: ${names(plan.e2e)}. Why: ${plan.reasons.join(', ')}${plan.testedRun ? ` in run ${plan.testedRun}` : ''}.`;
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);

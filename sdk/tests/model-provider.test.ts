@@ -205,7 +205,11 @@ for (const provider of ["gemini", "anthropic"] as const) {
 			fetch: async (resource, init) => {
 				const url = resource instanceof Request ? resource.url : String(resource);
 				const headers = new Headers(init?.headers);
-				assert.equal(headers.get(provider === "gemini" ? "x-goog-api-key" : "x-api-key"), key);
+				if (provider === "gemini") assert.equal(headers.get("x-goog-api-key"), key);
+				else {
+					assert.equal(headers.get("authorization"), `Bearer ${key}`);
+					assert.equal(headers.get("anthropic-version"), "2026-10-21");
+				}
 				assert.equal(init?.redirect, "error");
 				assert.equal(init?.signal?.aborted, false);
 				const body = JSON.parse(String(init?.body));

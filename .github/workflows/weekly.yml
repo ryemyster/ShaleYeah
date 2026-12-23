@@ -1,7 +1,7 @@
 name: Weekly full run
 
-# Every role runs end to end on develop once a week. GitHub starts schedules only from the default branch,
-# so this works once the file has reached main. By hand: gh workflow run ci.yml --ref develop
+# Every role runs end to end on develop once a week. GitHub uses the copy of this file on main.
+# By hand: gh workflow run ci.yml --ref develop
 on:
   schedule:
     - cron: '17 6 * * 1'
