@@ -119,7 +119,7 @@ and fail if the network cannot verify it. Existing quality hooks receive their
 original arguments and, for pre-push, the original ref updates on standard input.
 Git hooks run for ordinary Git operations from any coding tool.
 
-The early `Workspace checks` CI job runs the script tests and validates develop PRs:
+The first CI job validates develop PRs, and nothing else starts if this fails:
 one open implementation PR, a matching issue reference, a recorded current base,
 and ancestry containing current develop. PR body edits rerun the gate. Existing
 Dependabot proposals are excluded from the active implementation PR count;

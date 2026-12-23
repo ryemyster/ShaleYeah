@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Fewer CI runs (#1049):** a change to shared code checks the Geologist, which uses all of it, instead of all fourteen roles. Library and CI changes still check every role. Files that an earlier run tested are not tested again, also when a merge comes before that run has finished. A pull request that breaks a delivery rule stops before anything else starts. Editing a pull request's description no longer restarts its checks, and Dependabot no longer restarts its open updates after every merge.
+
 - **Library updates (#1044):** TypeScript 7, Biome 2.6, the Anthropic library 1.23, the Google model library 3.12, `ssh2` 2, `zod` 4.6 and current GitHub Actions. Requests to Claude use API version 2026-10-21. `google-auth-library` stays at 10, because the Google model library does not accept 11 yet.
 
 - **Clean-up after milestone 08 (#1039):** Geowiz no longer offers eight inputs that had no effect, and refuses inputs that it does not know. About 600 lines of code without any use are gone; [the migration guide](sdk/MIGRATION.md) lists each export. [SECURITY.md](SECURITY.md) described protections of a component that was deleted, and now describes the real ones. Settings that nothing reads are no longer documented.
