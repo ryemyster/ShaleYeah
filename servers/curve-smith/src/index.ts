@@ -9,8 +9,6 @@ export type { ForecastSource, ProductionForecastOptions } from "./forecast-servi
 export { ProductionForecastService } from "./forecast-service.js";
 export type { ForecastReviewOptions } from "./review-workflow.js";
 export { ProductionForecastWorkflow, parseForecastReviewPolicy } from "./review-workflow.js";
-export type { ProductionSnapshotHookOptions } from "./source-hooks.js";
-export { createProductionSnapshotHook } from "./source-hooks.js";
 export type { CurveSmithOptions } from "./type-curve-tools.js";
 
 export function createCurveSmithTemplate(options: CurveSmithOptions = {}): ServerTemplate {

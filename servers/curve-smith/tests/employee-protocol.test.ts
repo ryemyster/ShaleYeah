@@ -114,7 +114,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_forecast", { ...receipt, grantId: "forged" });
 		assert.equal(forged.isError, true);
-		f.config.sourceGrant.revoked = true;
+		f.config.connectorConfiguration.grant.revoked = true;
 		await f.write();
 		const denied = await call("read_forecast_inputs", { taskRef: ref });
 		assert.equal(denied.isError, true);

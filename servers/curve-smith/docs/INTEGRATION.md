@@ -2,15 +2,14 @@
 
 Use an MCP client with the selected 2026-07-28 profile over stdio or configured
 protected HTTP. The TypeScript package exports `CurveSmithServer`,
-`ProductionForecastService`, `ProductionForecastWorkflow` and
-`createProductionSnapshotHook` with declared options. A host can inject its own
+`ProductionForecastService` and `ProductionForecastWorkflow` with declared options. A host can inject its own
 trusted current source/identity authority without importing the employee.
 
-The private-file binding reads exact operator exports using the installed SDK
-verified file reader. The normalized snapshot hook accepts only its explicit
-JSON profile, current grants and verified bytes/metadata; it does not certify a
-vendor-native format, live API or data redistribution right. Credentials are
-resolved by the host after authorization and are excluded from returned content.
+The private binding reads operator exports through the shared
+[connector runtime](../../../connectors/README.md). A host with its own identity and
+policy services passes `fetchSource` to `ProductionForecastService`, backed by that same
+runtime. This does not certify a vendor-native format, live API or data redistribution
+right.
 See [input and review configuration](EMPLOYEE_INPUTS.md).
 
 The employee-facing tool API can retrieve, calculate, compare, draft and prepare

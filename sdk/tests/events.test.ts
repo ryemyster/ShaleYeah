@@ -4,7 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { EmployeeEvent, EmployeeEventContext } from "@shaleyeah/contracts/events";
-import { createJsonlSink, EventEmitter, EventExportError, loadJsonlEmitter } from "../src/events.js";
+import {
+	createJsonlSink,
+	EventEmitter,
+	EventExportError,
+	loadJsonlEmitter,
+	sourceAccessEvents,
+} from "../src/events.js";
 
 const context: EmployeeEventContext = {
 	runId: "diligence-run-1",
@@ -285,4 +291,43 @@ test("private operator JSON loads the local binding and rejects unsafe settings"
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
+});
+
+test("a source access is recorded with the source that the operator declared, whatever its outcome", async () => {
+	const records: EmployeeEvent[] = [];
+	const emitter = new EventEmitter({
+		context,
+		producer,
+		sink: async (record) => {
+			records.push(record);
+		},
+	});
+	const hash = { algorithm: "sha256", value: "d".repeat(64) };
+	const audit = sourceAccessEvents(emitter, [{ evidence: { id: "evidence.history", revision: "r7", hash } }]);
+	await audit({ stage: "authorize", sourceId: "evidence.history", errorCode: null });
+	await audit({ stage: "retrieved", sourceId: "evidence.history", errorCode: null });
+	await audit({ stage: "denied", sourceId: "evidence.history", errorCode: "access_denied" });
+	await audit({ stage: "denied", sourceId: null, errorCode: "access_denied" });
+	const reference = { kind: "source", id: "evidence.history", revision: "r7", sha256: hash.value };
+	assert.deepEqual(
+		records.map(({ eventType, status, refs, errorCode }) => ({ eventType, status, refs, errorCode })),
+		[
+			{ eventType: "source", status: "started", refs: [reference], errorCode: undefined },
+			{ eventType: "source", status: "succeeded", refs: [reference], errorCode: undefined },
+			{ eventType: "source", status: "blocked", refs: [reference], errorCode: "access_denied" },
+			{ eventType: "source", status: "blocked", refs: [], errorCode: "access_denied" },
+		],
+	);
+});
+
+test("a source access that cannot be recorded fails, so the read stops", async () => {
+	const emitter = new EventEmitter({
+		context,
+		producer,
+		sink: async () => {
+			throw new Error("disk full");
+		},
+	});
+	const audit = sourceAccessEvents(emitter, []);
+	await assert.rejects(audit({ stage: "authorize", sourceId: null, errorCode: null }), EventExportError);
 });

@@ -8,8 +8,9 @@ requires no coordinator.
 fits each well under the declared fixed b and forms an equal-well mean.
 `forecast-service.ts` binds current JSON sources, reconciles units/time/grain and
 operating basis, separates training/holdout and constructs canonical work.
-`source-hooks.ts` supplies the installed normalized public/internal snapshot seam;
-the default private-file binding is in `configuration.ts`.
+`configuration.ts` reads the private binding and gives its sources to the shared connector
+runtime (`@shaleyeah/connectors`), which decides access and verifies each file. This server
+has no source reading of its own.
 
 `employee-tools.ts` exposes bounded MCP calls with current trusted principals,
 timeouts/cancellation and typed failures. `review-workflow.ts` adds role-specific

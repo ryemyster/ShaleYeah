@@ -37,6 +37,8 @@ const observationSchema = z
 		operation: z.literal("producing"),
 	})
 	.strict();
+/** Where a history file holds its rates. The source must declare their unit for exactly this field. */
+const RATE_FIELD = "wells.observations.rate";
 export const productionHistorySchema = z
 	.object({
 		...sourceBasis,
@@ -226,7 +228,7 @@ export class ProductionForecastService {
 		if ((history.product === "oil") !== (history.rateUnit === "bbl/day")) deny("unit_mismatch");
 		if (
 			!snapshot(config.historySourceRef).source.units.some(
-				(unit) => unit.field === "rate" && unit.unit === history.rateUnit && unit.origin === "operator-declared",
+				(unit) => unit.field === RATE_FIELD && unit.unit === history.rateUnit && unit.origin === "operator-declared",
 			)
 		)
 			deny("unit_mismatch");

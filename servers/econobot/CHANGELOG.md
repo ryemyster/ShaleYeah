@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #854: record source reads with the shared `sourceAccessEvents`. Started and refused reads now name the source, and a refused one says why.
+
 - #817: read sources through the pluggable connector runtime. The optional EIA snapshot hook is now a transport, `createEiaSnapshotTransport` (previously `createEiaSnapshotAdapter`), and passes the shared conformance checks.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.

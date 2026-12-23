@@ -19,7 +19,8 @@ is one client; compatible external clients can use the same tools.
 The first two tools are caller-supplied numerical utilities, not a trusted source
 access boundary. The employee tools are available with explicit host-owned source
 configuration. Human inspection/decision is a separate enrolled API, never a
-model tool. See [employee inputs](docs/EMPLOYEE_INPUTS.md).
+model tool. Every source is read through the shared
+[connector runtime](../../connectors/README.md). See [employee inputs](docs/EMPLOYEE_INPUTS.md).
 
 ## Run and configure
 
