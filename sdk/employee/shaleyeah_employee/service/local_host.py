@@ -9,8 +9,6 @@ services; nothing else changes.
 from __future__ import annotations
 
 import hashlib
-import json
-import os
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -20,7 +18,8 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from shaleyeah_mcp import FileBearerCredential
 
-from ..context import ContextCatalog, ContextError, _timestamp, private_file
+from ..audit import open_audit
+from ..context import ContextCatalog, ContextError, _timestamp
 from ..model_profiles import read_private_json
 from ..native import EmployeeRuntime
 from .access import AccessMiddleware, LocalTokens, OAuthTokens, ServiceConfigurationError
@@ -187,16 +186,10 @@ class LocalService:
 
 
 def _audit_file(path: str) -> Callable[[dict[str, Any]], Awaitable[None]]:
-    file = private_file(Path(path).parent, Path(path).name)
+    write = open_audit(path)
 
     async def record(event: dict[str, Any]) -> None:
-        at = datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        fd = os.open(file, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
-        try:
-            os.write(fd, (json.dumps({"at": at, **event}) + "\n").encode())
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        write(event)
 
     return record
 

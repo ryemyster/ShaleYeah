@@ -7,6 +7,7 @@ This file only binds them to the Geologist's own agent, model and Geowiz connect
 import os
 from pathlib import Path
 
+from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_employee.service.local_host import LocalService, load_local_service, serve
 from shaleyeah_employee.tool_bindings import EmployeeToolBindings, load_employee_tool_bindings
 from shaleyeah_mcp import FileBearerCredential, MCPClientError, call_tool
@@ -66,6 +67,8 @@ def main() -> None:
     options = host_credential_options(config)
     if tools := os.getenv("GEOLOGIST_TOOLS_CONFIG_FILE"):
         options["tool_bindings"] = attached_tools(tools, config, options)
+    if memory := os.getenv("GEOLOGIST_MEMORY_CONFIG_FILE"):
+        options["memory"] = load_employee_memory(memory, config.agent["owner"])
     serve(load_service(settings, config, options))
 
 

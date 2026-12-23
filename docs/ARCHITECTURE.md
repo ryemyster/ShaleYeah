@@ -186,7 +186,9 @@ knowledge. [ADR 0002](../contracts/docs/0002-context-lifecycle.md), delivered by
 invalidation and export/deletion. Geologist's local adapter enforces fresh
 scope/source/review checks, source metadata revisions separate from byte identity,
 transitive invalidation, original-expiry restore, deletion markers, native history
-purge and sealed full-input byte/token gates. Warehouses, vectors and
+purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
+[employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change; the
+Geologist is the first to use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent

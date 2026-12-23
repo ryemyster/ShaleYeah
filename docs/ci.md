@@ -199,6 +199,12 @@ journeys, source/review/restart controls, coverage floors and archive/wheel chec
 Earlier role jobs also include their separate non-root container journeys;
 Title, Drilling, Development, Research, Infrastructure and Investment qualification use independent packages. Technical package/fixture checks do not establish professional qualification.
 
+### If a job fails for a reason outside the code
+
+Re-run the whole run (`gh run rerun <run-id>`), not only its failed jobs. The final
+check accepts only jobs from the same attempt, so a partial re-run stays red even when
+every job in it passes. Find the cause first, and note it in the issue.
+
 ## Test and extend the policy
 
 From the repository root with Node 22 or newer and locked workspace dependencies:

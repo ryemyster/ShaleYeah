@@ -58,6 +58,13 @@ sharing decision upstream. Its receipt includes `work`, `decision`, `request`,
 `task`, `recipientScope`, `current: true`, `expiresAt`, `usagePolicy` and
 `retentionPolicy`. The catalog checks exact record bindings and contributing
 source rights again. Without that resolver, shared promotion fails closed.
+`put_shared` hands an approved product to one task and stays in that task.
+
+To use approved findings from the Geologist's own earlier tasks, give the catalog a memory with
+`use_memory`, or set `GEOLOGIST_MEMORY_CONFIG_FILE` for the service. A recalled finding is
+checked again at each use and is never copied into the task's catalog; see
+[let an employee remember approved work](../../../sdk/employee/docs/MEMORY.md).
+
 Authenticated review submission and protected continuation belong to the next
 review implementation; this interface does not create approvals.
 

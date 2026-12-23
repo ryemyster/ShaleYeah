@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #823: recall findings that a reviewer kept from earlier tasks, through `GEOLOGIST_MEMORY_CONFIG_FILE`. Behavior is unchanged when it is not set.
+
 - #820: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, supported inputs and authority. A task that loads a skill uses one more model request. Eval dataset `r3` adds `control_follow_review`, `edge_property_the_log_cannot_give` and `boundary_skill_in_a_document`; the reference profile moves to `r4`.
 
 - #996: use MCP servers that the owner attaches, through `GEOLOGIST_TOOLS_CONFIG_FILE` and the shared tool bindings. The agent is unchanged when nothing is attached.
