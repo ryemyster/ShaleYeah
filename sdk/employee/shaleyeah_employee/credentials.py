@@ -67,9 +67,6 @@ class Reference:
     path: str
     field: str | None = None
 
-    def as_dict(self) -> dict[str, str | None]:
-        return {"scheme": self.scheme, "backend": self.backend, "path": self.path, "field": self.field}
-
 
 def _owned(customer: str, employee: str, owner: Mapping[str, str]) -> None:
     if customer != owner.get("customerId") or employee != owner.get("employeeId"):

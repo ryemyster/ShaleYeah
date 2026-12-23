@@ -282,8 +282,7 @@ checks it against its expected binding. A mismatch stops dispatch. This check
 cannot choose another key or grant scopes. Geowiz checks authenticated ownership
 and keeps the injected runtime private to its server instance.
 
-`GEOLOGIST_ADK_MODEL`, `GOOGLE_API_KEY`, `GEMINI_API_KEY` and
-`ANTHROPIC_API_KEY` do not configure this reference. Missing configuration/key,
+`GOOGLE_API_KEY`, `GEMINI_API_KEY` and `ANTHROPIC_API_KEY` do not configure this reference. Missing configuration/key,
 ownership, credential and cancellation failures return explicit errors.
 Geowiz LAS analysis is deterministic; optional synthesis adds an unreviewed
 cited note. Model outage or invalid annotation marks the result partial while

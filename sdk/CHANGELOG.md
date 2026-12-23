@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1039, breaking: remove exports that nothing called: the second domain model (`canonical-model.ts`), twelve result types, `ServerUtils`, `fuzzyMatch`, `editDistance`, the mutual-exclusivity helpers, and `wrapWithGuiUrl` with its `DASHBOARD_BASE_URL` setting. [MIGRATION.md](MIGRATION.md) lists each one.
+
 - #831: a scorecard check that answers and exits at once is no longer reported as unavailable. It has no input, so it now gets no input channel to break.
 
 - #852: a review can rest on a binary source, such as a map database. The packet names its size and hash instead of its text, and the hash still ties the review to those exact bytes.

@@ -144,7 +144,7 @@ def scored_by_version(private, reviews_file, observed):
     }
     later = now + timedelta(minutes=5)
     [card] = scorecards(store.records(), policy=policy, now=later)
-    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.0"], card
+    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.1"], card
     assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
     store.close()
 

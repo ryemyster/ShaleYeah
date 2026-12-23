@@ -7,7 +7,6 @@ import { test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { z } from "zod";
 import { classifyToolError, isToolFailure, PermanentToolError, RetryableToolError } from "../src/errors.js";
-import { buildMutualExclusivityError } from "../src/mutual-exclusivity.js";
 import { ServerFactory, type ServerToolTemplate } from "../src/server-factory.js";
 
 const input = z.object({ value: z.string() }).strict();
@@ -425,17 +424,5 @@ test("exported error classifier preserves native errors and the existing string 
 		{ error_type: "permanent", error: null },
 	]) {
 		assert.equal(isToolFailure(value), false);
-	}
-});
-
-test("existing mutually exclusive input errors cannot be wrapped as successful analysis", async () => {
-	const failure = buildMutualExclusivityError(["formationName", "formationId"], ["formationName", "formationId"]);
-	const app = await fixture([ServerFactory.createAnalysisTool("xor", "XOR", input, async () => failure)]);
-	try {
-		const result = await app.client.callTool({ name: "xor", arguments: { value: "x" } });
-		assert.equal(result.isError, true);
-		assert.deepEqual(result.structuredContent, failure);
-	} finally {
-		await app.close();
 	}
 });

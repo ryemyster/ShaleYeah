@@ -18,17 +18,12 @@ from app import geowiz_mcp
             {
                 "file_path": "licensed.las",
                 "formations": ["fixture"],
-                "formation_name": "fixture",
-                "formation_id": "formation-1",
-                "match_threshold": 0.8,
             },
         ),
         (
             geowiz_mcp.process_geowiz_well_logs,
             {
                 "file_path": "licensed.las",
-                "well_name": "fixture",
-                "well_id": "well-1",
                 "cursor": "page-2",
                 "page_size": 10,
             },

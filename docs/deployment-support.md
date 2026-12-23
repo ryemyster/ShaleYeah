@@ -172,8 +172,7 @@ checks results and bounds setup retries without replaying dispatched tools.
 | Geowiz files | Approved findings/review/audit/outcomes use the private configured `review.sqlite`; file-tool caller `outputPath` writes are denied | Keep current owned review/source state and original retention on explicit mounts; [source setup](../servers/geowiz/docs/DATA_SOURCES.md) and [container proof](reference-packages.md) |
 | Current sessions | Development manifest `session_type: in_memory`; [embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) provides scoped native ADK/SQLite context | One native writer, fresh authority callbacks, private persistent directory and original-expiry recovery; protected review remains #673 |
 
-`DATA_PATH` and `LOG_LEVEL` are not read by this reference implementation.
-Setting them does not relocate findings or redact logs. ADK confirmation protects
+ADK confirmation protects
 the agent's save tool interaction; it does not authorize a direct MCP caller.
 Backend enforcement and durable audit must pass before consequential use. Model
 prose and a host identity cannot approve geological work or promote memory.

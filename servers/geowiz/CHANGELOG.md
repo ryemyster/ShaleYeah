@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1039, breaking: `analyze_formation` no longer offers `analysisType`, `formationName`, `formationId` and `matchThreshold`, and `process_well_logs` no longer offers `qualityAssessment`, `wellName`, `wellId` and `matchThreshold`. They had no effect, and a name came back with `matchScore: 1.0` that nobody had compared. The LAS tools now refuse an input that they do not know. The `DASHBOARD_BASE_URL` setting is gone.
+
 - #1034: read LAS 1.2 and wrapped logs. Treat `F`, `FT` and `FEET` as one unit, compare depth steps at the precision of the depth, and keep a log whose header repeats an item. If the two values differ, neither is used and the review warns with `conflicting_header_item`. `review_dataset` also describes DLIS, WITSML 1.4 and SEG-Y.
 
 - #852: add `review_dataset`, which describes approved maps, tables, databases and feeds. Seismic, DLIS, WITSML, documents and ARIES are still `unsupported_capability`. Add [formats and public data](docs/FORMATS.md).

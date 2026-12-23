@@ -69,8 +69,7 @@ source conventions, not scoring accuracy or expert acceptance.
 | [title](../../servers/title/src/index.ts) | 4 | Fixed/unit-interval helper scores and tool-specific output shapes; #685 owns source/expert limits and declaration |
 
 The [migration ledger](../../docs/legacy-migration-ledger.md) tracks these owners.
-The shared canonical model's 0–100 confidence and runtime configuration's 0–1
-threshold are separate contracts; this helper does not map between them. Fleet
+This helper does not map between a 0–100 score and a 0–1 score. Fleet
 qualification #691 and release qualification #693 must reject undeclared or
 unqualified scores as acceptance evidence rather than infer a conversion.
 

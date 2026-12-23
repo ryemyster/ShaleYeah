@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Clean-up after milestone 08 (#1039):** Geowiz no longer offers eight inputs that had no effect, and refuses inputs that it does not know. About 600 lines of code without any use are gone; [the migration guide](sdk/MIGRATION.md) lists each export. [SECURITY.md](SECURITY.md) described protections of a component that was deleted, and now describes the real ones. Settings that nothing reads are no longer documented.
+
 - **Lighter CI:** a change now runs only what it can affect. One employee never runs another, end-to-end runs happen only where code that is shipped changed, and a merge that its pull request already tested is not tested again. Before a release, everything runs. See the [CI guide](docs/ci.md). When a check fails, its output now starts with the first failing test. A failed job can be run again by itself, and installing `uv` gets a second try.
 
 - **Node 26:** CI, containers and packages use Node 26. Older versions are no longer supported. The version is set once, in `.nvmrc`.

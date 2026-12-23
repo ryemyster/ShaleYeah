@@ -3,6 +3,20 @@
 Each breaking `@shaleyeah/sdk` release lists what it removed and what to use
 instead. The newest release is first.
 
+## 0.5.0: unused shared model and helpers removed
+
+A review of the shared code (#1039) removed exports that no server, employee or
+connector called. This is a breaking API change without a compatibility shim.
+
+| Removed | Use instead |
+| --- | --- |
+| `FormationSchema`, `Formation`, `EconomicsSchema`, `Economics`, `ProductionSchema`, `Production`, `RiskProfileSchema`, `RiskProfile`, `DecisionSchema`, `Decision`, `WellAnalysisContextSchema`, `WellAnalysisContext`, `CanonicalSection` | The records in `@shaleyeah/contracts`, or the schema of the server that owns the result |
+| `GeologicalAnalysis`, `EconomicAnalysis`, `DeclineCurveAnalysis`, `InvestmentDecision`, `MarketResearch`, `RiskAssessment`, `MCPAnalysisResult`, `InvestmentCriteria`, `BidStrategy`, `PortfolioFit`, `AnalysisInputs`, `PortfolioAsset` | The output schema that each tool publishes |
+| `ServerUtils` | Return your own typed result. Its confidence formula had no measured basis |
+| `editDistance`, `fuzzyMatch` | Nothing. Compare identifiers exactly. A similar name is not proof of the same well |
+| `checkMutualExclusivity`, `buildMutualExclusivityError` | A Zod schema that allows only one of the inputs |
+| `ToolResponseEnvelope`, `wrapWithGuiUrl` and the `DASHBOARD_BASE_URL` setting | Nothing. There is no dashboard to link to |
+
 ## 0.5.0: model profile types cover more providers
 
 Model profile 0.2.0 (#816) widens the exported types. Running code and 0.1.0

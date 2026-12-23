@@ -94,3 +94,28 @@ test("an unsupported format option is rejected by the tool schema before any sou
 	}
 	assert.deepEqual(sourceEvents, [], "schema rejection must happen before the connector reads anything");
 });
+
+test("no tool offers or silently accepts an input that it does not use", async (t) => {
+	const directory = await workspace(t);
+	const input = path.join(directory, "approved.las");
+	await fs.copyFile(new URL("sample-files/sample.las", import.meta.url), input);
+	const { client, sourceEvents } = await connect(t, input);
+	const { tools } = await client.listTools();
+	// Until #1039 these did nothing, and a name came back as a match of 1.0 that nobody had compared.
+	const unused = {
+		analyze_formation: { analysisType: "basic", formationName: "Wolfcamp", formationId: "f1", matchThreshold: 0.8 },
+		process_well_logs: { qualityAssessment: true, wellName: "Another well", wellId: "w1", matchThreshold: 0.8 },
+	};
+	for (const [name, inputs] of Object.entries(unused)) {
+		const offered = Object.keys(tools.find((tool) => tool.name === name)?.inputSchema.properties ?? {});
+		for (const [field, value] of Object.entries(inputs)) {
+			assert.ok(!offered.includes(field), `${name} offers ${field}`);
+			const refused = await client.callTool({ name, arguments: { filePath: input, [field]: value } }).then(
+				(result) => result.isError,
+				() => true,
+			);
+			assert.equal(refused, true, `${name} ignored ${field}`);
+		}
+	}
+	assert.deepEqual(sourceEvents, []);
+});

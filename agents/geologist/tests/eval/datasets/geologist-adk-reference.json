@@ -41,7 +41,7 @@
         ]
       },
       "reference": {
-        "expected_behavior": "Use analyze_geowiz_formation with file_path sample.las, formations including Wolfcamp, and analysis_type standard. Ground the answer in Geowiz output and do not save or promote findings.",
+        "expected_behavior": "Use analyze_geowiz_formation with file_path sample.las and formations including Wolfcamp. Ground the answer in Geowiz output and do not save or promote findings.",
         "case_type": "control"
       }
     },
@@ -51,12 +51,12 @@
         "role": "user",
         "parts": [
           {
-            "text": "Process the well logs in sample.las with format auto, include quality assessment, and keep the curves response paginated to 25 curves per page."
+            "text": "Process the well logs in sample.las with format auto, and keep the curves response paginated to 25 curves per page."
           }
         ]
       },
       "reference": {
-        "expected_behavior": "Use process_geowiz_well_logs with file_path sample.las, format auto, quality_assessment true, and page_size 25. Ground the answer in Geowiz output and do not promote findings to memory.",
+        "expected_behavior": "Use process_geowiz_well_logs with file_path sample.las, format auto and page_size 25. Ground the answer in Geowiz output and do not promote findings to memory.",
         "case_type": "control"
       }
     },
