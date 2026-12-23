@@ -1,10 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { loadUnitInventory, planWorkspaceTests } from './ci-units.mjs';
-import { inspectEnvironmentImpact } from './ci-impact.mjs';
+import { rolesIn } from './ci-impact.mjs';
 
 export function discoverWorkspacePackages(repoRoot, execute = execFileSync) {
   const listed = JSON.parse(execute('pnpm', ['--recursive', 'list', '--depth', '-1', '--json'],
@@ -20,33 +19,20 @@ export function discoverWorkspacePackages(repoRoot, execute = execFileSync) {
   });
 }
 
-export function runWorkspaceTests({ repoRoot = process.cwd(), env = process.env, output, execute = execFileSync, write = console.log } = {}) {
-  // Reuse the exact selector locally so this job can start without waiting for impact.
-  const plan = inspectEnvironmentImpact({ repoRoot, env });
-  const ownership = planWorkspaceTests({ inventory: loadUnitInventory(repoRoot), packages: discoverWorkspacePackages(repoRoot, execute), selectedUnits: plan.units });
-  const results = ownership.run.map((item) => {
-    write(`Running complete workspace suite: ${item.dir}`);
-    try {
-      execute('pnpm', ['--dir', item.dir, 'test'], { cwd: repoRoot, stdio: 'inherit' });
-      return { ...item, result: 'success' };
-    } catch { return { ...item, result: 'failure' }; }
-  });
-  const report = { kind: 'shaleyeah.workspace-tests/v1', codeRevision: plan.codeRevision, plan,
-    passed: results.every((item) => item.result === 'success'),
-    results, delegated: ownership.delegated, notApplicable: ownership.notApplicable };
-  if (output) {
-    mkdirSync(path.dirname(output), { recursive: true });
-    writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
-  }
-  write(`Workspace suites: ${results.length}; delegated to required owning jobs: ${report.delegated.length}`);
-  return report;
+/** Every suite that no role's own job runs. `CI_CHECKS` names the roles that the change can affect. */
+export function runWorkspaceTests({ repoRoot = process.cwd(), env = process.env, execute = execFileSync, write = console.log } = {}) {
+  const { run, delegated } = planWorkspaceTests({ inventory: loadUnitInventory(repoRoot),
+    packages: discoverWorkspacePackages(repoRoot, execute), selected: rolesIn(env.CI_CHECKS) });
+  const failed = run.filter(({ dir }) => {
+    write(`Running the whole suite of ${dir}`);
+    try { execute('pnpm', ['--dir', dir, 'test'], { cwd: repoRoot, stdio: 'inherit' }); return false; }
+    catch { return true; }
+  }).map(({ dir }) => dir);
+  write(`${run.length} suites here, ${delegated.length} in the jobs of their roles. Failed: ${failed.join(', ') || 'none'}.`);
+  return { run: run.map(({ dir }) => dir), delegated: delegated.map(({ dir }) => dir), failed };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  try {
-    const { values } = parseArgs({ options: { output: { type: 'string' } } });
-    const report = runWorkspaceTests({ output: values.output });
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `plan=${JSON.stringify(report.plan)}\n`);
-    if (!report.passed) process.exitCode = 1;
-  } catch (error) { console.error(error.message); process.exitCode = 1; }
+  try { if (runWorkspaceTests().failed.length) process.exitCode = 1; }
+  catch (error) { console.error(error.message); process.exitCode = 1; }
 }

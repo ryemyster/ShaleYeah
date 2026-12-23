@@ -260,12 +260,12 @@ claim and records its limited fixed-b method and provisional numerical evidence;
 
 | Surface | Decision | Replacement or retained evidence |
 | --- | --- | --- |
-| Security scans, strict protection, SDLC receipts, coverage/native/source/review/distribution/container checks | Keep | Same checks for affected units and every full actual push/manual run; no professional approval follows from fixtures |
-| Workspace job waiting behind every container job | Refactor; delete old dependency ordering in place | Early workspace feedback, then a protected final gate that checks every selected result despite failures/skips |
+| Security scans, strict protection, SDLC receipts, coverage/native/source/review/distribution/container checks | Keep | Same checks for affected units; every role end to end weekly, before a release and by hand; no professional approval follows from fixtures |
+| Workspace job waiting behind every container job | Refactor; delete old dependency ordering in place | One short job selects the work; workspace and role jobs then run side by side, and `PR checks` waits for all of them |
 | Nine caller runners repeating setup | Deleted after all fourteen native roles adopted | #691 removes the last empty caller registry, job, driver and ownership-only SDK tests; complete native role jobs own qualification |
-| Unrelated expensive PR qualification | Refactor; remove unconditional scheduling | [Impact policy](../scripts/ci-impact.mjs) uses complete revision-bound Git comparisons, explicit ownership and full fallback; unknown Markdown is not exempt |
-| Implicit success from skipped/missing selected work | Replace | [Result gates](../scripts/ci-gates.mjs) bind effective inputs and require selected success; unaffected skips are recorded without new qualification |
-| Prior artifact/body-edit reuse | Defer | No prior artifacts substitute for the current run. #691 delegates only selected, audited complete owning suites and keeps unselected/shared/unknown tests; #693 still qualifies the complete candidate |
+| Unrelated expensive PR qualification | Refactor; remove unconditional scheduling | [Impact policy](../scripts/ci-impact.mjs) compares the complete Git range and names each owner; anything unknown checks every role |
+| Implicit success from skipped/missing selected work | Replace | `PR checks` requires success of every selected job. A job is skipped only when the change cannot affect it |
+| Prior artifact/body-edit reuse | Defer | Done in #826: a merge with exactly the files of a passed pull request is not tested again. #691 lets each role's own job run its server's tests |
 
 These helpers belong to CI and are not imported by employee packages. #754 is a
 separate output after #757 and before #712; this brought the ordered plan to 56 outputs.

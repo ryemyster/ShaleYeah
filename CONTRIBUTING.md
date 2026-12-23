@@ -165,24 +165,18 @@ Changes that loosen the gate need a maintainer's approval: the
 growing a baseline (for example, when adding a new package), raising a limit, adding
 a `biome-ignore` or `# noqa` suppression, changing a linter's file scope or ignore
 settings, and widening `.jscpd.json`. The exact list is in
-[CI selection and gates](docs/ci.md#maintainability-gate). Reviewers still read any
+[the CI guide](docs/ci.md#maintainability-gate). Reviewers still read any
 change to lint configuration or `.gitignore` files.
 
 For a full local TypeScript workspace run on constrained hardware, use
-`pnpm turbo test --concurrency=1`. CI's workspace driver retains shared, Geowiz,
-unknown and unselected suites, and delegates complete MCP suites only to selected
-required native jobs. The final gate requires exact selection-plan agreement
-and actual successful outcomes. See [CI test ownership](docs/ci.md); existing
-deadlines, assertions and package-local checks remain required.
+`pnpm turbo test --concurrency=1`. In CI, each role's own job runs its server's tests.
 
 SDK 0.4 removes the old custom employee runtime API. Consult its
 [public migration guide](sdk/MIGRATION.md) when updating a TypeScript consumer;
 Python helper and business-record package versions are separate.
 
-[CI selection and gates](docs/ci.md) explains affected-unit PR qualification,
-early workspace feedback, the full merged-commit suite and how to extend the
-mapping when adopting another employee. The final protected `PR checks` result
-validates selected work; a skipped selected job cannot satisfy that gate.
+CI runs only what your change can affect. [What CI runs, and when](docs/ci.md) has the
+table, and says how to run a failed job again and how to add an employee.
 
 Contracts have their own parity/coverage and extracted-install checks; follow
 [their README](contracts/README.md). Each other package's README declares its
