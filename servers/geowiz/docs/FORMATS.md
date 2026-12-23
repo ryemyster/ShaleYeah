@@ -45,7 +45,7 @@ that the file is read as it is written. It does not mean that the measurements a
 
 ### Limits
 
-- A file can be 16 MB, and can unpack to 128 MB. Statewide files are often larger; see
+- A file can be 16 MB, and can unpack to 256 MB. Statewide files are often larger; see
   [cut a large file](#cut-a-large-file).
 - A shapefile must be one zip archive with the `.shp`, `.dbf` and, if there is one, `.prj` files.
 - Tables need one header row. Merged titles above it are refused.
@@ -63,27 +63,8 @@ that the file is read as it is written. It does not mean that the measurements a
 
 ## Public sources
 
-Read on the publisher's own page on 22 December 2026, unless the last column says otherwise. Pages
-and terms change: read them yourself, and write them into the source's usage policy and licence
-notes. Public does not mean verified, and a private data room has its own contract.
-
-| Source | What it has | How it is published | Terms, as the page states them |
-| --- | --- | --- | --- |
-| [Kansas Geological Survey](https://www.kgs.ku.edu/PRS/petroDB.html) | Wells, formation tops, well logs | Wells as CSV, KML, shapefile, GeoJSON, updated nightly. Tops as zipped text. Logs as LAS | None found. Its production page says that it does not certify completeness or accuracy |
-| [Oklahoma Corporation Commission](https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html) | Wells, incidents, orphaned wells | CSV and shapefile nightly, Excel weekly | None found on that page |
-| [Texas Railroad Commission](https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/) | Wellbores, permits, production | Mostly fixed-width ASCII or EBCDIC, with a manual for each. Nightly to monthly | Free of charge. Converting the files is up to the user |
-| [BSEE Data Center](https://www.data.bsee.gov/Main/RawData.aspx) | US offshore wells, surveys, paleontology, reserves | Zipped, quoted text tables | A working database that may contain errors; not a legal document |
-| [USGS State Geologic Map Compilation](https://doi.org/10.5066/P1A3DQZK) | Geologic maps of 48 states in one map | The 2026 release uses the USGS map schema, GeMS; its file types were not listed on the page. The [earlier release](https://www.sciencebase.gov/catalog/item/5888bf4fe4b05ccb964bab9d) has tables as CSV (1.5 MB), shapefiles (634 MB) and a File Geodatabase | [US public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits), except third-party material |
-| [USGS earthquakes](https://earthquake.usgs.gov/earthquakes/feed/) | Recent earthquakes | Atom and GeoJSON feeds | Same |
-| [USGS publications](https://pubs.usgs.gov/) | New reports | RSS feed | Same |
-| [Macrostrat](https://macrostrat.org/api/v2) | Rock columns, units and ages for North America and beyond | CSV, and GeoJSON if you ask for `format=geojson_bare` | CC BY 4.0 |
-| [Norwegian Offshore Directorate](https://factpages.sodir.no/) | Norwegian wells, stratigraphy, fields | Tables from its FactPages | Norwegian Licence for Open Government Data, except third-party material |
-| [EPSG Dataset](https://epsg.org/) | What each reference system code means | Web pages and downloads | Free, with IOGP's own terms; not for resale |
-| [Alaska Oil and Gas Conservation Commission](https://www.commerce.alaska.gov/web/aogcc/Data.aspx) | Wells and production | Microsoft Access, updated daily | **Not confirmed.** The page refuses automated reading; this comes from a search summary |
-| [USGS marine seismic archive (NAMSS)](https://walrus.wr.usgs.gov/namss/) | Offshore seismic surveys | SEG-Y | **Not confirmed.** From a search summary |
-
-No state agency was found that publishes permits as an RSS or Atom feed. They publish files, so
-check those files again when you need them.
+The [shared list of public data](../../../docs/public-data.md#wells-geology-and-maps) says what each agency
+publishes, in which format and on which terms.
 
 ## Get one file into Geowiz
 

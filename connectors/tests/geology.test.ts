@@ -15,6 +15,7 @@ import {
 	geologyFormats,
 	geopackageFormat,
 	kmlFormat,
+	readTableRows,
 	shapefileFormat,
 	xlsxFormat,
 } from "../src/geology/index.js";
@@ -397,7 +398,7 @@ test("a GeoPackage can only offer plain tables, and what is left out is named", 
 });
 
 test("tables without a usable header are refused", () => {
-	for (const text of ["1,2\n3,4\n", "A,,C\n1,2,3\n", "A,B\n"]) refused(delimitedFormat, text, /needs a header row/);
+	for (const text of ["A,,C\n1,2,3\n", "A,B\n"]) refused(delimitedFormat, text, /needs a header row/);
 	refused(delimitedFormat, "A,A\n1,2\n", /same name/);
 	refused(
 		delimitedFormat,
@@ -481,4 +482,32 @@ test("the runtime describes a fetched file under the current grant, and nothing 
 	grant.revoked = true;
 	await assert.rejects(runtime.describe(table, principal), code("access_denied"));
 	assert.equal(audit.at(-1)?.stage, "denied");
+});
+
+test("a table without a header row numbers its columns, and says so", () => {
+	const text = '" 00016"," E002","202401","31"\n" 00016"," E002","202402","29"\n';
+	const layer = described(delimitedFormat, text).layers[0];
+	assert.deepEqual([layer.rows, layer.facts], [2, { header: "none: the first row holds numbers" }]);
+	assert.deepEqual(
+		layer.fields.map(({ name }) => name),
+		["column_1", "column_2", "column_3", "column_4"],
+	);
+	assert.equal(layer.sample[0].column_1, "00016", "an ID keeps its zeros");
+	assert.equal(described(delimitedFormat, "A,B\n1,2\n").layers[0].facts, undefined);
+});
+
+test("every row of a table can be read, alone or from an archive, exactly as it is written", () => {
+	const rows: Record<string, string>[] = [];
+	const csv = 'API,Formation,Oil\n05242,"DSND  ",1\n05299,JSND,\n';
+	readTableRows(Buffer.from(csv), (row) => rows.push(row));
+	const expected = [
+		{ API: "05242", Formation: "DSND", Oil: "1" },
+		{ API: "05299", Formation: "JSND", Oil: "" },
+	];
+	assert.deepEqual(rows, expected);
+	rows.length = 0;
+	readTableRows(zip({ name: "2024.csv", content: csv }, { name: "readme.pdf", content: "x" }), (row) => rows.push(row));
+	assert.deepEqual(rows, expected);
+	assert.throws(() => readTableRows(Buffer.from("A,B\n1,2,3\n"), () => {}));
+	assert.throws(() => readTableRows(zip({ name: "readme.pdf", content: "x" }), () => {}), /no table/);
 });

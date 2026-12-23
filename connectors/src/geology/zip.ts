@@ -2,7 +2,8 @@ import { crc32, inflateRawSync } from "node:zlib";
 import { invalid } from "./dataset.js";
 
 const MAX_ENTRIES = 256;
-const MAX_TOTAL = 134_217_728;
+/** The largest yearly state file seen holds 158 MB. */
+const MAX_TOTAL = 268_435_456;
 const END = 0x06054b50;
 const ENTRY = 0x02014b50;
 const LOCAL = 0x04034b50;

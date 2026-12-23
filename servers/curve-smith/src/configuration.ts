@@ -23,7 +23,12 @@ import {
 	sourceAccessEvents,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { forecastRefSchema, ProductionForecastError, ProductionForecastService } from "./forecast-service.js";
+import {
+	forecastRefSchema,
+	MAX_OBSERVATION_AGE_SECONDS,
+	ProductionForecastError,
+	ProductionForecastService,
+} from "./forecast-service.js";
 import { ProductionForecastWorkflow, parseForecastReviewPolicy } from "./review-workflow.js";
 
 const schema = z
@@ -33,7 +38,7 @@ const schema = z
 		historySourceRef: forecastRefSchema,
 		basisSourceRef: forecastRefSchema,
 		assumptionsSourceRef: forecastRefSchema,
-		maxObservationAgeSeconds: z.number().int().min(1).max(31536000),
+		maxObservationAgeSeconds: z.number().int().min(1).max(MAX_OBSERVATION_AGE_SECONDS),
 	})
 	.strict();
 
