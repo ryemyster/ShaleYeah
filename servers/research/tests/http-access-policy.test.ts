@@ -2,21 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
-import ts from "typescript";
 import { loadResearchBinding } from "../src/configuration.js";
 import { createResearchTemplate } from "../src/index.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 test("the HTTP example maps every current public tool to its existing read, review or record scope", async () => {
 	const text = await fs.readFile(new URL("../examples/local-http.mjs", import.meta.url), "utf8");
-	const source = ts.createSourceFile("local-http.mjs", text, ts.ScriptTarget.Latest, true);
-	const initializers: string[] = [];
-	function visit(node: ts.Node) {
-		if (ts.isVariableDeclaration(node) && node.name.getText(source) === "toolScopes" && node.initializer)
-			initializers.push(node.initializer.getText(source));
-		ts.forEachChild(node, visit);
-	}
-	visit(source);
+	const initializers = [...text.matchAll(/^\tconst toolScopes = ([\s\S]*?^\t\));$/gm)].map((match) => match[1]);
 	assert.equal(initializers.length, 1);
 	// Evaluate only the repository-owned literal map, without loading or starting the HTTP launcher.
 	const scopes: Record<string, string[]> = JSON.parse(

@@ -20,8 +20,7 @@ export type SourceDescriptor = ConfiguredSource | PluggableConfiguredSource;
 export type PluginSettings = Readonly<Record<string, unknown>>;
 
 export type SourceCredential =
-	| { kind: "secret"; value: string }
-	| { kind: "client-certificate"; certificate: string; key: string };
+	{ kind: "secret"; value: string } | { kind: "client-certificate"; certificate: string; key: string };
 
 export interface SourceBytes {
 	bytes: Uint8Array;

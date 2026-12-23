@@ -18,7 +18,7 @@ const families = {
 	gemini,
 	"vertex-gemini": gemini,
 	anthropic: {
-		key: (headers) => headers.get("x-api-key"),
+		key: (headers) => headers.get("authorization")?.slice(7),
 		model: (_url, body) => body.model,
 		reply: { id: "fixture", type: "message", role: "assistant", model, content: [{ type: "tool_use", id: "fixture-call", name: "submit_result", input: output }], stop_reason: "tool_use", usage: { input_tokens: 12, output_tokens: 16 } },
 	},

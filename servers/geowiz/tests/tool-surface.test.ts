@@ -53,7 +53,11 @@ test("Geowiz lists no tool whose only behavior is to refuse, and no unsupported 
 		assert.ok(names.includes(supported), supported);
 
 	const schema = (name: string, field: string) =>
-		(tools.find((tool) => tool.name === name)?.inputSchema.properties as Record<string, { enum?: string[] }>)[field];
+		(
+			tools.find((tool) => tool.name === name)?.inputSchema.properties as
+				| Record<string, { enum?: string[] }>
+				| undefined
+		)?.[field];
 	assert.deepEqual(schema("process_well_logs", "format").enum, ["auto", "las"]);
 	assert.deepEqual(schema("assess_quality", "dataType").enum, ["las"]);
 });
@@ -69,7 +73,10 @@ test("a non-LAS source returns unsupported_capability and never demo data", asyn
 	] as const) {
 		const result = await client.callTool({ name, arguments: args });
 		assert.equal(result.isError, true, name);
-		assert.equal((result.structuredContent?.sourceError as { code: string }).code, "unsupported_capability");
+		assert.equal(
+			(result.structuredContent?.sourceError as { code: string } | undefined)?.code,
+			"unsupported_capability",
+		);
 		const text = JSON.stringify(result);
 		for (const marker of DEMO_MARKERS) assert.ok(!text.includes(marker), `${name} leaked ${marker}`);
 	}

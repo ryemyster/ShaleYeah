@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1044: update `ssh2` to 2.0.0 and `mdb-reader` to 3.2.2. The SFTP transport and the Access reader behave as before.
+
 - #1034: `lasFormat` 0.2.0 accepts LAS 1.2, wrapped logs and curves without a unit. Add `dlisFormat`, `witsmlFormat` and `segyFormat` to `geologyFormats`. A described layer can have `facts` that the file states about itself, and units that a file states win over none.
 
 - #852: add format readers for text tables, Excel, GeoJSON, zipped shapefiles, GeoPackage, KML and feeds in `@shaleyeah/connectors/geology`, and for Access in `@shaleyeah/connectors/access`, which needs the optional peer `mdb-reader` 3.2.0. A format can say what a file holds with the new `describe`, and `runtime.describe` does so for a file it fetched, under the current grant. Adds `saxes` 6.0.0.

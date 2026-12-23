@@ -14,6 +14,10 @@ updates:
         dependency-type: "production"
       development-tooling:
         dependency-type: "development"
+    ignore:
+      # @google/genai passes its sign-in through version 10 and does not accept 11. Remove this when it does.
+      - dependency-name: "google-auth-library"
+        update-types: ["version-update:semver-major"]
     reviewers:
       - "ryemyster"
     assignees:

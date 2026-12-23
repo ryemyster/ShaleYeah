@@ -17,7 +17,7 @@ function cell(value: Value, type: string): Cell {
 	return value as Cell;
 }
 
-export const accessFormat = datasetFormat("access", { id: "mdb-reader", version: "3.2.0" }, (bytes, units) => {
+export const accessFormat = datasetFormat("access", { id: "mdb-reader", version: "3.2.2" }, (bytes, units) => {
 	const database = new MDBReader(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 	// Older versions only record a password and do not encrypt, so the file would open without it.
 	if (database.getPassword()) invalid("the database has a password");
