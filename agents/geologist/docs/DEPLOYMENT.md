@@ -56,10 +56,15 @@ before file-based tool calls; the backend enforces source grants independently.
 | --- | --- |
 | `GEOWIZ_MCP_URL` | Defaults to `http://127.0.0.1:3001/mcp`; HTTPS for remote compatible endpoints |
 | `GEOWIZ_MCP_ACCESS_TOKEN_FILE` | Required private dedicated credential reference; the server's policy supplies scopes |
+| `GEOLOGIST_CREDENTIAL_CONFIG_FILE` / `GEOWIZ_MCP_ACCESS_TOKEN_REF` | Optional [credential resolver](../../../docs/credentials.md) and bearer reference; the reference replaces the token file |
 | Transport limits | `GEOWIZ_MCP_TIMEOUT_SECONDS=30`, `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS=10`, `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS=2`; see [client bounds](../../../sdk/python/README.md) |
-| `GEOLOGIST_MODEL_CONFIG_FILE` | Required for model execution; owned private Gemini/Anthropic production profiles and optional separate judge |
-| Geowiz synthesis profile | Same production provider and owner; Geowiz HTTP `modelConfigFile` references that profile |
-| Employee port | No fixed production port; CLI run manages its local server |
+| `GEOLOGIST_MODEL_CONFIG_FILE` | Required for model execution; owned private production profiles and optional separate judge; version 0.2.0 also needs a [model qualification](../../../docs/model-providers.md#prove-the-model-before-you-use-it) |
+| Geowiz synthesis profile | Same file and owner; version 0.1.0 also needs the same provider; Geowiz HTTP `modelConfigFile` references that profile |
+| Employee port | Set by `bind` in the [service settings](../../../sdk/employee/docs/SERVICE.md); `agents-cli run` manages its own local server |
+| `GEOLOGIST_SERVICE_CONFIG_FILE` | Private settings for `python -m app.service` |
+| `GEOLOGIST_TOOLS_CONFIG_FILE` | Optional private [list of attached MCP servers](../../../sdk/employee/docs/TOOLS.md) for the service |
+| `GEOLOGIST_MEMORY_CONFIG_FILE` | Optional private [memory settings](../../../sdk/employee/docs/MEMORY.md) for the service; back up its folder |
+| `GEOLOGIST_POLICY_SAVES` | Off; `enabled` lets findings that the owner's [policy](../../../servers/geowiz/docs/AUTONOMY.md) approved be saved without a pause in the chat |
 | Optional playground | `agents-cli playground --host 127.0.0.1 --port 8000` explicitly binds a development UI |
 
 Resolve real credentials outside commands, prompts, logs and saved context.

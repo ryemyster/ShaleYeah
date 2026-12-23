@@ -1,0 +1,118 @@
+{
+	"log.dlis": {
+		"MAIN": {
+			"well": "Test Well 1",
+			"company": "Example, Inc",
+			"indexType": "BOREHOLE-DEPTH",
+			"rows": 40,
+			"channels": [
+				{
+					"name": "DEPT",
+					"unit": "m",
+					"size": 1,
+					"numbers": [
+						1000.0,
+						1019.5,
+						1009.75
+					]
+				},
+				{
+					"name": "GR",
+					"unit": "gAPI",
+					"size": 1,
+					"numbers": [
+						-999.25,
+						79.97171783447266,
+						34.26804609298706
+					]
+				},
+				{
+					"name": "TOOL_STATUS",
+					"unit": null,
+					"size": 1,
+					"numbers": [
+						0.0,
+						39.0,
+						19.5
+					]
+				},
+				{
+					"name": "IMAGE",
+					"unit": "ohm.m",
+					"size": 8,
+					"numbers": null
+				}
+			]
+		},
+		"SLOW": {
+			"well": "Test Well 1",
+			"company": "Example, Inc",
+			"indexType": "NON-STANDARD",
+			"rows": 5,
+			"channels": [
+				{
+					"name": "TIME",
+					"unit": "s",
+					"size": 1,
+					"numbers": [
+						0.0,
+						4.0,
+						2.0
+					]
+				},
+				{
+					"name": "TEMP",
+					"unit": "degC",
+					"size": 1,
+					"numbers": [
+						20.0,
+						24.0,
+						22.0
+					]
+				}
+			]
+		}
+	},
+	"survey.segy": {
+		"traces": 15,
+		"samples": 25,
+		"interval": 4000,
+		"format": 1,
+		"extent": [
+			500000.0,
+			4649901.0,
+			500350.0,
+			4649903.0
+		],
+		"inlines": [
+			101,
+			103
+		],
+		"crosslines": [
+			201,
+			205
+		],
+		"text": "C 1 INVENTED SURVEY FOR TESTS\nC 2 COORDINATES: TEST GRID ZON"
+	},
+	"survey-ieee.segy": {
+		"traces": 15,
+		"samples": 25,
+		"interval": 4000,
+		"format": 5,
+		"extent": [
+			500000.0,
+			4649901.0,
+			500350.0,
+			4649903.0
+		],
+		"inlines": [
+			101,
+			103
+		],
+		"crosslines": [
+			201,
+			205
+		],
+		"text": "C 1 INVENTED SURVEY FOR TESTS\nC 2 COORDINATES: TEST GRID ZON"
+	}
+}

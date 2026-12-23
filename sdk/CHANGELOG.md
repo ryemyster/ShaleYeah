@@ -4,6 +4,32 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1039, breaking: remove exports that nothing called: the second domain model (`canonical-model.ts`), twelve result types, `ServerUtils`, `fuzzyMatch`, `editDistance`, the mutual-exclusivity helpers, and `wrapWithGuiUrl` with its `DASHBOARD_BASE_URL` setting. [MIGRATION.md](MIGRATION.md) lists each one.
+
+- #831: a scorecard check that answers and exits at once is no longer reported as unavailable. It has no input, so it now gets no input channel to break.
+
+- #852: a review can rest on a binary source, such as a map database. The packet names its size and hash instead of its text, and the hash still ties the review to those exact bytes.
+
+- #1021: `inspect` lists `sourceAges`, the date and age of each source, for the reviewer.
+
+- #831: `EmployeeReviewWorkflow` can let an owner's policy approve work, through the new `autonomy` option, `setAutonomy` and `reviewLater`. A role allows it by declaring `consequence: "private-record"`. New exports: `decideAutonomy`, `policyApprover`, `approvingPolicy` and `createScorecardGate`. Receipts can have `approver`, `policyRef` and `waitsForPerson`, and `outcomes` says whether a person or a policy decided. Nothing changes without the option.
+
+- #826: `draftRefs` also leaves out lessons, which the reviewer sees listed.
+
+- #834: add `EmployeeReviewWorkflow.outcomes`, which gives an enrolled reviewer the state, decision, times and measurements of every review, without content. It still knows the decisions after `purgeExpired`.
+
+- #820: the shared review workflow accepts a draft whose context lists skills or earlier conversation turns, and shows them to the reviewer. New helper `draftRefs` returns the working records that a draft may rest on.
+
+- #1024: an OpenAI-compatible server that refuses JSON-schema output gives the error code `capability` instead of `provider`.
+
+- #1023: update `@modelcontextprotocol/server` and `client` to 2.6.0 and `node` to 2.1.3. No API change. OpenTelemetry, which the libraries now install, stays off.
+
+- #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only. Model endpoint checks now use the address rules in `@shaleyeah/contracts/network`; their results are unchanged.
+
+- #816: split `model-provider.ts` into `model-profiles.ts` (rules) and `model-adapters.ts` (one adapter per family). Add profile 0.2.0, Gemini on Vertex AI and an OpenAI-compatible adapter with private CA and client-certificate support. `ModelProfile.credentialRef` can be `null` for a local server, `PublicModelProfile` omits `trust`, and `ModelMetadata` gains optional `residency`. `createModelRuntime` now rejects a provider without an installed adapter at creation. Adds `google-auth-library` as a direct dependency; it was already installed through `@google/genai`.
+
+- #815: add `credentials.ts`: `createCredentialResolver`, `credentialResolverFromConfig`, file/Vault/keychain/Google identity adapters, and `modelCredentialResolver`/`connectorCredentialResolver`. Model profiles accept `identity:` references.
+
 - #984: `noExplicitAny` is an error except in `src/mcp-server.ts` and `src/server-factory.ts` (Zod runtime interop) and the baselined `tests/model-provider.test.ts`; cognitive complexity (max 15) is reported and existing functions are recorded in `maintainability-baseline.json`.
 
 - **Breaking 0.5.0 API (#813):** remove `FileIntegrationManager`, `FileFormatDetector` and their record types, the `MCPServer.fileManager` property, and the LAS/GIS/Excel/SEG-Y parsers only they called. No server used them and most formats returned placeholder records. Drop `@turf/turf`, `exceljs`, `shapefile` and `xml2js`. `MIGRATION.md` lists the replacements (connector runtime plus server-owned reviewed parsers).

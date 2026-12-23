@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- #1034: connector configuration 0.2.0 accepts the formats `dlis`, `witsml` and `segy`, at any age.
+
+- #852: connector configuration 0.2.0 accepts the formats `delimited`, `xlsx`, `access`, `geojson`, `shapefile`, `geopackage`, `kml` and `feed`. `JsonSourceArtifact` is now `PluggableSourceArtifact` and covers them. All of them but `feed` may be up to 100 years old, like well logs.
+
+- #1021: connector configuration 0.2.0 accepts `maxAgeSeconds` up to 100 years if `formats` is only `las`. Other formats and 0.1.0 keep one year. An autonomy policy can allow evidence of the same age.
+
+- #831: add the `autonomy-0.1.0` records, an owner's policies and the stop switch, with `validateAutonomySettings` and `validateAutonomyStop` in `@shaleyeah/contracts/autonomy` and `shaleyeah_contracts.autonomy`. Add ADR 0005.
+
+- #995: ADR 0004 distinguishes replacing a role's server (C2) from attaching extra servers. No schema changes.
+
+- #1023: update the MCP library versions stated in ADR 0004. No schema changes.
+
+- #819: add `@shaleyeah/contracts/network` with `addressNetwork`, the public/private/loopback address rules that model endpoints and data sources share. No schema changes.
+
+- #817: add private connector configuration 0.2.0 (`PluggableConnectorConfiguration`) with separate transport and sign-in selections, JSON sources and the `list` operation, validated by the existing Python and TypeScript functions. `validateConnectorConfiguration` returns `AnyConnectorConfiguration`. Existing 0.1.0 configuration and all wire records are unchanged.
+
+- #816: add `fixtures/model-profile-parity.json`, the model profile 0.2.0 cases shared by Python and TypeScript. No schema changes.
+
+- #815: add `fixtures/credential-parity.json`, the reference-parsing cases shared by the Python and TypeScript resolvers. No schema changes.
+
 - #542: publish explicitly selected JSON-source artifact profile 0.2.0 and generated/validated Python/TypeScript bindings. Preserve closed LAS/CSV source and employee 0.1.0 values; unknown versions and automatic format downgrade fail.
 
 

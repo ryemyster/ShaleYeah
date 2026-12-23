@@ -54,7 +54,13 @@ These are deterministic authority-call counts, not model quality or HTTP timing
 measurements. The owning tests also compare parallel chains and a deeper chain,
 retain all seven sources, and test revocation and record changes between phases.
 
-`models` contains the qualified configurable Gemini/Anthropic native adapters.
+`models.ConfiguredModel` runs one trusted profile with budgets, deadlines and secret
+checks. `model_profiles` defines which models and endpoints are allowed,
+`model_adapters` has one adapter per provider family, `model_conformance` tests tool
+calling, and `model_qualification` blocks an unproven model. To add a provider, add its
+host rule and one adapter; see [bring your own model](../../docs/model-providers.md).
+`credentials` resolves owner-scoped `file:`, `secret:` and `identity:` references
+for models and MCP bearer tokens; see [credentials](../../docs/credentials.md).
 `events.EmployeeEvents` emits correlated metadata with exact record bindings.
 `native.EmployeeRuntime` uses ADK's runner and durable session service.
 
@@ -64,6 +70,50 @@ The runtime rejects incomplete factories before model dispatch. The host owns
 the role, endpoint, identity and policy; model text cannot change them. Each
 employee scans its own credentials and rejects configured credential references.
 Remote tool/judge keys stay with their respective actors.
+
+## Talk to an employee
+
+`service` lets people reach an employee from any MCP chat client or over HTTP, with sign-in,
+conversation memory, live progress, cancellation and restart. It can show review requests but
+cannot approve or save. See [talk to an employee](docs/SERVICE.md).
+
+`EmployeeRuntime.run` is one stand-alone turn. `EmployeeRuntime.converse` also keeps the
+exchange as a task-scoped context record (`turn`), so a later turn can use it within the same
+budget. A turn depends on the records that its answer used, and is gone when they are.
+Conversation records are never exported.
+
+## Attach more MCP servers
+
+`tool_bindings.load_employee_tool_bindings` lets an owner attach MCP servers that they already
+run, by configuration. Each tool is approved by digest, for reading only, and its results are
+untrusted observations. The runtime checks the attachments before every turn, so a missing
+required tool stops the turn. See [attach your own MCP servers](docs/TOOLS.md).
+
+## Give an employee skills
+
+`skills.load_employee_skills` loads a role's procedures from its installed package, in the open
+Agent Skills format. The model sees what each skill is for and reads one only when a task needs
+it. A skill is text: it cannot run code, add tools or grant authority, and one that differs from
+its lock file stops startup. See [give an employee skills](docs/SKILLS.md).
+
+## Remember approved work
+
+`memory.load_employee_memory` opens what one employee remembers across tasks: findings that a
+reviewer approved and chose to keep. `ContextCatalog.use_memory` lets a task recall them, within
+the same budget and source checks as its own evidence. The employee cannot add or change a
+memory. See [let an employee remember approved work](docs/MEMORY.md).
+
+## Learn from corrections
+
+`learning` turns corrections that repeat into proposals for the reviewer. Approved ones become
+advice in the employee's memory, and can become a skill edit that must score as well as the text
+it replaces. See [let an employee learn from corrections](docs/LEARNING.md).
+
+## Keep production scorecards
+
+The service records which model and skills each turn used. `scorecards.ScorecardStore` joins that
+with the review system's decisions, privately and without content, and its command shows trends,
+alerts and gate results. See [scorecards](../../evaluations/docs/scorecards.md).
 
 ## Install and test
 

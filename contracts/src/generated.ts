@@ -156,7 +156,7 @@ export type WorkReview = {
  * via the `definition` "SourceContract".
  */
 export type SourceContract =
-	DataConnectorManifest | SourceFetchRequest | SourceArtifact | ConnectorStatus | JsonSourceArtifact;
+	DataConnectorManifest | SourceFetchRequest | SourceArtifact | ConnectorStatus | PluggableSourceArtifact;
 /**
  * This interface was referenced by `ContractBindings`'s JSON-Schema
  * via the `definition` "SourceKind".
@@ -172,6 +172,30 @@ export type SourceFormat = "las" | "csv";
  * via the `definition` "SourceOperation".
  */
 export type SourceOperation = "fetch" | "health";
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceFormat".
+ */
+export type PluggableSourceFormat =
+	| "las"
+	| "csv"
+	| "json"
+	| "delimited"
+	| "xlsx"
+	| "access"
+	| "geojson"
+	| "shapefile"
+	| "geopackage"
+	| "kml"
+	| "feed"
+	| "dlis"
+	| "witsml"
+	| "segy";
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceOperation".
+ */
+export type PluggableSourceOperation = "fetch" | "health" | "list";
 
 /**
  * Portable employee records. Structural validity is not authorization or professional acceptance.
@@ -511,10 +535,12 @@ export interface ConnectorStatus {
 	errorCode: null | ContractErrorCode;
 }
 /**
+ * A source in any format but LAS and CSV, which keep their 0.1.0 record.
+ *
  * This interface was referenced by `ContractBindings`'s JSON-Schema
- * via the `definition` "JsonSourceArtifact".
+ * via the `definition` "PluggableSourceArtifact".
  */
-export interface JsonSourceArtifact {
+export interface PluggableSourceArtifact {
 	kind: "source-artifact";
 	contractVersion: "0.2.0";
 	scope: Scope;
@@ -525,7 +551,19 @@ export interface JsonSourceArtifact {
 	evidence: SourceEvidence;
 	artifact: ArtifactRef;
 	retrievedAt: Timestamp;
-	format: "json";
+	format:
+		| "json"
+		| "delimited"
+		| "xlsx"
+		| "access"
+		| "geojson"
+		| "shapefile"
+		| "geopackage"
+		| "kml"
+		| "feed"
+		| "dlis"
+		| "witsml"
+		| "segy";
 	parserRef: VersionedRef;
 	jurisdiction: Text;
 	/**
@@ -625,4 +663,136 @@ export interface ConnectorConfiguration {
 	 * @maxItems 128
 	 */
 	sources: ConfiguredSource[];
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableSourceGrant".
+ */
+export interface PluggableSourceGrant {
+	subjectId: StableId;
+	scope: Scope;
+	taskRevision: Revision;
+	connectorId: StableId;
+	/**
+	 * @minItems 1
+	 * @maxItems 128
+	 */
+	sourceIds: StableId[];
+	/**
+	 * @minItems 1
+	 * @maxItems 3
+	 */
+	operations: PluggableSourceOperation[];
+	/**
+	 * @minItems 1
+	 * @maxItems 16
+	 */
+	requiredScopes: Text[];
+	usagePolicy: VersionedRef;
+	expiresAt: Timestamp;
+	revoked: boolean;
+}
+/**
+ * Well logs, seismic, maps and well records describe rock and land, so an operator may allow them at any age. Prices, JSON records and feeds stay within one year.
+ *
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConnectorManifest".
+ */
+export interface PluggableConnectorManifest {
+	kind: "data-connector-manifest";
+	contractVersion: "0.2.0";
+	id: StableId;
+	revision: Revision;
+	owner: {
+		customerId: StableId;
+		employeeId: StableId;
+	};
+	/**
+	 * @minItems 1
+	 * @maxItems 4
+	 */
+	sourceKinds: SourceKind[];
+	/**
+	 * @minItems 1
+	 * @maxItems 14
+	 */
+	formats: PluggableSourceFormat[];
+	/**
+	 * @minItems 1
+	 * @maxItems 3
+	 */
+	allowedOperations: PluggableSourceOperation[];
+	/**
+	 * @minItems 1
+	 * @maxItems 16
+	 */
+	requiredScopes: Text[];
+	limits: {
+		maxBytes: number;
+		maxAgeSeconds: number;
+		timeoutMs: number;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConfiguredSource".
+ */
+export interface PluggableConfiguredSource {
+	evidence: SourceEvidence;
+	sourceKind: SourceKind;
+	format: PluggableSourceFormat;
+	locator: Text;
+	jurisdiction: Text;
+	/**
+	 * @minItems 0
+	 * @maxItems 128
+	 */
+	units: SourceUnit[];
+	accessNotes: Text;
+	licenseNotes: Text;
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "ConnectorTransportSelection".
+ */
+export interface ConnectorTransportSelection {
+	ref: VersionedRef;
+	/**
+	 * Trusted operator settings, checked by the installed plug-in. Never a secret.
+	 */
+	settings: {
+		[k: string]: unknown;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "ConnectorAuthSelection".
+ */
+export interface ConnectorAuthSelection {
+	ref: VersionedRef;
+	credentialRef: string;
+	/**
+	 * Trusted operator settings, checked by the installed plug-in. Never a secret.
+	 */
+	settings: {
+		[k: string]: unknown;
+	};
+}
+/**
+ * This interface was referenced by `ContractBindings`'s JSON-Schema
+ * via the `definition` "PluggableConnectorConfiguration".
+ */
+export interface PluggableConnectorConfiguration {
+	contractVersion: "0.2.0";
+	manifest: PluggableConnectorManifest;
+	scope: Scope;
+	taskRevision: Revision;
+	grant: PluggableSourceGrant;
+	/**
+	 * @minItems 1
+	 * @maxItems 128
+	 */
+	sources: PluggableConfiguredSource[];
+	transport: ConnectorTransportSelection;
+	auth: null | ConnectorAuthSelection;
 }

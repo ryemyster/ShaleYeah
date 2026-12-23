@@ -8,6 +8,9 @@ offering interpretation. It does not turn a sparse log into a reservoir model.
 
 `analyze_formation`, `assess_quality`, and `process_well_logs` return
 `analysisVersion: "0.2.0"` and an `inputReview` packet, version `0.1.0`.
+The names in `formations` come back as labels: the log is not searched for them. An input that a
+tool does not know is refused.
+
 The packet contains:
 
 - the exact source-byte SHA-256 hash, row count, declared depth index and units;
@@ -31,7 +34,7 @@ or row contents.
 
 ## Supported input subset
 
-The initial flow accepts numeric, unwrapped LAS 2.0 with unique curve mnemonics,
+The flow accepts numeric LAS 1.2 and 2.0, wrapped or not, with unique curve mnemonics,
 matching declared index units (`M`, `F`, or `FT`), finite complete rows and a
 strictly ascending or descending depth index. The declared start and stop must
 match the first and last rows. A nonzero step must match each increment;
@@ -89,7 +92,7 @@ porosity or drilling targets. Those legacy top-level fields are now explicitly
 null; `formations` is empty. Requested formation names remain request labels.
 No unqualified values populate the shared canonical formation section.
 
-A configured Gemini or Anthropic runtime may add a short `synthesis` note
+A configured model may add a short `synthesis` note
 with observation IDs and its actual provider/model receipt. The note is
 unreviewed prose and cannot write numeric measurements or approval. Missing
 configuration yields `not_configured`; outages yield `unavailable`; invalid

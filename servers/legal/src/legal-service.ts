@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	type ArtifactRef,
-	type JsonSourceArtifact,
+	type PluggableSourceArtifact,
 	validateContract,
 	validateSourceContract,
 } from "@shaleyeah/contracts";
@@ -24,7 +24,7 @@ const configSchema = z
 	.strict();
 export interface LegalSource {
 	bytes: Uint8Array;
-	artifact: JsonSourceArtifact;
+	artifact: PluggableSourceArtifact;
 }
 export interface LegalServiceOptions {
 	/** Trusted current task, source bindings and authority revision; reread at final delivery. */

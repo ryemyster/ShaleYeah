@@ -177,14 +177,7 @@ def vertex_metrics(profile, *, contexts, work_products):
 
 def configured_judge(config, *, resolve_credential=None, adapter_factory=None):
     """Reuse the private BYO model boundary for one independently configured judge call."""
-    config = parse_reference_config(
-        {
-            "version": "0.1.0",
-            "agent": config.agent,
-            "synthesis": config.synthesis,
-            "judge": config.judge,
-        }
-    )
+    config = parse_reference_config(config.as_configuration())
     if config.judge is None:
         return None
     profile = config.judge
@@ -275,7 +268,8 @@ def main(argv=None):
         host = json.loads(_read(args.host_evidence, private=not args.fixture_inputs))
         if args.fixture_inputs and host["candidate"]["qualification"] != "fixture":
             raise EvaluationError("fixture_qualification_required")
-        config = read_private_config(args.models) if args.models else None
+        # Grading produces the evidence a model needs, and only the judge is called here.
+        config = read_private_config(args.models, require_qualification=False) if args.models else None
         backend = configured_judge(config) if config else None
         allowed = (
             ((backend.ref["id"], backend.ref["version"]),)

@@ -1,6 +1,6 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
-import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
+import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -48,7 +48,7 @@ async function run(command, args, cwd = repo, extra = {}) {
 		child.once("close", (code) => {
 			clearTimeout(timer);
 			if (code === 0) resolve(output);
-			else reject(new Error(`${command} failed (${code}):\n${output.slice(-20000)}`));
+			else reject(new Error(`${command} failed (${code}):\n${failureOutput(output)}`));
 		});
 	});
 }
@@ -245,7 +245,7 @@ try {
 			overrides,
 			devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript },
 			dependencies: {
-				"@modelcontextprotocol/client": "2.3.1",
+				"@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"],
 				...Object.fromEntries(
 					Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`]),
 				),

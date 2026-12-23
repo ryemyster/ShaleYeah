@@ -25,7 +25,7 @@
     "typescript": "^6.0.2"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=26",
     "pnpm": ">=9.0.0"
   },
   "keywords": [
@@ -40,6 +40,6 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rmcdonald/ShaleYeah.git"
+    "url": "https://github.com/ryemyster/ShaleYeah.git"
   }
 }

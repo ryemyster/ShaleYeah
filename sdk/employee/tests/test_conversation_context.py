@@ -1,0 +1,138 @@
+"""Earlier turns are context records: bounded, rechecked, and gone when their evidence is."""
+
+import json
+
+import pytest
+from google.adk.models.llm_request import LlmRequest
+from google.genai import types
+from test_restore import opened, seeded
+
+from shaleyeah_employee.context import ContextError
+
+
+def request(text="And what about the second one?"):
+    return LlmRequest(
+        model="fixture", contents=[types.Content(role="user", parts=[types.Part(text=text)])]
+    )
+
+
+async def small(value):
+    return {"tokens": 10, "model": value.model}
+
+
+async def turns(catalog, count, references=()):
+    for number in range(1, count + 1):
+        await catalog.put_turn(
+            subject_id="geologist.jane",
+            message=f"question {number}",
+            reply=f"answer {number}",
+            references=list(references),
+        )
+
+
+def said(packet):
+    """The conversation as the model receives it, after the context header."""
+    contents = packet["request"].contents[1:]
+    return [(content.role, content.parts[0].text) for content in contents]
+
+
+@pytest.mark.asyncio
+async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidence(tmp_path):
+    catalog, _, work = await seeded(tmp_path / "context")
+    try:
+        await turns(catalog, 2)
+        packet = await catalog.assemble(request(), small)
+        assert packet["status"] == "ready"
+        assert said(packet) == [
+            ("user", "question 1"),
+            ("model", "answer 1"),
+            ("user", "question 2"),
+            ("model", "answer 2"),
+            ("user", "And what about the second one?"),
+        ]
+        header = packet["request"].contents[0].parts[0].text
+        assert work["artifact"]["id"] in header and "answer 1" not in header
+        refs = {ref["id"] for ref in packet["manifest"]["workingArtifactRefs"]}
+        assert {"turn.000001", "turn.000002"} <= refs, "the manifest must show what was selected"
+        await catalog.authorize_packet(packet)
+        await catalog.record_selection(packet)
+    finally:
+        await catalog.close()
+
+
+@pytest.mark.asyncio
+async def test_a_long_conversation_keeps_the_latest_turns_and_never_displaces_required_work(tmp_path):
+    catalog, _, work = await seeded(tmp_path / "context")
+    try:
+        await turns(catalog, 20)
+        packet = await catalog.assemble(request(), small)
+        kept = [text for role, text in said(packet) if role == "model"]
+        assert kept == [f"answer {number}" for number in range(9, 21)]
+        assert work["artifact"]["id"] in packet["records"]
+        omitted = {entry["id"]: entry["reason"] for entry in packet["omitted"]}
+        assert omitted["turn.000001"] == "context_limit"
+
+        async def tight(value):
+            # Room for the required work and two short messages only.
+            text = json.dumps([item.model_dump(mode="json") for item in value.contents])
+            return {"tokens": 100 if text.count("answer") <= 2 else 15_500, "model": value.model}
+
+        packet = await catalog.assemble(request(), tight)
+        assert packet["status"] == "ready"
+        assert [text for role, text in said(packet) if role == "model"] == ["answer 19", "answer 20"]
+        assert work["artifact"]["id"] in packet["records"]
+    finally:
+        await catalog.close()
+
+
+@pytest.mark.asyncio
+async def test_a_turn_disappears_with_the_evidence_it_used(tmp_path):
+    catalog, authority, work = await seeded(tmp_path / "context")
+    source = authority.source["artifact"]
+    try:
+        await turns(catalog, 1, [work["artifact"]])
+        await catalog.put_turn(
+            subject_id="geologist.jane", message="unrelated", reply="kept", references=[]
+        )
+        await catalog.delete({"id": source["id"], "revision": source["revision"]})
+        _, _, records, _ = await catalog._snapshot()
+        assert [body["body"]["reply"] for body in records.values()] == ["kept"]
+    finally:
+        await catalog.close()
+
+
+@pytest.mark.asyncio
+async def test_turns_survive_a_restart_but_are_never_exported(tmp_path):
+    catalog, authority, _ = await seeded(tmp_path / "context")
+    await turns(catalog, 1)
+    await catalog.close()
+    catalog = await opened(tmp_path / "context", authority)
+    try:
+        await turns(catalog, 1)
+        packet = await catalog.assemble(request(), small)
+        assert len(said(packet)) == 5, "numbering continues after a restart"
+        exported = await catalog.export_state()
+        assert "question 1" not in json.dumps(exported)
+        assert {entry["kind"] for entry in exported["records"]} == {"source", "working"}
+    finally:
+        await catalog.close()
+
+
+@pytest.mark.asyncio
+async def test_an_unsafe_or_unbound_turn_is_refused(tmp_path):
+    catalog, _, _ = await seeded(tmp_path / "context")
+    good = {"subject_id": "geologist.jane", "message": "m", "reply": "r", "references": []}
+    try:
+        for change, code in (
+            ({"reply": "key sk-ant-" + "a" * 20}, "secret_in_context"),
+            ({"message": ""}, "invalid_contract"),
+            ({"reply": None}, "invalid_contract"),
+            ({"subject_id": "Not An Id"}, "invalid_contract"),
+            ({"references": [{"id": "work.unknown", "revision": "r1"}]}, "missing_input"),
+            ({"message": "x" * 70_000}, "record_limit"),
+        ):
+            with pytest.raises(ContextError) as caught:
+                await catalog.put_turn(**{**good, **change})
+            assert caught.value.code == code, change
+    finally:
+        await catalog.close()

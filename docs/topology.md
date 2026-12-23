@@ -249,7 +249,12 @@ Capability-first routing is a layer over the primary mode.
 
 The shared services above describe contracts, not mandatory central infrastructure.
 Context is scoped by customer, asset, task and employee; sharing needs access
-checks and reviewed promotion. Vector retrieval and warehouses are optional.
+checks and reviewed promotion. Work that a reviewer kept can reach an employee's later tasks
+through its [memory](../sdk/employee/docs/MEMORY.md). [Scorecards](../evaluations/docs/scorecards.md) follow
+each model and skill version on work that people reviewed. The learning loop turns repeated
+corrections into [lessons](../sdk/employee/docs/LEARNING.md) that a reviewer approves. An owner's
+policy may approve private, reversible work where it runs; binding actions always need a person
+([ADR 0005](../contracts/docs/0005-owner-autonomy.md)). Vector retrieval and warehouses are optional.
 Employee evaluations and trust checks work without a coordinator.
 
 ## What Must Stay Independent
@@ -317,8 +322,9 @@ keeps employee 0.1.0 unchanged. Its manifest, request, artifact and health recor
 compose the existing scope/evidence definitions. The independently installable
 [`connectors/`](../connectors/README.md) adapter runtime enforces current source
 grants, byte/revision/freshness/unit checks and audit outside prompts. Geowiz
-consumes private LAS snapshots and emits canonical provenance. Public/internal/
-licensed adapter hooks are reviewed installed code; no vendor API, cloud,
+measures private LAS snapshots, describes [other formats](../servers/geowiz/docs/FORMATS.md) and emits
+canonical provenance. Transports, sign-in
+providers and formats are separate, reviewed, installed plug-ins; no vendor API, cloud,
 warehouse, coordinator or runtime plugin download is mandatory.
 
 [`evaluations/`](../evaluations/README.md) adds a separately versioned JSON
@@ -420,7 +426,8 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.

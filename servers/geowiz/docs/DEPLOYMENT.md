@@ -46,17 +46,16 @@ process with Ctrl-C.
 | `PORT=3001` | HTTP transport only with explicit access configuration |
 | `GEOWIZ_HTTP_CONFIG_FILE` | Private local-launch policy with credential/audit file references; see HTTP access setup |
 | `GEOWIZ_MODEL_CONFIG_FILE` | Private model profile for stdio synthesis; HTTP uses `modelConfigFile` in its private access JSON |
+| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | Optional [credential resolver](../../../docs/credentials.md) for stdio; HTTP uses `credentialConfigFile` in its private access JSON |
 | Storage | SDK defaults to `./data/geowiz`; approved findings use the explicitly configured private `review.sqlite` |
 | `GEOWIZ_SOURCE_CONFIG_FILE` / `GEOWIZ_SOURCE_AUDIT_FILE` | Required private source/audit paths for stdio file reads; HTTP uses `sourceConfigFile` and its audit file |
 | Input / output paths | Only configured approved sources are read; file-tool `outputPath` writes are denied |
 
-`DATA_PATH` and `LOG_LEVEL` are not implemented environment settings here.
-Setting them does not relocate persisted files, change log level or redact
-outputs. [Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash controls and
+[Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash controls and
 source audit; [correlated metadata export](../../../docs/employee-events.md) is optional.
 
 Provider credentials must be injected through secret references outside prompts
-and command history. Geologist and Geowiz share a configured production provider, with dedicated key
+and command history. Geologist and Geowiz share one model configuration file, with dedicated key
 references. Follow [provider setup](../../../docs/model-providers.md).
 
 ## Use with the employee

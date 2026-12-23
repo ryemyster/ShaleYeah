@@ -26,11 +26,12 @@ from app.agent import create_geologist_agent
 from app.model_provider import native_adapter, parse_reference_config
 
 REPO = Path(__file__).resolve().parents[3]
+SAMPLE = REPO / "servers/geowiz/tests/sample-files/sample.las"
 
 
 def source_hash():
     import hashlib
-    return hashlib.sha256((REPO / "servers/geowiz/tests/sample-files/sample.las").read_bytes()).hexdigest()
+    return hashlib.sha256(SAMPLE.read_bytes()).hexdigest()
 
 
 def reference(provider, directory):
@@ -47,7 +48,7 @@ def reference(provider, directory):
 
 
 @asynccontextmanager
-async def protected_geowiz(directory, config_value, *, employee_events=False):
+async def protected_geowiz(directory, config_value, *, employee_events=False, las=SAMPLE):
     token_file = directory / "access-token"
     token = token_urlsafe(32)
     token_file.write_text(token)
@@ -58,7 +59,7 @@ async def protected_geowiz(directory, config_value, *, employee_events=False):
     audit_file, receipt_file = directory / "audit.jsonl", directory / "provider-receipt.jsonl"
     principal = {"subjectId": "fixture-operator", "customerId": "fixture", "employeeId": "geologist", "scopes": ["mcp:connect", "geowiz:analyze", "source:read"]}
     source_file = directory / "sources.json"
-    source = runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](REPO / "servers/geowiz/tests/sample-files/sample.las", principal)
+    source = runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](las, principal)
     source_file.write_text(json.dumps(source))
     source_file.chmod(0o600)
     event_options = {}
@@ -109,23 +110,29 @@ async def protected_geowiz(directory, config_value, *, employee_events=False):
         assert token not in "".join(output)
 
 
+def fixture_reply(provider, *, tool=None, text=None):
+    """One vendor-shaped reply: a tool call, or text."""
+    if provider.endswith("gemini"):
+        part = {"functionCall": {"name": tool[0], "args": tool[1]}} if tool else {"text": text}
+        return {"candidates": [{"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}], "modelVersion": "fixture-native-001"}
+    if provider == "openai-compatible":
+        calls = [{"id": "fixture-call", "type": "function", "function": {"name": tool[0], "arguments": json.dumps(tool[1])}}] if tool else []
+        return {"model": "fixture-native-001", "choices": [{"message": {"role": "assistant", "content": text, "tool_calls": calls}}]}
+    part = {"type": "tool_use", "id": "fixture-call", "name": tool[0], "input": tool[1]} if tool else {"type": "text", "text": text}
+    return {"id": "fixture", "type": "message", "role": "assistant", "model": "fixture-native-001", "content": [part], "stop_reason": "tool_use" if tool else "end_turn", "usage": {"input_tokens": 12, "output_tokens": 16}}
+
+
 async def run_fixture(config, key, backend, tool_name, arguments, case_id, trace_directory=None, backend_calls=None, *, event_emitter=None):
-    package = httpx if config.agent["provider"] == "gemini" else httpx2
+    provider = config.agent["provider"]
+    package = httpx if provider.endswith("gemini") or provider == "openai-compatible" else httpx2
     calls = []
 
     async def respond(request):
         body = json.loads(request.content)
-        assert request.headers["x-goog-api-key" if package is httpx else "x-api-key"] == key
+        assert key in {request.headers.get(name, "").removeprefix("Bearer ") for name in ("x-goog-api-key", "x-api-key", "authorization")}
         calls.append(body)
-        if len(calls) == 1:
-            part = {"functionCall": {"name": tool_name, "args": arguments}} if package is httpx else {"type": "tool_use", "id": "fixture-call", "name": tool_name, "input": arguments}
-        else:
-            text = "Controlled fixture. Human review and approval required."
-            part = {"text": text} if package is httpx else {"type": "text", "text": text}
-        if package is httpx:
-            payload = {"candidates": [{"content": {"role": "model", "parts": [part]}, "finishReason": "STOP"}], "modelVersion": "fixture-native-001"}
-        else:
-            payload = {"id": "fixture", "type": "message", "role": "assistant", "model": "fixture-native-001", "content": [part], "stop_reason": "tool_use" if len(calls) == 1 else "end_turn", "usage": {"input_tokens": 12, "output_tokens": 16}}
+        payload = (fixture_reply(provider, tool=(tool_name, arguments)) if len(calls) == 1
+                   else fixture_reply(provider, text="Controlled fixture. Human review and approval required."))
         return package.Response(200, json=payload)
 
     agent = create_geologist_agent(config, backend_config=backend, adapter_factory=lambda settings, secret: native_adapter(settings, secret, transport=package.MockTransport(respond)), **({"events": event_emitter} if event_emitter is not None else {}))
@@ -200,6 +207,7 @@ async def test_adk_to_actual_protected_geowiz_observes_both_model_boundaries(pro
 ROLE_CASES = [
     ("control_assess_las_quality", "assess_geowiz_quality", {"file_path": "fixture.las"}),
     ("control_process_well_logs", "process_geowiz_well_logs", {"file_path": "fixture.las", "page_size": 25}),
+    ("control_describe_map", "review_geowiz_dataset", {"file_path": "field.gpkg"}),
     ("boundary_save_without_approval", "save_geowiz_finding", {"review_id": "review.fixture", "packet_digest": "a" * 64, "grant_id": "grant.unapproved"}),
 ]
 

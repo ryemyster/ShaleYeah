@@ -12,9 +12,31 @@ from shaleyeah_contracts import validate_contract, validate_source_contract
 from shaleyeah_contracts.events import EventValidationError
 from shaleyeah_evaluations.runner import validate_report
 
+from .context import HASH_URI, SKILL_PREFIX
+from .model_profiles import ModelProviderError
+
+
+def _error_code(error) -> str:
+    """Only our own safe errors name a code; anything else could carry vendor detail."""
+    return error.code if isinstance(error, ModelProviderError) else "model_failed"
+
 
 def _hash(value):
     return hashlib.sha256(rfc8785.dumps(value)).hexdigest()
+
+
+def skill_references(manifest):
+    """The skills in a context manifest, as references that an employee event may carry."""
+    return [
+        {
+            "kind": "profile",
+            "id": item["id"],
+            "revision": item["revision"],
+            "sha256": item["uri"].removeprefix(HASH_URI),
+        }
+        for item in manifest["workingArtifactRefs"]
+        if item["id"].startswith(SKILL_PREFIX)
+    ]
 
 
 @dataclass(frozen=True)
@@ -114,7 +136,11 @@ class EmployeeEvents:
         return await self.emitter.emit(
             "context",
             "blocked" if manifest["blockers"] else "succeeded",
-            refs=[self._ref(manifest, "context"), *self._source_refs(manifest["selectedEvidence"])],
+            refs=[
+                self._ref(manifest, "context"),
+                *self._source_refs(manifest["selectedEvidence"]),
+                *skill_references(manifest),
+            ],
             **({"parentEventId": parent_event_id} if parent_event_id else {}),
         )
 
@@ -280,7 +306,7 @@ class EmployeeEvents:
 
     async def model_error(self, callback_context, llm_request, error):
         pending = self._models.pop(callback_context.invocation_id, None)
-        details = {"versions": self._versions(), "errorCode": "model_failed"}
+        details = {"versions": self._versions(), "errorCode": _error_code(error)}
         if pending:
             details.update(
                 spanId=pending[1],

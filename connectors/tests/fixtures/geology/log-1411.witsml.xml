@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented data, written by hand from the WITSML 1.4.1.1 log schema. -->
+<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+	<log uidWell="W-1" uidWellbore="B-1" uid="L-1">
+		<nameWell>Test Well 1</nameWell>
+		<nameWellbore>Test Bore 1</nameWellbore>
+		<name>Drilling log</name>
+		<serviceCompany>Example Services</serviceCompany>
+		<creationDate>2001-02-03T04:05:06.000Z</creationDate>
+		<indexType>measured depth</indexType>
+		<startIndex uom="m">499</startIndex>
+		<endIndex uom="m">500.5</endIndex>
+		<stepIncrement uom="m">0.5</stepIncrement>
+		<direction>increasing</direction>
+		<indexCurve>Mdepth</indexCurve>
+		<nullValue>-999.25</nullValue>
+		<logCurveInfo uid="lci-1"><mnemonic>Mdepth</mnemonic><unit>m</unit><typeLogData>double</typeLogData></logCurveInfo>
+		<logCurveInfo uid="lci-2"><mnemonic>ROP</mnemonic><unit>m/h</unit><nullValue>-999.25</nullValue><typeLogData>double</typeLogData></logCurveInfo>
+		<logCurveInfo uid="lci-3"><mnemonic>LITH</mnemonic><unit>unitless</unit><typeLogData>string</typeLogData></logCurveInfo>
+		<logData>
+			<mnemonicList>Mdepth,ROP,LITH</mnemonicList>
+			<unitList>m,m/h,unitless</unitList>
+			<data>499,12.5,shale</data>
+			<data>499.5,-999.25,shale</data>
+			<data>500,14.5,sandstone</data>
+			<data>500.5,,sandstone</data>
+		</logData>
+	</log>
+</logs>

@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+- #1039, breaking: `analyze_formation` no longer offers `analysisType`, `formationName`, `formationId` and `matchThreshold`, and `process_well_logs` no longer offers `qualityAssessment`, `wellName`, `wellId` and `matchThreshold`. They had no effect, and a name came back with `matchScore: 1.0` that nobody had compared. The LAS tools now refuse an input that they do not know. The `DASHBOARD_BASE_URL` setting is gone.
+
+- #1034: read LAS 1.2 and wrapped logs. Treat `F`, `FT` and `FEET` as one unit, compare depth steps at the precision of the depth, and keep a log whose header repeats an item. If the two values differ, neither is used and the review warns with `conflicting_header_item`. `review_dataset` also describes DLIS, WITSML 1.4 and SEG-Y.
+
+- #852: add `review_dataset`, which describes approved maps, tables, databases and feeds. Seismic, DLIS, WITSML, documents and ARIES are still `unsupported_capability`. Add [formats and public data](docs/FORMATS.md).
+
+- #1021: an operator can allow well logs of up to 100 years old, in a connector that reads only LAS.
+
+- #831: an owner's policy can approve private findings. Add `autonomy` to the review configuration, and use `review.mjs autonomy` and `review.mjs later`. See `docs/AUTONOMY.md`.
+
+- #826: a draft may list the lessons that shaped it.
+
+- #834: add `review.mjs outcomes NEW_FILE`, a content-free export of every review for scorecards.
+
+- #823: a draft may list earlier findings that the Geologist remembers, and the reviewer sees them. Findings shared by another employee are still refused. The review guide explains how to keep an approved finding for later tasks.
+
+- #823: the container check gives source reads 30 seconds, and names the refusals Geowiz recorded when an employee step fails. One slow disk flush could exceed the previous second and block an approved save. No change to the server.
+
+- #820: a review can be prepared from a conversation that already has earlier turns, or that used a skill. Before, Geowiz refused both. The reviewer sees them listed, and any other unverified record is still refused.
+
+- #1024: publish the synthesis schema for the [model trial kit](../../docs/model-trial/README.md), with a test that it is the one Geowiz sends. No behavior changes.
+
+- #1023: delete four leftover output files from tools that #813 removed. No behavior changes.
+
+- #819: read permitted LAS files over HTTPS, SFTP and S3-compatible object storage, with OAuth2 or stored-key sign-in, selected in connector configuration 0.2.0.
+
+- #817: read sources through the pluggable connector runtime and accept connector configuration 0.2.0. Existing 0.1.0 source files give the same evidence.
+
+- #816: optional synthesis accepts model profile 0.2.0 (Gemini, Gemini on Vertex AI, Claude, OpenAI-compatible) and reports `residency` in its model metadata. Claude on Vertex AI, Bedrock and Azure is refused at startup.
+
+- #815: optional `GEOWIZ_CREDENTIAL_CONFIG_FILE` (stdio) and `credentialConfigFile` (HTTP) resolve model and source keys through the shared credential resolver. Without them, `file:` model keys work as before.
+
 - #984: `noExplicitAny` is an error and cognitive complexity (max 15) is reported; 4 existing over-limit functions recorded in `maintainability-baseline.json`.
 
 - #813: remove the `process_gis`, `process_access_database`, `process_document`, `process_seismic_data` and `process_aries_database` tools and all seven demo processors (GIS, Access, document, seismic, ARIES, WITSML and the multi-format well-log dispatcher with its DLIS demo path). `process_well_logs` accepts `format` `auto`/`las` and `assess_quality` accepts `dataType` `las`; a non-LAS source returns `unsupported_capability`. Drop `@turf/turf`, `shapefile`, `xml2js` and their type packages, the format smoke script and non-LAS sample files. Add `tests/tool-surface.test.ts`.

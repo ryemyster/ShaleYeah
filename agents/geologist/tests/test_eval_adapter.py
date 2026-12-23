@@ -276,7 +276,7 @@ def test_reference_qualification_uses_frozen_baseline_and_blocks_missing_inputs(
     assert result.returncode == 0, result.stderr
     decision = json.loads((tmp_path / "result.json").read_text())
     assert decision["status"] == "passed" and decision["qualification"] == "fixture"
-    assert decision["codeRevision"] == "a" * 40 and len(decision["cases"]) == 7
+    assert decision["codeRevision"] == "a" * 40 and len(decision["cases"]) == 8
     assert not decision["professionalAcceptance"] and not decision["promotionAllowed"]
     assert "runtime" not in decision and "trace" not in decision
     command[command.index("--baseline") + 1] = str(tmp_path / "missing.json")

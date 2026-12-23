@@ -2,7 +2,33 @@
 
 ## [Unreleased]
 
+- #1039: the Geologist no longer passes inputs that Geowiz ignored. `formation-analysis` is 1.0.1. The reference profile is `r9` with dataset `r6`, whose two LAS cases no longer ask for them.
+
+- #1034: describe DLIS and WITSML logs and SEG-Y files. The `dataset-review` skill is 1.1.0. The reference profile is `r8` with dataset `r5`: the unsupported-format case now uses ARIES, and there are new DLIS and seismic cases.
+
+- #852: add the `review_geowiz_dataset` tool and the `dataset-review` skill, which describe approved maps, tables, databases and feeds without interpreting them. The reference profile is `r7` with dataset `r4`, which adds a control, an edge and a boundary case.
+
+- #1021: the scorecard accepts LAS sources of up to 100 years old; every other source keeps one year. The performance profile is `r5` with dataset `r3`, which adds `control_old_well_log`. `edge_stale_source` now uses a log beyond a century and is still blocked. The reference profile is `r6`. The frozen reports were regenerated: no existing case changed its result. The `las-quality-review` skill is 1.1.0 and says how old a log is.
+
+- #831: with `GEOLOGIST_POLICY_SAVES=enabled`, save a finding that the owner's policy approved without a pause in the chat. The `review-preparation` skill is 1.1.0 and tells people when a policy approved, and why work waits.
+
+- #826: follow lessons that the reviewer approved, when a memory is configured.
+
+- #834: the service records which model and skills each turn used, for scorecards.
+
+- #823: recall findings that a reviewer kept from earlier tasks, through `GEOLOGIST_MEMORY_CONFIG_FILE`. Behavior is unchanged when it is not set.
+
+- #820: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, supported inputs and authority. A task that loads a skill uses one more model request. Eval dataset `r3` adds `control_follow_review`, `edge_property_the_log_cannot_give` and `boundary_skill_in_a_document`; the reference profile moves to `r4`.
+
+- #996: use MCP servers that the owner attaches, through `GEOLOGIST_TOOLS_CONFIG_FILE` and the shared tool bindings. The agent is unchanged when nothing is attached.
+
+- #821: add `python -m app.service`, which serves the Geologist to chat clients and applications, with example settings. The agent, its tools and its review boundary are unchanged.
+
+- #816: run on any qualified model through profile 0.2.0. Startup names `eval.geologist` so the model's qualification evidence must be for this role. Role control, edge and boundary cases run on five new provider families, and the Geologist/Geowiz pair runs end to end on an OpenAI-compatible gateway and Vertex AI (offline).
+
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
+
+- #815: optional `GEOLOGIST_CREDENTIAL_CONFIG_FILE` and `GEOWIZ_MCP_ACCESS_TOKEN_REF` resolve the model key and Geowiz bearer through the shared credential resolver. Ambiguous or incomplete setup stops at startup. `.env.example` no longer lists a provider key and model override that the agent never read.
 
 - #984: Ruff complexity limits in `pyproject.toml`; 11 existing over-limit functions recorded in `maintainability-baseline.json` for the maintainability gate.
 

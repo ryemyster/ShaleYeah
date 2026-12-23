@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEiaSnapshotAdapter, normalizeEiaPriceSnapshot } from "../src/source-hooks.js";
+import { checkTransport } from "@shaleyeah/connectors/conformance";
+import { createEiaSnapshotTransport, normalizeEiaPriceSnapshot } from "../src/source-hooks.js";
 import { fixture, now } from "./fixtures/scenario.js";
 
 // Synthetic APIv2-shaped response. This is not a downloaded or licensed EIA dataset.
@@ -74,7 +75,7 @@ test("installed snapshot hook accepts host credentials and explicit revisions, w
 	const f = fixture(),
 		source = f.fetched("evidence.prices").artifact;
 	let calls = 0;
-	const adapter = createEiaSnapshotAdapter({
+	const transport = createEiaSnapshotTransport({
 		profile,
 		clock: () => now,
 		readSnapshot: async (request) => {
@@ -93,16 +94,20 @@ test("installed snapshot hook accepts host credentials and explicit revisions, w
 		accessNotes: "Public observation snapshot",
 		licenseNotes: "Synthetic API fixture",
 	};
-	const result = await adapter.fetch(configured as never, {
-		workspaceRoot: "/unused",
-		maxBytes: 65536,
-		credential: "synthetic-private-source-value",
-		signal: new AbortController().signal,
-	});
+	const credential = { kind: "secret", value: "synthetic-private-source-value" } as const;
+	const signal = new AbortController().signal;
+	const result = await transport.open({}).fetch(configured as never, { maxBytes: 65536, credential, signal });
 	assert.equal(calls, 1);
 	assert.equal(result.revisionOrigin, "operator-declared");
 	assert.ok(new TextDecoder().decode(result.bytes).includes("-37.63"));
-	const failing = createEiaSnapshotAdapter({
+	await checkTransport(transport, {
+		settings: { workspaceRoot: "/unused" },
+		source: configured as never,
+		expected: result.bytes,
+		credential,
+		denied: [],
+	});
+	const failing = createEiaSnapshotTransport({
 		profile,
 		clock: () => now,
 		readSnapshot: async () => {
@@ -110,11 +115,7 @@ test("installed snapshot hook accepts host credentials and explicit revisions, w
 		},
 	});
 	await assert.rejects(
-		failing.fetch(configured as never, {
-			workspaceRoot: "/unused",
-			maxBytes: 65536,
-			signal: new AbortController().signal,
-		}),
+		failing.open({}).fetch(configured as never, { maxBytes: 65536, signal }),
 		(error: unknown) =>
 			error instanceof Error &&
 			/source_unavailable/.test(error.message) &&

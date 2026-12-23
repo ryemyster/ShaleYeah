@@ -46,6 +46,12 @@ source validators reuse the pinned employee profile's scope/evidence definitions
 through an offline schema registry. The generator combines definitions mechanically
 for declarations; it does not create another wire profile.
 
+Private connector configuration has two versions, and the validator picks by
+`contractVersion`. 0.1.0 names one adapter and a workspace. 0.2.0, in the
+[0.2.0 schema](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json), selects a
+transport and a sign-in provider separately, and adds the `list` operation, JSON sources and the
+[geological formats](../connectors/README.md#geological-formats). In TypeScript both are `AnyConnectorConfiguration`.
+
 Source artifact validation binds content-hash/reference identity, time order,
 credential-free logical URI and unique unit fields. Private configuration is
 validated independently and is never an employee/source wire record. The
@@ -54,8 +60,8 @@ freshness, units and audit at execution; schema validation alone cannot do that.
 
 ## Install and use
 
-Installation metadata permits Node 22 or newer for TypeScript and Python
-3.11–3.14 for Python. Local checks use Node 26 and Python 3.12; CI uses Node 22
+Installation metadata permits Node 26 or newer for TypeScript and Python
+3.11–3.14 for Python. Local checks and CI use Node 26
 and Python 3.12. Other version combinations need qualification before a release
 claims them as verified. These packages are built locally; they have not been
 published to npm or PyPI.
@@ -150,10 +156,10 @@ required fields fail rather than gaining silent defaults.
 ## Versions and compatibility
 
 Employee records and LAS/CSV connector records declare `contractVersion: "0.1.0"`.
-JSON source artifacts explicitly declare `contractVersion: "0.2.0"` and use the
-[JSON-source profile](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json).
+Source artifacts in any other format declare `contractVersion: "0.2.0"` and use the
+[0.2.0 source profile](shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json).
 The profile uses the same scope/evidence fields and content-hash semantics; it
-adds no employee fields or raw JSON connector implementation. Package versions track
+adds no employee fields. Package versions track
 public API releases; each schema profile has its own version. Package 0.3.0
 supports employee 0.1.0, LAS/CSV connector 0.1.0, explicitly selected JSON source
 0.2.0 and the separately selected event 0.1.0 profile. Artifact/task revisions, policy versions and eval-profile

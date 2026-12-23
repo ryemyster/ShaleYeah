@@ -85,6 +85,23 @@ async def test_prepare_retains_exact_candidate_and_cas_checkpoint():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(("extra", "accepted"), [({"approver": "policy"}, True), ({}, False)])
+async def test_a_submission_can_only_come_back_approved_by_the_owners_policy(extra, accepted):
+    receipt = {"reviewId": "review.fixture", "packetDigest": "a" * 64, "state": "approved", "grantId": "grant.fixture", **extra}
+
+    async def client(_config, name, arguments):
+        return {"isError": False, "structuredContent": {"success": True, "analysis": receipt}}
+
+    config = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=lambda: "unused-fixture-credential", allow_loopback_http=True)
+    supervisor = ReviewSupervisor(config, client=client)
+    if accepted:
+        assert (await supervisor.prepare({}, expected_head=None))["state"] == "approved"
+    else:
+        with pytest.raises(MCPClientError):
+            await supervisor.prepare({}, expected_head=None)
+
+
+@pytest.mark.asyncio
 async def test_pinned_native_sqlite_confirmation_restart_does_not_supply_backend_authority(tmp_path, monkeypatch):
     """Qualify the pinned native pause separately from the durable business grant."""
     import asyncio

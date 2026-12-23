@@ -2,13 +2,19 @@
 
 These assertions qualify transport/auth and source-byte access only. LAS observations
 do not certify professional correctness, human acceptance or a review grant.
+
+With --live-sources, the same journey reads one real location that you configured and
+writes a record of it. That is opt-in: CI and the default run never use the network.
 """
 
+import argparse
 import asyncio
 import json
 import os
 import re
 import runpy
+import subprocess
+import time
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
@@ -21,7 +27,57 @@ from shaleyeah_mcp import MCPClientError
 REPO = Path(__file__).resolve().parents[3]
 
 
-async def main():
+def fixture_source(private):
+    """A local sample file with an explicit offline source declaration."""
+    source = private / "transport-control.las"
+    source.write_bytes((REPO / "servers/geowiz/tests/sample-files/sample.las").read_bytes())
+    principal = {"subjectId": "reference-operator", "customerId": "fixture", "employeeId": "geologist", "scopes": ["mcp:connect", "geowiz:quality", "source:read"]}
+    source_file = private / "sources.json"
+    source_file.write_text(json.dumps(runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](source, principal)))
+    source_file.chmod(0o600)
+    return source_file, principal, str(source)
+
+
+def live_source(file):
+    """The operator's own private configuration. Geowiz checks its permissions and grant."""
+    config = json.loads(file.read_text())
+    scopes = {"mcp:connect", "geowiz:quality", *config["manifest"]["requiredScopes"], *config["grant"]["requiredScopes"]}
+    principal = {
+        "subjectId": config["grant"]["subjectId"],
+        "customerId": config["scope"]["customerId"],
+        "employeeId": config["scope"]["employeeId"],
+        "scopes": sorted(scopes),
+    }
+    return file.resolve(), principal, config["sources"][0]["evidence"]["id"]
+
+
+def select_source(options, private):
+    """What to read, how to sign in, and how long to wait: (file, principal, source, settings, timeouts)."""
+    if not options.live_sources:
+        return *fixture_source(private), {}, ("5", "2")
+    credentials = {"credentialConfigFile": str(options.credentials.resolve())} if options.credentials else {}
+    return *live_source(options.live_sources), credentials, ("120", "60")
+
+
+def live_record(result, seconds):
+    """What was read and how, without the location, customer, login or any log values."""
+    artifact = result["structuredContent"]["analysis"]["sourceArtifact"]
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True)
+    changed = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=REPO, capture_output=True, text=True, check=True)
+    return {
+        "kind": "live-source-check",
+        "outcome": "passed",
+        "codeRevision": revision.stdout.strip(),
+        "uncommittedChanges": bool(changed.stdout.strip()),
+        "seconds": round(seconds, 2),
+        "contentHash": artifact["evidence"]["hash"],
+        "usagePolicy": artifact["evidence"]["usagePolicy"],
+        **{name: artifact[name] for name in ("adapterRef", "parserRef", "sourceKind", "format", "byteLength", "revisionOrigin", "retrievedAt")},
+        "limits": "Transport, sign-in and source-byte access only; no professional qualification.",
+    }
+
+
+async def main(options):
     with TemporaryDirectory(prefix="shale-python-geowiz-") as temporary:
         private = Path(temporary).resolve()
         token = token_urlsafe(32)
@@ -32,12 +88,7 @@ async def main():
         )
         token_file.write_text(token)
         token_file.chmod(0o600)
-        source = private / "transport-control.las"
-        source.write_bytes((REPO / "servers/geowiz/tests/sample-files/sample.las").read_bytes())
-        principal = {"subjectId": "reference-operator", "customerId": "fixture", "employeeId": "geologist", "scopes": ["mcp:connect", "geowiz:quality", "source:read"]}
-        source_file = private / "sources.json"
-        source_file.write_text(json.dumps(runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](source, principal)))
-        source_file.chmod(0o600)
+        source_file, principal, source, credentials, timeouts = select_source(options, private)
         config_file.write_text(
             json.dumps(
                 {
@@ -54,6 +105,7 @@ async def main():
                     },
                     "accessTokenFile": str(token_file),
                     "sourceConfigFile": str(source_file),
+                    **credentials,
                     "auditFile": str(audit),
                     "dataPath": str(private / "data"),
                 }
@@ -88,12 +140,14 @@ async def main():
             updates = {
                 "GEOWIZ_MCP_URL": url,
                 "GEOWIZ_MCP_ACCESS_TOKEN_FILE": str(token_file),
-                "GEOWIZ_MCP_TIMEOUT_SECONDS": "5",
-                "GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS": "2",
+                "GEOWIZ_MCP_TIMEOUT_SECONDS": timeouts[0],
+                "GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS": timeouts[1],
             }
             settings = {name: os.environ.get(name) for name in updates}
             os.environ.update(updates)
-            result = await assess_geowiz_quality(str(source))
+            started = time.monotonic()
+            result = await assess_geowiz_quality(source)
+            elapsed = time.monotonic() - started
             assert result["isError"] is False
             assert result["structuredContent"]["analysis"]["dataType"] == "las"
             assert token not in repr(result)
@@ -146,10 +200,19 @@ async def main():
                     await process.wait()
             await reader
             assert token not in "".join(output)
+    report(options, result, elapsed)
+
+
+def report(options, result, elapsed):
+    if options.live_sources:
+        print(json.dumps(live_record(result, elapsed), indent=2))
     print(
         "Actual Geologist/client → protected Geowiz transport controls pass; domain quality remains unqualified."
     )
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live-sources", type=Path, help="private source configuration for a real location")
+    parser.add_argument("--credentials", type=Path, help="private credential resolver configuration")
+    asyncio.run(main(parser.parse_args()))

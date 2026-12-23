@@ -41,7 +41,7 @@ remain owned by #671/#674 and their role peers.
 [ADR 0004](../contracts/docs/0004-composition-conformance.md), delivered by #572,
 specifies our/third-party employee and MCP combinations, standalone use and optional
 coordination. #722 selects MCP 2026-07-28 for stdio and Streamable HTTP;
-previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.3.0 client. TypeScript uses server/client 2.3.1 and Node adapter 2.1.1 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
+previous 2025-11-25 receipts remain historical evidence. All fourteen native employee locks use ADK 2.4.0 and the installed Python MCP 2.4.0 client. TypeScript uses server/client 2.6.0 and Node adapter 2.1.3 with explicit modern options. The role jobs qualify their declared offline technical paths; professional/operator acceptance remains separate.
 A2A remains unconfigured and unqualified. Executed external employee record cases
 prove structure/binding; future adapter scenarios define discovery, error, scope,
 review, cancellation and credential acceptance checks.
@@ -51,8 +51,8 @@ not prove authenticated revision-bound professional review or restart recovery.
 Its development manifest declares in-memory sessions. The
 [retained embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) now
 provides native ADK/SQLite context, current-source checks and scoped recovery;
-authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses explicit
-Gemini/Anthropic profiles with independent judge configuration;
+authenticated review/revision/private save resume uses the [Geowiz review adapter](../servers/geowiz/docs/HUMAN_REVIEW.md). The reference reasoning/synthesis path uses
+explicit, qualified [model profiles](model-providers.md) with independent judge configuration;
 [provider setup](model-providers.md) states its fixture qualification and limits.
 
 Geowiz now separates source authority from model/tool authority through the
@@ -64,8 +64,9 @@ The [initial LAS review packet](../servers/geowiz/docs/LAS_REVIEW.md) carries
 source hashes, observed curve coverage, explicit density assumptions and unknown
 geological conclusions. The model may add an unreviewed cited annotation;
 it cannot replace deterministic measurements or approve interpretation.
-Other file formats and domain correctness remain unqualified; non-LAS MCP
-handlers explicitly decline until their adapters are reviewed. Existing
+Geowiz also describes approved maps, tables, databases and feeds through one tool,
+without interpreting them; [formats and public data](../servers/geowiz/docs/FORMATS.md)
+records every format's decision. Any other format is refused. Existing
 source-independent helper APIs are not an access boundary.
 
 The Reporter now uses the same installed helpers through its own role factory.
@@ -120,12 +121,12 @@ capital authority. Independent package/container results retain their own receip
 | Area | Current responsibility | Target boundary |
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
-| `connectors/` | Installed read-only adapters, scoped current grants, verified source artifacts and private parser snapshots; Geowiz first consumer | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist so far | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
 | `sdk/python/` | Independently buildable `shaleyeah-mcp-client`; used by all fourteen employees | Installed protocol adapter with no ADK/domain/root source imports |
-| `sdk/employee/` | Installed scoped context, providers/events, native runtime and protected review client; role factories own persona/tool selection | Independently installable helpers with optional ADK adapter and no employee imports |
 | `orchestrator/` | Version-constant stub with a workspace SDK dependency | Optional Chief of Staff unit; #675 charter selects bounded ADK/Python pilot implemented in #676 |
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
@@ -185,8 +186,19 @@ knowledge. [ADR 0002](../contracts/docs/0002-context-lifecycle.md), delivered by
 invalidation and export/deletion. Geologist's local adapter enforces fresh
 scope/source/review checks, source metadata revisions separate from byte identity,
 transitive invalidation, original-expiry restore, deletion markers, native history
-purge and sealed full-input byte/token gates. Warehouses, vectors and
+purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
+[employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change; the
+Geologist is the first to use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
+
+[Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
+faults per employee, model and skill version, from content-free local records. Too little evidence
+is never a pass. The Geologist and Geowiz are the first to supply them.
+
+A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
+approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
+approve routine private findings (#831). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
 [evaluation package](../evaluations/README.md); portable run results and reference
@@ -235,7 +247,8 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.

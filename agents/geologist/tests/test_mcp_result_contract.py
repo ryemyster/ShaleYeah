@@ -18,20 +18,19 @@ from app import geowiz_mcp
             {
                 "file_path": "licensed.las",
                 "formations": ["fixture"],
-                "formation_name": "fixture",
-                "formation_id": "formation-1",
-                "match_threshold": 0.8,
             },
         ),
         (
             geowiz_mcp.process_geowiz_well_logs,
             {
                 "file_path": "licensed.las",
-                "well_name": "fixture",
-                "well_id": "well-1",
                 "cursor": "page-2",
                 "page_size": 10,
             },
+        ),
+        (
+            geowiz_mcp.review_geowiz_dataset,
+            {"file_path": "licensed.gpkg", "layer": "wells", "cursor": "page-2", "page_size": 10},
         ),
         (
             geowiz_mcp.save_geowiz_finding,
@@ -73,6 +72,8 @@ async def test_role_hooks_preserve_arguments_and_backend_failures(monkeypatch, w
     if "page_size" in arguments:
         assert values["pageSize"] == arguments["page_size"]
         assert values["cursor"] == arguments["cursor"]
+    if "layer" in arguments:
+        assert values["layer"] == arguments["layer"]
 
 
 @pytest.mark.asyncio

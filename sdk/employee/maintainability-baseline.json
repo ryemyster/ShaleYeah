@@ -34,19 +34,13 @@
 			"file": "shaleyeah_employee/context.py",
 			"rule": "C901",
 			"symbol": "assemble",
-			"score": 20
-		},
-		{
-			"file": "shaleyeah_employee/context.py",
-			"rule": "PLR0912",
-			"symbol": "assemble",
-			"score": 18
+			"score": 13
 		},
 		{
 			"file": "shaleyeah_employee/context.py",
 			"rule": "PLR0915",
 			"symbol": "assemble",
-			"score": 71
+			"score": 57
 		},
 		{
 			"file": "shaleyeah_employee/context.py",
@@ -65,24 +59,6 @@
 			"rule": "PLR0915",
 			"symbol": "_restore_records",
 			"score": 60
-		},
-		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "C901",
-			"symbol": "generate_content_async",
-			"score": 16
-		},
-		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "PLR0912",
-			"symbol": "generate_content_async",
-			"score": 17
-		},
-		{
-			"file": "shaleyeah_employee/models.py",
-			"rule": "PLR0915",
-			"symbol": "generate_content_async",
-			"score": 53
 		},
 		{
 			"file": "shaleyeah_employee/native.py",
@@ -106,7 +82,7 @@
 			"file": "shaleyeah_employee/native.py",
 			"rule": "C901",
 			"symbol": "guard_content",
-			"score": 13
+			"score": 12
 		},
 		{
 			"file": "tests/test_native.py",

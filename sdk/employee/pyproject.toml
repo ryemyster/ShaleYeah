@@ -21,13 +21,24 @@ adk = [
   "sqlalchemy[asyncio]==2.1.4",
 ]
 
+# Serve an employee to chat clients and applications (`shaleyeah_employee.service`).
+service = [
+  "httpx==0.28.1",
+  "jsonschema==4.26.0",
+  "mcp==2.4.0",
+  "pyjwt[crypto]==2.15.1",
+  "sse-starlette==3.5.0",
+  "starlette==1.7.0",
+  "uvicorn==0.54.0",
+]
+
 [tool.uv.sources]
 shaleyeah-contracts = { path = "../../contracts", editable = true }
 shaleyeah-mcp-client = { path = "../python", editable = true }
 shaleyeah-evaluations = { path = "../../evaluations", editable = true }
 
 [dependency-groups]
-dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1"]
+dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1", "openai==3.72.0"]
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "tasks": [
+    {
+      "assignment": {
+        "contractVersion": "0.1.0",
+        "kind": "task-assignment",
+        "id": "task-geology-1",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "assetId": "well-demo-1",
+          "taskId": "task-geology-1",
+          "employeeId": "geologist"
+        },
+        "outcome": "Interpret the supplied log and identify missing evidence",
+        "requiredCapabilities": [
+          "geology.interpret"
+        ],
+        "inputs": [],
+        "constraints": [
+          "Use permitted evidence only"
+        ],
+        "status": "assigned",
+        "workProductRefs": [],
+        "reviewDecisionRefs": []
+      },
+      "people": [
+        "geologist.jane"
+      ],
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "revoked": false,
+      "sources": {
+        "usagePolicies": [
+          {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        ],
+        "accessClassifications": [
+          "restricted"
+        ],
+        "retentionExpiresAt": "2030-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

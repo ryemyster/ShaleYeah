@@ -241,6 +241,30 @@ approved configuration, not invented scores. No representative operator corpus,
 domain review or backend benchmark was run for this ADR. #672/#691/#693 and
 role-adoption issues provide runtime/professional qualification.
 
+## Implementation: memory across tasks (#823)
+
+`shaleyeah_employee.memory` implements reviewed knowledge that outlives a task, for one customer
+and one employee. It is a local SQLite store outside the task catalogs. An enrolled reviewer adds
+the exact approved revision from the review system's packet; the employee can only recall it.
+
+- Recalled work enters the bounded context as `sharedKnowledge`, with its origin, evidence and
+  review decision. It is ranked after the task's own evidence and never copied into its catalog.
+- Each use checks the memory, its retention and every contributing source again. A newer source
+  revision or a newer approved revision retires it, and answers that rested on it are hidden.
+- `put_shared` is unchanged: it hands an approved product to one task, and stays in that task.
+- Retrieval is lexical (BM25). The [measurement](../../sdk/employee/docs/MEMORY.md#how-well-it-finds-things)
+  finds the right work when people use its words and misses paraphrases. A vector adapter needs
+  a better result on the same kind of corpus, and on an operator's own findings.
+
+Memory shared between employees is #833.
+
+## Implementation: lessons (#826)
+
+`shaleyeah_employee.learning` proposes a lesson when a reviewer made the same correction on two
+tasks. An approved lesson is advice in the same memory: it is listed in `workingArtifactRefs` as
+`lesson.<id>`, never as evidence or shared knowledge, and earlier answers do not depend on it.
+Lessons cannot change scopes or authority. Skill edits follow the package's review and release.
+
 ## Framework mapping and reference evidence
 
 ADK distinguishes conversation session/state from cross-session memory, and

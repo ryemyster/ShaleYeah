@@ -57,6 +57,15 @@ async function fixture(t) {
   return { root, options, observation };
 }
 
+test('a failed check shows its first failing test, however much output follows', async () => {
+  const { failureOutput } = await import('../qualification-installed-http.mjs');
+  const tail = 'ok - later test\n'.repeat(5000);
+  const shown = failureOutput(`ok 1 - fine\nnot ok 2 - the broken one\n  error: expected 1\n${tail}`);
+  assert.match(shown, /not ok 2 - the broken one\n {2}error: expected 1/);
+  assert.ok(shown.endsWith(tail.slice(-16000)));
+  assert.equal(failureOutput('no tests here'), 'no tests here');
+});
+
 test('installed HTTP receipt hashes actual isolated archives, profile and locks after successful execution', async (t) => {
   const { qualifyInstalledHttp } = await import('../qualification-installed-http.mjs');
   const { root, options } = await fixture(t);

@@ -26,9 +26,7 @@ installed independently of this SDK.
 ```
 sdk/src/
 ├── index.ts               Public API — exports supported SDK helpers
-├── types.ts               Domain types: LAS, geological, economic, risk, market
-├── canonical-model.ts     Zod schemas: FormationSchema, EconomicsSchema, ProductionSchema,
-│                          RiskProfileSchema, DecisionSchema, WellAnalysisContextSchema
+├── types.ts               Pages of results and parsed well logs
 ├── mcp-server.ts          MCPServer base class — all servers extend this
 ├── mcp-http-requests.ts   Internal bounded, stateless HTTP exchange lifecycle
 ├── mcp-http-access.ts     Internal verified HTTP identity/scopes/audit/context boundary
@@ -72,8 +70,8 @@ Factory constructors accept optional runtime HTTP/data-path settings. See
 [configured access and verified handler context](http-access.md) and the
 [Geowiz local launcher](../../servers/geowiz/docs/HTTP_ACCESS.md).
 
-SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.3.1 and
-Node adapter 2.1.1. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
+SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.6.0 and
+Node adapter 2.1.3. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
 `serveStdio`. Both explicitly reject the historical protocol profile. A plain
 library upgrade would keep the old wire behavior, so clients must also pin
 2026-07-28. See the [official migration guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28.html).
@@ -167,19 +165,6 @@ not establish permission or idempotency for retries:
 throw new RetryableToolError("LLM timeout");   // agent sees error_type: "retryable"
 throw new PermanentToolError("Invalid input");  // agent sees error_type: "permanent"
 ```
-
-## Canonical model schemas
-
-`canonical-model.ts` exports validated Zod schemas for the shared O&G domain model:
-
-| Schema | Purpose |
-|--------|---------|
-| `FormationSchema` | Geological formation data |
-| `EconomicsSchema` | NPV, IRR, production economics |
-| `ProductionSchema` | Well production rates and profiles |
-| `RiskProfileSchema` | Risk categories and scores |
-| `DecisionSchema` | Investment decision structure |
-| `WellAnalysisContextSchema` | Full well analysis context bundle |
 
 ## Source files
 

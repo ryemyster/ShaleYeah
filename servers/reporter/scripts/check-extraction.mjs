@@ -6,7 +6,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
+import {
+	failureOutput,
+	qualifyInstalledHttp,
+	standaloneTestEnvironment,
+} from "../../../scripts/qualification-installed-http.mjs";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const repo = path.resolve(packageRoot, "../..");
@@ -44,7 +48,7 @@ async function run(command, args, cwd = repo, extra = {}) {
 		child.once("close", (code) => {
 			clearTimeout(timer);
 			if (code === 0) resolve(output);
-			else reject(new Error(`${command} failed (${code}):\n${output.slice(-16000)}`));
+			else reject(new Error(`${command} failed (${code}):\n${failureOutput(output)}`));
 		});
 	});
 }
@@ -191,7 +195,7 @@ try {
 			private: true,
 			type: "module",
 			devDependencies: { tsx: "4.21.0" },
-			dependencies: { "@modelcontextprotocol/client": "2.3.1" },
+			dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
 	await run(

@@ -523,7 +523,7 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/40/76/c202df58e3acdf12969a7895fd6f3bc016c642e6726aa63bd3025e0fc71c/frozenlist-1.8.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:eaa352d7047a31d87dafcacbabe89df0aa506abb5b1b85a2fb91bc3faa02d822", size = 233048, upload-time = "2025-10-06T05:36:32.531Z" },
     { url = "https://files.pythonhosted.org/packages/f9/c0/8746afb90f17b73ca5979c7a3958116e105ff796e718575175319b5bb4ce/frozenlist-1.8.0-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:03ae967b4e297f58f8c774c7eabcce57fe3c2434817d4385c50661845a058121", size = 226549, upload-time = "2025-10-06T05:36:33.706Z" },
     { url = "https://files.pythonhosted.org/packages/7e/eb/4c7eefc718ff72f9b6c4893291abaae5fbc0c82226a32dcd8ef4f7a5dbef/frozenlist-1.8.0-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:f6292f1de555ffcc675941d65fffffb0a5bcd992905015f85d0592201793e0e5", size = 239833, upload-time = "2025-10-06T05:36:34.947Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/4e/e5c02187cf704224f8b21bee886f3d713ca379535f16893233b9d672ea71/frozenlist-1.8.0-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:29548f9b5b5e3460ce7378144c3003363d8035cea44bc0bf02d57f5a685e084e", size = 245363, upload-time = "2025-10-06T05:36:36.534Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/4e/e5c02187cf704224f8b21bee886f3d713ca379535f16893233b9d672ea71/frozenlist-1.8.0-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:29548f9b5b5e3460ce7378144c3010363d8035cea44bc0bf02d57f5a685e084e", size = 245363, upload-time = "2025-10-06T05:36:36.534Z" },
     { url = "https://files.pythonhosted.org/packages/1f/96/cb85ec608464472e82ad37a17f844889c36100eed57bea094518bf270692/frozenlist-1.8.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:ec3cc8c5d4084591b4237c0a272cc4f50a5b03396a47d9caaf76f5d7b38a4f11", size = 229314, upload-time = "2025-10-06T05:36:38.582Z" },
     { url = "https://files.pythonhosted.org/packages/5d/6f/4ae69c550e4cee66b57887daeebe006fe985917c01d0fff9caab9883f6d0/frozenlist-1.8.0-cp313-cp313-musllinux_1_2_armv7l.whl", hash = "sha256:517279f58009d0b1f2e7c1b130b377a349405da3f7621ed6bfae50b10adf20c1", size = 243365, upload-time = "2025-10-06T05:36:40.152Z" },
     { url = "https://files.pythonhosted.org/packages/7a/58/afd56de246cf11780a40a2c28dc7cbabbf06337cc8ddb1c780a2d97e88d8/frozenlist-1.8.0-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:db1e72ede2d0d7ccb213f218df6a078a9c09a7de257c2fe8fcef16d5925230b1", size = 237763, upload-time = "2025-10-06T05:36:41.355Z" },
@@ -1484,7 +1484,7 @@ wheels = [
 
 [[package]]
 name = "mcp"
-version = "2.3.0"
+version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1502,22 +1502,22 @@ dependencies = [
     { name = "typing-inspection" },
     { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz", hash = "sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8", size = 4171955, upload-time = "2026-10-02T22:06:56.091Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/05/35f6937746fb272bafd1b0b2cabf497babadfec71c3e6bbbff812aa387a0/mcp-2.4.0.tar.gz", hash = "sha256:d34b032a711ba9228d8e313bdb5d3c47faaeee5e8af0a837e232e6aeb8e126bf", size = 5013946, upload-time = "2026-12-18T23:43:55.919Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl", hash = "sha256:dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377", size = 368664, upload-time = "2026-10-02T22:06:52.119Z" },
+    { url = "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl", hash = "sha256:17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875", size = 513392, upload-time = "2026-12-18T23:43:52.174Z" },
 ]
 
 [[package]]
 name = "mcp-types"
-version = "2.3.0"
+version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/25/ece32408c8088058c25293bf89f440b94365a235cff0fd826470eaad782d/mcp_types-2.4.0.tar.gz", hash = "sha256:e4894e2cdea74d676929e7a79d18f48651d4d550be9ef2a4f56287493f8aad53", size = 66561, upload-time = "2026-12-18T23:43:58.551Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl", hash = "sha256:968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d", size = 69108, upload-time = "2026-10-02T22:06:54.099Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl", hash = "sha256:d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d", size = 69805, upload-time = "2026-12-18T23:43:53.91Z" },
 ]
 
 [[package]]
@@ -2396,74 +2396,6 @@ dev = [
 ]
 
 [[package]]
-name = "shaleyeah-employee-runtime"
-version = "0.1.0"
-source = { editable = "../../sdk/employee" }
-dependencies = [
-    { name = "google-genai" },
-    { name = "rfc8785" },
-    { name = "shaleyeah-contracts" },
-    { name = "shaleyeah-evaluations" },
-    { name = "shaleyeah-mcp-client" },
-]
-
-[package.optional-dependencies]
-adk = [
-    { name = "anthropic" },
-    { name = "google-adk", extra = ["db", "gcp"] },
-    { name = "google-cloud-aiplatform" },
-    { name = "httpx2" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "anthropic", marker = "extra == 'adk'", specifier = "==1.13.0" },
-    { name = "google-adk", extras = ["db", "gcp"], marker = "extra == 'adk'", specifier = "==2.4.0" },
-    { name = "google-cloud-aiplatform", marker = "extra == 'adk'", specifier = "==1.160.0" },
-    { name = "google-genai", specifier = "==2.11.0" },
-    { name = "httpx2", marker = "extra == 'adk'", specifier = "==2.13.1" },
-    { name = "rfc8785", specifier = "==0.1.4" },
-    { name = "shaleyeah-contracts", editable = "../../contracts" },
-    { name = "shaleyeah-evaluations", editable = "../../evaluations" },
-    { name = "shaleyeah-mcp-client", editable = "../../sdk/python" },
-    { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'adk'", specifier = "==2.1.4" },
-]
-provides-extras = ["adk"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9,<10" },
-    { name = "pytest-asyncio", specifier = ">=1,<2" },
-    { name = "pytest-cov", specifier = ">=7,<8" },
-    { name = "ruff", specifier = ">=0.15,<1" },
-]
-
-[[package]]
-name = "shaleyeah-evaluations"
-version = "0.3.0"
-source = { editable = "../../evaluations" }
-dependencies = [
-    { name = "jsonschema" },
-    { name = "rfc8785" },
-    { name = "shaleyeah-contracts" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "jsonschema", specifier = "==4.26.0" },
-    { name = "rfc8785", specifier = "==0.1.4" },
-    { name = "shaleyeah-contracts", editable = "../../contracts" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9.0.2,<10" },
-    { name = "pytest-cov", specifier = ">=7,<8" },
-    { name = "ruff", specifier = ">=0.15,<1" },
-]
-
-[[package]]
 name = "shaleyeah-drilling-engineer-adk"
 version = "0.1.0"
 source = { editable = "." }
@@ -2510,6 +2442,82 @@ dev = [
 ]
 
 [[package]]
+name = "shaleyeah-employee-runtime"
+version = "0.1.0"
+source = { editable = "../../sdk/employee" }
+dependencies = [
+    { name = "google-genai" },
+    { name = "rfc8785" },
+    { name = "shaleyeah-contracts" },
+    { name = "shaleyeah-evaluations" },
+    { name = "shaleyeah-mcp-client" },
+]
+
+[package.optional-dependencies]
+adk = [
+    { name = "anthropic" },
+    { name = "google-adk", extra = ["db", "gcp"] },
+    { name = "google-cloud-aiplatform" },
+    { name = "httpx2" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", marker = "extra == 'adk'", specifier = "==1.13.0" },
+    { name = "google-adk", extras = ["db", "gcp"], marker = "extra == 'adk'", specifier = "==2.4.0" },
+    { name = "google-cloud-aiplatform", marker = "extra == 'adk'", specifier = "==1.160.0" },
+    { name = "google-genai", specifier = "==2.11.0" },
+    { name = "httpx", marker = "extra == 'service'", specifier = "==0.28.1" },
+    { name = "httpx2", marker = "extra == 'adk'", specifier = "==2.13.1" },
+    { name = "jsonschema", marker = "extra == 'service'", specifier = "==4.26.0" },
+    { name = "mcp", marker = "extra == 'service'", specifier = "==2.4.0" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'service'", specifier = "==2.15.1" },
+    { name = "rfc8785", specifier = "==0.1.4" },
+    { name = "shaleyeah-contracts", editable = "../../contracts" },
+    { name = "shaleyeah-evaluations", editable = "../../evaluations" },
+    { name = "shaleyeah-mcp-client", editable = "../../sdk/python" },
+    { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'adk'", specifier = "==2.1.4" },
+    { name = "sse-starlette", marker = "extra == 'service'", specifier = "==3.5.0" },
+    { name = "starlette", marker = "extra == 'service'", specifier = "==1.7.0" },
+    { name = "uvicorn", marker = "extra == 'service'", specifier = "==0.54.0" },
+]
+provides-extras = ["adk", "service"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "openai", specifier = "==3.72.0" },
+    { name = "pytest", specifier = ">=9,<10" },
+    { name = "pytest-asyncio", specifier = ">=1,<2" },
+    { name = "pytest-cov", specifier = ">=7,<8" },
+    { name = "ruff", specifier = ">=0.15,<1" },
+]
+
+[[package]]
+name = "shaleyeah-evaluations"
+version = "0.3.0"
+source = { editable = "../../evaluations" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "rfc8785" },
+    { name = "shaleyeah-contracts" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jsonschema", specifier = "==4.26.0" },
+    { name = "rfc8785", specifier = "==0.1.4" },
+    { name = "shaleyeah-contracts", editable = "../../contracts" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.2,<10" },
+    { name = "pytest-cov", specifier = ">=7,<8" },
+    { name = "ruff", specifier = ">=0.15,<1" },
+]
+
+[[package]]
 name = "shaleyeah-mcp-client"
 version = "0.3.0"
 source = { editable = "../../sdk/python" }
@@ -2526,7 +2534,7 @@ requires-dist = [
     { name = "anyio", specifier = "==4.14.2" },
     { name = "httpx2", specifier = "==2.13.1" },
     { name = "jsonschema", specifier = "==4.26.0" },
-    { name = "mcp", specifier = "==2.3.0" },
+    { name = "mcp", specifier = "==2.4.0" },
     { name = "shaleyeah-contracts", editable = "../../contracts" },
 ]
 

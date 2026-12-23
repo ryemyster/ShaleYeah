@@ -6,7 +6,7 @@ It keeps measured depth (MD) and true vertical depth (TVD) and reference datums 
 
 ## Run
 
-From this directory with Node >=22.13 and declared dependencies installed:
+From this directory with Node >=26 and declared dependencies installed:
 
 ```sh
 pnpm build

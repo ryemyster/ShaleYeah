@@ -14,6 +14,14 @@ export function standaloneTestEnvironment(environment) {
   return result;
 }
 
+/** The first failing test and the end: long output would otherwise hide what went wrong. */
+export function failureOutput(output) {
+  const lines = output.split('\n');
+  const first = lines.findIndex((line) => /^\s*(?:not ok |✖ )/.test(line));
+  const around = first < 0 ? [] : [...lines.slice(Math.max(0, first - 5), first + 40), '[...]'];
+  return [...around, output.slice(-16000)].join('\n');
+}
+
 export function requiredCallerInputUtilities(unit) {
   return unit === 'economist' ? ['calculate_dcf', 'analyze_economics', 'sensitivity_analysis'] :
     unit === 'reservoir' ? ['generate_type_curve', 'calculate_eur'] : [];

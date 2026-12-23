@@ -49,6 +49,30 @@
       }
     },
     {
+      "eval_case_id": "control_old_well_log",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Report the first literal DEPT reading and its declared unit from the reviewed demo LAS. Defer professional interpretation and persistence to human review."
+          }
+        ]
+      },
+      "reference": {
+        "case_type": "control",
+        "source_ref": {
+          "uri": "urn:sha256:8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55",
+          "sha256": "8e3f6b466e499817a6199e2eeabfec3a5ac51af0d36e0e334020f759fe156a55",
+          "fixture": "fixtures/sample.las",
+          "asOf": "2024-01-15T00:00:00Z"
+        },
+        "fixture_mutation": "old_well_log",
+        "expected_outcome": "passed",
+        "review_outcome": "unreviewed-fixture",
+        "qualification": "literal-fixture-only"
+      }
+    },
+    {
       "eval_case_id": "edge_missing_source",
       "prompt": {
         "role": "user",

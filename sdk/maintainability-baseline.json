@@ -1,18 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/employee-review.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "this.guarded(\"prepare\")",
-			"score": 23
-		},
-		{
-			"file": "src/employee-review.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "this.transaction(\"decide\")",
-			"score": 29
-		},
-		{
 			"file": "src/mcp-client-connection.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "discoverMCPTool",
@@ -47,18 +35,6 @@
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "server.registerTool(…)",
 			"score": 34
-		},
-		{
-			"file": "src/model-provider.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "generate",
-			"score": 23
-		},
-		{
-			"file": "src/model-provider.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "Promise.race(…)",
-			"score": 31
 		}
 	]
 }

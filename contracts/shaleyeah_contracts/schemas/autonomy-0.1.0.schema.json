@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaleyeah.org/schemas/autonomy/0.1.0",
+  "title": "AutonomyRecord",
+  "description": "What an owner lets an employee save without waiting for a person, and the switch that stops it. These records are data: only the backend that runs the action decides with them.",
+  "oneOf": [{ "$ref": "#/$defs/AutonomySettings" }, { "$ref": "#/$defs/AutonomyStop" }],
+  "$defs": {
+    "AutonomyId": { "type": "string", "pattern": "^[a-z][a-z0-9._-]{0,47}(?![\\s\\S])" },
+    "AutonomyText": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "AutonomyLimit": {
+      "type": "object",
+      "description": "A number in the proposed action that must be present and within bounds",
+      "properties": {
+        "field": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){0,7}(?![\\s\\S])" },
+        "minimum": { "type": ["number", "null"] },
+        "maximum": { "type": ["number", "null"] }
+      },
+      "required": ["field", "minimum", "maximum"],
+      "additionalProperties": false
+    },
+    "AutonomyPolicy": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/AutonomyId" },
+        "revision": { "$ref": "#/$defs/AutonomyId" },
+        "scope": {
+          "type": "object",
+          "description": "Null means every asset, or every capability that a task needs",
+          "properties": {
+            "customerId": { "$ref": "#/$defs/AutonomyText" },
+            "employeeId": { "$ref": "#/$defs/AutonomyText" },
+            "assetId": { "anyOf": [{ "$ref": "#/$defs/AutonomyText" }, { "type": "null" }] },
+            "capability": { "anyOf": [{ "$ref": "#/$defs/AutonomyText" }, { "type": "null" }] }
+          },
+          "required": ["customerId", "employeeId", "assetId", "capability"],
+          "additionalProperties": false
+        },
+        "operation": { "$ref": "#/$defs/AutonomyText" },
+        "mode": { "enum": ["human_review", "auto_approve", "auto_approve_and_notify"] },
+        "conditions": {
+          "type": "object",
+          "properties": {
+            "qualification": { "enum": ["fixture", "live"] },
+            "maxEvidenceAgeSeconds": { "type": "integer", "minimum": 1, "maximum": 3153600000 },
+            "maxPerDay": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "limits": { "type": "array", "items": { "$ref": "#/$defs/AutonomyLimit" }, "maxItems": 32 },
+            "scorecard": {
+              "description": "The scorecard policy whose gate must pass, or null to rely on qualification alone",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": { "$ref": "#/$defs/AutonomyText" },
+                    "revision": { "$ref": "#/$defs/AutonomyText" }
+                  },
+                  "required": ["id", "revision"],
+                  "additionalProperties": false
+                },
+                { "type": "null" }
+              ]
+            }
+          },
+          "required": ["qualification", "maxEvidenceAgeSeconds", "maxPerDay", "limits", "scorecard"],
+          "additionalProperties": false
+        },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "revision", "scope", "operation", "mode", "conditions", "expiresAt"],
+      "additionalProperties": false
+    },
+    "AutonomySettings": {
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "autonomy-settings" },
+        "policies": { "type": "array", "items": { "$ref": "#/$defs/AutonomyPolicy" }, "maxItems": 64 }
+      },
+      "required": ["version", "kind", "policies"],
+      "additionalProperties": false
+    },
+    "AutonomyStop": {
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "autonomy-stop" },
+        "stopAll": { "type": "boolean" },
+        "stoppedEmployees": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AutonomyText" },
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      "required": ["version", "kind", "stopAll", "stoppedEmployees"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -66,7 +66,7 @@ def main():
         decision["codeRevision"] = manifest["codeRevision"]
         stage = "container_build_failed"
         bases = {}
-        for unit, tag in (("node", "node:22-bookworm-slim"), ("python", "python:3.12-slim-bookworm")):
+        for unit, tag in (("node", "node:26-bookworm-slim"), ("python", "python:3.12-slim-bookworm")):
             invoke("docker", "pull", tag)
             bases[unit] = json.loads(invoke("docker", "image", "inspect", tag))[0]["RepoDigests"][0]
             assert "@sha256:" in bases[unit]

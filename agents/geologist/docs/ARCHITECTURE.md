@@ -20,7 +20,18 @@
 
 Primary mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
 
-Geologist is a stand-alone specialist that equips package-local instructions, eval criteria, and Geowiz MCP tools when geological diligence is requested. It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator in #597.
+Geologist is a stand-alone specialist. Its instruction holds its identity and limits, and its procedures are skills in `app/skills/` that it loads when a task needs them (#820). It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator in #597.
+
+What the model is sent, in bytes. Each provider counts tokens in its own way, so compare tokens on the model that you use:
+
+| Text | Before #820 | Now |
+| --- | ---: | ---: |
+| Instruction, always sent | 556 | 632 |
+| Names and purposes of the skills, always sent | 0 | 906 |
+| One skill, sent only when loaded | 0 | 1,280–2,222 |
+| If every procedure were always sent instead | – | 5,570 |
+
+The Geologist now sends more than before, because it had no written procedures before. Loading a skill also takes one extra model request, so allow for it in `maxRequests`.
 
 The bounded review component uses an equivalent deterministic business-state
 adapter supported alongside pinned ADK 2.4.0. It routes pending, changes-requested,
@@ -43,7 +54,8 @@ app/agent.py
   |-- process_geowiz_well_logs()
   |-- prepare_geowiz_review()
   |-- get_geowiz_review_status()
-  `-- save_geowiz_finding() with ADK confirmation
+  |-- save_geowiz_finding() with ADK confirmation
+  `-- load_skill() from app/skills, no server call
        |
        v
 app/geowiz_mcp.py
@@ -62,13 +74,13 @@ servers/geowiz
 | `analyze_formation` | `analyze_geowiz_formation` |
 | `assess_quality` | `assess_geowiz_quality` |
 | `process_well_logs` | `process_geowiz_well_logs` |
+| `review_dataset` | `review_geowiz_dataset` |
 | `prepare_review` | `prepare_geowiz_review` |
 | `get_review_status` | `get_geowiz_review_status` |
 | `save_finding` | `save_geowiz_finding` with `FunctionTool(..., require_confirmation=True)` |
 
-Only tools with a working Geowiz path are wrapped. GIS, Access, document,
-seismic and ARIES wrappers were removed in #813 because their server tools could
-only refuse; `plan_geowiz_tool_call` reports those file types as
+Only tools with a working Geowiz path are wrapped. `plan_geowiz_tool_call` reports file
+types without a reviewed reader, such as documents and ARIES, as
 `unsupported_capability`.
 
 ## MCP result boundary
@@ -149,6 +161,7 @@ command and what its result proves.
 |----------|---------|---------|
 | `GEOWIZ_MCP_URL` | `http://127.0.0.1:3001/mcp` | Geowiz-compatible MCP backend URL |
 | `GEOLOGIST_MODEL_CONFIG_FILE` | None | Private production/judge profile; [setup](../../../docs/model-providers.md) |
+| `GEOLOGIST_CREDENTIAL_CONFIG_FILE` | None | Optional owner-scoped [credential resolver](../../../docs/credentials.md) for the model key and `GEOWIZ_MCP_ACCESS_TOKEN_REF` |
 
 The agent does not depend on the orchestrator or any other agent. It can run standalone as long as a compatible Geowiz MCP backend is reachable when execution tools are invoked.
 
@@ -161,7 +174,8 @@ they do not choose missing rock/fluid defaults. Optional backend model notes
 remain unreviewed. Professional interpretation, persistence approval and
 restart-safe human continuation require their separate qualification.
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 (Skills); provider configuration adds no orchestration or approval authority.
@@ -186,10 +200,11 @@ reviewed reusable knowledge. Native ADK `DatabaseSessionService` uses SQLite;
 the catalog checks authenticated scope, current source/review receipts, metadata
 revisions and dependency state before body retrieval and model dispatch. Historical
 conversation is retained privately but only current-turn contents plus qualified
-context enter the model. A sealed request hash prevents mutation after counting.
+context enter the model. In the [service](../../../sdk/employee/docs/SERVICE.md), recent
+exchanges are themselves qualified context records, checked and budgeted like the others. A sealed request hash prevents mutation after counting.
 
-Selected Gemini/Anthropic token counters share pinned native serialization with
-generation. Required references, uncertainty, pending decisions and conflicts
+Token counters measure the same request that generation sends, or use a documented
+upper bound where the provider has no public counter. Required references, uncertainty, pending decisions and conflicts
 cannot disappear to make a budget pass. Context blocks produce blocked employee
 events; an unexecuted model is not logged as a success. Scoped export/restore
 preserves original expiry and current deletion markers. The adapter has a single

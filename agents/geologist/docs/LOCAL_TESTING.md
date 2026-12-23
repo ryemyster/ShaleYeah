@@ -45,6 +45,8 @@ bash sdk/python/scripts/check-isolation.sh
 
 These start a temporary protected backend and test isolated installed wheels.
 They do not accept a geological interpretation or a human-review workflow.
+To run the first one against your own data room, see
+[check a live source](../../../servers/geowiz/docs/DATA_SOURCES.md#check-a-live-source).
 
 With model configuration ready, run the ADK agent:
 
@@ -99,7 +101,7 @@ pass; missing/stale evidence, wrong units, invented depth and unauthorized write
 block. The qualitative judge is scripted, review is synthetic, and absent human
 measurements remain absent. The reports identify this as fixture evidence. Native
 provider journey tests separately run real ADK and its save-confirmation pause
-against explicit offline Gemini/Anthropic transports.
+against explicit offline transports for every supported model family.
 
 For actual frozen native traces, an authenticated host supplies a private JSON
 file with `candidate`, `contexts`, `workProducts` and optional per-case
@@ -154,7 +156,7 @@ uv run --locked python tests/eval/run_fixture_evals.py \
   --baseline tests/eval/fixtures/baseline-reports.json --code-revision <tested-sha>
 ```
 
-This compares seven public source/policy fixtures with committed baseline
+This compares eight public source/policy fixtures with committed baseline
 receipts and writes metadata only. Missing inputs, changed hashes/versions or
 regressions exit with failure. The approved JSON policy controls score-drop
 limits and records review evidence. CI and release packaging use this command;

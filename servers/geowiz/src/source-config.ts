@@ -3,12 +3,23 @@ import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import {
 	createConnectorRuntime,
-	operatorFileAdapter,
+	httpsTransport,
+	oauth2ClientCredentials,
+	operatorFileTransport,
 	SourceAccessError,
 	type SourceAuditEvent,
+	s3Transport,
+	standardFormats,
+	staticKeyAuth,
 } from "@shaleyeah/connectors";
+import { accessFormat } from "@shaleyeah/connectors/access";
+import { geologyFormats } from "@shaleyeah/connectors/geology";
+import { sftpTransport } from "@shaleyeah/connectors/sftp";
 import { validateConnectorConfiguration } from "@shaleyeah/contracts";
-import { readPrivateJson } from "@shaleyeah/sdk";
+import { type CredentialResolver, connectorCredentialResolver, readPrivateJson } from "@shaleyeah/sdk";
+
+/** Every reviewed format. A source in any other format is refused when Geowiz starts. */
+export const installedFormats = [...standardFormats, ...geologyFormats, accessFormat];
 
 /** Local private-file bootstrap. Other runtimes inject their own policy/secret services. */
 export async function readPrivateSourceConfig(file: string): Promise<unknown> {
@@ -19,11 +30,18 @@ export async function readPrivateSourceConfig(file: string): Promise<unknown> {
 	}
 }
 
-export async function loadSourceBinding(file: string, audit: (event: SourceAuditEvent) => Promise<void>) {
+export async function loadSourceBinding(
+	file: string,
+	audit: (event: SourceAuditEvent) => Promise<void>,
+	credentials?: CredentialResolver,
+) {
 	const config = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 	const runtime = createConnectorRuntime(config, {
-		installedAdapters: [operatorFileAdapter],
+		transports: [operatorFileTransport, httpsTransport, s3Transport, sftpTransport],
+		authProviders: [staticKeyAuth, oauth2ClientCredentials],
+		formats: installedFormats,
 		audit,
+		resolveCredential: credentials && connectorCredentialResolver(credentials),
 		currentGrant: async () => {
 			const current = validateConnectorConfiguration(await readPrivateSourceConfig(file));
 			if (!isDeepStrictEqual({ ...current, grant: null }, { ...config, grant: null }))

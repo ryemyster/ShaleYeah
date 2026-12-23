@@ -82,7 +82,9 @@ are disabled; TLS verification remains enabled. Use an approved exact destinatio
 Group/other permissions and final-component symlinks are rejected. This adapter
 needs POSIX `O_NOFOLLOW`; operators must protect parent directories. Its reference
 and credential provider are excluded from representations. It rereads on the next
-call/attempt; no token is returned in the result envelope.
+call/attempt; no token is returned in the result envelope. The employee runtime's
+`credentials.bearer_credential` supplies the same interface from Vault, the OS
+keychain or cloud identity; see [credentials](../../docs/credentials.md).
 
 | Setting | Default | Accepted bound |
 | --- | --- | --- |
@@ -94,11 +96,11 @@ call/attempt; no token is returned in the result envelope.
 | `protocol_versions` | `("2026-07-28",)` | This exact qualified profile; other revisions fail before credential resolution |
 | `allow_loopback_http` | `False` | Explicit boolean; affects loopback only |
 
-The transport pins MCP 2.3.0, HTTPX2 2.13.1, AnyIO 4.14.2 and JSON Schema 4.26.0.
+The transport pins MCP 2.4.0, HTTPX2 2.13.1, AnyIO 4.14.2 and JSON Schema 4.26.0.
 Locks and qualification record transitive dependencies; a new pin/profile needs
 the conformance suite again. Primary implementation references:
-[modern HTTP transport](https://github.com/modelcontextprotocol/python-sdk/blob/v2.3.0/src/mcp/client/streamable_http.py),
-[client call boundary](https://github.com/modelcontextprotocol/python-sdk/blob/v2.3.0/src/mcp/client/session.py)
+[modern HTTP transport](https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.0/src/mcp/client/streamable_http.py),
+[client call boundary](https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.0/src/mcp/client/session.py)
 and the [official migration guide](https://py.sdk.modelcontextprotocol.io/migration/).
 
 ## Results and failures
@@ -142,6 +144,13 @@ call checks its credentials and discovers tools again. Network failure cannot
 guarantee server termination or rollback; operation-specific recovery remains
 required. Employee context and reviewed continuation persist through their own
 durable records. There is no custom protocol loop or pooled transport authority.
+
+## Review a server's tools
+
+`describe_tools(config)` lists what a server offers, with the same limits as a call, and runs
+nothing. `tool_digest(tool)` identifies its name, description, inputs, outputs and annotations.
+Pass that value as `call_tool(..., expected_digest=...)`, and a tool that has changed since the
+review is refused with `tool_changed` before anything is sent to it.
 
 ## Verify interoperability and extraction
 

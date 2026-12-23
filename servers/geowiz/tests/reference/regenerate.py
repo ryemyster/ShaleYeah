@@ -14,22 +14,25 @@ import numpy
 ROOT = Path(__file__).parent
 REVISION = "aef25d50b9b36c08a9bde8c53181ed244ee2a035"
 cases = []
-for name, diagnostic in (
-    ("sample_2.0.las", None),
-    ("sample_2.0-small-neg-values.las", "invalid_depth"),
-    ("sample_2.0_wrapped.las", "unsupported_layout"),
-    ("sample_2.0_wrong_stop_value.las", "invalid_depth"),
+for name, original, diagnostic in (
+    ("sample_2.0.las", "2.0/sample_2.0.las", None),
+    ("sample_2.0-small-neg-values.las", "2.0/sample_2.0-small-neg-values.las", "invalid_depth"),
+    ("sample_2.0_wrapped.las", "2.0/sample_2.0_wrapped.las", "invalid_depth"),
+    ("sample_2.0_wrong_stop_value.las", "2.0/sample_2.0_wrong_stop_value.las", "invalid_depth"),
+    ("sample_1.2.las", "1.2/sample.las", None),
+    ("sample_1.2_wrapped.las", "1.2/sample_wrapped.las", None),
 ):
     file = ROOT / "lasio-0.32" / name
     log = lasio.read(file, read_policy=(), null_policy="strict")
     cases.append({
         "file": "lasio-0.32/" + name,
-        "source": f"https://github.com/kinverarity1/lasio/blob/{REVISION}/tests/examples/2.0/{name}",
+        "source": f"https://github.com/kinverarity1/lasio/blob/{REVISION}/tests/examples/{original}",
         "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
         "reference": {
             "version": str(log.version.VERS.value),
             "start": float(log.well.STRT.value), "stop": float(log.well.STOP.value),
             "step": float(log.well.STEP.value), "null": float(log.well.NULL.value),
+            "well": str(log.well.WELL.value), "company": str(log.well.COMP.value),
             "curves": [{"name": c.mnemonic, "unit": c.unit} for c in log.curves],
             "data": [[None if numpy.isnan(x) else float(x) for x in row] for row in log.data],
         },

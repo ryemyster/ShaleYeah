@@ -81,7 +81,10 @@ export function reviewLAS(las: LASData, options: LASReviewOptions = {}) {
 	const measurementCurves = observations.slice(1);
 	const total = measurementCurves.reduce((count, curve) => count + curve.points, 0);
 	const valid = measurementCurves.reduce((count, curve) => count + curve.validPoints, 0);
-	const warnings: Array<{ code: string; curve?: string }> = [];
+	const warnings: Array<{ code: string; curve?: string; item?: string }> = las.conflicting_items.map((item) => ({
+		code: "conflicting_header_item",
+		item,
+	}));
 	for (const curve of measurementCurves) {
 		if (!curve.validPoints) warnings.push({ code: "all_null", curve: curve.curve });
 		else if (curve.nullPoints) warnings.push({ code: "missing_samples", curve: curve.curve });

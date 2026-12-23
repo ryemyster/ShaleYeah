@@ -7,7 +7,7 @@ order. Do not create a batch of issue branches from an earlier develop snapshot.
 
 ## Setup for Codex, Antigravity and Claude Code
 
-From the repository root, with Git, Node >=22, the root `packageManager` pnpm
+From the repository root, with Git, Node >=26, the root `packageManager` pnpm
 version and authenticated `gh`. Use [Getting Started](GETTING_STARTED.md) for
 locked workspace/package dependencies before installation:
 
@@ -126,12 +126,8 @@ Dependabot proposals are excluded from the active implementation PR count;
 schedule their merges between issues because any develop merge invalidates an
 active issue's base. Dependabot PRs still need a current develop ancestor.
 
-The final protected `PR checks` job validates workspace, selection and all
-selected qualification results. It still runs when a dependency fails, and it
-rejects selected failures, cancellations, missing results and unexpected skips.
-PR qualification is selected conservatively from complete Git comparisons;
-develop/main pushes and manual runs keep the full suite. See the
-[CI policy](ci.md) for ownership, full fallbacks and role-adoption updates.
+The final protected `PR checks` job passes when every selected job passed. The
+[CI guide](ci.md) says what is selected.
 
 Local hooks can be disabled by a user, and separate clones do not share the local
 receipt before a PR is opened. GitHub branch protection must require `PR checks`,

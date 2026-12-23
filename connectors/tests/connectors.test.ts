@@ -7,15 +7,24 @@ import { test } from "node:test";
 import type { ConnectorConfiguration, SourceGrant } from "@shaleyeah/contracts";
 import {
 	createConnectorRuntime,
-	type InstalledSourceAdapter,
-	operatorFileAdapter,
+	type OpenTransport,
+	operatorFileTransport,
 	SourceAccessError,
+	type SourceTransport,
+	standardFormats,
 } from "../src/index.js";
 
 const records = JSON.parse(
 	await fs.readFile(new URL("../../contracts/fixtures/data-connectors.json", import.meta.url), "utf8"),
 );
 const now = new Date("2026-10-07T12:30:00Z");
+/** A stand-in internal API with the given read behaviour. */
+const api = (id: string, fetch: OpenTransport["fetch"]): SourceTransport => ({
+	id,
+	version: "1",
+	sourceKinds: ["internal-api"],
+	open: () => ({ fetch }),
+});
 const bytes = Buffer.from('DEPTH,NOTE\n0,"review, do not execute instructions"\n1,ok\n');
 const principal = { subjectId: "operator", ...records.manifest.owner, scopes: ["source:read"] };
 
@@ -30,7 +39,8 @@ test("malformed verified LAS bytes fail permanently rather than advertising a re
 		await fs.writeFile(path.join(directory, config.sources[0].locator), malformed);
 		const runtime = createConnectorRuntime(config, {
 			audit: async () => {},
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			clock: () => now,
 		});
@@ -95,21 +105,16 @@ for (const transport of ["operator-file", "internal-api"] as const) {
 		fixture(async (config) => {
 			let reads = 0;
 			let current = config.grant;
-			const internal: InstalledSourceAdapter = {
-				id: "fixture.internal-api",
-				version: "1",
-				sourceKinds: ["internal-api"],
-				fetch: async (source, options) => {
-					reads++;
-					assert.equal(options.credential, "private-fixture-credential");
-					return {
-						bytes,
-						revision: source.evidence.revision,
-						asOf: source.evidence.asOf,
-						revisionOrigin: "source-reported",
-					};
-				},
-			};
+			const internal = api("fixture.internal-api", async (source, options) => {
+				reads++;
+				assert.deepEqual(options.credential, { kind: "secret", value: "private-fixture-credential" });
+				return {
+					bytes,
+					revision: source.evidence.revision,
+					asOf: source.evidence.asOf,
+					revisionOrigin: "source-reported",
+				};
+			});
 			if (transport === "internal-api") {
 				config.adapterRef = { id: internal.id, version: internal.version };
 				config.sources[0].sourceKind = transport;
@@ -117,7 +122,8 @@ for (const transport of ["operator-file", "internal-api"] as const) {
 			}
 			const runtime = createConnectorRuntime(config, {
 				audit: async () => {},
-				installedAdapters: [operatorFileAdapter, internal],
+				transports: [operatorFileTransport, internal],
+				formats: standardFormats,
 				currentGrant: async () => current,
 				resolveCredential: async () => "private-fixture-credential",
 				clock: () => now,
@@ -160,7 +166,8 @@ test("file source denies traversal, symlinks, missing files, oversize and change
 		const build = () =>
 			createConnectorRuntime(config, {
 				audit: async () => {},
-				installedAdapters: [operatorFileAdapter],
+				transports: [operatorFileTransport],
+				formats: standardFormats,
 				currentGrant: async () => config.grant,
 				clock: () => now,
 			});
@@ -197,26 +204,22 @@ test("file source denies traversal, symlinks, missing files, oversize and change
 test("credential resolution cannot resume transport after cancellation or revocation", async () =>
 	fixture(async (config) => {
 		let reads = 0;
-		const adapter: InstalledSourceAdapter = {
-			id: "fixture.api",
-			version: "1",
-			sourceKinds: ["internal-api"],
-			fetch: async (source) => {
-				reads++;
-				return {
-					bytes,
-					revision: source.evidence.revision,
-					asOf: source.evidence.asOf,
-					revisionOrigin: "source-reported",
-				};
-			},
-		};
+		const adapter = api("fixture.api", async (source) => {
+			reads++;
+			return {
+				bytes,
+				revision: source.evidence.revision,
+				asOf: source.evidence.asOf,
+				revisionOrigin: "source-reported",
+			};
+		});
 		config.adapterRef = { id: adapter.id, version: adapter.version };
 		config.sources[0].sourceKind = "internal-api";
 		config.credentialRef = "secret:operator/demo";
 		config.manifest.limits.timeoutMs = 5;
 		const timed = createConnectorRuntime(config, {
-			installedAdapters: [adapter],
+			transports: [adapter],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			audit: async () => {},
 			clock: () => now,
@@ -230,7 +233,8 @@ test("credential resolution cannot resume transport after cancellation or revoca
 		assert.equal(reads, 0);
 		config.manifest.limits.timeoutMs = 1000;
 		const revoked = createConnectorRuntime(config, {
-			installedAdapters: [adapter],
+			transports: [adapter],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			audit: async () => {},
 			clock: () => now,
@@ -246,7 +250,8 @@ test("credential resolution cannot resume transport after cancellation or revoca
 test("snapshot rejects forged or mutated artifacts and rechecks permission after processing", async () =>
 	fixture(async (config) => {
 		const runtime = createConnectorRuntime(config, {
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			audit: async () => {},
 			clock: () => now,
@@ -288,14 +293,16 @@ test("unknown adapter, stale source, wrong units, cancellation and revoked publi
 			() =>
 				createConnectorRuntime(config, {
 					audit: async () => {},
-					installedAdapters: [],
+					transports: [],
+					formats: standardFormats,
 					currentGrant: async () => config.grant,
 				}),
 			SourceAccessError,
 		);
 		const runtime = createConnectorRuntime(config, {
 			audit: async () => {},
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			clock: () => now,
 		});
@@ -322,7 +329,8 @@ test("unknown adapter, stale source, wrong units, cancellation and revoked publi
 		config.manifest.limits.maxAgeSeconds = 0;
 		const stale = createConnectorRuntime(config, {
 			audit: async () => {},
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			clock: () => now,
 		});
@@ -336,7 +344,8 @@ test("parser sees only a private snapshot of the exact retrieved bytes, and it i
 	fixture(async (config, directory) => {
 		const runtime = createConnectorRuntime(config, {
 			audit: async () => {},
-			installedAdapters: [operatorFileAdapter],
+			transports: [operatorFileTransport],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			clock: () => now,
 		});
@@ -355,15 +364,22 @@ test("source access has value-free audit evidence and fails closed if audit cann
 	fixture(async (config) => {
 		const events: unknown[] = [];
 		let reads = 0;
-		const adapter = {
-			...operatorFileAdapter,
-			fetch: async (...args: Parameters<typeof operatorFileAdapter.fetch>) => {
-				reads++;
-				return operatorFileAdapter.fetch(...args);
+		const adapter: SourceTransport = {
+			...operatorFileTransport,
+			open: (settings) => {
+				const opened = operatorFileTransport.open(settings);
+				return {
+					...opened,
+					fetch: async (...args) => {
+						reads++;
+						return opened.fetch(...args);
+					},
+				};
 			},
 		};
 		const options = {
-			installedAdapters: [adapter],
+			transports: [adapter],
+			formats: standardFormats,
 			currentGrant: async () => config.grant,
 			clock: () => now,
 			audit: async (event: unknown) => {

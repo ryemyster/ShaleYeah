@@ -109,7 +109,7 @@ def main():
         bases = {}
         for unit, tag in (
             ("python", "python:3.12-slim-bookworm"),
-            ("node", "node:22-bookworm-slim"),
+            ("node", "node:26-bookworm-slim"),
         ):
             invoke("docker", "pull", tag)
             bases[unit] = json.loads(invoke("docker", "image", "inspect", tag))[0][

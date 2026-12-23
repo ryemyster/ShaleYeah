@@ -7,24 +7,23 @@
 
 import { type ConnectorRuntime, SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
 import {
-	buildMutualExclusivityError,
-	checkMutualExclusivity,
 	createFileModelCredentialResolver,
 	createModelRuntime,
+	credentialResolverFromConfig,
 	type MCPExecutionContext,
 	type MCPServer,
 	ModelProviderError,
 	type ModelRuntime,
-	normalizeIdentifier,
+	modelCredentialResolver,
 	paginateArray,
 	readPrivateReferenceModelConfig,
 	runMCPServer,
 	ServerFactory,
 	type ServerRuntimeOptions,
 	type ServerTemplate,
-	wrapWithGuiUrl,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
+import { createDatasetTool } from "./dataset-review.js";
 import { annotateLAS } from "./formation-synthesis.js";
 import { ReviewError, type ReviewWorkflow, reviewCandidateSchema, reviewExecutionSchema } from "./review-workflow.js";
 import { createFileSourceAudit, loadSourceBinding } from "./source-config.js";
@@ -66,84 +65,45 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 		tools: [
 			sourceTool(
 				"analyze_formation",
-				"Review approved unwrapped LAS 2 observations and supplied density assumptions; unknown geology stays unmeasured",
-				z.object({
-					filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
-					formations: z.array(z.string()).optional().describe("Target formations"),
-					analysisType: z.enum(["basic", "standard", "comprehensive"]).default("standard"),
-					densityAssumptions: densityAssumptionsSchema
-						.optional()
-						.describe("Explicit scenario densities; no rock or fluid defaults"),
-					reviewConfidence: reviewConfidenceSchema
-						.optional()
-						.describe("Declared reviewer assessment with basis; not calibrated model confidence"),
-					outputPath: z.string().optional(),
-					// Arcade #9: Mutual Exclusivity — identify a single formation by name OR id, not both.
-					formationName: z.string().optional().describe("Target formation by name (XOR with formationId)"),
-					formationId: z.string().optional().describe("Target formation by database id (XOR with formationName)"),
-					// Arcade #42: Fuzzy Match Threshold — similarity cutoff for identifier normalization (0–1, default 0.8).
-					matchThreshold: z.number().min(0).max(1).default(0.8).optional(),
-				}),
+				"Review approved LAS 1.2 or 2.0 observations and supplied density assumptions; unknown geology stays unmeasured",
+				z
+					.object({
+						filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
+						formations: z
+							.array(z.string())
+							.optional()
+							.describe("Formation names from the request, repeated in the answer; the log is not searched for them"),
+						densityAssumptions: densityAssumptionsSchema
+							.optional()
+							.describe("Explicit scenario densities; no rock or fluid defaults"),
+						reviewConfidence: reviewConfidenceSchema
+							.optional()
+							.describe("Declared reviewer assessment with basis; not calibrated model confidence"),
+						outputPath: z.string().optional(),
+					})
+					.strict(),
 				async (args, context, signal) => {
-					const xorViolation = checkMutualExclusivity(args, [["formationName", "formationId"]]);
-					if (xorViolation) {
-						return buildMutualExclusivityError(
-							["formationName", "formationId"],
-							["formationName", "formationId"].filter((k) => args[k] != null),
-						);
-					}
-
-					const rawFormationName = args.formationName;
-					const normalizedFormationName = rawFormationName ? normalizeIdentifier(rawFormationName) : rawFormationName;
-					const matchInfo =
-						rawFormationName && normalizedFormationName !== rawFormationName
-							? { matchedAs: normalizedFormationName, matchScore: 1.0 }
-							: {};
-
 					if (runtime) verifyModelOwner(runtime, context);
-					const analysis = await performFormationAnalysis(
-						{ ...args, formationName: normalizedFormationName },
-						runtime?.fork?.() ?? runtime,
-						signal,
-					);
-
-					return wrapWithGuiUrl({ ...analysis, ...matchInfo }, "formations");
+					return performFormationAnalysis(args, runtime?.fork?.() ?? runtime, signal);
 				},
 			),
 			sourceTool(
 				"process_well_logs",
 				"Process approved LAS well logs; other source formats require reviewed adapters",
-				z.object({
-					filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
-					format: z
-						.enum(["auto", "las"])
-						.default("auto")
-						.describe("LAS is the only reviewed well-log format; auto accepts an approved LAS source"),
-					qualityAssessment: z.boolean().default(true),
-					outputPath: z.string().optional(),
-					// Arcade #9: Mutual Exclusivity — identify the well by name OR id, not both.
-					wellName: z.string().optional().describe("Filter by well name (XOR with wellId)"),
-					wellId: z.string().optional().describe("Filter by well identifier (XOR with wellName)"),
-					// Arcade #31: Paginated Result — cursor and pageSize for large curve datasets.
-					cursor: z.string().optional().describe("Opaque cursor from a previous response to fetch the next page"),
-					pageSize: z.number().int().min(1).max(100).optional().describe("Curves per page (1–100, default 25)"),
-					// Arcade #42: Fuzzy Match Threshold — similarity cutoff for identifier normalization (0–1, default 0.8).
-					matchThreshold: z.number().min(0).max(1).default(0.8).optional(),
-				}),
+				z
+					.object({
+						filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
+						format: z
+							.enum(["auto", "las"])
+							.default("auto")
+							.describe("LAS is the only reviewed well-log format; auto accepts an approved LAS source"),
+						outputPath: z.string().optional(),
+						// Arcade #31: Paginated Result — cursor and pageSize for large curve datasets.
+						cursor: z.string().optional().describe("Opaque cursor from a previous response to fetch the next page"),
+						pageSize: z.number().int().min(1).max(100).optional().describe("Curves per page (1–100, default 25)"),
+					})
+					.strict(),
 				async (args) => {
-					const xorViolation = checkMutualExclusivity(args, [["wellName", "wellId"]]);
-					if (xorViolation) {
-						return buildMutualExclusivityError(
-							["wellName", "wellId"],
-							["wellName", "wellId"].filter((k) => args[k] != null),
-						);
-					}
-
-					const rawWellName = args.wellName;
-					const normalizedWellName = rawWellName ? normalizeIdentifier(rawWellName) : rawWellName;
-					const matchInfo =
-						rawWellName && normalizedWellName !== rawWellName ? { matchedAs: normalizedWellName, matchScore: 1.0 } : {};
-
 					const result = processLASWellLog(args);
 
 					// Arcade #31: return curves as a PaginatedResult so large well logs don't
@@ -152,7 +112,6 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 					const { curves, ...analysisRest } = result;
 					return {
 						...analysisRest,
-						...matchInfo,
 						curves: paginateArray(curves, { cursor: args.cursor, pageSize: args.pageSize }),
 					};
 				},
@@ -160,20 +119,23 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 			sourceTool(
 				"assess_quality",
 				"Assess geological data quality",
-				z.object({
-					filePath: z.string(),
-					dataType: z.enum(["las"]),
-					thresholds: z
-						.object({
-							completeness: z.number().min(0).max(1).default(0.8),
-							accuracy: z.number().min(0).max(1).default(0.85),
-						})
-						.optional(),
-				}),
+				z
+					.object({
+						filePath: z.string(),
+						dataType: z.enum(["las"]),
+						thresholds: z
+							.object({
+								completeness: z.number().min(0).max(1).default(0.8),
+								accuracy: z.number().min(0).max(1).default(0.85),
+							})
+							.optional(),
+					})
+					.strict(),
 				async (args) => {
 					return assessDataQuality(args);
 				},
 			),
+			createDatasetTool(options),
 			ServerFactory.createAnalysisTool(
 				"save_finding",
 				"Execute one exact human-reviewed private finding save. Requires a current server-issued grant; an ADK confirmation boolean cannot authorize this command. Exact retry returns its recorded outcome.",
@@ -219,7 +181,7 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 
 // Domain-specific geological analysis functions
 export async function performFormationAnalysis(
-	args: { filePath: string; formations?: string[]; analysisType?: string } & LASReviewOptions,
+	args: { filePath: string; formations?: string[] } & LASReviewOptions,
 	runtime?: ModelRuntime,
 	signal?: AbortSignal,
 ) {
@@ -276,7 +238,7 @@ export function assessDataQuality(args: {
 }
 
 // LAS well-log review. The connector runtime has already verified that the source
-// is an approved LAS artifact; other formats return only through reviewed adapters (#852).
+// is an approved LAS artifact; maps, tables and feeds go through `review_dataset` (#852).
 export function processLASWellLog(args: { filePath: string }) {
 	const las = parseLASFile(args.filePath);
 	const inputReview = reviewLAS(las);
@@ -389,16 +351,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 	try {
 		const file = process.env.GEOWIZ_MODEL_CONFIG_FILE;
 		const config = file ? await readPrivateReferenceModelConfig(file) : undefined;
+		const credentialFile = process.env.GEOWIZ_CREDENTIAL_CONFIG_FILE;
+		const credentials = credentialFile ? await credentialResolverFromConfig(credentialFile) : undefined;
 		const modelRuntime = config
 			? createModelRuntime(config.synthesis, {
-					resolveCredential: createFileModelCredentialResolver(config.synthesis.owner),
+					resolveCredential: credentials
+						? modelCredentialResolver(config.synthesis.owner, credentials)
+						: createFileModelCredentialResolver(config.synthesis.owner),
 				})
 			: undefined;
 		const sourceFile = process.env.GEOWIZ_SOURCE_CONFIG_FILE;
 		const sourceAudit = process.env.GEOWIZ_SOURCE_AUDIT_FILE;
 		if (sourceFile && !sourceAudit) throw new SourceAccessError("access_denied");
 		const sourceBinding =
-			sourceFile && sourceAudit ? await loadSourceBinding(sourceFile, createFileSourceAudit(sourceAudit)) : undefined;
+			sourceFile && sourceAudit
+				? await loadSourceBinding(sourceFile, createFileSourceAudit(sourceAudit), credentials)
+				: undefined;
 		runMCPServer(
 			new GeowizServer({
 				modelRuntime,

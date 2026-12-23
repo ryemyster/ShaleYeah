@@ -1,3 +1,6 @@
+import contextlib
+import hashlib
+import json
 import math
 import os
 import stat
@@ -15,7 +18,7 @@ from shaleyeah_contracts.events import EventValidationError
 
 from .errors import MCPClientError
 from .events import EventEmitter, EventExportError
-from .results import discover_tool, read_result, validate_schema
+from .results import discover_tool, list_tools, read_result, validate_schema
 
 CredentialProvider = Callable[[], Awaitable[str]]
 
@@ -68,6 +71,9 @@ class MCPClientConfig:
     retry_delay: float = 0.1
     max_response_bytes: int = 1_048_576
     protocol_versions: tuple[str, ...] = ("2026-07-28",)
+    # Set for a server that someone else runs. Events then name it, and it is not sent our
+    # correlation details, which identify the customer, asset, task and employee.
+    external_alias: str | None = None
 
     def __post_init__(self):
         try:
@@ -118,6 +124,7 @@ class MCPClientConfig:
             or not isinstance(self.protocol_versions, tuple)
             or not self.protocol_versions
             or self.protocol_versions != ("2026-07-28",)
+            or not (self.external_alias is None or self.external_alias.isidentifier())
         ):
             raise MCPClientError("invalid_configuration", "user_action")
 
@@ -172,13 +179,107 @@ def _failure(error: Exception, dispatched: bool) -> MCPClientError:
     )
 
 
-async def call_tool(
-    config: MCPClientConfig, tool_name: str, arguments: dict[str, Any], *, events: EventEmitter | None = None
-) -> dict[str, Any]:
-    """One pinned modern call. Only transient pre-dispatch setup may retry."""
+async def _token(config: MCPClientConfig) -> str:
+    try:
+        token = await config.credential()
+        if (
+            not isinstance(token, str)
+            or not 1 <= len(token) <= 4096
+            or any(ord(char) <= 32 or ord(char) >= 127 for char in token)
+        ):
+            raise ValueError()
+    except Exception:
+        raise MCPClientError("authentication_required", "auth_required") from None
+    return token
 
+
+def _refuse_status(status: int) -> None:
+    # The MCP transport can follow same-origin redirects independently of the HTTP flag.
+    if 300 <= status < 400:
+        raise MCPClientError("redirect_denied")
+    if status == 401:
+        raise MCPClientError("authentication_required", "auth_required")
+    if status == 403:
+        raise MCPClientError("forbidden", "user_action")
+    if status == 429 or status >= 500:
+        raise MCPClientError("connection_failed", "retryable")
+    if status >= 400:
+        raise MCPClientError("protocol_error")
+
+
+def _bound_response(response: httpx.Response, maximum: int) -> None:
+    if response.headers.get("content-encoding", "identity").lower() != "identity":
+        raise MCPClientError("unsupported_encoding", "user_action")
+    length = response.headers.get("content-length")
+    if length is not None and not length.isdecimal():
+        raise MCPClientError("invalid_result")
+    known = len(response.content) if response.is_stream_consumed else int(length or 0)
+    if max(known, int(length or 0)) > maximum:
+        raise MCPClientError("result_limit", "user_action")
+    if not response.is_stream_consumed:
+        response.stream = _BoundedResponseStream(response.stream, maximum)
+
+
+@contextlib.asynccontextmanager
+async def _connected(config: MCPClientConfig):
+    """One signed-in, bounded connection that follows no redirect and reads no proxy setting."""
     from mcp import Client
     from mcp.client.streamable_http import streamable_http_client
+
+    token = await _token(config)
+
+    async def enforce_response(response: httpx.Response) -> None:
+        _refuse_status(response.status_code)
+        _bound_response(response, config.max_response_bytes)
+
+    async with httpx.AsyncClient(
+        headers={"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"},
+        timeout=config.request_timeout,
+        follow_redirects=False,
+        trust_env=False,
+        event_hooks={"response": [enforce_response]},
+    ) as client:
+        transport = streamable_http_client(
+            config.endpoint, http_client=client, terminate_on_close=False,
+            max_sse_event_size=config.max_response_bytes,
+        )
+        async with Client(
+            transport, mode="2026-07-28", cache=None,
+            read_timeout_seconds=config.request_timeout,
+        ) as peer:
+            if peer.protocol_version not in config.protocol_versions:
+                raise MCPClientError("unsupported_protocol")
+            yield peer
+
+
+def tool_digest(tool: Any) -> str:
+    """Identify everything about a tool that a person reviews and a model reads."""
+    seen = tool.model_dump(mode="json", by_alias=True, exclude_none=True)
+    reviewed = {
+        name: seen.get(name)
+        for name in ("name", "title", "description", "inputSchema", "outputSchema", "annotations")
+    }
+    text = json.dumps(reviewed, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+async def describe_tools(config: MCPClientConfig) -> list[Any]:
+    """List what a server offers, for an owner to review. Listing grants nothing."""
+    try:
+        with anyio.fail_after(config.total_timeout):
+            async with _connected(config) as peer:
+                return await list_tools(peer)
+    except Exception as error:
+        raise _failure(error, False) from None
+
+
+async def call_tool(
+    config: MCPClientConfig, tool_name: str, arguments: dict[str, Any], *,
+    events: EventEmitter | None = None, expected_digest: str | None = None,
+) -> dict[str, Any]:
+    """One pinned modern call. Only transient pre-dispatch setup may retry.
+
+    With `expected_digest`, the tool must still be exactly the one that was reviewed."""
 
     if (
         not isinstance(tool_name, str)
@@ -189,12 +290,14 @@ async def call_tool(
     ):
         raise MCPClientError("invalid_input", "user_action")
     dispatched = False
+    external = config.external_alias
+    event_name = f"{external}__{tool_name}" if external else tool_name
 
     async def record(status, **details):
         if events is None:
             return None
         try:
-            return await events.emit("tool", status, toolName=tool_name, **details)
+            return await events.emit("tool", status, toolName=event_name, **details)
         except (EventExportError, EventValidationError):
             raise MCPClientError("audit_unavailable", "user_action", effect_unknown=dispatched) from None
 
@@ -205,84 +308,31 @@ async def call_tool(
                 span_id = uuid.uuid4().hex[:16]
                 try:
                     receipt = await record("started", attempt=attempt + 1, spanId=span_id)
-                    try:
-                        token = await config.credential()
-                        if (
-                            not isinstance(token, str)
-                            or not 1 <= len(token) <= 4096
-                            or any(ord(char) <= 32 or ord(char) >= 127 for char in token)
-                        ):
-                            raise ValueError()
-                    except Exception:
-                        raise MCPClientError("authentication_required", "auth_required") from None
-                    async def enforce_response(response: httpx.Response) -> None:
-                        # The MCP transport can follow same-origin redirects independently of the HTTP flag.
-                        if 300 <= response.status_code < 400:
-                            raise MCPClientError("redirect_denied")
-                        if response.status_code == 401:
-                            raise MCPClientError("authentication_required", "auth_required")
-                        if response.status_code == 403:
-                            raise MCPClientError("forbidden", "user_action")
-                        if response.status_code == 429 or response.status_code >= 500:
-                            raise MCPClientError("connection_failed", "retryable")
-                        if response.status_code >= 400:
-                            raise MCPClientError("protocol_error")
-                        if response.headers.get("content-encoding", "identity").lower() != "identity":
-                            raise MCPClientError("unsupported_encoding", "user_action")
-                        length = response.headers.get("content-length")
-                        if length is not None:
-                            try:
-                                if int(length) < 0:
-                                    raise ValueError()
-                                if int(length) > config.max_response_bytes:
-                                    raise MCPClientError("result_limit", "user_action")
-                            except ValueError:
-                                raise MCPClientError("invalid_result") from None
-                        if response.is_stream_consumed:
-                            if len(response.content) > config.max_response_bytes:
-                                raise MCPClientError("result_limit", "user_action")
-                        else:
-                            response.stream = _BoundedResponseStream(response.stream, config.max_response_bytes)
-
-                    async with httpx.AsyncClient(
-                        headers={"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"},
-                        timeout=config.request_timeout,
-                        follow_redirects=False,
-                        trust_env=False,
-                        event_hooks={"response": [enforce_response]},
-                    ) as client:
-                        transport = streamable_http_client(
-                            config.endpoint, http_client=client, terminate_on_close=False,
-                            max_sse_event_size=config.max_response_bytes,
+                    async with _connected(config) as peer:
+                        tool = await discover_tool(peer, tool_name)
+                        if expected_digest is not None and tool_digest(tool) != expected_digest:
+                            raise MCPClientError("tool_changed", "user_action")
+                        validate_schema(arguments, tool.input_schema, "input")
+                        dispatched = True
+                        # Host-bound correlation is separate from model-visible arguments and authority.
+                        metadata = (
+                            {"meta": {"org.shaleyeah/correlation": {
+                                "context": events.context, "parentEventId": receipt["eventId"], "spanId": span_id,
+                            }}} if events is not None and not external else {}
                         )
-                        async with Client(
-                            transport, mode="2026-07-28", cache=None,
-                            read_timeout_seconds=config.request_timeout,
-                        ) as peer:
-                            if peer.protocol_version not in config.protocol_versions:
-                                raise MCPClientError("unsupported_protocol")
-                            tool = await discover_tool(peer, tool_name)
-                            validate_schema(arguments, tool.input_schema, "input")
-                            dispatched = True
-                            # Host-bound correlation is separate from model-visible arguments and authority.
-                            metadata = (
-                                {"meta": {"org.shaleyeah/correlation": {
-                                    "context": events.context, "parentEventId": receipt["eventId"], "spanId": span_id,
-                                }}} if events is not None else {}
-                            )
-                            # The high-level helper can automatically replay MRTR/header mismatches.
-                            # A single manual session call preserves our no-replay action boundary.
-                            result = await peer.session.call_tool(
-                                tool_name, arguments, allow_input_required=True, **metadata,
-                            )
-                            output = read_result(result, getattr(tool, "output_schema", None))
-                            await record(
-                                "failed" if output["isError"] else "succeeded",
-                                attempt=attempt + 1, spanId=span_id,
-                                measurements={"toolLatencyMs": (time.monotonic() - started) * 1000},
-                                **({"errorCode": "tool_failed"} if output["isError"] else {}),
-                            )
-                            return output
+                        # The high-level helper can automatically replay MRTR/header mismatches.
+                        # A single manual session call preserves our no-replay action boundary.
+                        result = await peer.session.call_tool(
+                            tool_name, arguments, allow_input_required=True, **metadata,
+                        )
+                        output = read_result(result, getattr(tool, "output_schema", None))
+                        await record(
+                            "failed" if output["isError"] else "succeeded",
+                            attempt=attempt + 1, spanId=span_id,
+                            measurements={"toolLatencyMs": (time.monotonic() - started) * 1000},
+                            **({"errorCode": "tool_failed"} if output["isError"] else {}),
+                        )
+                        return output
                 except Exception as error:
                     failure = _failure(error, dispatched)
                     if failure.code == "audit_unavailable":

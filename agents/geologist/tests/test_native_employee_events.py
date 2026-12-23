@@ -30,7 +30,7 @@ async def test_native_model_error_callback_records_failure_without_provider_pros
     model = [record for record in records if record["eventType"] == "model"]
     assert [record["status"] for record in model] == ["started", "failed"]
     assert model[-1]["parentEventId"] == model[0]["eventId"]
-    assert model[-1]["errorCode"] == "model_failed"
+    assert model[-1]["errorCode"] == "model_unavailable"
     assert "private-provider-credential" not in json.dumps(records)
 
 

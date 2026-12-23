@@ -7,12 +7,6 @@
 			"score": 6
 		},
 		{
-			"file": "app/context_runtime.py",
-			"rule": "PLR0913",
-			"symbol": "open",
-			"score": 6
-		},
-		{
 			"file": "app/eval_adapter.py",
 			"rule": "PLR0913",
 			"symbol": "observe_adk_run",
@@ -26,21 +20,9 @@
 		},
 		{
 			"file": "app/geowiz_mcp.py",
-			"rule": "PLR0913",
-			"symbol": "analyze_geowiz_formation",
-			"score": 8
-		},
-		{
-			"file": "app/geowiz_mcp.py",
 			"rule": "C901",
 			"symbol": "_review_input",
 			"score": 12
-		},
-		{
-			"file": "app/geowiz_mcp.py",
-			"rule": "PLR0913",
-			"symbol": "process_geowiz_well_logs",
-			"score": 7
 		},
 		{
 			"file": "tests/test_native_employee_events.py",

@@ -1,37 +1,33 @@
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
+/** Role, employee package, tool server and CI job. */
 const definitions = [
-  ['geologist', 'geologist', 'geologist', 'geowiz', 'reference', 'Geologist and Geowiz qualification', ['reference-qualification', 'reference-extraction']],
-  ['reporter', 'reporter', 'reporter-agent', 'reporter', 'reporter', 'Reporter employee and tool qualification', ['reporter-qualification']],
-  ['economist', 'economist', 'economist', 'econobot', 'economist', 'Economist employee and Econobot qualification', ['economist-qualification']],
-  ['qa', 'quality-assurance', 'quality-assurance', 'qa-server', 'qa-observed-qualification', 'QA observed result qualification', ['qa-observed-qualification']],
-  ['reservoir', 'reservoir-engineer', 'reservoir-engineer', 'curve-smith', 'reservoir', 'Reservoir Engineer employee and Curve-smith qualification', ['reservoir-qualification']],
-  ['risk', 'risk-analyst', 'risk-analyst', 'risk-analysis', 'risk', 'Risk Analyst employee and Risk Analysis qualification', ['risk-qualification']],
-  ['legal', 'legal-analyst', 'legal-analyst', 'legal', 'legal', 'Legal Analyst employee and Legal MCP qualification', ['legal-qualification']],
-  ['market', 'market-analyst', 'market-analyst', 'market', 'market', 'Market Analyst employee and Market MCP qualification', ['market-qualification']],
-  ['title', 'title-analyst', 'title-analyst', 'title', 'title', 'Title Analyst employee and Title MCP qualification', ['title-qualification']],
-  ['drilling', 'drilling-engineer', 'drilling-engineer', 'drilling', 'drilling', 'Drilling Engineer employee and Drilling MCP qualification', ['drilling-qualification']],
-  ['development', 'development-planner', 'development-planner', 'development', 'development', 'Development Planner employee and Development MCP qualification', ['development-qualification']],
-  ['research', 'research-analyst', 'research-analyst', 'research', 'research', 'Research Analyst employee and Research MCP qualification', ['research-qualification']],
-  ['infrastructure', 'infrastructure-planner', 'infrastructure-planner', 'infrastructure', 'infrastructure', 'Infrastructure Planner employee and Infrastructure MCP qualification', ['infrastructure-qualification']],
-  ['investment', 'investment-chair', 'investment-chair', 'decision', 'investment', 'Investment Chair employee and Decision MCP qualification', ['investment-qualification']],
+  ['geologist', 'geologist', 'geowiz', 'reference'],
+  ['reporter', 'reporter-agent', 'reporter', 'reporter'],
+  ['economist', 'economist', 'econobot', 'economist'],
+  ['qa', 'quality-assurance', 'qa-server', 'qa-observed-qualification'],
+  ['reservoir', 'reservoir-engineer', 'curve-smith', 'reservoir'],
+  ['risk', 'risk-analyst', 'risk-analysis', 'risk'],
+  ['legal', 'legal-analyst', 'legal', 'legal'],
+  ['market', 'market-analyst', 'market', 'market'],
+  ['title', 'title-analyst', 'title', 'title'],
+  ['drilling', 'drilling-engineer', 'drilling', 'drilling'],
+  ['development', 'development-planner', 'development', 'development'],
+  ['research', 'research-analyst', 'research', 'research'],
+  ['infrastructure', 'infrastructure-planner', 'infrastructure', 'infrastructure'],
+  ['investment', 'investment-chair', 'decision', 'investment'],
 ];
 
-export const EMPLOYEE_UNITS = Object.freeze(definitions.map(([unit, roleId, agent, server, job, label, artifactPrefixes]) => Object.freeze({
-  unit, roleId, agentDir: `agents/${agent}`, serverDir: `servers/${server}`, job,
+export const EMPLOYEE_UNITS = Object.freeze(definitions.map(([unit, agent, server, job]) => Object.freeze({
+  unit, agentDir: `agents/${agent}`, serverDir: `servers/${server}`, job,
   workflow: unit === 'qa' ? '.github/workflows/ci.yml' : '.github/workflows/reference-qualification.yml',
-  jobName: unit === 'qa' ? label : `reference-qualification / ${label}`,
-  artifactPrefixes: Object.freeze(artifactPrefixes),
   shapeGuard: `agents/${agent}/tests/${['reporter', 'economist', 'qa'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
   serverPackage: `@shaleyeah/server-${unit === 'qa' ? 'qa' : server}`,
   ownerScript: ['reporter', 'qa'].includes(unit) ? 'test:coverage' : 'test',
   ownsFullSuite: unit !== 'geologist',
 })));
 
-const token = (value) => typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,128}$/.test(value);
-const digest = (value) => createHash('sha256').update(value).digest('hex');
 function fail(reason) { throw new Error(reason); }
 function read(root, relative) {
   const file = path.join(root, relative);
@@ -76,12 +72,6 @@ export function loadUnitInventory(repoRoot) {
     for (const surface of ['package.json', 'tsconfig.json', 'biome.json', 'src/agent', 'dist/agent'])
       if (existsSync(path.join(repoRoot, unit.agentDir, surface))) fail(`displaced_agent_surface:${unit.unit}:${surface}`);
     for (const file of [`${unit.agentDir}/app/agent.py`, `${unit.agentDir}/pyproject.toml`, unit.shapeGuard]) read(repoRoot, file);
-    const profilePath = `${unit.agentDir}/tests/eval/performance_profile.json`;
-    const profileBytes = read(repoRoot, profilePath);
-    const profile = json(profileBytes, `invalid_unit_profile:${unit.unit}`);
-    if (!profile || profile.roleId !== unit.roleId || !token(profile.profileRef?.id) || !token(profile.profileRef?.version))
-      fail(`invalid_unit_profile:${unit.unit}`);
-    const lock = read(repoRoot, `${unit.agentDir}/uv.lock`);
     const manifest = json(read(repoRoot, `${unit.serverDir}/package.json`), `invalid_server_manifest:${unit.unit}`);
     if (manifest.name !== unit.serverPackage || typeof manifest.scripts?.test !== 'string' || !manifest.scripts.test.trim())
       fail(`invalid_server_manifest:${unit.unit}`);
@@ -98,17 +88,14 @@ export function loadUnitInventory(repoRoot) {
           (directory(step, unit.serverDir) && command(step, `pnpm ${unit.ownerScript}`))))
         fail(`missing_mcp_test_owner:${unit.unit}`);
     }
-    return { ...unit, profilePath, profileRef: { ...profile.profileRef }, profileSha256: digest(profileBytes),
-      agentLockSha256: digest(lock), serverTestScript: manifest.scripts.test };
+    return { ...unit, serverTestScript: manifest.scripts.test };
   });
 }
 
-/** Keep shared/unknown tests local; a role is delegated only after its complete owning command was audited. */
-export function planWorkspaceTests({ inventory, packages,
-  selectedUnits = Object.fromEntries(EMPLOYEE_UNITS.map(({ unit }) => [unit, true])) }) {
+/** Shared packages are always tested here. A role's server is tested by its own job if the role is
+ * selected, and not at all if the change cannot affect it. */
+export function planWorkspaceTests({ inventory, packages, selected = EMPLOYEE_UNITS.map(({ unit }) => unit) }) {
   if (!Array.isArray(inventory) || inventory.length !== EMPLOYEE_UNITS.length || !Array.isArray(packages)) fail('invalid_workspace_inventory');
-  if (!selectedUnits || Object.keys(selectedUnits).length !== EMPLOYEE_UNITS.length ||
-      EMPLOYEE_UNITS.some(({ unit }) => typeof selectedUnits[unit] !== 'boolean')) fail('invalid_workspace_selection');
   const expected = new Map(EMPLOYEE_UNITS.map((unit) => [unit.unit, unit]));
   const units = new Map();
   for (const unit of inventory) {
@@ -130,7 +117,8 @@ export function planWorkspaceTests({ inventory, packages,
   for (const item of packages) {
     const unit = inventory.find((unit) => unit.serverDir === item.dir);
     if (unit && (item.name !== unit.serverPackage || item.testScript !== unit.serverTestScript)) fail(`workspace_owner_mismatch:${item.dir}`);
-    if (unit?.ownsFullSuite && selectedUnits[unit.unit]) delegated.push({ ...item, unit: unit.unit, jobName: unit.jobName });
+    if (unit && !selected.includes(unit.unit)) notApplicable.push({ ...item, reason: 'unaffected-by-this-change' });
+    else if (unit?.ownsFullSuite) delegated.push({ ...item, unit: unit.unit });
     else if (item.dir === '.' && item.name === 'shaleyeah') notApplicable.push({ ...item, reason: 'workspace-command-root' });
     else if (item.dir === 'orchestrator' && item.name === '@shaleyeah/orchestrator' && item.testScript === null)
       notApplicable.push({ ...item, reason: 'optional-control-plane-no-declared-test-script' });

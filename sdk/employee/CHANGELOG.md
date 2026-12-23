@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+- #1039: remove `Reference.as_dict`, which only a test used.
+
+- #1021: a context policy can allow sources of up to 100 years old (`maxSourceAgeSeconds`). It was about three years.
+
+- #831: `EmployeeReviewSupervisor.prepare` accepts work that the backend says an owner's policy approved. The scorecard command has `gate-work`, which answers for the version that made one work. The service shows `approver` and `waitsForPerson` for reviews.
+
+- #826: add `learning`, with a reviewer command that proposes, approves and declines lessons and drafts skill edits. Memory holds approved lessons, and its export lists entries under `record`. A turn does not depend on the lessons it was given.
+
+- #834: add `scorecards`, a private store and command for production records. The service writes `service/runs.jsonl`, and `EmployeeRuntime.observed` says which model, skills and contexts the last turn used.
+
+- #823: add `memory` with `load_employee_memory` and a reviewer command (`remember`, `list`, `forget`, `export`, `purge`), and `ContextCatalog.use_memory`. Recalled work appears in the manifest's `sharedKnowledge`. New error codes: `memory_unavailable` and `audit_unavailable`. `put_shared` is unchanged and stays in one task.
+
+- #820: add `skills` with `load_employee_skills`, which loads a role's Agent Skills from its installed package, and `lock` and `check` commands. Context manifests list loaded skills in `workingArtifactRefs` as `skill.<name>`, and context events carry them with the kind `profile`. `ContextCatalog.assemble` takes an optional `skills` argument.
+
+- #1024: `model_conformance` fails when an OpenAI-compatible server answers with another model, reports `servedModels`, and gives each check an `errorCode`. The suite is now version 2, so earlier reports must be run again. New error code `capability_refused`.
+
+- #996: add `tool_bindings.attach_tools`, which gives a finished role agent the owner's tools and the shared rules for using them.
+
+- #995: add `tool_bindings` with `load_employee_tool_bindings`, a private file of attached MCP servers, and a command that shows a server's tools and digests. The runtime checks attached tools before each turn.
+
+- #821: add `service`, a host that offers an employee over MCP and HTTP with the same rules, records and audit, and `EmployeeRuntime.converse`, which keeps each exchange as a task-scoped context record. `run` is unchanged. New optional dependency group `service`.
+
+- #819: the credential resolver accepts an unencrypted private key, for the `source` purpose only, matching the TypeScript resolver.
+
+- #816: add `model_profiles`, `model_adapters`, `model_conformance` and `model_qualification`. Seven provider families, profile 0.2.0, an endpoint and residency allowlist, private CA and client certificates, and a qualification gate in `read_private_config`. Remove the private ADK/genai token-counting code. `ModelProviderError` has a `code`, and model events report it (`model_unavailable` for provider failures, previously `model_failed`). An answer that Claude or an OpenAI-compatible server refuses is an explicit `model_refused` error.
+
+- #815: add `credentials`: an owner-scoped resolver with file, Vault, OS keychain and Google identity adapters, rotation, fail-closed errors and fingerprint-only audit. `model_credential_resolver` and `bearer_credential` connect it to models and the MCP client. Model profiles accept `identity:` references.
+
 - #757: bind exports to the captured task, raw checkpoint and record metadata;
   finish revision, integrity and deadline checks after the final awaited grant.
   Deny expired, replaced, deleted or corrupt checkpoint content, retain the

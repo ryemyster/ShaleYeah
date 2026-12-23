@@ -30,13 +30,6 @@ Downstream packages reference `"@shaleyeah/sdk": "workspace:*"`, resolved to the
 
 `server-factory.ts` also uses `any` for the same reason. Both files are the documented exceptions in `CLAUDE.md`.
 
-## Adding a new canonical schema
-
-1. Add the Zod schema to `canonical-model.ts`
-2. Export the type via `export type X = z.infer<typeof XSchema>`
-3. Re-export from `index.ts`
-4. Update `sdk/docs/ARCHITECTURE.md` schema table
-
 ## Key constraints
 
 - Never add domain logic or O&G knowledge to the SDK — it provides infrastructure, not intelligence

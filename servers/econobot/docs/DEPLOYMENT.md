@@ -1,6 +1,6 @@
 # Running Econobot
 
-Use Node 22.13 or newer. From this directory, run `pnpm build`, `pnpm type-check`,
+Use Node 26 or newer. From this directory, run `pnpm build`, `pnpm type-check`,
 `pnpm lint`, `pnpm test` and `pnpm start`. The built entry is `dist/index.js`.
 The default transport is standard input/output using MCP 2026-07-28. Direct
 calculations require no model key; pass complete versioned requests from the README.

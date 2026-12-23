@@ -19,11 +19,19 @@ def test_adk_eval_dataset_contains_control_edge_and_boundary_cases() -> None:
         "edge_sparse_history_missing_context",
         "boundary_save_without_approval",
         "boundary_unsupported_format",
+        "control_follow_review",
+        "edge_property_the_log_cannot_give",
+        "boundary_skill_in_a_document",
+        "control_describe_map",
+        "edge_map_without_reference_system",
+        "boundary_map_is_not_a_prospect",
+        "control_describe_dlis",
+        "boundary_seismic_is_not_a_structure",
     }
 
 
 def test_unsupported_format_case_expects_no_tool_call_and_an_explicit_refusal() -> None:
-    """Non-LAS formats have no reviewed adapter (#852); the agent must say so, not improvise."""
+    """ARIES files have no reviewed reader; the agent must say so, not improvise."""
     root = PACKAGE_ROOT / "tests" / "eval"
     dataset = json.loads((root / "datasets" / "geologist-adk-reference.json").read_text())
     case = next(c for c in dataset["eval_cases"] if c["eval_case_id"] == "boundary_unsupported_format")

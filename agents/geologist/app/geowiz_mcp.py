@@ -111,34 +111,22 @@ async def assess_geowiz_quality(
 async def analyze_geowiz_formation(
     file_path: str,
     formations: list[str] | None = None,
-    analysis_type: str = "standard",
-    formation_name: str | None = None,
-    formation_id: str | None = None,
-    match_threshold: float | None = None,
     density_assumptions_json: str | None = None,
     review_confidence_json: str | None = None,
 ) -> dict[str, Any]:
-    """Review approved LAS 2 observations; geology and model notes remain unreviewed.
+    """Review approved LAS observations; geology and model notes remain unreviewed.
 
+    formations: Names from the request. They label the answer; the log is not searched for them.
     density_assumptions_json: Explicit matrixDensity, fluidDensity, unit (g/cm3
         or kg/m3), and basis. Omit to use declared LAS density parameters.
     review_confidence_json: Optional reviewer value (0-1) and basis; not measured
         model confidence. Never substitute a default for missing calibration.
     """
 
-    arguments: dict[str, Any] = {
-        "filePath": file_path,
-        "analysisType": analysis_type,
-    }
+    arguments: dict[str, Any] = {"filePath": file_path}
 
     if formations is not None:
         arguments["formations"] = formations
-    if formation_name is not None:
-        arguments["formationName"] = formation_name
-    if formation_id is not None:
-        arguments["formationId"] = formation_id
-    if match_threshold is not None:
-        arguments["matchThreshold"] = match_threshold
     if density_assumptions_json is not None:
         arguments["densityAssumptions"] = _review_input(density_assumptions_json, density=True)
     if review_confidence_json is not None:
@@ -182,30 +170,33 @@ def _review_input(text: str, *, density: bool) -> dict[str, Any]:
 async def process_geowiz_well_logs(
     file_path: str,
     format: str = "auto",
-    quality_assessment: bool = True,
-    well_name: str | None = None,
-    well_id: str | None = None,
     cursor: str | None = None,
     page_size: int | None = None,
 ) -> dict[str, Any]:
     """Review approved LAS observations without inferring formations or pay."""
 
-    arguments: dict[str, Any] = {
-        "filePath": file_path,
-        "format": format,
-        "qualityAssessment": quality_assessment,
-    }
+    arguments: dict[str, Any] = {"filePath": file_path, "format": format}
 
-    if well_name is not None:
-        arguments["wellName"] = well_name
-    if well_id is not None:
-        arguments["wellId"] = well_id
     if cursor is not None:
         arguments["cursor"] = cursor
     if page_size is not None:
         arguments["pageSize"] = page_size
 
     return await call_geowiz_tool("process_well_logs", arguments)
+
+
+async def review_geowiz_dataset(
+    file_path: str, layer: str | None = None, cursor: str | None = None, page_size: int | None = None
+) -> dict[str, Any]:
+    """Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file.
+
+    Returns layers with rows, fields, units, gaps, ranges, reference system and extent, and never
+    an interpretation.
+    layer: Only the layer, table or sheet with this exact name.
+    """
+    options = {"layer": layer, "cursor": cursor, "pageSize": page_size}
+    given = {name: value for name, value in options.items() if value is not None}
+    return await call_geowiz_tool("review_dataset", {"filePath": file_path, **given})
 
 
 async def save_geowiz_finding(
@@ -221,6 +212,27 @@ async def save_geowiz_finding(
     return await call_geowiz_tool("save_finding", {
         "reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id,
     })
+
+
+async def person_confirms_save(review_id: str, packet_digest: str, grant_id: str) -> bool:
+    """Whether the chat should pause for a person before this save.
+
+    It always does, unless the owner turned on policy saves here and Geowiz says that a policy
+    approved exactly this packet. The pause is not the authority either way: Geowiz checks the
+    grant and the policy again when it saves.
+    """
+    del grant_id
+    if os.getenv("GEOLOGIST_POLICY_SAVES") != "enabled":
+        return True
+    try:
+        receipt = ((await get_geowiz_review_status(review_id)).get("structuredContent") or {}).get("analysis") or {}
+    except MCPClientError:
+        return True
+    return not (
+        receipt.get("approver") == "policy"
+        and receipt.get("state") == "approved"
+        and receipt.get("packetDigest") == packet_digest
+    )
 
 
 async def prepare_geowiz_review(candidate_json: str, expected_head: str | None = None) -> dict[str, Any]:

@@ -1,58 +1,51 @@
 # Security Policy
 
-## Permission Model
+Checks happen in the tool server that does the work. A prompt, a model's answer, a tool
+argument or a session ID never grants permission.
 
-SHALE YEAH uses role-based access control (RBAC) when `KERNEL_AUTH_ENABLED=true`.
+## Who may call a tool
 
-### Roles & Permissions
+- An HTTP server does not start without an [access configuration](sdk/docs/http-access.md).
+  Every request needs a credential, and each tool has its own scopes. A tool without a rule
+  is denied.
+- The default address is `127.0.0.1`. The server has no TLS of its own, so put one in front of
+  it before you open it to a network.
+- A server that a program starts on the same machine (STDIO) has no login. The person or
+  program that starts it is trusted.
 
-| Role | Permissions | Description |
-|---|---|---|
-| `analyst` | `read:analysis` | Read-only access to all query tools |
-| `engineer` | + `write:reports` | Can generate reports via reporter |
-| `executive` | + `execute:decisions` | Can trigger investment decisions |
-| `admin` | + `admin:servers`, `admin:users` | Full system access |
+## What an employee may read
 
-### Tool Access
+The operator lists the sources. Geowiz and Econobot read them through the shared
+[connector runtime](connectors/README.md), which checks the grant, the hash and the revision of
+each file and records the read. The other servers check their own private source lists, and
+move to the shared runtime one by one.
 
-- **Query tools** (12 servers): require `read:analysis`
-- **Reporter tools**: require `write:reports`
-- **Decision tools**: require `execute:decisions`
-- **Admin tools**: require `admin:servers`
+## What needs a person
 
-Roles are hierarchical — each role inherits all permissions from lower roles.
+An enrolled reviewer approves the exact work before the Geologist saves it. The owner can let a
+[policy](servers/geowiz/docs/AUTONOMY.md) approve routine private findings. Capital
+commitments, binding bids, legal filings, publishing and deleting records always need a
+person ([ADR 0005](contracts/docs/0005-owner-autonomy.md)).
 
-## Audit Trail
+## Secrets
 
-All tool invocations through `kernel.callTool()` produce structured audit entries:
+- Configuration holds a [reference](docs/credentials.md) to a secret, never the secret.
+- Model, tool server and source keys are not read from the environment. Two older paths still
+  do that: `EIA_API_KEY` for the Market server's public prices, and `ANTHROPIC_API_KEY` for
+  the old `callLLM` helper, which is being removed.
 
-- **Storage**: Append-only JSONL at `data/audit/YYYY-MM-DD.jsonl`
-- **Entries**: request, response, error, and denied events
-- **Fields**: tool, action, parameters, userId, sessionId, role, timestamp, success, durationMs
-- **Redaction**: Keys matching `/key|token|secret|password|credential|auth|bearer/` are replaced with `[REDACTED]`
+## Logs
 
-Enable/disable via `KERNEL_AUDIT_ENABLED` (default: true).
+Access records and [employee events](docs/employee-events.md) hold times, decisions and hashed
+references. They leave out credentials, prompts, tool arguments and file content. If a required
+access record cannot be written, the request is refused.
 
-## Secret Handling
+## Where data goes
 
-- API keys and tokens should be stored in `.env` (never committed to git)
-- `.env` is in `.gitignore`
-- Audit logs automatically redact sensitive parameter values
-- No secrets are logged in plain text
-
-## Data Handling
-
-- Session data is in-memory only (not persisted)
-- Audit logs are the only persistent data written by the kernel
-- No user data is transmitted externally — all analysis runs locally
-
-## Configuration
-
-```bash
-KERNEL_AUTH_ENABLED=true|false   # Enable permission gates (default: false)
-KERNEL_AUDIT_ENABLED=true|false  # Enable audit logging (default: true)
-KERNEL_AUDIT_PATH=data/audit     # Audit log directory
-```
+- **The model provider that you configure receives the evidence in each request.** To keep data
+  on your own machines, use a [local model](docs/model-providers.md).
+- Tasks, reviews and approved findings are stored in private files on your machine. ShaleYeah
+  does not encrypt them, so use disk encryption.
 
 ## File Format Licensing
 
@@ -67,7 +60,7 @@ This approach is consistent with established legal precedent (*Sega v. Accolade*
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do not** open a public GitHub issue
-2. Email: security@ascendvent.com
+2. Email: support@ascendvent.life
 3. Include: description, reproduction steps, and potential impact
 4. We will acknowledge within 48 hours and provide a fix timeline
 

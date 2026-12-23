@@ -22,7 +22,11 @@ from app.geowiz_mcp import assess_geowiz_quality, bind_backend
 from app.model_provider import native_adapter, parse_reference_config
 from app.review_supervision import ReviewSupervisor
 from app.working_context import ContextCatalog
+from google.adk.models.llm_request import LlmRequest
 from shaleyeah_contracts import ContractValidationError
+from shaleyeah_employee.memory import load_employee_memory
+from shaleyeah_employee.scorecards import ScorecardStore
+from shaleyeah_evaluations.production import gate, scorecards
 from shaleyeah_mcp import (
     FileBearerCredential,
     MCPClientConfig,
@@ -79,6 +83,147 @@ def profile(provider, purpose, scope, credential):
             "maxInputChars": 262144,
         },
     }
+
+
+async def recalled_by_a_later_task(private, packet_file, open_task, usage_policy, scope):
+    """The reviewer keeps an approved finding, and the employee's next task can use it."""
+    owner = {key: scope[key] for key in ("customerId", "employeeId")}
+    settings = {
+        "version": "0.1.0",
+        "owner": owner,
+        "directory": str(private / "memory"),
+        "auditFile": str(private / "memory/audit.jsonl"),
+        "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
+        "reviewerIds": ["human-fixture"],
+        "sources": [{"usagePolicy": usage_policy, "export": False}],
+        "policy": {"id": "policy.employee-memory", "version": "r1"},
+        "retention": {"policy": {"id": "policy.memory-retention", "version": "r1"}, "seconds": 3600},
+        "maxEntries": 10,
+        "maxRecalled": 4,
+    }
+    file = owned(private / "memory.json", settings)
+    kept = json.loads(
+        await command(
+            sys.executable, "-I", "-m", "shaleyeah_employee.memory",
+            "--settings", file, "remember", packet_file,
+        )
+    )
+    memory = load_employee_memory(file, owner)
+    catalog = await open_task({**scope, "taskId": "task-later"})
+    try:
+        catalog.use_memory(memory)
+        await catalog.recall("Which depth did the earlier finding give?")
+        request = LlmRequest(model="fixture", contents=[])
+
+        async def count(prepared):
+            return {"tokens": 1, "model": prepared.model}
+
+        packet = await catalog.assemble(request, count)
+        [found] = packet["manifest"]["sharedKnowledge"]
+        assert found["artifact"]["id"] == kept["id"] and found["origin"]["taskId"] == scope["taskId"]
+        assert found["evidence"][0]["usagePolicy"] == usage_policy
+    finally:
+        await catalog.close()
+        memory.close()
+
+
+def scored_by_version(private, reviews_file, observed):
+    """The review system's export and the employee's own record meet by the exact context."""
+    now = datetime.now(UTC)
+    run = {
+        "version": "0.1.0", "kind": "production-run", "id": "turn.fixture", **observed,
+        "mode": "conversational", "status": "completed",
+        "startedAt": now.isoformat(), "endedAt": now.isoformat(),
+    }
+    store = ScorecardStore(private / "scores", observed["scope"]["customerId"])
+    store.record(outcomes=json.loads(reviews_file.read_text()), runs=[run])
+    policy = {
+        "version": "0.1.0", "kind": "scorecard-policy", "id": "policy.fixture", "revision": "r1",
+        "windowDays": 1, "minDecisions": 5, "maxUnattributedShare": 0, "judgeShare": 0,
+        "limits": {"approvalRate": {"bound": 0.8, "mayWorsenBy": None}},
+    }
+    later = now + timedelta(minutes=5)
+    [card] = scorecards(store.records(), policy=policy, now=later)
+    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.1"], card
+    assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
+    store.close()
+
+
+def autonomy_files(private, scope):
+    """The owner's stop switch, and how Geowiz asks the scorecard gate."""
+    stop = {"version": "0.1.0", "kind": "autonomy-stop", "stopAll": False, "stoppedEmployees": []}
+    (private / "autonomy-scores").mkdir(mode=0o700, exist_ok=True)
+    gate_policy = {
+        "version": "0.1.0", "kind": "scorecard-policy", "id": "policy.fixture", "revision": "r1",
+        "windowDays": 1, "minDecisions": 5, "maxUnattributedShare": 0, "judgeShare": 0,
+        "limits": {"approvalRate": {"bound": 0.8, "mayWorsenBy": None}},
+    }
+    scorecards_file = {
+        "version": "0.1.0",
+        "pythonExecutable": sys.executable,
+        "storeDirectory": str(private / "autonomy-scores"),
+        "customerId": scope["customerId"],
+        "runsFile": owned(private / "runs.jsonl", ""),
+        "policyFile": owned(private / "scorecard-policy.json", gate_policy),
+    }
+    return {
+        "ownerIds": ["human-fixture"],
+        "stopFile": owned(private / "stop.json", stop),
+        "scorecardConfigFile": owned(private / "scorecards.json", scorecards_file),
+    }
+
+
+async def saved_by_the_owners_policy(private, candidate, backend, head, qualification_dir, cli_env):
+    """The owner lets a policy approve private findings. Every check runs in its real process."""
+    review = INSTALLED / "examples/review.mjs"
+    scope = candidate["work"]["scope"]
+
+    async def set_policy(revision, scorecard):
+        settings = {"version": "0.1.0", "kind": "autonomy-settings", "policies": [{
+            "id": "routine",
+            "revision": revision,
+            "scope": {**{key: scope[key] for key in ("customerId", "employeeId")}, "assetId": None, "capability": None},
+            "operation": "save_finding",
+            "mode": "auto_approve",
+            "conditions": {
+                "qualification": "fixture", "maxEvidenceAgeSeconds": 315360000, "maxPerDay": 5,
+                "limits": [{"field": "confidence", "minimum": 0, "maximum": 1}], "scorecard": scorecard,
+            },
+            "expiresAt": (datetime.now(UTC) + timedelta(hours=1)).isoformat(),
+        }]}
+        await command("node", review, "autonomy", owned(private / "policy.json", settings), env=cli_env)
+
+    async def submit(revision, expected_head):
+        changed = copy.deepcopy(candidate)
+        changed["work"]["artifact"]["revision"] = revision
+        receipt = await ReviewSupervisor(backend).prepare(changed, expected_head=expected_head)
+        packet = private / f"packet-{revision}.json"
+        await command("node", review, "inspect", receipt["reviewId"], packet, env=cli_env)
+        await command(
+            ROOT / "tool/.venv/bin/python", "-I", CHECKS / "qualification_fixture.py",
+            packet, qualification_dir, CHECKS / "performance-profile.json",
+        )
+        return receipt, await ReviewSupervisor(backend).checkpoint(receipt["reviewId"])
+
+    await set_policy("r1", {"id": "policy.fixture", "revision": "r1"})
+    first, qualified = await submit("p1", head)
+    assert first["waitsForPerson"] == ["qualification_blocked"], first
+    assert qualified["waitsForPerson"] == ["scorecard_insufficient_evidence"], qualified
+
+    await set_policy("r2", None)
+    waiting = await ReviewSupervisor(backend).checkpoint(first["reviewId"])
+    assert waiting["waitsForPerson"] == ["submitted_before_policy"], waiting
+    _, approved = await submit("p2", first["packetDigest"])
+    assert (approved["state"], approved["approver"]) == ("approved", "policy"), approved
+    saved = await ReviewSupervisor(backend).resume(approved["reviewId"])
+    assert saved["state"] == "completed" and saved["outcome"]["stored"] is True
+    later = json.loads(await command("node", review, "later", env=cli_env))
+    assert [item["reviewId"] for item in later] == [approved["reviewId"]]
+
+    stop = {"version": "0.1.0", "kind": "autonomy-stop", "stopAll": True, "stoppedEmployees": []}
+    owned(private / "stop.json", stop)
+    _, stopped = await submit("p3", approved["packetDigest"])
+    assert stopped["waitsForPerson"] == ["switched_off"], stopped
 
 
 async def native_composition_probe(
@@ -213,6 +358,8 @@ async def main():
         source_config["sources"][0]["evidence"]["asOf"] = (
             datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         )
+        # The shared fixture allows one second for a fetch and its three flushed audit records.
+        source_config["manifest"]["limits"]["timeoutMs"] = 30000
         expiry = (
             (datetime.now(UTC) + timedelta(hours=1))
             .isoformat(timespec="milliseconds")
@@ -422,6 +569,7 @@ async def main():
                         "qualificationConfigFile": qualification_file,
                         "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
                         "sensitiveFiles": [credential, agent_key, synthesis_key],
+                        "autonomy": autonomy_files(private, scope),
                     },
                 )
                 http_config = json.loads(Path(http_file).read_text())
@@ -513,11 +661,15 @@ async def main():
                         )
                     calls.append(body)
                     args = {"file_path": str(source_file)}
+                    skill = {"skill_name": "formation-analysis"}
                     if provider == "gemini":
-                        part = (
-                            {"functionCall": {"name": "analyze_geowiz_formation", "args": args}}
-                            if len(calls) == 1
-                            else {"text": "Offline source-backed draft; human review required"}
+                        steps = {
+                            1: {"functionCall": {"name": "load_skill", "args": skill}},
+                            2: {"functionCall": {"name": "analyze_geowiz_formation", "args": args}},
+                        }
+                        part = steps.get(
+                            len(calls),
+                            {"text": "Offline source-backed draft; human review required"},
                         )
                         payload = {
                             "candidates": [
@@ -529,14 +681,18 @@ async def main():
                             "modelVersion": "fixture-native-001",
                         }
                     else:
+                        tool = {
+                            1: ("load_skill", skill),
+                            2: ("analyze_geowiz_formation", args),
+                        }.get(len(calls))
                         part = (
                             {
                                 "type": "tool_use",
-                                "id": "fixture-call",
-                                "name": "analyze_geowiz_formation",
-                                "input": args,
+                                "id": f"fixture-call-{len(calls)}",
+                                "name": tool[0],
+                                "input": tool[1],
                             }
-                            if len(calls) == 1
+                            if tool
                             else {
                                 "type": "text",
                                 "text": "Offline source-backed draft; human review required",
@@ -548,7 +704,7 @@ async def main():
                             "role": "assistant",
                             "model": "fixture-native-001",
                             "content": [part],
-                            "stop_reason": "tool_use" if len(calls) == 1 else "end_turn",
+                            "stop_reason": "tool_use" if tool else "end_turn",
                             "usage": {"input_tokens": 400, "output_tokens": 16},
                         }
                     return package.Response(200, json=payload)
@@ -564,8 +720,13 @@ async def main():
                 result = await runtime.run(
                     "Inspect the authorized LAS and defer interpretation/save to review"
                 )
-                assert result["status"] == "ready" and len(calls) == 2, result
+                assert result["status"] == "ready" and len(calls) == 3, result
                 manifest = result["context"]["manifest"]
+                observed = runtime.observed()
+                # The review below accepts a draft that was made with a skill, and lists the skill.
+                assert [ref["id"] for ref in manifest["workingArtifactRefs"]] == [
+                    "skill.formation-analysis"
+                ]
                 await runtime.close()
                 analysis = (
                     await call_tool(backend, "analyze_formation", {"filePath": str(source_file)})
@@ -713,7 +874,48 @@ async def main():
                 assert (await ReviewSupervisor(backend).resume(pending["reviewId"]))[
                     "outcome"
                 ] == completed["outcome"]
+                if provider == "anthropic":
+                    await saved_by_the_owners_policy(
+                        private, candidate, backend, pending["packetDigest"], qualification_dir, cli_env
+                    )
                 if provider == "gemini":
+                    approved_file = private / "approved.json"
+                    await command(
+                        "node",
+                        INSTALLED / "examples/review.mjs",
+                        "inspect",
+                        pending["reviewId"],
+                        approved_file,
+                        env=cli_env,
+                    )
+
+                    async def open_task(later):
+                        async def allow(principal, wanted, operation):
+                            return {**await grant(principal, scope, operation), "scope": wanted}
+
+                        async def rights(evidence, principal, wanted, operation):
+                            current = await source_authority(evidence, principal, scope, operation)
+                            return {**current, "scope": wanted}
+
+                        opened = await ContextCatalog.open(
+                            private / "context-later",
+                            later,
+                            {key: requester[key] for key in ("subjectId", "customerId", "employeeId")},
+                            context_policy,
+                            grant_provider=allow,
+                            source_authority=rights,
+                        )
+                        await opened.put_task({**task, "scope": later, "id": later["taskId"], "inputs": []})
+                        return opened
+
+                    await recalled_by_a_later_task(
+                        private, approved_file, open_task, source["evidence"]["usagePolicy"], scope
+                    )
+                    reviews_file = private / "reviews.json"
+                    await command(
+                        "node", INSTALLED / "examples/review.mjs", "outcomes", reviews_file, env=cli_env
+                    )
+                    scored_by_version(private, reviews_file, observed)
                     # A separate employee implementation uses the same protected
                     # tools and business/review records, with no ADK installation.
                     charter = copy.deepcopy(records["charter"])

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #995: add `describe_tools`, `tool_digest` and `call_tool(expected_digest=...)`. New error code `tool_changed`. Listing accepts at most 256 tools. Existing calls behave as before.
+
+- #1023: update `mcp` to 2.4.0. No client behavior changes.
+
+- #819: `scripts/check_geowiz.py` accepts `--live-sources` and `--credentials` to check one real source and print a redacted record. The default run stays offline.
+
+- #815: document the employee runtime's resolver as a credential provider for this client. No client behavior changes.
+
 - #688: move Research out of the displaced generic-wrapper inventory. Its owned typed tools, independent compatible peer and current source/context/review checks run in the Research employee qualification; the shared client still covers the two remaining wrappers.
 
 - #686: remove Drilling Engineer from the retired generic-wrapper test inventory; its native employee package owns typed task/source mapping and compatible external-service controls. Shared client transport and the four remaining wrappers are unchanged.

@@ -22,30 +22,36 @@ _SOURCE_SCHEMA = json.loads(
     files(__package__).joinpath("schemas/data-connectors-0.1.0.schema.json").read_text()
 )
 Draft202012Validator.check_schema(_SOURCE_SCHEMA)
+_JSON_SOURCE_SCHEMA = json.loads(
+    files(__package__).joinpath("schemas/data-connectors-0.2.0.schema.json").read_text()
+)
+Draft202012Validator.check_schema(_JSON_SOURCE_SCHEMA)
 _REGISTRY = Registry().with_resources(
     [
-        (_SCHEMA["$id"], Resource.from_contents(_SCHEMA)),
-        (_SOURCE_SCHEMA["$id"], Resource.from_contents(_SOURCE_SCHEMA)),
+        (schema["$id"], Resource.from_contents(schema))
+        for schema in (_SCHEMA, _SOURCE_SCHEMA, _JSON_SOURCE_SCHEMA)
     ]
 )
 _SOURCE_VALIDATOR = Draft202012Validator(
     _SOURCE_SCHEMA, format_checker=_FORMAT_CHECKER, registry=_REGISTRY
 )
-_JSON_SOURCE_SCHEMA = json.loads(
-    files(__package__).joinpath("schemas/data-connectors-0.2.0.schema.json").read_text()
-)
-Draft202012Validator.check_schema(_JSON_SOURCE_SCHEMA)
 _SOURCE_VALIDATORS = {
     "0.1.0": _SOURCE_VALIDATOR,
     "0.2.0": Draft202012Validator(
         _JSON_SOURCE_SCHEMA, format_checker=_FORMAT_CHECKER, registry=_REGISTRY
     ),
 }
-_CONNECTOR = Draft202012Validator(
-    {"$ref": _SOURCE_SCHEMA["$id"] + "#/$defs/ConnectorConfiguration"},
-    format_checker=_FORMAT_CHECKER,
-    registry=_REGISTRY,
-)
+_CONNECTORS = {
+    version: Draft202012Validator(
+        {"$ref": schema["$id"] + "#/$defs/" + name},
+        format_checker=_FORMAT_CHECKER,
+        registry=_REGISTRY,
+    )
+    for version, schema, name in (
+        ("0.1.0", _SOURCE_SCHEMA, "ConnectorConfiguration"),
+        ("0.2.0", _JSON_SOURCE_SCHEMA, "PluggableConnectorConfiguration"),
+    )
+}
 
 
 class ContractValidationError(ValueError):
@@ -216,16 +222,17 @@ def _check_units(units):
 
 
 def validate_connector_configuration(value):
-    """Validate private connector configuration; credentials and paths are not wire records."""
+    """Validate private connector configuration; credentials and paths are not wire records.
+
+    0.1.0 names one adapter and a workspace. 0.2.0 selects a transport and a sign-in
+    provider separately and adds JSON sources.
+    """
     if not _is_json(value):
         _fail("invalid_contract", "", "jsonValue")
-    if (
-        type(value) is dict
-        and "contractVersion" in value
-        and value["contractVersion"] != CONTRACT_VERSION
-    ):
+    version = value.get("contractVersion", CONTRACT_VERSION) if type(value) is dict else None
+    if type(version) is str and version not in _CONNECTORS:
         _fail("unsupported_version", "/contractVersion", "supportedVersion")
-    if not _CONNECTOR.is_valid(value):
+    if type(version) is not str or not _CONNECTORS[version].is_valid(value):
         _fail("invalid_contract", "", "connectorConfiguration")
     owner, scope, grant = value["manifest"]["owner"], value["scope"], value["grant"]
     if (

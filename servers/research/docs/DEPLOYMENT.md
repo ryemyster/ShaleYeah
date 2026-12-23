@@ -1,6 +1,6 @@
 # Deployment
 
-Research MCP runs on Node.js 22.13 or later. Build this package and start the
+Research MCP runs on Node.js 26 or newer. Build this package and start the
 compiled stdio entry point with an owner-only source/review configuration:
 
 ```sh

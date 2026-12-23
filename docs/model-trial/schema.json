@@ -1,0 +1,23 @@
+{
+	"type": "object",
+	"properties": {
+		"note": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 2000
+		},
+		"evidenceIds": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"minItems": 1,
+			"maxItems": 12
+		}
+	},
+	"required": [
+		"note",
+		"evidenceIds"
+	],
+	"additionalProperties": false
+}

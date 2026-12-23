@@ -19,6 +19,14 @@
 			"types": "./dist/events.d.ts",
 			"import": "./dist/events.js"
 		},
+		"./autonomy": {
+			"types": "./dist/autonomy.d.ts",
+			"import": "./dist/autonomy.js"
+		},
+		"./network": {
+			"types": "./dist/network.d.ts",
+			"import": "./dist/network.js"
+		},
 		"./json-connector-schema": "./shaleyeah_contracts/schemas/data-connectors-0.2.0.schema.json"
 	},
 	"files": [
@@ -27,7 +35,7 @@
 		"LICENSE"
 	],
 	"engines": {
-		"node": ">=22"
+		"node": ">=26"
 	},
 	"scripts": {
 		"check:isolation": "bash scripts/check-isolation.sh",
@@ -36,7 +44,7 @@
 		"build": "pnpm check:generated && tsc",
 		"type-check": "pnpm check:generated && tsc --noEmit",
 		"lint": "biome check . && uv run --locked ruff check .",
-		"test:ts": "node --import tsx --test --experimental-test-coverage --test-coverage-lines=90 --test-coverage-include=src/index.ts --test-coverage-include=src/events.ts tests/*.test.ts",
+		"test:ts": "node --import tsx --test --experimental-test-coverage --test-coverage-lines=90 --test-coverage-include=src/index.ts --test-coverage-include=src/events.ts --test-coverage-include=src/autonomy.ts tests/*.test.ts",
 		"test:python": "uv run --locked pytest --cov=shaleyeah_contracts --cov-fail-under=90",
 		"test": "pnpm test:ts && pnpm test:python"
 	},
@@ -46,7 +54,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
-		"@types/node": "25.9.3",
+		"@types/node": "26.6.12",
 		"json-schema-to-typescript": "16.0.0",
 		"tsx": "4.21.0",
 		"typescript": "6.0.2"

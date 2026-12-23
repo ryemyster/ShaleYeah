@@ -1,6 +1,6 @@
 /** Authoring-only export control; extracted units import only their own code and declared archives. */
 import assert from "node:assert/strict";
-import { qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
+import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -24,7 +24,7 @@ async function run(command, args, cwd = repo, extra = {}) {
 		const timer = setTimeout(() => child.kill("SIGKILL"), 600000);
 		for (const stream of [child.stdout, child.stderr]) stream.on("data", (bytes) => { if (output.length < 1_000_000) output += bytes.toString(); });
 		child.once("error", (error) => { clearTimeout(timer); reject(error); });
-		child.once("close", (code) => { clearTimeout(timer); if (code === 0) resolve(output); else reject(new Error(`${command} failed (${code}):\n${output.slice(-16000)}`)); });
+		child.once("close", (code) => { clearTimeout(timer); if (code === 0) resolve(output); else reject(new Error(`${command} failed (${code}):\n${failureOutput(output)}`)); });
 	});
 }
 async function copy(name, destination) {
@@ -103,7 +103,7 @@ try {
 	await run("npm", ["run", "test:coverage"], source, testEnv);
 	passed("clean-source-build");
 	const tool = path.join(root, "tool");
-	await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module", devDependencies: { tsx: "4.21.0", typescript: "6.0.2" }, dependencies: { "@modelcontextprotocol/client": "2.3.1", ...Object.fromEntries(Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`])) } }));
+	await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module", devDependencies: { tsx: "4.21.0", typescript: "6.0.2" }, dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"], ...Object.fromEntries(Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`])) } }));
 	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], tool);
 	await fs.cp(path.join(source, "tests"), path.join(tool, "tests"), { recursive: true });
 	for (const [directory, prefix] of [[path.join(tool, "tests"), "../"], [path.join(tool, "tests/fixtures"), "../../"]]) {
