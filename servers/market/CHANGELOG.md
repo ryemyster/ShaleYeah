@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1039: the README and `.env.example` no longer list `DATA_PATH`, which nothing reads.
+
 - #816: the content guard accepts a shared SDK model profile without a credential (a model server on the same machine). Checks for configured keys are unchanged.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.

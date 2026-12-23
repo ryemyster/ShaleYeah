@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1039: remove `Reference.as_dict`, which only a test used.
+
 - #1021: a context policy can allow sources of up to 100 years old (`maxSourceAgeSeconds`). It was about three years.
 
 - #831: `EmployeeReviewSupervisor.prepare` accepts work that the backend says an owner's policy approved. The scorecard command has `gate-work`, which answers for the version that made one work. The service shows `approver` and `waitsForPerson` for reviews.

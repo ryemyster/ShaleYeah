@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1039: the Geologist no longer passes inputs that Geowiz ignored. `formation-analysis` is 1.0.1. The reference profile is `r9` with dataset `r6`, whose two LAS cases no longer ask for them.
+
 - #1034: describe DLIS and WITSML logs and SEG-Y files. The `dataset-review` skill is 1.1.0. The reference profile is `r8` with dataset `r5`: the unsupported-format case now uses ARIES, and there are new DLIS and seismic cases.
 
 - #852: add the `review_geowiz_dataset` tool and the `dataset-review` skill, which describe approved maps, tables, databases and feeds without interpreting them. The reference profile is `r7` with dataset `r4`, which adds a control, an edge and a boundary case.

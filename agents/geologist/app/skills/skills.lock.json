@@ -6,8 +6,8 @@
       "sha256": "942f5af9f4aaa3e1b7a7c89f9e14881e4cd9e978509df68bcb2cb6d1006115a2"
     },
     "formation-analysis": {
-      "version": "1.0.0",
-      "sha256": "708c3e3434ceab70b557c4556313a8c62a04313897c3094feccaa7ff7f117729"
+      "version": "1.0.1",
+      "sha256": "26b4beac7eb49b7adf3c7905c4b8e6f37e8793747f49389a4222ef06ae68e4ea"
     },
     "las-quality-review": {
       "version": "1.1.0",

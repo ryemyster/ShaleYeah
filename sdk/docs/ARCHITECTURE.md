@@ -26,9 +26,7 @@ installed independently of this SDK.
 ```
 sdk/src/
 ├── index.ts               Public API — exports supported SDK helpers
-├── types.ts               Domain types: LAS, geological, economic, risk, market
-├── canonical-model.ts     Zod schemas: FormationSchema, EconomicsSchema, ProductionSchema,
-│                          RiskProfileSchema, DecisionSchema, WellAnalysisContextSchema
+├── types.ts               Pages of results and parsed well logs
 ├── mcp-server.ts          MCPServer base class — all servers extend this
 ├── mcp-http-requests.ts   Internal bounded, stateless HTTP exchange lifecycle
 ├── mcp-http-access.ts     Internal verified HTTP identity/scopes/audit/context boundary
@@ -167,19 +165,6 @@ not establish permission or idempotency for retries:
 throw new RetryableToolError("LLM timeout");   // agent sees error_type: "retryable"
 throw new PermanentToolError("Invalid input");  // agent sees error_type: "permanent"
 ```
-
-## Canonical model schemas
-
-`canonical-model.ts` exports validated Zod schemas for the shared O&G domain model:
-
-| Schema | Purpose |
-|--------|---------|
-| `FormationSchema` | Geological formation data |
-| `EconomicsSchema` | NPV, IRR, production economics |
-| `ProductionSchema` | Well production rates and profiles |
-| `RiskProfileSchema` | Risk categories and scores |
-| `DecisionSchema` | Investment decision structure |
-| `WellAnalysisContextSchema` | Full well analysis context bundle |
 
 ## Source files
 

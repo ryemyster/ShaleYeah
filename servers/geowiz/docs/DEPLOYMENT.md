@@ -51,9 +51,7 @@ process with Ctrl-C.
 | `GEOWIZ_SOURCE_CONFIG_FILE` / `GEOWIZ_SOURCE_AUDIT_FILE` | Required private source/audit paths for stdio file reads; HTTP uses `sourceConfigFile` and its audit file |
 | Input / output paths | Only configured approved sources are read; file-tool `outputPath` writes are denied |
 
-`DATA_PATH` and `LOG_LEVEL` are not implemented environment settings here.
-Setting them does not relocate persisted files, change log level or redact
-outputs. [Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash controls and
+[Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash controls and
 source audit; [correlated metadata export](../../../docs/employee-events.md) is optional.
 
 Provider credentials must be injected through secret references outside prompts

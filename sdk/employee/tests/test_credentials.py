@@ -4,6 +4,7 @@ Adapters run against fakes (an in-process Vault HTTP transport, a scripted keych
 command and stand-in Google credentials); live secret managers are opt-in elsewhere.
 """
 
+import dataclasses
 import datetime
 import json
 import os
@@ -58,7 +59,7 @@ def test_reference_parsing_matches_the_shared_parity_fixture(case):
         assert case["reference"] not in str(error.value)
     else:
         parsed = parse_reference(case["reference"], OWNER)
-        assert parsed.as_dict() == case["parsed"]
+        assert dataclasses.asdict(parsed) == case["parsed"]
 
 
 class VaultFake:

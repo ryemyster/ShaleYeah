@@ -49,7 +49,7 @@ test("control: known density equation preserves zero, nulls, supplied assumption
 test("boundary: GR, depth and requested formation labels cannot establish pay, TOC, maturity or confidence", async () => {
 	await input(fixture().replace("NPHI.PU : neutron response", "GR.GAPI : gamma ray"), async (filePath) => {
 		const result = await Reflect.apply(performFormationAnalysis, undefined, [
-			{ filePath, formations: ["Wolfcamp"], analysisType: "comprehensive" },
+			{ filePath, formations: ["Wolfcamp"] },
 			runtime,
 		]);
 		for (const field of ["netPay", "porosity", "permeability", "toc", "maturity", "targets", "confidence"])

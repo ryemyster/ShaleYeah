@@ -8,6 +8,9 @@ offering interpretation. It does not turn a sparse log into a reservoir model.
 
 `analyze_formation`, `assess_quality`, and `process_well_logs` return
 `analysisVersion: "0.2.0"` and an `inputReview` packet, version `0.1.0`.
+The names in `formations` come back as labels: the log is not searched for them. An input that a
+tool does not know is refused.
+
 The packet contains:
 
 - the exact source-byte SHA-256 hash, row count, declared depth index and units;

@@ -1,5 +1,4 @@
 export * from "./autonomy.js";
-export * from "./canonical-model.js";
 export * from "./credentials.js";
 export * from "./employee-review.js";
 export * from "./errors.js";
@@ -10,7 +9,6 @@ export * from "./mcp-client-connection.js";
 export * from "./mcp-events.js";
 export * from "./mcp-server.js";
 export * from "./model-provider.js";
-export * from "./mutual-exclusivity.js";
 export * from "./private-json.js";
 export * from "./qualification.js";
 export * from "./scorecard-gate.js";

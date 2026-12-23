@@ -2,7 +2,7 @@
 name: formation-analysis
 description: Review the measurements of a LAS well log for a named formation or interval. Use when asked to analyze a formation, interpret a log, or give porosity, pay, permeability, TOC or maturity.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Review a log for a formation
@@ -10,7 +10,7 @@ metadata:
 ## Get the evidence
 
 1. Call `analyze_geowiz_formation` with the approved source. Pass the formations the user named in
-   `formations`. Give `formation_name` or `formation_id`, never both.
+   `formations`.
 2. Pass `density_assumptions_json` only if the user or the task gave both densities, their unit and
    the basis for them. Otherwise leave it out, so that Geowiz uses the values in the log's header.
 3. Pass `review_confidence_json` only if a person stated a confidence and its basis.

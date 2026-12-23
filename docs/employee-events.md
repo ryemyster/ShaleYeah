@@ -82,7 +82,8 @@ In the private Geowiz HTTP configuration, add
 `"eventConfigFile": "/absolute/private/backend-events.json"` alongside
 `sourceConfigFile`. Start its existing HTTP launcher. For Geologist, set
 `GEOLOGIST_EVENT_CONFIG_FILE=/absolute/private/agent-events.json` alongside the
-existing model and MCP credential settings. Event configuration contains no keys,
+existing model and MCP credential settings. Every other employee has the same setting,
+with the prefix of its `_MODEL_CONFIG_FILE`. Event configuration contains no keys,
 credential references or source locators.
 
 The Python client passes correlation through native MCP `_meta` under

@@ -271,7 +271,7 @@ Add an entry under `[Unreleased]` in the relevant package's `CHANGELOG.md` befor
 
 ## Security
 
-Never commit secrets or credentials. Read from environment variables. See [SECURITY.md](SECURITY.md).
+Never commit secrets or credentials. Configuration holds a [reference](docs/credentials.md) to a secret, never the secret. See [SECURITY.md](SECURITY.md).
 
 ## License
 
