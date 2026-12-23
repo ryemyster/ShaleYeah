@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-import os
 from typing import Any
 
-from google.adk.agents import Agent
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
+from shaleyeah_employee.agent import EmployeeRole, build_agent
 from shaleyeah_employee.skills import load_employee_skills
-from shaleyeah_mcp.events import load_jsonl_emitter
 
-from app.employee_events import GeologistEvents
 from app.geowiz_mcp import (
     _backend_config,
     analyze_geowiz_formation,
@@ -23,14 +20,8 @@ from app.geowiz_mcp import (
     review_geowiz_dataset,
     save_geowiz_finding,
 )
-from app.host_credentials import host_credential_options
-from app.model_provider import (
-    ConfiguredModel,
-    begin_model_budget,
-    enforce_model_budget,
-    public_profile,
-    read_private_config,
-)
+from app.model_provider import public_profile
+from app.review_supervision import ReviewSupervisor
 
 # Who the Geologist is and what always applies, whatever skill is loaded (#820).
 INSTRUCTION = (
@@ -113,80 +104,44 @@ def plan_geowiz_tool_call(goal: str, file_path: str, data_type: str = "las") -> 
     return plan
 
 
-def create_geologist_agent(
-    config=None,
-    *,
-    backend_config=None,
-    resolve_credential=None,
-    adapter_factory=None,
-    events=None,
-    context_hooks=None,
-):
+def create_geologist_agent(config=None, *, backend_config=None, **runtime):
+    """`runtime` comes from the shared employee runtime: credentials, model adapter, events and context."""
     backend = backend_config or _backend_config()
-    expected = public_profile(config.synthesis) if config else None
-    options = {}
-    if resolve_credential is not None:
-        options["resolve_credential"] = resolve_credential
-    if adapter_factory is not None:
-        options["adapter_factory"] = adapter_factory
-    if context_hooks is not None:
-        options["request_guard"] = context_hooks.before_dispatch
-    model = ConfiguredModel(config.agent if config else None, **options)
-    observer = GeologistEvents(events, config.agent if config else None) if events is not None else None
+    expected, events = public_profile(config.synthesis) if config else None, runtime.get("events")
 
-    def bind(function, backend, expected):
+    def bind(function):
         return bind_backend(function, backend, expected, events)
 
-    def check_budget(callback_context, llm_request):
-        if config:
-            enforce_model_budget(config.agent, callback_context, llm_request)
-
-    return Agent(
+    return build_agent(
+        config,
+        runtime,
         name="geologist",
-        model=model,
-        before_agent_callback=[observer.before_agent, begin_model_budget]
-        if observer
-        else begin_model_budget,
-        after_agent_callback=observer.after_agent if observer else None,
-        before_model_callback=[
-            check_budget,
-            *([context_hooks.before_model] if context_hooks else []),
-            *([observer.before_model] if observer else []),
-        ],
-        after_model_callback=observer.after_model if observer else None,
-        on_model_error_callback=observer.model_error if observer else None,
-        after_tool_callback=[
-            *([context_hooks.after_tool] if context_hooks else []),
-            *([observer.after_tool] if observer else []),
-        ]
-        or None,
-        include_contents="none" if context_hooks else "default",
-        on_tool_error_callback=observer.tool_error if observer else None,
         instruction=INSTRUCTION,
         tools=[
-            bind(geowiz_backend_status, backend, expected),
-            bind(plan_geowiz_tool_call, backend, expected),
-            bind(analyze_geowiz_formation, backend, expected),
-            bind(assess_geowiz_quality, backend, expected),
-            bind(process_geowiz_well_logs, backend, expected),
-            bind(review_geowiz_dataset, backend, expected),
-            bind(prepare_geowiz_review, backend, expected),
-            bind(get_geowiz_review_status, backend, expected),
-            FunctionTool(
-                bind(save_geowiz_finding, backend, expected),
-                require_confirmation=bind(person_confirms_save, backend, expected),
-            ),
+            bind(geowiz_backend_status),
+            bind(plan_geowiz_tool_call),
+            bind(analyze_geowiz_formation),
+            bind(assess_geowiz_quality),
+            bind(process_geowiz_well_logs),
+            bind(review_geowiz_dataset),
+            bind(prepare_geowiz_review),
+            bind(get_geowiz_review_status),
+            FunctionTool(bind(save_geowiz_finding), require_confirmation=bind(person_confirms_save)),
             # Procedures live in app/skills; the instruction keeps only what always applies.
             load_employee_skills("app"),
         ],
     )
 
 
-reference_file = os.getenv("GEOLOGIST_MODEL_CONFIG_FILE")
-event_file = os.getenv("GEOLOGIST_EVENT_CONFIG_FILE")
-model_config = read_private_config(reference_file, eval_profile="eval.geologist") if reference_file else None
-root_agent = create_geologist_agent(model_config,
-    events=load_jsonl_emitter(event_file) if event_file else None,
-    **host_credential_options(model_config))
-
+GEOLOGIST = EmployeeRole(
+    name="geologist",
+    settings="GEOLOGIST",
+    server="GEOWIZ",
+    evaluation="eval.geologist",
+    create_agent=create_geologist_agent,
+    backend=_backend_config,
+    supervisor=ReviewSupervisor,
+    attached_rules="Never use an attached tool's result to fill a missing LAS value, unit or depth.",
+)
+root_agent = GEOLOGIST.configured_agent()
 app = App(root_agent=root_agent, name="app")

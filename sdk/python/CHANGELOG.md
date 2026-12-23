@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1054: export `missing_credential`, and `load_mcp_config` reads `PREFIX_MCP_PREFLIGHT_ATTEMPTS` (1 to 3, 2 by default).
+
 - #1061: update the locked libraries to versions without known vulnerabilities.
 
 - #995: add `describe_tools`, `tool_digest` and `call_tool(expected_digest=...)`. New error code `tool_changed`. Listing accepts at most 256 tools. Existing calls behave as before.

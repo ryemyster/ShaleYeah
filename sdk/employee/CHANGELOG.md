@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1054: add `agent` with `build_agent`, `EmployeeRole` and `RoleRuntime`, and `service.launcher` with `launch`. They hold the wiring that every role package repeated: limits, events, context, credentials, attached tools, memory and startup. Existing role packages keep working unchanged.
+
 - #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. No interface changes.
 
 - #1039: remove `Reference.as_dict`, which only a test used.

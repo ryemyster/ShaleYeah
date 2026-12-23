@@ -240,7 +240,7 @@ or backend approval enforcement.
 | [`app/agent.py`](app/agent.py) | Package-local ADK entrypoint and Geowiz backend-selection tools |
 | [`app/geowiz_mcp.py`](app/geowiz_mcp.py) | Role configuration and ADK execution mappings using the installed MCP client |
 | [`app/working_context.py`](app/working_context.py) | Scoped durable catalog, source dependencies, bounded assembly and export/deletion |
-| [`app/context_runtime.py`](app/context_runtime.py) | Native ADK/SQLite session and dispatch adapter |
+| [`app/context_runtime.py`](app/context_runtime.py) | The Geologist on the shared employee runtime |
 | [`app/service.py`](app/service.py) | Starts the Geologist as a service for chat clients and applications |
 | [`agents-cli-manifest.yaml`](agents-cli-manifest.yaml) | agents-cli project marker for this package only |
 | [`.agents-cli-spec.md`](.agents-cli-spec.md) | ADK reference-pair spec and boundaries |
