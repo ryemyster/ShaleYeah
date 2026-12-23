@@ -131,11 +131,11 @@ records model/judge versions and uses the existing bounded native model client.
 This option makes a provider request; CI does not use a live key.
 
 Native traces may come from pinned `agents-cli` 1.3.1 generation or ADK Runner
-2.4.0. Record the actual generating harness in `candidate.harness`, and the exact
+2.17.1. Record the actual generating harness in `candidate.harness`, and the exact
 model/runtime version in the candidate. Each trace must contain exactly one
 `responses` candidate; split multi-candidate files explicitly. Google local SDK
 callbacks use an installed callable from `vertex_metrics(...)`, not profile Python
-or `custom_function` compilation. Google SDK 1.160.0 is pinned; the evaluation
+or `custom_function` compilation. Google SDK 2.13.0 is pinned; the evaluation
 extra is a development dependency. Generated traces alone do not supply trusted
 work products, source or authority observations. The host must bind those inputs.
 

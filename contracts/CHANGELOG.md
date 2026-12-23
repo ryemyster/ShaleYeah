@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: update the locked libraries to versions without known vulnerabilities.
+
 - #1034: connector configuration 0.2.0 accepts the formats `dlis`, `witsml` and `segy`, at any age.
 
 - #852: connector configuration 0.2.0 accepts the formats `delimited`, `xlsx`, `access`, `geojson`, `shapefile`, `geopackage`, `kml` and `feed`. `JsonSourceArtifact` is now `PluggableSourceArtifact` and covers them. All of them but `feed` may be up to 100 years old, like well logs.

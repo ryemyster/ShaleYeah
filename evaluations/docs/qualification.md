@@ -17,6 +17,8 @@ The last step compares eight source/policy fixtures against
 [`baseline-reports.json`](../../agents/geologist/tests/eval/fixtures/baseline-reports.json).
 The baseline reports are committed bytes; CI never regenerates them. Changed
 fixtures or profile hashes require a reviewed replacement baseline and policy.
+A new library version does not: give the new setup its own candidate ID in the policy
+and compare it with the old baseline.
 The decision records the exact GitHub SHA, profile/dataset hashes, candidate and
 baseline versions, policy revision/approval, failed checks and score drops.
 The artifact contains metadata only, is retained for 14 days, and is required

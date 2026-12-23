@@ -70,6 +70,17 @@ test('files that were tested before start no other job, and a broken delivery ru
   for (const [name, job] of Object.entries(jobs(main))) if (name !== 'impact' && name !== 'pr-checks') assert.match(job, /\n    needs: impact\n/, name);
 });
 
+test('the weekly run checks the libraries of develop for known vulnerabilities, in every project', () => {
+  const audit = jobs(workflow('weekly.yml'))['known-vulnerabilities'];
+  assert.match(audit, /ref: develop\n/);
+  assert.match(audit, /run: bash scripts\/audit-libraries\.sh\n/);
+  assert.doesNotMatch(audit, /continue-on-error|\|\| true/);
+  const script = readFileSync(path.join(root, 'scripts/audit-libraries.sh'), 'utf8');
+  assert.match(script, /git ls-files '\*uv\.lock'/, 'finds the Python projects itself, so a new one is included');
+  assert.match(script, /uv audit --locked/);
+  assert.match(script, /pnpm audit --audit-level high/);
+});
+
 test('the weekly run starts the full CI on develop and waits for its result', () => {
   const weekly = workflow('weekly.yml');
   assert.match(weekly, /schedule:\n\s+- cron: /);

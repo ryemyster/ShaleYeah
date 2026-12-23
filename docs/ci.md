@@ -22,6 +22,12 @@ another role without a sign until the weekly run or that role's next change.
 by hand: `gh workflow run ci.yml --ref develop`. The weekly run is in `weekly.yml`. GitHub starts
 it from the copy on `main`, so a change to that file counts after the next merge there.
 
+**Known vulnerabilities:** the weekly run also checks every locked library of `develop`, npm and Python,
+development tools included. Run the same check with `bash scripts/audit-libraries.sh`. To update a
+Python library everywhere, change its version where a `pyproject.toml` names it, then run
+`git ls-files '*uv.lock' | xargs -n 1 dirname | xargs -n 1 uv lock --upgrade-package <name> --directory`.
+The shared employee runtime is locked in all fourteen employees, so they must be updated together.
+
 **The other thirteen roles** join the Geologist when their milestone starts: add the role to
 `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. Until then a fault that only an end-to-end run
 finds can stay unnoticed for up to a week.

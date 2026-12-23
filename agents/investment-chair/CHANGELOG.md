@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
+
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #690: Native configured employee with current source hooks, durable private context, actual-output qualification, original specialist review/limits/dissent and separate exact human review/resume. Preserve all three business purposes through named Decision tools. Delete the generic dispatcher, keyword planner, old inline YAML/reference and shape-only MCP/eval tests. Keep initial R1 bytes and record R2 metadata/provenance-control timing honestly.

@@ -20,7 +20,7 @@ IDENTITY = {
     "id": "fixture.market",
     "version": "r1",
     "model": {"provider": "gemini", "id": "gemini-fixture-001", "revision": "fixture-001"},
-    "runtime": {"id": "google-adk", "version": "2.4.0"},
+    "runtime": {"id": "google-adk", "version": "2.17.1"},
     "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
     "qualification": "fixture",
 }
