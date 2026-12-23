@@ -90,7 +90,7 @@ async def test_backend_observed_fail_is_a_correct_employee_output_and_invented_p
         "id": "fixture.qa",
         "version": "r1",
         "model": {"provider": "fixture", "id": "backend-observed", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
     }

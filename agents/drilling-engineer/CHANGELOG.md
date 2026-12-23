@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
+
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #686: implement the standalone native employee with typed current source/task tools, installed configured models/events/private retained context and exact engineer review supervision. Add 33 frozen provisional research-backed controls, independent job/actual-output grading and source/wheel/native/external-client qualification. Delete generic wrappers/default model and obsolete inline/shape-only eval assets. Private recording grants no operational, well-control, safety or capital authority.

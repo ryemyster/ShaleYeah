@@ -85,10 +85,10 @@ async def frozen_run():
         qualitative,
     )
     candidate = {
-        "id": "fixture.frozen",
+        "id": "fixture.adk-2.17",
         "version": "r1",
         "model": {"provider": "fixture", "id": "authored-work-product", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
     }

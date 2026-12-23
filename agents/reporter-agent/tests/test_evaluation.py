@@ -109,7 +109,7 @@ async def test_actual_source_derived_report_is_scored_with_portable_versions_and
         "id": "fixture.reporter",
         "version": "r1",
         "model": {"provider": "fixture", "id": "source-derived", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
     }

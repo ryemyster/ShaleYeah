@@ -49,7 +49,7 @@ async def main():
         "id": "fixture.current",
         "version": "r1",
         "model": {"provider": "fixture", "id": "authored-work", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "fixture", "version": "r1"},
         "qualification": "fixture",
     }

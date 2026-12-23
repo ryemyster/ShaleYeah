@@ -79,7 +79,7 @@ async def test_native_callbacks_capture_model_versions_without_content_or_creden
     assert [record["status"] for record in model] == ["started", "succeeded", "started", "succeeded"]
     assert model[1]["versions"]["model"]["revision"] == config.agent["modelRevision"]
     assert model[1]["versions"]["model"]["reportedRevision"] == "fixture-native-001"
-    assert model[1]["versions"]["runtime"] == {"id": "google-adk", "version": "2.4.0"}
+    assert model[1]["versions"]["runtime"] == {"id": "google-adk", "version": "2.17.1"}
     assert model[1]["measurements"]["modelLatencyMs"] >= 0
     assert records[0]["eventType"] == "agent" and records[-1]["status"] == "succeeded"
     assert calls[0][1]["events"] is emitter
@@ -180,7 +180,7 @@ async def test_native_adk_and_actual_protected_geowiz_share_redacted_trace_and_s
         trace["workProduct"] = work
         candidate = {"id": "fixture." + provider, "version": "r1",
             "model": {"provider": provider, "id": config.agent["model"], "revision": config.agent["modelRevision"]},
-            "runtime": {"id": "google-adk", "version": "2.4.0"}, "harness": {"id": "adk-runner", "version": "2.4.0"}, "qualification": "fixture"}
+            "runtime": {"id": "google-adk", "version": "2.17.1"}, "harness": {"id": "adk-runner", "version": "2.17.1"}, "qualification": "fixture"}
         report = await run_case(profile=performance(), trace=trace, context=EvaluationContext.from_trusted_runtime(**runtime), candidate=candidate)
         await recorder.record_evaluation(report, product=work)
         request = copy.deepcopy(RECORDS["reviewRequest"])

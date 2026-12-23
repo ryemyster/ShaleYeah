@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. Results on the reference cases equal the baseline made with ADK 2.4.0. The qualification policy is `r3`.
+
 - #1039: the Geologist no longer passes inputs that Geowiz ignored. `formation-analysis` is 1.0.1. The reference profile is `r9` with dataset `r6`, whose two LAS cases no longer ask for them.
 
 - #1034: describe DLIS and WITSML logs and SEG-Y files. The `dataset-review` skill is 1.1.0. The reference profile is `r8` with dataset `r5`: the unsupported-format case now uses ARIES, and there are new DLIS and seismic cases.

@@ -89,7 +89,7 @@ async def test_actual_backend_packet_is_checked_against_independent_frozen_math_
         "id": "fixture.economist",
         "version": "r1",
         "model": {"provider": "fixture", "id": "financial-reference", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
     }

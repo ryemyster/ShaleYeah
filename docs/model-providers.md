@@ -187,7 +187,7 @@ record the model you configured and the model the provider says it used.
 
 | Part | Version |
 | --- | --- |
-| Python | ADK 2.4.0, google-genai 2.11.0, anthropic 1.13.0 |
+| Python | ADK 2.17.1, google-genai 2.34.0, anthropic 1.13.0 |
 | Node | @google/genai 3.12.0, @anthropic-ai/sdk 1.23.0 |
 
 Only public ADK and vendor interfaces are used. Changing one of these versions needs

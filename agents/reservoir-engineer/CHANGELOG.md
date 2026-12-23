@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
+
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #681: replace the copied TypeScript employee with a native ADK/Python factory and installed context/provider/client/review helpers. Delete package/config/source/TS tests, generated outputs and the workspace importer.

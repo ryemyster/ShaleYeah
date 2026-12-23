@@ -146,7 +146,7 @@ manifest maps the local `context_limit` reason to the published
 Gemini and Claude adapters count the same prompt/system/tool input used for
 generation. Gemini uses the documented full
 [`generateContentRequest` token-count form](https://ai.google.dev/api/tokens)
-because genai 2.11.0's ordinary configuration rejects system/tools in Developer
+because genai 2.34.0's ordinary configuration rejects system/tools in Developer
 API mode. The adapter captures the request body before any network access and counts
 that body. Claude reuses ADK's public message/tool translation and its
 [token-count API](https://platform.claude.com/docs/en/build-with-claude/token-counting).

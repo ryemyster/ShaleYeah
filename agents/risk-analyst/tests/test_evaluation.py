@@ -107,7 +107,7 @@ async def test_grader_reads_actual_response_and_rejects_changed_loss_coverage_un
         "id": "fixture.risk",
         "version": "r1",
         "model": {"provider": "fixture", "id": "joint-scenario-reference", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
     }

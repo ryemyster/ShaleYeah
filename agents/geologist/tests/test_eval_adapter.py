@@ -32,7 +32,7 @@ async def test_grade_dataset_emits_bound_reports_and_exact_work_product_referenc
         {"id": "geologist", "version": "0.1.0"}, sink)
     cases = [{"eval_case_id": case_id, "responses": [{"response": value["trace"]["response"]}], "agent_data": value["trace"]["agent_data"]} for case_id in profile.case_ids]
     candidate = {"id": "fixture.gemini", "version": "r1", "model": {"provider": "gemini", "id": "fixture-model", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"}, "harness": {"id": "agents-cli", "version": "1.3.1"}, "qualification": "fixture"}
+        "runtime": {"id": "google-adk", "version": "2.17.1"}, "harness": {"id": "agents-cli", "version": "1.3.1"}, "qualification": "fixture"}
     reports = await grade_dataset(profile, {"eval_cases": cases},
         contexts={case["eval_case_id"]: EvaluationContext.from_trusted_runtime(**runtime) for case in cases},
         work_products={case["eval_case_id"]: value["trace"]["workProduct"] for case in cases},
@@ -84,7 +84,7 @@ def test_cli_grades_frozen_operator_inputs_and_reports_missing_judge(tmp_path, c
         "id": "fixture.gemini",
         "version": "r1",
         "model": {"provider": "gemini", "id": "fixture-gemini", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "agents-cli", "version": "1.3.1"},
         "qualification": "fixture",
     }
@@ -244,7 +244,7 @@ def test_performance_cases_grade_real_source_bad_inputs_and_review_outcomes():
         "id": "fixture.gemini",
         "version": "r1",
         "model": {"provider": "gemini", "id": "fixture-gemini", "revision": "r1"},
-        "runtime": {"id": "google-adk", "version": "2.4.0"},
+        "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "agents-cli", "version": "1.3.1"},
         "qualification": "fixture",
     }
@@ -429,7 +429,7 @@ def test_adapter_rejects_versions_duplicates_missing_evidence_and_bad_shapes():
         asyncio.run(
             grade_dataset(performance(), {}, contexts={}, work_products={}, candidate=candidate)
         )
-    candidate["runtime"]["version"] = "2.4.0"
+    candidate["runtime"]["version"] = "2.17.1"
     for dataset in (
         {},
         {"eval_cases": []},

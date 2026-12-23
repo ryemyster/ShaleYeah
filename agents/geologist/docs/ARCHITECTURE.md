@@ -34,7 +34,7 @@ What the model is sent, in bytes. Each provider counts tokens in its own way, so
 The Geologist now sends more than before, because it had no written procedures before. Loading a skill also takes one extra model request, so allow for it in `maxRequests`.
 
 The bounded review component uses an equivalent deterministic business-state
-adapter supported alongside pinned ADK 2.4.0. It routes pending, changes-requested,
+adapter supported alongside pinned ADK 2.17.1. It routes pending, changes-requested,
 rejected, approved and completed state outside model reasoning. Geowiz SQLite
 owns authenticated review and the protected save transaction; the employee's
 `ReviewSupervisor` reads that checkpoint and resumes only one permitted action.

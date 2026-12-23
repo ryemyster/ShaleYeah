@@ -15,7 +15,7 @@ CANDIDATE = {
     "id": "candidate.gemini",
     "version": "r1",
     "model": {"provider": "gemini", "id": "fixture-gemini", "revision": "r1"},
-    "runtime": {"id": "google-adk", "version": "2.4.0"},
+    "runtime": {"id": "google-adk", "version": "2.17.1"},
     "harness": {"id": "agents-cli", "version": "1.3.1"},
     "qualification": "fixture",
 }
