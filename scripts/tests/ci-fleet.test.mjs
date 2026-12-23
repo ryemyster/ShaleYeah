@@ -62,6 +62,14 @@ test('the final check accepts success and skipped jobs, and nothing else', () =>
   for (const bad of ['failure', 'cancelled', '', null]) assert.equal(passes(['success', bad]), false, String(bad));
 });
 
+test('files that were tested before start no other job, and a broken delivery rule stops the rest', () => {
+  const { impact, workspace } = jobs(main);
+  assert.match(workspace, /\n    needs: impact\n    if: needs\.impact\.outputs\.tested != 'true'\n/);
+  assert.ok(steps(impact).some((step) => /node scripts\/sdlc\.mjs ci/.test(step) && step.includes("github.base_ref == 'develop'")));
+  assert.doesNotMatch(workspace, /sdlc\.mjs ci/);
+  for (const [name, job] of Object.entries(jobs(main))) if (name !== 'impact' && name !== 'pr-checks') assert.match(job, /\n    needs: impact\n/, name);
+});
+
 test('the weekly run starts the full CI on develop and waits for its result', () => {
   const weekly = workflow('weekly.yml');
   assert.match(weekly, /schedule:\n\s+- cron: /);
@@ -125,12 +133,17 @@ test('a PR runs the shared suites, its own server and nothing it cannot affect',
   assert.ok(planWorkspaceTests({ inventory, packages, selected: ['geologist'] }).run.some((row) => row.dir === 'servers/geowiz'));
 });
 
-test('CI, CodeQL and secret workflows supersede PR events while preserving unique merged push identities', () => {
+test('a new commit stops the older run of its pull request, and an edited description does not', () => {
   for (const file of ['ci.yml', 'codeql.yml', 'gitleaks.yml']) {
-    const text = workflow(file);
-    const block = text.match(/^concurrency:\n([\s\S]*?)(?=^\S|(?![\s\S]))/m)?.[1] ?? '';
+    const block = workflow(file).match(/^concurrency:\n([\s\S]*?)(?=^\S|(?![\s\S]))/m)?.[1] ?? '';
     for (const field of ['github.workflow', 'github.event_name', 'github.event.pull_request.number', 'github.ref', 'github.sha'])
       assert.ok(block.includes(field), `${file}: ${field}`);
-    assert.match(block, /cancel-in-progress:\s*\$\{\{\s*github\.event_name\s*==\s*'pull_request'\s*\}\}/, file);
+    assert.ok(block.includes("cancel-in-progress: ${{ github.event_name == 'pull_request'" + (file === 'ci.yml' ? " && github.event.action != 'edited'" : '') + ' }}'), file);
   }
+});
+
+test('Dependabot does not start its pull requests again after every merge', () => {
+  const ecosystems = readFileSync(path.join(root, '.github/dependabot.yml'), 'utf8').split('- package-ecosystem:').slice(1);
+  assert.equal(ecosystems.length, 2);
+  for (const ecosystem of ecosystems) assert.match(ecosystem, /\n    rebase-strategy: "disabled"\n/);
 });

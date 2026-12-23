@@ -6,36 +6,38 @@ walks through a whole task with a review.
 
 | What changed | What runs besides the workspace checks |
 | --- | --- |
-| Documents in `docs/` or the root | Nothing |
+| Documents in `docs/`, the root or a shared package | Nothing |
 | An employee or its server | That role's quick checks. The Geologist also end to end, unless only tests or documents changed |
-| A shared package, or a library version | Quick checks of every role that uses it, and the Geologist end to end |
-| `connectors/src/geology` | The Geologist: only Geowiz installs these readers |
-| A shared package's tests | The Geologist's quick checks |
-| `scripts/` and other workflows | Nothing: the workspace job tests them |
-| `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, `.nvmrc`, unknown files | Quick checks of every role, and the Geologist end to end |
+| Shared code: `sdk`, `contracts`, `connectors`, `evaluations`, and the build settings | The Geologist, end to end. Only tests changed: its quick checks |
+| `scripts/`, other workflows, the root `package.json` | Nothing: the workspace job tests them |
+| Library versions: `pnpm-lock.yaml`, `pnpm-workspace.yaml` or a shared `uv.lock` | Quick checks of every role, and the Geologist end to end |
+| `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, `.nvmrc`, unknown files | The same |
 
-A change to one employee never runs another.
+A change to one employee never runs another. The Geologist stands for the others when shared code
+changes, because it uses all of it. The workspace job also builds and type-checks every TypeScript
+package. The Python employees have no such check, so a change in the shared employee runtime can break
+another role without a sign until the weekly run or that role's next change.
 
 **Every role runs end to end** for a pull request to `main`, once a week, and when somebody starts CI
 by hand: `gh workflow run ci.yml --ref develop`. The weekly run is in `weekly.yml`. GitHub starts
-schedules only from the default branch, so it begins once that file has reached `main`.
+it from the copy on `main`, so a change to that file counts after the next merge there.
 
 **The other thirteen roles** join the Geologist when their milestone starts: add the role to
 `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. Until then a fault that only an end-to-end run
 finds can stay unnoticed for up to a week.
 
-**After a merge**, the same files are not tested twice. If the merged commit has exactly the files of
-a pull request whose newest CI run passed, only the workspace checks run. The same holds when somebody
-edits the description of a pull request that already passed. If GitHub gives no clear answer,
-every role is checked.
+**The same files are never tested twice.** If an earlier run tested exactly these files for the same
+roles, no other job starts. This covers a merge, an edited description, and a pull request
+after a run by hand. If the earlier run is still going, the new one waits for its result. `main`
+accepts only a run that included every role. If GitHub gives no clear answer, the checks run.
 
 `scripts/ci-impact.mjs` holds these rules, and its run page says what was selected and why.
 
-## What always runs
+## What runs for every new change
 
+- **Delivery rules:** for a pull request to develop, the [rules](sdlc.md) come first. If one is broken, nothing else starts.
 - **Workspace checks:** build, lint and types of every TypeScript package; the tests of the shared
-  packages and of the CI and delivery scripts; the [maintainability gate](#maintainability-gate); and
-  for pull requests to develop, the [delivery rules](sdlc.md).
+  packages and of the CI and delivery scripts; and the [maintainability gate](#maintainability-gate).
 - **CodeQL and secret detection.**
 - **PR checks:** passes when every selected job passed.
 

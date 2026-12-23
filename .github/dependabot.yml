@@ -9,6 +9,8 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 4
+    # Otherwise every merge to develop starts all checks of every open update again.
+    rebase-strategy: "disabled"
     groups:
       runtime-dependencies:
         dependency-type: "production"
@@ -38,6 +40,8 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 3
+    # Otherwise every merge to develop starts all checks of every open update again.
+    rebase-strategy: "disabled"
     groups:
       github-actions:
         patterns:

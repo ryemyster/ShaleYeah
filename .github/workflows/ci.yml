@@ -8,10 +8,10 @@ on:
     branches: [ main, develop ]
   workflow_dispatch:
 
-# Supersede only older PR events. Each push keeps its own revision and event key.
+# A new commit stops the older run of its pull request. An edited description waits for it, and then reuses its result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}-{2}', github.event_name, github.ref, github.sha) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
 
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
     outputs:
       checks: ${{ steps.plan.outputs.checks }}
       e2e: ${{ steps.plan.outputs.e2e }}
+      tested: ${{ steps.plan.outputs.tested }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -37,10 +38,17 @@ jobs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version-file: .nvmrc
+    # First, so that a broken delivery rule does not start anything else.
+    - name: Sequential develop delivery
+      if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SDLC_PR: ${{ github.event.pull_request.number }}
+      run: node scripts/sdlc.mjs ci "$SDLC_PR"
     - name: Select what the change can affect
       id: plan
       env:
-        # Finds the run that already tested the same files. Without an answer, everything runs.
+        # Finds the run that already tested the same files, and waits for it if it is still going.
         GH_TOKEN: ${{ github.token }}
       run: node scripts/ci-impact.mjs
   reference-qualification:
@@ -105,6 +113,7 @@ jobs:
   workspace:
     name: Workspace checks
     needs: impact
+    if: needs.impact.outputs.tested != 'true'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -125,12 +134,6 @@ jobs:
     - run: pnpm check:issue-template
     - run: pnpm test:sdlc
     - run: pnpm test:ci
-    - name: Sequential develop delivery
-      if: github.event_name == 'pull_request' && github.base_ref == 'develop'
-      env:
-        GH_TOKEN: ${{ github.token }}
-        SDLC_PR: ${{ github.event.pull_request.number }}
-      run: node scripts/sdlc.mjs ci "$SDLC_PR"
     - run: pnpm turbo type-check
     - run: pnpm turbo lint
     # Maintainability gate (#984): complexity must not grow past each package's
