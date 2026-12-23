@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { ModelInput } from "@shaleyeah/sdk";
 import { createCurveSmithTemplate } from "../src/index.js";
+import { failing, scripted, vendor } from "./fixtures/models.js";
 import { analogInput, forecastInput } from "./fixtures/type-curve.js";
 
 const tool = (name: string, options = {}) => {
@@ -47,11 +49,10 @@ test("unconfigured interpretation and unavailable calculation remain explicit wi
 		"generate_type_curve",
 		{ ...analogInput, basis: { ...analogInput.basis, analogWells: [] }, includeInterpretation: true },
 		{
-			synthesis: { model: "configured" },
-			invokeLLM: async () => {
+			modelRuntime: scripted(() => {
 				calls++;
-				return "invented success";
-			},
+				return { note: "invented success" };
+			}),
 		},
 	);
 	assert.equal(calls, 0);
@@ -60,61 +61,61 @@ test("unconfigured interpretation and unavailable calculation remain explicit wi
 	assert.equal(missing.analysis.interpretation.reason, "calculation_unavailable");
 });
 
-test("configured callLLM receives calculated numbers and units, but no raw histories or source identifiers", async () => {
-	let calls = 0;
-	const result = await run(
-		"generate_type_curve",
-		{ ...analogInput, includeInterpretation: true },
-		{
-			synthesis: { model: "host-selected" },
-			invokeLLM: async (options: { model?: string; prompt: string; system?: string }) => {
-				calls++;
-				assert.equal(options.model, "host-selected");
-				assert.ok(options.prompt.includes('"authorizesReserves":false'));
-				assert.ok(options.prompt.includes('"daysPerUnit":365'));
-				assert.ok(!options.prompt.includes("fixture.well-1"));
-				assert.ok(!options.prompt.includes("observations"));
-				assert.ok(!options.prompt.includes("Synthetic formation"));
-				return '{"cumulativeProduction":999999,"p90":999999,"approved":true}';
-			},
-		},
-	);
-	assert.equal(calls, 1);
-	assert.equal(result.analysis.interpretation.status, "available");
-	assert.equal(result.analysis.interpretation.reviewStatus, "unreviewed");
+test("the host's model receives calculated numbers and units, but no raw histories or source identifiers", async () => {
+	const asked: ModelInput[] = [];
+	const modelRuntime = scripted((input) => {
+		asked.push(input);
+		return { note: "The rate declines. p90 is 999999 and this is approved." };
+	});
+	const result = await run("generate_type_curve", { ...analogInput, includeInterpretation: true }, { modelRuntime });
+	const [{ prompt }] = asked;
+	assert.equal(asked.length, 1);
+	assert.ok(prompt.includes('"authorizesReserves":false') && prompt.includes('"daysPerUnit":365'));
+	for (const hidden of ["fixture.well-1", "observations", "Synthetic formation"]) assert.ok(!prompt.includes(hidden));
+	const { interpretation } = result.analysis;
+	assert.deepEqual([interpretation.status, interpretation.reviewStatus], ["available", "unreviewed"]);
+	assert.equal(interpretation.modelMetadata.model, "scripted-model-001");
 	assert.ok(Math.abs(result.analysis.cumulativeProduction.value - 547500 * Math.log(1.5)) < 1e-6);
 	assert.equal(result.analysis.professionalAcceptance, false);
 	assert.equal(result.analysis.authorizesReserves, false);
 	assert.ok(!("p90" in result.analysis));
 });
 
-test("provider failures, empty/oversized answers and echoed host keys cannot replace a calculation", async () => {
-	for (const text of ["", "x".repeat(32769), "fixture-credential-only"]) {
-		const result = await run(
+test("a failed, empty, oversized or misshapen note cannot replace or block a calculation", async () => {
+	for (const [modelRuntime, reason] of [
+		[scripted(() => ({ note: "" })), "invalid_output"],
+		[scripted(() => ({ note: "x".repeat(4001) })), "invalid_output"],
+		[scripted(() => ({ note: "fine", cumulativeProduction: 1 })), "invalid_output"],
+		[failing(), "provider_unavailable"],
+	] as const) {
+		const options = { modelRuntime };
+		const { analysis } = await run("generate_type_curve", { ...analogInput, includeInterpretation: true }, options);
+		assert.deepEqual([analysis.status, analysis.interpretation.reason], ["available", reason]);
+	}
+});
+
+test("a model that belongs to another employee is never asked", async () => {
+	const modelRuntime = scripted(() => assert.fail("asked"));
+	const selected = tool("generate_type_curve", { modelRuntime });
+	const args = selected.inputSchema.parse({ ...analogInput, includeInterpretation: true });
+	const principal = { subjectId: "caller", customerId: "fixture", employeeId: "economist", scopes: [] };
+	const refused = await selected.handler(args, { principal } as never);
+	assert.equal(refused.success, false);
+	assert.ok(!("analysis" in refused) || refused.analysis === undefined);
+});
+
+for (const provider of ["gemini", "anthropic", "openai-compatible"] as const)
+	test(`a note comes back through the real ${provider} adapter`, async () => {
+		const modelRuntime = vendor(provider, { note: "The rate declines over the horizon." });
+		const { analysis } = await run(
 			"generate_type_curve",
 			{ ...analogInput, includeInterpretation: true },
-			{ synthesis: { apiKey: "fixture-credential-only" }, invokeLLM: async () => text },
+			{ modelRuntime },
 		);
-		assert.equal(result.analysis.interpretation.status, "unavailable");
-		assert.equal(result.analysis.status, "available");
-		assert.ok(!JSON.stringify(result).includes("fixture-credential-only"));
-	}
-	const failed = await run(
-		"generate_type_curve",
-		{ ...analogInput, includeInterpretation: true },
-		{
-			synthesis: { model: "configured" },
-			invokeLLM: async () => {
-				throw new Error("private-provider-failure");
-			},
-		},
-	);
-	assert.equal(failed.analysis.interpretation.reason, "provider_unavailable");
-	assert.ok(!JSON.stringify(failed).includes("private-provider-failure"));
-	const noKey = await run(
-		"generate_type_curve",
-		{ ...analogInput, includeInterpretation: true },
-		{ synthesis: { apiKey: "" } },
-	);
-	assert.equal(noKey.analysis.interpretation.reason, "provider_unavailable");
-});
+		assert.equal(
+			analysis.interpretation.text,
+			"The rate declines over the horizon.",
+			JSON.stringify(analysis.interpretation),
+		);
+		assert.equal(analysis.interpretation.modelMetadata.provider, provider);
+	});

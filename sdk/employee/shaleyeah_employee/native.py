@@ -30,6 +30,7 @@ from .models import (
 from .skills import EmployeeSkills
 
 _DEFAULT_CREDENTIAL_GUARD = object()
+_MAX_SOURCES = 16
 
 
 def _request_hash(request):
@@ -72,6 +73,19 @@ def _needs_review(events):
         for event in events
         for call in event.get_function_calls()
     )
+
+
+def _distinct_sources(sources):
+    """A result may name several sources, each once. All are checked before any is kept."""
+    if type(sources) is not list or len(sources) > _MAX_SOURCES:
+        raise ContextError("source_limit")
+    try:
+        identities = {(item["artifact"]["id"], item["artifact"]["revision"]) for item in sources}
+    except (KeyError, TypeError):
+        raise ContextError("invalid_contract") from None
+    if len(identities) != len(sources):
+        raise ContextError("source_binding_mismatch")
+    return sources
 
 
 class ScopedSessions(DatabaseSessionService):
@@ -368,15 +382,19 @@ class EmployeeRuntime:
         await self.catalog.authorize_packet(self._packet)
 
     async def after_tool(self, tool, args, tool_context, tool_response):
+        """Keep the source, or every source, that a successful tool result rests on."""
         del tool, args, tool_context
         if type(tool_response) is not dict or tool_response.get("isError"):
             return
         payload = tool_response.get("structuredContent", {})
-        analysis = payload.get("analysis", {}) if type(payload) is dict else {}
-        source = analysis.get("sourceArtifact") if type(analysis) is dict else None
-        if source is not None:
-            ref = source["artifact"]
-            await self.catalog.put_source(source, expected=self.catalog._head(ref["id"]))
+        if type(payload) is not dict or type(analysis := payload.get("analysis")) is not dict:
+            return
+        if "sourceArtifacts" in analysis and payload.get("success") is True:
+            sources = _distinct_sources(analysis["sourceArtifacts"])
+        else:
+            sources = [analysis["sourceArtifact"]] if analysis.get("sourceArtifact") else []
+        for source in sources:
+            await self.catalog.put_source(source, expected=self.catalog._head(source["artifact"]["id"]))
 
     async def run(self, text):
         """One stand-alone turn. Earlier turns are not carried over; `converse` does that."""

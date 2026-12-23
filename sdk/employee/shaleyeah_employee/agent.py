@@ -7,6 +7,7 @@ leave one out by accident and a change to them is made once.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import os
 from collections.abc import Callable, Mapping
@@ -14,9 +15,13 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from google.adk.agents import Agent
+from google.adk.models import LlmRequest
+from google.genai import types
+from shaleyeah_contracts import validate_contract
 from shaleyeah_mcp import MCPClientConfig, MCPClientError, missing_credential
 from shaleyeah_mcp.events import load_jsonl_emitter
 
+from .context import ContextError
 from .credentials import (
     bearer_credential,
     credential_resolver_from_config,
@@ -193,3 +198,46 @@ class RoleRuntime(EmployeeRuntime):
             credential_guard=None if backend.credential is missing_credential else backend.credential,
             **native,
         )
+
+    async def _checkpoint(self, **changes):
+        """Replace parts of the task's current state, and keep the rest as it is."""
+        current = await self.catalog.current_checkpoint()
+        kept = {
+            "work_refs": current["workRefs"],
+            "pending_review_refs": current["pendingReviewRefs"],
+            "questions": current["questions"],
+            "conflicts": current["conflicts"],
+        }
+        await self.catalog.checkpoint(**{**kept, **changes})
+
+    async def record_review(self, receipt):
+        """Remember that a review is pending. An approval is never kept here: only the server has it."""
+        pending = isinstance(receipt, dict) and receipt.get("state") == "awaiting-review"
+        if not pending or receipt.get("grantId"):
+            raise ContextError("invalid_review_checkpoint")
+        await self._checkpoint(pending_review_refs=[{"id": receipt["reviewId"], "revision": "r1"}])
+
+    async def review_context(self, work):
+        """The evidence and draft that this exact review is about, with the rights checked now."""
+        validate_contract(work, {"expectedScope": self.catalog.scope})
+        unreviewed = work["review"] == {"status": "unreviewed", "decisionRefs": []}
+        if work["status"] != "ready_for_review" or not unreviewed:
+            raise ContextError("invalid_draft")
+        if (await self.catalog.current_checkpoint())["conflicts"]:
+            raise ContextError("unresolved_conflict")
+        draft = work["artifact"]
+        await self.catalog.put_work(work, expected=self.catalog._head(draft["id"]))
+        await self._checkpoint(work_refs=[draft])
+        packet = await self._select(f"Prepare the private review context of the {self.role.name}")
+        await self.catalog.record_selection(packet)
+        await self.catalog.authorize_packet(packet)
+        return copy.deepcopy(packet["manifest"])
+
+    async def _select(self, text):
+        """What the model would see for this text, within the budget, or an error."""
+        contents = [types.Content(role="user", parts=[types.Part(text=text)])]
+        request = LlmRequest(model=self.config.agent["model"], contents=contents)
+        packet = await self.catalog.assemble(self.model.prepare_request(request), self._count)
+        if packet["status"] != "ready":
+            raise ContextError("context_blocked")
+        return packet

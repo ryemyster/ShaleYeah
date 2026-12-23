@@ -76,6 +76,9 @@ Point each process at a file:
 | Process | Setting |
 | --- | --- |
 | Geologist | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` |
+| Reservoir Engineer | `RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE` |
+| Curve-smith's notes and production import | `CURVE_SMITH_CREDENTIAL_CONFIG_FILE` |
+| Reservoir Engineer's Curve-smith bearer token | `CURVE_SMITH_MCP_ACCESS_TOKEN_REF` (a reference; replaces `CURVE_SMITH_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |

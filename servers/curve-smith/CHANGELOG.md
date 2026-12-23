@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #856, breaking: the optional note of `generate_type_curve` uses the shared model runtime. Set `CURVE_SMITH_MODEL_CONFIG_FILE` instead of passing `synthesis` or `invokeLLM`. The old `callLLM` path is gone. The note names the model that wrote it, and `invalid_output` is a new reason.
+
 - #855: import monthly production live from published files, with layouts for Colorado (ECMC) and the US Gulf (BSEE). A history can hold monthly volumes with producing days (version `0.2.0`). The operating basis declares how they become rates, and shut-in, partial and unreported months are listed. Production can be up to ten years old if the operator allows it (`maxObservationAgeSeconds`).
 
 - #854, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`, and the rate unit is declared for `wells.observations.rate`. [How to move a binding](docs/EMPLOYEE_INPUTS.md#move-a-010-binding). Refused reads are recorded too, with the source and the reason. Remove `createProductionSnapshotHook`, which no launcher used.

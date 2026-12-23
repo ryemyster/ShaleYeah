@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #856: run on any qualified model through the shared runtime, with keys from a secret manager (`RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE`, `CURVE_SMITH_MCP_ACCESS_TOKEN_REF`). Start-up names `eval.reservoir-engineer`, so a 0.2.0 model needs evidence for this role. The role's cases run on seven provider families offline. Its own copies of the wiring are deleted. Instruction, tools and review are unchanged.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

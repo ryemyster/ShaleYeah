@@ -1,18 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "app/agent.py",
-			"rule": "PLR0913",
-			"symbol": "create_reservoir_engineer_agent",
-			"score": 6
-		},
-		{
-			"file": "app/context_runtime.py",
-			"rule": "PLR0913",
-			"symbol": "open",
-			"score": 6
-		},
-		{
 			"file": "app/curve_smith_mcp.py",
 			"rule": "C901",
 			"symbol": "prepare_forecast_review",

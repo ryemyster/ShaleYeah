@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
-import { type MCPServer, runMCPServer, ServerFactory, type ServerTemplate } from "@shaleyeah/sdk";
+import { loadHostModels, type MCPServer, runMCPServer, ServerFactory, type ServerTemplate } from "@shaleyeah/sdk";
 import { loadForecastBinding } from "./configuration.js";
 import { forecastEmployeeTools } from "./employee-tools.js";
 import { type CurveSmithOptions, typeCurveTools } from "./type-curve-tools.js";
@@ -45,9 +45,10 @@ export default CurveSmithServer;
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	try {
 		const file = process.env.CURVE_SMITH_CONFIG_FILE;
-		runMCPServer(new CurveSmithServer(file ? await loadForecastBinding(file) : {}));
+		const { modelRuntime } = await loadHostModels("CURVE_SMITH");
+		runMCPServer(new CurveSmithServer({ ...(file ? await loadForecastBinding(file) : {}), modelRuntime }));
 	} catch {
-		console.error("Curve-smith startup blocked: private source/task/review configuration unavailable");
+		console.error("Curve-smith startup blocked: private source, task, review or model configuration unavailable");
 		process.exitCode = 1;
 	}
 }

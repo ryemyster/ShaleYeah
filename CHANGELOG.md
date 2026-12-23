@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Reservoir Engineer on your own model (#856):** it runs on any of seven model families, with keys from files, Vault, a keychain or a cloud identity, and does not start on a model without a passed check for its role. `curve-smith` no longer uses the old model client.
+
 - **Live public production data (#855):** the Reservoir Engineer's server imports monthly production from Colorado and the US Gulf, straight from the regulators' files. It lists shut-in and missing months, counts corrected reports once, and refuses lease totals. [Public data](docs/public-data.md) is the new shared list of what the agents can use.
 
 - **Reservoir Engineer reads sources the shared way (#854):** `curve-smith` uses the shared connector runtime for permission, hash, age and format checks, and its own copy is gone. Its private configuration changes, see [how to move it](servers/curve-smith/docs/EMPLOYEE_INPUTS.md#move-a-010-binding). Changes to this role are now also tested end to end.
