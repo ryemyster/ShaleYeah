@@ -56,7 +56,7 @@ function vaultFake() {
 	const fetch = async (url: string | URL | Request, init?: RequestInit) => {
 		state.calls++;
 		if (state.down) throw new TypeError("fetch failed");
-		assert.equal((init?.headers as Record<string, string>)["X-Vault-Token"], "vault-token-fixture");
+		assert.equal((init?.headers as Record<string, string> | undefined)?.["X-Vault-Token"], "vault-token-fixture");
 		assert.match(String(url), /\/v1\/secret\/data\/operator-demo\/employee\.geologist\/synthesis$/);
 		if (!state.versions.length) return new Response("{}", { status: 404 });
 		return Response.json({
@@ -213,7 +213,7 @@ test("keyless Google identity uses short-lived metadata-server tokens and no sto
 	let minted = 0;
 	const metadata = (async (url: string | URL | Request, init?: RequestInit) => {
 		assert.match(String(url), /computeMetadata\/v1\/instance\/service-accounts\/default\/token$/);
-		assert.equal((init?.headers as Record<string, string>)["Metadata-Flavor"], "Google");
+		assert.equal((init?.headers as Record<string, string> | undefined)?.["Metadata-Flavor"], "Google");
 		minted++;
 		return Response.json({ access_token: `short-lived-token-${minted}`, expires_in: 300, token_type: "Bearer" });
 	}) as typeof globalThis.fetch;

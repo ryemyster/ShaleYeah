@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { lstatSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const compiler = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+const compiler = path.join(path.dirname(createRequire(import.meta.url).resolve("typescript/package.json")), "bin/tsc");
 const output = new URL("../dist", import.meta.url);
 let previous;
 try {

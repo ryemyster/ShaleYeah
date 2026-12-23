@@ -47,7 +47,7 @@
 		"@shaleyeah/contracts": "workspace:*",
 		"csv-parse": "7.0.3",
 		"saxes": "6.0.0",
-		"ssh2": "1.17.0"
+		"ssh2": "2.0.0"
 	},
 	"peerDependencies": {
 		"mdb-reader": "3.2.0"
@@ -58,11 +58,11 @@
 		}
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.0",
+		"@biomejs/biome": "2.6.11",
 		"@types/node": "26.6.12",
 		"@types/ssh2": "1.15.6",
 		"mdb-reader": "3.2.0",
-		"tsx": "4.21.0",
-		"typescript": "6.0.2"
+		"tsx": "4.23.16",
+		"typescript": "7.1.2"
 	}
 }

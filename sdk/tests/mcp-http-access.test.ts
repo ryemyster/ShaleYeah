@@ -349,7 +349,7 @@ test("forged transport handles confer no POST, GET or DELETE authority", async (
 			assert.equal(await status(await rpc(app, call, app.otherToken, "forged-transport-handle", method)), 400);
 		}
 		const result = await peer.client.callTool({ name: "echo", arguments: {} });
-		assert.equal((result.structuredContent?.data as Record<string, unknown>).subjectId, "alice");
+		assert.equal((result.structuredContent?.data as Record<string, unknown> | undefined)?.subjectId, "alice");
 	} finally {
 		await app.close();
 	}
@@ -377,7 +377,7 @@ test("concurrent requests cannot swap principal context", async () => {
 			bob.client.callTool({ name: "echo", arguments: {} }),
 		]);
 		assert.deepEqual(
-			results.map((result) => (result.structuredContent?.data as Record<string, unknown>).subjectId),
+			results.map((result) => (result.structuredContent?.data as Record<string, unknown> | undefined)?.subjectId),
 			["alice", "bob"],
 		);
 	} finally {

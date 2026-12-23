@@ -153,7 +153,8 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 				arguments: { filePath: input, ...(name === "assess_quality" ? { dataType: "las" } : {}) },
 			});
 			assert.equal(result.isError, false, JSON.stringify(result.structuredContent));
-			const artifact = (result.structuredContent?.analysis as Record<string, unknown>).sourceArtifact as typeof config;
+			const artifact = (result.structuredContent?.analysis as Record<string, unknown> | undefined)
+				?.sourceArtifact as typeof config;
 			assert.equal(artifact.evidence.hash.value, config.sources[0].evidence.hash.value);
 			const analysis = result.structuredContent?.analysis as Record<string, unknown>;
 			const review = analysis.inputReview as { input: { contentHash: { value: string } }; review: { status: string } };
@@ -176,7 +177,7 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 		await fs.appendFile(input, "0 1 2 3 4 5 6\n");
 		const changed = await client.callTool({ name: "analyze_formation", arguments: { filePath: input } });
 		assert.equal(changed.isError, true);
-		assert.equal((changed.structuredContent?.sourceError as { code: string }).code, "revision_mismatch");
+		assert.equal((changed.structuredContent?.sourceError as { code: string } | undefined)?.code, "revision_mismatch");
 		config.grant.revoked = true;
 		const denied = await client.callTool({ name: "analyze_formation", arguments: { filePath: input } });
 		assert.equal(denied.isError, true);

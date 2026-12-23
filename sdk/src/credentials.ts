@@ -24,10 +24,7 @@ import { readPrivateText } from "./private-json.js";
 
 export const CREDENTIAL_PURPOSES = ["agent", "synthesis", "judge", "source", "tool", "mcp"] as const;
 export type CredentialErrorCode =
-	| "invalid_reference"
-	| "invalid_configuration"
-	| "credential_denied"
-	| "credential_unavailable";
+	"invalid_reference" | "invalid_configuration" | "credential_denied" | "credential_unavailable";
 export interface CredentialOwner {
 	customerId: string;
 	employeeId: string;

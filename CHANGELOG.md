@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Library updates (#1044):** TypeScript 7, Biome 2.6, the Anthropic library 1.23, the Google model library 3.12, `ssh2` 2, `zod` 4.6 and current GitHub Actions. Requests to Claude use API version 2026-10-21. `google-auth-library` stays at 10, because the Google model library does not accept 11 yet.
+
 - **Clean-up after milestone 08 (#1039):** Geowiz no longer offers eight inputs that had no effect, and refuses inputs that it does not know. About 600 lines of code without any use are gone; [the migration guide](sdk/MIGRATION.md) lists each export. [SECURITY.md](SECURITY.md) described protections of a component that was deleted, and now describes the real ones. Settings that nothing reads are no longer documented.
 
 - **Lighter CI (#1041):** a change now runs only what it can affect. One employee never runs another, and a merge that its pull request already tested is not tested again. The Geologist runs end to end when its code or shared code changes. The other thirteen do so once a week and before a release, until their milestones start. About 1,800 lines of result bookkeeping are gone: the final check asks whether every selected job passed. See the [CI guide](docs/ci.md). A failed job can be run again by itself, and its output starts with the first failing test. Installing `uv` gets a second try.

@@ -50,7 +50,7 @@ async function control(url: URL, token: string) {
 			arguments: { filePath: sample, dataType: "las" },
 		});
 		assert.equal(result.isError, false);
-		assert.equal((result.structuredContent?.analysis as Record<string, unknown>).dataType, "las");
+		assert.equal((result.structuredContent?.analysis as Record<string, unknown> | undefined)?.dataType, "las");
 		// This existing tool does not inspect the file; the test qualifies ingress, not its scores.
 		const denied = await fetch(url, {
 			method: "POST",
