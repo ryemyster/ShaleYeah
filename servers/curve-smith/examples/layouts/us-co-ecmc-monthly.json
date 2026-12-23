@@ -1,0 +1,15 @@
+{
+	"id": "us-co-ecmc-monthly",
+	"revision": "r1",
+	"publisher": "Colorado Energy and Carbon Management Commission (ECMC): production reports received by year",
+	"grain": "well-completion",
+	"key": ["ApiCountyCode", "ApiSequenceNumber", "ApiSidetrack", "FormationCode"],
+	"month": { "year": "ReportYear", "month": "ReportMonth" },
+	"daysProduced": "DaysProduced",
+	"volumes": {
+		"oil": { "column": "OilProduced", "unit": "bbl" },
+		"gas": { "column": "GasProduced", "unit": "Mcf" }
+	},
+	"acceptedOn": "AcceptedDate",
+	"notReported": ["", "NULL"]
+}

@@ -34,8 +34,8 @@ geological surveys, universities, open-data portals.
 2. **Try real files,** and count how many are read correctly. The Geologist did this with 1,561 well logs.
 3. **Decide:** now, later or not, with the reason. A maintainer approves the list.
 4. **Build the connection** for each one that is chosen, with a small real sample as a test.
-5. **Add it to one shared list,** `docs/public-data.md`, so that nobody researches a source twice. The first agent
-   that gets here creates it from the [Geologist's table](../servers/geowiz/docs/FORMATS.md#public-sources).
+5. **Add it to one shared list,** [public data](public-data.md), so that nobody researches a source twice. It has the
+   sources of the Geologist and the Reservoir Engineer.
 
 `connectors` reads text tables, Excel, Access, JSON, GeoJSON, shapefiles, GeoPackage, KML, feeds, well logs and
 seismic. There is no PDF reader yet: [#1055](https://github.com/ryemyster/ShaleYeah/issues/1055) builds one for

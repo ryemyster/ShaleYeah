@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { WorkProduct } from "@shaleyeah/contracts";
 import { ProductionForecastService } from "../src/forecast-service.js";
+import type { ProductionPeriod } from "../src/period-history.js";
 import { forecastFixture, ref, who } from "./fixtures/forecast.js";
 
 const near = (actual: number, expected: number) =>
@@ -233,4 +235,82 @@ test("input discovery gives identities and actual coverage while full history is
 	assert.equal(packet.basis.limitationCount, 1);
 	const detail = await f.service.readSource(f.current.historySourceRef, who, 0, 32000);
 	assert.deepEqual(JSON.parse(detail.text), f.history);
+});
+
+/** The synthetic history as monthly volumes: 31, 28, 31 … producing days at a rate that declines. */
+function monthly(f: ReturnType<typeof forecastFixture>, change: (periods: ProductionPeriod[]) => void = () => {}) {
+	const { version: _version, observationKind: _kind, wells, ...shared } = f.history;
+	const periods: ProductionPeriod[] = Array.from({ length: 24 }, (_, index) => {
+		const date = new Date(Date.UTC(2024, index, 1));
+		const days = new Date(Date.UTC(2024, index + 1, 0)).getUTCDate();
+		return {
+			month: date.toISOString().slice(0, 7),
+			volume: Math.round((days * 100) / (1 + 0.05 * index)),
+			daysProduced: days,
+		};
+	});
+	change(periods);
+	const history = {
+		...shared,
+		version: "0.2.0",
+		observationKind: "period-volume",
+		volumeUnit: "bbl",
+		derivedFrom: [
+			{
+				source: { id: "source.publisher", revision: "r1", uri: "urn:test:publisher", asOf: "2026-01-01T00:00:00Z" },
+				sha256: "a".repeat(64),
+				layout: { id: "fixture", revision: "r1" },
+			},
+		],
+		wells: wells.map(({ wellRef, evidenceKind }) => ({ wellRef, evidenceKind, periods, superseded: [] })),
+	};
+	const periodBasis = {
+		method: "volume-per-producing-day",
+		position: "middle-of-month",
+		minimumDaysProduced: 10,
+		maximumExcludedMonths: 2,
+	};
+	f.texts.set("history", JSON.stringify(history));
+	f.texts.set("basis", JSON.stringify({ ...f.basis, periodBasis }));
+	f.options.maxObservationAgeSeconds = 60 * 86400;
+	f.setUnits([{ field: "wells.periods.volume", unit: "bbl", origin: "operator-declared" }]);
+	f.bind();
+	return { service: new ProductionForecastService(f.options), history };
+}
+
+test("monthly volumes are forecast as declared, and the shut-in months reach the reviewer", async () => {
+	const f = forecastFixture();
+	const { service } = monthly(f, (periods) => {
+		periods[7] = { month: "2024-08", volume: 0, daysProduced: 0 };
+	});
+	const { calculation } = await service.calculate(ref, { id: "base", revision: "r1" }, who);
+	assert.equal(calculation.validation[0].trainingCount, 23, "one of 24 months gave no rate");
+	const { work, forecast } = await service.draft(ref, ["base"], "r1", who);
+	assert.deepEqual(forecast.periods?.[0].excluded, [{ month: "2024-08", reason: "shut_in" }]);
+	assert.match((work as WorkProduct).assumptions[0].statement, /1 months gave no rate and are listed/);
+	const { periods } = await service.inspect(ref, who);
+	assert.deepEqual([periods?.[0].firstMonth, periods?.[0].lastMonth], ["2024-01", "2025-12"]);
+});
+
+test("monthly volumes without the engineer's basis, or in another unit, are refused", async () => {
+	const f = forecastFixture();
+	const { service } = monthly(f);
+	f.setUnits([{ field: "wells.periods.volume", unit: "Mcf", origin: "operator-declared" }]);
+	await assert.rejects(service.inspect(ref, who), { code: "unit_mismatch" });
+	f.setUnits([{ field: "wells.periods.volume", unit: "bbl", origin: "operator-declared" }]);
+	f.texts.set("basis", JSON.stringify(f.basis));
+	f.bind();
+	await assert.rejects(service.inspect(ref, who), { code: "period_basis_missing" });
+});
+
+test("a recent file whose last month is over a year old is used only if the operator allows it", async () => {
+	const f = forecastFixture();
+	monthly(f);
+	const year = 365 * 86400;
+	const clock = () => new Date("2026-12-20T00:00:00Z");
+	const allowing = (maxObservationAgeSeconds: number) =>
+		new ProductionForecastService({ ...f.options, clock, maxSourceAgeSeconds: year, maxObservationAgeSeconds });
+	await assert.rejects(allowing(year).inspect(ref, who), { code: "stale_source" });
+	assert.equal((await allowing(2 * year).inspect(ref, who)).periods?.[0].lastMonth, "2025-12");
+	assert.throws(() => allowing(10 * year + 1), { code: "configuration" });
 });

@@ -47,6 +47,11 @@ access-token file and required event configuration. Tool identity/scopes and
 source authority are enforced separately on each request. Keep secrets and
 operator files outside the checkout with owner-only permissions.
 
+## Use published production data
+
+`node dist/import-production.js` makes a private history from the yearly files of a regulator or an operator.
+Colorado and the US Gulf are ready. See [import published production](docs/PRODUCTION_DATA.md).
+
 ## Review and limitations
 
 A separately enrolled human reviews exact sources, operating assumptions, work,

@@ -9,7 +9,11 @@ import {
 import { reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { calculateForecast, forecastContextSchema, type NumericMetric } from "./arps.js";
+import { periodBasisSchema, periodHistorySchema, ratesFromPeriods } from "./period-history.js";
+import { deny, ProductionForecastError } from "./production-error.js";
 import { generateTypeCurve } from "./type-curve.js";
+
+export { ProductionForecastError };
 
 export const forecastRefSchema = z
 	.object({ id: z.string().min(1).max(128), revision: z.string().min(1).max(128) })
@@ -37,8 +41,12 @@ const observationSchema = z
 		operation: z.literal("producing"),
 	})
 	.strict();
-/** Where a history file holds its rates. The source must declare their unit for exactly this field. */
-const RATE_FIELD = "wells.observations.rate";
+/** Ten years. Regulators publish a year of production long after it ended, and an older well can be an
+ * analog. The operator sets the limit for each task; there is no default. */
+export const MAX_OBSERVATION_AGE_SECONDS = 315_360_000;
+
+/** Where a history file holds its amounts. The source must declare their unit for exactly this field. */
+const UNIT_FIELDS = { "instantaneous-rate": "wells.observations.rate", "period-volume": "wells.periods.volume" };
 export const productionHistorySchema = z
 	.object({
 		...sourceBasis,
@@ -63,6 +71,8 @@ export const operatingBasisSchema = z
 		...sourceBasis,
 		wells: z.array(forecastRefSchema).min(1).max(64),
 		operatingBasis: label,
+		/** Required for monthly volumes, and only for them. */
+		periodBasis: periodBasisSchema.optional(),
 		limitations: z.array(label).min(1).max(32),
 	})
 	.strict();
@@ -84,6 +94,19 @@ export const forecastDefinitionSchema = z
 const assumptionsSchema = z
 	.object({ version: z.literal("0.1.0"), forecasts: z.array(forecastDefinitionSchema).min(1).max(100) })
 	.strict();
+const historySchema = z.discriminatedUnion("observationKind", [productionHistorySchema, periodHistorySchema]);
+
+/** Every history as dated rates. Monthly volumes become rates only as the engineer declared. */
+function datedRates(
+	reported: z.infer<typeof historySchema>,
+	basis: z.infer<typeof operatingBasisSchema>,
+): { history: z.infer<typeof productionHistorySchema>; periods?: ReturnType<typeof ratesFromPeriods>["periods"] } {
+	const { periodBasis } = basis;
+	if (reported.observationKind === "instantaneous-rate")
+		return periodBasis ? deny("basis_mismatch") : { history: reported };
+	return ratesFromPeriods(reported, periodBasis ?? deny("period_basis_missing"));
+}
+
 const configurationSchema = z
 	.object({
 		task: z.unknown(),
@@ -112,14 +135,6 @@ export interface ProductionForecastOptions {
 	maxObservationAgeSeconds: number;
 	clock?: () => Date;
 }
-export class ProductionForecastError extends Error {
-	constructor(public readonly code: string) {
-		super(`Production forecast blocked: ${code}`);
-	}
-}
-function deny(code: string): never {
-	throw new ProductionForecastError(code);
-}
 const same = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
 const sameRef = (a: { id: string; revision: string }, b: { id: string; revision: string }) =>
 	a.id === b.id && a.revision === b.revision;
@@ -129,11 +144,52 @@ const available = (value: number): NumericMetric =>
 		: { status: "unavailable", value: null, reason: "numeric_range" };
 const unavailable = (reason: string): NumericMetric => ({ status: "unavailable", value: null, reason });
 
+type History = z.infer<typeof productionHistorySchema>;
+type OperatingBasis = z.infer<typeof operatingBasisSchema>;
+
+/** The product, the history and the declared source must agree on one unit. */
+function checkUnits(reported: z.infer<typeof historySchema>, units: PluggableSourceArtifact["units"]): void {
+	const { observationKind, product, rateUnit } = reported;
+	const unit = observationKind === "period-volume" ? reported.volumeUnit : rateUnit;
+	const rate = observationKind === "period-volume" ? `${unit}/day` : unit;
+	const declared = { field: UNIT_FIELDS[observationKind], unit, origin: "operator-declared" };
+	const agrees = rate === rateUnit && (product === "oil") === (rateUnit === "bbl/day");
+	if (!agrees || !units.some((item) => same(item, declared))) deny("unit_mismatch");
+}
+
+/** The operating basis must be about exactly these wells, in the same units and time. */
+function checkSameBasis(history: History, basis: OperatingBasis): void {
+	for (const key of ["formation", "product", "rateUnit", "timeBasis", "timeConvention", "sourceGrain"] as const)
+		if (!same(history[key], basis[key])) deny("basis_mismatch");
+	const wells = history.wells.map(({ wellRef }) => wellRef);
+	const distinct = (refs: readonly { id: string }[]) => new Set(refs.map(({ id }) => id)).size === refs.length;
+	if (
+		!distinct(wells) ||
+		!distinct(basis.wells) ||
+		!same(wells.map(reviewJson).sort(), basis.wells.map(reviewJson).sort())
+	)
+		deny("well_identity_mismatch");
+}
+
+/** What the reviewer must know when the rates come from monthly volumes. */
+function periodStatement({
+	basis,
+	periods,
+}: Pick<ReturnType<typeof datedRates>, "periods"> & { basis: OperatingBasis }) {
+	if (!periods || !basis.periodBasis) return "";
+	const excluded = periods.reduce((sum, well) => sum + well.excluded.length, 0);
+	return ` Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least ${basis.periodBasis.minimumDaysProduced} producing days; ${excluded} months gave no rate and are listed.`;
+}
+
 /** Normalized source mapping and observed diagnostics. Numerical fitting/integration stays in #712's kernel. */
 export class ProductionForecastService {
 	constructor(private readonly options: ProductionForecastOptions) {
-		for (const seconds of [options.maxSourceAgeSeconds, options.maxObservationAgeSeconds])
-			if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > 31536000) deny("configuration");
+		const limits = [
+			[options.maxSourceAgeSeconds, 31_536_000],
+			[options.maxObservationAgeSeconds, MAX_OBSERVATION_AGE_SECONDS],
+		];
+		for (const [seconds, most] of limits)
+			if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > most) deny("configuration");
 		if ([options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function"))
 			deny("configuration");
 	}
@@ -220,24 +276,12 @@ export class ProductionForecastService {
 		}
 		const snapshot = (reference: { id: string; revision: string }) =>
 			snapshots.find((item) => sameRef(item.source.artifact, reference))!;
-		const history = productionHistorySchema.parse(JSON.parse(snapshot(config.historySourceRef).text));
+		const reported = historySchema.parse(JSON.parse(snapshot(config.historySourceRef).text));
 		const basis = operatingBasisSchema.parse(JSON.parse(snapshot(config.basisSourceRef).text));
+		const { history, periods } = datedRates(reported, basis);
 		const assumptions = assumptionsSchema.parse(JSON.parse(snapshot(config.assumptionsSourceRef).text));
-		for (const key of ["formation", "product", "rateUnit", "timeBasis", "timeConvention", "sourceGrain"] as const)
-			if (!same(history[key], basis[key])) deny("basis_mismatch");
-		if ((history.product === "oil") !== (history.rateUnit === "bbl/day")) deny("unit_mismatch");
-		if (
-			!snapshot(config.historySourceRef).source.units.some(
-				(unit) => unit.field === RATE_FIELD && unit.unit === history.rateUnit && unit.origin === "operator-declared",
-			)
-		)
-			deny("unit_mismatch");
-		if (
-			new Set(history.wells.map((well) => well.wellRef.id)).size !== history.wells.length ||
-			new Set(basis.wells.map((well) => well.id)).size !== basis.wells.length ||
-			!same(history.wells.map((well) => reviewJson(well.wellRef)).sort(), basis.wells.map(reviewJson).sort())
-		)
-			deny("well_identity_mismatch");
+		checkUnits(reported, snapshot(config.historySourceRef).source.units);
+		checkSameBasis(history, basis);
 		if (new Set(assumptions.forecasts.map((forecast) => forecast.id)).size !== assumptions.forecasts.length)
 			deny("duplicate_forecast");
 		for (const well of history.wells) {
@@ -262,7 +306,7 @@ export class ProductionForecastService {
 		}
 		if (!(await this.options.contentGuard(reviewJson(config)))) deny("unsafe_content");
 		await this.assertCurrent(config, signal);
-		return { config, snapshots, history, basis, assumptions };
+		return { config, snapshots, history, periods, basis, assumptions };
 	}
 	private context(
 		config: Awaited<ReturnType<ProductionForecastService["configuration"]>>,
@@ -409,6 +453,7 @@ export class ProductionForecastService {
 				sameRef(snapshot.source.artifact, packet.config.historySourceRef),
 			)!.source,
 			sourceArtifacts: packet.snapshots.map((snapshot) => snapshot.source),
+			...(packet.periods ? { periods: packet.periods } : {}),
 		};
 	}
 	private async deliver<T>(
@@ -483,7 +528,7 @@ export class ProductionForecastService {
 		const evidenceIds = packet.snapshots.map((item) => item.source.evidence.id);
 		const assumptions = forecasts.map((item) => ({
 			id: `${item.reference.id}.basis`,
-			statement: `Declared fixed-b Arps assumption b=${item.definition.bFactor}, fit until ${item.definition.fitUntil}, horizon ${item.definition.horizon} (${reviewJson(packet.history.timeBasis)}), daily-rate unit ${packet.history.rateUnit}, cutoff ${item.definition.economicLimitRate}. Operating basis: ${packet.basis.operatingBasis}. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification.`,
+			statement: `Declared fixed-b Arps assumption b=${item.definition.bFactor}, fit until ${item.definition.fitUntil}, horizon ${item.definition.horizon} (${reviewJson(packet.history.timeBasis)}), daily-rate unit ${packet.history.rateUnit}, cutoff ${item.definition.economicLimitRate}. Operating basis: ${packet.basis.operatingBasis}.${periodStatement(packet)} Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification.`,
 			evidenceIds,
 		}));
 		const blockers = forecasts
@@ -541,6 +586,7 @@ export class ProductionForecastService {
 			forecastIds: forecasts.map((item) => item.reference.id),
 			forecasts,
 			basis: packet.basis,
+			...(packet.periods ? { periods: packet.periods } : {}),
 			reviewStatus: "unreviewed",
 			authorizesReserves: false,
 		};

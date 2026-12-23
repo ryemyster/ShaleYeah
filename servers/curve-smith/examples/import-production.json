@@ -1,0 +1,149 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "production.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [],
+	"historyId": "evidence.history",
+	"historyFile": "/absolute/private/exports/history.json",
+	"evidenceKind": "observed",
+	"formation": "Niobrara",
+	"product": "oil",
+	"timeBasis": {
+		"unit": "month",
+		"daysPerUnit": 30.4375
+	},
+	"layout": {
+		"...": "the content of examples/layouts/us-co-ecmc-monthly.json"
+	},
+	"wells": [
+		{
+			"wellRef": {
+				"id": "api.05-123-45970",
+				"revision": "00-NBRR"
+			},
+			"key": {
+				"ApiCountyCode": "123",
+				"ApiSequenceNumber": "45970",
+				"ApiSidetrack": "00",
+				"FormationCode": "NBRR"
+			}
+		}
+	],
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.co",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "reservoir-engineer"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"delimited"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 16777216,
+				"maxAgeSeconds": 63072000,
+				"timeoutMs": 120000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://ecmc.state.co.us/documents/data/downloads/production/"
+				],
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": null,
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "reservoir-engineer"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "reservoir-engineer"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.co",
+			"sourceIds": [
+				"ecmc.2023"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2026-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "delimited",
+				"locator": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports.zip",
+				"jurisdiction": "US-CO",
+				"units": [
+					{
+						"field": "OilProduced",
+						"unit": "bbl",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "Public download from ECMC",
+				"licenseNotes": "No licence stated on the download page",
+				"evidence": {
+					"id": "ecmc.2023",
+					"uri": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports.zip",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2025-10-21T21:46:36Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

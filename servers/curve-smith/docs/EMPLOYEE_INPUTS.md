@@ -26,9 +26,11 @@ revision, usage policy and source identity. Required fields are defined in
   `well` source grain and `instantaneous-rate` observations. Each well declares
   a completion revision, origin, observed/synthetic evidence label and strictly
   increasing observation times with matching dates. Rates must be positive and
-  observations explicitly marked producing. Shut-ins, period totals and missing
-  observations need an explicitly qualified mapping before use; this path rejects
-  them rather than silently interpolating or dropping them.
+  observations explicitly marked producing.
+- A history can instead hold **monthly volumes** with producing days (version `0.2.0`,
+  `period-volume`), as regulators publish them. The operating basis then declares how a
+  month becomes a rate, and shut-in or missing months are listed. See
+  [import published production](PRODUCTION_DATA.md).
 - Operating basis repeats the exact formation, product, units, time basis and
   well/completion identities, and declares the operating assumptions and
   limitations. A lease or annual total cannot become a single-well monthly series.
@@ -67,7 +69,8 @@ The host-owned binding specifies:
 - `sourceOperations`: `read` lets the employee look at a source, `export` lets it use
   the source in a draft and a review. The enrolled local UID and subject are separate
   from model arguments. A caller needs the scopes `source:read` and `reservoir:read`.
-- `maxSourceAgeSeconds`, `maxObservationAgeSeconds`, a private state directory,
+- `maxSourceAgeSeconds` (at most one year), `maxObservationAgeSeconds` (the last month or
+  rate of a well, at most ten years), a private state directory,
   audit file, correlation IDs and secret files to exclude from content.
 - Optional review policy, enrolled reviewer and installed qualification config.
   Missing installed qualification cannot be replaced by claimed passing evals.

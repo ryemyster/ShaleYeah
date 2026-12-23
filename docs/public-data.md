@@ -1,0 +1,61 @@
+# Public data
+
+Open and government data that the agents can use, in one list, so that nobody researches a source twice.
+Add a source here when you have read the publisher's own page and tried a real file.
+
+Pages and terms change. Read them yourself, and write them into the source's usage policy and licence
+notes. Public does not mean verified, and a private data room has its own contract.
+
+## Monthly production
+
+Used by the Reservoir Engineer. The Economist, Risk Analyst and Research Analyst can use it later. Read on
+23 December 2026.
+
+| Source | One row is | Days produced | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- | --- |
+| [Colorado, ECMC](https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents) | A month of a well and formation, since 1999 | Yes | One CSV for each year, also zipped, with a data dictionary | Maintained as a public service for "regulators, legislators, operators, researchers and the general public". **No licence is stated** | **Now** |
+| [US Gulf, BSEE OGOR-A](https://www.data.bsee.gov/Main/OGOR-A.aspx) | A month of a well completion, since 1947 | Yes | One zipped text table for each year, without a header row. The columns are on a web page | "Some errors may exist"; not a legal document | **Now** |
+| [North Dakota, NDIC](https://www.dmr.nd.gov/oilgas/mprindex.asp) | A month of a well and pool | Yes | One Excel file for each month | No warranty, use at your own risk. No licence is stated | Next. It needs the Excel reader for whole rows |
+| [New Mexico, OCD](https://www.emnrd.nm.gov/ocd/ocd-data/statistics/) | A month of a well completion | Not confirmed | Full tables as zipped XML, monthly | Not confirmed | Next |
+| [Pennsylvania, DEP](https://greenport.pa.gov/ReportExtracts/OG/OilGasWellProdReport) | A month for unconventional wells, a **year** for conventional wells | Not confirmed | Export for a chosen period | Not confirmed | Next, unconventional wells only |
+| [Texas, RRC](https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/) | A month of a **lease** | Not checked | CSV dump of more than 25 GB, monthly | The [site policy](https://www.rrc.texas.gov/site-policies/) allows copying "for noncommercial use, as long as the content remains unaltered" | Not for well forecasts: a lease total is not a well's history |
+| Canada (Alberta, British Columbia, Saskatchewan) and the other US states | – | – | – | – | Wanted, not researched yet: [#1069](https://github.com/ryemyster/ShaleYeah/issues/1069) |
+
+**Measured on real files:**
+
+| File | Rows | Found |
+| --- | ---: | --- |
+| Colorado 2019 | 733,008 | No missing days, no negative volume, no volume without producing days, no month twice |
+| Colorado 2023, 2024 and 2025 together | 2,083,077 | **193,229 months are in two files,** because a file also holds late reports. The oil value differs in 2,087 of them and the gas value in 3,263, always with a later date in one of the two. The 2025 file ends with October 2025, apart from a few wells |
+| BSEE 2024 | 62,836 | No contradictions, no month twice |
+| North Dakota, August 2026 | 22,596 | 247 wells not reported (`NULL`), 43 volumes without producing days |
+
+**Live check on 23 December 2026:** `curve-smith` fetched three yearly files from each publisher, checked
+them and wrote the histories of three Niobrara wells and one Gulf completion. A second program, written
+separately, found the same values in all 129 months. The forecasts ran on them, with shut-in, partial and
+unreported months listed. This shows that the path works. No engineer has judged the wells or the forecasts.
+Fits with b above 0 mostly failed on the Colorado wells, see [#1068](https://github.com/ryemyster/ShaleYeah/issues/1068).
+
+To use one of these, see [import published production](../servers/curve-smith/docs/PRODUCTION_DATA.md).
+
+## Wells, geology and maps
+
+Used by the Geologist. Read on 22 December 2026, unless the last column says otherwise.
+
+| Source | What it has | How it is published | Terms, as the page states them |
+| --- | --- | --- | --- |
+| [Kansas Geological Survey](https://www.kgs.ku.edu/PRS/petroDB.html) | Wells, formation tops, well logs | Wells as CSV, KML, shapefile, GeoJSON, updated nightly. Tops as zipped text. Logs as LAS | None found. Its production page says that it does not certify completeness or accuracy |
+| [Oklahoma Corporation Commission](https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html) | Wells, incidents, orphaned wells | CSV and shapefile nightly, Excel weekly | None found on that page |
+| [Texas Railroad Commission](https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/) | Wellbores, permits, production | Mostly fixed-width ASCII or EBCDIC, with a manual for each. Nightly to monthly | Free of charge. The [site policy](https://www.rrc.texas.gov/site-policies/) allows copying for noncommercial use, unaltered |
+| [BSEE Data Center](https://www.data.bsee.gov/Main/RawData.aspx) | US offshore wells, surveys, paleontology, reserves | Zipped, quoted text tables | A working database that may contain errors; not a legal document |
+| [USGS State Geologic Map Compilation](https://doi.org/10.5066/P1A3DQZK) | Geologic maps of 48 states in one map | The 2026 release uses the USGS map schema, GeMS; its file types were not listed on the page. The [earlier release](https://www.sciencebase.gov/catalog/item/5888bf4fe4b05ccb964bab9d) has tables as CSV (1.5 MB), shapefiles (634 MB) and a File Geodatabase | [US public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits), except third-party material |
+| [USGS earthquakes](https://earthquake.usgs.gov/earthquakes/feed/) | Recent earthquakes | Atom and GeoJSON feeds | Same |
+| [USGS publications](https://pubs.usgs.gov/) | New reports | RSS feed | Same |
+| [Macrostrat](https://macrostrat.org/api/v2) | Rock columns, units and ages for North America and beyond | CSV, and GeoJSON if you ask for `format=geojson_bare` | CC BY 4.0 |
+| [Norwegian Offshore Directorate](https://factpages.sodir.no/) | Norwegian wells, stratigraphy, fields | Tables from its FactPages | Norwegian Licence for Open Government Data, except third-party material |
+| [EPSG Dataset](https://epsg.org/) | What each reference system code means | Web pages and downloads | Free, with IOGP's own terms; not for resale |
+| [Alaska Oil and Gas Conservation Commission](https://www.commerce.alaska.gov/web/aogcc/Data.aspx) | Wells and production | Microsoft Access, updated daily | **Not confirmed.** The page refuses automated reading; this comes from a search summary |
+| [USGS marine seismic archive (NAMSS)](https://walrus.wr.usgs.gov/namss/) | Offshore seismic surveys | SEG-Y | **Not confirmed.** From a search summary |
+
+No state agency was found that publishes permits as an RSS or Atom feed. They publish files, so
+check those files again when you need them.

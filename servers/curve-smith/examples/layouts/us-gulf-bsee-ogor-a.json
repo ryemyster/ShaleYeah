@@ -1,0 +1,15 @@
+{
+	"id": "us-gulf-bsee-ogor-a",
+	"revision": "r1",
+	"publisher": "US Bureau of Safety and Environmental Enforcement (BSEE): OGOR-A well production, delimited, without a header row",
+	"grain": "well-completion",
+	"key": ["column_9", "column_2", "column_16"],
+	"month": { "yearMonth": "column_3" },
+	"daysProduced": "column_4",
+	"volumes": {
+		"oil": { "column": "column_6", "unit": "bbl" },
+		"gas": { "column": "column_7", "unit": "Mcf" }
+	},
+	"acceptedOn": null,
+	"notReported": [""]
+}

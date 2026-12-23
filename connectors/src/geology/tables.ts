@@ -18,46 +18,80 @@ import { baseName, isZip, unzip } from "./zip.js";
 /** `relax_quotes` leaves the outer quotes on a value that holds quotes itself. */
 const unquoted = (value: string) => value.trim().replace(/^"(.*)"$/s, "$1");
 
+interface TableReader {
+	start(fields: string[], hasHeader: boolean): void;
+	row(values: (readonly [field: string, value: string])[]): void;
+}
+
 /** The rows are taken one by one while the text is read, so that only the text itself is held. */
-function delimitedLayer(name: string, bytes: Uint8Array, units: readonly SourceUnit[]): DatasetLayer {
+function eachRow(bytes: Uint8Array, reader: TableReader): void {
 	const content = decodeAgencyText(bytes);
-	const header = content.slice(0, content.search(/[\r\n]|$/));
-	const [delimiter] = [",", "\t", "|", ";"].sort((a, b) => header.split(b).length - header.split(a).length);
-	const first: Record<string, string>[] = [];
-	const ids = new Set<string>();
-	let names: string[] = [];
-	let layer: LayerBuilder | undefined;
+	const firstLine = content.slice(0, content.search(/[\r\n]|$/));
+	const [delimiter] = [",", "\t", "|", ";"].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length);
+	let names: string[] | undefined;
+	let rows = 0;
 	const take = (row: string[]) => {
-		if (!layer) {
-			names = row.map((field) => field.trim());
-			if (names.some((field) => !field || NUMBER.test(field))) invalid("the table needs a header row and data");
-			layer = new LayerBuilder(name, names);
-			return null;
+		if (!names) {
+			const fields = row.map(unquoted);
+			// Some agencies publish the column names on a web page only. A name is never a plain number.
+			const hasHeader = !fields.some((field) => NUMBER.test(field));
+			if (hasHeader && !fields.every(Boolean)) invalid("the table needs a header row and data");
+			names = hasHeader ? fields : fields.map((_, index) => `column_${index + 1}`);
+			reader.start(names, hasHeader);
+			if (hasHeader) return null;
 		}
-		const values = row.map((value, index) => [names[index], unquoted(value)] as const);
-		for (const [field, value] of values) if (LEADING_ZERO.test(value)) ids.add(field);
-		if (first.length < SAMPLE_ROWS) first.push(Object.fromEntries(values));
-		layer.add(values.map(([field, value]) => [field, scalar(value)] as const));
+		const fields = names;
+		reader.row(row.map((value, index) => [fields[index], unquoted(value)] as const));
+		rows++;
 		return null;
 	};
 	// Published files hold values such as "Mississippi "Chat"". A row that this splits wrongly has
 	// another number of columns, and the file is then refused.
 	const options = { bom: true, skip_empty_lines: true, max_record_size: 1_048_576, relax_quotes: true };
 	parse(content, { ...options, delimiter, on_record: take });
-	if (!layer || !first.length) return invalid("the table needs a header row and data");
-	// One ID with a leading zero makes the whole column text, so that IDs never look like amounts.
-	for (const field of ids) layer.keepText(field, first);
-	return layer.finish(units);
+	if (!rows) invalid("the table needs a header row and data");
 }
 
-/** Text tables with a header row, alone or several in one zip archive, as agencies publish them. */
+function delimitedLayer(name: string, bytes: Uint8Array, units: readonly SourceUnit[]): DatasetLayer {
+	const first: Record<string, string>[] = [];
+	const ids = new Set<string>();
+	let layer = new LayerBuilder(name);
+	let facts: Record<string, string> | undefined;
+	eachRow(bytes, {
+		start(fields, hasHeader) {
+			layer = new LayerBuilder(name, fields);
+			if (!hasHeader) facts = { header: "none: the first row holds numbers" };
+		},
+		row(values) {
+			for (const [field, value] of values) if (LEADING_ZERO.test(value)) ids.add(field);
+			if (first.length < SAMPLE_ROWS) first.push(Object.fromEntries(values));
+			layer.add(values.map(([field, value]) => [field, scalar(value)] as const));
+		},
+	});
+	// One ID with a leading zero makes the whole column text, so that IDs never look like amounts.
+	for (const field of ids) layer.keepText(field, first);
+	return layer.finish(units, undefined, { facts });
+}
+
+const isTable = (name: string) => /\.(csv|txt|tsv|dat)$/i.test(name);
+
+/** Every row of a text table, or of each table in a zip archive, with the values as they are written.
+ * For a role that needs the rows themselves. `delimitedFormat` only describes a table. */
+export function readTableRows(bytes: Uint8Array, take: (row: Record<string, string>) => void): void {
+	const tables = isZip(bytes)
+		? [...unzip(bytes)].filter(([name]) => isTable(name)).map(([, content]) => content)
+		: [bytes];
+	if (!tables.length) invalid("the archive holds no table");
+	for (const table of tables) eachRow(table, { start: () => {}, row: (values) => take(Object.fromEntries(values)) });
+}
+
+/** Text tables, alone or several in one zip archive, as agencies publish them. */
 export const delimitedFormat = datasetFormat(
 	"delimited",
 	{ id: "delimited-table", version: "0.1.0" },
 	(bytes, units) => {
 		if (!isZip(bytes)) return { kind: "table", title: null, layers: [delimitedLayer("table", bytes, units)] };
 		const files = [...unzip(bytes)];
-		const isTable = (name: string) => /\.(csv|txt|tsv|dat)$/i.test(name);
 		return {
 			kind: "table",
 			title: null,

@@ -9,7 +9,7 @@ import { geopackageFormat } from "./geopackage.js";
 import { geojsonFormat, kmlFormat } from "./maps.js";
 import { segyFormat } from "./segy.js";
 import { shapefileFormat } from "./shapefile.js";
-import { delimitedFormat, xlsxFormat } from "./tables.js";
+import { delimitedFormat, readTableRows, xlsxFormat } from "./tables.js";
 import { witsmlFormat } from "./witsml.js";
 
 export {
@@ -19,6 +19,7 @@ export {
 	geojsonFormat,
 	geopackageFormat,
 	kmlFormat,
+	readTableRows,
 	segyFormat,
 	shapefileFormat,
 	witsmlFormat,

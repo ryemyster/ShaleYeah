@@ -120,14 +120,15 @@ are separate composition choices governed by #568, #572 and #573.
 - **Required inputs:** Dated production with units and well identity, producing days/shut-ins, completion history, forecast horizon and approved assumptions. **Optional:** Reviewed geology, pressure/fluid measurements, model decks, analog wells and simulator outputs.
 - **Output and handoffs:** Forecast series, fit diagnostics, recovery estimates and scenario references to Economics, Risk and Development; requests for unresolved geological inputs to Geologist. EUR means estimated ultimate recovery, not a certified reserve classification.
 - **Own context:** Production revisions, allocation method, exclusion windows, fit parameters, analog selection, fluid/unit basis, scenario history and engineer feedback.
-- **Sources and hooks:** Internal CSV/model exports; permitted RRC data [S04](#s04-texas-rrc); versioned RESQML/PRODML [S08](#s08-energistics-interchange). OPM Flow [S13](#s13-optional-reservoir-simulation) is an optional simulation backend, not an MVP dependency or evidence of current simulation support.
+- **Sources and hooks:** Internal CSV/model exports; [monthly production](public-data.md#monthly-production) of Colorado and the US Gulf; versioned RESQML/PRODML [S08](#s08-energistics-interchange). OPM Flow [S13](#s13-optional-reservoir-simulation) is an optional simulation backend, not an MVP dependency or evidence of current simulation support.
 - **Configurable evaluation:** Recomputed forecast and recovery checks, fit residuals, held-out-period error, handling of shut-ins, uncertainty disclosure and analog relevance. Configure minimum history and error thresholds from reviewed role cases.
 - **Human decisions:** Engineer accepts method, calibration and forecast assumptions; qualified reviewers decide applicable reserve/resource treatment [S14](#s14-professional-reporting-references). The agent cannot certify reserves or change field controls.
 - **Unresolved validation:** Reservoir engineer chooses suitable methods, history windows and tolerances for each asset class, including unconventional behavior and sparse histories. Owner #681.
 
 The #681 implementation accepts three normalized JSON exports with explicit
-well/completion identity and instantaneous daily rates. Period totals, shut-ins,
-lease aggregates and vendor-native models need separately qualified mappings.
+well/completion identity and instantaneous daily rates. #855 adds monthly volumes
+with producing days, and an import from published files. Lease totals are refused,
+and vendor-native models need separately qualified mappings.
 Fixed-b training/holdout diagnostics, finite modeled volumes and independent
 synthetic references supply initial technical checks; uncertainty, field accuracy
 and reserves treatment remain unverified. See the [current input contract](../servers/curve-smith/docs/EMPLOYEE_INPUTS.md).
