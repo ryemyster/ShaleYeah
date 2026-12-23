@@ -15,10 +15,10 @@ test("independent build uses its installed compiler without invoking a package m
 		cpSync(compiler, path.join(directory, "node_modules/typescript"), { recursive: true });
 		// TypeScript 7 keeps the compiler itself in a package for each platform, next to its own.
 		const platform = `@typescript/typescript-${process.platform}-${process.arch}`;
-		cpSync(path.join(realpathSync(compiler), "..", platform), path.join(directory, "node_modules", platform), {
-			recursive: true,
-			dereference: true,
-		});
+		const installed = createRequire(path.join(realpathSync(compiler), "package.json")).resolve(
+			`${platform}/package.json`,
+		);
+		cpSync(path.dirname(installed), path.join(directory, "node_modules", platform), { recursive: true });
 		cpSync("scripts/build.mjs", path.join(directory, "scripts/build.mjs"));
 		writeFileSync(path.join(directory, "package.json"), '{"type":"module"}');
 		writeFileSync(

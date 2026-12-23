@@ -194,7 +194,7 @@ try {
 		JSON.stringify({
 			private: true,
 			type: "module",
-			devDependencies: { tsx: "4.21.0" },
+			devDependencies: { tsx: manifest.devDependencies.tsx },
 			dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
