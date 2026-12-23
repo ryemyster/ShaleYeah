@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #834: add `production` with `scorecards`, `gate`, `alerts`, `judge_sampled` and `validate_record`, and the record schema `production-records-0.1.0`. It has no storage and no new dependency.
+
 - #813: the `geologist.tool_boundary` registry accepts only `analyze_geowiz_formation`, `assess_geowiz_quality` and `process_geowiz_well_logs`; a profile cannot expect a call to a removed Geologist tool.
 
 - #690: Register Investment actual-output parsing, installed qualification and fifteen mandatory common/role gates. Independently check supplied numerical/mandate consistency, original specialist review/scope/hashes, dissent, citations and authority; keep the initial 42 case judgments unchanged and add the common provenance control in documented R2.

@@ -24,6 +24,20 @@ async function readPrivate(file) {
 	}
 }
 
+async function writeNew(file, value) {
+	const handle = await fs.open(
+		file,
+		constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+		0o600,
+	);
+	try {
+		await handle.writeFile(`${JSON.stringify(value, null, 2)}\n`);
+		await handle.sync();
+	} finally {
+		await handle.close();
+	}
+}
+
 // This command is for the enrolled OS operator, never a model tool or public HTTP route.
 let binding;
 try {
@@ -32,19 +46,14 @@ try {
 	const reviewer = await binding.reviewer();
 	if (command === "purge" && reviewId === undefined && args.length === 0) {
 		console.log(JSON.stringify({ purged: await binding.workflow.purgeExpired(reviewer) }));
+	} else if (command === "outcomes" && reviewId && args.length === 0) {
+		// The only argument is the new file: this covers every review of the configured task.
+		const outcomes = await binding.workflow.outcomes(reviewer);
+		await writeNew(reviewId, outcomes);
+		console.log(JSON.stringify({ reviews: outcomes.reviews.length }));
 	} else if (command === "inspect" && args.length === 1) {
 		const packet = await binding.workflow.inspect(reviewId, reviewer);
-		const handle = await fs.open(
-			args[0],
-			constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
-			0o600,
-		);
-		try {
-			await handle.writeFile(`${JSON.stringify(packet, null, 2)}\n`);
-			await handle.sync();
-		} finally {
-			await handle.close();
-		}
+		await writeNew(args[0], packet);
 		console.log(JSON.stringify({ reviewId: packet.reviewId, packetDigest: packet.packetDigest, state: packet.state }));
 	} else if (command === "decide" && [3, 4].includes(args.length)) {
 		const [packetDigest, decision, reasonFile, measurementsFile] = args;
@@ -54,7 +63,7 @@ try {
 		console.log(JSON.stringify({ reviewId: result.reviewId, state: result.state }));
 	} else {
 		throw new Error(
-			"Use inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE or decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes PRIVATE_REASON_FILE",
+			"Use inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE, outcomes NEW_PRIVATE_FILE or decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes PRIVATE_REASON_FILE",
 		);
 	}
 } catch {

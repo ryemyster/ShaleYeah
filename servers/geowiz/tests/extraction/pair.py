@@ -25,6 +25,8 @@ from app.working_context import ContextCatalog
 from google.adk.models.llm_request import LlmRequest
 from shaleyeah_contracts import ContractValidationError
 from shaleyeah_employee.memory import load_employee_memory
+from shaleyeah_employee.scorecards import ScorecardStore
+from shaleyeah_evaluations.production import gate, scorecards
 from shaleyeah_mcp import (
     FileBearerCredential,
     MCPClientConfig,
@@ -123,6 +125,28 @@ async def recalled_by_a_later_task(private, packet_file, open_task, usage_policy
     finally:
         await catalog.close()
         memory.close()
+
+
+def scored_by_version(private, reviews_file, observed):
+    """The review system's export and the employee's own record meet by the exact context."""
+    now = datetime.now(UTC)
+    run = {
+        "version": "0.1.0", "kind": "production-run", "id": "turn.fixture", **observed,
+        "mode": "conversational", "status": "completed",
+        "startedAt": now.isoformat(), "endedAt": now.isoformat(),
+    }
+    store = ScorecardStore(private / "scores", observed["scope"]["customerId"])
+    store.record(outcomes=json.loads(reviews_file.read_text()), runs=[run])
+    policy = {
+        "version": "0.1.0", "kind": "scorecard-policy", "id": "policy.fixture", "revision": "r1",
+        "windowDays": 1, "minDecisions": 5, "maxUnattributedShare": 0, "judgeShare": 0,
+        "limits": {"approvalRate": {"bound": 0.8, "mayWorsenBy": None}},
+    }
+    later = now + timedelta(minutes=5)
+    [card] = scorecards(store.records(), policy=policy, now=later)
+    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.0"], card
+    assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
+    store.close()
 
 
 async def native_composition_probe(
@@ -620,6 +644,7 @@ async def main():
                 )
                 assert result["status"] == "ready" and len(calls) == 3, result
                 manifest = result["context"]["manifest"]
+                observed = runtime.observed()
                 # The review below accepts a draft that was made with a skill, and lists the skill.
                 assert [ref["id"] for ref in manifest["workingArtifactRefs"]] == [
                     "skill.formation-analysis"
@@ -804,6 +829,11 @@ async def main():
                     await recalled_by_a_later_task(
                         private, approved_file, open_task, source["evidence"]["usagePolicy"], scope
                     )
+                    reviews_file = private / "reviews.json"
+                    await command(
+                        "node", INSTALLED / "examples/review.mjs", "outcomes", reviews_file, env=cli_env
+                    )
+                    scored_by_version(private, reviews_file, observed)
                     # A separate employee implementation uses the same protected
                     # tools and business/review records, with no ADK installation.
                     charter = copy.deepcopy(records["charter"])

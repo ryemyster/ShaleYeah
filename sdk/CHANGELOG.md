@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #834: add `EmployeeReviewWorkflow.outcomes`, which gives an enrolled reviewer the state, decision, times and measurements of every review, without content. It still knows the decisions after `purgeExpired`.
+
 - #820: the shared review workflow accepts a draft whose context lists skills or earlier conversation turns, and shows them to the reviewer. New helper `draftRefs` returns the working records that a draft may rest on.
 
 - #1024: an OpenAI-compatible server that refuses JSON-schema output gives the error code `capability` instead of `provider`.

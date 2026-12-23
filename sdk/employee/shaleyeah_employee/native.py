@@ -19,8 +19,8 @@ from google.adk.sessions.base_session_service import GetSessionConfig, ListSessi
 from google.genai import types
 from shaleyeah_mcp import MCPClientError
 
-from .context import ContextError, _guard, canonical, private_file
-from .events import EmployeeEvents
+from .context import SKILL_PREFIX, ContextError, _guard, canonical, private_file
+from .events import EmployeeEvents, skill_references
 from .models import (
     ConfiguredModel,
     ModelProviderError,
@@ -210,7 +210,7 @@ class EmployeeRuntime:
             EmployeeEvents(events, config.agent) if events else None,
         )
         self._running, self._packet, self._count_calls = False, None, 0
-        self._sealed_request = None
+        self._sealed_request, self._manifests = None, []
         if any(
             profile["owner"] != {key: catalog.scope[key] for key in ("customerId", "employeeId")}
             for profile in (config.agent, config.synthesis)
@@ -320,6 +320,7 @@ class EmployeeRuntime:
         ]
         packet = await self.catalog.assemble(prepared, self._count, skills)
         self._packet = packet
+        self._manifests.append(packet["manifest"])
         await self.catalog.record_selection(packet)
         if self._events:
             await self._events.record_context(packet["manifest"])
@@ -414,7 +415,7 @@ class EmployeeRuntime:
             raise ContextError("writer_unavailable")
         self._running = True
         self._packet, self._count_calls = None, 0
-        self._sealed_request = None
+        self._sealed_request, self._manifests = None, []
         try:
             await self.catalog._authorize("assemble")
             if not isinstance(text, str) or not text.strip():
@@ -455,6 +456,25 @@ class EmployeeRuntime:
             return {"status": "blocked", "code": error.code, "context": self._packet, "events": []}
         finally:
             self._running = False
+
+    def observed(self):
+        """What the last turn really used, for a host that keeps production records. It names the
+        model, the skills and each context by identity, and holds no text."""
+        profile = self.config.agent
+        skills = {ref["id"]: ref for manifest in self._manifests for ref in skill_references(manifest)}
+        return {
+            "scope": copy.deepcopy(self.catalog.scope),
+            "model": {
+                "provider": profile["provider"],
+                "id": profile["model"],
+                "revision": profile["modelRevision"],
+            },
+            "skills": [
+                {"id": id.removeprefix(SKILL_PREFIX), "revision": ref["revision"]}
+                for id, ref in sorted(skills.items())
+            ],
+            "contextRefs": [{"id": item["id"], "revision": item["revision"]} for item in self._manifests],
+        }
 
     async def delete(self, ref):
         await self.catalog._authorize("delete")

@@ -191,6 +191,10 @@ purge and sealed full-input byte/token gates. Reviewed findings can outlive a ta
 Geologist is the first to use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
+[Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
+faults per employee, model and skill version, from content-free local records. Too little evidence
+is never a pass. The Geologist and Geowiz are the first to supply them.
+
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
 [evaluation package](../evaluations/README.md); portable run results and reference
 promotion gates from #577 are implemented. Fleet qualification is accepted in #691. Each role needs

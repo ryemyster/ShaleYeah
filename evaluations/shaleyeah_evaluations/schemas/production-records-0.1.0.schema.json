@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaleyeah.org/schemas/production-records/0.1.0",
+  "title": "Content-free records of an employee's production work",
+  "oneOf": [
+    { "$ref": "#/$defs/run" },
+    { "$ref": "#/$defs/reviewOutcomes" },
+    { "$ref": "#/$defs/defect" },
+    { "$ref": "#/$defs/policy" }
+  ],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "time": { "type": "string", "format": "date-time", "maxLength": 40 },
+    "ref": {
+      "type": "object",
+      "properties": { "id": { "$ref": "#/$defs/text" }, "revision": { "$ref": "#/$defs/text" } },
+      "required": ["id", "revision"],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "customerId": { "$ref": "#/$defs/text" },
+        "assetId": { "$ref": "#/$defs/text" },
+        "taskId": { "$ref": "#/$defs/text" },
+        "employeeId": { "$ref": "#/$defs/text" }
+      },
+      "required": ["customerId", "assetId", "taskId", "employeeId"],
+      "additionalProperties": false
+    },
+    "run": {
+      "description": "One finished turn, as the host that started it observed it",
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "production-run" },
+        "id": { "$ref": "#/$defs/text" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "mode": { "enum": ["conversational", "autonomous", "delegated"] },
+        "status": { "$ref": "#/$defs/text" },
+        "startedAt": { "$ref": "#/$defs/time" },
+        "endedAt": { "$ref": "#/$defs/time" },
+        "model": {
+          "type": "object",
+          "properties": {
+            "provider": { "$ref": "#/$defs/text" },
+            "id": { "$ref": "#/$defs/text" },
+            "revision": { "$ref": "#/$defs/text" }
+          },
+          "required": ["provider", "id", "revision"],
+          "additionalProperties": false
+        },
+        "skills": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "maxItems": 16 },
+        "contextRefs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "maxItems": 128 }
+      },
+      "required": [
+        "version", "kind", "id", "scope", "mode", "status",
+        "startedAt", "endedAt", "model", "skills", "contextRefs"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "reviewId": { "$ref": "#/$defs/text" },
+        "state": {
+          "enum": [
+            "awaiting-review", "changes-requested", "approved", "completed", "rejected", "superseded", "expired"
+          ]
+        },
+        "expiresAt": { "$ref": "#/$defs/time" },
+        "requestedAt": { "oneOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }] },
+        "workRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "contextRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "decision": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "properties": {
+                "status": { "enum": ["approved", "rejected", "revision-requested"] },
+                "decidedAt": { "$ref": "#/$defs/time" },
+                "measurements": {
+                  "type": "object",
+                  "properties": {
+                    "humanReviewSeconds": { "type": "number", "minimum": 0 },
+                    "corrections": { "type": "integer", "minimum": 0 },
+                    "reworkCount": { "type": "integer", "minimum": 0 }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["status", "decidedAt", "measurements"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["reviewId", "state", "expiresAt", "requestedAt", "workRef", "contextRef", "decision"],
+      "additionalProperties": false
+    },
+    "reviewOutcomes": {
+      "description": "Every review of one task, as the review system recorded it",
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "review-outcomes" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" }, "maxItems": 10000 }
+      },
+      "required": ["version", "kind", "scope", "reviews"],
+      "additionalProperties": false
+    },
+    "defect": {
+      "description": "A fault that a person found in work after it was approved",
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "escaped-defect" },
+        "id": { "$ref": "#/$defs/text" },
+        "customerId": { "$ref": "#/$defs/text" },
+        "workRef": { "$ref": "#/$defs/ref" },
+        "foundAt": { "$ref": "#/$defs/time" },
+        "reportedBy": { "$ref": "#/$defs/text" }
+      },
+      "required": ["version", "kind", "id", "customerId", "workRef", "foundAt", "reportedBy"],
+      "additionalProperties": false
+    },
+    "limit": {
+      "type": "object",
+      "properties": {
+        "bound": { "type": ["number", "null"], "minimum": 0 },
+        "mayWorsenBy": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "required": ["bound", "mayWorsenBy"],
+      "additionalProperties": false
+    },
+    "policy": {
+      "description": "What an owner accepts from an employee, and how much evidence that needs",
+      "type": "object",
+      "properties": {
+        "version": { "const": "0.1.0" },
+        "kind": { "const": "scorecard-policy" },
+        "id": { "$ref": "#/$defs/text" },
+        "revision": { "$ref": "#/$defs/text" },
+        "windowDays": { "type": "integer", "minimum": 1, "maximum": 3650 },
+        "minDecisions": { "type": "integer", "minimum": 5, "maximum": 100000 },
+        "maxUnattributedShare": { "type": "number", "minimum": 0, "maximum": 1 },
+        "judgeShare": { "type": "number", "minimum": 0, "maximum": 1 },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "approvalRate": { "$ref": "#/$defs/limit" },
+            "evaluationPassRate": { "$ref": "#/$defs/limit" },
+            "meanRework": { "$ref": "#/$defs/limit" },
+            "medianReviewSeconds": { "$ref": "#/$defs/limit" },
+            "escapedDefectRate": { "$ref": "#/$defs/limit" }
+          },
+          "required": ["approvalRate"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version", "kind", "id", "revision", "windowDays", "minDecisions",
+        "maxUnattributedShare", "judgeShare", "limits"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

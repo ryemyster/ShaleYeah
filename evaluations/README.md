@@ -99,6 +99,13 @@ profiles, scopes, tasks or trace/runtime revisions. Missing metrics/judges remai
 pending; critical failures remain failed; configured review failures request
 review. Synthetic judge scores in arithmetic tests are not live judge evidence.
 
+## Score real work over time
+
+The profiles above grade frozen cases. `production` scores work that people really reviewed, per
+employee, model and skill version: approval, rework, review time and faults found later. Its gate
+answers `insufficient_evidence` instead of guessing. It reads content-free records and stores
+nothing; `shaleyeah_employee.scorecards` keeps them. See [scorecards](docs/scorecards.md).
+
 ## Versions, hashes and migration
 
 Package, schema and registry versions are separate. Package 0.3.0 accepts the

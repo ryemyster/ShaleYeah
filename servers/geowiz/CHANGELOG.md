@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #834: add `review.mjs outcomes NEW_FILE`, a content-free export of every review for scorecards.
+
 - #823: a draft may list earlier findings that the Geologist remembers, and the reviewer sees them. Findings shared by another employee are still refused. The review guide explains how to keep an approved finding for later tasks.
 
 - #823: the container check gives source reads 30 seconds, and names the refusals Geowiz recorded when an employee step fails. One slow disk flush could exceed the previous second and block an approved save. No change to the server.

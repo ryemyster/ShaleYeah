@@ -106,6 +106,11 @@ from. Your reviewer chooses each one, and can make the Geologist forget it.
 Follow [let an employee remember approved work](../../sdk/employee/docs/MEMORY.md), and set
 `GEOLOGIST_MEMORY_CONFIG_FILE` when you start the service.
 
+### See how the Geologist does over time
+
+[Scorecards](../../evaluations/docs/scorecards.md) show how often your reviewer approves its work,
+how much rework it needs, and whether that changes with a new model or skill.
+
 ## I want to connect this to Claude Desktop
 
 This connects Geowiz's tools, not the Geologist. Your chat client's own model then uses them.

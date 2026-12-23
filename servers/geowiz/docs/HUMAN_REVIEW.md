@@ -163,6 +163,15 @@ again after the decision and keep the packet with the employee's
 [memory command](../../../sdk/employee/docs/MEMORY.md#keep-a-finding). This is the reviewer's
 separate choice; approving a finding does not do it.
 
+To see how the Geologist does over time, export what happened to every review of this task.
+The file has identities, times and your measurements, and no findings or reasons. Export it
+before you run the cleanup below, then follow [scorecards](../../../evaluations/docs/scorecards.md).
+
+```bash
+GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+  node examples/review.mjs outcomes /absolute/private/reviews.json
+```
+
 Expired content is inaccessible. Run the operator cleanup periodically:
 
 ```bash

@@ -519,6 +519,72 @@ test("a draft may list a finding this employee remembers, and nothing another em
 	}
 });
 
+test("the reviewer can export what happened to every review, without any content", async () => {
+	const f = await reviewFixture();
+	const revised = (revision: string) => {
+		const candidate = structuredClone(f.candidate);
+		candidate.work.artifact = { ...candidate.work.artifact, revision };
+		candidate.context.revision = `context-${revision}`;
+		return candidate;
+	};
+	try {
+		const first = await f.workflow.prepare(revised("r1"), f.requester, null);
+		await f.workflow.decide(first.reviewId, first.packetDigest, "request_changes", "Wrong depth unit", f.reviewer, {
+			humanReviewSeconds: 40,
+			corrections: 2,
+		});
+		const second = await f.workflow.prepare(revised("r2"), f.requester, first.packetDigest);
+		await f.workflow.decide(second.reviewId, second.packetDigest, "approve", "Looks right", f.reviewer);
+		const third = await f.workflow.prepare(revised("r3"), f.requester, second.packetDigest);
+
+		await assert.rejects(f.workflow.outcomes(f.requester), (error: ReviewError) => error.code === "authority_denied");
+		const exported = await f.workflow.outcomes(f.reviewer);
+		assert.equal(exported.kind, "review-outcomes");
+		assert.deepEqual(exported.scope, f.config.scope);
+		assert.deepEqual(
+			exported.reviews.map(({ reviewId, state, workRef, contextRef, decision }) => [
+				reviewId,
+				state,
+				workRef?.revision,
+				contextRef?.revision,
+				decision?.status ?? null,
+				decision?.measurements ?? null,
+			]),
+			[
+				[
+					first.reviewId,
+					"superseded",
+					"r1",
+					"context-r1",
+					"revision-requested",
+					{ humanReviewSeconds: 40, corrections: 2, reworkCount: 0 },
+				],
+				[second.reviewId, "superseded", "r2", "context-r2", "approved", { reworkCount: 1 }],
+				[third.reviewId, "awaiting-review", "r3", "context-r3", null, null],
+			],
+		);
+		const text = JSON.stringify(exported);
+		for (const content of ["Wrong depth unit", "Observed LAS", "Review actual inputs", "grant."])
+			assert.ok(!text.includes(content), content);
+
+		// Cleanup erases the packets. The decisions stay countable.
+		f.advance(7200);
+		f.policy.expiresAt = new Date(Date.now() + 9_000_000).toISOString();
+		await f.workflow.purgeExpired(f.reviewer);
+		const after = await f.workflow.outcomes(f.reviewer);
+		assert.deepEqual(
+			after.reviews.map(({ state, workRef, decision }) => [state, workRef, decision?.status ?? null]),
+			[
+				["expired", null, "revision-requested"],
+				["expired", null, "approved"],
+				["expired", null, null],
+			],
+		);
+	} finally {
+		f.close();
+	}
+});
+
 test("required gates, immutable action fields, store limits and retention cleanup stay fail closed", async () => {
 	const f = await reviewFixture();
 	try {
