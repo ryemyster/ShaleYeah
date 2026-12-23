@@ -103,6 +103,12 @@ reviewer approved and chose to keep. `ContextCatalog.use_memory` lets a task rec
 the same budget and source checks as its own evidence. The employee cannot add or change a
 memory. See [let an employee remember approved work](docs/MEMORY.md).
 
+## Keep production scorecards
+
+The service records which model and skills each turn used. `scorecards.ScorecardStore` joins that
+with the review system's decisions, privately and without content, and its command shows trends,
+alerts and gate results. See [scorecards](../../evaluations/docs/scorecards.md).
+
 ## Install and test
 
 From this directory in the authoring workspace:

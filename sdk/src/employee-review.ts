@@ -11,7 +11,7 @@ import {
 	validateContract,
 	type WorkProduct,
 } from "@shaleyeah/contracts";
-import { redactEvent } from "@shaleyeah/contracts/events";
+import { type EmployeeEvent, redactEvent } from "@shaleyeah/contracts/events";
 import { z } from "zod";
 
 const id = z
@@ -822,6 +822,51 @@ export class EmployeeReviewWorkflow {
 			this.db.exec("VACUUM");
 			return count;
 		});
+	}
+	/**
+	 * What happened to every review of this task, for scorecards. It holds identities, times and
+	 * the reviewer's measurements, and no work, reason or source. Decisions come from the audit
+	 * events, so they outlive the packets that `purgeExpired` erases.
+	 */
+	async outcomes(reviewer: ReviewPrincipal) {
+		return this.guarded("outcomes", reviewer, async () => {
+			const policy = parseEmployeeReviewPolicy(await this.options.currentPolicy(), this.role);
+			this.identity(reviewer, policy, true);
+			return this.transaction("outcomes", () => {
+				this.audit("outcomes", "allowed", reviewer);
+				const rows = this.db
+					.prepare("SELECT * FROM reviews WHERE namespace=? ORDER BY rowid")
+					.all(this.namespace(policy)) as unknown as Row[];
+				return {
+					version: "0.1.0" as const,
+					kind: "review-outcomes" as const,
+					scope: policy.task.scope,
+					reviews: rows.map((row) => this.outcome(row)),
+				};
+			});
+		});
+	}
+	private outcome(row: Row) {
+		const packet = row.packet ? this.packet(row) : undefined;
+		const found = this.db
+			.prepare(
+				"SELECT body FROM audit WHERE json_extract(body,'$.eventType')='review' AND json_extract(body,'$.streamId')=?",
+			)
+			.get(row.id);
+		const event = found ? (JSON.parse(found.body as string) as EmployeeEvent) : undefined;
+		const ref = (record?: { id: string; revision: string }) =>
+			record ? { id: record.id, revision: record.revision } : null;
+		return {
+			reviewId: row.id,
+			state: row.state,
+			expiresAt: row.expires,
+			requestedAt: packet?.request.createdAt ?? null,
+			workRef: ref(packet?.work.artifact),
+			contextRef: ref(packet?.context),
+			decision: event
+				? { status: event.status, decidedAt: event.observedAt, measurements: event.measurements ?? {} }
+				: null,
+		};
 	}
 	findingCount() {
 		this.storage();

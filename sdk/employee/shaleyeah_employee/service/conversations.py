@@ -17,6 +17,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+from shaleyeah_evaluations import EvaluationError
+from shaleyeah_evaluations.production import validate_record
+
+from ..audit import open_log
 from ..context import ContextCatalog, ContextError
 from ..native import EmployeeRuntime
 from .ledger import TurnLedger
@@ -96,6 +100,7 @@ class EmployeeService:
         self._max_running, self._turn_seconds = max_running, turn_seconds
         try:
             self._ledger = TurnLedger(directory)
+            self._runs = open_log(Path(directory) / "runs.jsonl")
         except (ContextError, OSError):
             raise ServiceError("unavailable") from None
         self._active: dict[str, _Running] = {}
@@ -253,6 +258,7 @@ class EmployeeService:
 
     async def _run(self, running: _Running, caller: Caller, task_id: str, text: str) -> None:
         result = {"status": "failed", "code": "internal_error", "turnRef": None}
+        observed = None
         try:
             async with asyncio.timeout(self._turn_seconds):
                 runtime = await self.host.open(task_id)
@@ -261,6 +267,7 @@ class EmployeeService:
                         text, subject_id=caller.subject_id, on_progress=running.publish
                     )
                 finally:
+                    observed = runtime.observed()
                     await runtime.close()
         except asyncio.CancelledError:
             status = "interrupted" if self._closing else "cancelled"
@@ -273,7 +280,7 @@ class EmployeeService:
             # The type is enough to find the cause; a message could hold a path or a key.
             logger.error("Employee turn failed: %s", type(error).__name__)
         running.working = False
-        await self._settle(running, caller, task_id, result)
+        await self._settle(running, caller, task_id, {**result, "observed": observed})
 
     async def _settle(self, running: _Running, caller: Caller, task_id: str, result: dict) -> None:
         """Record how the turn ended and tell everyone who follows it, whatever else fails."""
@@ -283,6 +290,7 @@ class EmployeeService:
             turn = self._ledger.finish(
                 running.turn_id, result["status"], result["code"], result["turnRef"]
             )
+            self._keep_run(turn, result["observed"])
             ended = await self._view(turn)
         except sqlite3.Error:
             logger.error("The end of a turn could not be recorded")
@@ -294,6 +302,21 @@ class EmployeeService:
                 taskId=task_id, turnId=running.turn_id, code=ended["code"],
             )
         await running.publish({"type": "done", "turn": ended})
+
+    def _keep_run(self, turn: dict[str, Any], observed: dict[str, Any] | None) -> None:
+        """Record which model and skills a turn used, so that reviewed work can be scored by
+        version. Without it, that work counts as unattributed; it never blocks the turn."""
+        if observed is None:
+            return
+        run = {
+            "version": "0.1.0", "kind": "production-run", "id": turn["turnId"], **observed,
+            "mode": "conversational", "status": turn["status"],
+            "startedAt": turn["startedAt"], "endedAt": turn["endedAt"],
+        }
+        try:
+            self._runs(validate_record(run, "production-run"))
+        except (OSError, EvaluationError):
+            logger.error("The run of a turn could not be recorded")
 
     async def _view(self, turn: dict[str, Any]) -> dict[str, Any]:
         """A turn as the caller may see it now. The answer is read back from the context

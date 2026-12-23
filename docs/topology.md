@@ -250,7 +250,8 @@ Capability-first routing is a layer over the primary mode.
 The shared services above describe contracts, not mandatory central infrastructure.
 Context is scoped by customer, asset, task and employee; sharing needs access
 checks and reviewed promotion. Work that a reviewer kept can reach an employee's later tasks
-through its [memory](../sdk/employee/docs/MEMORY.md). Vector retrieval and warehouses are optional.
+through its [memory](../sdk/employee/docs/MEMORY.md). [Scorecards](../evaluations/docs/scorecards.md) follow
+each model and skill version on work that people reviewed. Vector retrieval and warehouses are optional.
 Employee evaluations and trust checks work without a coordinator.
 
 ## What Must Stay Independent
