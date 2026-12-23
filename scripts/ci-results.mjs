@@ -10,6 +10,22 @@ const positive = (value) => Number.isSafeInteger(value) && value > 0;
 const sha256 = (value) => typeof value === 'string' && /^sha256:[a-f0-9]{64}$/.test(value);
 const fail = (reason) => { throw new Error(reason); };
 
+/**
+ * The attempt whose artifacts belong to this job. "Re-run failed jobs" starts a new attempt and lists the
+ * jobs that did not run again with their first times, so an earlier attempt counts only when the artifact
+ * was made while exactly this job ran.
+ */
+function evidenceAttempt({ artifacts, prefix, runId, runAttempt, job }) {
+  if (artifacts.some((artifact) => artifact.name === `${prefix}-${runId}-${runAttempt}`)) return runAttempt;
+  const [start, end] = [Date.parse(job?.started_at), Date.parse(job?.completed_at)];
+  for (let attempt = runAttempt - 1; attempt > 0; attempt--) {
+    const made = artifacts.filter((artifact) => artifact.name === `${prefix}-${runId}-${attempt}`)
+      .map((artifact) => Date.parse(artifact.created_at));
+    if (made.length === 1 && made[0] >= start && made[0] <= end) return attempt;
+  }
+  return runAttempt;
+}
+
 /** Job outcomes and artifact metadata, not a second evaluator or a professional accuracy score. */
 export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repository, runId, runAttempt, codeRevision }) {
   validatePlan(plan);
@@ -35,13 +51,14 @@ export function buildResultMatrix({ plan, inventory, run, jobs, artifacts, repos
     // The extraction artifact comes from the end-to-end part only.
     const expected = unit.artifactPrefixes.filter((prefix) => selected && (endToEnd || prefix !== 'reference-extraction'));
     for (const prefix of expected) {
-      const name = `${prefix}-${runId}-${runAttempt}`;
+      const attempt = evidenceAttempt({ artifacts, prefix, runId, runAttempt, job });
+      const name = `${prefix}-${runId}-${attempt}`;
       const found = artifacts.filter((artifact) => artifact.name === name);
       const artifact = found.length === 1 ? found[0] : null;
       if (!artifact || !positive(artifact.id) || artifact.expired !== false || !positive(artifact.size_in_bytes) ||
           !sha256(artifact.digest) || artifact.workflow_run?.id !== runId || artifact.workflow_run.head_sha !== run.head_sha)
         problems.push(`missing_or_invalid_artifact:${name}`);
-      else evidence.push({ id: artifact.id, name, digest: artifact.digest, sizeBytes: artifact.size_in_bytes,
+      else evidence.push({ id: artifact.id, name, attempt, digest: artifact.digest, sizeBytes: artifact.size_in_bytes,
         url: `https://github.com/${repository}/actions/runs/${runId}/artifacts/${artifact.id}` });
     }
     return { unit: unit.unit, roleId: unit.roleId, selected, endToEnd,

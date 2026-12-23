@@ -2,7 +2,7 @@
 ARG NODE_IMAGE=node:26-bookworm-slim
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 FROM ${NODE_IMAGE} AS node
-RUN mkdir /node-libs && cp -L /usr/lib/*-linux-gnu/libstdc++.so.6 /node-libs/
+RUN mkdir /node-libs && cp -L /usr/lib/*-linux-gnu/libstdc++.so.6 /usr/lib/*-linux-gnu/libatomic.so.1 /node-libs/
 WORKDIR /opt/reference/tool
 COPY npm/ /opt/reference/npm/
 COPY tool/package.json tool/package-lock.json ./

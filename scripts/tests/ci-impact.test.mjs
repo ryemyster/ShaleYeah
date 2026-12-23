@@ -129,7 +129,7 @@ for (const [file, checks, e2e] of [
   });
 }
 
-for (const file of ['.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs',
+for (const file of ['.github/actions/install-uv/action.yml', '.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs',
   'scripts/ci-gates.mjs', '.nvmrc', 'data/samples/production.csv', 'docs/policies/runtime.json', 'future-unit/README.md',
   'agents/new-employee/app/agent.py', 'agents/legal-analyst', 'docs/../sdk/README.md', 'servers/constructor/src/tool.ts',
   'agents/toString/app/agent.py', 'servers/__proto__/src/tool.ts']) {

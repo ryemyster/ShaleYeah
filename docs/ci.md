@@ -143,7 +143,7 @@ Reusable workflow defaults select full qualification for all fourteen native
 role owners. Effective role flags, the end-to-end list and result identities must match the exact plan.
 
 The final gate also publishes `ci-results-<run>-<attempt>` with fourteen explicit
-rows. It reads actual jobs for the current run attempt and required artifact
+rows. It reads the jobs of the latest run attempt and required artifact
 metadata through the read-only GitHub Actions API. Each row records selection,
 job outcome and link, profile ID/version/hash, agent lock hash, artifact IDs,
 links and GitHub-reported digests. The source head and tested checkout revisions
@@ -194,9 +194,13 @@ Title, Drilling, Development, Research, Infrastructure and Investment qualificat
 
 ### If a job fails for a reason outside the code
 
-Re-run the whole run (`gh run rerun <run-id>`), not only its failed jobs. The final
-check accepts only jobs from the same attempt, so a partial re-run stays red even when
-every job in it passes. Find the cause first, and note it in the issue.
+Find the cause first, and note it in the issue. Then run only what failed again:
+`gh run rerun <run-id> --failed`. A job that already passed keeps its evidence: the final check
+accepts an artifact from an earlier attempt of the same run when it was made while exactly that
+job ran. Everything else must come from the latest attempt.
+
+Installing `uv` can fail this way, because its download gives up after five seconds.
+All workflows install it through `.github/actions/install-uv`, which tries a second time.
 
 ## Test and extend the policy
 

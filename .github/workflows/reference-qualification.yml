@@ -66,10 +66,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Economist, external MCP and frozen financial qualification
         working-directory: agents/economist
@@ -133,10 +130,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Reservoir Engineer, external MCP and frozen forecast qualification
         working-directory: agents/reservoir-engineer
@@ -200,10 +194,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Risk Analyst, external MCP and frozen joint-scenario qualification
         working-directory: agents/risk-analyst
@@ -267,10 +258,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Legal Analyst, external MCP and frozen cited-memo qualification
         working-directory: agents/legal-analyst
@@ -334,10 +322,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Market Analyst, external MCP and frozen scenario qualification
         working-directory: agents/market-analyst
@@ -402,10 +387,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Title Analyst, external MCP and frozen instrument-cited packet qualification
         working-directory: agents/title-analyst
@@ -462,10 +444,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Drilling Engineer, external MCP and frozen supplied-design packet qualification
         working-directory: agents/drilling-engineer
@@ -522,10 +501,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Development Planner, external MCP and frozen constrained-plan packet qualification
         working-directory: agents/development-planner
@@ -582,10 +558,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Research Analyst, external MCP and frozen cited-source packet qualification
         working-directory: agents/research-analyst
@@ -642,10 +615,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Infrastructure Planner, external MCP and frozen supplied-infrastructure packet qualification
         working-directory: agents/infrastructure-planner
@@ -702,10 +672,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Native Investment Chair, external MCP and frozen reviewed-specialist investment packet qualification
         working-directory: agents/investment-chair
@@ -764,10 +731,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Build reference tool dependencies
         run: pnpm turbo build --filter=@shaleyeah/server-geowiz...
@@ -873,10 +837,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-        with:
-          version: '0.12.21'
-          python-version: '3.12'
+      - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
       - name: Build Reporter and the existing Geowiz regression service
         run: pnpm turbo build --filter=@shaleyeah/server-reporter... --filter=@shaleyeah/server-geowiz...

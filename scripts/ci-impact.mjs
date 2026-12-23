@@ -24,7 +24,7 @@ export const SHARED_PACKAGES = Object.freeze({
 /** The map, table and log readers are in a shared package, but only Geowiz installs them. */
 const GEOLOGY = /^connectors\/(?:src|tests)\/(?:geology|fixtures\/geology|support\/geology)/;
 /** These decide what is tested at all, so a change to them tests everything. */
-const pipeline = [/^\.github\/workflows\/(?:ci|reference-qualification)\.yml$/, /^scripts\/ci-[a-z-]+\.mjs$/, /^\.nvmrc$/];
+const pipeline = [/^\.github\/actions\//, /^\.github\/workflows\/(?:ci|reference-qualification)\.yml$/, /^scripts\/ci-[a-z-]+\.mjs$/, /^\.nvmrc$/];
 const workspaceOnly = [/^\.github\//, /^scripts\/(?:tests|git-hooks)\//, /^scripts\/[a-z-]+\.(?:mjs|md|sh)$/, /^\.agents\//];
 const workspaceSettings = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json',
   'tsconfig.json', 'tsconfig.base.json', '.jscpd.json']);

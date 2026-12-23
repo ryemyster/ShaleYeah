@@ -6,7 +6,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
-- **Lighter CI:** a change now runs only what it can affect. One employee never runs another, end-to-end runs happen only where code that is shipped changed, and a merge that its pull request already tested is not tested again. Before a release, everything runs. See the [CI guide](docs/ci.md). When a check fails, its output now starts with the first failing test.
+- **Lighter CI:** a change now runs only what it can affect. One employee never runs another, end-to-end runs happen only where code that is shipped changed, and a merge that its pull request already tested is not tested again. Before a release, everything runs. See the [CI guide](docs/ci.md). When a check fails, its output now starts with the first failing test. A failed job can be run again by itself, and installing `uv` gets a second try.
 
 - **Node 26:** CI, containers and packages use Node 26. Older versions are no longer supported. The version is set once, in `.nvmrc`.
 

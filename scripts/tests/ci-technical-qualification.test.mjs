@@ -129,6 +129,21 @@ test('every applicable adapter scenario needs current executed evidence, includi
   }
 });
 
+test('evidence from an earlier attempt counts only for the job that made it then', async () => {
+  const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
+  const input = fixture();
+  const legal = input.inventory.findIndex(({ unit }) => unit === 'legal');
+  Object.assign(input.jobs[legal], { started_at: '2026-12-22T19:40:00Z', completed_at: '2026-12-22T19:55:00Z' });
+  Object.assign(input.artifacts.find(({ name }) => name.startsWith('legal-')),
+    { name: 'legal-qualification-123-1', created_at: '2026-12-22T19:50:00Z' });
+  const receipt = input.modeEvidence.find(({ unit }) => unit === 'legal');
+  assert.equal(buildTechnicalQualification(input).passed, false, 'the receipt still names the other attempt');
+  receipt.runAttempt = 1;
+  assert.equal(buildTechnicalQualification(input).passed, true);
+  input.modeEvidence.find(({ unit }) => unit === 'risk').runAttempt = 1;
+  assert.equal(buildTechnicalQualification(input).passed, false, 'risk ran again, so its old receipt is stale');
+});
+
 test('selective PR feedback preserves unaffected roles and cannot claim full candidate qualification', async () => {
   const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
   const input = fixture('pull_request', ['servers/research/src/research-service.ts']);

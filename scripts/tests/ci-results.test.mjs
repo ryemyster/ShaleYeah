@@ -99,6 +99,32 @@ test('missing, duplicate, stale and incomplete jobs or artifacts fail closed', a
   }
 });
 
+test('after "re-run failed jobs", a job that did not run again keeps its own evidence, and nothing else counts', async () => {
+  const { buildResultMatrix } = await import('../ci-results.mjs');
+  // GitHub lists such a job under the new attempt with its first times. Its artifact keeps the old name.
+  const kept = (created = '2026-12-22T19:50:00Z', name) => {
+    const input = fixture();
+    const [first] = input.inventory;
+    Object.assign(input.jobs[0], { started_at: '2026-12-22T19:40:00Z', completed_at: '2026-12-22T19:55:00Z' });
+    for (const prefix of first.artifactPrefixes) {
+      const artifact = input.artifacts.find((item) => item.name === `${prefix}-123-2`);
+      Object.assign(artifact, { name: name ?? `${prefix}-123-1`, created_at: created });
+    }
+    return input;
+  };
+  const report = buildResultMatrix(kept());
+  assert.equal(report.passed, true);
+  assert.deepEqual(new Set(report.units[0].artifacts.map((item) => item.attempt)), new Set([1]));
+  assert.deepEqual(new Set(report.units[1].artifacts.map((item) => item.attempt)), new Set([2]));
+
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:39:59Z')).passed, false, 'made before the job started');
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:55:01Z')).passed, false, 'made after the job ended');
+  assert.equal(buildResultMatrix(kept(null)).passed, false, 'without a time');
+  assert.equal(buildResultMatrix(kept('2026-12-22T19:50:00Z', 'reference-qualification-123-3')).passed, false, 'a later attempt');
+  const failed = kept(); failed.jobs[0].conclusion = 'failure';
+  assert.equal(buildResultMatrix(failed).passed, false, 'the job itself must have passed');
+});
+
 test('run identity cannot substitute a different event, workflow, attempt or PR source SHA', async () => {
   const { buildResultMatrix } = await import('../ci-results.mjs');
   for (const mutate of [
