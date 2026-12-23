@@ -13,7 +13,7 @@ readiness.
 ## Prerequisites
 
 - Git; `gh` authenticated with repository read/write access for issue/PR delivery.
-- Node.js 22 or newer for the TypeScript workspace and delivery command.
+- Node.js 26 or newer for the TypeScript workspace and delivery command.
 - The pnpm version declared by root `package.json`: currently `pnpm@11.5.1`.
 - uv and Python 3.12 for the reference employee and CI parity. Geologist accepts
   `>=3.11,<3.14`; contracts accepts `>=3.11,<3.15`. Check the owning manifest for

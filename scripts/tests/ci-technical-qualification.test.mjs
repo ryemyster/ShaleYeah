@@ -47,6 +47,17 @@ function fixture(eventName = 'push', changedPaths = ['scripts/ci-technical-quali
   };
 }
 
+test('quick checks need no installed evidence, and never add up to a full qualification', async () => {
+  const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
+  const input = fixture('pull_request', ['contracts/src/index.ts']);
+  const evidence = (units) => input.modeEvidence.filter(({ unit }) => units.includes(unit));
+  const report = buildTechnicalQualification({ ...input, modeEvidence: evidence(['geologist']) });
+  assert.deepEqual([report.passed, report.fullQualification], [true, false]);
+  assert.equal(report.units.find(({ unit }) => unit === 'legal').installedHttp.status, 'not-run');
+  assert.equal(report.compositions.status, 'passed');
+  assert.equal(buildTechnicalQualification({ ...input, modeEvidence: [] }).passed, false, 'the reference pair must prove it');
+});
+
 test('full qualification requires fresh actual role outcomes and installed HTTP evidence for all fourteen roles', async () => {
   const { buildTechnicalQualification } = await import('../ci-technical-qualification.mjs');
   const report = buildTechnicalQualification(fixture());

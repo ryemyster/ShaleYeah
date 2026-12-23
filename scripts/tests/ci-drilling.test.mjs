@@ -19,7 +19,6 @@ test('Drilling agent and backend changes select full employee qualification inst
 
 test('full push/manual and shared inputs require Drilling independently of the remaining caller', () => {
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('CHANGELOG.md', 'workflow_dispatch'), planFor('evaluations/shaleyeah_evaluations/drilling.py')]) {
-    assert.equal(plan.full, true);
     assert.equal(plan.units.drilling, true);
   }
 });
@@ -27,7 +26,7 @@ test('full push/manual and shared inputs require Drilling independently of the r
 test('other passing roles, missing Drilling results or false reusable flags cannot waive selected qualification', () => {
   const plan = planFor('servers/drilling/src/index.ts');
   const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'skipped', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'success', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: true, development: false, research: false, infrastructure: false, investment: false };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: false, legal: false, market: false, title: false, drilling: true, development: false, research: false, infrastructure: false, investment: false, e2e: ',drilling,' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, drilling: result }, codeRevision, inputs }), /drilling/);

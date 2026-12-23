@@ -80,7 +80,7 @@ protected review and extraction/hosted qualification remain separate. The instal
 checks results and bounds setup retries without replaying dispatched tools.
 
 1. From the repository root, install locked TypeScript dependencies and build
-   the shared SDK, then the tool. Node 22 is the CI baseline; use the repository's
+   the shared SDK, then the tool. Node 26 is the CI baseline; use the repository's
    pinned pnpm version where available.
 
    ```bash
@@ -220,7 +220,7 @@ Historical #578 development evidence: macOS 26.6.2 arm64, Node 26.10.0, pnpm 11.
 uv 0.12.21, Python 3.12.13, ADK 2.4.0 and Python MCP 1.28.1. One offline agent
 import took 0.99 seconds and 127,778,816 bytes maximum resident memory using
 `/usr/bin/time -l`; that is a single import measurement, **not a deployment
-capacity/minimum**. Existing CI uses Node 22/Python 3.12; no Linux image or load
+capacity/minimum**. Existing CI uses Node 26/Python 3.12; no Linux image or load
 measurement is supplied by this issue. Pin dependencies/images and record the
 actual model/profile/SDK versions in qualification receipts.
 

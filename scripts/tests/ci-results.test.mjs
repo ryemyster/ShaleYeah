@@ -50,6 +50,34 @@ for (const status of ['failure', 'cancelled', 'skipped', 'timed_out', null]) {
   });
 }
 
+test('a role that ran only its quick checks passes without claiming a fresh qualification', async () => {
+  const { buildResultMatrix, renderResultSummary } = await import('../ci-results.mjs');
+  const input = fixture('pull_request', ['sdk/src/events.ts']);
+  const without = (prefix) => ({ ...input, artifacts: input.artifacts.filter(({ name }) => !name.startsWith(prefix)) });
+  const report = buildResultMatrix(input);
+  const row = (unit) => report.units.find((item) => item.unit === unit);
+  assert.equal(report.passed, true);
+  assert.deepEqual([row('legal').status, row('legal').freshQualification], ['checks-passed', false]);
+  assert.deepEqual([row('geologist').status, row('geologist').freshQualification], ['qualification-passed', true]);
+  assert.match(renderResultSummary(report), /quick checks/);
+  assert.equal(buildResultMatrix(without('legal-qualification')).passed, false, 'quick checks still publish their scorecard');
+  assert.equal(buildResultMatrix(without('reference-extraction')).passed, false, 'the reference pair ran end to end');
+  const quick = fixture('pull_request', ['agents/geologist/tests/test_service.py']);
+  quick.artifacts = quick.artifacts.filter(({ name }) => !name.startsWith('reference-extraction'));
+  assert.equal(buildResultMatrix(quick).passed, true, 'without the end-to-end part there is no such artifact');
+});
+
+test('a reused result names the run that tested the files and claims nothing itself', async () => {
+  const { buildResultMatrix, renderResultSummary } = await import('../ci-results.mjs');
+  const input = fixture('push');
+  input.plan = selectImpact({ eventName: 'push', codeRevision: revision, testedRun: 77 });
+  input.jobs = input.jobs.map((job) => ({ ...job, conclusion: 'skipped' }));
+  const report = buildResultMatrix({ ...input, artifacts: [] });
+  assert.deepEqual([report.passed, report.testedRun], [true, 77]);
+  assert.ok(report.units.every((row) => row.status === 'unaffected' && !row.freshQualification));
+  assert.match(renderResultSummary(report), /already passed in run 77/);
+});
+
 test('missing, duplicate, stale and incomplete jobs or artifacts fail closed', async () => {
   const { buildResultMatrix } = await import('../ci-results.mjs');
   for (const mutate of [

@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Lighter CI:** a change now runs only what it can affect. One employee never runs another, end-to-end runs happen only where code that is shipped changed, and a merge that its pull request already tested is not tested again. Before a release, everything runs. See the [CI guide](docs/ci.md). When a check fails, its output now starts with the first failing test.
+
+- **Node 26:** CI, containers and packages use Node 26. Older versions are no longer supported. The version is set once, in `.nvmrc`.
+
 - **Safer dependencies:** the packages we ship had 62 known vulnerabilities, two of them critical, almost all through libraries of libraries. One moderate one is left, in the web adapter of the official MCP library, which does not allow the fixed version yet. An unused MCP package that Google's library brought along is gone.
 
 - **Milestone 08 clean-up:** the delivery plan, architecture and topology pages now cover the Geologist milestone. A review of the code that it changed found one unused type, which is removed.

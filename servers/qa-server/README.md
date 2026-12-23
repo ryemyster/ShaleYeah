@@ -15,7 +15,7 @@ repair, certification and external publication remain outside this tool surface.
 
 ## Run a synthetic example
 
-Use Node >=22.13, the repository's pinned pnpm version, and the package setup in
+Use Node >=26, the repository's pinned pnpm version, and the package setup in
 [Getting Started](../../docs/GETTING_STARTED.md). From the repository root:
 
 ```sh

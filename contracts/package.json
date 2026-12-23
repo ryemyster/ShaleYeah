@@ -35,7 +35,7 @@
 		"LICENSE"
 	],
 	"engines": {
-		"node": ">=22"
+		"node": ">=26"
 	},
 	"scripts": {
 		"check:isolation": "bash scripts/check-isolation.sh",
@@ -54,7 +54,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
-		"@types/node": "25.9.3",
+		"@types/node": "26.6.12",
 		"json-schema-to-typescript": "16.0.0",
 		"tsx": "4.21.0",
 		"typescript": "6.0.2"

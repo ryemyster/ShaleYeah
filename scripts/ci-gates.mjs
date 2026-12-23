@@ -1,17 +1,24 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PLAN_KIND, UNIT_NAMES, isRevision, selectImpact } from './ci-impact.mjs';
+import { PLAN_KIND, UNIT_NAMES, e2eInput, isRevision, selectImpact } from './ci-impact.mjs';
 
 export function validatePlan(plan) {
   if (!plan || plan.kind !== PLAN_KIND || !isRevision(plan.codeRevision) || typeof plan.full !== 'boolean' ||
       !plan.units || Object.keys(plan.units).length !== UNIT_NAMES.length ||
-      UNIT_NAMES.some((unit) => typeof plan.units[unit] !== 'boolean') || Object.hasOwn(plan, 'callers') ||
+      UNIT_NAMES.some((unit) => typeof plan.units[unit] !== 'boolean') ||
+      !plan.e2e || Object.keys(plan.e2e).length !== UNIT_NAMES.length ||
+      UNIT_NAMES.some((unit) => typeof plan.e2e[unit] !== 'boolean' || (plan.e2e[unit] && !plan.units[unit])) ||
+      !(plan.testedRun === null || (Number.isSafeInteger(plan.testedRun) && plan.testedRun > 0)) ||
       !Array.isArray(plan.reasons) || !plan.reasons.length || plan.reasons.some((reason) => typeof reason !== 'string') ||
       !Number.isSafeInteger(plan.changedPathCount) || plan.changedPathCount < 0 ||
       !['pull_request', 'push', 'workflow_dispatch', 'unknown'].includes(plan.eventName)) throw new Error('invalid_plan');
   if (plan.full) {
-    if (UNIT_NAMES.some((unit) => !plan.units[unit])) throw new Error('incomplete_full_plan');
+    if (plan.testedRun || UNIT_NAMES.some((unit) => !plan.units[unit] || !plan.e2e[unit])) throw new Error('incomplete_full_plan');
+  } else if (plan.testedRun) {
+    // Another run tested these files. Then nothing may look as if this one did.
+    if (!['pull_request', 'push'].includes(plan.eventName) || UNIT_NAMES.some((unit) => plan.units[unit]))
+      throw new Error('invalid_reused_plan');
   } else if (plan.eventName !== 'pull_request' || !isRevision(plan.baseSha) || !isRevision(plan.headSha) ||
       !plan.changedPathCount) throw new Error('invalid_narrow_plan');
   return plan;
@@ -26,7 +33,7 @@ export function assertGate({ scope, plan, results, codeRevision, inputs, workspa
   }
   if (scope === 'reference' && inputs) {
     if (UNIT_NAMES.filter((unit) => unit !== 'qa').some((unit) => inputs[unit] !== plan.units[unit]) ||
-        Object.hasOwn(inputs, 'callers')) throw new Error('reusable_input_mismatch');
+        inputs.e2e !== e2eInput(plan)) throw new Error('reusable_input_mismatch');
   }
   const expected = scope === 'reference' ? { reference: plan.units.geologist, reporter: plan.units.reporter,
     economist: plan.units.economist, reservoir: plan.units.reservoir, risk: plan.units.risk, legal: plan.units.legal, market: plan.units.market, title: plan.units.title, drilling: plan.units.drilling, development: plan.units.development, research: plan.units.research, infrastructure: plan.units.infrastructure, investment: plan.units.investment } : scope === 'final'

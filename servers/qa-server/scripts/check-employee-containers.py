@@ -100,7 +100,7 @@ def main():
         stage = "container_build_failed"
         bases = {}
         for unit, tag in (
-            ("node", "node:22-bookworm-slim"),
+            ("node", "node:26-bookworm-slim"),
             ("python", "python:3.12-slim-bookworm"),
         ):
             invoke("docker", "pull", tag)

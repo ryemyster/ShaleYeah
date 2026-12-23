@@ -28,7 +28,7 @@ export function buildTechnicalQualification(input) {
   if (!unique(evidence, 'unit') || evidence.some((row) => !input.inventory.some((unit) => unit.unit === row?.unit)))
     problems.push('invalid_mode_inventory');
   const units = matrix.units.map((row) => {
-    if (!row.selected) return { ...row, installedHttp: { status: 'unaffected', problems: [] } };
+    if (!row.endToEnd) return { ...row, installedHttp: { status: row.selected ? 'not-run' : 'unaffected', problems: [] } };
     const reports = evidence.filter((report) => report?.unit === row.unit);
     const report = reports.length === 1 ? reports[0] : null;
     const failures = [];
@@ -57,7 +57,7 @@ export function buildTechnicalQualification(input) {
         ...(report ? { transport: report.transport, installation: report.installation, wireAdditionalSuccesses: report.wireAdditionalSuccesses,
           providers: report.providers, controls: report.controls } : {}) } };
   });
-  const compositionRequired = input.plan.units.geologist;
+  const compositionRequired = input.plan.e2e.geologist;
   const composition = input.compositionEvidence;
   const compositionProblems = [];
   if (compositionRequired) {
@@ -127,7 +127,7 @@ export function collectQualificationEvidence(input, { execute = execFileSync } =
   try {
     const modeEvidence = [];
     let compositionEvidence;
-    for (const unit of input.inventory.filter((unit) => input.plan.units[unit.unit])) {
+    for (const unit of input.inventory.filter((unit) => input.plan.e2e[unit.unit])) {
       for (const prefix of unit.artifactPrefixes) {
         const destination = path.join(directory, prefix);
         execute('gh', ['run', 'download', String(input.runId), '--repo', input.repository,

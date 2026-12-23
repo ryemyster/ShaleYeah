@@ -2,7 +2,7 @@
 
 Run the employee and Econobot as separate units. The employee needs Python 3.12,
 its declared wheels, privately selected model profiles and an MCP connection.
-The tool server needs Node 22.13 or newer, declared runtime archives, private
+The tool server needs Node 26 or newer, declared runtime archives, private
 financial source/review settings and an installed portable evaluation verifier.
 It does not install the employee brain.
 

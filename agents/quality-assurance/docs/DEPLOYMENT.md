@@ -2,7 +2,7 @@
 
 Run the employee and QA tool server separately. The employee needs Python 3.12,
 its declared wheels and a privately configured model/provider. The server needs
-Node 22 or newer, its declared archives, private source/rule settings and explicit
+Node 26 or newer, its declared archives, private source/rule settings and explicit
 transport access policy. For protected disposition approval it also installs the
 portable evaluation verifier; it does not install the employee brain.
 

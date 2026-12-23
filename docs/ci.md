@@ -1,18 +1,38 @@
 # CI selection and required gates
 
-Continuous integration (CI) checks code before a merge and again on the actual
-merged commit. A pull request (PR) gets the full workspace checks plus the
-employee qualification affected by its changes. Develop/main pushes and manual
-CI runs execute the full current suite. Security scans keep their own workflows.
+CI runs what a change can affect, and no more. End-to-end runs install the packages outside the
+checkout and start containers. They took two thirds of the machine time, so only the roles that need
+one get one.
+
+| What changed | What runs besides the workspace checks |
+| --- | --- |
+| Documents in `docs/` or the root | Nothing |
+| An employee's or its server's code | That role: quick checks and end to end |
+| An employee's or its server's tests and documents | That role: quick checks |
+| A shared package, or a library version | Quick checks of every role that uses it, and the Geologist end to end |
+| `connectors/src/geology` | The Geologist: only Geowiz installs these readers |
+| A shared package's tests | The Geologist's quick checks |
+| `scripts/` and other workflows | Nothing: the workspace job tests them |
+| `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, `.nvmrc`, unknown files | Every role, end to end |
+| A pull request to `main` | Every role, end to end |
+
+A change to one employee never runs another. The Geologist stands for shared code, because it uses
+every shared package. Before a release, all fourteen run end to end. To do that at any time, start
+the CI workflow by hand.
+
+**After a merge**, the same files are not tested twice. If the merged commit has exactly the files of
+a pull request whose newest CI run passed, only the workspace checks run. The same holds when somebody
+edits the description of a pull request that already passed. If GitHub gives no clear answer,
+everything runs. `scripts/ci-impact.mjs` holds these rules, and `scripts/tests/ci-impact.test.mjs` their
+cases.
 
 ## What always runs
 
 - Issue-template and sequential-delivery checks, including the current issue,
   branch ancestry and PR body on develop PRs.
-- CI policy tests and workspace build, lint and type checks. Shared SDK,
-  contracts, connector and Geowiz test suites run in the workspace job. Other
-  complete MCP suites run once, in their selected required role jobs; suites for
-  unselected roles stay in the workspace job. Tests remain serialized there.
+- CI policy tests and workspace build, lint and type checks, and the suites of the shared SDK,
+  contracts and connectors. Geowiz's complete suite runs there when the Geologist is selected. Every
+  other server's suite runs in its own role's job.
 - The [maintainability gate](#maintainability-gate): function complexity against each
   package's baseline everywhere; on PRs, baseline/exemption growth and new copy-paste.
 - Contracts/connector isolation and native model-adapter coverage.
@@ -97,41 +117,16 @@ These checks catch the usual ways to loosen the gate. They are not a substitute 
 reviewing configuration changes in the PR; for example, a `.gitignore` entry for a
 tracked source file can hide it from Ruff and jscpd.
 
-## Which qualification a PR selects
-
-| Changed unit | Qualification selected in addition to workspace checks |
-| --- | --- |
-| Geologist or Geowiz | Geologist and Reporter; Reporter also uses Geologist tests and Geowiz |
-| Reporter employee or server | Reporter |
-| Economist employee or Econobot | Economist |
-| Reservoir Engineer employee or Curve-smith | Reservoir Engineer |
-| Risk Analyst employee or Risk Analysis | Risk Analyst |
-| Legal Analyst employee or Legal MCP | Legal Analyst |
-| Market Analyst employee or Market MCP | Market Analyst |
-| Title Analyst employee or Title MCP | Title Analyst |
-| Drilling Engineer employee or Drilling MCP | Drilling Engineer |
-| Development Planner employee or Development MCP | Development Planner |
-| Research Analyst employee or Research MCP | Research Analyst |
-| Infrastructure Planner employee or Infrastructure MCP | Infrastructure Planner |
-| QA employee or QA server | QA |
-| Investment Chair employee or Decision MCP | Investment Chair |
-| Root README, architecture, contributing or changelog; reviewed CI/SDLC and MVP/legacy ledger docs | Workspace checks |
-| Shared SDK, contracts, connectors, evaluations, workflow/CI scripts, root configuration/data or unknown paths | Full qualification |
-
-Only the explicit documentation allowlist receives that exemption. Package-local
-docs belong to their package. New Markdown, runtime prompts, skills, policies,
-datasets and executable files select their owner or full verification.
-Unmapped/new paths select full verification until ownership is defined.
+## How the selection stays safe
 
 The impact command uses a complete local Git comparison with full checkout
 history. Renames include both old and new paths. Missing, invalid, divergent or
 oversized comparison information selects full verification; it cannot produce
 a partial selection. A mismatch between the checked-out revision and the
-declared tested revision fails. Full events never omit qualification.
+declared tested revision fails.
 
 The `ci-impact-<run>-<attempt>` artifact records the event, base/head/tested
-revisions, selected units and reason codes. The version-two record has no
-retired generic-caller field. It contains no PR body,
+revisions, selected units, which of them run end to end, a reused run and reason codes. It contains no PR body,
 source payload, model output or credentials. It is a selection record; passing
 qualification reports remain separate and bind the revision actually tested.
 
@@ -145,9 +140,7 @@ An explicitly unaffected job may be skipped, and extra work that fails also
 blocks. Unselected work is never reported as newly qualified.
 
 Reusable workflow defaults select full qualification for all fourteen native
-role owners. Effective role flags and result identities must match the exact
-version-two plan. The obsolete generic-caller job, driver and SDK ownership-only
-tests are removed; actual SDK HTTP/auth/session controls remain required.
+role owners. Effective role flags, the end-to-end list and result identities must match the exact plan.
 
 The final gate also publishes `ci-results-<run>-<attempt>` with fourteen explicit
 rows. It reads actual jobs for the current run attempt and required artifact
@@ -157,7 +150,8 @@ links and GitHub-reported digests. The source head and tested checkout revisions
 are recorded separately because PR checkouts test a merge commit. Missing,
 duplicate, expired, stale or failed required evidence makes the matrix
 nonpassing. An API outage produces an explicit infrastructure failure report.
-Unaffected roles are labeled as such, without fresh qualification claims.
+Roles that are unaffected, or ran only their quick checks, are labeled as such, without fresh
+qualification claims.
 
 This is CI result accounting. Existing role evaluators still own detailed
 performance judgments and frozen baselines. The matrix neither recomputes
@@ -167,8 +161,7 @@ Those limits are included in every report.
 `scripts/ci-units.mjs` audits fourteen actual profiles, locks, existing package
 shape guards and executable test ownership. The three roles with
 `test_package_shape.py` use their existing equivalent guards. Every native job
-explicitly runs its complete `tests` directory. Shared runtime/model/config and
-unknown changes still select all roles. Version pins, frozen labels, baseline
+explicitly runs its complete `tests` directory. Version pins, frozen labels, baseline
 comparisons and required authority failures remain in the existing role jobs.
 
 The workspace driver discovers packages through pnpm and audits their manifests.
@@ -207,7 +200,7 @@ every job in it passes. Find the cause first, and note it in the issue.
 
 ## Test and extend the policy
 
-From the repository root with Node 22 or newer and locked workspace dependencies:
+From the repository root with Node 26 or newer and locked workspace dependencies:
 
 ```sh
 pnpm test:ci

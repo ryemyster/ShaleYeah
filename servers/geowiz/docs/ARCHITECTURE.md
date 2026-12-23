@@ -94,7 +94,7 @@ trusted qualification adapter invokes the installed framework-neutral evaluation
 verifier through a bounded, key-free child process, with exact packet/work/receipt
 binding on approval and continuation. Its private settings are operator-owned;
 ordinary review gates or employee-reported scores cannot disable this check.
-Node's built-in SQLite (>=22.13, still experimental in Node 22) supplies one local
+Node's built-in SQLite supplies one local
 transaction for finding, audit and durable consumed outcome. This adds no
 mandatory cloud/database service and promises no external-write atomicity.
 

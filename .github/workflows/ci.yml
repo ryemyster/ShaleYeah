@@ -22,8 +22,14 @@ jobs:
   impact:
     name: CI impact decision
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
+      e2e: ${{ steps.plan.outputs.e2e }}
       geologist: ${{ steps.plan.outputs.geologist }}
       reporter: ${{ steps.plan.outputs.reporter }}
       economist: ${{ steps.plan.outputs.economist }}
@@ -44,9 +50,12 @@ jobs:
         fetch-depth: 0
     - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
       with:
-        node-version: '22.x'
+        node-version-file: .nvmrc
     - name: Select affected qualification with full fallback
       id: plan
+      env:
+        # Finds the run that already tested the same files. Without an answer, everything runs.
+        GH_TOKEN: ${{ github.token }}
       run: node scripts/ci-impact.mjs --output "$RUNNER_TEMP/ci-plan.json"
     - name: Publish revision-bound selection
       if: always()
@@ -61,6 +70,7 @@ jobs:
     uses: ./.github/workflows/reference-qualification.yml
     with:
       plan: ${{ needs.impact.outputs.plan }}
+      e2e: ${{ needs.impact.outputs.e2e }}
       geologist: ${{ needs.impact.outputs.geologist == 'true' }}
       reporter: ${{ needs.impact.outputs.reporter == 'true' }}
       economist: ${{ needs.impact.outputs.economist == 'true' }}
@@ -84,7 +94,7 @@ jobs:
     - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093
     - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
       with:
-        node-version: '22.x'
+        node-version-file: .nvmrc
         cache: 'pnpm'
     - run: pnpm install --frozen-lockfile
     - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
@@ -108,10 +118,13 @@ jobs:
     - name: Configured observed-result scorecard
       run: pnpm --dir servers/qa-server qualify --report /tmp/qa-scorecard.json
     - name: Independent source and installed archive
+      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
       run: node servers/qa-server/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-extraction.json
     - name: Installed non-root Node container
+      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
       run: node servers/qa-server/scripts/check-containers.mjs --report /tmp/qa-container.json
     - name: Separate QA employee and tool images with protected review continuation
+      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
       run: uv run --project evaluations --locked python servers/qa-server/scripts/check-employee-containers.py --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-employee-containers.json
     - name: Publish QA decision metadata
       if: always()
@@ -130,6 +143,11 @@ jobs:
   workspace:
     name: Workspace checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
     outputs:
       plan: ${{ steps.workspace-tests.outputs.plan }}
 
@@ -143,7 +161,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f  # v6.3.0
       with:
-        node-version: '22.x'
+        node-version-file: .nvmrc
         cache: 'pnpm'
 
     - run: pnpm install --frozen-lockfile
@@ -179,34 +197,10 @@ jobs:
         node scripts/ci-maintainability.mjs guard "$BASE_REF"
         node scripts/ci-maintainability.mjs duplication "$BASE_REF"
     - run: pnpm turbo build
-    - name: Install Reporter native runtime for protocol and context controls
-      run: uv sync --project agents/reporter-agent --locked
-    - name: Install QA native runtime for observed-result context and disposition controls
-      run: uv sync --project agents/quality-assurance --locked
-    - name: Install Economist native runtime for source and human-review controls
-      run: uv sync --project agents/economist --locked
-    - name: Install Reservoir Engineer native runtime for forecast and human-review controls
-      run: uv sync --project agents/reservoir-engineer --locked
-    - name: Install Risk Analyst native runtime for scenario and human-review controls
-      run: uv sync --project agents/risk-analyst --locked
-    - name: Install Legal Analyst native runtime for cited memo and human-review controls
-      run: uv sync --project agents/legal-analyst --locked
-    - name: Install Market Analyst qualification environment
-      run: uv sync --project agents/market-analyst --locked
-    - name: Install Title Analyst qualification environment
-      run: uv sync --project agents/title-analyst --locked
-    - name: Sync native Drilling employee
-      run: uv sync --project agents/drilling-engineer --locked
-    - name: Sync native Development employee
-      run: uv sync --project agents/development-planner --locked
-    - name: Sync native Research employee
-      run: uv sync --project agents/research-analyst --locked
-    - name: Sync native Infrastructure employee
-      run: uv sync --project agents/infrastructure-planner --locked
-    - name: Sync native Investment employee
-      run: uv sync --project agents/investment-chair --locked
     - name: Workspace tests on the constrained runner
       id: workspace-tests
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: node scripts/ci-workspace-tests.mjs --output "$RUNNER_TEMP/workspace-tests.json"
     - name: Publish complete workspace test ownership and outcomes
       if: always()
@@ -233,7 +227,7 @@ jobs:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
     - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
       with:
-        node-version: '22.x'
+        node-version-file: .nvmrc
     - name: Validate every selected result
       env:
         CI_GATE_SCOPE: final

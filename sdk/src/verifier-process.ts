@@ -8,13 +8,15 @@ import { ReviewError } from "./employee-review.js";
 export function runVerifier(
 	executable: string,
 	args: string[],
-	{ name, cwd, input = "", signal }: { name: string; cwd: string; input?: string; signal?: AbortSignal },
+	{ name, cwd, input, signal }: { name: string; cwd: string; input?: string; signal?: AbortSignal },
 ): Promise<unknown> {
 	return new Promise((resolve, reject) => {
 		const child = spawn(executable, args, {
 			cwd,
 			env: { LANG: "C.UTF-8", TZ: "UTC" },
-			stdio: ["pipe", "pipe", "pipe"],
+			// Without input there is no channel. A check that answers and exits at once would break it, and
+			// its good answer would be lost.
+			stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
 		});
 		const output: Buffer[] = [];
 		let bytesRead = 0,
@@ -32,14 +34,14 @@ export function runVerifier(
 		const timer = setTimeout(() => stop(`${name}_timeout`), 15000);
 		signal?.addEventListener("abort", abort, { once: true });
 		child.once("error", () => stop(`${name}_unavailable`));
-		child.stdin.once("error", () => stop(`${name}_unavailable`));
-		child.stdout.on("data", (bytes: Buffer) => {
+		child.stdin?.once("error", () => stop(`${name}_unavailable`));
+		child.stdout?.on("data", (bytes: Buffer) => {
 			if (settled) return;
 			bytesRead += bytes.length;
 			if (bytesRead > 65536) stop(`${name}_limit`);
 			else output.push(bytes);
 		});
-		child.stderr.on("data", (bytes: Buffer) => {
+		child.stderr?.on("data", (bytes: Buffer) => {
 			if (settled) return;
 			errors += bytes.length;
 			if (errors > 16384) stop(`${name}_limit`);
@@ -59,6 +61,6 @@ export function runVerifier(
 				reject(new ReviewError(`${name}_invalid`));
 			}
 		});
-		child.stdin.end(input);
+		child.stdin?.end(input);
 	});
 }

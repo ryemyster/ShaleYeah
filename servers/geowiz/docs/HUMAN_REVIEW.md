@@ -13,8 +13,7 @@ grants, finding bodies, checkpoints and audit. No cloud service is required.
 ## Configure the operator boundary
 
 Build Geowiz and complete [source setup](DATA_SOURCES.md) and
-[MCP HTTP access](HTTP_ACCESS.md). Use Node >=22.13 with `node:sqlite` enabled.
-Node 22 labels that API experimental; CI qualifies the selected Node 22 runtime.
+[MCP HTTP access](HTTP_ACCESS.md). Use Node 26 or newer.
 Keep this database in a dedicated operator-owned directory with mode 0700;
 configuration, credentials and files must be owned regular files with mode 0600.
 The adapter rejects unsafe directory/file ownership, symlinks and hardlinks.

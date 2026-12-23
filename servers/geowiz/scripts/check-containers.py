@@ -140,7 +140,7 @@ def main():
         )
         # Qualify each build against immutable base digests, not a moving tag claim.
         bases = {}
-        for id, tag in (("python", "python:3.12-slim-bookworm"), ("node", "node:22-bookworm-slim")):
+        for id, tag in (("python", "python:3.12-slim-bookworm"), ("node", "node:26-bookworm-slim")):
             invoke("docker", "pull", tag)
             digest = json.loads(invoke("docker", "image", "inspect", tag))[0]["RepoDigests"][0]
             assert "@sha256:" in digest

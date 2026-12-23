@@ -60,8 +60,8 @@ freshness, units and audit at execution; schema validation alone cannot do that.
 
 ## Install and use
 
-Installation metadata permits Node 22 or newer for TypeScript and Python
-3.11–3.14 for Python. Local checks use Node 26 and Python 3.12; CI uses Node 22
+Installation metadata permits Node 26 or newer for TypeScript and Python
+3.11–3.14 for Python. Local checks and CI use Node 26
 and Python 3.12. Other version combinations need qualification before a release
 claims them as verified. These packages are built locally; they have not been
 published to npm or PyPI.

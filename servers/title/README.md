@@ -6,7 +6,7 @@ The backend keeps record title and operating rights separate by explicit depth b
 
 ## Run
 
-From this directory, with Node >=22.13 and the declared dependencies installed:
+From this directory, with Node >=26 and the declared dependencies installed:
 
 ```sh
 pnpm build

@@ -18,7 +18,6 @@ test('Risk agent and backend changes select full employee qualification without 
 
 test('full push/manual and unknown/shared changes include Risk independently of remaining protocol callers', () => {
   for (const plan of [planFor('CHANGELOG.md', 'push'), planFor('CHANGELOG.md', 'workflow_dispatch'), planFor('evaluations/shaleyeah_evaluations/risks.py')]) {
-    assert.equal(plan.full, true);
     assert.equal(plan.units.risk, true);
   }
 });
@@ -26,7 +25,7 @@ test('full push/manual and unknown/shared changes include Risk independently of 
 test('no other successful role, missing result or reusable flag can waive selected Risk qualification', () => {
   const plan = planFor('servers/risk-analysis/src/index.ts');
   const results = { reference: 'skipped', reporter: 'skipped', economist: 'skipped', reservoir: 'skipped', risk: 'success', legal: 'skipped', market: 'skipped', title: 'skipped', drilling: 'skipped', development: 'skipped', research: 'skipped', infrastructure: 'skipped', investment: 'skipped' };
-  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: true, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false };
+  const inputs = { geologist: false, reporter: false, economist: false, reservoir: false, risk: true, legal: false, market: false, title: false, drilling: false, development: false, research: false, infrastructure: false, investment: false, e2e: ',risk,' };
   assert.doesNotThrow(() => assertGate({ scope: 'reference', plan, results, codeRevision, inputs }));
   for (const result of ['failure', 'cancelled', 'skipped', undefined])
     assert.throws(() => assertGate({ scope: 'reference', plan, results: { ...results, risk: result }, codeRevision, inputs }), /risk/);

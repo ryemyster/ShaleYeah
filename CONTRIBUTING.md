@@ -3,7 +3,7 @@
 ## Setup
 
 Follow [Getting Started](docs/GETTING_STARTED.md) for the ordered checkout,
-locked dependency setup and package selection. Use Node 22 or newer, the root
+locked dependency setup and package selection. Use Node 26 or newer, the root
 `packageManager` version of pnpm, and uv with Python 3.12 for the reference
 employee. ADK (Google Agent Development Kit) employees use Python; MCP (Model
 Context Protocol) tool servers use TypeScript. Install agents-cli only when
