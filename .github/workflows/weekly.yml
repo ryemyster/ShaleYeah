@@ -1,0 +1,27 @@
+name: Weekly full run
+
+# Every role runs end to end on develop once a week. GitHub starts schedules only from the default branch,
+# so this works once the file has reached main. By hand: gh workflow run ci.yml --ref develop
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  actions: write
+
+jobs:
+  full-run:
+    name: Run every role end to end on develop
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Waits for the result, so that a failure reaches whoever maintains this schedule.
+      - run: |
+          started=$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run ci.yml --ref develop
+          sleep 30
+          run=$(gh run list --workflow ci.yml --branch develop --event workflow_dispatch --created ">=$started" --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run watch "$run" --exit-status --interval 60 > /dev/null

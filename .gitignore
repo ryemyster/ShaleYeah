@@ -38,7 +38,7 @@ logs/
 # Coverage
 coverage/
 
-# Generated server outputs (each server writes to DATA_PATH, never the repo)
+# Generated server outputs
 outputs/
 **/outputs/
 **/data/outputs/

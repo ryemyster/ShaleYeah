@@ -1,8 +1,8 @@
 # Standalone technical qualification
 
 Issue [#693](https://github.com/ryemyster/ShaleYeah/issues/693) qualifies the
-assembled standalone refactor. The acceptance record is the report from the
-actual tested commit and Actions run. This runbook defines the checks; it does
+assembled standalone refactor. The acceptance record is a CI run in which all
+fourteen roles ran end to end on the tested commit. This runbook defines the checks; it does
 not assert that its own commit has passed them.
 
 The operating mode for this slice is **shared contract/process only**. Each
@@ -24,15 +24,12 @@ adapters. It adds execution and evidence admission controls.
 | Mandatory compositions | C1-C5 and all 27 applicable scenarios require executed cases and installed observations; specification/validator success alone cannot establish a composition |
 | Runtime retirement | The accepted SDK 0.4 removal and archive/build regression controls remain required; agent package guards reject displaced npm/TypeScript authoring surfaces |
 | Required repairs and security | Candidate ancestry includes #757, #754 and #800; actual CI, CodeQL analyses/findings and secret-detection results are inspected before merged acceptance |
-| Exact identity | Source/tested SHA, run/attempt, actual job/artifact IDs and digests, profile bytes, employee locks and distribution/production-lock hashes bind the reports |
+| Exact identity | Each role's report names its source revision, profile, employee lock and the hashes of the installed packages |
 | Failure handling | Missing, failed, skipped-required, stale, duplicate, foreign, mocked-HTTP or infrastructure-only evidence cannot establish full qualification |
 
-The final `PR checks` job publishes
-`technical-qualification-<run>-<attempt>`, containing JSON and Markdown. Its
-`fullQualification` field is true only for a fresh fourteen-role candidate with
-all required composition evidence. A selective PR can pass its selected checks
-while explicitly leaving full qualification unestablished. Develop/main pushes
-and manual full CI runs retain all roles.
+A pull request to `main`, the weekly run and a run started by hand include all
+fourteen roles. Other runs cover only [what the change can affect](../ci.md), and do
+not establish this qualification.
 
 The maintainer approved #810's bounded denial-audit repair within this
 qualification PR. Thirteen packaged launchers now use the existing `blocked`
@@ -168,37 +165,19 @@ C3 and C4 installed observations, under `composition-evidence`. The reference
 artifact contains those files, `composition-qualification.json` and its HTTP
 receipt. Other role artifacts contain their corresponding HTTP receipt.
 
-The final report command is:
+To qualify a commit, start a full run and wait for it to pass:
 
 ```sh
-node scripts/ci-technical-qualification.mjs --output "$RUNNER_TEMP/technical-qualification.json"
+gh workflow run ci.yml --ref develop
 ```
 
-It reads the current impact plan, checkout, Actions run/attempt, actual owning
-jobs and artifact metadata, then downloads the exact named current artifacts.
-Artifact parent directories may differ; missing/duplicate receipt basenames
-fail closed. The command uses the existing read-only Actions token. API and
-download failures produce an explicit nonpassing infrastructure report.
-
-Before accepting #693:
-
-1. Review the bounded harness PR and all required PR results at its exact head
-   and tested merge revision. Inspect the actual mode/composition reports and
-   whole-suite outcomes.
-2. Merge through GitHub into `develop`. Wait for that commit's actual **push**
-   CI, CodeQL and secret workflows. A different PR run sharing the SHA does not
-   substitute for push acceptance.
-3. Require `fullQualification: true` at that merged revision, fourteen fresh
-   roles, all 27 passing scenarios, current profiles/locks and the required
-   repair ancestry. Inspect actual CodeQL findings as well as workflow status.
-4. Record the SHA, run/attempt, artifact IDs/digests, observed results and limits
-   in #693, then complete it through the shared SDLC CLI.
+Each role's job fails if one of its controls fails, is missing or was not run, and
+publishes its reports as an artifact of the run.
 
 ## Evidence limits and later acceptance
 
 Distribution and lock hashes are computed from files used by the owning
-installed runs. The aggregate records GitHub's artifact digests; it does not
-download and recompute the original remote npm/wheel archive bytes. Preserve
+installed runs. Preserve
 the earlier production-artifact/lock variance investigation and the actual
 per-run hashes; passing semantic tests is not a claim of bit-for-bit artifact
 reproducibility across every build environment.

@@ -1,16 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { EMPLOYEE_UNITS } from './ci-units.mjs';
 
 export const UNIT_NAMES = Object.freeze(EMPLOYEE_UNITS.map(({ unit }) => unit));
-export const PLAN_KIND = 'shaleyeah.ci-impact/v3';
-export const isRevision = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+const isRevision = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const isRun = (value) => Number.isSafeInteger(value) && value > 0;
 
-/** The pair that proves shared code end to end, so that the other thirteen need not. */
+/**
+ * The roles that also run end to end when their code changes: installed outside the checkout, and in containers.
+ * Add a role when its milestone starts. Until then it runs end to end every week and before a release.
+ */
+export const END_TO_END_ON_CHANGE = Object.freeze(['geologist']);
+/** The pair that proves shared code end to end, so that the others need not. */
 const REFERENCE = 'geologist';
 const agentOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.agentDir), unit.unit]));
 const serverOwners = Object.fromEntries(EMPLOYEE_UNITS.map((unit) => [path.basename(unit.serverDir), unit.unit]));
@@ -23,7 +26,7 @@ export const SHARED_PACKAGES = Object.freeze({
 });
 /** The map, table and log readers are in a shared package, but only Geowiz installs them. */
 const GEOLOGY = /^connectors\/(?:src|tests)\/(?:geology|fixtures\/geology|support\/geology)/;
-/** These decide what is tested at all, so a change to them tests everything. */
+/** These decide what is tested at all, so a change to them checks every role. */
 const pipeline = [/^\.github\/actions\//, /^\.github\/workflows\/(?:ci|reference-qualification)\.yml$/, /^scripts\/ci-[a-z-]+\.mjs$/, /^\.nvmrc$/];
 const workspaceOnly = [/^\.github\//, /^scripts\/(?:tests|git-hooks)\//, /^scripts\/[a-z-]+\.(?:mjs|md|sh)$/, /^\.agents\//];
 const workspaceSettings = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json',
@@ -39,17 +42,17 @@ function validPath(value) {
  * that runs, and the extraction tests and fixtures are themselves the end-to-end run. */
 function isQuiet(inside) {
   if (inside.startsWith('app/') || /^tests\/(?:extraction|fixtures)\//.test(inside)) return false;
-  return inside.startsWith('tests/') || inside.startsWith('docs/') || /(?:^|\/)[A-Z_]+\.md$/.test(inside);
+  return inside.startsWith('tests/') || inside.startsWith('docs/') || inside === '.env.example' || /(?:^|\/)[A-Z_]+\.md$/.test(inside);
 }
 
-/** What one changed file needs: whose quick checks, and whose end-to-end run. Null means everything. */
+/** What one changed file needs: whose quick checks, and whose end-to-end run. `broad` means every role's checks. */
 function needsOf(file) {
-  if (!validPath(file)) return { full: 'invalid_path' };
-  if (pipeline.some((rule) => rule.test(file))) return { full: 'pipeline' };
+  if (!validPath(file)) return { broad: 'invalid_path' };
+  if (pipeline.some((rule) => rule.test(file))) return { broad: 'pipeline' };
   const [, root, name, inside = ''] = /^([^/]+)\/([^/]+)(?:\/(.*))?$/.exec(file) ?? [];
   if (root === 'agents' || root === 'servers') {
     const owner = own(root === 'agents' ? agentOwners : serverOwners, name);
-    if (!owner || !inside) return { full: 'unknown_path' };
+    if (!owner || !inside) return { broad: 'unknown_path' };
     // An employee and its server concern nobody else.
     return { reason: `unit:${owner}`, checks: [owner], e2e: isQuiet(inside) ? [] : [owner] };
   }
@@ -64,53 +67,53 @@ function needsOf(file) {
   if (/^scripts\/qualif/.test(file)) return { reason: 'reference_scripts', checks: [REFERENCE], e2e: [REFERENCE] };
   if (workspaceOnly.some((rule) => rule.test(file))) return { reason: 'workspace_only', checks: [], e2e: [] };
   if (/^(?:docs\/.+|[A-Za-z_]+)\.md$/.test(file)) return { reason: 'documentation', checks: [], e2e: [] };
-  return { full: 'unknown_path' };
+  return { broad: 'unknown_path' };
 }
-
-const selection = (selected) => Object.fromEntries(UNIT_NAMES.map((unit) => [unit, selected.has(unit)]));
 
 /**
- * Which roles run their quick checks (`units`), and which of those also run end to end (`e2e`):
- * packages installed outside the checkout, and containers. Whatever is unclear runs everything.
+ * Which roles run their quick checks, and which of those also run end to end.
+ *
+ * Only a pull request to develop, or a push there, can run less than everything. If it is unclear what a
+ * change affects, every role runs its checks.
  */
-export function selectImpact({ eventName, baseRef, baseSha, headSha, codeRevision, changedPaths, testedRun = null }) {
-  if (!isRevision(codeRevision)) throw new Error('invalid_code_revision');
-  const known = ['pull_request', 'push', 'workflow_dispatch'].includes(eventName);
+export function selectImpact({ eventName, branch, baseSha, headSha, changedPaths, testedRun = null }) {
   const files = Array.isArray(changedPaths) ? [...new Set(changedPaths)] : [];
-  const identity = { kind: PLAN_KIND, eventName: known ? eventName : 'unknown', codeRevision,
-    baseSha: isRevision(baseSha) ? baseSha : null, headSha: isRevision(headSha) ? headSha : null };
-  const planned = (full, checks, e2e, reasons, run = null) => ({ ...identity, full, units: selection(checks), e2e: selection(e2e),
-    testedRun: run, changedPathCount: files.length, reasons: [...reasons].sort() });
-  if (isRun(testedRun) && ['pull_request', 'push'].includes(eventName))
-    return planned(false, new Set(), new Set(), ['tested_before'], testedRun);
-
-  const everything = new Set();
-  if (eventName !== 'pull_request') everything.add('full_event');
-  else if (baseRef !== undefined && baseRef !== 'develop') everything.add('release_target');
-  if (!identity.baseSha || !identity.headSha || !files.length) everything.add('unavailable_comparison');
   const checks = new Set(), e2e = new Set(), reasons = new Set();
-  for (const file of files) {
-    const needs = needsOf(file);
-    if (needs.full) everything.add(needs.full);
-    else {
-      reasons.add(needs.reason);
-      for (const unit of needs.checks) checks.add(unit);
-      for (const unit of needs.e2e) e2e.add(unit);
+  const add = (reason, units, endToEnd) => {
+    reasons.add(reason);
+    for (const unit of units) checks.add(unit);
+    for (const unit of endToEnd) e2e.add(unit);
+  };
+  if (isRun(testedRun)) reasons.add('tested_before');
+  else if (!['pull_request', 'push'].includes(eventName) || branch !== 'develop') add('release', UNIT_NAMES, UNIT_NAMES);
+  else if (eventName === 'push') add('push', UNIT_NAMES, END_TO_END_ON_CHANGE);
+  else {
+    if (!isRevision(baseSha) || !isRevision(headSha) || !files.length) add('no_comparison', UNIT_NAMES, END_TO_END_ON_CHANGE);
+    for (const file of files) {
+      const needs = needsOf(file);
+      if (needs.broad) add(needs.broad, UNIT_NAMES, END_TO_END_ON_CHANGE);
+      else add(needs.reason, needs.checks, needs.e2e.filter((unit) => END_TO_END_ON_CHANGE.includes(unit)));
     }
   }
-  if (!everything.size) return planned(false, checks, e2e, reasons);
-  const all = new Set(UNIT_NAMES);
-  return planned(true, all, all, [...reasons, ...everything]);
+  const inOrder = (units) => UNIT_NAMES.filter((unit) => units.has(unit));
+  return { checks: inOrder(checks), e2e: inOrder(e2e), reasons: [...reasons].sort(), testedRun };
 }
 
-/** The reusable workflow's `e2e` input: `all`, or the unit names between commas. */
-export const e2eInput = (plan) => plan.full ? 'all' : `,${UNIT_NAMES.filter((unit) => plan.e2e[unit]).join(',')},`;
+/** A workflow asks `contains(list, ',legal,')`, so every name stands between commas. */
+export const roleList = (units) => `,${units.join(',')},`;
+/** The names in such a list. Without a list, every role. */
+export function rolesIn(list) {
+  if (!list) return UNIT_NAMES;
+  const names = list.split(',').filter(Boolean);
+  if (!list.startsWith(',') || !list.endsWith(',') || names.some((name) => !UNIT_NAMES.includes(name))) throw new Error('invalid_role_list');
+  return names;
+}
 
 /**
  * The passed CI run of a pull request that already tested exactly these files, or null.
  *
  * After a merge, the pushed commit must have the same Git tree as the pull request's head. For a pull
- * request whose description was edited, head and base must both be unchanged. The newest other run has
+ * request whose text was edited, head, base and target branch must be unchanged. The newest other run has
  * to be the one that passed. Any doubt or API problem means null, and everything runs.
  */
 export function findTestedRun({ repoRoot, env, event, execute = execFileSync }) {
@@ -130,7 +133,7 @@ export function findTestedRun({ repoRoot, env, event, execute = execFileSync }) 
       const run = newestRun(merged[0].head.sha);
       return passed(run) ? run.id : null;
     }
-    if (eventName !== 'pull_request' || event?.action !== 'edited') return null;
+    if (eventName !== 'pull_request' || event?.action !== 'edited' || event.changes?.base) return null;
     const { base, head } = event.pull_request ?? {};
     if (!isRevision(base?.sha) || !isRevision(head?.sha)) return null;
     const run = newestRun(head.sha);
@@ -138,47 +141,29 @@ export function findTestedRun({ repoRoot, env, event, execute = execFileSync }) 
   } catch { return null; }
 }
 
-export function inspectImpact({ repoRoot, eventName, baseRef, baseSha, headSha, codeRevision, testedRun }) {
-  const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe' }).trim();
-  const actual = git('rev-parse', 'HEAD');
-  if (!isRevision(actual) || actual !== codeRevision) throw new Error('checkout_revision_mismatch');
-  const args = { eventName, baseRef, baseSha, headSha, codeRevision, testedRun };
-  if (testedRun || eventName !== 'pull_request' || !isRevision(baseSha) || !isRevision(headSha)) return selectImpact(args);
-  let changedPaths;
+/** The files between the base and the head of a pull request, with both sides of a rename. Null if Git cannot tell. */
+export function changedFiles({ repoRoot, baseSha, headSha }) {
+  const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe', maxBuffer: 32 * 1024 * 1024 });
   try {
-    // A stale/divergent base uses full verification; it cannot produce a narrow plan.
     git('merge-base', '--is-ancestor', baseSha, headSha);
-    git('merge-base', '--is-ancestor', headSha, codeRevision);
-    const raw = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', baseSha, headSha, '--'],
-      { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe', maxBuffer: 32 * 1024 * 1024 });
-    if (raw && !raw.endsWith('\0')) return selectImpact(args);
-    changedPaths = raw ? raw.slice(0, -1).split('\0') : [];
-  } catch { return selectImpact(args); }
-  return selectImpact({ ...args, changedPaths });
+    git('merge-base', '--is-ancestor', headSha, 'HEAD');
+    return git('diff', '--name-only', '--no-renames', '-z', baseSha, headSha, '--').split('\0').filter(Boolean);
+  } catch { return null; }
 }
 
-export function inspectEnvironmentImpact({ repoRoot = process.cwd(), env = process.env, execute = execFileSync } = {}) {
+export function runImpact({ repoRoot = process.cwd(), env = process.env, execute = execFileSync, write = console.log } = {}) {
   let event = {};
-  try { event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')); } catch { /* Full fallback for unavailable event input. */ }
-  const codeRevision = env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'],
-    { cwd: repoRoot, encoding: 'utf8', stdio: 'pipe' }).trim();
-  return inspectImpact({ repoRoot, eventName: env.GITHUB_EVENT_NAME, testedRun: findTestedRun({ repoRoot, env, event, execute }),
-    baseRef: event?.pull_request?.base?.ref, baseSha: event?.pull_request?.base?.sha, headSha: event?.pull_request?.head?.sha, codeRevision });
-}
-
-export function runImpact({ argv = process.argv.slice(2), env = process.env,
-  write = (text) => console.log(text) } = {}) {
-  const { values } = parseArgs({ args: argv, options: { repo: { type: 'string' }, output: { type: 'string' } } });
-  if (!values.output) throw new Error('missing_plan_output');
-  const plan = inspectEnvironmentImpact({ repoRoot: values.repo ?? process.cwd(), env });
-  mkdirSync(path.dirname(values.output), { recursive: true });
-  writeFileSync(values.output, `${JSON.stringify(plan, null, 2)}\n`);
-  if (env.GITHUB_OUTPUT) {
-    const outputs = { plan: JSON.stringify(plan), e2e: e2eInput(plan),
-      ...Object.fromEntries(UNIT_NAMES.map((unit) => [unit, String(plan.units[unit])])) };
-    appendFileSync(env.GITHUB_OUTPUT, `${Object.entries(outputs).map(([key, value]) => `${key}=${value}`).join('\n')}\n`);
-  }
-  write(JSON.stringify(plan));
+  try { event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')); } catch { /* Without the event there is no comparison. */ }
+  const { base, head } = event?.pull_request ?? {};
+  const eventName = env.GITHUB_EVENT_NAME;
+  const plan = selectImpact({ eventName, branch: eventName === 'pull_request' ? base?.ref : env.GITHUB_REF_NAME,
+    baseSha: base?.sha, headSha: head?.sha, testedRun: findTestedRun({ repoRoot, env, event, execute }),
+    changedPaths: isRevision(base?.sha) && isRevision(head?.sha) ? changedFiles({ repoRoot, baseSha: base.sha, headSha: head.sha }) : null });
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `checks=${roleList(plan.checks)}\ne2e=${roleList(plan.e2e)}\n`);
+  const names = (units) => units.length === UNIT_NAMES.length ? 'all fourteen roles' : units.join(', ') || 'none';
+  const summary = `Checks: ${names(plan.checks)}. End to end: ${names(plan.e2e)}. Why: ${plan.reasons.join(', ')}${plan.testedRun ? ` in run ${plan.testedRun}` : ''}.`;
+  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+  write(summary);
   return plan;
 }
 

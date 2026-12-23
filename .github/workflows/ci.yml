@@ -28,22 +28,8 @@ jobs:
       pull-requests: read
       actions: read
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
+      checks: ${{ steps.plan.outputs.checks }}
       e2e: ${{ steps.plan.outputs.e2e }}
-      geologist: ${{ steps.plan.outputs.geologist }}
-      reporter: ${{ steps.plan.outputs.reporter }}
-      economist: ${{ steps.plan.outputs.economist }}
-      reservoir: ${{ steps.plan.outputs.reservoir }}
-      risk: ${{ steps.plan.outputs.risk }}
-      legal: ${{ steps.plan.outputs.legal }}
-      market: ${{ steps.plan.outputs.market }}
-      title: ${{ steps.plan.outputs.title }}
-      drilling: ${{ steps.plan.outputs.drilling }}
-      development: ${{ steps.plan.outputs.development }}
-      research: ${{ steps.plan.outputs.research }}
-      infrastructure: ${{ steps.plan.outputs.infrastructure }}
-      investment: ${{ steps.plan.outputs.investment }}
-      qa: ${{ steps.plan.outputs.qa }}
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
       with:
@@ -51,43 +37,22 @@ jobs:
     - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
       with:
         node-version-file: .nvmrc
-    - name: Select affected qualification with full fallback
+    - name: Select what the change can affect
       id: plan
       env:
         # Finds the run that already tested the same files. Without an answer, everything runs.
         GH_TOKEN: ${{ github.token }}
-      run: node scripts/ci-impact.mjs --output "$RUNNER_TEMP/ci-plan.json"
-    - name: Publish revision-bound selection
-      if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-      with:
-        name: ci-impact-${{ github.run_id }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/ci-plan.json
-        if-no-files-found: error
-        retention-days: 14
+      run: node scripts/ci-impact.mjs
   reference-qualification:
     needs: impact
     uses: ./.github/workflows/reference-qualification.yml
     with:
-      plan: ${{ needs.impact.outputs.plan }}
+      checks: ${{ needs.impact.outputs.checks }}
       e2e: ${{ needs.impact.outputs.e2e }}
-      geologist: ${{ needs.impact.outputs.geologist == 'true' }}
-      reporter: ${{ needs.impact.outputs.reporter == 'true' }}
-      economist: ${{ needs.impact.outputs.economist == 'true' }}
-      reservoir: ${{ needs.impact.outputs.reservoir == 'true' }}
-      risk: ${{ needs.impact.outputs.risk == 'true' }}
-      legal: ${{ needs.impact.outputs.legal == 'true' }}
-      market: ${{ needs.impact.outputs.market == 'true' }}
-      title: ${{ needs.impact.outputs.title == 'true' }}
-      drilling: ${{ needs.impact.outputs.drilling == 'true' }}
-      development: ${{ needs.impact.outputs.development == 'true' }}
-      research: ${{ needs.impact.outputs.research == 'true' }}
-      infrastructure: ${{ needs.impact.outputs.infrastructure == 'true' }}
-      investment: ${{ needs.impact.outputs.investment == 'true' }}
   qa-observed-qualification:
     name: QA observed result qualification
     needs: impact
-    if: needs.impact.outputs.qa == 'true'
+    if: contains(needs.impact.outputs.checks, ',qa,')
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
@@ -115,13 +80,13 @@ jobs:
     - name: Configured observed-result scorecard
       run: pnpm --dir servers/qa-server qualify --report /tmp/qa-scorecard.json
     - name: Independent source and installed archive
-      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
+      if: contains(needs.impact.outputs.e2e, ',qa,')
       run: node servers/qa-server/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-extraction.json
     - name: Installed non-root Node container
-      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
+      if: contains(needs.impact.outputs.e2e, ',qa,')
       run: node servers/qa-server/scripts/check-containers.mjs --report /tmp/qa-container.json
     - name: Separate QA employee and tool images with protected review continuation
-      if: contains(needs.impact.outputs.e2e, 'all') || contains(needs.impact.outputs.e2e, ',qa,')
+      if: contains(needs.impact.outputs.e2e, ',qa,')
       run: uv run --project evaluations --locked python servers/qa-server/scripts/check-employee-containers.py --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-employee-containers.json
     - name: Publish QA decision metadata
       if: always()
@@ -139,15 +104,8 @@ jobs:
         retention-days: 14
   workspace:
     name: Workspace checks
+    needs: impact
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-      actions: read
-    outputs:
-      plan: ${{ steps.workspace-tests.outputs.plan }}
-
     steps:
     - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       with:
@@ -191,19 +149,10 @@ jobs:
         node scripts/ci-maintainability.mjs guard "$BASE_REF"
         node scripts/ci-maintainability.mjs duplication "$BASE_REF"
     - run: pnpm turbo build
-    - name: Workspace tests on the constrained runner
-      id: workspace-tests
+    - name: Tests of the shared packages, and of Geowiz when the change can affect it
       env:
-        GH_TOKEN: ${{ github.token }}
-      run: node scripts/ci-workspace-tests.mjs --output "$RUNNER_TEMP/workspace-tests.json"
-    - name: Publish complete workspace test ownership and outcomes
-      if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-      with:
-        name: workspace-tests-${{ github.run_id }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/workspace-tests.json
-        if-no-files-found: error
-        retention-days: 14
+        CI_CHECKS: ${{ needs.impact.outputs.checks }}
+      run: node scripts/ci-workspace-tests.mjs
     - run: pnpm --dir contracts check:isolation
     - run: pnpm --dir connectors check:isolation
     - name: Native model adapter coverage
@@ -211,50 +160,12 @@ jobs:
       run: pnpm exec tsx --test --experimental-test-coverage --test-coverage-include=src/model-provider.ts --test-coverage-lines=90 tests/model-provider.test.ts
   pr-checks:
     name: PR checks
-    permissions:
-      contents: read
-      actions: read
     if: always()
     needs: [impact, workspace, reference-qualification, qa-observed-qualification]
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
-    - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
-      with:
-        node-version-file: .nvmrc
-    - name: Validate every selected result
+    # A job is skipped only when the change cannot affect it, or when a job before it failed.
+    - name: Every selected job passed
       env:
-        CI_GATE_SCOPE: final
-        CI_PLAN_JSON: ${{ needs.impact.outputs.plan }}
-        CI_NEEDS_JSON: ${{ toJSON(needs) }}
-      run: node scripts/ci-gates.mjs
-    - name: Publish actual fourteen-role result matrix
-      if: always()
-      env:
-        GH_TOKEN: ${{ github.token }}
-        CI_PLAN_JSON: ${{ needs.impact.outputs.plan }}
-      run: node scripts/ci-results.mjs --output "$RUNNER_TEMP/ci-results.json"
-    - name: Upload revision-bound result matrix
-      if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-      with:
-        name: ci-results-${{ github.run_id }}-${{ github.run_attempt }}
-        path: ${{ runner.temp }}/ci-results.json
-        if-no-files-found: error
-        retention-days: 14
-    - name: Verify installed modes and mandatory composition execution
-      if: always()
-      env:
-        GH_TOKEN: ${{ github.token }}
-        CI_PLAN_JSON: ${{ needs.impact.outputs.plan }}
-      run: node scripts/ci-technical-qualification.mjs --output "$RUNNER_TEMP/technical-qualification.json"
-    - name: Upload technical qualification and its supported-mode summary
-      if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-      with:
-        name: technical-qualification-${{ github.run_id }}-${{ github.run_attempt }}
-        path: |
-          ${{ runner.temp }}/technical-qualification.json
-          ${{ runner.temp }}/technical-qualification.json.md
-        if-no-files-found: error
-        retention-days: 14
+        RESULTS: ${{ toJSON(needs.*.result) }}
+      run: jq --exit-status 'all(. == "success" or . == "skipped")' <<<"$RESULTS"
