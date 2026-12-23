@@ -42,7 +42,11 @@ function fixture(t) {
     if (args[0] === 'api' && args[1].includes('/check-runs')) return [data.checks];
     if (args[0] === 'api' && args[1].includes('/pulls/')) return data.ci;
     if (args[0] === 'api' && args[1].includes('/git/ref/')) return { object: { sha: baseline } };
-    if (args[0] === 'api' && args[1].includes('/compare/')) return { merge_base_commit: { sha: data.mergeBase } };
+    if (args[0] === 'api' && args[1].includes('/compare/')) {
+      // GitHub adds the whole diff, and a large pull request outgrows the output limit of a child process.
+      if (!args.includes('--jq')) throw new Error('spawnSync gh ENOBUFS');
+      return { merge_base_commit: { sha: data.mergeBase } };
+    }
     if (args[0] === 'api' && args[1].includes('/actions/runs?')) return [data.runs];
     throw new Error(`Unexpected gh command: ${args.join(' ')}`);
   };
