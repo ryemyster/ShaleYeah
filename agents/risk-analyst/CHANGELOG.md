@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #880: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
+
 - #879: remember approved appraisals across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
 
 - #878: the procedures are three skills, loaded when a question needs one. The instruction is half as long, and people get answers in plain language. Two evaluation cases with past events are new; the 18 others keep their outcome.

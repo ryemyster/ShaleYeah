@@ -15,3 +15,16 @@ export async function improvementStep(python: string, root: string, settings: Re
 	const { stdout } = await promisify(execFile)(python, ["-I", step, file], { timeout: 120_000 });
 	return JSON.parse(stdout) as Record<string, string>;
 }
+
+/** The numbers show the format. They are no recommendation. */
+export async function scorecardPolicy(root: string) {
+	const file = path.join(root, "scorecard-policy.json");
+	const limits = {
+		approvalRate: { bound: 0.8, mayWorsenBy: 0.1 },
+		meanRework: { bound: null, mayWorsenBy: 0.5 },
+	};
+	const policy = { version: "0.1.0", kind: "scorecard-policy", id: "policy.risk-analyst-scorecard", revision: "r1" };
+	const window = { windowDays: 90, minDecisions: 20, maxUnattributedShare: 0.05, judgeShare: 0 };
+	await fs.writeFile(file, JSON.stringify({ ...policy, ...window, limits }), { mode: 0o600 });
+	return file;
+}
