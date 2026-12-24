@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #998: use MCP servers that the owner attaches, through `ECONOMIST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
 - #867: `python -m app.service` serves the employee over MCP and HTTP. Its inputs come from Econobot before the first answer. The container starts the service. `httpx` is only needed for tests.
 
 - #866: run on the shared builder and runtime, with any qualified model profile, managed keys and rotation without a restart. `prepare_scenario_review` takes the task, the scenarios and a revision, and submits Econobot's own draft; the JSON argument is gone.

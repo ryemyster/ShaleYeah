@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Your own tools for the Economist (#998):** attach MCP servers that you already run, choose their tools and change them without a restart. They can only read, and never replace a price, cost or calculated value of a scenario.
+
 - **Talk to the Economist (#867):** it runs as a service for any MCP chat client or over HTTP, keeps the conversation across a restart and shows review requests. It cannot approve or save. When Econobot refuses something, the employee now gets the reason.
 
 - **A service no longer breaks after parallel tool calls (#867):** with events switched on, every question failed after a model had called several tools at once. This affected every employee that runs as a service.
