@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #868: `compare_scenarios` returns `npvDifferences`, the NPV of each scenario minus that of the first one.
+
+- #868: the check that a review holds exactly the drafted work comes from the SDK. Nothing changes for callers.
+
 - #867: a refused employee tool answers with the safe code in `blocker` and an `error_type`, where it only failed before.
 
 - #866, breaking: the optional note of `analyze_economics` runs on the model that the host configures in `ECONOBOT_MODEL_CONFIG_FILE`, from any supported provider. The options `synthesis` and `invokeLLM` are gone. The model no longer gets the names of sources, and a model of another employee is refused.

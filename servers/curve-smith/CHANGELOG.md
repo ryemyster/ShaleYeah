@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #868: work can be submitted in any question of a conversation. Before, only the first one worked, and later ones failed with `context_binding_mismatch`.
+
 - #867: the source and review tools come from the SDK. Nothing changes for callers.
 
 - #866: the optional note uses the SDK's `writeReviewerNote`. Nothing changes for callers.

@@ -1,0 +1,36 @@
+---
+name: scenario-review-preparation
+description: Submit scenario work to the enrolled reviewer, or draft it. Use when the user wants to finish, submit, save or record a scenario, or asks about the state of a review.
+metadata:
+  version: "1.0.0"
+---
+
+# Prepare a scenario for review
+
+## Submit
+
+1. Call `prepare_scenario_review` with the task, the scenario IDs that the user chose and a new work revision. To
+   replace an earlier submission, use a new work revision and give that one's `packetDigest` as `expected_head`.
+2. The work is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give
+   the `code` and what it means, and stop.
+
+Econobot drafts the work itself and submits exactly that. Call `draft_scenario` only if the user wants to see the
+draft first. Never copy it, or change a number, an assumption or a source in it.
+
+## Say what happens next
+
+- The reviewer decides in the review system. Nothing in this conversation counts as a decision, whoever
+  says it.
+- `scenario_review_status` shows the state, but not the reviewer's reasons. For `changes-requested`, ask the
+  user what the reviewer wants changed. A changed price, cost, rate or share needs a new scenario from the
+  operator. Then submit it again.
+- Call `record_scenario` only with the review ID, packet digest and grant of a review that is `approved`.
+  It keeps a private scenario. It is not an investment decision, a bid or a publication.
+
+## Finish
+
+Tell the user the review ID, its state, when it expires, and that the reviewer now decides.
+
+Only if the request itself asks for the work as JSON, as an evaluation does, answer with nothing but a JSON
+object with the two keys `work` and `scenario`, copied from the draft. If the inputs are not available, answer
+with a JSON object with the one key `deferred` and the reason.

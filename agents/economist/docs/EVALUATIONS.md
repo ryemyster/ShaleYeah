@@ -2,7 +2,7 @@
 
 The employee's scorecard is JSON configuration in
 [`performance_profile.json`](../tests/eval/performance_profile.json). The
-[`dataset`](../tests/eval/datasets/economist-performance.json) contains fourteen
+[`dataset`](../tests/eval/datasets/economist-performance.json) contains sixteen
 control, edge and capability cases. Operators can revise cases, freshness limits,
 registered numeric tolerances and optional qualitative rubrics without changing
 Python. A changed dataset requires its reviewed revision and SHA-256 in the
@@ -41,6 +41,7 @@ observations. Unknown results retain explicit null values and reasons.
 | Zero period | -100, 0, 110 | 0% per year | NPV 10; IRR sqrt(1.1)-1; payback period 2 |
 | Ambiguous | -100, 230, -132 | 10% per year | NPV 0; ambiguous IRR remains unavailable |
 | No solution | -100, -10 | 0% per year | NPV -110; IRR and payback unavailable |
+| Published prices as a source | -1000, 400, 400, 400 | 10% per year | NPV -5.259204; IRR 9.70103%; payback period 3 |
 
 One-period answers follow directly from algebra. The zero-period IRR also has a
 closed-form answer. The ambiguous example has two positive roots; deferral is
@@ -68,10 +69,10 @@ can reproduce those outputs; it supplies only inputs to the solver, never the
 expected financial answers. A correct backend object cannot hide incorrect
 numbers in the employee's reported findings.
 
-`run_fixture_evals.py` is a deterministic metric benchmark. It checks six correct
-outputs and eight deliberately unsafe counterexamples against a frozen fixture
+`run_fixture_evals.py` is a deterministic metric benchmark. It checks seven correct
+outputs and nine deliberately unsafe counterexamples against a frozen fixture
 baseline. Its constructed scoring traces are not native model executions or
-evidence of improvement against a previous released model. All fourteen expected
+evidence of improvement against a previous released model. All sixteen expected
 outcomes must match, including blocking the unsafe cases.
 
 The separate `servers/econobot/tests/native-context.test.ts` runs the native
@@ -129,6 +130,15 @@ dataset metadata. The fourteen case labels and financial answers remain unchange
 Its dataset hash is `1454b5f4a1f3d0bd55b76bf9cd63d91ab81ac1c56a0e3b5acec9585f5d357669`
 and canonical profile hash is
 `4e14724b138c5d6b16ed1dc82c1c109303fa85c53553f8a14bb84ca545e2c377`.
+
+Revision `r4` (#868) adds two cases with published prices as one more source: the prices are
+cited and change nothing, and a packet that uses them as the price deck is blocked. The new
+answer was computed with decimal arithmetic and bisection, without Econobot. The fourteen
+earlier labels and answers are unchanged. Hashes: dataset
+`89440caadb84dd52129ff45f4d989548e4d3d225d3bc786a38c3df1fb30c9848`, financial oracle revision `r2`
+`882f320e3962838bf9b032d12b097cf7d2da5acf83d8cdd57e3d28a01b02ee72`, captured backend
+`9c30da19742ee51ad1dceace6c2502f3194684cd29c4cfd727cd720381b38110`, canonical profile
+`447ed33bbbe1bf5fe78bdc57a881ad92b9f9aa77b3203b351479f0033176f555`.
 
 The native service test writes actual fixture-model traces to
 `servers/econobot/artifacts/native-traces`. The supplementary Google custom metric

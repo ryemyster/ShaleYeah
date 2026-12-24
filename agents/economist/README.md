@@ -102,12 +102,25 @@ Attached tools can only read. The Economist names the server as the origin of wh
 as a cash flow, price, cost, tax, ownership share or discount rate of a scenario, or in place of Econobot's NPV,
 IRR or payback. Econobot stays the only source of financial evidence and the only way to record a scenario.
 
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,200 bytes. The steps are three skills, and one is read only
+when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `scenario-basis-review` | What a scenario assumes and rests on, the price deck next to published prices, and why an input is blocked |
+| `scenario-comparison` | NPV, IRR and payback of the declared scenarios, and why a metric is unavailable |
+| `scenario-review-preparation` | Drafting work and submitting it to the reviewer |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See
+[how skills work](../../sdk/employee/docs/SKILLS.md).
+
 ## Work and human decisions
 
 The employee may retrieve permitted inputs, calculate and compare explicit net
-cash-flow scenarios, and prepare a source-linked review packet. The final analysis
-is canonical JSON containing `work` and `scenario`; missing authorized inputs
-produce a `deferred` reason. Net present value (NPV) discounts future money to
+cash-flow scenarios, and prepare a source-linked review packet. It answers in plain
+language, and says which input is missing instead of filling it in. Net present value (NPV) discounts future money to
 its present value. Internal rate of return (IRR) is the rate at which NPV is zero.
 Unavailable or ambiguous results stay unavailable with a reason.
 

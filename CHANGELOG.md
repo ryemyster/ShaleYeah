@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Economist explains its work in plain language (#868):** three skills cover checking a scenario's basis, comparing scenarios and submitting work. It says why a result is unavailable or an input is blocked, and never treats a published price as your price deck.
+
+- **Submit work at any point of a conversation (#868):** the Reservoir Engineer could submit a forecast only in its first answer. Later attempts were refused with `context_binding_mismatch`.
+
 - **Your own tools for the Economist (#998):** attach MCP servers that you already run, choose their tools and change them without a restart. They can only read, and never replace a price, cost or calculated value of a scenario.
 
 - **Talk to the Economist (#867):** it runs as a service for any MCP chat client or over HTTP, keeps the conversation across a restart and shows review requests. It cannot approve or save. When Econobot refuses something, the employee now gets the reason.

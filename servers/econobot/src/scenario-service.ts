@@ -96,6 +96,22 @@ function number(value: string) {
 	return Number(value);
 }
 
+/** How much more or less NPV each scenario has than the first one. Everyone asks, and a model that subtracts
+ * by itself gets it wrong. */
+function npvDifferences(
+	scenarios: { reference: { id: string; revision: string }; economics: ReturnType<typeof calculateCashFlows> }[],
+) {
+	const [first, ...others] = scenarios;
+	const from = first.economics.npv.value;
+	return others.map(({ reference, economics: { npv, currency } }) => ({
+		scenario: reference,
+		comparedWith: first.reference,
+		...(from === null || npv.value === null
+			? { status: "unavailable", value: null, reason: "npv_unavailable" }
+			: { status: "available", value: npv.value - from, currency }),
+	}));
+}
+
 /** Source/assumption mapping only. All numerical work uses the qualified cash-flow calculator. */
 export class EconomicScenarioService {
 	constructor(private readonly options: EconomicScenarioOptions) {
@@ -344,9 +360,11 @@ export class EconomicScenarioService {
 	}
 	async compare(reference: unknown, ids: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
+		const scenarios = this.selected(packet, ids);
 		return {
 			taskRef: packet.taskRef,
-			scenarios: this.selected(packet, ids),
+			scenarios,
+			npvDifferences: npvDifferences(scenarios),
 			sourceArtifact: packet.sourceArtifact,
 			sourceArtifacts: packet.sourceArtifacts,
 			reviewStatus: "unreviewed",

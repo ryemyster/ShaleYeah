@@ -7,12 +7,6 @@
 			"score": 9
 		},
 		{
-			"file": "tests/eval/run_fixture_evals.py",
-			"rule": "C901",
-			"symbol": "cases",
-			"score": 12
-		},
-		{
 			"file": "tests/fixtures/context-step.py",
 			"rule": "C901",
 			"symbol": "main",

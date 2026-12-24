@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #868: `bindsExactWork` accepts a context with skills and earlier conversation turns. Before, Curve-smith refused every submission that was not made in the first question of a conversation.
+
 - #867: add `createEmployeeToolAnswer` (time limit, cancellation and safe reason of an employee's tool), `employeeSourceTools` and `employeeReviewTools`. Curve-smith and Econobot had their own copies.
 
 - #866, breaking: delete `callLLM` and `LLMCallOptions` ([how to move](MIGRATION.md)). Add `writeReviewerNote`, the optional unreviewed note that Curve-smith and Econobot share, and `@shaleyeah/sdk/scripted-models` for tests of a server that uses a model.
