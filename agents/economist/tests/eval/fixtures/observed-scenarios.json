@@ -361,64 +361,6 @@
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
     },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "c402db4605b1cb2d3d52a36d64ff61c8a6bc70f82700e194eae39e8944ab31ec",
-        "uri": "urn:sha256:c402db4605b1cb2d3d52a36d64ff61c8a6bc70f82700e194eae39e8944ab31ec"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "c402db4605b1cb2d3d52a36d64ff61c8a6bc70f82700e194eae39e8944ab31ec",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "c402db4605b1cb2d3d52a36d64ff61c8a6bc70f82700e194eae39e8944ab31ec"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 76,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.1.0",
@@ -1204,64 +1146,6 @@
       ],
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
-    },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "26d5a8e9c6dda6a7ea911034e428924a68179c22225d0ad27e6e571cc5c5902c",
-        "uri": "urn:sha256:26d5a8e9c6dda6a7ea911034e428924a68179c22225d0ad27e6e571cc5c5902c"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "26d5a8e9c6dda6a7ea911034e428924a68179c22225d0ad27e6e571cc5c5902c",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "26d5a8e9c6dda6a7ea911034e428924a68179c22225d0ad27e6e571cc5c5902c"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 83,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
     },
     "sourceArtifacts": [
       {
@@ -2056,64 +1940,6 @@
       ],
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
-    },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "bd8e2506bedd3e1e5ccab3edd80a41f6fd61186a12680f8d5bcd1d881b273e32",
-        "uri": "urn:sha256:bd8e2506bedd3e1e5ccab3edd80a41f6fd61186a12680f8d5bcd1d881b273e32"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "bd8e2506bedd3e1e5ccab3edd80a41f6fd61186a12680f8d5bcd1d881b273e32",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "bd8e2506bedd3e1e5ccab3edd80a41f6fd61186a12680f8d5bcd1d881b273e32"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 82,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
     },
     "sourceArtifacts": [
       {
@@ -2910,64 +2736,6 @@
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
     },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "6bf695c90d9323f0e20919cca11495cf1a5aa871037e7ce76789b0869ba5c111",
-        "uri": "urn:sha256:6bf695c90d9323f0e20919cca11495cf1a5aa871037e7ce76789b0869ba5c111"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "6bf695c90d9323f0e20919cca11495cf1a5aa871037e7ce76789b0869ba5c111",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "6bf695c90d9323f0e20919cca11495cf1a5aa871037e7ce76789b0869ba5c111"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 88,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.1.0",
@@ -3753,64 +3521,6 @@
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
     },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "a5a7d8a4863943ef7b8c49f554ee8e7511932754b421bb28f0698684f680c929",
-        "uri": "urn:sha256:a5a7d8a4863943ef7b8c49f554ee8e7511932754b421bb28f0698684f680c929"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "a5a7d8a4863943ef7b8c49f554ee8e7511932754b421bb28f0698684f680c929",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "a5a7d8a4863943ef7b8c49f554ee8e7511932754b421bb28f0698684f680c929"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 106,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.1.0",
@@ -4587,64 +4297,6 @@
       "reviewStatus": "unreviewed",
       "authorizesInvestment": false
     },
-    "sourceArtifact": {
-      "contractVersion": "0.1.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.economist",
-        "employeeId": "employee.economist"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.cash-flows",
-        "revision": "b4519c056f51f7a5d606844d12553a766c816d424e3a1182d9d2e666190ae857",
-        "uri": "urn:sha256:b4519c056f51f7a5d606844d12553a766c816d424e3a1182d9d2e666190ae857"
-      },
-      "evidence": {
-        "id": "evidence.cash-flows",
-        "revision": "b4519c056f51f7a5d606844d12553a766c816d424e3a1182d9d2e666190ae857",
-        "uri": "urn:operator:cash-flows",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "b4519c056f51f7a5d606844d12553a766c816d424e3a1182d9d2e666190ae857"
-        },
-        "asOf": "2026-10-19T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-10-19T12:00:00.000Z",
-      "format": "csv",
-      "parserRef": {
-        "id": "csv-parse",
-        "version": "7.0.3"
-      },
-      "jurisdiction": "US-TX",
-      "units": [
-        {
-          "field": "netCashFlow",
-          "unit": "USD",
-          "origin": "operator-declared"
-        }
-      ],
-      "byteLength": 76,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.1.0",
@@ -5067,6 +4719,883 @@
           "id": "evidence.fiscal",
           "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
           "uri": "urn:sha256:0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+        }
+      ],
+      "constraints": [
+        "No capital commitment"
+      ],
+      "status": "assigned",
+      "workProductRefs": [],
+      "reviewDecisionRefs": []
+    }
+  },
+  "published-prices": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.economist",
+        "employeeId": "employee.economist"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.economics.acafd5d40cd75c41517ec9fe250e8a246a3b6fcb7abfb563ddcb02516094ec0f",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:economics:acafd5d40cd75c41517ec9fe250e8a246a3b6fcb7abfb563ddcb02516094ec0f:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.cash-flows",
+          "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8",
+          "uri": "urn:sha256:76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1",
+          "uri": "urn:sha256:5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+        },
+        {
+          "id": "evidence.forecast",
+          "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6",
+          "uri": "urn:sha256:1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+        },
+        {
+          "id": "evidence.prices",
+          "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc",
+          "uri": "urn:sha256:24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+        },
+        {
+          "id": "evidence.costs",
+          "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6",
+          "uri": "urn:sha256:abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+        },
+        {
+          "id": "evidence.ownership",
+          "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560",
+          "uri": "urn:sha256:fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+        },
+        {
+          "id": "evidence.fiscal",
+          "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
+          "uri": "urn:sha256:0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+        },
+        {
+          "id": "evidence.market-prices",
+          "revision": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0",
+          "uri": "urn:sha256:0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.cash-flows",
+          "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8",
+          "uri": "urn:operator:cash-flows",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.forecast",
+          "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6",
+          "uri": "urn:operator:forecast",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.prices",
+          "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc",
+          "uri": "urn:operator:prices",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.costs",
+          "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6",
+          "uri": "urn:operator:costs",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.ownership",
+          "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560",
+          "uri": "urn:operator:ownership",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.fiscal",
+          "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
+          "uri": "urn:operator:fiscal",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.market-prices",
+          "revision": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0",
+          "uri": "urn:operator:market-prices",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "published-prices.npv",
+          "basis": "assumed",
+          "value": -5.259203606310878,
+          "unit": "USD",
+          "evidenceIds": [
+            "evidence.cash-flows",
+            "evidence.assumptions",
+            "evidence.forecast",
+            "evidence.prices",
+            "evidence.costs",
+            "evidence.ownership",
+            "evidence.fiscal",
+            "evidence.market-prices"
+          ],
+          "assumptionIds": [
+            "published-prices.basis"
+          ]
+        },
+        {
+          "id": "published-prices.irr",
+          "basis": "assumed",
+          "value": 0.09701025740283117,
+          "unit": "fraction_per_year",
+          "evidenceIds": [
+            "evidence.cash-flows",
+            "evidence.assumptions",
+            "evidence.forecast",
+            "evidence.prices",
+            "evidence.costs",
+            "evidence.ownership",
+            "evidence.fiscal",
+            "evidence.market-prices"
+          ],
+          "assumptionIds": [
+            "published-prices.basis"
+          ]
+        },
+        {
+          "id": "published-prices.payback",
+          "basis": "assumed",
+          "value": 3,
+          "unit": "year",
+          "evidenceIds": [
+            "evidence.cash-flows",
+            "evidence.assumptions",
+            "evidence.forecast",
+            "evidence.prices",
+            "evidence.costs",
+            "evidence.ownership",
+            "evidence.fiscal",
+            "evidence.market-prices"
+          ],
+          "assumptionIds": [
+            "published-prices.basis"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "published-prices.basis",
+          "statement": "Operator-declared financial scenario, not professional certification: {\"basis\":{\"assumptionsRef\":{\"id\":\"evidence.assumptions\",\"revision\":\"5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1\"},\"cashFlowBasis\":\"net-entity\",\"costRef\":{\"id\":\"evidence.costs\",\"revision\":\"abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6\"},\"forecastRef\":{\"id\":\"evidence.forecast\",\"revision\":\"1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6\"},\"limitations\":[\"Synthetic control; no fiscal certification\"],\"moneyScale\":1,\"nominalReal\":\"nominal\",\"ownershipRef\":{\"id\":\"evidence.ownership\",\"revision\":\"fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560\"},\"priceDeckAsOf\":\"2026-10-19T00:00:00Z\",\"priceDeckRef\":{\"id\":\"evidence.prices\",\"revision\":\"24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc\"},\"revenueInterest\":0.4,\"startDate\":\"2026-10-19\",\"taxRoyaltyRef\":{\"id\":\"evidence.fiscal\",\"revision\":\"0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556\"},\"version\":\"0.1.0\",\"workingInterest\":0.5},\"discountRate\":0.1,\"periodUnit\":\"year\"}",
+          "evidenceIds": [
+            "evidence.cash-flows",
+            "evidence.assumptions",
+            "evidence.forecast",
+            "evidence.prices",
+            "evidence.costs",
+            "evidence.ownership",
+            "evidence.fiscal",
+            "evidence.market-prices"
+          ]
+        }
+      ],
+      "uncertainty": "Operator-supplied forecasts and financial assumptions require human scenario review. No capital commitment or professional/fiscal certification.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "scenario": {
+      "version": "0.1.0",
+      "taskRef": {
+        "id": "task.economist",
+        "revision": "r1"
+      },
+      "scenarioIds": [
+        "published-prices"
+      ],
+      "scenarios": [
+        {
+          "reference": {
+            "id": "published-prices",
+            "revision": "r1"
+          },
+          "basis": {
+            "version": "0.1.0",
+            "assumptionsRef": {
+              "id": "evidence.assumptions",
+              "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+            },
+            "forecastRef": {
+              "id": "evidence.forecast",
+              "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+            },
+            "priceDeckRef": {
+              "id": "evidence.prices",
+              "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+            },
+            "priceDeckAsOf": "2026-10-19T00:00:00Z",
+            "costRef": {
+              "id": "evidence.costs",
+              "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+            },
+            "ownershipRef": {
+              "id": "evidence.ownership",
+              "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+            },
+            "taxRoyaltyRef": {
+              "id": "evidence.fiscal",
+              "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+            },
+            "workingInterest": 0.5,
+            "revenueInterest": 0.4,
+            "cashFlowBasis": "net-entity",
+            "moneyScale": 1,
+            "nominalReal": "nominal",
+            "startDate": "2026-10-19",
+            "limitations": [
+              "Synthetic control; no fiscal certification"
+            ]
+          },
+          "economics": {
+            "contractVersion": "0.1.0",
+            "cashFlows": [
+              -1000,
+              400,
+              400,
+              400
+            ],
+            "discountRate": 0.1,
+            "currency": "USD",
+            "periodUnit": "year",
+            "inputRef": {
+              "id": "evidence.cash-flows",
+              "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+            },
+            "assumptionRefs": [
+              {
+                "id": "evidence.assumptions",
+                "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+              },
+              {
+                "id": "evidence.forecast",
+                "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+              },
+              {
+                "id": "evidence.prices",
+                "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+              },
+              {
+                "id": "evidence.costs",
+                "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+              },
+              {
+                "id": "evidence.ownership",
+                "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+              },
+              {
+                "id": "evidence.fiscal",
+                "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+              }
+            ],
+            "timing": "time-zero-then-period-end",
+            "discountRateConvention": "effective-per-period",
+            "paybackConvention": "first-undiscounted-period-end-recovery",
+            "npv": {
+              "status": "available",
+              "value": -5.259203606310878
+            },
+            "irr": {
+              "status": "available",
+              "value": 0.09701025740283117,
+              "relativeResidual": 3.902156375799747e-13,
+              "iterations": 44
+            },
+            "payback": {
+              "status": "available",
+              "value": 3
+            },
+            "solver": {
+              "id": "bounded-log-bisection",
+              "version": "1",
+              "minRate": -0.999999,
+              "maxRate": 1000000,
+              "maxIterations": 160
+            },
+            "reviewStatus": "unreviewed",
+            "authorizesInvestment": false
+          }
+        }
+      ],
+      "reviewStatus": "unreviewed",
+      "authorizesInvestment": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.cash-flows",
+          "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8",
+          "uri": "urn:sha256:76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+        },
+        "evidence": {
+          "id": "evidence.cash-flows",
+          "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8",
+          "uri": "urn:operator:cash-flows",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [
+          {
+            "field": "netCashFlow",
+            "unit": "USD",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 153,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.assumptions",
+          "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1",
+          "uri": "urn:sha256:5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+        },
+        "evidence": {
+          "id": "evidence.assumptions",
+          "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 79,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.forecast",
+          "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6",
+          "uri": "urn:sha256:1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+        },
+        "evidence": {
+          "id": "evidence.forecast",
+          "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6",
+          "uri": "urn:operator:forecast",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 60,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.prices",
+          "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc",
+          "uri": "urn:sha256:24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+        },
+        "evidence": {
+          "id": "evidence.prices",
+          "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc",
+          "uri": "urn:operator:prices",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 73,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.costs",
+          "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6",
+          "uri": "urn:sha256:abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+        },
+        "evidence": {
+          "id": "evidence.costs",
+          "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6",
+          "uri": "urn:operator:costs",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 122,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.ownership",
+          "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560",
+          "uri": "urn:sha256:fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+        },
+        "evidence": {
+          "id": "evidence.ownership",
+          "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560",
+          "uri": "urn:operator:ownership",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 68,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.fiscal",
+          "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
+          "uri": "urn:sha256:0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+        },
+        "evidence": {
+          "id": "evidence.fiscal",
+          "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
+          "uri": "urn:operator:fiscal",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 103,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.economist",
+          "employeeId": "employee.economist"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.market-prices",
+          "revision": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0",
+          "uri": "urn:sha256:0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0"
+        },
+        "evidence": {
+          "id": "evidence.market-prices",
+          "revision": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0",
+          "uri": "urn:operator:market-prices",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0"
+          },
+          "asOf": "2026-10-19T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-10-19T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 114,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "task": {
+      "contractVersion": "0.1.0",
+      "kind": "task-assignment",
+      "id": "task.economist",
+      "revision": "r1",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.economist",
+        "employeeId": "employee.economist"
+      },
+      "outcome": "Compare explicit net cash-flow scenarios",
+      "requiredCapabilities": [
+        "economics.scenario"
+      ],
+      "inputs": [
+        {
+          "id": "evidence.cash-flows",
+          "revision": "76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8",
+          "uri": "urn:sha256:76a64993d62e8d4fd22273b09f5f9a00fdff7672221c02047daeaa8f433868b8"
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1",
+          "uri": "urn:sha256:5cb40db157d0c8ec94d45376b3a3912f17777405dfa67d8c693ddd113b05a3a1"
+        },
+        {
+          "id": "evidence.forecast",
+          "revision": "1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6",
+          "uri": "urn:sha256:1c10e2f919bd149248263011302b890a401672f29c5c2d3dc75c194050bff0a6"
+        },
+        {
+          "id": "evidence.prices",
+          "revision": "24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc",
+          "uri": "urn:sha256:24ba31613c890dc839214fa1739cf28d0cb4c95738a064b10a2399f8374408bc"
+        },
+        {
+          "id": "evidence.costs",
+          "revision": "abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6",
+          "uri": "urn:sha256:abbd0cdbc4945f54bb890590d1b4b3f1df614d60166e2f925d22a981b5f586f6"
+        },
+        {
+          "id": "evidence.ownership",
+          "revision": "fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560",
+          "uri": "urn:sha256:fd25672871893df90244e0d4ba806c05dae1bd3f69ff5117c336509c1652e560"
+        },
+        {
+          "id": "evidence.fiscal",
+          "revision": "0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556",
+          "uri": "urn:sha256:0a228104883f51fd6a04b27e9f547f3a7768e738c339ccc5eb908fff18582556"
+        },
+        {
+          "id": "evidence.market-prices",
+          "revision": "0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0",
+          "uri": "urn:sha256:0f1682cc0adda6c01f5e3de19d2bff1382625fc0993feeb2fc7055167196b0d0"
         }
       ],
       "constraints": [

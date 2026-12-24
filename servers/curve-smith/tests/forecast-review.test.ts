@@ -152,3 +152,55 @@ test("native context may order exact evidence differently but cannot omit, dupli
 		f.close();
 	}
 });
+
+test("the reviewer sees which own earlier forecast was recalled, and another employee's is refused", async () => {
+	const f = await reviewFixture();
+	try {
+		const candidate = await f.candidate();
+		const { work } = candidate;
+		const recalled = (employeeId: string) => ({
+			artifact: { id: "work.earlier", revision: "r1", uri: "urn:test:earlier" },
+			origin: { ...work.scope, taskId: "task.earlier", employeeId },
+			evidence: work.evidence,
+			reviewDecisionRef: { id: "decision.earlier", revision: "r1" },
+			usagePolicy: { id: "policy.employee-memory", version: "r1" },
+			retentionPolicy: { id: "policy.memory-retention", version: "r1" },
+		});
+		const withRecall = (employeeId: string) => ({
+			...candidate,
+			context: { ...candidate.context, sharedKnowledge: [recalled(employeeId)] },
+		});
+		await assert.rejects(f.workflow.prepare(withRecall("geologist"), who, null), /context_binding_mismatch/);
+		const prepared = await f.workflow.prepare(withRecall(work.scope.employeeId), who, null);
+		assert.equal(prepared.state, "awaiting-review");
+	} finally {
+		f.close();
+	}
+});
+
+test("work can be submitted in a later question, after earlier ones and with a skill", async () => {
+	const f = await reviewFixture();
+	try {
+		const candidate = await f.candidate();
+		const { artifact } = candidate.work;
+		const seen = ["skill.review-preparation", "turn.000001"].map((id) => ({
+			id,
+			revision: "r1",
+			uri: `urn:test:${id}`,
+		}));
+		const submitted = (workingArtifactRefs: object[]) => ({
+			...candidate,
+			context: { ...candidate.context, workingArtifactRefs },
+		});
+		const other = { ...artifact, id: "work.other" };
+		for (const refs of [seen, [...seen, artifact, other]])
+			await assert.rejects(
+				f.workflow.prepare(submitted(refs), who, null),
+				/context_binding_mismatch|unverified_inputs/,
+			);
+		const prepared = await f.workflow.prepare(submitted([...seen, artifact]), who, null);
+		assert.equal(prepared.state, "awaiting-review");
+	} finally {
+		f.close();
+	}
+});

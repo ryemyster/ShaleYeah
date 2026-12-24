@@ -10,9 +10,9 @@ geology. Those checks stay in the tool server.
 
 This guide covers the Geologist (reasoning, built on Google's Agent Development
 Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
-(optional written synthesis). The other thirteen employees still use the
-[version 0.1.0 configuration](#create-a-010-configuration) until their own milestones
-add the newer one.
+(optional written synthesis). It is the same for the Reservoir Engineer with
+Curve-smith, and for the Economist with Econobot. The other eleven employees still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
+own milestones add the newer one.
 
 ## Where to start
 
@@ -134,7 +134,8 @@ times higher, so allow for it when you set the context token limit.
 
 A Geologist with a 0.2.0 file starts only when `qualificationFile` holds current
 evidence for exactly this configuration. Without it, startup stops with "Model is
-not qualified for this role". Run these steps from `agents/geologist`.
+not qualified for this role". Run these steps from `agents/geologist`, or from another employee's folder
+for that employee.
 
 1. Check that the model calls tools reliably. This sends nine short requests with
    made-up data; a hosted vendor bills you for them.

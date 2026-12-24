@@ -24,6 +24,10 @@
 			"types": "./dist/geology/index.d.ts",
 			"import": "./dist/geology/index.js"
 		},
+		"./rehearsal": {
+			"types": "./dist/rehearsal.d.ts",
+			"import": "./dist/rehearsal.js"
+		},
 		"./sftp": {
 			"types": "./dist/transport-sftp.d.ts",
 			"import": "./dist/transport-sftp.js"

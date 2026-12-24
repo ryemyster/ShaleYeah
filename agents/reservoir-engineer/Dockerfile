@@ -14,4 +14,5 @@ COPY --from=build /opt/curve-smith/employee/.venv /opt/curve-smith/employee/.ven
 ENV PATH="/opt/curve-smith/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/curve-smith
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import reservoir_engineer_backend_status; print(reservoir_engineer_backend_status())"]
+# Without the settings that the README lists, it says which are missing and stops.
+CMD ["python", "-I", "-m", "app.service"]

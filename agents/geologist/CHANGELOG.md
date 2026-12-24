@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #862: use the shared `person_confirms_unless_policy`. Saves behave as before.
+
+- #1054: build and start the Geologist with the shared `build_agent`, `RoleRuntime` and `launch`, and delete its own copies, including `app/host_credentials.py`. Settings, answers, limits, events and permissions are unchanged.
+
 - #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. Results on the reference cases equal the baseline made with ADK 2.4.0. The qualification policy is `r3`.
 
 - #1039: the Geologist no longer passes inputs that Geowiz ignored. `formation-analysis` is 1.0.1. The reference profile is `r9` with dataset `r6`, whose two LAS cases no longer ask for them.

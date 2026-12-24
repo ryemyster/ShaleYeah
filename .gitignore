@@ -73,7 +73,17 @@ gitleaks-report.json
 .antigravity/
 .windsurf/
 .cline/
+.agent/
+.serena/
+.mcp.json
 CLAUDE.md
 AGENTS.md
 GEMINI.md
 .cursorrules
+
+# Local run and test leftovers. Some agent packages ignore these themselves; the rest rely on this.
+.adk/
+.coverage
+__pycache__/
+artifacts/
+_tmp_*

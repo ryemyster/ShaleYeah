@@ -63,18 +63,15 @@ installed qualification guard; a candidate's own claim of passing evaluations
 is insufficient. After approval, the employee can record the exact private
 scenario once. Changed sources, assumptions, rights or revisions require fresh
 review. No binding offer, capital commitment or external publication is exposed.
+By default a person approves every scenario. An owner can let an
+[approval policy](AUTONOMY.md) approve routine ones.
 
 Operator CSV and licensed exports use the installed file connector. Public and
 internal systems can supply the same source contract through installed adapters.
-The optional EIA snapshot hook has offline synthetic mapping tests. It retains
-observations and units, rejects missing or stale values, and discards echoed
-request credentials. It does not turn a historical spot observation into an
-approved future price deck. Its series, frequency and unit mapping require
-operator verification before live use. The default CLI performs no EIA request.
+To compare a scenario with published prices or federal royalties, [import published
+data](PUBLIC_DATA.md) and add the table to the inputs of the task.
 
-EIA's [API documentation](https://www.eia.gov/opendata/documentation.php) describes
-dataset metadata, frequency, pagination, string-valued observations and echoed
-request parameters. PHDwin's [economic calculation guide](https://www.phdwin.com/wp-content/uploads/2017/03/Economics-Basics.pdf)
+PHDwin's [economic calculation guide](https://www.phdwin.com/wp-content/uploads/2017/03/Economics-Basics.pdf)
 and [report guide](https://support.phdwin.com/documentation/running-reports/)
 explain why net financial basis, ownership, currency, units and report scale
 must remain visible. These references guide the input boundary; they do not

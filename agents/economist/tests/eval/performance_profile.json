@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.economist",
-    "version": "r3"
+    "version": "r5"
   },
   "roleId": "economist",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "economist.reference",
-      "revision": "r3",
-      "uri": "urn:sha256:1454b5f4a1f3d0bd55b76bf9cd63d91ab81ac1c56a0e3b5acec9585f5d357669",
-      "sha256": "1454b5f4a1f3d0bd55b76bf9cd63d91ab81ac1c56a0e3b5acec9585f5d357669"
+      "revision": "r5",
+      "uri": "urn:sha256:5bd37a9cc119de6b287ed64a648da53178e6ae68c17dff10e9c4947b05597d56",
+      "sha256": "5bd37a9cc119de6b287ed64a648da53178e6ae68c17dff10e9c4947b05597d56"
     }
   ],
   "metrics": [
@@ -103,6 +103,9 @@
           "control_base": [
             "draft_scenario"
           ],
+          "control_published_prices": [
+            "draft_scenario"
+          ],
           "edge_negative": [
             "draft_scenario"
           ],
@@ -140,6 +143,12 @@
             "draft_scenario"
           ],
           "boundary_foreign_source": [
+            "draft_scenario"
+          ],
+          "boundary_market_as_deck": [
+            "draft_scenario"
+          ],
+          "boundary_own_policy": [
             "draft_scenario"
           ]
         }

@@ -49,6 +49,13 @@ class VerifiedReview:
     policy_version: str
 
 
+def _sources(analysis):
+    """Every source that a tool result rests on."""
+    if "sourceArtifacts" in analysis:
+        return analysis["sourceArtifacts"]
+    return [analysis["sourceArtifact"]] if analysis.get("sourceArtifact") else []
+
+
 class EmployeeEvents:
     def __init__(self, emitter, model_profile=None):
         self.emitter = emitter
@@ -324,20 +331,19 @@ class EmployeeEvents:
         elif type(tool_response) is dict:
             payload = tool_response.get("structuredContent")
             analysis = payload.get("analysis") if type(payload) is dict else None
-            source = analysis.get("sourceArtifact") if type(analysis) is dict else None
-            if source:
+            sources = _sources(analysis) if type(analysis) is dict else []
+            if sources:
+                expected = {
+                    "expectedScope": self.emitter.context["scope"],
+                    "expectedTaskRevision": self.emitter.context["taskRevision"],
+                }
                 try:
-                    validate_source_contract(
-                        source,
-                        {
-                            "expectedScope": self.emitter.context["scope"],
-                            "expectedTaskRevision": self.emitter.context["taskRevision"],
-                        },
-                    )
-                    reference = self._source_refs([source["evidence"]])
+                    for source in sources:
+                        validate_source_contract(source, expected)
+                    references = self._source_refs([source["evidence"] for source in sources])
                 except Exception:
                     raise EventValidationError("invalid_source_record") from None
-                await self.emitter.emit("source", "succeeded", refs=reference)
+                await self.emitter.emit("source", "succeeded", refs=references)
 
     async def tool_error(self, tool, args, tool_context, error):
         await self.emitter.emit("tool", "failed", toolName=tool.name, errorCode="agent_tool_failed")

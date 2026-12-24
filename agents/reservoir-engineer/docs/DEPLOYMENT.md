@@ -14,7 +14,8 @@ against a fresh extraction bundle and inspect exact artifact/image receipts
 before claiming an environment is qualified.
 
 The Dockerfile builds from that bundle without baking source data or secrets
-into the image. The production host supplies private context storage, current
+into the image. It starts the [service](../README.md#talk-to-it), and stops with the names of missing settings.
+The production host supplies private context storage, current
 identity/source authorities, model configuration and a separately enrolled human
 review boundary. No cloud deployment or live vendor connector is provisioned.
 See the repository [support guide](../../../docs/deployment-support.md) for

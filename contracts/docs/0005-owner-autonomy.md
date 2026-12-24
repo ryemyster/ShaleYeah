@@ -50,7 +50,7 @@ the task. It has a mode, conditions and an end date.
 | --- | --- |
 | No open blockers, and the operator's required gates | The submitted work |
 | `maxEvidenceAgeSeconds` | The as-of date of every source |
-| `limits` | Numbers in the exact proposed action. A missing number fails |
+| `limits` | Numbers in the exact proposed action. A missing number fails. In a list, every entry has to hold |
 | `maxPerDay` | Approvals in the last 24 hours, including those that were undone |
 | `qualification` | The role's current qualification for this exact packet |
 | `scorecard` | The [scorecard gate](../../evaluations/docs/scorecards.md) for the model and skills that made this work |

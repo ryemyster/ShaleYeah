@@ -137,7 +137,7 @@ const formats = [...standardFormats, ...geologyFormats, accessFormat];
 declared units, gaps, ranges, reference system, extent, five sample rows, and in `notRead` whatever
 it left out. It checks the grant again first. It never interprets or converts a value.
 
-The files are not trusted. An archive can unpack to at most 128 MB, and a name that leaves it is
+The files are not trusted. An archive can unpack to at most 256 MB, and a name that leaves it is
 refused. XML with a document type is refused, so it cannot define or fetch anything. A GeoPackage is
 opened read-only from a private copy, and only its plain tables are read, never a view. Excel
 formulas and links in a map are never followed. Encrypted DLIS records are counted and left out. A password-protected Access file is refused.
@@ -258,6 +258,10 @@ Check first whether configuration is enough: a new folder, source or unit needs 
 
 You do not write any of the access checks, hashing, auditing or token storage. Keep SDK
 objects, sessions and credentials out of errors and results.
+
+**To test a server that imports published files,** `@shaleyeah/connectors/rehearsal` has
+`openPublisher`, an HTTPS site on loopback, and `publisherConfiguration`, a connector
+configuration that reads it. They need `openssl`.
 
 Credentials come from `resolveCredential`. The SDK's `connectorCredentialResolver`
 supplies one that resolves only as the source's own employee; see

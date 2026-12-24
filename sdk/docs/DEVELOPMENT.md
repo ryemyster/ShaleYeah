@@ -33,7 +33,7 @@ Downstream packages reference `"@shaleyeah/sdk": "workspace:*"`, resolved to the
 ## Key constraints
 
 - Never add domain logic or O&G knowledge to the SDK — it provides infrastructure, not intelligence
-- Never instantiate `@anthropic-ai/sdk` outside `llm-client.ts`
+- Never instantiate `@anthropic-ai/sdk` outside `model-adapters.ts`
 - `MCPServer` and `server-factory.ts` are the only files allowed to use `any`
 
 ## Linting

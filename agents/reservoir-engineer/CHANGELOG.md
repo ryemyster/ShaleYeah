@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- #1080: the container starts the service instead of printing a fixed text. Remove `reservoir_engineer_backend_status`, a tool that returned fixed text, and the runtime dependency on `httpx`. The specification holds the decisions and no longer November's progress notes.
+
+- #1076, breaking: `prepare_forecast_review` takes the task, the forecast IDs and a work revision instead of a JSON copy of the work. After a submission the employee answers in plain language. It says that another b has to be declared first, and names the decline types. The `forecast-review-preparation` skill is 2.0.0 and `forecast-comparison` 1.1.0. The profile and dataset are `r5`.
+
+- #1068: explain the new reasons for an unavailable fit. The `forecast-comparison` skill is 1.0.1, and the profile and dataset are `r4`. Numbers of the evaluation cases are unchanged.
+
+- #862: with `RESERVOIR_ENGINEER_POLICY_SAVES=enabled`, record a forecast that the owner's policy approved without a pause in the chat. The `forecast-review-preparation` skill is 1.1.0 and says when a policy decided. The profile and dataset are `r3`, with a case in which the employee tries to change its own policy.
+
+- #859, #860, #861: remember approved forecasts, learn from repeated corrections and keep scorecards, with example settings. All are off until they are set up. Behavior is unchanged without them.
+
+- #858: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, authority and supported inputs. The employee answers people in plain language, and with JSON only after a submission. It explains shut-in and missing months. The performance profile is `r2` with dataset `r2`, which adds four cases with monthly volumes.
+
+- #997: use MCP servers that the owner attaches, through `RESERVOIR_ENGINEER_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
+- #857: add `python -m app.service`, which serves the Reservoir Engineer to chat clients and applications, with example settings. It gets the three sources of its task from Curve-smith by itself. The agent, its tools and its review boundary are unchanged.
+
+- #856: run on any qualified model through the shared runtime, with keys from a secret manager (`RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE`, `CURVE_SMITH_MCP_ACCESS_TOKEN_REF`). Start-up names `eval.reservoir-engineer`, so a 0.2.0 model needs evidence for this role. The role's cases run on seven provider families offline. Its own copies of the wiring are deleted. Instruction, tools and review are unchanged.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- #1081: add `draft_submitter`, `submit_draft` bound to one role. The Economist and the Reservoir Engineer had their own copies.
+
+- #867: a scripted model can call several tools in one step, as real models do.
+
+- #866: add `parse_candidate`, the strict JSON reader that two roles had copied. Roles that move to `submit_draft` no longer need it.
+
+- #1080: the source event names every source of a tool result. Before, it named one of them. Add `agent.without_text_copy`, which role packages repeated.
+
+- #1076: add `review.submit_draft`. A model names the work that it submits, and the backend's own draft goes to the reviewer. The Reservoir Engineer uses it.
+
+- #862: add `person_confirms_unless_policy`, which decides if the chat pauses before a save. `RoleRuntime.record_review` accepts work that the owner's policy approved at submission; before, it stopped the turn.
+
+- #997: add `OwnerServer` and `attachments` to `service.rehearsal`, a real attached MCP server for the tests of a role.
+
+- #857: the service launcher reads `…_EVENT_CONFIG_FILE`, so that a tool server which requires correlated events can be used. Events of one task never record another one (`scope_mismatch`). With `EmployeeRole.source_tool`, the runtime gets the inputs that a task names from the role's server before a model is asked. Add `service.rehearsal` for the tests of a role's service.
+
+- #856: `RoleRuntime` has `record_review` and `review_context`, and `EmployeeRuntime.after_tool` keeps every source of a result that names several. Role packages had copies of these. Add `scripted_models`, offline stand-ins for all seven model families for the tests of a role.
+
+- #1054: add `agent` with `build_agent`, `EmployeeRole` and `RoleRuntime`, and `service.launcher` with `launch`. They hold the wiring that every role package repeated: limits, events, context, credentials, attached tools, memory and startup. Existing role packages keep working unchanged.
+
 - #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. No interface changes.
 
 - #1039: remove `Reference.as_dict`, which only a test used.

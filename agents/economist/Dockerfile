@@ -14,4 +14,5 @@ COPY --from=build /opt/econobot/employee/.venv /opt/econobot/employee/.venv
 ENV PATH="/opt/econobot/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/econobot
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import economist_backend_status; print(economist_backend_status())"]
+# Without the settings that the README lists, it says which are missing and stops.
+CMD ["python", "-I", "-m", "app.service"]

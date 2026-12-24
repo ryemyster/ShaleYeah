@@ -44,6 +44,10 @@ class EventEmitter:
         # Validate bindings before an invocation can use them, without contacting an exporter.
         self._record("configuration-check", "task", "started", {}, "2026-01-01T00:00:00Z", 1)
 
+    def __deepcopy__(self, memo):
+        """One stream has one emitter. ADK copies a request with its tools, and those hold the emitter."""
+        return self
+
     @property
     def context(self):
         return copy.deepcopy(self._context)

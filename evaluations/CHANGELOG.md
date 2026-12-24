@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #1081, breaking: delete `economist_output`, a second name for `employee_output.parse_employee_response`.
+
+- #1076: `reservoir.forecast_accuracy` requires that a modeled volume of several wells says that it is an average per well.
+
+- #1068: `reservoir.forecast_accuracy` expects the method `equal-well-mean-fixed-b-rate-regression-v1`. Its own calculation is unchanged.
+
+- #858: `reservoir.forecast_accuracy` checks that a forecast from monthly volumes shows every month that gave no rate, with its reason. Histories of rates are checked as before.
+
 - #1061: update the locked libraries to versions without known vulnerabilities.
 
 - #852: a Geologist profile may expect `review_geowiz_dataset`.

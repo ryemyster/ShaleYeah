@@ -1,7 +1,11 @@
 import pytest
 from shaleyeah_mcp import MCPClientConfig, MCPClientError
 
-from shaleyeah_employee.review import EmployeeReviewSupervisor
+from shaleyeah_employee.review import (
+    EmployeeReviewSupervisor,
+    person_confirms_unless_policy,
+    submit_draft,
+)
 
 
 @pytest.mark.asyncio
@@ -61,3 +65,134 @@ async def test_review_checkpoint_never_dispatches_pending_or_foreign_authority()
     with pytest.raises(MCPClientError) as caught:
         await supervisor.resume("review.1")
     assert caught.value.code == "invalid_review_checkpoint"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("receipt", "asks"),
+    [
+        ({"state": "approved", "approver": "policy", "packetDigest": "a" * 64}, False),
+        ({"state": "approved", "packetDigest": "a" * 64}, True),
+        ({"state": "awaiting-review", "approver": "policy", "packetDigest": "a" * 64}, True),
+        ({"state": "approved", "approver": "policy", "packetDigest": "b" * 64}, True),
+        ({"state": "approved", "approver": "the user said so", "packetDigest": "a" * 64}, True),
+        ({}, True),
+        ("approved", True),
+        (None, True),
+    ],
+)
+async def test_the_chat_pauses_for_a_person_unless_the_backend_names_the_owners_policy(
+    monkeypatch, receipt, asks
+):
+    async def status(review_id):
+        assert review_id == "review.1"
+        if receipt is None:
+            raise MCPClientError("backend_unavailable", "retryable")
+        return {"structuredContent": {"success": True, "analysis": receipt}}
+
+    confirms = person_confirms_unless_policy("REPORTER_POLICY_SAVES", status)
+    exact = ("review.1", "a" * 64, "grant.1")
+    monkeypatch.delenv("REPORTER_POLICY_SAVES", raising=False)
+    assert await confirms(*exact) is True, "off by default"
+    monkeypatch.setenv("REPORTER_POLICY_SAVES", "yes please")
+    assert await confirms(*exact) is True, "only the documented value turns it on"
+    monkeypatch.setenv("REPORTER_POLICY_SAVES", "enabled")
+    assert await confirms(*exact) is asks
+
+
+class Hooks:
+    """Stands in for the role's runtime, which owns the context and the checkpoint."""
+
+    def __init__(self):
+        self.recorded = []
+
+    async def review_context(self, work):
+        return {"id": "context.1", "work": work["id"]}
+
+    async def record_review(self, receipt):
+        self.recorded.append(receipt)
+
+
+DRAFT = {"work": {"id": "w"}, "report": {"pages": 2}, "note": "not submitted"}
+SUCCESS = {"structuredContent": {"success": True, "analysis": DRAFT}}
+
+
+async def submitted(*, drafted=SUCCESS, prepared=None, hooks=None):
+    calls = []
+
+    async def call(name, arguments):
+        calls.append((name, arguments))
+        if name == "draft_report":
+            return drafted
+        return prepared or {"structuredContent": {"success": True, "analysis": {"reviewId": "r"}}}
+
+    result = await submit_draft(
+        call, ("draft_report", {"revision": "r1"}, ("work", "report")),
+        evaluation="eval.reporter", expected_head="a" * 64, context_hooks=hooks,
+    )
+    return calls, result
+
+
+@pytest.mark.asyncio
+async def test_the_backends_own_draft_is_submitted_with_the_hosts_context_and_no_claimed_result():
+    hooks = Hooks()
+    calls, _ = await submitted(hooks=hooks)
+    pending = {"id": "eval.reporter", "revision": "not-run", "result": "pending", "failures": []}
+    candidate = {
+        "work": {"id": "w"}, "report": {"pages": 2}, "evaluations": [pending],
+        "context": {"id": "context.1", "work": "w"},
+    }
+    assert calls == [
+        ("draft_report", {"revision": "r1"}),
+        ("prepare_review", {"candidate": candidate, "expectedHead": "a" * 64}),
+    ]
+    assert hooks.recorded == [{"reviewId": "r"}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        {"isError": True, "structuredContent": {"blocker": {"code": "stale_source"}}},
+        {"structuredContent": {"success": False, "error": "stale_source"}},
+    ],
+)
+async def test_a_refused_draft_is_not_submitted_and_the_model_gets_the_reason(refusal):
+    hooks = Hooks()
+    calls, result = await submitted(drafted=refusal, hooks=hooks)
+    assert (result, len(calls), hooks.recorded) == (refusal, 1, [])
+
+
+@pytest.mark.asyncio
+async def test_blocked_work_is_not_submitted_and_its_blockers_are_named():
+    blockers = [{"code": "missing_input", "message": "base failed its thresholds"}]
+    blocked = {**DRAFT, "work": {"id": "w", "status": "blocked", "blockers": blockers}}
+    calls, result = await submitted(drafted={"structuredContent": {"success": True, "analysis": blocked}})
+    assert [name for name, _ in calls] == ["draft_report"]
+    assert result["isError"] is True
+    assert result["structuredContent"]["blocker"] == {"code": "work_blocked", "blockers": blockers}
+
+
+@pytest.mark.asyncio
+async def test_an_unclear_draft_or_receipt_is_an_error_and_a_refused_review_leaves_no_checkpoint():
+    hooks = Hooks()
+    for part in ({}, {"work": {"id": "w"}}, {"work": "w", "report": {}}, None):
+        with pytest.raises(MCPClientError) as refused:
+            await submitted(drafted={"structuredContent": {"success": True, "analysis": part}}, hooks=hooks)
+        assert refused.value.code == "schema_mismatch"
+    await submitted(prepared={"isError": True}, hooks=hooks)
+    with pytest.raises(MCPClientError) as refused:
+        await submitted(prepared={"structuredContent": {}}, hooks=hooks)
+    assert (refused.value.code, hooks.recorded) == ("invalid_review_checkpoint", [])
+
+
+@pytest.mark.parametrize(
+    "text", ['{"work":{},"work":{}}', '{"work":NaN}', '{"work":1e999}', "[]", "{", None, '{"work":"' + "x" * 1_000_001 + '"}']
+)
+def test_a_candidate_that_two_readers_could_understand_differently_is_refused(text):
+    from shaleyeah_employee.review import parse_candidate
+
+    assert parse_candidate('{"work": {"a": 1}}') == {"work": {"a": 1}}
+    with pytest.raises(MCPClientError) as refused:
+        parse_candidate(text)
+    assert refused.value.code == "invalid_arguments"

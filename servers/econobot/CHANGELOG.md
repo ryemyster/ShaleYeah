@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- #1081, breaking: scenario results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used.
+
+- #872: an owner's policy may approve `record_scenario`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
+
+- #869: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
+- #868: `compare_scenarios` returns `npvDifferences`, the NPV of each scenario minus that of the first one.
+
+- #868: the check that a review holds exactly the drafted work comes from the SDK. Nothing changes for callers.
+
+- #867: a refused employee tool answers with the safe code in `blocker` and an `error_type`, where it only failed before.
+
+- #866, breaking: the optional note of `analyze_economics` runs on the model that the host configures in `ECONOBOT_MODEL_CONFIG_FILE`, from any supported provider. The options `synthesis` and `invokeLLM` are gone. The model no longer gets the names of sources, and a model of another employee is refused.
+
+- #865: add `import-public-data`. It fetches EIA spot prices, or chosen rows of a published CSV table, live through the connector runtime and writes one private table for a scenario to cite. [How to use it](docs/PUBLIC_DATA.md).
+
+- #864: delete the EIA snapshot transport, which no launcher used. Every source is read through the shared connector runtime, and tests at the launcher's level show that a changed, old, unpermitted or misplaced file is refused.
+
+- #854: record source reads with the shared `sourceAccessEvents`. Started and refused reads now name the source, and a refused one says why.
+
 - #817: read sources through the pluggable connector runtime. The optional EIA snapshot hook is now a transport, `createEiaSnapshotTransport` (previously `createEiaSnapshotAdapter`), and passes the shared conformance checks.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.

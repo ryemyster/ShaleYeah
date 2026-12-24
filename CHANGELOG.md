@@ -6,6 +6,60 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Economist cleaned up (#1081):** a tool that did nothing, unused exports, a second copy of each source record and notes from October are gone.
+
+- **Approval policies for scenarios (#872):** the owner can let a policy approve routine private scenarios of the Economist, with limits, a daily maximum and a stop switch. It is off by default. Capital, offers and bids always stay with people.
+
+- **The Economist learns from corrections (#871):** the same correction on two tasks becomes a proposed lesson. It counts only after your reviewer approves it, and it can never give authority.
+
+- **Measure the Economist over time (#870):** approvals, rework, review time and cost of real decisions, for each model and skill version, with limits that your economist sets.
+
+- **The Economist remembers (#869):** scenarios that your reviewer approved can help in later tasks of the same asset, and disappear when the right to a source ends. It is off until you set it up.
+
+- **The Economist explains its work in plain language (#868):** three skills cover checking a scenario's basis, comparing scenarios and submitting work. It says why a result is unavailable or an input is blocked, and never treats a published price as your price deck.
+
+- **Submit work at any point of a conversation (#868):** the Reservoir Engineer could submit a forecast only in its first answer. Later attempts were refused with `context_binding_mismatch`.
+
+- **Your own tools for the Economist (#998):** attach MCP servers that you already run, choose their tools and change them without a restart. They can only read, and never replace a price, cost or calculated value of a scenario.
+
+- **Talk to the Economist (#867):** it runs as a service for any MCP chat client or over HTTP, keeps the conversation across a restart and shows review requests. It cannot approve or save. When Econobot refuses something, the employee now gets the reason.
+
+- **A service no longer breaks after parallel tool calls (#867):** with events switched on, every question failed after a model had called several tools at once. This affected every employee that runs as a service.
+
+- **The Economist runs on any qualified model (#866):** seven provider families work by configuration, among them your own gateway or a local server, with keys from a file, keychain, Vault or cloud identity. It submits work by naming it, not by copying it. The old Claude-only `callLLM` is deleted.
+
+- **Published prices and royalties for the Economist (#865):** a command fetches EIA spot prices, or chosen rows of a published CSV table such as federal oil and gas sales, checks them and writes one private table that a scenario can cite. Nothing missing is filled in. [Public data](docs/public-data.md#prices-royalties-and-rates) lists eight sources with their terms.
+
+- **Economist reads sources the shared way (#864):** `econobot` has no source reading of its own left. A connection to EIA prices that nothing used is gone; a working one follows in #865. Changes to this role are now also tested end to end.
+
+- **Local leftovers stay out of the repository (#1099):** Git ignores local tool settings and the files that test runs leave behind, in every package.
+
+- **Reservoir Engineer cleaned up (#1080):** its container now starts the service; before, it printed a text and stopped. The event log names all sources of a forecast and not only the first. A tool, settings, exports and notes that did nothing are gone.
+
+- **The Reservoir Engineer can really submit its work (#1076):** a first run with a real model showed that it had to copy thousands of words exactly, and to add a field that nobody explained. Now it names the forecasts, and the server's own draft goes to the reviewer.
+
+- **Decline fits work on real shale wells (#1068):** with b above 0, the fit failed on three published Colorado wells. It now finds the curve that is closest to the daily rates, and gives the same results as an independent tool. If rates do not decline, or fall too fast for the model, it says so.
+
+- **Approval policies for forecasts (#862):** the owner can let a policy approve routine private forecasts of the Reservoir Engineer, with limits, a daily maximum and a stop switch. It is off by default. Reserves, field controls and capital always stay with people.
+
+- **The Reservoir Engineer remembers and learns (#859, #860, #861):** it can use forecasts that your engineer approved earlier, follow lessons from repeated corrections, and be measured over time. Each is off until you set it up, and a person decides every step.
+
+- **The Reservoir Engineer speaks plainly (#858):** its procedures are three skills that it loads when needed, and its always-sent text is half as long. It explains shut-in and missing months. Four new evaluation cases cover monthly production, and a hidden or filled-in month is caught.
+
+- **Your own tools for the Reservoir Engineer (#997):** attach MCP servers that you already run, by configuration. They can only read, and never supply a rate, a volume or an assumption.
+
+- **Talk to the Reservoir Engineer (#857):** it runs as its own service for chat clients and applications, keeps the conversation over a restart, and cannot approve or save. It gets the sources of its task by itself, and says why something is blocked.
+
+- **Reservoir Engineer on your own model (#856):** it runs on any of seven model families, with keys from files, Vault, a keychain or a cloud identity, and does not start on a model without a passed check for its role. `curve-smith` no longer uses the old model client.
+
+- **Live public production data (#855):** the Reservoir Engineer's server imports monthly production from Colorado and the US Gulf, straight from the regulators' files. It lists shut-in and missing months, counts corrected reports once, and refuses lease totals. [Public data](docs/public-data.md) is the new shared list of what the agents can use.
+
+- **Reservoir Engineer reads sources the shared way (#854):** `curve-smith` uses the shared connector runtime for permission, hash, age and format checks, and its own copy is gone. Its private configuration changes, see [how to move it](servers/curve-smith/docs/EMPLOYEE_INPUTS.md#move-a-010-binding). Changes to this role are now also tested end to end.
+
+- **Shared agent wiring (#1054):** one function builds an agent with its limits, events and context, and one launcher starts any agent as a service. The Geologist uses both, and its own copies are gone. The other agents switch in their milestones.
+
+- **Current Claude models (#1063):** servers that write their own analysis no longer force a tool, which Claude refuses from Opus and Sonnet 5.5 and Fable 5.1. An answer that was cut off or refused never counts as a result.
+
 - **Safer Python libraries (#1061):** the Python packages had never been checked for known vulnerabilities. Eleven that we ship had some, three of them critical. All are updated, together with ADK 2.17.1, and none is left. The weekly run now checks every npm and Python library.
 
 - **Agent guide (#1053):** [one page](docs/agent-guide.md) says how to bring an agent to the Geologist's standard: what is shared, what the agent adds, in which order, and when it is done.

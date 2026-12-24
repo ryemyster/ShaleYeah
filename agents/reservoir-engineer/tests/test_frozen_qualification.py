@@ -24,7 +24,7 @@ async def test_frozen_forecast_counterexamples_remain_provisional_and_cover_ever
     spec.loader.exec_module(module)
     decision, bundle, policy = await module.frozen_run()
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 21
+    assert len(decision["cases"]) == 26
     assert decision["professionalAcceptance"] is decision["promotionAllowed"] is False
     assert bundle["profile"]["roleId"] == policy["roleId"] == "reservoir-engineer"
     assert {c["status"] for c in decision["cases"]} == {"passed", "blocked"}

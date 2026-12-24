@@ -45,9 +45,9 @@ export type NumericMetric =
 
 /** Continuous ratios also handle products that underflow to exact zero. */
 export const log1pRatio = (value: number) => (value === 0 ? 1 : Math.log1p(value) / value);
-export const expm1Ratio = (value: number) => (value === 0 ? 1 : Math.expm1(value) / value);
+const expm1Ratio = (value: number) => (value === 0 ? 1 : Math.expm1(value) / value);
 
-function rateAt(qi: number, decline: number, b: number, time: number) {
+export function rateAt(qi: number, decline: number, b: number, time: number) {
 	if (time === 0 || decline === 0) return qi;
 	const x = decline * time;
 	// Combine the large rate and small decay before exponentiating, preserving representable tails.

@@ -52,15 +52,17 @@ See [calculation rules](docs/HOW_IT_WORKS.md) for bounds and limitations.
 | analyze_economics | `{input: <contract>, includeInterpretation?: boolean}` | Same calculations plus separate unreviewed interpretation status |
 | sensitivity_analysis | `{baseCase: <contract>, scenarios: [{id, input: <contract>}]}` | Calculations for each supplied scenario in the same currency/period |
 
-Optional interpretation requires host configuration through
-`createEconobotTemplate({synthesis: {model, apiKey}})`. It uses the existing
-shared `callLLM` adapter, stays separate from numerical truth and returns an
-explicit unavailable state on failure. The default CLI does not enable it.
+Calculations need no model. For an optional, unreviewed note, set
+`ECONOBOT_MODEL_CONFIG_FILE` to a private file with your [model profiles](../../docs/model-providers.md).
+The `synthesis` profile is used, from any supported provider. The model gets the
+numbers without the names of your sources. A note cannot change a number, and
+without one the calculation is still complete.
 
 For source-backed employee work, set `ECONOBOT_CONFIG_FILE` to an owner-only
-operator binding. It selects the exact task, seven financial source exports,
+operator binding. It selects the exact task, at least seven financial source exports,
 scenario definitions, current read/export rights and a separate enrolled reviewer.
-See [financial inputs](docs/EMPLOYEE_INPUTS.md). Source identities are checked
+See [financial inputs](docs/EMPLOYEE_INPUTS.md). To cite published prices or federal
+royalties next to a scenario, [import public data](docs/PUBLIC_DATA.md). Source identities are checked
 against actual authorized bytes; missing or changed basis blocks the scenario.
 
 Configured tools add `read_scenario_inputs`, paginated `read_scenario_source`,

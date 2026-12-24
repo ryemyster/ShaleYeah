@@ -71,6 +71,25 @@ the role, endpoint, identity and policy; model text cannot change them. Each
 employee scans its own credentials and rejects configured credential references.
 Remote tool/judge keys stay with their respective actors.
 
+## Build an employee
+
+A role package holds what is about its role. `agent` and `service.launcher` do the rest:
+
+| Use | It gives the role |
+| --- | --- |
+| `build_agent(config, runtime, name=, instruction=, tools=)` | An ADK agent on its configured model, with the limit, context and event hooks in place. The limit is checked first. A role can add hooks, and cannot remove or replace these |
+| `EmployeeRole` | One declaration: names, evaluation, tool server, review client and the rule for attached tools |
+| `EmployeeRole.configured_agent()` | The `root_agent` that `agents-cli` loads |
+| `RoleRuntime` | `EmployeeRuntime` for that role, with optional memory and attached tools |
+| `launch(runtime)` | The [service](docs/SERVICE.md) |
+
+`settings="GEOLOGIST"` makes the host's files `GEOLOGIST_MODEL_CONFIG_FILE`, and likewise `EVENT`,
+`CREDENTIAL`, `SERVICE`, `TOOLS` and `MEMORY`. If tasks of the role name their inputs, `source_tool` is the
+server's tool that confirms one. `server="GEOWIZ"` names the tool server's variables, such as
+`GEOWIZ_MCP_ACCESS_TOKEN_REF`. A missing, unsafe or ambiguous setting stops startup.
+
+The [Geologist](../../agents/geologist/app/agent.py) is the example.
+
 ## Talk to an employee
 
 `service` lets people reach an employee from any MCP chat client or over HTTP, with sign-in,

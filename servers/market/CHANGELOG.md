@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #866: the injected `llm` option has its own type, `MarketModelRequest`, because the SDK no longer has `LLMCallOptions`. Nothing changes for callers.
+
 - #1039: the README and `.env.example` no longer list `DATA_PATH`, which nothing reads.
 
 - #816: the content guard accepts a shared SDK model profile without a credential (a model server on the same machine). Checks for configured keys are unchanged.

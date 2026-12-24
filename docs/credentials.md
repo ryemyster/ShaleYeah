@@ -76,6 +76,12 @@ Point each process at a file:
 | Process | Setting |
 | --- | --- |
 | Geologist | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` |
+| Reservoir Engineer | `RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE` |
+| Curve-smith's notes and production import | `CURVE_SMITH_CREDENTIAL_CONFIG_FILE` |
+| Reservoir Engineer's Curve-smith bearer token | `CURVE_SMITH_MCP_ACCESS_TOKEN_REF` (a reference; replaces `CURVE_SMITH_MCP_ACCESS_TOKEN_FILE`) |
+| Economist | `ECONOMIST_CREDENTIAL_CONFIG_FILE` |
+| Econobot's notes and public data import | `ECONOBOT_CREDENTIAL_CONFIG_FILE` |
+| Economist's Econobot bearer token | `ECONOBOT_MCP_ACCESS_TOKEN_REF` (a reference; replaces `ECONOBOT_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |
@@ -83,7 +89,7 @@ Point each process at a file:
 Give each process its own file and audit path. Without these settings, the
 existing `file:` setup works as before. Setting both bearer variables, or a
 bearer reference without a resolver and a model profile, stops startup.
-The other thirteen employees adopt the resolver in their own milestones.
+The other employees adopt the resolver in their own milestones.
 
 ## Store a key
 

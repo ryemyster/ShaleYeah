@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8091
+  },
+  "allowedHosts": [
+    "127.0.0.1:8091",
+    "localhost:8091"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/reservoir-engineer",
+  "auditFile": "/absolute/private/reservoir-engineer-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "reservoir.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

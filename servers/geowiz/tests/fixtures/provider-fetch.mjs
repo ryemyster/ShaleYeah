@@ -34,7 +34,10 @@ globalThis.fetch = async (resource, init) => {
 	const url = new URL(resource instanceof Request ? resource.url : String(resource));
 	if (!url.href.startsWith(`${profile.endpoint}/`) || init?.redirect !== "error") throw new Error("Fixture vendor boundary failed");
 	if (family.key(new Headers(init.headers)) !== key) throw new Error("Fixture credential boundary failed");
-	if (family.model(url, JSON.parse(String(init.body))) !== profile.model) throw new Error("Fixture model boundary failed");
+	const body = JSON.parse(String(init.body));
+	// Current Claude models answer a forced tool with an error.
+	if (["any", "tool"].includes(body.tool_choice?.type)) throw new Error("Fixture forced tool refused");
+	if (family.model(url, body) !== profile.model) throw new Error("Fixture model boundary failed");
 	await fs.appendFile(process.env.GEOWIZ_PROVIDER_FIXTURE_RECEIPT_FILE, `${JSON.stringify({ provider: profile.provider, model: profile.model, revision: profile.revision, requestObserved: true })}\n`, { mode: 0o600 });
 	return new Response(JSON.stringify(family.reply), { headers: { "content-type": "application/json" } });
 };

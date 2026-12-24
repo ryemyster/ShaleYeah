@@ -6,9 +6,9 @@ installed MCP client to reach an independent tool server. No child agents or
 coordinator are required.
 
 `app/agent.py` owns instructions and tool exposure. `curve_smith_mcp.py` maps
-task/source/forecast identifiers to MCP. `context_runtime.py` adds this role's
-source, work and pending-review references around the installed native employee
-runtime. `evaluation.py` grades actual final output against trusted backend
+task/source/forecast identifiers to MCP. `context_runtime.py` binds
+the role to the installed employee runtime, which keeps source, work and
+pending-review references. `service.py` starts it with the shared launcher. `evaluation.py` grades actual final output against trusted backend
 observations and independent frozen references.
 
 The MCP backend owns source mapping, fixed-b calculations, exact human review

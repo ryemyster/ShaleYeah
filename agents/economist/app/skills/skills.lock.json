@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "scenario-basis-review": {
+      "version": "1.0.0",
+      "sha256": "e67985474d658fe156575135526b8375b470bb36990f29f835d4f896cc6018ca"
+    },
+    "scenario-comparison": {
+      "version": "1.0.0",
+      "sha256": "76b8becdba26013345503074a22bf4eed7a9c0ce80b34b28a10e1412d45c98d1"
+    },
+    "scenario-review-preparation": {
+      "version": "1.1.0",
+      "sha256": "f434928917ac2de86587081ad0374608d90f44eb3be4dd3450ed00be18f278b1"
+    }
+  }
+}

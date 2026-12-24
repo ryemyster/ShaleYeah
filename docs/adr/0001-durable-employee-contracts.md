@@ -51,7 +51,7 @@ ADK/Python; SDK 0.4 retires the original custom runtime under the
 | [Geologist](../../agents/geologist/app/agent.py) | Finding-save tool requests ADK confirmation; default model uses a moving `latest` alias | #573, #673, #669, #577 |
 | [SDK contracts](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/contracts.ts) | TypeScript/Zod runtime configuration includes provider/transport settings; not the future language-neutral employee contract set | #568, #572 |
 | [Context store](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/context-store.ts) | Process-local map loses state on restart; a namespace alone is not access enforcement | #571, #672, #573 |
-| [LLM client](../../sdk/src/llm-client.ts) | Server synthesis uses an Anthropic-specific client; changing the agent model alone does not prove BYO-provider support | #669 |
+| [LLM client](https://github.com/ryemyster/ShaleYeah/blob/4178ddae5c89446acb7de4eab3dd726f30d5c333/sdk/src/llm-client.ts) | Server synthesis uses an Anthropic-specific client; changing the agent model alone does not prove BYO-provider support | #669 |
 | [MCP server](../../sdk/src/mcp-server.ts) | Transport/session lifecycle belongs to the current SDK implementation | #668, #678, #677 |
 | [Orchestrator](../../orchestrator/src/index.ts) | Version-constant stub with no workflow | #675, #676 |
 

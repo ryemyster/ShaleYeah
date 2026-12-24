@@ -1,0 +1,698 @@
+{
+	"about": "Monthly oil volumes of three Niobrara wells as the Colorado Energy and Carbon Management Commission published them, and fits of the same months by an independent tool. No engineer has judged the wells or the fits.",
+	"history": {
+		"version": "0.2.0",
+		"observationKind": "period-volume",
+		"formation": "Niobrara",
+		"product": "oil",
+		"rateUnit": "bbl/day",
+		"volumeUnit": "bbl",
+		"timeBasis": {
+			"unit": "month",
+			"daysPerUnit": 30.4375
+		},
+		"timeConvention": "calendar-elapsed",
+		"sourceGrain": "well",
+		"derivedFrom": [
+			{
+				"source": {
+					"id": "ecmc.2023",
+					"revision": "156098457e3fec27",
+					"uri": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports.zip",
+					"asOf": "2025-10-21T21:46:36Z"
+				},
+				"sha256": "156098457e3fec27de171cba54425fd2655731fe5c46173c3ac58f890050bc4c",
+				"layout": {
+					"id": "us-co-ecmc-monthly",
+					"revision": "r1"
+				}
+			},
+			{
+				"source": {
+					"id": "ecmc.2024",
+					"revision": "c95967bd4d5df796",
+					"uri": "https://ecmc.state.co.us/documents/data/downloads/production/2024_prod_reports.zip",
+					"asOf": "2025-10-21T21:46:42Z"
+				},
+				"sha256": "c95967bd4d5df796fff4f647eb721acdbe22b918fde174f6fd62c897a65587b1",
+				"layout": {
+					"id": "us-co-ecmc-monthly",
+					"revision": "r1"
+				}
+			},
+			{
+				"source": {
+					"id": "ecmc.2025",
+					"revision": "0021f2002911c0f0",
+					"uri": "https://ecmc.state.co.us/documents/data/downloads/production/2025_prod_reports.zip",
+					"asOf": "2026-02-17T17:42:44Z"
+				},
+				"sha256": "0021f2002911c0f0d15e521f5297afc2b7398b2883e53b2adb635ac417e66744",
+				"layout": {
+					"id": "us-co-ecmc-monthly",
+					"revision": "r1"
+				}
+			}
+		],
+		"wells": [
+			{
+				"wellRef": {
+					"id": "api.05-123-45970",
+					"revision": "00-NBRR"
+				},
+				"evidenceKind": "observed",
+				"periods": [
+					{
+						"month": "2023-01",
+						"volume": 18370,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-02",
+						"volume": 13540,
+						"daysProduced": 28
+					},
+					{
+						"month": "2023-03",
+						"volume": 11672,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-04",
+						"volume": 8939,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-05",
+						"volume": 7737,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-06",
+						"volume": 6624,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-07",
+						"volume": 5874,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-08",
+						"volume": 5027,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-09",
+						"volume": 4271,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-10",
+						"volume": 4382,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-11",
+						"volume": 3608,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-12",
+						"volume": 3404,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-01",
+						"volume": 3092,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-02",
+						"volume": 2615,
+						"daysProduced": 29
+					},
+					{
+						"month": "2024-03",
+						"volume": 2503,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-04",
+						"volume": 2169,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-05",
+						"volume": 2045,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-06",
+						"volume": 335,
+						"daysProduced": 6
+					},
+					{
+						"month": "2024-07",
+						"volume": null,
+						"daysProduced": 0
+					},
+					{
+						"month": "2024-08",
+						"volume": null,
+						"daysProduced": 0
+					},
+					{
+						"month": "2024-09",
+						"volume": 17,
+						"daysProduced": 16
+					},
+					{
+						"month": "2024-10",
+						"volume": 1665,
+						"daysProduced": 27
+					},
+					{
+						"month": "2024-11",
+						"volume": 1784,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-12",
+						"volume": 1666,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-01",
+						"volume": 1608,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-02",
+						"volume": 1558,
+						"daysProduced": 28
+					},
+					{
+						"month": "2025-03",
+						"volume": 1603,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-04",
+						"volume": 1285,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-05",
+						"volume": 1218,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-06",
+						"volume": 1047,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-10",
+						"volume": 1381,
+						"daysProduced": 31
+					}
+				],
+				"superseded": []
+			},
+			{
+				"wellRef": {
+					"id": "api.05-123-45980",
+					"revision": "00-NBRR"
+				},
+				"evidenceKind": "observed",
+				"periods": [
+					{
+						"month": "2023-01",
+						"volume": 15422,
+						"daysProduced": 25
+					},
+					{
+						"month": "2023-02",
+						"volume": 13792,
+						"daysProduced": 27
+					},
+					{
+						"month": "2023-03",
+						"volume": 13651,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-04",
+						"volume": 10448,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-05",
+						"volume": 8800,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-06",
+						"volume": 7094,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-07",
+						"volume": 6297,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-08",
+						"volume": 5388,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-09",
+						"volume": 4669,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-10",
+						"volume": 4280,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-11",
+						"volume": 3523,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-12",
+						"volume": 3573,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-01",
+						"volume": 3155,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-02",
+						"volume": 2556,
+						"daysProduced": 29
+					},
+					{
+						"month": "2024-03",
+						"volume": 2405,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-04",
+						"volume": 2306,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-05",
+						"volume": 2038,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-06",
+						"volume": 1760,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-07",
+						"volume": 1725,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-08",
+						"volume": 1580,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-09",
+						"volume": 1388,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-10",
+						"volume": 1418,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-11",
+						"volume": 458,
+						"daysProduced": 12
+					},
+					{
+						"month": "2024-12",
+						"volume": 42,
+						"daysProduced": 21
+					},
+					{
+						"month": "2025-01",
+						"volume": null,
+						"daysProduced": 0
+					},
+					{
+						"month": "2025-02",
+						"volume": 790,
+						"daysProduced": 17
+					},
+					{
+						"month": "2025-03",
+						"volume": 1428,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-04",
+						"volume": 1076,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-05",
+						"volume": 1813,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-06",
+						"volume": 945,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-10",
+						"volume": 958,
+						"daysProduced": 31
+					}
+				],
+				"superseded": []
+			},
+			{
+				"wellRef": {
+					"id": "api.05-123-45981",
+					"revision": "00-NBRR"
+				},
+				"evidenceKind": "observed",
+				"periods": [
+					{
+						"month": "2023-01",
+						"volume": 17994,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-02",
+						"volume": 13517,
+						"daysProduced": 28
+					},
+					{
+						"month": "2023-03",
+						"volume": 12920,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-04",
+						"volume": 9915,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-05",
+						"volume": 8639,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-06",
+						"volume": 7534,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-07",
+						"volume": 7055,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-08",
+						"volume": 6008,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-09",
+						"volume": 5061,
+						"daysProduced": 30
+					},
+					{
+						"month": "2023-10",
+						"volume": 4770,
+						"daysProduced": 31
+					},
+					{
+						"month": "2023-11",
+						"volume": 3787,
+						"daysProduced": 28
+					},
+					{
+						"month": "2023-12",
+						"volume": 4024,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-01",
+						"volume": 3518,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-02",
+						"volume": 3021,
+						"daysProduced": 29
+					},
+					{
+						"month": "2024-03",
+						"volume": 2997,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-04",
+						"volume": 2749,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-05",
+						"volume": 2668,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-06",
+						"volume": 2261,
+						"daysProduced": 30
+					},
+					{
+						"month": "2024-07",
+						"volume": 2184,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-08",
+						"volume": 1773,
+						"daysProduced": 29
+					},
+					{
+						"month": "2024-09",
+						"volume": 1176,
+						"daysProduced": 21
+					},
+					{
+						"month": "2024-10",
+						"volume": 1693,
+						"daysProduced": 31
+					},
+					{
+						"month": "2024-11",
+						"volume": null,
+						"daysProduced": 0
+					},
+					{
+						"month": "2024-12",
+						"volume": 858,
+						"daysProduced": 14
+					},
+					{
+						"month": "2025-01",
+						"volume": null,
+						"daysProduced": 0
+					},
+					{
+						"month": "2025-02",
+						"volume": 1165,
+						"daysProduced": 18
+					},
+					{
+						"month": "2025-03",
+						"volume": 1997,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-04",
+						"volume": 1424,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-05",
+						"volume": 1487,
+						"daysProduced": 31
+					},
+					{
+						"month": "2025-06",
+						"volume": 1339,
+						"daysProduced": 30
+					},
+					{
+						"month": "2025-10",
+						"volume": 1153,
+						"daysProduced": 31
+					}
+				],
+				"superseded": []
+			}
+		]
+	},
+	"reference": {
+		"tool": "scipy 1.18.1 least_squares",
+		"loss": "unweighted squares of daily rates",
+		"fitUntil": 24,
+		"minimumDaysProduced": 15,
+		"wells": [
+			{
+				"wellRef": {
+					"id": "api.05-123-45970",
+					"revision": "00-NBRR"
+				},
+				"trainingCount": 21,
+				"holdoutCount": 7,
+				"fits": [
+					{
+						"bFactor": 0,
+						"initialRate": 544.7809272913213,
+						"nominalDecline": 0.16160031756216467,
+						"fitRelativeRmse": 0.047516965320187454,
+						"holdoutRelativeRmse": 0.0659961200524842
+					},
+					{
+						"bFactor": 0.5,
+						"initialRate": 592.6202491759744,
+						"nominalDecline": 0.255491094745885,
+						"fitRelativeRmse": 0.023343248476614616,
+						"holdoutRelativeRmse": 0.028527085996186176
+					},
+					{
+						"bFactor": 1,
+						"initialRate": 620.2261720262704,
+						"nominalDecline": 0.3944232636202923,
+						"fitRelativeRmse": 0.03488441748372172,
+						"holdoutRelativeRmse": 0.015025552832526151
+					},
+					{
+						"bFactor": 1.5,
+						"initialRate": 628.5856242388248,
+						"nominalDecline": 0.5913914773971083,
+						"fitRelativeRmse": 0.059078118871913186,
+						"holdoutRelativeRmse": 0.04721108611691133
+					},
+					{
+						"bFactor": 2,
+						"initialRate": 625.226027682666,
+						"nominalDecline": 0.8730171900945105,
+						"fitRelativeRmse": 0.08075655706079253,
+						"holdoutRelativeRmse": 0.07471261233499557
+					}
+				]
+			},
+			{
+				"wellRef": {
+					"id": "api.05-123-45980",
+					"revision": "00-NBRR"
+				},
+				"trainingCount": 23,
+				"holdoutCount": 6,
+				"fits": [
+					{
+						"bFactor": 0,
+						"initialRate": 589.2119346939598,
+						"nominalDecline": 0.16099554656537887,
+						"fitRelativeRmse": 0.031342753917197055,
+						"holdoutRelativeRmse": 0.057736415578162774
+					},
+					{
+						"bFactor": 0.5,
+						"initialRate": 636.8496068968425,
+						"nominalDecline": 0.2541099444403786,
+						"fitRelativeRmse": 0.019333206087384373,
+						"holdoutRelativeRmse": 0.021676631309970152
+					},
+					{
+						"bFactor": 1,
+						"initialRate": 661.1950478855048,
+						"nominalDecline": 0.3911530733476188,
+						"fitRelativeRmse": 0.04793370857928784,
+						"holdoutRelativeRmse": 0.026736195053309705
+					},
+					{
+						"bFactor": 1.5,
+						"initialRate": 665.623025237565,
+						"nominalDecline": 0.5868466940436993,
+						"fitRelativeRmse": 0.07532045416469245,
+						"holdoutRelativeRmse": 0.05891454227343168
+					},
+					{
+						"bFactor": 2,
+						"initialRate": 658.5052199065141,
+						"nominalDecline": 0.8691151234181602,
+						"fitRelativeRmse": 0.09785651957299091,
+						"holdoutRelativeRmse": 0.08573287504915444
+					}
+				]
+			},
+			{
+				"wellRef": {
+					"id": "api.05-123-45981",
+					"revision": "00-NBRR"
+				},
+				"trainingCount": 22,
+				"holdoutCount": 6,
+				"fits": [
+					{
+						"bFactor": 0,
+						"initialRate": 538.5323441769349,
+						"nominalDecline": 0.1355009288132312,
+						"fitRelativeRmse": 0.03547450064231693,
+						"holdoutRelativeRmse": 0.06682647905531218
+					},
+					{
+						"bFactor": 0.5,
+						"initialRate": 583.7423756631367,
+						"nominalDecline": 0.21136303935966896,
+						"fitRelativeRmse": 0.009327690225362329,
+						"holdoutRelativeRmse": 0.025120887280533476
+					},
+					{
+						"bFactor": 1,
+						"initialRate": 610.908215672385,
+						"nominalDecline": 0.32155995406381016,
+						"fitRelativeRmse": 0.03181788910739212,
+						"holdoutRelativeRmse": 0.020886271692958678
+					},
+					{
+						"bFactor": 1.5,
+						"initialRate": 620.8971702087761,
+						"nominalDecline": 0.47526687372946014,
+						"fitRelativeRmse": 0.05769319633855748,
+						"holdoutRelativeRmse": 0.05450535429637505
+					},
+					{
+						"bFactor": 2,
+						"initialRate": 619.1109535737284,
+						"nominalDecline": 0.6873354863793568,
+						"fitRelativeRmse": 0.07959934870196388,
+						"holdoutRelativeRmse": 0.08311386989010178
+					}
+				]
+			}
+		]
+	}
+}

@@ -91,7 +91,8 @@ preserves completed review history across restart without reviving a retired rec
 
 The [Reservoir Engineer](../agents/reservoir-engineer/README.md) retains its own
 source-bound production context. Curve-smith reconciles exact history, operating
-basis and forecast-assumption JSON exports using source profile 0.2.0, while
+basis and forecast-assumption JSON exports, or a history imported from published monthly
+production, using source profile 0.2.0, while
 employee work/context remains 0.1.0. Existing qualified Arps/type-curve kernels
 produce finite forecasts and actual training/holdout diagnostics. An independent
 Python verifier checks the returned work against known-parameter synthetic
@@ -197,7 +198,7 @@ is never a pass. The Geologist and Geowiz are the first to supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
-approve routine private findings (#831). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
 decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent

@@ -28,6 +28,8 @@ for (const [file, checks, e2e] of [
   ['agents/geologist/app/skills/dataset-review/SKILL.md', ['geologist'], ['geologist']],
   ['servers/geowiz/tests/extraction/pair.py', ['geologist'], ['geologist']],
   ['servers/geowiz/Dockerfile', ['geologist'], ['geologist']],
+  ['servers/curve-smith/src/configuration.ts', ['reservoir'], ['reservoir']],
+  ['servers/econobot/src/configuration.ts', ['economist'], ['economist']],
   // Shared code: the Geologist uses all of it, and stands for the others. They follow in the weekly run.
   ['sdk/employee/shaleyeah_employee/context.py', ['geologist'], ['geologist']],
   ['sdk/python/shaleyeah_mcp/client.py', ['geologist'], ['geologist']],
@@ -44,10 +46,10 @@ for (const [file, checks, e2e] of [
   ['sdk/CHANGELOG.md', [], []],
   ['sdk/employee/docs/MEMORY.md', [], []],
   // Library versions can break any role.
-  ['pnpm-lock.yaml', everyone, ['geologist']],
-  ['pnpm-workspace.yaml', everyone, ['geologist']],
-  ['sdk/employee/uv.lock', everyone, ['geologist']],
-  ['evaluations/uv.lock', everyone, ['geologist']],
+  ['pnpm-lock.yaml', everyone, END_TO_END_ON_CHANGE],
+  ['pnpm-workspace.yaml', everyone, END_TO_END_ON_CHANGE],
+  ['sdk/employee/uv.lock', everyone, END_TO_END_ON_CHANGE],
+  ['evaluations/uv.lock', everyone, END_TO_END_ON_CHANGE],
   // Checked by the workspace job, or by nothing that runs.
   ['scripts/sdlc.mjs', [], []],
   ['package.json', [], []],
@@ -62,7 +64,7 @@ for (const [file, checks, e2e] of [
   ...['.github/actions/install-uv/action.yml', '.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs',
     '.nvmrc', 'data/samples/production.csv', 'future-unit/README.md', 'agents/new-employee/app/agent.py', 'agents/legal-analyst',
     'docs/../sdk/README.md', 'servers/constructor/src/tool.ts', 'agents/toString/app/agent.py', 'servers/__proto__/src/tool.ts',
-  ].map((name) => [name, everyone, ['geologist']]),
+  ].map((name) => [name, everyone, END_TO_END_ON_CHANGE]),
 ]) {
   test(`runs only what the change can affect: ${file}`, () => {
     assert.deepEqual([plan([file]).checks, plan([file]).e2e], [checks, e2e]);
@@ -71,7 +73,7 @@ for (const [file, checks, e2e] of [
 
 test('several files add up, in any order', () => {
   const files = ['servers/geowiz/src/index.ts', 'agents/economist/app/agent.py', 'servers/research/README.md', 'CHANGELOG.md'];
-  assert.deepEqual([plan(files).checks, plan(files).e2e], [['geologist', 'economist', 'research'], ['geologist']]);
+  assert.deepEqual([plan(files).checks, plan(files).e2e], [['geologist', 'economist', 'research'], ['geologist', 'economist']]);
   assert.deepEqual(plan(files), plan([...files].reverse()));
   assert.deepEqual(plan(['CHANGELOG.md', 'mystery.bin']).checks, everyone);
 });

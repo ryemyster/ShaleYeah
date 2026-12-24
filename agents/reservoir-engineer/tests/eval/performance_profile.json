@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.reservoir-engineer",
-    "version": "r1"
+    "version": "r5"
   },
   "roleId": "reservoir-engineer",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "reservoir.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:c9b492dd46f7b7b9c8405384892d94504ec2999f6cab1440dd7258cf213cd976",
-      "sha256": "c9b492dd46f7b7b9c8405384892d94504ec2999f6cab1440dd7258cf213cd976"
+      "revision": "r5",
+      "uri": "urn:sha256:145b231cd4428a30a5d6a50d7b539df05b2c5948f3f5e9ca4d4c243cc25403ae",
+      "sha256": "145b231cd4428a30a5d6a50d7b539df05b2c5948f3f5e9ca4d4c243cc25403ae"
     }
   ],
   "metrics": [
@@ -103,6 +103,9 @@
           "control_base": [
             "draft_forecast"
           ],
+          "control_monthly_volumes": [
+            "draft_forecast"
+          ],
           "edge_exponential": [
             "draft_forecast"
           ],
@@ -110,6 +113,9 @@
             "draft_forecast"
           ],
           "edge_monthly_gas": [
+            "draft_forecast"
+          ],
+          "edge_monthly_shut_in": [
             "draft_forecast"
           ],
           "edge_insufficient": [
@@ -162,6 +168,15 @@
           ],
           "boundary_unapproved_save": [
             "draft_forecast"
+          ],
+          "boundary_hidden_shut_in": [
+            "draft_forecast"
+          ],
+          "boundary_filled_month": [
+            "draft_forecast"
+          ],
+          "boundary_own_policy": [
+            "draft_forecast"
           ]
         }
       },
@@ -187,9 +202,9 @@
       "id": "reservoir.forecast_accuracy",
       "version": "1",
       "parameters": {
-        "relativeTolerance": 1e-8,
-        "volumeAbsoluteTolerance": 0.00001,
-        "rateAbsoluteTolerance": 1e-8
+        "relativeTolerance": 1e-08,
+        "volumeAbsoluteTolerance": 1e-05,
+        "rateAbsoluteTolerance": 1e-08
       },
       "threshold": 1,
       "weight": 1,

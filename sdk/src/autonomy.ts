@@ -31,13 +31,15 @@ export type AutonomyDecision =
 
 const person = (...reasons: [string, ...string[]]): AutonomyDecision => ({ policy: undefined, reasons });
 
-function numberAt(action: unknown, field: string): number | undefined {
-	let value = action;
-	for (const name of field.split(".")) {
-		if (typeof value !== "object" || value === null || !Object.hasOwn(value, name)) return undefined;
-		value = (value as Record<string, unknown>)[name];
-	}
-	return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+/** Every value at this place in the action. In a list, each entry counts, so that a limit on one
+ * forecast cannot let another one through. One that is missing or no number is `undefined`,
+ * and so is an empty list. */
+function valuesAt(action: unknown, names: string[]): (number | undefined)[] {
+	if (Array.isArray(action)) return action.length ? action.flatMap((entry) => valuesAt(entry, names)) : [undefined];
+	const [name, ...rest] = names;
+	if (name === undefined) return [typeof action === "number" && Number.isFinite(action) ? action : undefined];
+	if (typeof action !== "object" || action === null || !Object.hasOwn(action, name)) return [undefined];
+	return valuesAt((action as Record<string, unknown>)[name], rest);
 }
 
 /** The policies that cover this work. One that asks for a person always wins. */
@@ -58,8 +60,9 @@ function unmet({ conditions }: AutonomyPolicy, facts: AutonomyFacts): string[] {
 	const oldest = now - conditions.maxEvidenceAgeSeconds * 1000;
 	const fresh = (asOf: string) => Date.parse(asOf) >= oldest && Date.parse(asOf) <= now;
 	const within = conditions.limits.every(({ field, minimum, maximum }) => {
-		const value = numberAt(facts.action, field);
-		return value !== undefined && value >= (minimum ?? -Infinity) && value <= (maximum ?? Infinity);
+		const allowed = (value?: number) =>
+			value !== undefined && value >= (minimum ?? -Infinity) && value <= (maximum ?? Infinity);
+		return valuesAt(facts.action, field.split(".")).every(allowed);
 	});
 	return [
 		...(facts.openBlockers ? ["open_blockers"] : []),

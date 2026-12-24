@@ -1,10 +1,12 @@
 import type { WorkProduct } from "@shaleyeah/contracts";
 import {
+	bindsExactWork,
 	type EmployeeReviewOptions,
 	EmployeeReviewWorkflow,
 	parseEmployeeReviewPolicy,
 	ReviewError,
 	type ReviewRoleAdapter,
+	recalledOwnFindings,
 	reviewJson,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
@@ -33,6 +35,9 @@ export const forecastCandidateSchema = z
 export const forecastReviewAdapter: ReviewRoleAdapter = {
 	id: "reservoir",
 	operation: "record_forecast",
+	// A stored forecast is private, commits nothing and can be undone, so the owner may let a policy
+	// approve it (ADR 0005). Certifying reserves or changing a field is no operation of this server.
+	consequence: "private-record",
 	destination: "private-production-forecasts",
 	humanScope: "reservoir:human-review",
 	employeeScopes: ["reservoir:review", "reservoir:forecast"],
@@ -44,14 +49,7 @@ export const forecastReviewAdapter: ReviewRoleAdapter = {
 	payload: (candidate) => forecastCandidateSchema.parse(candidate).forecast,
 	sourceId: (candidate) => (forecastCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
 	validateContext: (context, work) => {
-		const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
-		if (
-			context.sharedKnowledge.length ||
-			new Set(context.selectedEvidence.map((item) => item.id)).size !== context.selectedEvidence.length ||
-			ordered(context.selectedEvidence) !== ordered(work.evidence) ||
-			context.workingArtifactRefs.length !== 1 ||
-			reviewJson(context.workingArtifactRefs[0]) !== reviewJson(work.artifact)
-		)
+		if (!recalledOwnFindings(context, work) || !bindsExactWork(context, work))
 			throw new ReviewError("context_binding_mismatch");
 	},
 };

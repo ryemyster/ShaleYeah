@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import os
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
@@ -80,3 +83,125 @@ class EmployeeReviewSupervisor:
         if result.get("stored") is not True:
             raise MCPClientError("review_blocked", "user_action")
         return {**receipt, "state": "completed", "outcome": result}
+
+
+def parse_candidate(text: str) -> dict[str, Any]:
+    """Read the JSON object of a role whose model still copies its draft. New roles use `submit_draft`.
+
+    A repeated key or a number such as NaN could mean one thing here and another at the backend.
+    """
+
+    def pairs(items):
+        if len({key for key, _ in items}) != len(items):
+            raise ValueError
+        return dict(items)
+
+    def constant(_value):
+        raise ValueError
+
+    try:
+        if len(text.encode()) > 1_000_000:
+            raise ValueError
+        candidate = json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+        if type(candidate) is not dict:
+            raise ValueError
+        json.dumps(candidate, allow_nan=False)  # 1e999 reads as infinity
+    except (AttributeError, ValueError, TypeError, RecursionError):
+        raise MCPClientError("invalid_arguments", "user_action") from None
+    return candidate
+
+
+async def submit_draft(
+    call: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
+    draft: tuple[str, dict[str, Any], tuple[str, ...]],
+    *,
+    evaluation: str,
+    expected_head: str | None,
+    context_hooks: Any | None,
+) -> dict[str, Any]:
+    """Submit what the backend drafts now, and keep the review with the task.
+
+    A model names the work and never copies it: a copy costs thousands of tokens, and a changed one would
+    be refused anyway. `draft` is the drafting tool, its arguments and the parts of its result that are
+    submitted; one of them is `work`. `evaluation` names the role's checks. They have not run yet, and the backend asks for their
+    result itself. The context comes from `context_hooks`, the role's runtime.
+    """
+    tool, arguments, parts = draft
+    drafted = await call(tool, arguments)
+    payload = drafted.get("structuredContent")
+    if drafted.get("isError") or type(payload) is not dict or payload.get("success") is not True:
+        return drafted  # The model gets the backend's own reason.
+    work = payload.get("analysis")
+    if type(work) is not dict or any(type(work.get(part)) is not dict for part in parts):
+        raise MCPClientError("schema_mismatch", "user_action")
+    if work["work"].get("status") == "blocked":
+        reasons = {"code": "work_blocked", "blockers": work["work"].get("blockers")}
+        refusal = {"success": False, "blocker": reasons, "error_type": "user_action"}
+        return {"isError": True, "structuredContent": refusal}
+    candidate = {part: work[part] for part in parts}
+    candidate["evaluations"] = [
+        {"id": evaluation, "revision": "not-run", "result": "pending", "failures": []}
+    ]
+    if context_hooks is not None:
+        candidate["context"] = await context_hooks.review_context(candidate["work"])
+    result = await call("prepare_review", {"candidate": candidate, "expectedHead": expected_head})
+    if context_hooks is not None and not result.get("isError"):
+        payload = result.get("structuredContent")
+        if type(payload) is not dict or payload.get("success") is not True:
+            raise MCPClientError("invalid_review_checkpoint", "user_action")
+        await context_hooks.record_review(payload.get("analysis"))
+    return result
+
+
+def draft_submitter(
+    call: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
+    draft: tuple[str, tuple[str, ...]],
+    *,
+    evaluation: str,
+    context_hooks: Any | None,
+) -> Callable[[dict[str, Any], str | None], Awaitable[dict[str, Any]]]:
+    """`submit_draft` for one role. `draft` is its drafting tool and the parts that are submitted.
+
+    A role's tools keep this function and not the context itself: ADK copies its tools, and the task's
+    open store cannot be copied.
+    """
+    tool, parts = draft
+
+    async def submit(arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
+        return await submit_draft(
+            call,
+            (tool, arguments, parts),
+            evaluation=evaluation,
+            expected_head=expected_head,
+            context_hooks=context_hooks,
+        )
+
+    return submit
+
+
+def person_confirms_unless_policy(
+    setting: str, status: Callable[[str], Awaitable[dict[str, Any]]]
+) -> Callable[..., Awaitable[bool]]:
+    """Whether the chat should pause for a person before a save. Pass it to a tool as `require_confirmation`.
+
+    It always does, unless the owner turned policy saves on in the environment variable `setting`, and
+    the backend's `status` says that a policy approved exactly this packet. The pause is not the
+    authority either way: the backend checks the grant and the policy again when it saves.
+    """
+
+    async def person_confirms_save(review_id: str, packet_digest: str, grant_id: str) -> bool:
+        del grant_id
+        if os.getenv(setting) != "enabled":
+            return True
+        try:
+            receipt = ((await status(review_id)).get("structuredContent") or {}).get("analysis")
+        except MCPClientError:
+            return True
+        return not (
+            type(receipt) is dict
+            and receipt.get("approver") == "policy"
+            and receipt.get("state") == "approved"
+            and receipt.get("packetDigest") == packet_digest
+        )
+
+    return person_confirms_save

@@ -16,7 +16,7 @@ math to the single cash-flow calculator, retaining explicit units and
 availability states. Check NPV at a reported IRR and use independent published
 examples. Never weaken error cases to accept a guessed successful result.
 
-Keep optional model interpretation outside numerical truth. Tests inject the
-shared call interface for successful/failing provider responses and exercise
-the actual adapter's missing-credential guard without paid keys or live requests.
+Keep optional model interpretation outside numerical truth. Tests use
+`@shaleyeah/sdk/scripted-models`: the real runtime and adapters with made-up answers,
+without paid keys or live requests.
 Human review and investment authority cannot be granted through model prose.

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { readPrivateJson, readPrivateText } from "../dist/private-json.js";
+import { preparePrivateDirectory, readPrivateJson, readPrivateText } from "../dist/private-json.js";
 
 test("operator JSON reads bounded private regular files and denies public modes, symlinks and size excess", async () => {
 	const root = mkdtempSync(path.join(os.tmpdir(), "employee-private-json-"));
@@ -76,6 +76,24 @@ test("growth between private reads is rejected even when stat timestamps appear 
 	});
 	try {
 		await assert.rejects(readPrivateText(file, 128), /Private configuration unavailable/);
+	} finally {
+		rmSync(root, { recursive: true });
+	}
+});
+
+test("a state folder is private and really where its name says", async () => {
+	const root = await fs.realpath(mkdtempSync(path.join(os.tmpdir(), "employee-private-folder-")));
+	try {
+		const folder = path.join(root, "state");
+		await preparePrivateDirectory(folder);
+		assert.equal((await fs.stat(folder)).mode & 0o777, 0o700);
+		await preparePrivateDirectory(folder);
+		symlinkSync(folder, path.join(root, "link"));
+		await assert.rejects(preparePrivateDirectory(path.join(root, "link")));
+		writeFileSync(path.join(root, "file"), "");
+		await assert.rejects(preparePrivateDirectory(path.join(root, "file")));
+		chmodSync(folder, 0o755);
+		await assert.rejects(preparePrivateDirectory(folder));
 	} finally {
 		rmSync(root, { recursive: true });
 	}

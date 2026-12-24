@@ -26,9 +26,11 @@ revision, usage policy and source identity. Required fields are defined in
   `well` source grain and `instantaneous-rate` observations. Each well declares
   a completion revision, origin, observed/synthetic evidence label and strictly
   increasing observation times with matching dates. Rates must be positive and
-  observations explicitly marked producing. Shut-ins, period totals and missing
-  observations need an explicitly qualified mapping before use; this path rejects
-  them rather than silently interpolating or dropping them.
+  observations explicitly marked producing.
+- A history can instead hold **monthly volumes** with producing days (version `0.2.0`,
+  `period-volume`), as regulators publish them. The operating basis then declares how a
+  month becomes a rate, and shut-in or missing months are listed. See
+  [import published production](PRODUCTION_DATA.md).
 - Operating basis repeats the exact formation, product, units, time basis and
   well/completion identities, and declares the operating assumptions and
   limitations. A lease or annual total cannot become a single-well monthly series.
@@ -58,28 +60,60 @@ Build with `pnpm build` in this package. The independent entrypoint accepts
 `CURVE_SMITH_CONFIG_FILE=/absolute/private/binding.json node dist/index.js`.
 The host-owned binding specifies:
 
-- `version: "0.1.0"`, `sourceAuthority: "operator-attested-export"`, and the
+- `version: "0.2.0"`, `sourceAuthority: "operator-attested-export"`, and the
   qualification label; labeling a run `live` does not qualify it.
 - The task and its `historySourceRef`, `basisSourceRef`, `assumptionsSourceRef`.
-- Three `sources`, each with an absolute private `file` path and complete JSON
-  source `artifact` envelope. The SDK private-file reader checks ownership,
-  permissions, type, link count, size, UTF-8 and file stability. The forecast
-  boundary verifies the bytes against the declared artifact hash and length.
-- `sourceGrant` with subject, permitted source IDs, expiry and revocation, plus
-  `sourceOperations` selecting read/export. The enrolled local UID and subject
-  are separate from model arguments. Sources also require `source:read` and
-  `reservoir:read` scopes.
-- `maxSourceAgeSeconds`, `maxObservationAgeSeconds`, a private state directory,
+- `connectorConfiguration`: which files may be read, by whom and until when. It is
+  the [standard connector configuration](../../../connectors/README.md#configuration-versions)
+  0.2.0, described below.
+- `sourceOperations`: `read` lets the employee look at a source, `export` lets it use
+  the source in a draft and a review. The enrolled local UID and subject are separate
+  from model arguments. A caller needs the scopes `source:read` and `reservoir:read`.
+- `maxSourceAgeSeconds` (at most one year), `maxObservationAgeSeconds` (the last month or
+  rate of a well, at most ten years), a private state directory,
   audit file, correlation IDs and secret files to exclude from content.
-- Optional review policy, enrolled reviewer and installed qualification config.
+- Optional review policy, enrolled reviewer, installed qualification config and
+  [approval policies](AUTONOMY.md).
   Missing installed qualification cannot be replaced by claimed passing evals.
 
-See `src/configuration.ts` for the strict binding schema. It rereads current
-grants and policy; source/task/configuration changes invalidate an existing
-binding. The binding attests upstream source rights locally. Hosted integrations
-must inject their trusted current authority and verified JSON source snapshots
-through `ProductionForecastService`; no government/vendor API or redistribution
-right is certified by this adapter.
+The connector configuration lists exactly three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "history.json",
+    "format": "json",
+    "units": [{ "field": "wells.observations.rate", "unit": "bbl/day", "origin": "operator-declared" }],
+    "evidence": { "id": "evidence.history", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+- **Units:** the history source declares the rate unit for the field `wells.observations.rate`.
+  The connector checks that the file has this field, and the forecast that the unit is the same.
+- **Checks:** the shared [connector runtime](../../../connectors/README.md) checks the grant, file
+  owner and permissions, hash, revision, age and format, and records each access. A file that
+  changed is `revision_mismatch`, one that is not valid JSON is `conflicting_evidence`, and one that
+  is too old is `stale_evidence`. Nothing is read in its place.
+- **Changes:** the grant, the selected revisions and the review policy are read again for every use.
+  Any other change stops the binding with `configuration_changed`, until the server is restarted.
+
+See `src/configuration.ts` for the strict binding schema. The binding attests upstream source
+rights locally. Hosted integrations must inject their trusted current authority and verified JSON
+sources through `ProductionForecastService`; no government or vendor API or redistribution right is
+certified by this adapter.
+
+### Move a 0.1.0 binding
+
+Version 0.1.0 is refused. Replace `sources` and `sourceGrant` with `connectorConfiguration`: the
+`file` of each source becomes a `locator` below `workspaceRoot`, its `artifact` becomes the `evidence`
+and the notes next to it, and the grant gets its scope, task revision, usage policy and the operation
+`fetch`. Declare the rate unit for `wells.observations.rate`, where it was `rate`.
 
 ## Review and private save
 

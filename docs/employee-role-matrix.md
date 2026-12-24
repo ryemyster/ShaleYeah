@@ -110,7 +110,7 @@ are separate composition choices governed by #568, #572 and #573.
 - **Own context:** Well/formation identifiers, curve dictionary, depth corrections, coordinate reference system, raw-versus-corrected revisions, interpretation rationale and reviewer decisions. Do not mix an offset's assumptions into the subject well without labeling them.
 - **Sources and hooks:** Operator LAS files and metadata first, and [public maps, tables and feeds](../servers/geowiz/docs/FORMATS.md#public-sources); [S01](#s01-open-well-log-parsers), optional [S02](#s02-volve-study-data) and [S10](#s10-proprietary-geoscience). Energistics formats [S08](#s08-energistics-interchange) are optional version-specific inputs. The three deeper candidates below define the file, study-data and internal-system paths.
 - **Configurable evaluation:** Unit/null fidelity, well/interval matching, source-supported assertions, missing-data disclosure, reviewer agreement and required-tool behavior. Deterministic parser checks complement a geologist's rubric; factual accuracy cannot be replaced by confident prose.
-- **Policy approval:** Saving a private finding may be approved by an [owner's policy](../servers/geowiz/docs/AUTONOMY.md) (#831). Every other role's save still needs a person until its own issue declares it.
+- **Policy approval:** Saving a private finding may be approved by an [owner's policy](../servers/geowiz/docs/AUTONOMY.md) (#831). The Reservoir Engineer's (#862) and the Economist's (#872) may as well. Every other role's save still needs a person until its own issue declares it.
 - **Human decisions:** Approve source corrections, geological assumptions, interpretation and any promotion to reusable knowledge. Design, reserves and capital approvals remain with their owners. A correction creates a new revision and invalidates approval of the old one.
 - **Unresolved validation:** Geologist/petrophysicist supplies labeled intervals, acceptable interpretations, curve/unit tolerances and permitted examples. Seismic scope and cross-basin applicability require separate evidence. Owner #671–#674.
 
@@ -120,14 +120,16 @@ are separate composition choices governed by #568, #572 and #573.
 - **Required inputs:** Dated production with units and well identity, producing days/shut-ins, completion history, forecast horizon and approved assumptions. **Optional:** Reviewed geology, pressure/fluid measurements, model decks, analog wells and simulator outputs.
 - **Output and handoffs:** Forecast series, fit diagnostics, recovery estimates and scenario references to Economics, Risk and Development; requests for unresolved geological inputs to Geologist. EUR means estimated ultimate recovery, not a certified reserve classification.
 - **Own context:** Production revisions, allocation method, exclusion windows, fit parameters, analog selection, fluid/unit basis, scenario history and engineer feedback.
-- **Sources and hooks:** Internal CSV/model exports; permitted RRC data [S04](#s04-texas-rrc); versioned RESQML/PRODML [S08](#s08-energistics-interchange). OPM Flow [S13](#s13-optional-reservoir-simulation) is an optional simulation backend, not an MVP dependency or evidence of current simulation support.
+- **Sources and hooks:** Internal CSV/model exports; [monthly production](public-data.md#monthly-production) of Colorado and the US Gulf; versioned RESQML/PRODML [S08](#s08-energistics-interchange). OPM Flow [S13](#s13-optional-reservoir-simulation) is an optional simulation backend, not an MVP dependency or evidence of current simulation support.
 - **Configurable evaluation:** Recomputed forecast and recovery checks, fit residuals, held-out-period error, handling of shut-ins, uncertainty disclosure and analog relevance. Configure minimum history and error thresholds from reviewed role cases.
+- **Policy approval:** Recording a private forecast may be approved by an [owner's policy](../servers/curve-smith/docs/AUTONOMY.md) (#862), off by default. Certifying reserves, changing field controls, committing capital and publishing have no tool, and no policy can cover them.
 - **Human decisions:** Engineer accepts method, calibration and forecast assumptions; qualified reviewers decide applicable reserve/resource treatment [S14](#s14-professional-reporting-references). The agent cannot certify reserves or change field controls.
 - **Unresolved validation:** Reservoir engineer chooses suitable methods, history windows and tolerances for each asset class, including unconventional behavior and sparse histories. Owner #681.
 
 The #681 implementation accepts three normalized JSON exports with explicit
-well/completion identity and instantaneous daily rates. Period totals, shut-ins,
-lease aggregates and vendor-native models need separately qualified mappings.
+well/completion identity and instantaneous daily rates. #855 adds monthly volumes
+with producing days, and an import from published files. Lease totals are refused,
+and vendor-native models need separately qualified mappings.
 Fixed-b training/holdout diagnostics, finite modeled volumes and independent
 synthetic references supply initial technical checks; uncertainty, field accuracy
 and reserves treatment remain unverified. See the [current input contract](../servers/curve-smith/docs/EMPLOYEE_INPUTS.md).
@@ -138,8 +140,9 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Forecast revision, price deck/as-of date, capital and operating costs, ownership/revenue interests, tax/royalty assumptions, currency, timing and discount convention. **Optional:** Financing, hedges, tariffs, abandonment costs and operator scenarios where relevant; material omissions require explicit limits.
 - **Output and handoffs:** Cash-flow table, net present value (NPV), internal rate of return (IRR) where defined, break-even/sensitivity results and assumptions to Investment Chair, Development and Risk.
 - **Own context:** Price-deck versions, nominal/real and currency basis, timing conventions, approved fiscal terms, scenario comparisons and reconciliation decisions.
-- **Sources and hooks:** Operator spreadsheets/CSV first; EIA [S03](#s03-eia-public-energy-series) for selected market assumptions; PHDwin/ARIES-related exports [S11](#s11-proprietary-economics) and Quorum [S12](#s12-proprietary-planning-and-land) are optional customer integrations. Market owns interpretation of regional pricing.
+- **Sources and hooks:** Operator spreadsheets/CSV first; published prices (EIA, [S03](#s03-eia-public-energy-series)) and federal royalties (ONRR) through an [import](../servers/econobot/docs/PUBLIC_DATA.md), to compare assumptions with; PHDwin/ARIES-related exports [S11](#s11-proprietary-economics) and Quorum [S12](#s12-proprietary-planning-and-land) are optional customer integrations. Market owns interpretation of regional pricing.
 - **Configurable evaluation:** Cash-flow/NPV recomputation, IRR undefined/multiple-root handling, sign/unit/timing correctness, ownership reconciliation and scenario coverage. Domain thresholds and required fiscal fields vary by assignment.
+- **Policy approval:** Recording a private scenario may be approved by an [owner's policy](../servers/econobot/docs/AUTONOMY.md) (#872), off by default. Committing capital, offers, bids and publishing always need a person.
 - **Human decisions:** Approve financial assumptions and scenario basis. An attractive NPV or bid calculation is advisory; only authorized humans commit capital or offers.
 - **Unresolved validation:** Native Economist uses own context, independent financial checks and exact human scenario review. Initial Codex research labels are provisional. Operator forecasts, live/paid integrations, jurisdiction-specific fiscal correctness and professional materiality remain unverified; qualified reviewers and contributors can refine labels. Human effort improvements require measurement.
 
@@ -358,11 +361,10 @@ Sea field cannot validate basin-general geological or forecasting performance.
 describes a keyed API at `https://api.eia.gov/v2/`, dataset metadata/facets,
 pagination and throttling. JSON series are documented candidates for Market,
 Economist and Research; choose the exact series, units, frequency and vintage.
-EIA aggregate series cannot replace subject-well/operator records. Resolve a
-key from a secret reference and throttle the future adapter; offline synthetic
-response fixtures need no key. Verify reuse/attribution and any third-party
-series restrictions for the selected dataset instead of blanket-labeling all
-data public domain.
+EIA aggregate series cannot replace subject-well/operator records. #865 added an
+[import for the Economist](../servers/econobot/docs/PUBLIC_DATA.md) with the terms in
+[public data](public-data.md#prices-royalties-and-rates). Check any third-party
+series restrictions for the selected dataset.
 
 ### S04 Texas RRC
 

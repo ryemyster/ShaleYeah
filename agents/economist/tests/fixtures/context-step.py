@@ -153,10 +153,6 @@ async def main():
         purposes.append(purpose)
         return key
 
-    candidate = {key: draft[key] for key in ("work", "scenario")}
-    candidate["evaluations"] = [
-        {"id": "eval.economist", "revision": "r1", "result": "fixture-pending", "failures": []}
-    ]
     price = next(
         source
         for source in draft["sourceArtifacts"]
@@ -164,6 +160,8 @@ async def main():
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
     sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#868).
+        ("load_skill", {"skill_name": "scenario-review-preparation"}),
         ("read_scenario_inputs", arguments),
         (
             "read_scenario_source",
@@ -179,7 +177,9 @@ async def main():
         (
             "prepare_scenario_review",
             {
-                "candidate_json": json.dumps(candidate),
+                **arguments,
+                "scenario_ids": ["base"],
+                "work_revision": work["artifact"]["revision"],
                 "expected_head": settings.get("expectedHead"),
             },
         ),
@@ -306,7 +306,7 @@ async def main():
             )
             return
         first = await runtime.run(
-            "Read exact sources, draft the base scenario and prepare human review"
+            "Read exact sources, submit the base scenario for review and give me the work as JSON"
         )
         assert first["status"] == "ready", first.get("code")
         analyses = []

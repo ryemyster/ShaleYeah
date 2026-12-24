@@ -1,10 +1,12 @@
 import type { WorkProduct } from "@shaleyeah/contracts";
 import {
+	bindsExactWork,
 	type EmployeeReviewOptions,
 	EmployeeReviewWorkflow,
 	parseEmployeeReviewPolicy,
 	ReviewError,
 	type ReviewRoleAdapter,
+	recalledOwnFindings,
 	reviewJson,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
@@ -32,6 +34,9 @@ export const economicCandidateSchema = z
 export const economicReviewAdapter: ReviewRoleAdapter = {
 	id: "economics",
 	operation: "record_scenario",
+	// A stored scenario is private, commits nothing and can be undone, so the owner may let a policy
+	// approve it (ADR 0005). Committing capital or submitting a bid is no operation of this server.
+	consequence: "private-record",
 	destination: "private-economic-scenarios",
 	humanScope: "economics:human-review",
 	employeeScopes: ["economics:review", "economics:scenario"],
@@ -43,21 +48,13 @@ export const economicReviewAdapter: ReviewRoleAdapter = {
 	payload: (candidate) => economicCandidateSchema.parse(candidate).scenario,
 	sourceId: (candidate) => (economicCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
 	validateContext: (context, work) => {
-		// Catalog ranking and operator source order may differ. Compare complete
-		// canonical evidence records, never IDs alone or a partially selected set.
-		const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
-		if (
-			context.sharedKnowledge.length ||
-			new Set(context.selectedEvidence.map((item) => item.id)).size !== context.selectedEvidence.length ||
-			ordered(context.selectedEvidence) !== ordered(work.evidence) ||
-			context.workingArtifactRefs.length !== 1 ||
-			reviewJson(context.workingArtifactRefs[0]) !== reviewJson(work.artifact)
-		)
+		// Skills and earlier turns may be part of the context. Its evidence and its draft must be exactly this work.
+		if (!recalledOwnFindings(context, work) || !bindsExactWork(context, work))
 			throw new ReviewError("context_binding_mismatch");
 	},
 };
 export const parseEconomicReviewPolicy = (value: unknown) => parseEmployeeReviewPolicy(value, economicReviewAdapter);
-export type EconomicReviewOptions = Omit<EmployeeReviewOptions, "sources"> & { service: EconomicScenarioService };
+type EconomicReviewOptions = Omit<EmployeeReviewOptions, "sources"> & { service: EconomicScenarioService };
 
 /** The shared review store owns transitions. This adapter rederives role-specific financial truth. */
 export class EconomicScenarioWorkflow extends EmployeeReviewWorkflow {

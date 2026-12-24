@@ -3,13 +3,11 @@ from __future__ import annotations
 import inspect
 import json
 import math
-import os
 from contextvars import ContextVar
 from functools import wraps
-from pathlib import Path
 from typing import Any
 
-from shaleyeah_mcp import FileBearerCredential, MCPClientConfig, MCPClientError, call_tool
+from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool, load_mcp_config
 
 GEOWIZ_DEFAULT_URL = "http://127.0.0.1:3001/mcp"
 _BINDING: ContextVar[tuple[MCPClientConfig, dict[str, Any] | None, Any] | None] = ContextVar("geologist_backend_binding", default=None)
@@ -36,29 +34,10 @@ def bind_backend(function, config: MCPClientConfig, expected_profile: dict[str, 
     return bound
 
 
-async def _missing_credential() -> str:
-    raise MCPClientError("authentication_required", "auth_required")
-
-
 def _backend_config() -> MCPClientConfig:
+    """The connection this agent was built with, or the host's: GEOWIZ_MCP_URL, its token file and time limits."""
     binding = _BINDING.get()
-    if binding:
-        return binding[0]
-    reference = os.getenv("GEOWIZ_MCP_ACCESS_TOKEN_FILE")
-    try:
-        total_timeout = float(os.getenv("GEOWIZ_MCP_TIMEOUT_SECONDS", "30"))
-        request_timeout = float(os.getenv("GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS", "10"))
-        attempts = int(os.getenv("GEOWIZ_MCP_PREFLIGHT_ATTEMPTS", "2"))
-    except (ValueError, TypeError):
-        raise MCPClientError("invalid_configuration", "user_action") from None
-    return MCPClientConfig(
-        endpoint=os.getenv("GEOWIZ_MCP_URL", GEOWIZ_DEFAULT_URL),
-        credential=FileBearerCredential(Path(reference)) if reference else _missing_credential,
-        allow_loopback_http=True,
-        total_timeout=total_timeout,
-        request_timeout=request_timeout,
-        preflight_attempts=attempts,
-    )
+    return binding[0] if binding else load_mcp_config("GEOWIZ", GEOWIZ_DEFAULT_URL)
 
 
 def geowiz_backend_url() -> str:
@@ -212,27 +191,6 @@ async def save_geowiz_finding(
     return await call_geowiz_tool("save_finding", {
         "reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id,
     })
-
-
-async def person_confirms_save(review_id: str, packet_digest: str, grant_id: str) -> bool:
-    """Whether the chat should pause for a person before this save.
-
-    It always does, unless the owner turned on policy saves here and Geowiz says that a policy
-    approved exactly this packet. The pause is not the authority either way: Geowiz checks the
-    grant and the policy again when it saves.
-    """
-    del grant_id
-    if os.getenv("GEOLOGIST_POLICY_SAVES") != "enabled":
-        return True
-    try:
-        receipt = ((await get_geowiz_review_status(review_id)).get("structuredContent") or {}).get("analysis") or {}
-    except MCPClientError:
-        return True
-    return not (
-        receipt.get("approver") == "policy"
-        and receipt.get("state") == "approved"
-        and receipt.get("packetDigest") == packet_digest
-    )
 
 
 async def prepare_geowiz_review(candidate_json: str, expected_head: str | None = None) -> dict[str, Any]:

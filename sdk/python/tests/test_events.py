@@ -250,3 +250,21 @@ def test_private_event_settings_reject_unsupported_or_unsafe_config(tmp_path, ch
     file.chmod(0o600)
     with pytest.raises(EventValidationError, match="invalid_event_configuration"):
         load_jsonl_emitter(file)
+
+
+@pytest.mark.asyncio
+async def test_a_copy_of_what_holds_the_emitter_keeps_writing_to_the_same_stream():
+    """ADK copies a request together with its tools, and a role's tools hold the emitter."""
+    records = []
+
+    async def sink(record):
+        await asyncio.sleep(0)
+        records.append(record)
+
+    emitter = EventEmitter(CONTEXT, PRODUCER, sink)
+    # Two tools that report at the same moment tie the emitter's lock to the running loop.
+    await asyncio.gather(*(emitter.emit("tool", "started") for _ in range(3)))
+    copied = copy.deepcopy({"tool": emitter})["tool"]
+    await copied.emit("tool", "succeeded")
+    assert [record["sequence"] for record in records] == [1, 2, 3, 4]
+    assert len({record["streamId"] for record in records}) == 1

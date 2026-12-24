@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- #1081: remove `economist_backend_status`, which returned fixed text and never contacted the server. The specification and guides say what is true today, and `docs/TRIAL.md` is the checklist for the first real use.
+
+- #872: with `ECONOMIST_POLICY_SAVES=enabled`, record a scenario that the owner's policy approved without a pause in the chat. The `scenario-review-preparation` skill is 1.1.0 and says when a policy decided. The profile is `r5` with a case for an employee that widens its own policy.
+
+- #871: a correction that a reviewer gave on two tasks becomes a proposed lesson, and advice only after the reviewer approves it. It is off until the memory is set up.
+
+- #870: scorecards of real decisions, with an example policy. There is no baseline until 20 real decisions exist.
+
+- #869: remember approved scenarios across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
+
+- #868: the procedures are three skills that load on demand: `scenario-basis-review`, `scenario-comparison` and `scenario-review-preparation`. The instruction is shorter and answers are in plain language, with JSON only if asked. Two evaluation cases cover published prices.
+
+- #998: use MCP servers that the owner attaches, through `ECONOMIST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
+- #867: `python -m app.service` serves the employee over MCP and HTTP. Its inputs come from Econobot before the first answer. The container starts the service. `httpx` is only needed for tests.
+
+- #866: run on the shared builder and runtime, with any qualified model profile, managed keys and rotation without a restart. `prepare_scenario_review` takes the task, the scenarios and a revision, and submits Econobot's own draft; the JSON argument is gone.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import {
-	callLLM,
-	type LLMCallOptions,
+	loadHostModels,
 	type MCPServer,
+	type ModelRuntime,
+	noNoteRequested,
 	runMCPServer,
 	ServerFactory,
 	type ServerRuntimeOptions,
 	type ServerTemplate,
+	verifyModelOwner,
+	writeReviewerNote,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { calculateCashFlows, cashFlowInputSchema } from "./cash-flow.js";
@@ -16,28 +19,23 @@ import { type EconomicEmployeeOptions, economicEmployeeTools } from "./employee-
 
 export { calculateCashFlows, cashFlowInputSchema } from "./cash-flow.js";
 export interface EconobotOptions extends ServerRuntimeOptions, EconomicEmployeeOptions {
-	/** Host configuration, never tool arguments. No ambient provider is enabled by default. */
-	synthesis?: Pick<LLMCallOptions, "apiKey" | "model" | "maxTokens">;
-	invokeLLM?: typeof callLLM;
+	/** The host's model for optional notes. A tool argument can neither select it nor change it. */
+	modelRuntime?: ModelRuntime;
 }
 
-async function interpret(economics: ReturnType<typeof calculateCashFlows>, options: EconobotOptions) {
-	if (!options.synthesis) return { status: "unavailable", reason: "not_configured", reviewStatus: "unreviewed" };
-	try {
-		const text = await (options.invokeLLM ?? callLLM)({
-			...options.synthesis,
-			maxTokens: options.synthesis.maxTokens ?? 512,
-			system:
-				"Explain the supplied cash-flow calculations for a human reviewer. Never change numeric results, fill missing inputs, approve assumptions or authorize spending. Unavailable metrics remain unavailable.",
-			prompt: `Explain this unreviewed calculation. Rates use its declared period, not an assumed annual period.\n${JSON.stringify(economics)}`,
-		});
-		if (typeof text !== "string" || !text.trim() || Buffer.byteLength(text) > 32768)
-			throw new Error("Invalid interpretation");
-		if (options.synthesis.apiKey && text.includes(options.synthesis.apiKey)) throw new Error("Unsafe interpretation");
-		return { status: "available", text, reviewStatus: "unreviewed" };
-	} catch {
-		return { status: "unavailable", reason: "provider_unavailable", reviewStatus: "unreviewed" };
-	}
+function interpret(
+	economics: ReturnType<typeof calculateCashFlows>,
+	runtime: ModelRuntime | undefined,
+	signal?: AbortSignal,
+) {
+	// The references name customer files, and the note is about the numbers.
+	const { inputRef: _input, assumptionRefs: _assumptions, ...numbers } = economics;
+	return writeReviewerNote(runtime, {
+		signal,
+		system:
+			"Explain the supplied cash-flow calculations for a human reviewer. Never change numeric results, fill missing inputs, approve assumptions or authorize spending. Unavailable metrics remain unavailable.",
+		prompt: `Explain this unreviewed calculation in one short note. Rates use its declared period, not an assumed annual period.\n${JSON.stringify(numbers)}`,
+	});
 }
 
 export function createEconobotTemplate(options: EconobotOptions = {}): ServerTemplate {
@@ -59,15 +57,17 @@ export function createEconobotTemplate(options: EconobotOptions = {}): ServerTem
 			),
 			ServerFactory.createAnalysisTool(
 				"analyze_economics",
-				"Calculate supplied cash flows with optional separately configured unreviewed interpretation. Legacy inferred price/cost/production files are unsupported.",
+				"Calculate supplied cash flows, with an optional unreviewed note from the model that the host configured.",
 				z.object({ input: cashFlowInputSchema, includeInterpretation: z.boolean().default(false) }).strict(),
-				async (args) => {
+				async (args, context, signal) => {
+					const { modelRuntime } = options;
+					if (args.includeInterpretation && modelRuntime) verifyModelOwner(modelRuntime, context);
 					const economics = calculateCashFlows(args.input);
 					return {
 						economics,
 						interpretation: args.includeInterpretation
-							? await interpret(economics, options)
-							: { status: "not_requested", reviewStatus: "unreviewed" },
+							? await interpret(economics, modelRuntime, signal)
+							: noNoteRequested,
 					};
 				},
 			),
@@ -124,9 +124,10 @@ export default EconobotServer;
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	try {
 		const file = process.env.ECONOBOT_CONFIG_FILE;
-		runMCPServer(new EconobotServer(file ? await loadEconomicBinding(file) : {}));
+		const { modelRuntime } = await loadHostModels("ECONOBOT");
+		runMCPServer(new EconobotServer({ ...(file ? await loadEconomicBinding(file) : {}), modelRuntime }));
 	} catch {
-		console.error("Econobot startup blocked: private source/task/review configuration unavailable");
+		console.error("Econobot startup blocked: private source, task, review or model configuration unavailable");
 		process.exitCode = 1;
 	}
 }

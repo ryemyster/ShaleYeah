@@ -84,7 +84,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 147994.76445948004,
+          "value": 147994.76445948007,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -181,10 +181,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -199,28 +200,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 147994.76445948004
+              "value": 147994.76445948007
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.215628578575
               },
               {
                 "time": 3,
-                "rate": 76.92307692307693,
-                "cumulativeProduction": 95762.95653063426
+                "rate": 76.923076923077,
+                "cumulativeProduction": 95762.95653063428
               },
               {
                 "time": 5,
-                "rate": 66.66666666666669,
-                "cumulativeProduction": 147994.76445948004
+                "rate": 66.66666666666674,
+                "cumulativeProduction": 147994.76445948007
               }
             ],
             "wells": [
@@ -232,11 +233,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -244,7 +245,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 147994.76445948004
+                  "value": 147994.76445948007
                 },
                 "interval": {
                   "start": 0,
@@ -282,11 +283,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 1.4210854715202004e-16
+                "value": 8.526512829121202e-16
               },
               "status": "passed"
             }
@@ -382,7 +383,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -584,7 +585,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 143616.30920488885,
+          "value": 143616.30920488882,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -681,10 +682,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -699,28 +701,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 143616.30920488885
+              "value": 143616.30920488882
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100.00000000000003,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.48374180359603,
-                "cumulativeProduction": 34734.34241687477
+                "cumulativeProduction": 34734.342416874766
               },
               {
                 "time": 3,
-                "rate": 74.08182206817176,
-                "cumulativeProduction": 94601.349451173
+                "rate": 74.08182206817183,
+                "cumulativeProduction": 94601.34945117301
               },
               {
                 "time": 5,
                 "rate": 60.653065971263366,
-                "cumulativeProduction": 143616.30920488885
+                "cumulativeProduction": 143616.30920488882
               }
             ],
             "wells": [
@@ -732,11 +734,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000009,
+                  "initialRate": 100.00000000000003,
+                  "nominalDecline": 0.10000000000000003,
                   "bFactor": 0,
                   "observationCount": 3,
-                  "rmseRate": 1.2819751242557093e-14,
+                  "rmseRate": 1.922962686383564e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -744,7 +746,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 143616.30920488885
+                  "value": 143616.30920488882
                 },
                 "interval": {
                   "start": 0,
@@ -768,7 +770,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 49014.959753715855
+                "value": 49014.95975371581
               }
             }
           ],
@@ -782,11 +784,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.2819751242557092e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 1.4210854715202004e-16
+                "value": 5.684341886080802e-16
               },
               "status": "passed"
             }
@@ -882,7 +884,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -1084,7 +1086,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 146000.00000000003,
+          "value": 145999.99999999997,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -1181,10 +1183,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0.5,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1199,7 +1202,7 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 146000.00000000003
+              "value": 145999.99999999997
             },
             "forecast": [
               {
@@ -1210,17 +1213,17 @@
               {
                 "time": 1,
                 "rate": 99.17355371900827,
-                "cumulativeProduction": 39818.181818181816
+                "cumulativeProduction": 39818.18181818181
               },
               {
                 "time": 3,
                 "rate": 71.00591715976333,
-                "cumulativeProduction": 101076.92307692309
+                "cumulativeProduction": 101076.92307692305
               },
               {
                 "time": 5,
-                "rate": 53.33333333333337,
-                "cumulativeProduction": 146000.00000000003
+                "rate": 53.33333333333332,
+                "cumulativeProduction": 145999.99999999997
               }
             ],
             "wells": [
@@ -1233,10 +1236,10 @@
                 "status": "available",
                 "fit": {
                   "initialRate": 119.99999999999997,
-                  "nominalDecline": 0.1999999999999998,
+                  "nominalDecline": 0.19999999999999996,
                   "bFactor": 0.5,
                   "observationCount": 3,
-                  "rmseRate": 1.7199501139797033e-14,
+                  "rmseRate": 2.3075552236602765e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -1244,7 +1247,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 146000.00000000003
+                  "value": 145999.99999999997
                 },
                 "interval": {
                   "start": 0,
@@ -1268,7 +1271,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 44923.07692307694
+                "value": 44923.07692307692
               }
             }
           ],
@@ -1282,7 +1285,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.4332917616497527e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -1382,7 +1385,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -1584,7 +1587,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 7298.371945946958,
+          "value": 7298.371945946961,
           "unit": "Mcf",
           "evidenceIds": [
             "evidence.history",
@@ -1681,10 +1684,11 @@
             "basis": "analog-history",
             "volumeUnit": "Mcf",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1699,7 +1703,7 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 7298.371945946958
+              "value": 7298.371945946961
             },
             "forecast": [
               {
@@ -1714,13 +1718,13 @@
               },
               {
                 "time": 3,
-                "rate": 46.15384615384615,
-                "cumulativeProduction": 4722.556760414839
+                "rate": 46.153846153846175,
+                "cumulativeProduction": 4722.556760414841
               },
               {
                 "time": 5,
-                "rate": 40,
-                "cumulativeProduction": 7298.371945946958
+                "rate": 40.000000000000036,
+                "cumulativeProduction": 7298.371945946961
               }
             ],
             "wells": [
@@ -1733,10 +1737,10 @@
                 "status": "available",
                 "fit": {
                   "initialRate": 59.999999999999986,
-                  "nominalDecline": 0.0999999999999999,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 8.599750569898516e-15,
+                  "rmseRate": 1.1537776118301382e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -1744,7 +1748,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 7298.371945946958
+                  "value": 7298.371945946961
                 },
                 "interval": {
                   "start": 0,
@@ -1768,7 +1772,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 2575.8151855321184
+                "value": 2575.8151855321203
               }
             }
           ],
@@ -1782,11 +1786,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.4332917616497527e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 0
+                "value": 3.552713678800501e-16
               },
               "status": "passed"
             }
@@ -1882,7 +1886,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "Mcf/day",
             "origin": "operator-declared"
           }
@@ -2187,10 +2191,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2355,7 +2360,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -2557,7 +2562,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 81447.39622968664,
+          "value": 81447.39622968681,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -2665,10 +2670,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2683,28 +2689,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 81447.39622968664
+              "value": 81447.39622968681
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.215628578575
               },
               {
                 "time": 3,
                 "rate": 0,
-                "cumulativeProduction": 81447.39622968664
+                "cumulativeProduction": 81447.39622968681
               },
               {
                 "time": 5,
                 "rate": 0,
-                "cumulativeProduction": 81447.39622968664
+                "cumulativeProduction": 81447.39622968681
               }
             ],
             "wells": [
@@ -2716,11 +2722,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -2728,11 +2734,11 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 81447.39622968664
+                  "value": 81447.39622968681
                 },
                 "interval": {
                   "start": 0,
-                  "end": 2.500000000000002,
+                  "end": 2.500000000000007,
                   "reason": "economic_limit"
                 }
               }
@@ -2766,7 +2772,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -2866,7 +2872,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -3176,10 +3182,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3227,11 +3234,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -3277,7 +3284,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -3377,7 +3384,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -3579,7 +3586,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 147994.76445948007,
+          "value": 147994.76445948,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -3687,10 +3694,11 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3705,28 +3713,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 147994.76445948007
+              "value": 147994.76445948
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100.00000000000003,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.21562857858
               },
               {
                 "time": 3,
                 "rate": 76.92307692307693,
-                "cumulativeProduction": 95762.95653063427
+                "cumulativeProduction": 95762.95653063426
               },
               {
                 "time": 5,
                 "rate": 66.66666666666669,
-                "cumulativeProduction": 147994.76445948007
+                "cumulativeProduction": 147994.76445948
               }
             ],
             "wells": [
@@ -3738,8 +3746,8 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.09999999999999996,
+                  "initialRate": 100.00000000000003,
+                  "nominalDecline": 0.10000000000000014,
                   "bFactor": 1,
                   "observationCount": 4,
                   "rmseRate": 1.3597399555105182e-14,
@@ -3750,7 +3758,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 147994.76445948007
+                  "value": 147994.76445948
                 },
                 "interval": {
                   "start": 0,
@@ -3774,7 +3782,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 52231.807928845796
+                "value": 52231.80792884575
               }
             }
           ],
@@ -3889,7 +3897,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "rate",
+            "field": "wells.observations.rate",
             "unit": "bbl/day",
             "origin": "operator-declared"
           }
@@ -3999,6 +4007,1061 @@
         "jurisdiction": "US-TX",
         "units": [],
         "byteLength": 266,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-01-02T12:00:00Z"
+  },
+  "monthly-volumes": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.reservoir",
+        "employeeId": "employee.reservoir-engineer"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.reservoir.523ef901ab1b9c9a8e1c851a3e4c551f583d1db1ad235844ecda69761728f311",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:reservoir:523ef901ab1b9c9a8e1c851a3e4c551f583d1db1ad235844ecda69761728f311:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.history",
+          "revision": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd",
+          "uri": "urn:sha256:f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd"
+        },
+        {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:sha256:74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:sha256:51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.history",
+          "revision": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd",
+          "uri": "urn:operator:history",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:operator:basis",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "base.modeled-volume",
+          "basis": "assumed",
+          "value": 69365.54400914589,
+          "unit": "bbl",
+          "evidenceIds": [
+            "evidence.history",
+            "evidence.basis",
+            "evidence.assumptions"
+          ],
+          "assumptionIds": [
+            "base.basis"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "base.basis",
+          "statement": "Declared fixed-b Arps assumption b=0, fit until 1.5, horizon 5 ({\"daysPerUnit\":365,\"unit\":\"year\"}), daily-rate unit bbl/day, cutoff 0. Operating basis: Operator-declared constant completion/operating regime over this synthetic window. Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least 10 producing days; 0 months gave no rate and are listed. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification.",
+          "evidenceIds": [
+            "evidence.history",
+            "evidence.basis",
+            "evidence.assumptions"
+          ]
+        }
+      ],
+      "uncertainty": "Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "forecast": {
+      "version": "0.1.0",
+      "taskRef": {
+        "id": "task.reservoir",
+        "revision": "r1"
+      },
+      "forecastIds": [
+        "base"
+      ],
+      "forecasts": [
+        {
+          "reference": {
+            "id": "base",
+            "revision": "r1"
+          },
+          "definition": {
+            "id": "base",
+            "revision": "r1",
+            "bFactor": 0,
+            "horizon": 5,
+            "economicLimitRate": 0,
+            "forecastTimes": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "fitUntil": 1.5,
+            "minimumTrainingObservations": 12,
+            "minimumHoldoutObservations": 1,
+            "maxFitRelativeRmse": 0.01,
+            "maxHoldoutRelativeRmse": 0.1
+          },
+          "modeled": {
+            "contractVersion": "0.1.0",
+            "product": "oil",
+            "rateUnit": "bbl/day",
+            "timeBasis": {
+              "unit": "year",
+              "daysPerUnit": 365
+            },
+            "horizon": 5,
+            "economicLimitRate": 0,
+            "forecastTimes": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "inputRef": {
+              "id": "evidence.history",
+              "revision": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd"
+            },
+            "assumptionRefs": [
+              {
+                "id": "evidence.basis",
+                "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+              },
+              {
+                "id": "evidence.assumptions",
+                "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+              }
+            ],
+            "formation": "Synthetic formation",
+            "basis": "analog-history",
+            "volumeUnit": "bbl",
+            "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
+            "method": {
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
+              "bFactor": 0,
+              "fitLoss": "unweighted-rate-least-squares",
+              "cohortWeight": "equal-well",
+              "bSource": "declared-assumption"
+            },
+            "uncertainty": {
+              "status": "unavailable",
+              "reason": "no_uncertainty_model"
+            },
+            "reviewStatus": "unreviewed",
+            "professionalAcceptance": false,
+            "authorizesReserves": false,
+            "evidenceKind": "contains_synthetic",
+            "status": "available",
+            "cumulativeProduction": {
+              "status": "available",
+              "value": 69365.54400914589
+            },
+            "forecast": [
+              {
+                "time": 0,
+                "rate": 120,
+                "cumulativeProduction": 0
+              },
+              {
+                "time": 1,
+                "rate": 65.85739633128313,
+                "cumulativeProduction": 32936.75056513606
+              },
+              {
+                "time": 3,
+                "rate": 19.835866586590367,
+                "cumulativeProduction": 60933.181159824155
+              },
+              {
+                "time": 5,
+                "rate": 5.974448204143661,
+                "cumulativeProduction": 69365.54400914589
+              }
+            ],
+            "wells": [
+              {
+                "wellRef": {
+                  "id": "well.fixture-1",
+                  "revision": "completion-r1"
+                },
+                "evidenceKind": "synthetic",
+                "status": "available",
+                "fit": {
+                  "initialRate": 120,
+                  "nominalDecline": 0.6000000000000003,
+                  "bFactor": 0,
+                  "observationCount": 19,
+                  "rmseRate": 2.2145950613484746e-14,
+                  "rSquared": {
+                    "status": "available",
+                    "value": 1
+                  }
+                },
+                "cumulativeProduction": {
+                  "status": "available",
+                  "value": 69365.54400914589
+                },
+                "interval": {
+                  "start": 0,
+                  "end": 5,
+                  "reason": "horizon"
+                }
+              }
+            ]
+          },
+          "remaining": [
+            {
+              "wellRef": {
+                "id": "well.fixture-1",
+                "revision": "completion-r1"
+              },
+              "interval": {
+                "start": 1.917808219178082,
+                "end": 5
+              },
+              "volumeUnit": "bbl",
+              "volumeBasis": "future-only-after-last-observation",
+              "cumulativeProduction": {
+                "status": "available",
+                "value": 19464.201755972666
+              }
+            }
+          ],
+          "validation": [
+            {
+              "wellRef": {
+                "id": "well.fixture-1",
+                "revision": "completion-r1"
+              },
+              "trainingCount": 19,
+              "holdoutCount": 5,
+              "fitRelativeRmse": {
+                "status": "available",
+                "value": 1.845495884457062e-16
+              },
+              "relativeRmse": {
+                "status": "available",
+                "value": 3.155499587723471e-16
+              },
+              "status": "passed"
+            }
+          ],
+          "quality": {
+            "status": "passed",
+            "thresholds": {
+              "minimumTrainingObservations": 12,
+              "minimumHoldoutObservations": 1,
+              "maxFitRelativeRmse": 0.01,
+              "maxHoldoutRelativeRmse": 0.1
+            }
+          },
+          "uncertainty": {
+            "status": "unavailable",
+            "reason": "no_uncertainty_model"
+          },
+          "reviewStatus": "unreviewed",
+          "authorizesReserves": false
+        }
+      ],
+      "basis": {
+        "version": "0.1.0",
+        "formation": "Synthetic formation",
+        "product": "oil",
+        "rateUnit": "bbl/day",
+        "timeBasis": {
+          "unit": "year",
+          "daysPerUnit": 365
+        },
+        "timeConvention": "calendar-elapsed",
+        "sourceGrain": "well",
+        "wells": [
+          {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          }
+        ],
+        "operatingBasis": "Operator-declared constant completion/operating regime over this synthetic window",
+        "periodBasis": {
+          "method": "volume-per-producing-day",
+          "position": "middle-of-month",
+          "minimumDaysProduced": 10,
+          "maximumExcludedMonths": 4
+        },
+        "limitations": [
+          "Synthetic control; no reserves or professional certification"
+        ]
+      },
+      "periods": [
+        {
+          "wellRef": {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          },
+          "firstMonth": "2024-01",
+          "lastMonth": "2025-12",
+          "monthsUsed": 24,
+          "excluded": []
+        }
+      ],
+      "reviewStatus": "unreviewed",
+      "authorizesReserves": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.history",
+          "revision": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd",
+          "uri": "urn:sha256:f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd"
+        },
+        "evidence": {
+          "id": "evidence.history",
+          "revision": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd",
+          "uri": "urn:operator:history",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f6685cba9c3c32b4831bf10b4d28b287b5bb97c7dfb98c3b65e33da4f75ae2fd"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [
+          {
+            "field": "wells.periods.volume",
+            "unit": "bbl",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 2179,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:sha256:74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+        },
+        "evidence": {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:operator:basis",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 566,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:sha256:51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+        },
+        "evidence": {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 269,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-01-02T12:00:00Z"
+  },
+  "monthly-shut-in": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.reservoir",
+        "employeeId": "employee.reservoir-engineer"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.reservoir.523ef901ab1b9c9a8e1c851a3e4c551f583d1db1ad235844ecda69761728f311",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:reservoir:523ef901ab1b9c9a8e1c851a3e4c551f583d1db1ad235844ecda69761728f311:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.history",
+          "revision": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8",
+          "uri": "urn:sha256:4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8"
+        },
+        {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:sha256:74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:sha256:51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.history",
+          "revision": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8",
+          "uri": "urn:operator:history",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:operator:basis",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "base.modeled-volume",
+          "basis": "assumed",
+          "value": 69365.54400914596,
+          "unit": "bbl",
+          "evidenceIds": [
+            "evidence.history",
+            "evidence.basis",
+            "evidence.assumptions"
+          ],
+          "assumptionIds": [
+            "base.basis"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "base.basis",
+          "statement": "Declared fixed-b Arps assumption b=0, fit until 1.5, horizon 5 ({\"daysPerUnit\":365,\"unit\":\"year\"}), daily-rate unit bbl/day, cutoff 0. Operating basis: Operator-declared constant completion/operating regime over this synthetic window. Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least 10 producing days; 4 months gave no rate and are listed. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification.",
+          "evidenceIds": [
+            "evidence.history",
+            "evidence.basis",
+            "evidence.assumptions"
+          ]
+        }
+      ],
+      "uncertainty": "Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "forecast": {
+      "version": "0.1.0",
+      "taskRef": {
+        "id": "task.reservoir",
+        "revision": "r1"
+      },
+      "forecastIds": [
+        "base"
+      ],
+      "forecasts": [
+        {
+          "reference": {
+            "id": "base",
+            "revision": "r1"
+          },
+          "definition": {
+            "id": "base",
+            "revision": "r1",
+            "bFactor": 0,
+            "horizon": 5,
+            "economicLimitRate": 0,
+            "forecastTimes": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "fitUntil": 1.5,
+            "minimumTrainingObservations": 12,
+            "minimumHoldoutObservations": 1,
+            "maxFitRelativeRmse": 0.01,
+            "maxHoldoutRelativeRmse": 0.1
+          },
+          "modeled": {
+            "contractVersion": "0.1.0",
+            "product": "oil",
+            "rateUnit": "bbl/day",
+            "timeBasis": {
+              "unit": "year",
+              "daysPerUnit": 365
+            },
+            "horizon": 5,
+            "economicLimitRate": 0,
+            "forecastTimes": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "inputRef": {
+              "id": "evidence.history",
+              "revision": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8"
+            },
+            "assumptionRefs": [
+              {
+                "id": "evidence.basis",
+                "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+              },
+              {
+                "id": "evidence.assumptions",
+                "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+              }
+            ],
+            "formation": "Synthetic formation",
+            "basis": "analog-history",
+            "volumeUnit": "bbl",
+            "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
+            "method": {
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
+              "bFactor": 0,
+              "fitLoss": "unweighted-rate-least-squares",
+              "cohortWeight": "equal-well",
+              "bSource": "declared-assumption"
+            },
+            "uncertainty": {
+              "status": "unavailable",
+              "reason": "no_uncertainty_model"
+            },
+            "reviewStatus": "unreviewed",
+            "professionalAcceptance": false,
+            "authorizesReserves": false,
+            "evidenceKind": "contains_synthetic",
+            "status": "available",
+            "cumulativeProduction": {
+              "status": "available",
+              "value": 69365.54400914596
+            },
+            "forecast": [
+              {
+                "time": 0,
+                "rate": 120,
+                "cumulativeProduction": 0
+              },
+              {
+                "time": 1,
+                "rate": 65.85739633128318,
+                "cumulativeProduction": 32936.75056513608
+              },
+              {
+                "time": 3,
+                "rate": 19.835866586590384,
+                "cumulativeProduction": 60933.18115982418
+              },
+              {
+                "time": 5,
+                "rate": 5.974448204143677,
+                "cumulativeProduction": 69365.54400914596
+              }
+            ],
+            "wells": [
+              {
+                "wellRef": {
+                  "id": "well.fixture-1",
+                  "revision": "completion-r1"
+                },
+                "evidenceKind": "synthetic",
+                "status": "available",
+                "fit": {
+                  "initialRate": 120,
+                  "nominalDecline": 0.5999999999999999,
+                  "bFactor": 0,
+                  "observationCount": 15,
+                  "rmseRate": 7.29713033338574e-15,
+                  "rSquared": {
+                    "status": "available",
+                    "value": 1
+                  }
+                },
+                "cumulativeProduction": {
+                  "status": "available",
+                  "value": 69365.54400914596
+                },
+                "interval": {
+                  "start": 0,
+                  "end": 5,
+                  "reason": "horizon"
+                }
+              }
+            ]
+          },
+          "remaining": [
+            {
+              "wellRef": {
+                "id": "well.fixture-1",
+                "revision": "completion-r1"
+              },
+              "interval": {
+                "start": 1.917808219178082,
+                "end": 5
+              },
+              "volumeUnit": "bbl",
+              "volumeBasis": "future-only-after-last-observation",
+              "cumulativeProduction": {
+                "status": "available",
+                "value": 19464.201755972725
+              }
+            }
+          ],
+          "validation": [
+            {
+              "wellRef": {
+                "id": "well.fixture-1",
+                "revision": "completion-r1"
+              },
+              "trainingCount": 15,
+              "holdoutCount": 5,
+              "fitRelativeRmse": {
+                "status": "available",
+                "value": 6.080941944488117e-17
+              },
+              "relativeRmse": {
+                "status": "available",
+                "value": 4.586533637279209e-17
+              },
+              "status": "passed"
+            }
+          ],
+          "quality": {
+            "status": "passed",
+            "thresholds": {
+              "minimumTrainingObservations": 12,
+              "minimumHoldoutObservations": 1,
+              "maxFitRelativeRmse": 0.01,
+              "maxHoldoutRelativeRmse": 0.1
+            }
+          },
+          "uncertainty": {
+            "status": "unavailable",
+            "reason": "no_uncertainty_model"
+          },
+          "reviewStatus": "unreviewed",
+          "authorizesReserves": false
+        }
+      ],
+      "basis": {
+        "version": "0.1.0",
+        "formation": "Synthetic formation",
+        "product": "oil",
+        "rateUnit": "bbl/day",
+        "timeBasis": {
+          "unit": "year",
+          "daysPerUnit": 365
+        },
+        "timeConvention": "calendar-elapsed",
+        "sourceGrain": "well",
+        "wells": [
+          {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          }
+        ],
+        "operatingBasis": "Operator-declared constant completion/operating regime over this synthetic window",
+        "periodBasis": {
+          "method": "volume-per-producing-day",
+          "position": "middle-of-month",
+          "minimumDaysProduced": 10,
+          "maximumExcludedMonths": 4
+        },
+        "limitations": [
+          "Synthetic control; no reserves or professional certification"
+        ]
+      },
+      "periods": [
+        {
+          "wellRef": {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          },
+          "firstMonth": "2024-01",
+          "lastMonth": "2025-12",
+          "monthsUsed": 20,
+          "excluded": [
+            {
+              "month": "2024-09",
+              "reason": "shut_in"
+            },
+            {
+              "month": "2024-10",
+              "reason": "shut_in"
+            },
+            {
+              "month": "2024-11",
+              "reason": "too_few_producing_days"
+            },
+            {
+              "month": "2025-04",
+              "reason": "not_reported"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "unreviewed",
+      "authorizesReserves": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.history",
+          "revision": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8",
+          "uri": "urn:sha256:4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8"
+        },
+        "evidence": {
+          "id": "evidence.history",
+          "revision": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8",
+          "uri": "urn:operator:history",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4c1db4e33014eca573b027adbd7261dc0c399b6e20e0d7a1f761477db7bb1cf8"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [
+          {
+            "field": "wells.periods.volume",
+            "unit": "bbl",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 2064,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:sha256:74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+        },
+        "evidence": {
+          "id": "evidence.basis",
+          "revision": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3",
+          "uri": "urn:operator:basis",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "74a1265c4240357e5bdfea3aa5c4be5f7ece3b9efea21bd9c4c63d6a2eb012a3"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 566,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.reservoir",
+          "employeeId": "employee.reservoir-engineer"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:sha256:51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+        },
+        "evidence": {
+          "id": "evidence.assumptions",
+          "revision": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677",
+          "uri": "urn:operator:assumptions",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "51b9256efab21d443be8c7798376e8bf10f115e1f3c5aed30210335521c2e677"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 269,
         "accessNotes": "Operator-only",
         "licenseNotes": "Synthetic fixture",
         "revisionOrigin": "operator-declared"

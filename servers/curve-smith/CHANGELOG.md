@@ -2,6 +2,36 @@
 
 ## [Unreleased]
 
+- #872: the settings of the approval policies come from the SDK's shared binding. Nothing changes for operators.
+
+- #868: work can be submitted in any question of a conversation. Before, only the first one worked, and later ones failed with `context_binding_mismatch`.
+
+- #867: the source and review tools come from the SDK. Nothing changes for callers.
+
+- #866: the optional note uses the SDK's `writeReviewerNote`. Nothing changes for callers.
+
+- #865, breaking: the production import uses the shared import code of the SDK. An existing history now stops it with `output_exists`, where it was `history_exists`, and messages start with `Import stopped`.
+
+- #1080, breaking: forecast results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used, fallback values that could never apply, and the `test:coverage` alias.
+
+- #1076: a modeled result says in `quantity` that its rates and volumes are an `average-per-well`, or belong to `one-scenario`.
+
+- #1068, breaking: a fit minimizes the squared error of the daily rates, and the method is `equal-well-mean-fixed-b-rate-regression-v1`. Before, it minimized the error of transformed rates, which failed on real shale wells with b above 0. Forecasts of noisy histories change; b stays a declared assumption. `rates_do_not_decline` and `decline_too_steep` replace `outside_decline_model`. A daily history may hold back more than 601 days.
+
+- #862: an owner's policy may approve `record_forecast`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
+
+- #859, #860, #861: the review command also has `outcomes`, `autonomy`, `later` and `purge`, and takes a reason as plain text. The context of a review may name the Reservoir Engineer's own earlier forecasts.
+
+- #858: the captured evaluation cases include monthly volumes. No product change.
+
+- #857: a refused or failed employee tool returns its reason as `blocker.code`, for example `authority_denied` or `stale_source`, and says if a retry can help. Before, every refusal looked like a temporary failure. A whole conversation through the Reservoir Engineer's service is tested against this server.
+
+- #856, breaking: the optional note of `generate_type_curve` uses the shared model runtime. Set `CURVE_SMITH_MODEL_CONFIG_FILE` instead of passing `synthesis` or `invokeLLM`. The old `callLLM` path is gone. The note names the model that wrote it, and `invalid_output` is a new reason.
+
+- #855: import monthly production live from published files, with layouts for Colorado (ECMC) and the US Gulf (BSEE). A history can hold monthly volumes with producing days (version `0.2.0`). The operating basis declares how they become rates, and shut-in, partial and unreported months are listed. Production can be up to ten years old if the operator allows it (`maxObservationAgeSeconds`).
+
+- #854, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`, and the rate unit is declared for `wells.observations.rate`. [How to move a binding](docs/EMPLOYEE_INPUTS.md#move-a-010-binding). Refused reads are recorded too, with the source and the reason. Remove `createProductionSnapshotHook`, which no launcher used.
+
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
 
 - #681: add exact production-history, operating-basis and forecast-assumption JSON sources, current grants, secret exclusion and required audit. Expose bounded source/calculation/draft/review tools with actual fit and holdout diagnostics, explicit units/time/cutoff and unavailable uncertainty.

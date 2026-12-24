@@ -235,7 +235,11 @@ for (const provider of ["gemini", "anthropic"] as const) {
 				return new Response(JSON.stringify(response), { headers: { "content-type": "application/json" } });
 			},
 		});
-		const result = await runtime.generate({ prompt: "Reference context", schema: outputSchema });
+		const result = await runtime.generate({
+			system: "Only observed values.",
+			prompt: "Reference context",
+			schema: outputSchema,
+		});
 		assert.equal(calls.length, 1);
 		assert.equal(result.metadata.reportedModelRevision, "fixture-native-001");
 		if (provider === "gemini") {
@@ -246,7 +250,9 @@ for (const provider of ["gemini", "anthropic"] as const) {
 			assert.equal(calls[0].body.model, profile(provider).model);
 			assert.equal(calls[0].body.max_tokens, 256);
 			assert.deepEqual(calls[0].body.tools[0].input_schema, outputSchema);
-			assert.equal(calls[0].body.tool_choice.name, "submit_result");
+			// Current Claude models refuse a request that forces a tool.
+			assert.deepEqual(calls[0].body.tool_choice, { type: "auto", disable_parallel_tool_use: true });
+			assert.match(calls[0].body.system, /^Only observed values\.\n\n.*submit_result/s);
 		}
 		assert.deepEqual((await runtime.fork?.().generate({ prompt: "x", schema: outputSchema }))?.output, result.output);
 	});
@@ -270,6 +276,28 @@ for (const provider of ["gemini", "anthropic"] as const) {
 		assert.equal(calls, 1);
 	});
 }
+
+test("Claude's answer counts only when its one tool call is complete", async () => {
+	const call = { type: "tool_use", id: "fixture-tool", name: "submit_result", input: { toc: 1, recommendation: "x" } };
+	const answers = [
+		{ stop_reason: "end_turn", content: [{ type: "text", text: "Here is the result." }] },
+		{ stop_reason: "tool_use", content: [call, { ...call, id: "second" }] },
+		// Both can carry a cut-off call that still fits the schema.
+		{ stop_reason: "max_tokens", content: [call] },
+		{ stop_reason: "refusal", content: [call] },
+	];
+	for (const answer of answers) {
+		const runtime = createModelRuntime(profile("anthropic"), {
+			resolveCredential: async () => "fixture-credential",
+			fetch: async () =>
+				new Response(
+					JSON.stringify({ id: "fixture", type: "message", role: "assistant", model: "fixture-native-001", ...answer }),
+					{ headers: { "content-type": "application/json" } },
+				),
+		});
+		await assert.rejects(runtime.generate({ prompt: "x", schema: outputSchema }), /output/, answer.stop_reason);
+	}
+});
 
 test("separate production and judge profiles are strict and use distinct judge references", () => {
 	const agent = { ...profile(), purpose: "agent" };

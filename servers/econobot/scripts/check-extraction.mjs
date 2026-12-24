@@ -50,7 +50,7 @@ try {
 	for (const unit of ["contracts", "evaluations", "sdk/python", "sdk/employee"])
 		await run("uv", ["build", "--wheel", "--out-dir", path.join(root, "wheels")], path.join(repo, unit));
 	const employeeRoot = path.join(repo, "agents/economist"), agentSource = path.join(root, "source-agent");
-	for (const name of ["app", "tests", "pyproject.toml", "LICENSE", "agents-cli-manifest.yaml"])
+	for (const name of ["app", "tests", "examples", "pyproject.toml", "LICENSE", "agents-cli-manifest.yaml"])
 		await copyFrom(employeeRoot, name, path.join(agentSource, name));
 	let sources = false;
 	const pyproject = (await fs.readFile(path.join(agentSource, "pyproject.toml"), "utf8")).split("\n").filter((line) => {
@@ -71,7 +71,8 @@ try {
 	await fs.appendFile(path.join(agentSource, "pyproject.toml"), `\n[tool.uv.sources]\n${wheelSources.join("\n")}\n`);
 	await run("uv", ["lock", "--python", "3.12"], agentSource);
 	await copyFrom(employeeRoot, "tests/eval", path.join(root, "checks/eval"));
-	await fs.copyFile(path.join(employeeRoot, "tests/fixtures/context-step.py"), path.join(root, "checks/fixtures/context-step.py"));
+	for (const step of ["context-step.py", "service-step.py", "improvement-step.py"])
+		await fs.copyFile(path.join(employeeRoot, "tests/fixtures", step), path.join(root, "checks/fixtures", step));
 	await fs.copyFile(path.join(packageRoot, "tests/extraction/generic-client.mjs"), path.join(root, "checks/generic-client.mjs"));
 	const code = (await run("git", ["rev-parse", "HEAD"])).trim();
 	for (const [unit, name] of [["agents/economist", "employee"], ["evaluations", "tool"]]) {
@@ -92,6 +93,8 @@ try {
 	await run(employeePython, ["-m", "pytest", "-q", "--cov=app", "--cov-fail-under=90"], agentSource);
 	passed("installed-employee"); passed("external-mcp");
 	const testEnv = { ECONOMIST_TEST_PYTHON: employeePython, ECONOMIST_CONTEXT_STEP: path.join(root, "checks/fixtures/context-step.py"),
+		ECONOMIST_SERVICE_STEP: path.join(root, "checks/fixtures/service-step.py"),
+		ECONOMIST_IMPROVEMENT_STEP: path.join(root, "checks/fixtures/improvement-step.py"),
 		ECONOMIST_QUALIFICATION_SCRIPT: path.join(root, "checks/eval/run_fixture_evals.py"), ECONOMIST_TEST_CODE_REVISION: code };
 	const source = path.join(root, "source");
 	for (const name of ["src", "tests", "examples", "package.json", "tsconfig.json", "biome.json", "LICENSE"]) await copyFrom(packageRoot, name, path.join(source, name));

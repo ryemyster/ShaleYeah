@@ -94,6 +94,7 @@ def _check(reference, actual, parameters):
     if (
         model["volumeUnit"] != volume_unit
         or model["volumeBasis"] != "modeled-from-declared-time-zero"
+        or model.get("quantity") != "average-per-well"
     ):
         return None
     if (
@@ -104,9 +105,9 @@ def _check(reference, actual, parameters):
         return None
     if rfc8785.dumps(model["method"]) != rfc8785.dumps(
         {
-            "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+            "id": "equal-well-mean-fixed-b-rate-regression-v1",
             "bFactor": definition["bFactor"],
-            "fitLoss": "unweighted-transformed-rate-least-squares",
+            "fitLoss": "unweighted-rate-least-squares",
             "cohortWeight": "equal-well",
             "bSource": "declared-assumption",
         }
@@ -380,6 +381,24 @@ def _check(reference, actual, parameters):
     }
 
 
+def _unusable_months_shown(references, packet):
+    """Histories of monthly volumes must show each month that gave no rate, and why.
+
+    The host states those months itself. A history of rates has none to show.
+    """
+    wells = references[0]["wells"]
+    if not any("excluded" in well for well in wells):
+        return "periods" not in packet
+    shown = {
+        rfc8785.dumps(item["wellRef"]): (item["monthsUsed"], item["excluded"])
+        for item in packet["periods"]
+    }
+    return shown == {
+        rfc8785.dumps(well["wellRef"]): (len(well["observations"]), well["excluded"])
+        for well in wells
+    }
+
+
 def forecast_accuracy(trace, runtime, parameters):
     try:
         references = runtime["observations"]["forecast_references"]
@@ -389,6 +408,7 @@ def forecast_accuracy(trace, runtime, parameters):
             or not 1 <= len(references) <= 100
             or packet["authorizesReserves"] is not False
             or packet["reviewStatus"] != "unreviewed"
+            or not _unusable_months_shown(references, packet)
         ):
             return False
         actual = packet["forecasts"]

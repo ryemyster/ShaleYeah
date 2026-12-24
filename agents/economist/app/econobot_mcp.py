@@ -1,54 +1,42 @@
 """Source-linked Economist mappings using the separately installed MCP client."""
 
-import json
 from typing import Any
 
-from shaleyeah_mcp import MCPClientError, call_tool, load_mcp_config
+from shaleyeah_employee.agent import without_text_copy
+from shaleyeah_employee.review import draft_submitter
+from shaleyeah_mcp import call_tool, load_mcp_config
+
+EVALUATION = "eval.economist"
 
 
 def backend_config():
     return load_mcp_config("ECONOBOT", "http://127.0.0.1:3002/mcp")
 
 
+def _draft(task_id: str, task_revision: str, scenario_ids: list[str], revision: str) -> dict[str, Any]:
+    task = {"id": task_id, "revision": task_revision}
+    return {"taskRef": task, "scenarioIds": scenario_ids, "revision": revision}
+
+
 class EconomistTools:
     def __init__(self, backend, *, events=None, context_hooks=None):
         self.backend, self.events = backend, events
-
-        async def context_for(work):
-            return await context_hooks.review_context(work)
-
-        async def record_review(receipt):
-            await context_hooks.record_review(receipt)
-
-        self._context_provider = context_for if context_hooks is not None else None
-        self._record_review = record_review if context_hooks is not None else None
-
-    def economist_backend_status(self):
-        return {
-            "backend": "econobot",
-            "url": self.backend.endpoint,
-            "independentBackend": True,
-            "architectureMode": "stand-alone-with-progressive-disclosure-skills",
-            "supervisionMode": "deterministic-business-state-adapter",
-            "reviewBoundary": {
-                "inputs": "current-source-and-task-authority-required",
-                "scenario": "exact-authenticated-human-review-required",
-                "capitalCommitment": "unsupported",
-            },
-        }
+        self._submit = draft_submitter(
+            self._call,
+            ("draft_scenario", ("work", "scenario")),
+            evaluation=EVALUATION,
+            context_hooks=context_hooks,
+        )
 
     async def _call(self, name, arguments):
         options = {"events": self.events} if self.events is not None else {}
-        result = await call_tool(self.backend, name, arguments, **options)
-        payload = result.get("structuredContent")
-        if not result.get("isError") and type(payload) is dict and payload.get("success") is True:
-            # The protocol receipt is already validated/audited by the installed
-            # client. ADK needs one canonical payload, not its second text encoding.
-            return {key: value for key, value in result.items() if key != "content"}
-        return result
+        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
 
     async def read_scenario_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Read permitted scenario inputs and financial assumptions for this exact task revision."""
+        """Read permitted scenario inputs and financial assumptions for this exact task revision.
+
+        It lists the ID of every declared scenario, which the other tools ask for.
+        """
         return await self._call(
             "read_scenario_inputs", {"taskRef": {"id": task_id, "revision": task_revision}}
         )
@@ -81,7 +69,10 @@ class EconomistTools:
     async def compare_scenarios(
         self, task_id: str, task_revision: str, scenario_ids: list[str]
     ) -> dict[str, Any]:
-        """Compare explicit operator scenarios; do not invent prices or convert periods/currencies."""
+        """Compare explicit operator scenarios; do not invent prices or convert periods/currencies.
+
+        scenario_ids: from read_scenario_inputs. Look them up instead of asking the user.
+        """
         return await self._call(
             "compare_scenarios",
             {
@@ -99,72 +90,25 @@ class EconomistTools:
     ) -> dict[str, Any]:
         """Derive auditable draft work from current sources; cannot approve financial assumptions."""
         return await self._call(
-            "draft_scenario",
-            {
-                "taskRef": {"id": task_id, "revision": task_revision},
-                "scenarioIds": scenario_ids,
-                "revision": work_revision,
-            },
+            "draft_scenario", _draft(task_id, task_revision, scenario_ids, work_revision)
         )
 
     async def prepare_scenario_review(
-        self, candidate_json: str, expected_head: str | None = None
+        self,
+        task_id: str,
+        task_revision: str,
+        scenario_ids: list[str],
+        work_revision: str = "r1",
+        expected_head: str | None = None,
     ) -> dict[str, Any]:
-        """Bind exact source-derived work and host context to a separate human review checkpoint."""
-        try:
-            if not isinstance(candidate_json, str) or len(candidate_json.encode()) > 1_000_000:
-                raise ValueError
+        """Submit these scenarios to the enrolled reviewer, as Econobot drafts them now. Approves nothing.
 
-            def pairs(items):
-                result = {}
-                for key, value in items:
-                    if key in result:
-                        raise ValueError
-                    result[key] = value
-                return result
-
-            def constant(_value):
-                raise ValueError
-
-            candidate = json.loads(candidate_json, object_pairs_hook=pairs, parse_constant=constant)
-            if type(candidate) is not dict:
-                raise ValueError
-        except (ValueError, TypeError):
-            raise MCPClientError("invalid_arguments", "user_action") from None
-        if self._context_provider is not None:
-            try:
-                scenario = candidate["scenario"]
-                arguments = {
-                    "taskRef": scenario["taskRef"],
-                    "scenarioIds": scenario["scenarioIds"],
-                    "revision": candidate["work"]["artifact"]["revision"],
-                }
-            except (KeyError, TypeError):
-                raise MCPClientError("invalid_arguments", "user_action") from None
-            fresh = await self._call("draft_scenario", arguments)
-            payload = fresh.get("structuredContent", {})
-            actual = payload.get("analysis", {}) if isinstance(payload, dict) else {}
-            if (
-                fresh.get("isError")
-                or not isinstance(payload, dict)
-                or payload.get("success") is not True
-                or not isinstance(actual, dict)
-                or any(actual.get(key) != candidate.get(key) for key in ("work", "scenario"))
-            ):
-                raise MCPClientError("source_fidelity_mismatch", "user_action")
-            context = await self._context_provider(candidate.get("work"))
-            if "context" in candidate and candidate["context"] != context:
-                raise MCPClientError("context_binding_mismatch", "user_action")
-            candidate["context"] = context
-        result = await self._call(
-            "prepare_review", {"candidate": candidate, "expectedHead": expected_head}
-        )
-        if self._record_review is not None and not result.get("isError"):
-            payload = result.get("structuredContent", {})
-            if not isinstance(payload, dict) or payload.get("success") is not True:
-                raise MCPClientError("invalid_review_checkpoint", "user_action")
-            await self._record_review(payload.get("analysis"))
-        return result
+        scenario_ids: from read_scenario_inputs. Look them up instead of asking the user.
+        work_revision: new for every submission, for example r2 after r1.
+        expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
+        """
+        arguments = _draft(task_id, task_revision, scenario_ids, work_revision)
+        return await self._submit(arguments, expected_head)
 
     async def scenario_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read this scoped checkpoint after a human revision, rejection, approval or restart."""

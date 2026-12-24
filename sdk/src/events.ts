@@ -168,6 +168,31 @@ export class EventEmitter {
 	}
 }
 
+/** What a connector runtime reports about one access. The SDK does not depend on the connectors. */
+export interface SourceAccessReport {
+	stage: "authorize" | "retrieved" | "denied";
+	sourceId: string | null;
+	errorCode: string | null;
+}
+const SOURCE_STATUS = { authorize: "started", retrieved: "succeeded", denied: "blocked" } as const;
+
+/** The `audit` of a connector runtime, as employee events. Each event names the source as the operator
+ * declared it. A failed write is an error, and the runtime then stops the read. */
+export function sourceAccessEvents(
+	emitter: EventEmitter,
+	sources: readonly { evidence: { id: string; revision: string; hash: { value: string } } }[],
+) {
+	return async ({ stage, sourceId, errorCode }: SourceAccessReport): Promise<void> => {
+		const evidence = sources.find((source) => source.evidence.id === sourceId)?.evidence;
+		await emitter.emit("source", SOURCE_STATUS[stage], {
+			refs: evidence
+				? [{ kind: "source", id: evidence.id, revision: evidence.revision, sha256: evidence.hash.value }]
+				: [],
+			...(errorCode ? { errorCode } : {}),
+		});
+	};
+}
+
 export function createJsonlSink(file: string): EventSink {
 	let tail: Promise<unknown> = Promise.resolve();
 	return (event) => {

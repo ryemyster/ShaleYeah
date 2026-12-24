@@ -4,6 +4,26 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #872: `localBindingFields.review` accepts `autonomy`, `reviewFiles` names the files behind a review, and `localReviewOptions` connects them. Servers no longer do this themselves.
+
+- #868: `bindsExactWork` accepts a context with skills and earlier conversation turns. Before, Curve-smith refused every submission that was not made in the first question of a conversation.
+
+- #867: add `createEmployeeToolAnswer` (time limit, cancellation and safe reason of an employee's tool), `employeeSourceTools` and `employeeReviewTools`. Curve-smith and Econobot had their own copies.
+
+- #866, breaking: delete `callLLM` and `LLMCallOptions` ([how to move](MIGRATION.md)). Add `writeReviewerNote`, the optional unreviewed note that Curve-smith and Econobot share, and `@shaleyeah/sdk/scripted-models` for tests of a server that uses a model.
+
+- #865: add `openSourceImport`, `runSourceImport` and `sourceImportFields`, the shared parts of a command that keeps published files as one private source: account, grant, audit, terms, secret check and writing once.
+
+- #862: add `autonomyConfigSchema` and `createAutonomyOptions`, the private settings behind an owner's policies. A policy's limit on a field in a list has to hold for every entry. Before, such a limit always sent the work to a person.
+
+- #859, #860, #861: add `runReviewCommand`, the command line of the enrolled reviewer, `recalledOwnFindings` and `bindsExactWork`. Servers no longer need their own copy.
+
+- #856: add `loadHostModels` and `loadSynthesisRuntime`, which give a server its optional model and credential resolver from the host's private files, and `verifyModelOwner`. They replace Geowiz's own start-up code.
+
+- #854: add `sourceAccessEvents`, which records what a connector runtime reports as employee events; `preparePrivateDirectory`; and `localBindingFields` and `openLocalRecords`, the configuration, audit file and secret check that locally run servers share. They replace copies in the servers.
+
+- #1063: the Claude adapter lets the model choose `submit_result` and asks for it in the instruction, because current Claude models refuse a forced tool. Only a completed call counts as a result.
+
 - #1044: update `@anthropic-ai/sdk` to 1.23.0 and `@google/genai` to 3.12.0. Requests to Claude use API version 2026-10-21 and send the key as `Authorization: Bearer`. What the requests ask is unchanged. A Gemini request still uses the API version that the adapter names.
 
 - #1039, breaking: remove exports that nothing called: the second domain model (`canonical-model.ts`), twelve result types, `ServerUtils`, `fuzzyMatch`, `editDistance`, the mutual-exclusivity helpers, and `wrapWithGuiUrl` with its `DASHBOARD_BASE_URL` setting. [MIGRATION.md](MIGRATION.md) lists each one.

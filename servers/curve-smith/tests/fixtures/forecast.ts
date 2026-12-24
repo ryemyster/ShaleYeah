@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
+import { type ArtifactRef, type SourceUnit, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
 import { type ForecastSource, ProductionForecastService } from "../../src/forecast-service.js";
 
 export const now = new Date("2026-01-02T12:00:00Z");
@@ -76,6 +76,10 @@ export function forecastFixture() {
 		["assumptions", JSON.stringify(assumptions)],
 	]);
 	const revoked = new Set<string>();
+	/** By default the unit that the history itself has at that moment. */
+	let historyUnits: SourceUnit[] | undefined;
+	const unitsNow = (): SourceUnit[] =>
+		historyUnits ?? [{ field: "wells.observations.rate", unit: history.rateUnit, origin: "operator-declared" }];
 	let guard = async (_text: string) => true;
 	let clock = () => now;
 	const task: TaskAssignment = {
@@ -136,7 +140,7 @@ export function forecastFixture() {
 			format: "json",
 			parserRef: { id: "json", version: "1" },
 			jurisdiction: "US-TX",
-			units: key === "history" ? [{ field: "rate", unit: history.rateUnit, origin: "operator-declared" }] : [],
+			units: key === "history" ? unitsNow() : [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator-only",
 			licenseNotes: "Synthetic fixture",
@@ -181,6 +185,9 @@ export function forecastFixture() {
 		fetched,
 		fetchSource,
 		revoke: (id = "evidence.history") => revoked.add(id),
+		setUnits: (value: SourceUnit[]) => {
+			historyUnits = value;
+		},
 		setGuard: (value: (text: string) => Promise<boolean>) => {
 			guard = value;
 		},

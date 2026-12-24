@@ -9,17 +9,12 @@ import json
 from secrets import token_urlsafe
 
 import httpx
-from google.adk.agents import Agent
 from google.adk.tools import FunctionTool
 from shaleyeah_mcp import MCPClientConfig
 from test_models import configuration
 
-from shaleyeah_employee.models import (
-    ConfiguredModel,
-    begin_model_budget,
-    native_adapter,
-    parse_reference_config,
-)
+from shaleyeah_employee.agent import build_agent
+from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_employee.native import EmployeeRuntime
 
 
@@ -71,8 +66,8 @@ class FixtureEmployee:
             parts = [{"text": "Noted: " + text}]
         return {"candidates": [{"content": {"role": "model", "parts": parts}, "finishReason": "STOP"}]}
 
-    def _agent(self, config, **runtime):
-        context_hooks = runtime["context_hooks"]
+    def agent(self, config, *, backend_config=None, **runtime):
+        context_hooks = runtime.get("context_hooks")
 
         async def read_log(source: str) -> dict:
             """Read the approved log."""
@@ -83,45 +78,45 @@ class FixtureEmployee:
             self.saved.append(review)
             return {"stored": True}
 
-        return Agent(
+        attached = self.bindings.toolsets(context_hooks.catalog.scope, runtime["events"]) if self.bindings else ()
+        return build_agent(
+            config,
+            runtime,
             name="reporter",
-            model=ConfiguredModel(
-                config.agent,
-                resolve_credential=runtime["resolve_credential"],
-                adapter_factory=runtime["adapter_factory"],
-                request_guard=context_hooks.before_dispatch,
-            ),
             instruction="Answer from the task's evidence",
-            before_agent_callback=begin_model_budget,
-            before_model_callback=context_hooks.before_model,
-            after_tool_callback=context_hooks.after_tool,
-            include_contents="none",
             tools=[
                 read_log,
                 FunctionTool(save_finding, require_confirmation=True),
-                *(self.bindings.toolsets(context_hooks.catalog.scope, runtime["events"]) if self.bindings else ()),
+                *attached,
                 *([self.skills] if self.skills else ()),
             ],
         )
 
-    async def open(self, catalog):
+    def native(self):
+        """The offline model and its key, as a host would supply the real ones."""
+
         async def key(owner, reference, purpose):
             return self.key
 
+        return {
+            "resolve_credential": key,
+            "adapter_factory": lambda profile, secret: native_adapter(
+                profile, secret, transport=httpx.MockTransport(self._respond)
+            ),
+        }
+
+    async def open(self, catalog):
         async def token():
             return self.token
 
         return await EmployeeRuntime.open(
             catalog,
             parse_reference_config(configuration()),
-            agent_factory=self._agent,
+            agent_factory=self.agent,
             app_prefix="reporter",
             backend_config=MCPClientConfig(
                 endpoint="https://fixture.invalid/mcp", credential=token
             ),
             credential_guard=token,
-            resolve_credential=key,
-            adapter_factory=lambda profile, secret: native_adapter(
-                profile, secret, transport=httpx.MockTransport(self._respond)
-            ),
+            **self.native(),
         )

@@ -63,7 +63,7 @@ await server.start();
 | Module | What it gives you |
 |--------|-------------------|
 | `MCPServer` | Base class for all Tier 1 MCP tool servers |
-| `createModelRuntime` / `callLLM` | Configured model adapters and the retained optional Anthropic convenience client |
+| `createModelRuntime` / `writeReviewerNote` | Configured model adapters, and an optional unreviewed note about a result |
 | `ServerFactory` | Standardized server bootstrap |
 | `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |
@@ -180,6 +180,10 @@ and protected review continuation. Role factories supply persona and tools.
 The TypeScript SDK now shares the durable review store, owner-only JSON reader
 and installed qualification launcher; role adapters own action, destination,
 source interface and exact candidate validation.
+
+`openSourceImport` and `runSourceImport` are the shared parts of a command that keeps
+published files as one private source. The server passes its connector runtime and says
+what to keep.
 
 Private file reads check the configured byte ceiling and file ownership, private
 mode and link identity before reading. The buffer follows the observed file size

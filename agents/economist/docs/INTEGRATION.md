@@ -1,5 +1,8 @@
 # Integrating the Economist
 
+**Most hosts do not need this page.** `python -m app.service` does all of it from private files, see
+[talk to it](../README.md#talk-to-it). This is for a host with its own identity and policy services.
+
 Install the employee wheel with its declared contract, evaluation, MCP-client
 and employee-runtime wheels. `tool.uv.sources` paths are workspace authoring
 conveniences. The extraction checker replaces them with declared wheel references
@@ -13,7 +16,8 @@ failed or revoked metadata must deny access. Put the assigned task and permitted
 source artifacts in the catalog before creating its initial checkpoint.
 
 Open `EconomistRuntime.open(catalog, models, backend_config=connection, events=events)`
-and call `await runtime.run(prompt)`. Close it with `await runtime.close()`.
+and call `await runtime.converse(text, subject_id=person)`. It answers with a status, a safe
+code and the reply, and keeps the conversation. Close it with `await runtime.close()`.
 The installed runtime owns native ADK sessions and bounded dispatch. Its source
 callback stores all financial evidence from successful tool responses. Work and
 pending review references survive process restart; human approval grants do not
@@ -25,7 +29,7 @@ local HTTP requires the explicit loopback option. A compatible external MCP
 service can implement the same role tools without importing this employee.
 BYO model credentials and BYO external agents are separate choices.
 
-Econobot accepts a canonical task with seven exact financial source references,
+Econobot accepts a task with at least seven exact source references, up to sixteen,
 explicit scenario revisions and current read/export grants. See
 [employee inputs](../../../servers/econobot/docs/EMPLOYEE_INPUTS.md) for its private
 operator export contract. Other agents can call those tools directly through a
