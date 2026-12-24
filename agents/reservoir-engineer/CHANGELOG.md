@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #997: use MCP servers that the owner attaches, through `RESERVOIR_ENGINEER_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
 - #857: add `python -m app.service`, which serves the Reservoir Engineer to chat clients and applications, with example settings. It gets the three sources of its task from Curve-smith by itself. The agent, its tools and its review boundary are unchanged.
 
 - #856: run on any qualified model through the shared runtime, with keys from a secret manager (`RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE`, `CURVE_SMITH_MCP_ACCESS_TOKEN_REF`). Start-up names `eval.reservoir-engineer`, so a 0.2.0 model needs evidence for this role. The role's cases run on seven provider families offline. Its own copies of the wiring are deleted. Instruction, tools and review are unchanged.

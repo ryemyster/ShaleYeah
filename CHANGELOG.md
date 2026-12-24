@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Your own tools for the Reservoir Engineer (#997):** attach MCP servers that you already run, by configuration. They can only read, and never supply a rate, a volume or an assumption.
+
 - **Talk to the Reservoir Engineer (#857):** it runs as its own service for chat clients and applications, keeps the conversation over a restart, and cannot approve or save. It gets the sources of its task by itself, and says why something is blocked.
 
 - **Reservoir Engineer on your own model (#856):** it runs on any of seven model families, with keys from files, Vault, a keychain or a cloud identity, and does not start on a model without a passed check for its role. `curve-smith` no longer uses the old model client.

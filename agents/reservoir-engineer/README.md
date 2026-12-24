@@ -81,6 +81,18 @@ One service with one event file serves the one task that the file names. Run ano
 A host with its own identity and policy services opens `ReservoirEngineerRuntime` with its own
 `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+
+You can attach MCP servers that you already run, for example one with pressure measurements, and use their
+tools next to Curve-smith's. Write the private file described in
+[attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set
+`RESERVOIR_ENGINEER_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no
+restart.
+
+Attached tools can only read. The Reservoir Engineer names the server as the origin of what it returns, and
+never uses it as a rate, volume, date, unit or producing day of a well, or as a forecast assumption.
+Curve-smith stays the only source of production evidence and the only way to record a forecast.
+
 ## Work and human decisions
 
 The employee may read permitted production inputs, compare fixed-b Arps
