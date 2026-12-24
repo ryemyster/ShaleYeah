@@ -64,23 +64,87 @@ function fixture(t) {
 test('waterfall: merged and green A completes, then B starts from updated develop', (t) => {
   const f = fixture(t);
   f.api.start(1, 'first');
-  assert.equal(f.api.status().active.baseSha, f.baseline);
+  assert.equal(f.api.status().active[0].baseSha, f.baseline);
   f.commit(); f.merge(); f.api.complete(10);
   assert.deepEqual(f.data.closed, ['1']);
   assert.equal(f.git('branch', '--show-current'), 'develop');
-  assert.equal(f.api.status().active, null);
+  assert.deepEqual(f.api.status().active, []);
   f.api.start(2, 'second');
   assert.equal(f.git('rev-parse', 'HEAD'), f.data.pr.mergeCommit.oid);
-  assert.equal(f.api.status().active.issue, 2);
+  assert.equal(f.api.status().active[0].issue, 2);
   assert.equal(f.api.status().lastComplete.pr, 10);
 });
 
-test('active issue blocks starting another issue, also from a separate worktree', (t) => {
+// Two issues at once (#1149), each in its own worktree.
+function second(f, issue = 2, slug = 'second') {
+  const cwd = join(f.dir, `worktree-${issue}`);
+  f.git('worktree', 'add', '--detach', cwd, 'origin/develop');
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const api = createSdlc({ cwd, gh: f.gh });
+  const commit = (file, text) => { writeFileSync(join(cwd, file), text); git('add', file); git('commit', '-m', file); };
+  return { cwd, git, api, commit, start: () => api.start(issue, slug) };
+}
+
+test('two issues are active, each in its own worktree; a third is refused', (t) => {
   const f = fixture(t); f.api.start(1, 'first');
-  assert.throws(() => f.api.start(2, 'second'), /active issue/i);
-  const second = join(f.dir, 'worktree'); f.git('worktree', 'add', '--detach', second, 'origin/develop');
-  assert.throws(() => createSdlc({ cwd: second, gh: f.gh }).start(2, 'second'), /active issue/i);
+  assert.throws(() => f.api.start(2, 'second'), /own worktree/i);
+  const b = second(f); b.start();
+  assert.deepEqual(f.api.status().active.map(({ issue }) => issue), [1, 2]);
+  f.api.guardCommit(); b.api.guardCommit();
+  assert.throws(() => second(f, 3, 'third').start(), /Finish one of these first: #1, #2/);
+  assert.throws(() => b.api.start(1, 'again'), /#1 is an active issue already/);
   assert.equal(f.git('branch', '--show-current'), 'issue-1-first');
+});
+
+test('after one merge the other takes in develop, and either may complete first', (t) => {
+  const f = fixture(t); f.api.start(1, 'first');
+  const b = second(f); b.start(); b.commit('b.txt', 'second');
+  f.commit(); f.merge();
+  assert.throws(() => b.api.complete(10), /own worktree/);
+  f.api.complete(10);
+  assert.deepEqual(f.api.status().active.map(({ issue }) => issue), [2]);
+  assert.throws(() => b.api.guardCommit(), /pnpm sdlc sync/);
+  const merged = f.data.pr.mergeCommit.oid;
+  assert.equal(b.api.sync().baseSha, merged);
+  assert.equal(b.git('merge-base', 'HEAD', merged), merged);
+  b.api.guardCommit();
+  assert.equal(b.api.sync().baseSha, merged);
+  // The main worktree has develop, so the other one completes without that branch.
+  Object.assign(f.data.pr, { headRefName: 'issue-2-second', headRefOid: b.git('rev-parse', 'HEAD') });
+  f.git('merge', '--no-ff', 'issue-2-second', '-m', 'merge second'); f.git('push', 'origin', 'develop');
+  f.data.pr.mergeCommit = { oid: f.git('rev-parse', 'HEAD') };
+  assert.equal(b.api.complete(10).issue, 2);
+  assert.equal(b.git('rev-parse', 'HEAD'), f.data.pr.mergeCommit.oid);
+  assert.deepEqual(f.data.closed, ['1', '2']);
+});
+
+test('a sync with conflicts names the files and accepts only the commit that resolves them', (t) => {
+  const f = fixture(t); f.api.start(1, 'first');
+  const b = second(f); b.start(); b.commit('input.txt', 'other change\n');
+  f.commit(); f.merge(); f.api.complete(10);
+  assert.throws(() => b.api.sync(), /commit the merge.*\ninput\.txt/s);
+  writeFileSync(join(b.cwd, 'input.txt'), 'both changes\n'); b.git('add', 'input.txt');
+  b.api.guardCommit(); b.git('commit', '--no-edit');
+  assert.throws(() => b.api.guardCommit(), /pnpm sdlc sync/);
+  assert.equal(b.api.sync().baseSha, f.data.pr.mergeCommit.oid);
+  b.api.guardCommit();
+});
+
+test('a receipt file from before parallel issues is still read', (t) => {
+  const f = fixture(t); const record = f.api.start(1, 'first');
+  const file = join(f.cwd, '.git', 'sdlc', 'state.json');
+  writeFileSync(file, JSON.stringify({ active: record, lastComplete: null }));
+  assert.deepEqual(f.api.status().active, [record]); f.api.guardCommit();
+  writeFileSync(file, JSON.stringify({ active: null, lastComplete: null }));
+  assert.deepEqual(f.api.status().active, []);
+});
+
+test('an additional worktree runs the untracked local hooks of the main one', (t) => {
+  const f = fixture(t); const b = second(f);
+  mkdirSync(join(f.cwd, '.agents', 'hooks'), { recursive: true });
+  writeFileSync(join(f.cwd, '.agents', 'hooks', 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  f.git('config', 'sdlc.previousHooksPath', '.agents/hooks');
+  assert.throws(() => b.api.previousHook('pre-commit', [], ''), /Command failed/);
 });
 
 test('unmerged, mismatched and failed PRs cannot clear an active issue', (t) => {
@@ -93,7 +157,7 @@ test('unmerged, mismatched and failed PRs cannot clear an active issue', (t) => 
   }
   f.data.pr.statusCheckRollup[0].conclusion = 'FAILURE';
   assert.throws(() => f.api.complete(10), /check/i);
-  assert.equal(f.api.status().active.issue, 1);
+  assert.equal(f.api.status().active[0].issue, 1);
   assert.deepEqual(f.data.closed, []);
 });
 
@@ -111,7 +175,7 @@ test('a failed check superseded by a later successful run of the same check does
     { name: 'Workspace checks', status: 'COMPLETED', conclusion: 'SUCCESS', startedAt: '2026-12-04T03:05:00Z' },
   ];
   assert.equal(f.api.complete(10).issue, 1);
-  assert.equal(f.api.status().active, null);
+  assert.deepEqual(f.api.status().active, []);
 });
 
 test('the newest run decides: a later failure or a pending rerun still blocks completion', (t) => {
@@ -136,7 +200,7 @@ test('the newest run decides: a later failure or a pending rerun still blocks co
     f.data.pr.statusCheckRollup = rollup;
     assert.throws(() => f.api.complete(10), /check/i);
   }
-  assert.equal(f.api.status().active.issue, 1);
+  assert.equal(f.api.status().active[0].issue, 1);
   assert.deepEqual(f.data.closed, []);
 });
 
@@ -149,7 +213,7 @@ test('missing or pending merged-commit CI fails closed; offline preserves receip
   }
   f.data.offline = true;
   assert.throws(() => f.api.complete(10), /unavailable/);
-  assert.equal(f.api.status().active.issue, 1);
+  assert.equal(f.api.status().active[0].issue, 1);
 });
 
 test('stale base blocks commits and pushes after another merge advances develop', (t) => {
@@ -166,7 +230,7 @@ test('dirty tracked state and closed issues do not create a branch or receipt', 
   assert.throws(() => f.api.start(1, 'first'), /tracked/i);
   f.git('restore', 'input.txt'); f.data.issue.state = 'CLOSED';
   assert.throws(() => f.api.start(1, 'first'), /open issue/i);
-  assert.equal(f.api.status().active, null);
+  assert.deepEqual(f.api.status().active, []);
   assert.equal(f.git('branch', '--show-current'), 'develop');
 });
 
@@ -183,13 +247,13 @@ test('no receipt, protected target refs, wrong branch and deleting pushes are bl
   assert.throws(() => f.api.guardCommit(), /branch/i);
 });
 
-test('pending implementation PR blocks start; existing Dependabot proposals do not', (t) => {
+test('two open implementation PRs block start; existing Dependabot proposals do not', (t) => {
   const f = fixture(t);
-  f.data.pulls = [{ number: 99, user: { login: 'developer' }, head: { ref: 'issue-99-existing' } }];
-  assert.throws(() => f.api.start(1, 'first'), /PR.*99/);
+  f.data.pulls = [98, 99].map((number) => ({ number, user: { login: 'developer' }, head: { ref: `issue-${number}-existing` } }));
+  assert.throws(() => f.api.start(1, 'first'), /PR #98, PR #99/);
   f.data.pulls = [{ number: 99, user: { login: 'dependabot[bot]' }, head: { ref: 'dependabot/npm/update' } }];
   f.api.start(1, 'first');
-  assert.equal(f.api.status().active.issue, 1);
+  assert.equal(f.api.status().active[0].issue, 1);
 });
 
 test('atomic operation lock rejects overlapping starts without clearing another lock', (t) => {
@@ -203,7 +267,7 @@ test('adoption is explicit and accepts only an issue branch at current develop',
   const f = fixture(t); f.git('switch', '-c', 'issue-1-first');
   f.commit();
   assert.throws(() => f.api.start(1, 'first', { adopt: true }), /before.*commit/i);
-  assert.equal(f.api.status().active, null);
+  assert.deepEqual(f.api.status().active, []);
 });
 
 test('installer is idempotent, preserves prior hooks and discovers all three skill paths', (t) => {
@@ -224,12 +288,16 @@ test('installer is idempotent, preserves prior hooks and discovers all three ski
   assert.throws(() => f.git('commit', '--allow-empty', '-m', 'bypass'), /active issue|branch/);
 });
 
-test('CI accepts sole current implementation PR; rejects stale bases and second PR', () => {
+test('CI accepts two current implementation PRs; rejects stale bases, a third PR and a second for one issue', () => {
   const pr = { number: 10, base: { ref: 'develop', sha: 'current' }, head: { ref: 'issue-1-first' },
     user: { login: 'developer' }, body: 'SDLC-Base: current\nFixes #1' };
   validatePullRequest(pr, [pr], 'current');
   assert.throws(() => validatePullRequest(pr, [pr], 'new-develop'), /base/i);
-  assert.throws(() => validatePullRequest(pr, [pr, { ...pr, number: 11 }], 'current'), /one.*PR/i);
+  const other = (number) => ({ ...pr, number, head: { ref: `issue-${number}-other` } });
+  validatePullRequest(pr, [pr, other(11)], 'current');
+  assert.throws(() => validatePullRequest(pr, [pr, other(11), other(12)], 'current'), /at most 2/i);
+  assert.throws(() => validatePullRequest(pr, [other(11)], 'current'), /at most 2/i);
+  assert.throws(() => validatePullRequest(pr, [pr, { ...pr, number: 11 }], 'current'), /#1 already has/i);
   assert.throws(() => validatePullRequest({ ...pr, body: 'Fixes #1' }, [pr], 'current'), /SDLC-Base/);
   assert.throws(() => validatePullRequest({ ...pr, body: `${pr.body}\nFixes #2` }, [pr], 'current'), /one issue/i);
 });
@@ -302,17 +370,17 @@ console.log(typeof result === 'string' ? result : JSON.stringify(result));
     cwd: f.cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     env: cliEnv,
   }).trim();
-  assert.match(cli('--help'), /Sequential issue delivery/);
+  assert.match(cli('--help'), /Issue delivery/);
   assert.throws(() => cli('start', '0', 'invalid'), /positive/);
   assert.throws(() => cli('start', '1', 'Invalid'), /slug/);
   assert.equal(JSON.parse(cli('start', '1', 'first')).baseSha, f.baseline);
-  assert.equal(JSON.parse(cli('status')).active.issue, 1);
-  assert.throws(() => cli('unknown'), /Sequential issue delivery/);
+  assert.equal(JSON.parse(cli('status')).active[0].issue, 1);
+  assert.throws(() => cli('unknown'), /Issue delivery/);
   assert.throws(() => cli('hook', 'invalid'), /Unsupported hook/);
   f.commit(); f.merge();
   assert.match(cli('install'), /Installed/);
   assert.equal(JSON.parse(cli('complete', '10')).pr, 10);
-  assert.equal(JSON.parse(cli('status')).active, null);
+  assert.deepEqual(JSON.parse(cli('status')).active, []);
 });
 
 test('branch collisions preserve work and prior-hook errors propagate', (t) => {
@@ -334,7 +402,7 @@ test('completion ignores unrelated release and background checks, keeping curren
     { name: 'Dependabot', status: 'in_progress', conclusion: null, check_suite: { id: 100 } },
   );
   f.api.complete(10);
-  assert.equal(f.api.status().active, null);
+  assert.deepEqual(f.api.status().active, []);
 });
 
 test('missing, pending or failed push workflows and failed push checks keep the slot', (t) => {
@@ -344,7 +412,7 @@ test('missing, pending or failed push workflows and failed push checks keep the 
     original.map(run => ({ ...run, conclusion: 'failure' }))]) {
     f.data.runs.workflow_runs = runs;
     assert.throws(() => f.api.complete(10), /workflow/i);
-    assert.equal(f.api.status().active.issue, 1);
+    assert.equal(f.api.status().active[0].issue, 1);
   }
   f.data.runs.workflow_runs = original;
   f.data.checks.check_runs.push({ name: 'CodeQL', status: 'completed', conclusion: 'failure', check_suite: { id: 2 } });

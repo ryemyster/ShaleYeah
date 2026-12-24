@@ -39,7 +39,7 @@ jobs:
       with:
         node-version-file: .nvmrc
     # First, so that a broken delivery rule does not start anything else.
-    - name: Sequential develop delivery
+    - name: Delivery rules for develop
       if: github.event_name == 'pull_request' && github.base_ref == 'develop'
       env:
         GH_TOKEN: ${{ github.token }}

@@ -20,12 +20,11 @@ setup evidence from portable/hosted support that still needs qualification.
 
 Branch from `develop`. Implementation PRs target `develop`.
 
-Deliver issues sequentially: finish one issue's PR, merge it into `develop`, verify
-the merged checks, synchronize `develop`, then start the next issue. See
+Each issue has its own branch and PR: merge it into `develop`, verify the merged checks
+and complete the issue. At most two issues are active at once, each in its own worktree. See
 [`docs/sdlc.md`](docs/sdlc.md) for the command, Git hooks and coding-agent setup.
 Use [`docs/mvp-release-plan.md`](docs/mvp-release-plan.md) for the MVP issue order,
-dependencies and acceptance evidence. Complete one issue through develop before
-starting the next.
+dependencies and acceptance evidence. An issue starts after those it depends on are complete.
 
 The release exception is a reviewed `develop` → `main` PR after exact candidate
 qualification and named human MVP acceptance in the [release plan](docs/mvp-release-plan.md#mvp-entry-exit-and-release-gates).
@@ -37,7 +36,7 @@ pnpm sdlc install
 pnpm sdlc start <number> <slug>
 # Implement, verify, review and merge one PR into develop.
 pnpm sdlc complete <merged-pr-number>
-# Only now start the next issue.
+# Now start an issue that depends on it.
 ```
 
 ## Work Model
@@ -55,11 +54,11 @@ Use a spec-driven, issue-first workflow.
 7. Keep displaced code deleted unless an adapter is explicitly required.
 8. For agent migrations, ADK/Python is the target surface. A lingering `agents/<name>/package.json`, `tsconfig.json`, `biome.json`, `src/agent/`, or TypeScript agent test suite is migration debt unless the issue is explicitly deleting or temporarily adapter-gating it.
 9. Open a PR back into `develop` when the unit is clean.
-10. Merge after verification and review, wait for merged CI, verify acceptance, and run `pnpm sdlc complete` before starting another issue. Opening a PR does not close an issue.
+10. Merge after verification and review, wait for merged CI, verify acceptance, and run `pnpm sdlc complete` before starting an issue that depends on it. Opening a PR does not close an issue.
 
 Issue classes:
 
-- Isolated work: start from refreshed `develop`, build, verify, merge one PR, and complete before the next issue.
+- Isolated work: start from refreshed `develop`, build, verify, merge one PR, and complete.
 - Cross-issue work: finish upstream issues in dependency order; each downstream branch includes the merged upstream contract.
 - Process-only work: use the template, mark runtime and memory as not applicable, and still define verification.
 
