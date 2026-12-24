@@ -10,6 +10,6 @@ This independent tool backend separates source truth, mathematical appraisal and
 
 Contracts/source profiles, connectors and SDK helpers are declared installable dependencies. The backend imports no employee source. Independent MCP clients can use it directly. The agent's ADK runtime, providers, private context and reasoning remain in its own package.
 
-The executing backend enforces exact-revision human approval and installed job qualification before private recording. Requested changes, rejected or superseded packets, revoked source rights, changed policy, replay and unsafe content are checked in code. Required gates cannot be removed from review configuration.
+The executing backend enforces approval of the exact revision and installed job qualification before private recording. The approver is the enrolled risk owner, or a [policy](AUTONOMY.md) that the owner wrote. Requested changes, rejected or superseded packets, revoked source rights, changed policy, replay and unsafe content are checked in code. Required gates cannot be removed from review configuration.
 
 The local source authority is an operator-attested export: it checks the supplied bytes, rights and task binding, while the operator attests upstream sharing/review. It does not independently certify upstream professional truth or vendor rights.

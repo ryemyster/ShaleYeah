@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1119: the documents name the skills, past events, policies and memory where they described the older workflow.
+
 - #1082: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
 
 - #882: with `RISK_ANALYST_POLICY_SAVES=enabled`, an appraisal that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.

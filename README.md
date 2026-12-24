@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer and the Economist go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist and the Risk Analyst go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-eleven get this [one at a time](docs/mvp-release-plan.md).
+ten get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -118,9 +118,10 @@ private context and human review. No engineer has judged its forecasts yet, and 
 never certifies reserves.
 
 The [Risk Analyst](agents/risk-analyst/README.md) binds exact register, policy and
-joint-scenario exports to assumed loss/dependence calculations, policy blockers,
-private context and qualified human review. Its deterministic fixtures do not
-establish field probabilities or professional risk acceptance.
+joint-scenario exports, and past events such as recorded earthquakes, to assumed
+loss/dependence calculations, policy blockers, private context and qualified human
+review. Its deterministic fixtures do not establish field probabilities or
+professional risk acceptance.
 
 The [Legal Analyst](agents/legal-analyst/README.md) reads exact matter, document
 and checklist exports and proposes a cited requirement/exception memo. The

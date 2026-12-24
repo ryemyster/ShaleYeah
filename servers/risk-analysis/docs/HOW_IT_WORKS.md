@@ -7,4 +7,4 @@ Indicator correlations are calculated from which hazards occur together in the s
 
 Register coverage is evaluated independently of probability mass. A zero-probability state cannot erase missing evidence, a conflict, unknown severity or an unmitigated severe hazard. The resulting work remains blocked or ready for exact human review.
 
-The initial method is deterministic, so a random seed is inapplicable. It does not infer field probabilities, financial NPV/IRR, jurisdiction risk scores, compliance or investment approval. An enrolled human's separate decision is required before private recording.
+The initial method is deterministic, so a random seed is inapplicable. It does not infer field probabilities, financial NPV/IRR, jurisdiction risk scores, compliance or investment approval. A separate approval is required before private recording.

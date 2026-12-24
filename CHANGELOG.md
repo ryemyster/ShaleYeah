@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Documents of the Risk Analyst match its code (#1119):** the role's pages and the shared ones describe its service, skills, past events, memory and policies. The release plan has a section for milestone 11.
+
 - **Risk Analyst cleaned up (#1082):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
 
 - **Approval policies for risk appraisals (#882):** the owner can let a policy approve routine private appraisals of the Risk Analyst, with limits, a daily maximum and a stop switch. It is off by default. Accepting a risk and changing the risk policy always stay with people.

@@ -6,7 +6,7 @@ Codex authored the initial synthetic labels under the maintainer's research auth
 
 The Python verifier independently uses Decimal/Fraction arithmetic, centered moments and integer-CDF comparisons. Backend observations in `observed-risks.json` were exported separately by `servers/risk-analysis/tests/fixtures/export-observations.ts`. They supply exact source/work snapshots for fidelity checks; their numerical summaries are not independent expected answers.
 
-The dataset binds both files by SHA-256 and declares author, rationale, expected status and required failures for all 18 cases. Config/profile/dataset and prior report hashes must be retained when reviewed bytes change. Correct blocked work is a positive control: missing evidence or a severe hazard at zero assumed probability must remain blocked.
+The dataset binds both files by SHA-256 and declares author, rationale, expected status and required failures for all 21 cases. The case with past events uses the independent numbers of the dependent case, because events change none of them. Config/profile/dataset and prior report hashes must be retained when reviewed bytes change. Correct blocked work is a positive control: missing evidence or a severe hazard at zero assumed probability must remain blocked.
 
 Primary sources inspected for the initial labels:
 

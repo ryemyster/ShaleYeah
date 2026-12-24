@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -465,9 +465,9 @@ retain their own receipts. Synthetic numerical conformance does not establish
 field accuracy, reserves classification or professional acceptance.
 
 Risk Analyst uses the same JSON source profile for exact register, operator-policy
-and complete joint-scenario exports. It retains private context through installed
+and complete joint-scenario exports, and CSV tables of past events as evidence. It retains private context through installed
 helpers; Risk Analysis owns assumed-loss/dependence calculations, severe-risk
-coverage and exact human review. Six mandatory Risk metrics grade the actual
+coverage and the exact review, by the risk owner or a policy that the owner wrote. Six mandatory Risk metrics grade the actual
 returned work, and installed qualification is required before private recording.
 The initial deterministic method needs no seed and grants no field probability,
 financial NPV/IRR, compliance or capital authority. Source/package/container
