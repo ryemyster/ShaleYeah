@@ -5,6 +5,8 @@ The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. 
 
 Risk Analysis owns source hashes, current grants, deterministic arithmetic, policy coverage, enrolled human decisions and private recording. Its durable business transitions are backend enforced; ADK confirmation alone grants no business authority.
 
+`app/service.py` starts the shared service host with this role.
+
 Context is private to customer, asset, task and employee. Successful source references are reauthorized before retention or use; malformed, duplicate, stale or revoked evidence blocks continuation. Review preparation rederives work before it enters the catalog. Pending review references survive restart, while approval grants remain in the backend. Shared knowledge cannot be silently promoted from model output.
 
 Agents and tools install separately through declared contracts, client and runtime packages. Neither the coordinator nor a cloud deployment is required. Framework, provider and storage types remain adapter-local.
