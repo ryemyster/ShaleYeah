@@ -62,6 +62,9 @@ survives a restart and shows review requests. It cannot approve or save.
    the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine)
    explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in
    Curve-smith's configuration. Curve-smith refuses calls without them.
+   In `context-policy.json`, `reservedTokens` must be at least the `maxOutputTokens` of your model (otherwise
+   `invalid_configuration`), and `maxSourceAgeSeconds` must cover your oldest source (otherwise
+   `stale_evidence`). Published monthly files are often many months old.
 3. In `tasks.json`, list the three sources of the task under `inputs`, as in Curve-smith's `task`. The
    employee gets them from Curve-smith before its first answer. If one is refused, the answer is `blocked`
    with `missing_input`, and no model is asked.
@@ -134,8 +137,8 @@ Its instruction holds what always applies, in about 1,000 bytes. The steps are t
 | `forecast-comparison` | Comparing the declared forecasts, and why a fit failed |
 | `forecast-review-preparation` | Drafting work and submitting it to the reviewer |
 
-It answers in plain language. Only after it submitted work for review does it answer with the JSON of that
-work, because the checks before an approval compare it with the server's record. Loading a skill takes one
+It answers in plain language. To submit work, it names the task, the forecasts and a revision, and Curve-smith's
+own draft goes to the reviewer. The model never copies it. Loading a skill takes one
 more model request, so allow for it in `maxRequests`.
 
 ## Work and human decisions

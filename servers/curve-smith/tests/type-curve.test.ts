@@ -21,6 +21,7 @@ test("actual per-well rate histories determine the equal-well forecast and retai
 	const result = generateTypeCurve(cohort());
 	assert.equal(result.status, "available");
 	assert.equal(result.method.id, "equal-well-mean-fixed-b-rate-regression-v1");
+	assert.equal(result.quantity, "average-per-well");
 	assert.equal(result.evidenceKind, "contains_synthetic");
 	assert.deepEqual(result.inputRef, analogInput.inputRef);
 	assert.deepEqual(result.assumptionRefs, analogInput.assumptionRefs);

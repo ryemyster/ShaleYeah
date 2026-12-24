@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1076: add `review.submit_draft`. A model names the work that it submits, and the backend's own draft goes to the reviewer. The Reservoir Engineer uses it.
+
 - #862: add `person_confirms_unless_policy`, which decides if the chat pauses before a save. `RoleRuntime.record_review` accepts work that the owner's policy approved at submission; before, it stopped the turn.
 
 - #997: add `OwnerServer` and `attachments` to `service.rehearsal`, a real attached MCP server for the tests of a role.

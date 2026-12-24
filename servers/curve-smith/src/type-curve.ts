@@ -109,6 +109,8 @@ export function generateTypeCurve(input: unknown) {
 		basis: basis.kind,
 		volumeUnit: context.product === "oil" ? ("bbl" as const) : ("Mcf" as const),
 		volumeBasis: "modeled-from-declared-time-zero" as const,
+		// Next to the numbers, because readers take a volume of several wells for their total.
+		quantity: basis.kind === "scenario" ? ("one-scenario" as const) : ("average-per-well" as const),
 		method: {
 			id: "equal-well-mean-fixed-b-rate-regression-v1",
 			bFactor: basis.bFactor,

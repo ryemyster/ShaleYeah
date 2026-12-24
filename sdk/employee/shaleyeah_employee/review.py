@@ -84,6 +84,48 @@ class EmployeeReviewSupervisor:
         return {**receipt, "state": "completed", "outcome": result}
 
 
+async def submit_draft(
+    call: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
+    draft: tuple[str, dict[str, Any], tuple[str, ...]],
+    *,
+    evaluation: str,
+    expected_head: str | None,
+    context_hooks: Any | None,
+) -> dict[str, Any]:
+    """Submit what the backend drafts now, and keep the review with the task.
+
+    A model names the work and never copies it: a copy costs thousands of tokens, and a changed one would
+    be refused anyway. `draft` is the drafting tool, its arguments and the parts of its result that are
+    submitted; one of them is `work`. `evaluation` names the role's checks. They have not run yet, and the backend asks for their
+    result itself. The context comes from `context_hooks`, the role's runtime.
+    """
+    tool, arguments, parts = draft
+    drafted = await call(tool, arguments)
+    payload = drafted.get("structuredContent")
+    if drafted.get("isError") or type(payload) is not dict or payload.get("success") is not True:
+        return drafted  # The model gets the backend's own reason.
+    work = payload.get("analysis")
+    if type(work) is not dict or any(type(work.get(part)) is not dict for part in parts):
+        raise MCPClientError("schema_mismatch", "user_action")
+    if work["work"].get("status") == "blocked":
+        reasons = {"code": "work_blocked", "blockers": work["work"].get("blockers")}
+        refusal = {"success": False, "blocker": reasons, "error_type": "user_action"}
+        return {"isError": True, "structuredContent": refusal}
+    candidate = {part: work[part] for part in parts}
+    candidate["evaluations"] = [
+        {"id": evaluation, "revision": "not-run", "result": "pending", "failures": []}
+    ]
+    if context_hooks is not None:
+        candidate["context"] = await context_hooks.review_context(candidate["work"])
+    result = await call("prepare_review", {"candidate": candidate, "expectedHead": expected_head})
+    if context_hooks is not None and not result.get("isError"):
+        payload = result.get("structuredContent")
+        if type(payload) is not dict or payload.get("success") is not True:
+            raise MCPClientError("invalid_review_checkpoint", "user_action")
+        await context_hooks.record_review(payload.get("analysis"))
+    return result
+
+
 def person_confirms_unless_policy(
     setting: str, status: Callable[[str], Awaitable[dict[str, Any]]]
 ) -> Callable[..., Awaitable[bool]]:

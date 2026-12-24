@@ -47,7 +47,7 @@ You need three private files, each owned by you with permissions `0600`. The Geo
    | `allowedOrigins` | Exact origins of web pages that are served from the same address as the service. Pages on other sites must call it through their own server. Leave empty if no web page uses it |
    | `stateDirectory` | Private folder for conversations and turn records. `service/runs.jsonl` in it says which model and skills each turn used, for [scorecards](../../../evaluations/docs/scorecards.md) |
    | `auditFile` | One line for each request. If it cannot be written, nothing runs |
-   | `contextPolicyFile` | The employee's [context policy](../../../agents/geologist/docs/WORKING_CONTEXT.md#configure-selection-and-limits) |
+   | `contextPolicyFile` | The employee's [context policy](../../../agents/geologist/docs/WORKING_CONTEXT.md#configure-selection-and-limits). Its `reservedTokens` must be at least the `maxOutputTokens` of the model |
    | `tasksFile` | The task list below |
    | `signIn` | People and their tokens, or an OAuth2 identity provider |
 

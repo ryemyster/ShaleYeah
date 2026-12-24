@@ -2,7 +2,7 @@
 name: forecast-review-preparation
 description: Draft forecast work and submit it to the enrolled reviewer. Use when the user wants to finish, submit, save or record a forecast, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "2.0.0"
 ---
 
 # Prepare a forecast for review
@@ -11,10 +11,11 @@ metadata:
 
 1. Call `draft_forecast` with the forecast IDs that the user chose and a new work revision.
 2. If the work is `blocked`, report each blocker and stop. A failed validation cannot be submitted.
-3. Call `prepare_forecast_review` with the complete `work` and `forecast` from that draft, unchanged. For
-   later revisions, pass the packet digest of the earlier one as `expected_head`.
+3. Call `prepare_forecast_review` with the same task, forecast IDs and work revision. To replace an earlier
+   submission, use a new work revision and give that one's `packetDigest` as `expected_head`.
 
-Copy the draft as it is. Never correct a number, an assumption or a source in it.
+Curve-smith drafts the work once more and submits exactly that. Never copy the draft or change a number,
+an assumption or a source in it. If the submission is refused, say why.
 
 ## Say what happens next
 
@@ -30,6 +31,7 @@ Copy the draft as it is. Never correct a number, an assumption or a source in it
 
 ## Finish
 
-After a submission, answer only with a JSON object that has the two keys `work` and `forecast`, copied from
-the draft, without a code fence or other text. The checks before an approval compare it with the server's
-own record.
+Tell the user the review ID, its state, when it expires, and that the reviewer now decides.
+
+Only if the request itself asks for the work as JSON, as an evaluation does, answer with nothing but a JSON
+object with the two keys `work` and `forecast`, copied from the draft.

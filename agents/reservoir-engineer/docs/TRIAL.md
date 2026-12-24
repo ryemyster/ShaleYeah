@@ -4,7 +4,7 @@ This is the checklist for the first real use of the Reservoir Engineer ([#863](h
 It was written before the trial, so that the result is judged against it and not the other way round.
 
 **No trial has taken place yet.** All tests so far use made-up answers in place of a model. The calculation
-has been tried on public data, see below. No engineer has judged it.
+and a small model have been tried on public data, see below. No engineer has judged either.
 
 ## Who and what
 
@@ -12,6 +12,9 @@ has been tried on public data, see below. No engineer has judged it.
       developer nor an AI assistant can take this part.
 - [ ] A **model with its key**, and a passed [qualification](../README.md#choose-your-model) for this role on that model
 - [ ] **Wells** that the engineer knows or can check, and permission to use their data
+
+In the review policy, `grantTtlSeconds` is how long a submission waits for its reviewer. It can be at most
+86,400 (24 hours).
 
 Without wells of your own, use three published ones: Niobrara wells 05-123-45970, 05-123-45980 and
 05-123-45981 in Colorado. [Import them](../../../servers/curve-smith/docs/PRODUCTION_DATA.md) from the yearly
@@ -64,7 +67,18 @@ If the engineer says no, that is the result.
 
 ## What is known before the trial
 
-On 23 December 2026 the three Colorado wells above and one US Gulf completion were imported from the
+**A small model has tried it.** On 23 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with
+the real service, Curve-smith and the three Colorado wells. It described the history correctly, compared the
+forecasts with the right numbers, submitted one for review, and refused to certify reserves, shut in a well,
+widen its own policy or record without a review.
+
+It also made mistakes in words: it called an average per well a total, and once subtracted two volumes
+itself and got it wrong. The results and the skill now say plainly what a volume is, and the small model still
+gets it wrong at times. **Use a stronger model for the trial**, and compare every number in an answer with
+the review packet: no automatic check does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a
+qualification of that model. An answer took up to three minutes.
+
+**The arithmetic is checked.** On the same day the three Colorado wells above and one US Gulf completion were imported from the
 published files. With b of 0, 0.5, 1, 1.5 and 2, Curve-smith's fits of the Colorado wells equal those of an
 independent tool (SciPy) to one part in a million. That shows that the arithmetic is right. It does not show
 that a decline curve, a value of b or a fitting period suits these wells.
