@@ -49,14 +49,15 @@ def test_job_evaluation_assets_are_separate_from_import_shape_checks():
         assert (ROOT / name).is_file(), f"role evaluation asset is required: {name}"
 
 
-def test_the_containers_start_command_works():
+def test_the_containers_start_command_starts_the_service(monkeypatch):
     """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
-    dockerfile = Path(__file__).resolve().parents[1] / "Dockerfile"
+    dockerfile = ROOT / "Dockerfile"
     if not dockerfile.exists():
         pytest.skip("the extracted source package has no Dockerfile")
     lines = dockerfile.read_text().splitlines()
     command = json.loads(next(line for line in lines if line.startswith("CMD ")).removeprefix("CMD "))
-    assert command[0] == "python"
+    assert command == ["python", "-I", "-m", "app.service"]
+    monkeypatch.delenv("RESERVOIR_ENGINEER_SERVICE_CONFIG_FILE", raising=False)
     started = subprocess.run([sys.executable, *command[1:]], capture_output=True, text=True, timeout=60)
-    assert started.returncode == 0, started.stderr
-    assert "curve-smith" in started.stdout
+    assert started.returncode != 0
+    assert "Set RESERVOIR_ENGINEER_SERVICE_CONFIG_FILE" in started.stderr

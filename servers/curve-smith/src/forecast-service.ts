@@ -10,10 +10,8 @@ import { reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { calculateForecast, forecastContextSchema, type NumericMetric, rateAt } from "./arps.js";
 import { periodBasisSchema, periodHistorySchema, ratesFromPeriods } from "./period-history.js";
-import { deny, ProductionForecastError } from "./production-error.js";
+import { deny } from "./production-error.js";
 import { generateTypeCurve } from "./type-curve.js";
-
-export { ProductionForecastError };
 
 export const forecastRefSchema = z
 	.object({ id: z.string().min(1).max(128), revision: z.string().min(1).max(128) })
@@ -47,7 +45,7 @@ export const MAX_OBSERVATION_AGE_SECONDS = 315_360_000;
 
 /** Where a history file holds its amounts. The source must declare their unit for exactly this field. */
 const UNIT_FIELDS = { "instantaneous-rate": "wells.observations.rate", "period-volume": "wells.periods.volume" };
-export const productionHistorySchema = z
+const productionHistorySchema = z
 	.object({
 		...sourceBasis,
 		observationKind: z.literal("instantaneous-rate"),
@@ -66,7 +64,7 @@ export const productionHistorySchema = z
 			.max(64),
 	})
 	.strict();
-export const operatingBasisSchema = z
+const operatingBasisSchema = z
 	.object({
 		...sourceBasis,
 		wells: z.array(forecastRefSchema).min(1).max(64),
@@ -76,7 +74,7 @@ export const operatingBasisSchema = z
 		limitations: z.array(label).min(1).max(32),
 	})
 	.strict();
-export const forecastDefinitionSchema = z
+const forecastDefinitionSchema = z
 	.object({
 		id: identity,
 		revision: forecastRefSchema.shape.revision,
@@ -462,9 +460,6 @@ export class ProductionForecastService {
 	private publicPacket(packet: Awaited<ReturnType<ProductionForecastService["load"]>>) {
 		return {
 			taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
-			sourceArtifact: packet.snapshots.find((snapshot) =>
-				sameRef(snapshot.source.artifact, packet.config.historySourceRef),
-			)!.source,
 			sourceArtifacts: packet.snapshots.map((snapshot) => snapshot.source),
 			...(packet.periods ? { periods: packet.periods } : {}),
 		};

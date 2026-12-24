@@ -6,17 +6,17 @@
  */
 import { log1pRatio } from "./arps.js";
 
-export interface RatePoint {
+interface RatePoint {
 	elapsedTime: number;
 	rate: number;
 }
-export interface DeclineFit {
+interface DeclineFit {
 	initialRate: number;
 	nominalDecline: number;
 	/** What the curve gives at each observation. */
 	predictions: number[];
 }
-export type NoFit = "rates_do_not_decline" | "decline_too_steep" | "numeric_range";
+type NoFit = "rates_do_not_decline" | "decline_too_steep" | "numeric_range";
 
 const MAX_DECLINE = 1_000_000;
 /** Where the search starts, as a decline over the whole history. Anything flatter is found from zero. */

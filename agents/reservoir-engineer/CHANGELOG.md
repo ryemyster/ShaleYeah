@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1080: the container starts the service instead of printing a fixed text. Remove `reservoir_engineer_backend_status`, a tool that returned fixed text, and the runtime dependency on `httpx`. The specification holds the decisions and no longer November's progress notes.
+
 - #1076, breaking: `prepare_forecast_review` takes the task, the forecast IDs and a work revision instead of a JSON copy of the work. After a submission the employee answers in plain language. It says that another b has to be declared first, and names the decline types. The `forecast-review-preparation` skill is 2.0.0 and `forecast-comparison` 1.1.0. The profile and dataset are `r5`.
 
 - #1068: explain the new reasons for an unavailable fit. The `forecast-comparison` skill is 1.0.1, and the profile and dataset are `r4`. Numbers of the evaluation cases are unchanged.

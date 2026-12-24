@@ -32,7 +32,7 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { periodHistorySchema } from "./period-history.js";
-import { deny, ProductionForecastError } from "./production-error.js";
+import { deny } from "./production-error.js";
 import { collectProduction, parseLayout } from "./production-table.js";
 
 const { formation, product, timeBasis, wells } = periodHistorySchema.shape;
@@ -194,8 +194,7 @@ async function main(): Promise<void> {
 		console.log(JSON.stringify(await importProduction(file ?? deny("configuration"), { credentials }), null, 2));
 	} catch (error) {
 		const code = (error as { code?: unknown }).code;
-		const known = error instanceof ProductionForecastError || typeof code === "string";
-		console.error(`Production import stopped: ${known ? code : "configuration"}`);
+		console.error(`Production import stopped: ${typeof code === "string" ? code : "configuration"}`);
 		process.exitCode = 1;
 	}
 }

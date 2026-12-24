@@ -14,7 +14,6 @@ def test_native_reservoir_engineer_owns_its_tools_and_exact_forecast_review_boun
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
     assert names >= {
-        "reservoir_engineer_backend_status",
         "calculate_forecast",
         "compare_forecasts",
         "draft_forecast",
@@ -59,26 +58,26 @@ def test_the_employee_has_no_tool_that_reaches_its_own_policy():
     ]
 
 
-def test_discovery_and_tools_share_the_operator_selected_external_connection():
+@pytest.mark.asyncio
+async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
+    from app import curve_smith_mcp
     from app.agent import create_reservoir_engineer_agent
 
     async def credential():
-        raise AssertionError("Discovery must not resolve credentials")
+        raise AssertionError("Building the agent must not resolve credentials")
 
-    agent = create_reservoir_engineer_agent(
-        backend_config=MCPClientConfig(
-            endpoint="https://operator.example/mcp", credential=credential
-        )
-    )
-    status = next(
-        tool
-        for tool in agent.tools
-        if getattr(tool, "__name__", "") == "reservoir_engineer_backend_status"
-    )()
-    assert status["url"] == "https://operator.example/mcp"
-    assert status["independentBackend"] is True
-    assert status["reviewBoundary"]["forecast"] == "exact-authenticated-human-review-required"
-    assert status["reviewBoundary"]["capitalCommitment"] == "unsupported"
+    selected = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+    used = []
+
+    async def answer(config, name, _arguments, **_options):
+        used.append((config.endpoint, name))
+        return {"structuredContent": {"success": True, "analysis": {}}}
+
+    monkeypatch.setattr(curve_smith_mcp, "call_tool", answer)
+    tools = create_reservoir_engineer_agent(backend_config=selected).tools
+    read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_forecast_inputs")
+    await read("task.eco", "r1")
+    assert used == [("https://operator.example/mcp", "read_forecast_inputs")]
 
 
 def test_agent_module_is_owned_by_reservoir_engineer_instead_of_another_employee():

@@ -2,8 +2,11 @@
 
 from typing import Any
 
+from shaleyeah_employee.agent import without_text_copy
 from shaleyeah_employee.review import submit_draft
 from shaleyeah_mcp import call_tool, load_mcp_config
+
+EVALUATION = "eval.reservoir-engineer"
 
 
 def backend_config():
@@ -24,37 +27,16 @@ class ReservoirEngineerTools:
             return await submit_draft(
                 self._call,
                 ("draft_forecast", arguments, ("work", "forecast")),
-                evaluation="eval.reservoir-engineer",
+                evaluation=EVALUATION,
                 expected_head=expected_head,
                 context_hooks=context_hooks,
             )
 
         self._submit = submit
 
-    def reservoir_engineer_backend_status(self):
-        return {
-            "backend": "curve-smith",
-            "url": self.backend.endpoint,
-            "independentBackend": True,
-            "architectureMode": "stand-alone-with-progressive-disclosure-skills",
-            "supervisionMode": "deterministic-business-state-adapter",
-            "reviewBoundary": {
-                "inputs": "current-source-and-task-authority-required",
-                "forecast": "exact-authenticated-human-review-required",
-                "reservesCertification": "unsupported",
-                "capitalCommitment": "unsupported",
-            },
-        }
-
     async def _call(self, name, arguments):
         options = {"events": self.events} if self.events is not None else {}
-        result = await call_tool(self.backend, name, arguments, **options)
-        payload = result.get("structuredContent")
-        if not result.get("isError") and type(payload) is dict and payload.get("success") is True:
-            # The protocol receipt is already validated/audited by the installed
-            # client. ADK needs one canonical payload, not its second text encoding.
-            return {key: value for key, value in result.items() if key != "content"}
-        return result
+        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
 
     async def read_forecast_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Read permitted forecast inputs and operating and method assumptions for this exact task revision.

@@ -6,7 +6,7 @@ from shaleyeah_employee.agent import EmployeeRole, build_agent
 from shaleyeah_employee.review import person_confirms_unless_policy
 from shaleyeah_employee.skills import load_employee_skills
 
-from app.curve_smith_mcp import ReservoirEngineerTools
+from app.curve_smith_mcp import EVALUATION, ReservoirEngineerTools
 from app.curve_smith_mcp import backend_config as configured_backend
 from app.review_supervision import ReviewSupervisor
 
@@ -44,7 +44,6 @@ def create_reservoir_engineer_agent(config=None, *, backend_config=None, **runti
         name="reservoir_engineer",
         instruction=INSTRUCTION,
         tools=[
-            tools.reservoir_engineer_backend_status,
             tools.read_forecast_inputs,
             tools.read_forecast_source,
             tools.calculate_forecast,
@@ -63,7 +62,7 @@ RESERVOIR_ENGINEER = EmployeeRole(
     name="reservoir_engineer",
     settings="RESERVOIR_ENGINEER",
     server="CURVE_SMITH",
-    evaluation="eval.reservoir-engineer",
+    evaluation=EVALUATION,
     create_agent=create_reservoir_engineer_agent,
     backend=configured_backend,
     supervisor=ReviewSupervisor,

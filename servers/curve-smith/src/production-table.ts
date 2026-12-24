@@ -32,11 +32,11 @@ const layoutSchema = z
 		notReported: z.array(z.string().max(32)).max(8),
 	})
 	.strict();
-export type ProductionLayout = z.infer<typeof layoutSchema>;
+type ProductionLayout = z.infer<typeof layoutSchema>;
 export const parseLayout = (value: unknown): ProductionLayout => layoutSchema.parse(value);
 
 type Row = Readonly<Record<string, string>>;
-export interface WellSelection {
+interface WellSelection {
 	wellRef: { id: string; revision: string };
 	/** The well as the publisher names it, for every key column of the layout. */
 	key: Readonly<Record<string, string>>;
@@ -58,13 +58,11 @@ function sortableDate(text: string): string {
 export function collectProduction(layout: ProductionLayout, product: "oil" | "gas", wells: readonly WellSelection[]) {
 	if (layout.grain !== "well-completion") deny("unsupported_capability");
 	const identity = (row: Row) => JSON.stringify(layout.key.map((name) => row[name]));
-	const found = new Map<string, Map<string, Report>>();
-	const replaced = new Map<string, ProductionPeriod[]>();
+	const found = new Map<string, { reports: Map<string, Report>; superseded: ProductionPeriod[] }>();
 	for (const { key } of wells) {
 		const complete = Object.keys(key).length === layout.key.length && layout.key.every((name) => key[name]);
 		if (!complete || found.has(identity(key))) deny("well_key_mismatch");
-		found.set(identity(key), new Map());
-		replaced.set(identity(key), []);
+		found.set(identity(key), { reports: new Map(), superseded: [] });
 	}
 	const text = (row: Row, name: string) => row[name] ?? deny("layout_mismatch");
 	const amount = (row: Row, name: string) => {
@@ -89,9 +87,9 @@ export function collectProduction(layout: ProductionLayout, product: "oil" | "ga
 	return {
 		take(row: Row): void {
 			for (const name of layout.key) text(row, name);
-			const id = identity(row);
-			const reports = found.get(id);
-			if (!reports) return;
+			const well = found.get(identity(row));
+			if (!well) return;
+			const { reports, superseded } = well;
 			const report = read(row);
 			const known = reports.get(report.period.month);
 			if (!known) {
@@ -104,14 +102,15 @@ export function collectProduction(layout: ProductionLayout, product: "oil" | "ga
 			if (known.acceptedOn === report.acceptedOn) deny("conflicting_periods");
 			const [earlier, later] = known.acceptedOn < report.acceptedOn ? [known, report] : [report, known];
 			reports.set(report.period.month, later);
-			replaced.get(id)?.push(earlier.period);
+			superseded.push(earlier.period);
 		},
 		finish() {
 			const byMonth = (a: ProductionPeriod, b: ProductionPeriod) => a.month.localeCompare(b.month);
 			return wells.map(({ wellRef, key }) => {
-				const periods = [...(found.get(identity(key))?.values() ?? [])].map(({ period }) => period).sort(byMonth);
-				if (!periods.length) deny("well_not_found");
-				return { wellRef, periods, superseded: (replaced.get(identity(key)) ?? []).sort(byMonth) };
+				const { reports, superseded } = found.get(identity(key))!;
+				if (!reports.size) deny("well_not_found");
+				const periods = [...reports.values()].map(({ period }) => period);
+				return { wellRef, periods: periods.sort(byMonth), superseded: superseded.sort(byMonth) };
 			});
 		},
 	};

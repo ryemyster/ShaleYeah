@@ -3,7 +3,7 @@
 Install the paired employee dependencies with `uv sync --locked` in
 `agents/reservoir-engineer`, then build this package and run `pnpm test`.
 The suite covers numerical kernels, current source binding, input/unit/time/grain
-failures, observed diagnostics, normalized snapshot hooks, independent stdio,
+failures, observed diagnostics, published production files, independent stdio,
 protected HTTP, actual native output grading, separate human review and
 restart/replay/revocation. Provider responses are offline fixtures; no paid keys
 are needed. Expected denial cases emit safe failed-tool events.

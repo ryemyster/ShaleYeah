@@ -7,7 +7,6 @@ license = "Apache-2.0"
 dependencies = [
   "shaleyeah-contracts==0.3.0", "shaleyeah-evaluations==0.3.0",
   "shaleyeah-mcp-client==0.3.0", "shaleyeah-employee-runtime[adk,service]==0.1.0",
-  "httpx==0.28.1",
 ]
 
 [build-system]
@@ -22,7 +21,7 @@ shaleyeah-contracts = { path = "../../contracts", editable = true }
 shaleyeah-mcp-client = { path = "../../sdk/python", editable = true }
 shaleyeah-evaluations = { path = "../../evaluations", editable = true }
 [dependency-groups]
-dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1"]
+dev = ["httpx==0.28.1", "pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8", "ruff>=0.15,<1"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
