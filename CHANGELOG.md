@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Economist reads sources the shared way (#864):** `econobot` has no source reading of its own left. A connection to EIA prices that nothing used is gone; a working one follows in #865. Changes to this role are now also tested end to end.
+
 - **Local leftovers stay out of the repository (#1099):** Git ignores local tool settings and the files that test runs leave behind, in every package.
 
 - **Reservoir Engineer cleaned up (#1080):** its container now starts the service; before, it printed a text and stopped. The event log names all sources of a forecast and not only the first. A tool, settings, exports and notes that did nothing are gone.

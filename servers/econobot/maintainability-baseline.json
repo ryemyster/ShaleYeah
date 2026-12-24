@@ -13,12 +13,6 @@
 			"score": 19
 		},
 		{
-			"file": "src/source-hooks.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "map(…)",
-			"score": 18
-		},
-		{
 			"file": "tests/native-context.test.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "test(…)",

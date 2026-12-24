@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #864: delete the EIA snapshot transport, which no launcher used. Every source is read through the shared connector runtime, and tests at the launcher's level show that a changed, old, unpermitted or misplaced file is refused.
+
 - #854: record source reads with the shared `sourceAccessEvents`. Started and refused reads now name the source, and a refused one says why.
 
 - #817: read sources through the pluggable connector runtime. The optional EIA snapshot hook is now a transport, `createEiaSnapshotTransport` (previously `createEiaSnapshotAdapter`), and passes the shared conformance checks.
