@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Risk Analyst learns from corrections (#881):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the risk owner approves it, and it can never give authority.
+
 - **Scorecards for the Risk Analyst (#880):** approvals, rework, review time and cost of real decisions, for each model and skill version. Too few decisions never count as a pass.
 
 - **The Risk Analyst remembers (#879):** appraisals that the risk owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.

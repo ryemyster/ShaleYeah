@@ -82,6 +82,11 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 
 A remembered appraisal helps with a question in a later task of the same asset. It never replaces the register, policy or scenarios of the current task, and the reviewer sees which ones were used.
 
+### Let it learn from corrections
+A correction that your risk owner gave on two tasks can become a lesson. The Risk Analyst only proposes it. The risk owner reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Name the owner of each severe risk". It cannot give authority, change a number or a limit, or replace a source.
+
 ### See how it does
 [Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Risk Analysis, and the runs from the service:
 

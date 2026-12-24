@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #881: propose a lesson when the risk owner gives the same correction on two tasks. It counts only after approval.
+
 - #880: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
 
 - #879: remember approved appraisals across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
