@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1118: the architecture page describes the import of published data. No behavior changes.
+
 - #1081, breaking: scenario results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used.
 
 - #872: an owner's policy may approve `record_scenario`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
