@@ -85,4 +85,5 @@ GEMINI.md
 .adk/
 .coverage
 __pycache__/
+artifacts/
 _tmp_*
