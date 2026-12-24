@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Two issues at once (#1149):** two issues, each with its own worktree and pull request, can be in progress together. `pnpm sdlc sync` brings the second one up to date after the first one merges, and CI tests it again.
+
 - **Documents of the Risk Analyst match its code (#1119):** the role's pages and the shared ones describe its service, skills, past events, memory and policies. The release plan has a section for milestone 11.
 
 - **Risk Analyst cleaned up (#1082):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.

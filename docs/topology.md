@@ -383,8 +383,8 @@ The current build philosophy is:
 6. Verify the unit in isolation.
 7. Only then consider orchestration or cross-unit integration.
 
-Deliver each issue through one PR into `develop`. Merge and verify that result,
-synchronize develop, then start the next issue from the updated commit. The shared
+Deliver each issue through one PR into `develop`. Merge and verify that result before
+starting an issue that depends on it. At most two issues are active at once. The shared
 command and Git-hook contract is documented in [sdlc.md](sdlc.md); it applies to
 Codex, Antigravity and Claude Code.
 

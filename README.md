@@ -166,7 +166,7 @@ Current root commands are workspace conveniences, not permanent architecture con
 
 TypeScript workspace checks do not run every Python employee's tests or live
 evaluations. Contributor setup uses the owning package's commands and the
-[shared sequential delivery flow](docs/sdlc.md) for Codex, Antigravity and Claude
+[shared delivery flow](docs/sdlc.md) for Codex, Antigravity and Claude
 Code. [Deployment support](docs/deployment-support.md) records which local checks
 ran and what still needs qualification.
 

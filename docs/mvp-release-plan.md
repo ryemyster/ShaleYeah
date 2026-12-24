@@ -77,7 +77,7 @@ Chief of Staff. Its four case families per role feed #666/#667 and each adoption
 issue. Professional thresholds and actual operator workflow acceptance remain
 explicit validation work; documented sources do not certify live connectors.
 
-## Deliver one issue at a time
+## Deliver each issue
 
 Follow [sdlc.md](sdlc.md) and [CONTRIBUTING.md](../CONTRIBUTING.md). These commands
 run from the repository root and apply to Codex, Antigravity and Claude Code:
@@ -96,8 +96,8 @@ run from the repository root and apply to Codex, Antigravity and Claude Code:
 4. Wait for the merged commit's required CI (continuous integration) checks.
    Verify the issue's acceptance criteria, record evidence and run
    `pnpm sdlc complete <pr-number>`. This updates develop and releases the slot.
-5. Start the next issue from that updated develop commit. Independent items still
-   go through this sequence; they do not use parallel implementation branches.
+5. Start the next issue from that updated develop commit. Two independent issues may
+   be active at once, each with its own branch, worktree and PR.
 
 Every accepted row needs its merged PR URL, merge SHA, verification commands and
 results, relevant evaluation report, known limitations and deletion outcome.
@@ -488,7 +488,7 @@ before qualification in #693.
 
 ### Entry to implementation
 
-This plan, the shared sequential workflow and an approved issue scope permit
+This plan, the shared delivery workflow and an approved issue scope permit
 work on the next row. Runtime implementation starts only after its prerequisite
 contracts, trust and composition decisions have acceptance evidence. A missing
 role, missing required behavior or issue containing unrelated outputs blocks

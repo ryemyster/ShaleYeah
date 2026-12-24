@@ -1,2 +1,4 @@
 # Preserve exact-byte public LAS samples, including their original whitespace.
 servers/geowiz/tests/reference/lasio-0.32/*.las -text -whitespace
+# Two issues at once both add an entry at the top. Keep both instead of a conflict.
+CHANGELOG.md merge=union

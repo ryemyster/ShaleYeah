@@ -140,7 +140,7 @@ pnpm sdlc status
 the documentation/research evidence checklist **before implementation**. Finish
 that outcome, delete displaced code, update affected docs/changelogs and verify
 the owning packages. Commit/push that branch and open one PR with base `develop`,
-`Fixes #<issue-number>` and `SDLC-Base: <active.baseSha>` from status.
+`Fixes #<issue-number>` and `SDLC-Base: <baseSha>` from status.
 
 After review and green PR checks, merge through GitHub. Wait for successful push
 checks on the exact merged develop commit and verify issue acceptance, then run:
@@ -149,8 +149,8 @@ checks on the exact merged develop commit and verify issue acceptance, then run:
 pnpm sdlc complete <merged-pr-number>
 ```
 
-Completion closes the issue, synchronizes develop and releases the slot. Only
-then start the next issue. An open PR is pending work. Main promotion is a
+Completion closes the issue, synchronizes develop and releases its slot. At most two
+issues are active at once. An open PR is pending work. Main promotion is a
 separate release after candidate qualification and named human MVP acceptance
 (#693/#694/#695); [PR #703](https://github.com/ryemyster/ShaleYeah/pull/703) monitors
 develop and is not permission to release.
