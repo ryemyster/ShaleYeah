@@ -1,7 +1,7 @@
 # Risk Analyst architecture
 The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK (Agent Development Kit) employee uses metadata discovery and bounded source detail. It has no delegated children.
 
-`app/agent.py` owns persona, tool registration, explicit provider configuration and callbacks. `app/risk_analysis_mcp.py` maps role operations through the installed MCP (Model Context Protocol) client. `app/context_runtime.py` adds role-specific source and review references around the installed employee runtime. `app/evaluation.py` grades the actual final response, with trusted observations supplied separately by the host.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/risk_analysis_mcp.py` maps role operations through the installed MCP (Model Context Protocol) client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` grades the actual final response, with trusted observations supplied separately by the host.
 
 Risk Analysis owns source hashes, current grants, deterministic arithmetic, policy coverage, enrolled human decisions and private recording. Its durable business transitions are backend enforced; ADK confirmation alone grants no business authority.
 

@@ -63,19 +63,19 @@ async def test_risk_uses_an_independent_compatible_external_calculation_service(
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.calculate_risk("task.risk", "r1", "joint.fixture", "r1")
+            result = await tools.calculate_risk("task.risk", "r1", "joint.fixture")
             assert result["isError"] is False
             actual = result["structuredContent"]["analysis"]
             assert actual["fixture"] == "compatible-external-risk"
             assert actual["taskRef"] == {"id": "task.risk", "revision": "r1"}
-            assert actual["reference"] == {"id": "joint.fixture", "revision": "r1"}
+            assert actual["modelId"] == "joint.fixture"
             assert actual["risk"]["summary"]["expectedLoss"] == 80
             assert actual["risk"]["definition"]["currency"] == "USD"
             assert actual["risk"]["riskAccepted"] is False
             assert len(actual["sourceArtifacts"]) == 3
             assert token not in json.dumps(result)
             token_file.write_text(token_urlsafe(32))
-            denied = await tools.calculate_risk("task.risk", "r1", "joint.fixture", "r1")
+            denied = await tools.calculate_risk("task.risk", "r1", "joint.fixture")
             assert denied["isError"] is True
         finally:
             peer.terminate()

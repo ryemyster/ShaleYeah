@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #876: run on any qualified model of seven families, with keys from the credential resolver (`RISK_ANALYST_CREDENTIAL_CONFIG_FILE`, `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF`). The model names the work to submit, and the backend's own draft goes to the reviewer; copying it as JSON is gone. A scenario model is named by its ID alone. Delete `risk_analyst_backend_status`, which returned a fixed text.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

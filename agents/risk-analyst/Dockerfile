@@ -14,4 +14,4 @@ COPY --from=build /opt/risk-analysis/employee/.venv /opt/risk-analysis/employee/
 ENV PATH="/opt/risk-analysis/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/risk-analysis
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import risk_analyst_backend_status; print(risk_analyst_backend_status())"]
+CMD ["python", "-I", "-c", "from app.agent import root_agent; print(root_agent.name)"]

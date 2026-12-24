@@ -158,9 +158,9 @@ export class RiskAssessmentService {
 		for (const snapshot of packet.snapshots) this.fresh(snapshot.source.evidence.asOf);
 		return result;
 	}
-	private calculation(packet: Awaited<ReturnType<RiskAssessmentService["load"]>>, reference: unknown) {
-		const ref = riskRefSchema.parse(reference),
-			model = packet.models.find((m) => sameRef(m.modelRef, ref));
+	/** An ID is enough: the task binds the exact scenarios file, and each model in it has its own ID. */
+	private calculation(packet: Awaited<ReturnType<RiskAssessmentService["load"]>>, modelId: unknown) {
+		const model = packet.models.find((m) => m.modelRef.id === riskRefSchema.shape.id.parse(modelId));
 		if (!model) deny("model_unavailable");
 		return calculateJointRisk(packet.register, packet.policy, model);
 	}
@@ -196,29 +196,29 @@ export class RiskAssessmentService {
 			signal,
 		);
 	}
-	async calculate(reference: unknown, model: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+	async calculate(reference: unknown, modelId: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		return this.deliver(packet, { ...this.publicPacket(packet), risk: this.calculation(packet, model) }, signal);
+		return this.deliver(packet, { ...this.publicPacket(packet), risk: this.calculation(packet, modelId) }, signal);
 	}
-	async compare(reference: unknown, models: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = z.array(riskRefSchema).min(1).max(32).parse(models);
-		if (new Set(selected.map((r) => r.id)).size !== selected.length) deny("duplicate_model");
+	async compare(reference: unknown, modelIds: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const ids = z.array(riskRefSchema.shape.id).min(1).max(32).parse(modelIds);
+		if (new Set(ids).size !== ids.length) deny("duplicate_model");
 		const packet = await this.load(reference, who, "read", signal);
 		return this.deliver(
 			packet,
 			{
 				...this.publicPacket(packet),
-				analyses: selected.map((r) => this.calculation(packet, r)),
+				analyses: ids.map((id) => this.calculation(packet, id)),
 				reviewStatus: "unreviewed",
 				riskAccepted: false,
 			},
 			signal,
 		);
 	}
-	async draft(reference: unknown, model: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+	async draft(reference: unknown, modelId: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const workRevision = riskRefSchema.shape.revision.parse(revision),
 			packet = await this.load(reference, who, "export", signal);
-		const risk = this.calculation(packet, model),
+		const risk = this.calculation(packet, modelId),
 			// The loss comes from the operator's three files alone. Observed events support the register, not a number.
 			evidenceIds = packet.snapshots.filter((s) => !packet.evidence.includes(s)).map((s) => s.source.evidence.id);
 		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");

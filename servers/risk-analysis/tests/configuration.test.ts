@@ -45,7 +45,7 @@ test("independent private binding reads actual operator exports and enforces cur
 			/source_use_denied/,
 		);
 		await assert.rejects(
-			binding.service.draft(ref, { id: "joint.fixture", revision: "r1" }, "r1", binding.localPrincipal),
+			binding.service.draft(ref, "joint.fixture", "r1", binding.localPrincipal),
 			/source_use_denied/,
 		);
 		f.config.connectorConfiguration.grant.revoked = true;

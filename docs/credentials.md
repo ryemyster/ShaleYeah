@@ -82,6 +82,9 @@ Point each process at a file:
 | Economist | `ECONOMIST_CREDENTIAL_CONFIG_FILE` |
 | Econobot's notes and public data import | `ECONOBOT_CREDENTIAL_CONFIG_FILE` |
 | Economist's Econobot bearer token | `ECONOBOT_MCP_ACCESS_TOKEN_REF` (a reference; replaces `ECONOBOT_MCP_ACCESS_TOKEN_FILE`) |
+| Risk Analyst | `RISK_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Risk Analysis's public data import | `RISK_ANALYSIS_CREDENTIAL_CONFIG_FILE` |
+| Risk Analyst's Risk Analysis bearer token | `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF` (a reference; replaces `RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |

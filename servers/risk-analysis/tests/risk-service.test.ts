@@ -5,7 +5,7 @@ import { now, ref, riskFixture, who } from "./fixtures/risk.js";
 
 test("all exact sources drive risk work, actual quantities, comparisons and unreviewed authority", async () => {
 	const f = riskFixture();
-	const result = await f.service.draft(ref, { id: "joint.fixture", revision: "r1" }, "r1", who);
+	const result = await f.service.draft(ref, "joint.fixture", "r1", who);
 	assert.equal(result.risk.summary.expectedLoss, 80);
 	assert.equal(result.risk.correlations[0].correlation.value, 0.375);
 	assert.equal(result.work.findings[0].value, 80);
@@ -15,28 +15,12 @@ test("all exact sources drive risk work, actual quantities, comparisons and unre
 	assert.deepEqual(result.work.inputs, f.current.task.inputs);
 	assert.equal(result.work.evidence.length, 3);
 	assert.equal(result.sourceArtifacts.length, 3);
-	const comparison = await f.service.compare(
-		ref,
-		[
-			{ id: "joint.fixture", revision: "r1" },
-			{ id: "joint.stress", revision: "r1" },
-		],
-		who,
-	);
+	const comparison = await f.service.compare(ref, ["joint.fixture", "joint.stress"], who);
 	assert.deepEqual(
 		comparison.analyses.map((item) => item.summary.expectedLoss),
 		[80, 160],
 	);
-	await assert.rejects(() =>
-		f.service.compare(
-			ref,
-			[
-				{ id: "joint.fixture", revision: "r1" },
-				{ id: "joint.fixture", revision: "r1" },
-			],
-			who,
-		),
-	);
+	await assert.rejects(() => f.service.compare(ref, ["joint.fixture", "joint.fixture"], who));
 	await assert.rejects(() => f.service.calculate(ref, { id: "missing", revision: "r1" }, who));
 });
 
@@ -47,7 +31,7 @@ test("missing evidence and policy failures remain explicit blockers without inve
 	f.register.entries[1].severity = "critical";
 	f.texts.set("register", JSON.stringify(f.register));
 	f.bind();
-	const result = await f.service.draft(ref, { id: "joint.fixture", revision: "r1" }, "r1", who);
+	const result = await f.service.draft(ref, "joint.fixture", "r1", who);
 	assert.equal(result.work.status, "blocked");
 	assert.deepEqual(
 		result.work.blockers.map((item) => item.message),
@@ -74,7 +58,7 @@ test("source hashes, scope, current task and grants remain authoritative at fina
 	]) {
 		const f = riskFixture();
 		change(f);
-		await assert.rejects(() => f.service.calculate(ref, { id: "joint.fixture", revision: "r1" }, who));
+		await assert.rejects(() => f.service.calculate(ref, "joint.fixture", who));
 	}
 	const f = riskFixture();
 	let calls = 0;
@@ -82,7 +66,7 @@ test("source hashes, scope, current task and grants remain authoritative at fina
 		if (++calls === 7) f.revoke();
 		return true;
 	});
-	await assert.rejects(() => f.service.draft(ref, { id: "joint.fixture", revision: "r1" }, "r1", who));
+	await assert.rejects(() => f.service.draft(ref, "joint.fixture", "r1", who));
 	const g = riskFixture();
 	const service = new RiskAssessmentService({
 		...g.options,
@@ -92,7 +76,7 @@ test("source hashes, scope, current task and grants remain authoritative at fina
 			return fetched;
 		},
 	});
-	await assert.rejects(() => service.calculate(ref, { id: "joint.fixture", revision: "r1" }, who));
+	await assert.rejects(() => service.calculate(ref, "joint.fixture", who));
 });
 
 test("unit and revision ambiguity, secret content and actor mismatch cannot reach a useful result", async () => {
@@ -100,7 +84,7 @@ test("unit and revision ambiguity, secret content and actor mismatch cannot reac
 	f.scenarios.models[0].currency = "CAD";
 	f.texts.set("scenarios", JSON.stringify(f.scenarios));
 	f.bind();
-	await assert.rejects(() => f.service.calculate(ref, { id: "joint.fixture", revision: "r1" }, who));
+	await assert.rejects(() => f.service.calculate(ref, "joint.fixture", who));
 	const g = riskFixture();
 	g.setGuard(async () => false);
 	await assert.rejects(() => g.service.inspect(ref, who));

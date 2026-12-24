@@ -30,7 +30,7 @@ test("unconfigured tools cannot manufacture analysis or accept arbitrary output 
 	assert.throws(() =>
 		tool.inputSchema.parse({
 			taskRef: { id: "task.risk", revision: "r1" },
-			modelRef: { id: "joint.fixture", revision: "r1" },
+			modelId: "joint.fixture",
 			outputPath: "/tmp/model-selected.json",
 		}),
 	);

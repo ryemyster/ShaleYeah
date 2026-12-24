@@ -23,12 +23,7 @@ test("separate human CLI and installed risk verifier gate exact private risk sto
 			timeout: 30000,
 		});
 	try {
-		const draft = await binding.service.draft(
-			ref,
-			{ id: "joint.fixture", revision: "r1" },
-			"r1",
-			binding.localPrincipal,
-		);
+		const draft = await binding.service.draft(ref, "joint.fixture", "r1", binding.localPrincipal);
 		const candidate = {
 			work: draft.work,
 			risk: draft.risk,

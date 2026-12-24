@@ -27,8 +27,8 @@ Set `RISK_ANALYSIS_CONFIG_FILE` to an owner-only private binding with the task, 
 | `calculate_risk` | Calculate one exact joint model |
 | `compare_risk_scenarios` | Compare explicit model revisions |
 | `draft_risk` | Derive canonical unreviewed work and risk packet |
-| `prepare_risk_review` | Persist the exact proposed review revision |
-| `risk_review_status` | Read its durable scoped checkpoint |
+| `prepare_review` | Persist the exact proposed review revision |
+| `get_review_status` | Read its durable scoped checkpoint |
 | `record_risk_assessment` | Record the currently qualified human-approved private appraisal once |
 
 Human inspection and decisions are separate API/CLI operations. The employee cannot approve, relax policy, choose a write path, certify compliance or commit capital. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).

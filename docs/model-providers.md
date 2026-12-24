@@ -11,7 +11,8 @@ geology. Those checks stay in the tool server.
 This guide covers the Geologist (reasoning, built on Google's Agent Development
 Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
 (optional written synthesis). It is the same for the Reservoir Engineer with
-Curve-smith, and for the Economist with Econobot. The other eleven employees still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
+Curve-smith and the Economist with Econobot. The Risk Analyst has the same choice for its reasoning; its
+server uses no model. The other ten employees still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
 own milestones add the newer one.
 
 ## Where to start
@@ -202,7 +203,7 @@ Without it, reads are denied even with a valid model key.
 ## Create a 0.1.0 configuration
 
 Version 0.1.0 covers the direct Gemini and Claude APIs. It keeps working, needs no
-qualification file, and is the only version the other eleven employees accept today.
+qualification file, and is the only version the other ten employees accept today.
 
 1. Create an agent key file, synthesis key file and `models.json` outside the
    repository. Make them owned private regular files with permissions `0600`;
