@@ -35,8 +35,7 @@ the shared client preserves those result checks. #678 requires
 configured identity/scopes/audit at HTTP entry, including direct external clients
 on each request. #722 replaces the session transport with explicitly selected
 stateless exchanges. See [HTTP access](../sdk/docs/http-access.md).
-Transport metadata is not authority; actual role result schemas/domain qualification
-remain owned by #671/#674 and their role peers.
+Transport metadata is not authority, and a valid result is not a professional judgment.
 
 [ADR 0004](../contracts/docs/0004-composition-conformance.md), delivered by #572,
 specifies our/third-party employee and MCP combinations, standalone use and optional
@@ -122,18 +121,18 @@ capital authority. Independent package/container results retain their own receip
 | Area | Current responsibility | Target boundary |
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
-| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; used by Geowiz and Econobot | Extractable source runtime independent of agent, model, warehouse and orchestration |
-| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist so far | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
+| `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; read by Geowiz, Curve-smith and Econobot. The other servers still check their own files, and move here in their own milestones | Extractable source runtime independent of agent, model, warehouse and orchestration |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer and the Economist | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
-| `sdk/` | TypeScript contracts, models/parsers, MCP/source/review helpers and model client | Small contract artifacts/bindings separated from installed utilities/adapters |
+| `sdk/` | TypeScript contracts, models/parsers, MCP, source, review and event helpers, and the model runtime of a server | Small contract artifacts/bindings separated from installed utilities/adapters |
 | `sdk/python/` | Independently buildable `shaleyeah-mcp-client`; used by all fourteen employees | Installed protocol adapter with no ADK/domain/root source imports |
 | `orchestrator/` | Version-constant stub with a workspace SDK dependency | Optional Chief of Staff unit; #675 charter selects bounded ADK/Python pilot implemented in #676 |
 
 All fourteen agents have ADK manifests: Geologist, Economist, Reservoir Engineer, Reporter, Quality Assurance, Risk Analyst, Legal Analyst, Market
 Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst,
 Infrastructure Planner and Investment Chair. Each role now has its source-bound employee workflow and owning qualification job; exact merged acceptance is recorded in its issue.
-Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Runtime cleanup #692 is accepted through PR #808 (`c54567c`). Final integrated technical acceptance remains #693; the [qualification runbook](mvp/technical-qualification.md) binds installed HTTP, composition, native and actual-job evidence without replacing the role evaluators.
+Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Runtime cleanup #692 is accepted through PR #808 (`c54567c`). Final integrated technical acceptance was #693; the [qualification runbook](mvp/technical-qualification.md) binds installed HTTP, composition, native and actual-job evidence without replacing the role evaluators.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
 
 [Drilling Engineer](../agents/drilling-engineer/README.md) uses exact supplied
@@ -144,8 +143,8 @@ review bind private recording. Engineering claims remain operator-attested; no
 field, well-control, safety or capital authority follows.
 
 All fourteen employees use their installed ADK/Python implementation. The
-TypeScript SDK 0.4 public surface supplies MCP, model, event, source/review and
-domain/file helpers. Employee reasoning and durable context belong to their
+TypeScript SDK's public surface supplies MCP, model, event, source and review
+helpers. It reads no source files. Employee reasoning and durable context belong to their
 owning Python packages; tool servers enforce source and protected-operation
 rights at the executing boundary. The [SDK migration](../sdk/MIGRATION.md)
 records the breaking public API disposition and the
@@ -188,13 +187,13 @@ invalidation and export/deletion. Geologist's local adapter enforces fresh
 scope/source/review checks, source metadata revisions separate from byte identity,
 transitive invalidation, original-expiry restore, deletion markers, native history
 purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
-[employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change; the
-Geologist is the first to use it. Warehouses, vectors and
+[employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change. The
+same three employees use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
 [Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
 faults per employee, model and skill version, from content-free local records. Too little evidence
-is never a pass. The Geologist and Geowiz are the first to supply them.
+is never a pass. The Geologist, the Reservoir Engineer and the Economist supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
@@ -225,7 +224,7 @@ credential-aware client; role qualification remains separate from wire compatibi
 
 [Employee events](employee-events.md) connect task, context, work, tool, model,
 evaluation and review observations. Contracts 0.3.0 owns their separate 0.1.0
-schema/redaction profile. TypeScript SDK 0.4.0 and Python client 0.3.0 own portable
+schema/redaction profile. The TypeScript SDK and Python client own portable
 emitters/JSONL; the client now depends on portable contracts. Geologist's native
 ADK callbacks and Geowiz's trusted MCP binding are the reference producers.
 Configured/observed model revisions and human review/rework measurements remain
@@ -248,7 +247,7 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure

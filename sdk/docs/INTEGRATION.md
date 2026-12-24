@@ -51,9 +51,8 @@ and exercises the installed employee/tool pair. A passing import or archive
 listing alone does not prove the whole integration. Use the package-local
 qualification commands and [reference packaging guide](../../docs/reference-packages.md).
 
-## SDK 0.4 compatibility
+## Compatibility
 
-The [migration guide](../MIGRATION.md) lists all removed 0.3 runtime exports and
-replacement boundaries. External callers are not inventoried by a repository
+The [migration guide](../MIGRATION.md) lists what 0.4 and 0.5 removed, and what replaces it. External callers are not inventoried by a repository
 search; retain an existing pinned artifact until its application is migrated.
 This source change does not publish or delete a registry version.

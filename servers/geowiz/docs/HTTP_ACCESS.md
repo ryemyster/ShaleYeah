@@ -43,8 +43,7 @@ JS
 The sample grants connection and only `assess_quality` at ingress. Complete
 [source setup](DATA_SOURCES.md), configure `sourceConfigFile` and grant `source:read`
 to permit actual LAS reads. Missing source configuration denies file tools. The
-source is verified, while domain quality metrics remain fixed; #671 supplies
-input-derived professional checks. Other
+source is verified, and `assess_quality` reports what it observed in the file. Its accuracy stays unknown. Other
 tools, including `save_finding`, are ungranted. Extending ingress scopes does not
 replace source checks or exact-revision human review.
 
@@ -114,8 +113,7 @@ reference named by `GEOWIZ_MCP_ACCESS_TOKEN_REF`.
 The actual pair's ingress controls and isolated installed-wheel checks pass;
 see [employee testing](../../../agents/geologist/docs/LOCAL_TESTING.md).
 These controls and the generic-client backend test supply bounded connection
-evidence. BYO providers, sources, durable
-context/review and real professional cases remain #671/#672/#673/#674.
+evidence. They do not qualify a real model or a professional case.
 
 Remote verifiers and private policies are operator services, separate from model
 keys and agent prompts. The public SDK context preserves verified customer/

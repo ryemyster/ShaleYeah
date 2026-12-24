@@ -171,7 +171,7 @@ change to lint configuration or `.gitignore` files.
 For a full local TypeScript workspace run on constrained hardware, use
 `pnpm turbo test --concurrency=1`. In CI, each role's own job runs its server's tests.
 
-SDK 0.4 removes the old custom employee runtime API. Consult its
+SDK 0.4 removed the old custom employee runtime, and SDK 0.5 the file parsers and `callLLM`. Consult the
 [public migration guide](sdk/MIGRATION.md) when updating a TypeScript consumer;
 Python helper and business-record package versions are separate.
 

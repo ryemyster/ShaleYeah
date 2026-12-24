@@ -21,7 +21,7 @@
 
 Primary mode: **Stand-alone Agent with Progressive Disclosure (Skills)**.
 
-Geologist is a stand-alone specialist. Its instruction holds its identity and limits, and its procedures are skills in `app/skills/` that it loads when a task needs them (#820). It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator in #597.
+Geologist is a stand-alone specialist. Its instruction holds its identity and limits, and its procedures are skills in `app/skills/` that it loads when a task needs them (#820). It is not a hierarchical orchestrator, graph workflow, ambient event-driven agent, or capability-first arbitrator.
 
 What the model is sent, in bytes. Each provider counts tokens in its own way, so compare tokens on the model that you use:
 
@@ -53,6 +53,7 @@ app/agent.py
   |-- analyze_geowiz_formation()
   |-- assess_geowiz_quality()
   |-- process_geowiz_well_logs()
+  |-- review_geowiz_dataset()
   |-- prepare_geowiz_review()
   |-- get_geowiz_review_status()
   |-- save_geowiz_finding() with ADK confirmation
@@ -86,7 +87,7 @@ types without a reviewed reader, such as documents and ARIES, as
 
 ## MCP result boundary
 
-The installed [Python MCP client](../../../sdk/python/README.md) initializes the configured backend, discovers its tools in at most
+The installed [Python MCP client](../../../sdk/python/README.md) connects to the configured backend, discovers its tools in at most
 32 pages, rejects missing/duplicate names or repeated cursors, and validates
 arguments against the selected advertised input schema. Successful structured
 results are validated against any advertised output schema using JSON Schema
@@ -110,13 +111,12 @@ passthrough. Shared conformance tests cover schemas, errors and discovery.
 Credentials resolve from a dedicated private file before connection; validated
 destinations exclude URL credentials/query strings, redirects and ambient proxy
 trust. Setup retries are bounded; a dispatched tool is never automatically
-replayed. Cancellation propagates, and later calls use a fresh session.
+replayed. Cancellation propagates, and every call stands alone.
 `MCPClientError` exposes safe codes/categories and conservative effect uncertainty.
 
 CI checks client/role behavior, wheel isolation and actual protected Geowiz
-interoperability. These do not prove geological accuracy or real ADK review.
-Actual reference tool schemas/formats and the full employee journey remain
-#674. [Human review](../../../servers/geowiz/docs/HUMAN_REVIEW.md) qualifies the
+interoperability, and the [reference packages](../../../docs/reference-packages.md) check the full journey of the installed pair.
+None of this proves geological accuracy. [Human review](../../../servers/geowiz/docs/HUMAN_REVIEW.md) qualifies the
 local exact-revision save/restart boundary separately from professional results.
 
 ## Eval Harness

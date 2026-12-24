@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1116: the documents name the current formats, versions and open work. No behavior changes.
+
 - #862: use the shared `person_confirms_unless_policy`. Saves behave as before.
 
 - #1054: build and start the Geologist with the shared `build_agent`, `RoleRuntime` and `launch`, and delete its own copies, including `app/host_credentials.py`. Settings, answers, limits, events and permissions are unchanged.

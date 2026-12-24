@@ -2,7 +2,7 @@
 
 Geowiz is a separate MCP tool backend. The Geologist is an ADK/Python employee;
 a generic compatible MCP client can also call granted tools. The reference
-profile is MCP 2026-07-28, explicitly selected through the shared SDK 0.3.0
+profile is MCP 2026-07-28, explicitly selected through the shared SDK's
 stateless adapter. Clients pin that revision and authenticate every request;
 older initialization/session clients are rejected.
 

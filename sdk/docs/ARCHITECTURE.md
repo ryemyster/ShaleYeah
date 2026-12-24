@@ -4,7 +4,7 @@ The package owns its TypeScript build settings. Its runtime archive contains
 built modules/types, license and the migration guide, with declared portable contract dependencies.
 The [reference extraction proof](../../docs/reference-packages.md) compiles the
 tool against packed helpers and tests installed consumers outside the checkout;
-it uses no SDK source links. [SDK 0.4 migration](../MIGRATION.md) records the public API break.
+it uses no SDK source links. The [migration guide](../MIGRATION.md) records each break of the public API.
 The build replaces this package's complete dist directory, including output for deleted sources.
 
 ## Role in the two-tier system
@@ -32,12 +32,26 @@ sdk/src/
 ├── mcp-http-access.ts     Internal verified HTTP identity/scopes/audit/context boundary
 ├── server-factory.ts      ServerFactory — bootstraps an MCPServer from config
 ├── confidence-metadata.ts Internal score availability/range/declared-scale validation
-├── model-provider.ts      Owner-scoped configured Gemini/Anthropic model adapters
+├── identifier.ts          One spelling for a name that a model wrote in another way
+├── employee-tools.ts      Tools that every employee's server offers in the same way, with limits and safe refusals
+├── credentials.ts         Resolves references to keys, by owner. Configuration never holds a key
+├── model-profiles.ts      Which model runs a role, and where
+├── model-adapters.ts      One adapter for each provider family
+├── model-provider.ts      One profile, one bounded request at a time
 ├── synthesis-runtime.ts   A server's optional model, and its unreviewed note for the reviewer
 ├── scripted-models.ts     Models with made-up answers, for tests of a server
 ├── employee-review.ts     Exact reviewed private operation and recovery boundary
+├── review-command.ts      The enrolled reviewer's command
+├── autonomy.ts            What an owner's policy may approve, and what always needs a person
+├── autonomy-options.ts    The private settings for such a policy
+├── scorecard-gate.ts      Asks the installed scorecards whether a version may use a policy
 ├── qualification.ts       Installed configured qualification launcher
+├── verifier-process.ts    Internal: runs an installed check without a shell, keys or unbounded output
+├── local-binding.ts       Reads a server's private binding, review and records for one operator
+├── source-import.ts       What every import of published data shares
 ├── private-json.ts        Bounded owner-only configuration reads
+├── mcp-client-connection.ts  Connects a command to a server with a private credential
+├── mcp-events.ts          Joins a request to the employee's events
 ├── events.ts              Value-free correlated event export
 └── errors.ts              RetryableToolError, PermanentToolError — error classification
 ```
@@ -71,7 +85,7 @@ Factory constructors accept optional runtime HTTP/data-path settings. See
 [configured access and verified handler context](http-access.md) and the
 [Geowiz local launcher](../../servers/geowiz/docs/HTTP_ACCESS.md).
 
-SDK 0.4.0 selects protocol 2026-07-28 with TypeScript server/client 2.6.0 and
+The SDK selects protocol 2026-07-28 with TypeScript server/client 2.6.0 and
 Node adapter 2.1.3. HTTP uses `createMcpHandler`/`toNodeHandler`; stdio uses
 `serveStdio`. Both explicitly reject the historical protocol profile. A plain
 library upgrade would keep the old wire behavior, so clients must also pin

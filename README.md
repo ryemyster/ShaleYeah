@@ -3,7 +3,7 @@
 ## Open-source agent OS for oil and gas investment diligence
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Node.js](https://img.shields.io/badge/node.js-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node.js-%3E%3D26.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-purple.svg)](https://modelcontextprotocol.io/)
 
@@ -99,12 +99,16 @@ dispositions for an authenticated human owner. An exception retains the original
 
 ## Project Status
 
-Geologist, Reporter, QA, Economist, Reservoir Engineer, Risk Analyst, Legal Analyst, Market Analyst, Title Analyst, Drilling Engineer and Development Planner have implemented employee workflows with
-configured evaluations, persistent context, protected review and independent
-package checks. All fourteen roles now have ADK definitions. Three roles still
-need their full employee workflows and qualification.
-The optional coordinator is a stub. Fixture qualification is separate from
-professional validation and real operator acceptance.
+All fourteen employees have a workflow with configured evaluations, persistent context,
+protected review and independent package checks.
+
+The Geologist, the Reservoir Engineer and the Economist go further. They run as a service that
+you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
+skills, memory, scorecards, lessons from corrections and optional approval policies. The other
+eleven get this [one at a time](docs/mvp-release-plan.md).
+
+**No professional has judged any employee's work yet**, and no real model is qualified. All tests use
+made-up model answers. The optional coordinator is a stub.
 
 Curve-smith's [versioned type-curve tools](servers/curve-smith/README.md) use
 supplied rate histories or explicit scenarios and report finite modeled volumes.
@@ -155,7 +159,7 @@ safety and quality. Independent checks, private context and separate exact
 asset-owner review gate recording. Adopted plans, capital and field authority
 remain with the operator.
 
-All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. Technical closeout removes the obsolete runtime and qualifies the complete installed candidate. TypeScript SDK consumers should read the [SDK 0.4 migration](sdk/MIGRATION.md) before upgrading its public API.
+All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. The old TypeScript employee runtime is gone. TypeScript SDK consumers should read the [migration guide](sdk/MIGRATION.md) before upgrading; the current version is 0.5.0.
 
 Current root commands are workspace conveniences, not permanent architecture constraints. Package-local READMEs and docs are the source of truth for each independently buildable unit.
 

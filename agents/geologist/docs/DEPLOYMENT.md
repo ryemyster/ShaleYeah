@@ -46,8 +46,8 @@ GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
 ```
 
 The file path is read by Geowiz, relative to the Geowiz working directory. A
-different host needs an approved file/connector path there. Provider/task
-qualification remains #671/#674. Complete [private source setup](../../../servers/geowiz/docs/DATA_SOURCES.md)
+different host needs an approved file/connector path there. No real provider is
+qualified yet. Complete [private source setup](../../../servers/geowiz/docs/DATA_SOURCES.md)
 before file-based tool calls; the backend enforces source grants independently.
 
 ## Configuration and ports
@@ -103,8 +103,7 @@ Python image, with actor-specific mounts and required fixture receipts. Hosted
 deployment is separate. VM, Fly.io, Cloud Run, GKE and Agent Runtime are optional,
 untested targets until their own receipts pass.
 
-Scaling needs verified shared state, review/audit behavior and MCP session
-isolation. Do not infer stateless operation or replica safety from a separate
+Scaling needs verified shared state and review/audit behavior. Do not infer stateless operation or replica safety from a separate
 tool process. Geologist requires no warehouse, vector database or coordinator.
 
 ## Verification before changing support
@@ -129,7 +128,7 @@ CI's offline qualification does not prove a live deployment.
 
 ## Private event export
 
-Install client 0.2.0, contracts 0.3.0 and evaluations 0.3.0 with the agent wheel.
+Install the MCP client, contracts and evaluations wheels, in the versions that `pyproject.toml` names, with the agent wheel.
 Set optional `GEOLOGIST_EVENT_CONFIG_FILE` to the owned private settings file
 matching the approved assignment and backend binding. Keep separate producer
 logs, protected parent directories and operator retention.

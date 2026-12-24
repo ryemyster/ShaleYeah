@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1116: the documents say that Geowiz keeps no HTTP sessions, and what it reads besides well logs. No behavior changes.
+
 - #862: read the approval policy settings with the shared `autonomyConfigSchema` and `createAutonomyOptions`. The configuration is unchanged.
 
 - #860: `examples/review.mjs` uses the shared `runReviewCommand`. A failed command names a safe reason code, and `later` prints one line.

@@ -202,7 +202,7 @@ Without it, reads are denied even with a valid model key.
 ## Create a 0.1.0 configuration
 
 Version 0.1.0 covers the direct Gemini and Claude APIs. It keeps working, needs no
-qualification file, and is the only version the other thirteen employees accept today.
+qualification file, and is the only version the other eleven employees accept today.
 
 1. Create an agent key file, synthesis key file and `models.json` outside the
    repository. Make them owned private regular files with permissions `0600`;
@@ -314,4 +314,4 @@ source rights, durable review or investment decisions. The portable profile is n
 ADK trace adapter grades frozen work and supports the separately configured
 BYO judge. It records the judge/model revision and treats missing or failed
 judges as infrastructure errors. See [grading steps](../agents/geologist/docs/LOCAL_TESTING.md#run-adk-evals).
-Promotion rules remain #577; these fixtures make no paid request.
+The [qualification gate](../evaluations/docs/qualification.md) has the promotion rules. These fixtures make no paid request.

@@ -67,8 +67,8 @@ uv run --frozen python -c 'from app.agent import app, root_agent; print(app.name
 agents-cli info
 ```
 
-`info` must identify this package, not the repository root. The current eleven
-tests inspect project/tool/eval **shape**, not professional geological behavior.
+`info` must identify this package, not the repository root. The tests check the
+package, its tools, limits and records, not professional geological behavior.
 The manifest currently has deployment target `none` and in-memory sessions.
 
 Its eval cases live in
@@ -81,8 +81,8 @@ deterministic policy checks, model-based scores and human professional review
 distinct. Portable profiles/trusted metrics are delivered in [evaluations/](../evaluations/README.md);
 the Geologist adapter emits portable reports from native frozen traces. Its
 [source-linked fixture profile](../agents/geologist/tests/eval/performance_profile.json)
-uses runtime-observed boundaries and literal LAS measurements. Promotion gates
-remain #577; a file's presence does not prove the employee passes it.
+uses runtime-observed boundaries and literal LAS measurements. The
+[qualification gate](../evaluations/docs/qualification.md) decides what passes; a file's presence does not prove it.
 
 ## Check an MCP tool
 

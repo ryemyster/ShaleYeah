@@ -312,6 +312,24 @@ Still open: a live run with a real model and a named reservoir engineer's judgme
 a scorecard baseline, which needs real decisions. Canada and the other US basins follow in
 [#1069](https://github.com/ryemyster/ShaleYeah/issues/1069).
 
+### Economist (milestone 10)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#864](https://github.com/ryemyster/ShaleYeah/issues/864) | Sources through the shared connector runtime | [Financial inputs](../servers/econobot/docs/EMPLOYEE_INPUTS.md) |
+| [#865](https://github.com/ryemyster/ShaleYeah/issues/865) | Published prices, federal sales and royalties | [Public data](../servers/econobot/docs/PUBLIC_DATA.md) |
+| [#866](https://github.com/ryemyster/ShaleYeah/issues/866) | Any qualified model, with managed keys | [Choose your model](../agents/economist/README.md#choose-your-model) |
+| [#867](https://github.com/ryemyster/ShaleYeah/issues/867) | Its own service for chat clients and applications | [Talk to it](../agents/economist/README.md#talk-to-it) |
+| [#998](https://github.com/ryemyster/ShaleYeah/issues/998) | The owner's own MCP servers | [Give it more tools](../agents/economist/README.md#give-it-more-tools) |
+| [#868](https://github.com/ryemyster/ShaleYeah/issues/868) | Procedures as skills | [Economist](../agents/economist/README.md) |
+| [#869](https://github.com/ryemyster/ShaleYeah/issues/869) | Memory of approved scenarios, with [#870](https://github.com/ryemyster/ShaleYeah/issues/870) scorecards and [#871](https://github.com/ryemyster/ShaleYeah/issues/871) lessons | [Remember](../agents/economist/README.md#let-it-remember-approved-scenarios) |
+| [#872](https://github.com/ryemyster/ShaleYeah/issues/872) | Owner's policies for private scenarios | [Autonomy](../servers/econobot/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named economist's judgment
+([#873](https://github.com/ryemyster/ShaleYeah/issues/873), with this [checklist](../agents/economist/docs/TRIAL.md)),
+a first fetch from EIA by the importer itself ([#1112](https://github.com/ryemyster/ShaleYeah/issues/1112)), and a
+scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

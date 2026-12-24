@@ -19,7 +19,6 @@ helper artifacts and the independently built tool.
 
 | Variable | Required by | Purpose |
 |----------|-------------|---------|
-| `ANTHROPIC_API_KEY` | `LLMClient` | Authenticates Anthropic API calls |
 | `PORT` | HTTP MCP mode | Integer 0–65535 with explicit `http.access`; absent selects stdio; 0 requests an OS-assigned test port |
 | `MCP_HTTP_REQUEST_TIMEOUT_MS` | HTTP exchange | Body plus operation deadline; default and maximum 120000 ms |
 | `MCP_HTTP_MAX_CONCURRENT_REQUESTS` | HTTP exchange | In-flight request limit; default 128, maximum 1024; capacity returns 503 |
@@ -28,7 +27,8 @@ helper artifacts and the independently built tool.
 Limits accept positive integers within their listed maximums. Optional
 `MCPServerConfig.http` values override environment limits. The old session idle
 and capacity settings are replaced by exchange limits. No provider key is
-needed for deterministic tools.
+needed for deterministic tools. The SDK reads no provider key from the environment: a server's
+optional model comes from a private [model configuration](../../docs/model-providers.md).
 
 Clients pin MCP 2026-07-28 and send self-contained requests. Initialization,
 transport session IDs and session DELETE are outside this selected profile.
@@ -41,18 +41,17 @@ connection changes and restart.
 
 ## Package and release
 
-SDK 0.4.0 is an explicit breaking source/archive API revision. Read the
-[migration guide](../MIGRATION.md) before moving an existing 0.3 consumer.
+SDK 0.5.0 breaks the public API of 0.4, and 0.4 that of 0.3. Read the
+[migration guide](../MIGRATION.md) before you upgrade.
 `pnpm pack` creates the versioned artifact; it does not publish a registry release.
 Publishing and promotion follow the separate approved release process (#695).
 This refactor does not install a host or deploy a service.
 
 ## Reference model bindings
 
-Geologist and Geowiz use explicit Gemini or Anthropic profiles, fixed model IDs,
+Geowiz, Curve-smith and Econobot run their optional notes on the model that the operator configures. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
-configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
-(Skills); provider configuration adds no orchestration or approval authority.
+configuration. Provider configuration adds no orchestration or approval authority.
 Missing/unsupported configuration and synthesis failures are explicit errors.
 See [configuration and offline qualification](../../docs/model-providers.md).
 
