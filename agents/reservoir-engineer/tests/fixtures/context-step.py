@@ -155,10 +155,6 @@ async def main():
         purposes.append(purpose)
         return key
 
-    candidate = {key: draft[key] for key in ("work", "forecast")}
-    candidate["evaluations"] = [
-        {"id": "eval.reservoir", "revision": "r1", "result": "fixture-pending", "failures": []}
-    ]
     history = next(
         source
         for source in draft["sourceArtifacts"]
@@ -183,7 +179,9 @@ async def main():
         (
             "prepare_forecast_review",
             {
-                "candidate_json": json.dumps(candidate),
+                **arguments,
+                "forecast_ids": ["base"],
+                "work_revision": work["artifact"]["revision"],
                 "expected_head": settings.get("expectedHead"),
             },
         ),
@@ -318,7 +316,7 @@ async def main():
             )
             return
         first = await runtime.run(
-            "Read exact sources, draft the base forecast and prepare human review"
+            "Read exact sources, submit the base forecast for review and give me the work as JSON"
         )
         assert first["status"] == "ready", first.get("code")
         analyses = []

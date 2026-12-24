@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from shaleyeah_mcp import MCPClientConfig, MCPClientError
+from shaleyeah_mcp import MCPClientConfig
 
 
 async def credential():
@@ -47,7 +47,7 @@ async def test_role_tools_preserve_task_forecast_and_exact_review_references(mon
         calls.append((config.endpoint, name, arguments))
         return {
             "isError": False,
-            "structuredContent": {"success": True, "analysis": {"uncertainty": {"value": None}}},
+            "structuredContent": {"success": True, "analysis": {"uncertainty": {"value": None}, "work": {}, "forecast": {}}},
         }
 
     monkeypatch.setattr(curve_smith_mcp, "call_tool", client)
@@ -60,7 +60,7 @@ async def test_role_tools_preserve_task_forecast_and_exact_review_references(mon
     assert result["structuredContent"]["analysis"]["uncertainty"]["value"] is None
     await tools.compare_forecasts("task.eco", "r1", ["forecast.base", "forecast.low"])
     await tools.draft_forecast("task.eco", "r1", ["forecast.base", "forecast.low"], "r3")
-    await tools.prepare_forecast_review('{"work":{}}', "a" * 64)
+    await tools.prepare_forecast_review("task.eco", "r1", ["forecast.base"], "r3", "a" * 64)
     await tools.forecast_review_status("review.eco")
     await tools.forecast_review_status()
     await tools.record_forecast("review.eco", "b" * 64, "grant.eco")
@@ -69,6 +69,7 @@ async def test_role_tools_preserve_task_forecast_and_exact_review_references(mon
         "read_forecast_source",
         "calculate_forecast",
         "compare_forecasts",
+        "draft_forecast",
         "draft_forecast",
         "prepare_review",
         "get_review_status",
@@ -97,53 +98,14 @@ async def test_role_tools_preserve_task_forecast_and_exact_review_references(mon
 
 
 @pytest.mark.asyncio
-async def test_forged_work_cannot_enter_context_before_backend_fidelity_verification(monkeypatch):
+async def test_the_model_names_the_work_and_curve_smiths_own_draft_is_submitted(monkeypatch):
     from app import curve_smith_mcp
 
-    class Hooks:
-        async def review_context(self, work):
-            raise AssertionError("Unverified model work must not enter the catalog")
-
-    async def client(config, name, arguments, **kwargs):
-        assert name == "draft_forecast"
-        return {
-            "isError": False,
-            "structuredContent": {
-                "success": True,
-                "analysis": {"work": {"artifact": {"revision": "r1"}}, "forecast": {}},
-            },
-        }
-
-    monkeypatch.setattr(curve_smith_mcp, "call_tool", client)
-    tools = curve_smith_mcp.ReservoirEngineerTools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
-        context_hooks=Hooks(),
-    )
-    candidate = {
-        "work": {"artifact": {"revision": "r1"}, "findings": [{"value": 999999}]},
-        "forecast": {
-            "taskRef": {"id": "task.eco", "revision": "r1"},
-            "forecastIds": ["forecast.base"],
-        },
-        "evaluations": [],
-    }
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_forecast_review(json.dumps(candidate))
-    assert caught.value.code == "source_fidelity_mismatch"
-
-
-@pytest.mark.asyncio
-async def test_review_binds_host_context_and_records_exact_pending_checkpoint(monkeypatch):
-    from app import curve_smith_mcp
-
-    work = {"artifact": {"id": "work.eco", "revision": "r1"}}
-    forecast = {
-        "taskRef": {"id": "task.eco", "revision": "r1"},
-        "forecastIds": ["forecast.base"],
-    }
+    work = {"artifact": {"id": "work.eco", "revision": "r2"}}
+    draft = {"work": work, "forecast": {"forecastIds": ["base"]}, "sourceArtifacts": []}
     manifest = {"kind": "context-manifest", "scope": {"employeeId": "employee.eco"}}
     receipt = {"reviewId": "review.eco", "state": "awaiting-review"}
-    recorded = []
+    recorded, calls = [], []
 
     class Hooks:
         async def review_context(self, actual_work):
@@ -154,28 +116,26 @@ async def test_review_binds_host_context_and_records_exact_pending_checkpoint(mo
             recorded.append(actual)
 
     async def client(config, name, arguments, **kwargs):
-        if name == "draft_forecast":
-            return {
-                "isError": False,
-                "structuredContent": {
-                    "success": True,
-                    "analysis": {"work": work, "forecast": forecast},
-                },
-            }
-        assert arguments["candidate"]["context"] == manifest
-        return {"isError": False, "structuredContent": {"success": True, "analysis": receipt}}
+        calls.append((name, arguments))
+        analysis = draft if name == "draft_forecast" else receipt
+        return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
     monkeypatch.setattr(curve_smith_mcp, "call_tool", client)
     tools = curve_smith_mcp.ReservoirEngineerTools(
         MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
         context_hooks=Hooks(),
     )
-    candidate = {"work": work, "forecast": forecast, "evaluations": []}
-    await tools.prepare_forecast_review(json.dumps(candidate))
+    await tools.prepare_forecast_review("task.eco", "r1", ["base"], "r2", "a" * 64)
+    (_, drafted), (_, submitted) = calls
+    assert drafted == {
+        "taskRef": {"id": "task.eco", "revision": "r1"}, "forecastIds": ["base"], "revision": "r2",
+    }
+    assert submitted["expectedHead"] == "a" * 64
+    candidate = submitted["candidate"]
+    assert set(candidate) == {"work", "forecast", "context", "evaluations"}
+    assert (candidate["work"], candidate["context"]) == (work, manifest)
+    assert [item["result"] for item in candidate["evaluations"]] == ["pending"]
     assert recorded == [receipt]
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_forecast_review(json.dumps({**candidate, "context": {"forged": True}}))
-    assert caught.value.code == "context_binding_mismatch"
 
 
 @pytest.mark.asyncio
@@ -207,20 +167,3 @@ async def test_supervisor_executes_only_the_bound_approved_private_forecast():
         "record_forecast",
         {"reviewId": "review.eco", "packetDigest": "a" * 64, "grantId": "grant.eco"},
     )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("candidate", ['{"work":{},"work":{}}', '{"work":NaN}', "[]"])
-async def test_invalid_review_json_never_dispatches(monkeypatch, candidate):
-    from app import curve_smith_mcp
-
-    async def forbidden(*args, **kwargs):
-        raise AssertionError("Invalid model JSON must not contact the backend")
-
-    monkeypatch.setattr(curve_smith_mcp, "call_tool", forbidden)
-    tools = curve_smith_mcp.ReservoirEngineerTools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=forbidden)
-    )
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_forecast_review(candidate)
-    assert caught.value.code == "invalid_arguments"

@@ -181,6 +181,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
@@ -681,6 +682,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
@@ -1181,6 +1183,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0.5,
@@ -1681,6 +1684,7 @@
             "basis": "analog-history",
             "volumeUnit": "Mcf",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
@@ -2187,6 +2191,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
@@ -2665,6 +2670,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
@@ -3176,6 +3182,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
@@ -3687,6 +3694,7 @@
             "basis": "analog-history",
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
+            "quantity": "average-per-well",
             "method": {
               "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,

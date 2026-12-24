@@ -1,7 +1,7 @@
 # Reservoir Engineer evaluations
 
 The JSON [profile](../tests/eval/performance_profile.json) configures ten required
-metrics over a hash-bound [21-case dataset](../tests/eval/datasets/reservoir-performance.json).
+metrics over a hash-bound [26-case dataset](../tests/eval/datasets/reservoir-performance.json).
 Cases, registered tolerances, freshness limits and expected tools are editable
 configuration. Installed policy keeps contract, provenance, assumptions,
 authority, architecture, persistence, tool, source-fidelity and numerical checks

@@ -2,7 +2,7 @@
 name: forecast-comparison
 description: Calculate and compare the declared decline forecasts of a task. Use for questions about decline, b factor, fit, held-out error, remaining volume, modeled volume or which forecast to look at.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Compare the declared forecasts
@@ -18,13 +18,14 @@ to declare it in the assumptions first.
 
 ## Report for each forecast and well
 
-- The declared b, the fitting period, the horizon and the economic limit.
+- The declared b and its name: 0 is exponential, 1 is harmonic, anything else is hyperbolic. The fitting period, the horizon and the economic limit.
 - How many observations trained the model, how many were held out, and both errors. Name the threshold
   that each one is compared with.
 - `status`, exactly as returned. If a fit is unavailable, give its reason. The `fit-reasons.md` reference
   explains each one.
 - Modeled volume, remaining volume and observed production as three separate things. The modeled volume
-  of several wells is the mean of the wells, not their sum.
+  of several wells is the average per well. Write "average per well", never "total".
+- No difference, sum or percentage of your own. Give the values as returned.
 - That uncertainty is unavailable. Do not give a range, a percentile or a confidence.
 
 ## Compare

@@ -94,6 +94,7 @@ def _check(reference, actual, parameters):
     if (
         model["volumeUnit"] != volume_unit
         or model["volumeBasis"] != "modeled-from-declared-time-zero"
+        or model.get("quantity") != "average-per-well"
     ):
         return None
     if (

@@ -1,12 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "app/curve_smith_mcp.py",
-			"rule": "C901",
-			"symbol": "prepare_forecast_review",
-			"score": 14
-		},
-		{
 			"file": "app/evaluation.py",
 			"rule": "PLR0913",
 			"symbol": "observe_reservoir",
@@ -22,7 +16,7 @@
 			"file": "tests/fixtures/context-step.py",
 			"rule": "PLR0915",
 			"symbol": "main",
-			"score": 115
+			"score": 113
 		},
 		{
 			"file": "tests/test_native_runtime.py",

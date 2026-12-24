@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Reservoir Engineer can really submit its work (#1076):** a first run with a real model showed that it had to copy thousands of words exactly, and to add a field that nobody explained. Now it names the forecasts, and the server's own draft goes to the reviewer.
+
 - **Decline fits work on real shale wells (#1068):** with b above 0, the fit failed on three published Colorado wells. It now finds the curve that is closest to the daily rates, and gives the same results as an independent tool. If rates do not decline, or fall too fast for the model, it says so.
 
 - **Approval policies for forecasts (#862):** the owner can let a policy approve routine private forecasts of the Reservoir Engineer, with limits, a daily maximum and a stop switch. It is off by default. Reserves, field controls and capital always stay with people.
