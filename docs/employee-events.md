@@ -4,9 +4,8 @@ Employee events describe what happened without copying prompts, source files,
 tool arguments/results or review prose into a log. The separate
 [event profile 0.1.0](../contracts/shaleyeah_contracts/schemas/employee-events-0.1.0.schema.json)
 is shared by Python and TypeScript. It requires no observability vendor,
-warehouse, coordinator or agent framework. Package versions are contracts 0.3.0,
-TypeScript SDK 0.2.0, Python client 0.2.0 and evaluations 0.2.1; existing employee,
-source and evaluation wire profiles retain their own versions.
+warehouse, coordinator or agent framework. The profile has its own version, apart from the
+versions of the packages and of the employee, source and evaluation records.
 
 ## Read a trace
 

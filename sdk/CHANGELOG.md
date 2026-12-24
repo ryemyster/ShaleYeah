@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1116: the documents describe version 0.5.0. They no longer name `LLMClient` or `ANTHROPIC_API_KEY`, list every module, and say which tools add confidence metadata.
+
 - #872: `localBindingFields.review` accepts `autonomy`, `reviewFiles` names the files behind a review, and `localReviewOptions` connects them. Servers no longer do this themselves.
 
 - #868: `bindsExactWork` accepts a context with skills and earlier conversation turns. Before, Curve-smith refused every submission that was not made in the first question of a conversation.

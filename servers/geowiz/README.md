@@ -2,7 +2,7 @@
 
 **Marcus Aurelius Geologicus** — Tier 1 geological analysis MCP server.
 
-Tool server that measures well logs, describes maps, tables and feeds, and keeps reviewed findings, over the Model Context Protocol. It maintains HTTP transport sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. It measures LAS 1.2 and 2.0 files (Log ASCII Standard, the common text format for well logs), and describes [other formats](docs/FORMATS.md) without interpreting them. Anything else returns `unsupported_capability`; see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
+Tool server that measures well logs, describes maps, tables and feeds, and keeps reviewed findings, over the Model Context Protocol. It keeps no HTTP sessions and enforces exact human grants for private finding saves. Used directly by an MCP client (stdio launch mode) or called by the Geologist ADK employee over HTTP. It measures LAS 1.2 and 2.0 files (Log ASCII Standard, the common text format for well logs), and describes [other formats](docs/FORMATS.md) without interpreting them. Anything else returns `unsupported_capability`; see the [support guide](../../docs/deployment-support.md) for current evidence and limits.
 
 ---
 

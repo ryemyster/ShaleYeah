@@ -128,15 +128,14 @@ an authorization attempt before dispatch, not successful domain completion.
 A failed sink stops the operation. [Employee events](../../docs/employee-events.md)
 add a separate correlated metadata stream and private local export; multi-process
 sink durability and external delivery require their own qualification.
-Exact-revision grants and transaction/restart enforcement remain #673.
+Exact-revision grants, and what survives a restart, belong to the [review](../../servers/geowiz/docs/HUMAN_REVIEW.md).
 Connector/file/source rights use the independent connector boundary from #670.
 
 Ingress scopes do not approve interpretations, certify sources, grant source
 export rights or authorize consequential domain actions. Each protected backend
 still needs its operation-specific review policy. The reference employee uses the
 installed [Python MCP client](../python/README.md) for credential/destination
-handling; role/reference qualification is
-#671/#674 and fleet release qualification remains #691/#693.
+handling. A configured access boundary does not qualify an employee's work.
 
 ## Verification
 

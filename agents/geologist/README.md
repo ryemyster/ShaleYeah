@@ -5,11 +5,11 @@ for data handoffs, human review, judge responsibilities and eval placements.
 
 **Marcus Aurelius Geologicus** — the ShaleYeah fleet's geological analyst.
 
-Tier 2 ADK/Python intelligence layer over the [`servers/geowiz`](../../servers/geowiz) Tier 1 MCP server. Accepts natural-language geological goals, reasons over 9 domain tools via MCP/HTTP, and returns synthesized answers.
+Tier 2 ADK/Python intelligence layer over the [`servers/geowiz`](../../servers/geowiz) Tier 1 MCP server. Accepts natural-language geological goals, reasons over Geowiz's tools via MCP/HTTP, and returns synthesized answers.
 
 ## What It Does
 
-Geologist turns geological diligence requests into the right Geowiz MCP tool call, sends structured inputs to the backend, and explains the returned well-log observations, formation review or data-quality result. It works from LAS 2 well logs today and says plainly when a request needs a format it cannot read.
+Geologist turns geological diligence requests into the right Geowiz MCP tool call, sends structured inputs to the backend, and explains the returned well-log observations, formation review or data-quality result. It measures LAS well logs, describes maps, tables, databases, feeds, other logs and seismic files without interpreting them, and says plainly when a request needs a format it cannot read.
 
 It exists so the fleet has one specialist for subsurface evidence and geological context while keeping persistence actions, such as saving a finding, behind explicit confirmation.
 
@@ -45,7 +45,7 @@ Geowiz requires configured MCP access credentials and scopes. Follow its
 same credential file in the employee. The installed
 [Python MCP client](../../sdk/python/README.md) handles the connection.
 Model credentials are separate; the default local policy permits only
-`assess_quality` and does not authorize saves or certify its fixed quality metrics.
+`assess_quality` and does not authorize saves.
 
 ```bash
 cd agents/geologist

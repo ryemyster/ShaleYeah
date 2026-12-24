@@ -63,16 +63,15 @@ references. Follow [provider setup](../../../docs/model-providers.md).
 Geologist uses the installed [Python MCP client](../../../sdk/python/README.md)
 with the same private credential file as the launcher. Its imports/tests work independently;
 the [generic-client test](HTTP_ACCESS.md#test-the-real-boundary-without-model-keys)
-checks ingress now. Live providers, permitted sources and employee/task behavior
-remain #674; the [initial LAS review baseline](LAS_REVIEW.md) is independently
+checks ingress now. No live provider is qualified, and the [trial](https://github.com/ryemyster/ShaleYeah/issues/853) with a real
+geologist is open. The [initial LAS review baseline](LAS_REVIEW.md) is independently
 tested without a paid model key. No model key grants tool authority.
 
 ## Persistence, containers and scaling
 
-Geowiz holds HTTP session state and writes findings/artifacts. It is not
-stateless infrastructure. Multiple clients/replicas require #668 isolation,
-declared storage/concurrency and backend review enforcement; a load balancer
-alone supplies none of those.
+Geowiz keeps no HTTP sessions, but it writes findings and reviews to its own private store, so it is not
+stateless. Several clients may use one instance. Several instances need shared storage and
+concurrency rules that this project has not qualified; a load balancer alone supplies neither.
 
 The [reference packaging guide](../../../docs/reference-packages.md) supplies
 the tracked Dockerfile, declared helper archives, clean source builds and required

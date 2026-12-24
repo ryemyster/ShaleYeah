@@ -12,8 +12,8 @@ Portable business records live in the independent
 [`contracts/` package](../contracts/README.md), with matching JSON schemas and
 Python/TypeScript validation.
 
-SDK 0.4.0 has a smaller public API. Existing 0.3.0 consumers should read the
-[breaking API migration guide](MIGRATION.md) before changing versions. The
+The current version is 0.5.0. Versions 0.4 and 0.5 each removed parts of the public API, so
+read the [migration guide](MIGRATION.md) before you upgrade. The
 TypeScript SDK, business contracts and Python wheels have separate versions.
 This source change does not publish a package release.
 
@@ -97,9 +97,9 @@ pnpm type-check  # type-only, no emit
 
 ## Configuration
 
-`LLMClient` reads `ANTHROPIC_API_KEY` for model calls. The echo example and
-transport tests need no model key. `MCPServer` uses stdio by default; setting
-`PORT` selects HTTP. SDK 0.4.0 selects MCP 2026-07-28 explicitly for both
+A server's optional model comes from a private [model configuration](../docs/model-providers.md),
+never from a key in the environment. The echo example and transport tests need no model key. `MCPServer` uses stdio by default; setting
+`PORT` selects HTTP. The SDK selects MCP 2026-07-28 explicitly for both
 transports. Each HTTP request has its own protocol instance, bounded execution
 time, body size and concurrency. There is no initialization handshake or
 transport session ID. Older protocol clients receive an explicit rejection;

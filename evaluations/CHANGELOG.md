@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1116: the qualification guide names the SDK option as the code does.
+
 - #1081, breaking: delete `economist_output`, a second name for `employee_output.parse_employee_response`.
 
 - #1076: `reservoir.forecast_accuracy` requires that a modeled volume of several wells says that it is an average per well.

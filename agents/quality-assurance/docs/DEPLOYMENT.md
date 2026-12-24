@@ -8,7 +8,9 @@ portable evaluation verifier; it does not install the employee brain.
 
 For local development use `uv sync --locked` and `agents-cli run` from the employee
 package. Configure `QA_EMPLOYEE_MODEL_CONFIG_FILE`, `QA_SERVER_MCP_URL` and
-`QA_SERVER_MCP_ACCESS_TOKEN_FILE` as described in the README. The host opens
+`QA_SERVER_MCP_ACCESS_TOKEN_FILE` as described in the README. Optional
+`QA_EMPLOYEE_EVENT_CONFIG_FILE` names the private settings for
+[employee events](../../../docs/employee-events.md). The host opens
 `QARuntime` with its own `ContextCatalog`, model configuration and backend adapter.
 A local operator, compatible external agent or another deployment can use the
 same server tools over MCP.

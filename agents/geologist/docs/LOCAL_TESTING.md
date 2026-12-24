@@ -34,7 +34,7 @@ Geowiz now requires configured MCP credentials/scopes. Start its
 [private HTTP launcher](../../../servers/geowiz/docs/HTTP_ACCESS.md) and run the
 generic-client boundary test there. Use the launcher's private credential file
 for `GEOWIZ_MCP_ACCESS_TOKEN_FILE`; model credentials are separate. The sample
-policy grants only the quality read, whose current metrics are fixed.
+policy grants only the quality read, which reports what it observed in the file.
 
 For a no-model interoperability control, after the builds, run from repo root:
 
@@ -142,7 +142,7 @@ work products, source or authority observations. The host must bind those inputs
 The [qualification gate](../../../evaluations/docs/qualification.md) requires
 approved profiles, complete cases and frozen baseline comparisons before a
 protected save can be approved or continued. Source/context/review controls run
-in CI; full independent package/container qualification remains #674. No fixture
+in CI, and so do the independent [packages and containers](../../../docs/reference-packages.md). No fixture
 or judge score supplies human authority or decides an investment.
 
 ## Reference qualification

@@ -211,7 +211,7 @@ suites and isolated installation. `pnpm check:isolation` builds an npm archive a
 Python wheel, installs each into a temporary outside consumer and validates a
 record there. It does not deploy an employee or certify professional performance.
 The isolation script requires bash on Linux/macOS. Native Windows packaging
-verification remains part of #578/#674's support and extraction work.
+is not verified.
 
 The implementations use [Ajv's 2020-12 validator](https://ajv.js.org/json-schema.html)
 and [Python jsonschema with format checks](https://python-jsonschema.readthedocs.io/en/stable/validate/);

@@ -37,6 +37,8 @@ Set `REPORTER_MODEL_CONFIG_FILE` to the private BYO model configuration and
 `REPORTER_MCP_URL` for an external compatible service. The default local address
 is `http://127.0.0.1:3009/mcp`; a missing credential fails closed. Providers are
 explicit profiles, with separate agent, synthesis and optional judge ownership.
+Optional `REPORTER_EVENT_CONFIG_FILE` names the private settings for
+[employee events](../../docs/employee-events.md).
 See [provider setup](../../docs/model-providers.md) and
 [integration](docs/INTEGRATION.md).
 
