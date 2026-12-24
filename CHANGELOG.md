@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Economist remembers (#869):** scenarios that your reviewer approved can help in later tasks of the same asset, and disappear when the right to a source ends. It is off until you set it up.
+
 - **The Economist explains its work in plain language (#868):** three skills cover checking a scenario's basis, comparing scenarios and submitting work. It says why a result is unavailable or an input is blocked, and never treats a published price as your price deck.
 
 - **Submit work at any point of a conversation (#868):** the Reservoir Engineer could submit a forecast only in its first answer. Later attempts were refused with `context_binding_mismatch`.

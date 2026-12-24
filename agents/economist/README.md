@@ -102,6 +102,22 @@ Attached tools can only read. The Economist names the server as the origin of wh
 as a cash flow, price, cost, tax, ownership share or discount rate of a scenario, or in place of Econobot's NPV,
 IRR or payback. Econobot stays the only source of financial evidence and the only way to record a scenario.
 
+### Let it remember approved scenarios
+
+It is off until you set it up, and a person decides what is kept. That person is an **enrolled economist or
+financial reviewer**: a reviewer in Econobot's review configuration and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `ECONOMIST_MEMORY_CONFIG_FILE` for the service, and
+follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use Econobot's,
+with `ECONOBOT_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered scenario helps with a question in a later task of the same asset. It never replaces the current
+task's sources or prices, and the reviewer sees which ones were used.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,200 bytes. The steps are three skills, and one is read only

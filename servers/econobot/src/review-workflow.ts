@@ -6,6 +6,7 @@ import {
 	parseEmployeeReviewPolicy,
 	ReviewError,
 	type ReviewRoleAdapter,
+	recalledOwnFindings,
 	reviewJson,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
@@ -45,7 +46,7 @@ export const economicReviewAdapter: ReviewRoleAdapter = {
 	sourceId: (candidate) => (economicCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
 	validateContext: (context, work) => {
 		// Skills and earlier turns may be part of the context. Its evidence and its draft must be exactly this work.
-		if (context.sharedKnowledge.length || !bindsExactWork(context, work))
+		if (!recalledOwnFindings(context, work) || !bindsExactWork(context, work))
 			throw new ReviewError("context_binding_mismatch");
 	},
 };
