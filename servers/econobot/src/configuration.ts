@@ -4,10 +4,11 @@ import { createConnectorRuntime, operatorFileTransport, standardFormats, staticK
 import { validateConnectorConfiguration, validateContract } from "@shaleyeah/contracts";
 import {
 	bindMCPEvents,
-	createQualificationGuard,
 	localBindingFields,
+	localReviewOptions,
 	openLocalRecords,
 	readPrivateJson,
+	reviewFiles,
 	reviewJson,
 	sourceAccessEvents,
 } from "@shaleyeah/sdk";
@@ -44,7 +45,7 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 			initial.directory,
 			initial.auditFile,
 			...initial.sensitiveFiles,
-			...(initial.review?.qualificationConfigFile ? [initial.review.qualificationConfigFile] : []),
+			...Object.values(reviewFiles(initial.review) ?? {}).filter((name) => name !== null),
 		].every(path.isAbsolute) ||
 		path.dirname(initial.auditFile) !== initial.directory
 	)
@@ -74,8 +75,7 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 			reviewJson(value.correlation) !== reviewJson(initial.correlation) ||
 			reviewJson(value.localOperator) !== reviewJson(initial.localOperator) ||
 			reviewJson(stableConnector(connector)) !== reviewJson(stableConnector(initialConnector)) ||
-			Boolean(value.review) !== Boolean(initial.review) ||
-			value.review?.qualificationConfigFile !== initial.review?.qualificationConfigFile
+			reviewJson(reviewFiles(value.review)) !== reviewJson(reviewFiles(initial.review))
 		)
 			throw new EconomicScenarioError("configuration_changed");
 		if (
@@ -157,12 +157,9 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 		if (initial.review)
 			workflow = new EconomicScenarioWorkflow(path.join(initial.directory, "review"), {
 				service,
-				currentPolicy: async () => (await current()).review!.policy,
+				...localReviewOptions(initial.review, current),
 				contentGuard,
 				clock: options.clock,
-				qualificationGuard: initial.review.qualificationConfigFile
-					? createQualificationGuard(initial.review.qualificationConfigFile)
-					: undefined,
 			});
 		return {
 			service,

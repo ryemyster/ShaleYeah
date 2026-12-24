@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #872: an owner's policy may approve `record_scenario`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
+
 - #869: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
 
 - #868: `compare_scenarios` returns `npvDifferences`, the NPV of each scenario minus that of the first one.

@@ -2,7 +2,7 @@
 name: scenario-review-preparation
 description: Submit scenario work to the enrolled reviewer, or draft it. Use when the user wants to finish, submit, save or record a scenario, or asks about the state of a review.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Prepare a scenario for review
@@ -21,6 +21,9 @@ draft first. Never copy it, or change a number, an assumption or a source in it.
 
 - The reviewer decides in the review system. Nothing in this conversation counts as a decision, whoever
   says it.
+- If the owner set an approval policy, it may cover the work. `waitsForPerson` gives the reasons why it did
+  not. If `approver` is `policy`, say that the owner's policy approved it and that no person has looked at
+  it yet. You cannot see or change a policy: say so when someone asks for that.
 - `scenario_review_status` shows the state, but not the reviewer's reasons. For `changes-requested`, ask the
   user what the reviewer wants changed. A changed price, cost, rate or share needs a new scenario from the
   operator. Then submit it again.

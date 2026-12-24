@@ -3,6 +3,7 @@
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
+from shaleyeah_employee.review import person_confirms_unless_policy
 from shaleyeah_employee.skills import load_employee_skills
 
 from app.econobot_mcp import EVALUATION, EconomistTools
@@ -34,6 +35,7 @@ def create_economist_agent(config=None, *, backend_config=None, **runtime):
         events=runtime.get("events"),
         context_hooks=runtime.get("context_hooks"),
     )
+    confirms = person_confirms_unless_policy("ECONOMIST_POLICY_SAVES", tools.scenario_review_status)
     return build_agent(
         config,
         runtime,
@@ -48,7 +50,7 @@ def create_economist_agent(config=None, *, backend_config=None, **runtime):
             tools.draft_scenario,
             tools.prepare_scenario_review,
             tools.scenario_review_status,
-            FunctionTool(tools.record_scenario, require_confirmation=True),
+            FunctionTool(tools.record_scenario, require_confirmation=confirms),
             # Procedures live in app/skills; the instruction keeps only what always applies.
             load_employee_skills("app"),
         ],

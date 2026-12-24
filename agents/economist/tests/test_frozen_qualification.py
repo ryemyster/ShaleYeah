@@ -19,7 +19,7 @@ async def test_frozen_financial_counterexamples_remain_provisional_and_cover_eve
     spec.loader.exec_module(module)
     decision, bundle, policy = await module.frozen_run()
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 16
+    assert len(decision["cases"]) == 17
     assert decision["professionalAcceptance"] is decision["promotionAllowed"] is False
     assert bundle["profile"]["roleId"] == policy["roleId"] == "economist"
     assert {c["status"] for c in decision["cases"]} == {"passed", "blocked"}

@@ -1,8 +1,10 @@
 import type { EmployeeEventContext, EventProducer } from "@shaleyeah/contracts/events";
 import { z } from "zod";
+import { autonomyConfigSchema, createAutonomyOptions } from "./autonomy-options.js";
 import { createJsonlSink, EventEmitter } from "./events.js";
 import { createFileModelCredentialResolver } from "./model-provider.js";
 import { preparePrivateDirectory } from "./private-json.js";
+import { createQualificationGuard } from "./qualification.js";
 
 const file = z.string().min(1).max(4096);
 /** An account of this machine that the operator enrolled, and who it is. */
@@ -26,10 +28,37 @@ export const localBindingFields = {
 	sensitiveFiles: z.array(file).max(32),
 	maxSourceAgeSeconds: z.number().int().min(1).max(31536000),
 	review: z
-		.object({ policy: z.unknown(), localReviewer: person, qualificationConfigFile: file.optional() })
+		.object({
+			policy: z.unknown(),
+			localReviewer: person,
+			qualificationConfigFile: file.optional(),
+			autonomy: autonomyConfigSchema.optional(),
+		})
 		.strict()
 		.optional(),
 };
+
+/** The files behind a review, which may not change while a server runs. Who owns the approval policies may
+ * change, as the policy itself may. */
+export function reviewFiles(review: z.infer<typeof localBindingFields.review>) {
+	if (!review) return null;
+	const { qualificationConfigFile = null, autonomy } = review;
+	const { stopFile = null, scorecardConfigFile = null, notifyFile = null } = autonomy ?? {};
+	return { qualificationConfigFile, stopFile, scorecardConfigFile, notifyFile };
+}
+
+/** What the review of a locally run server takes from its private configuration. `current` reads it again, so
+ * that a changed policy or owner counts at once. */
+export function localReviewOptions<Review extends NonNullable<z.infer<typeof localBindingFields.review>>>(
+	{ autonomy, qualificationConfigFile }: Review,
+	current: () => Promise<{ review?: Review }>,
+) {
+	return {
+		autonomy: createAutonomyOptions(autonomy, async () => (await current()).review?.autonomy?.ownerIds ?? []),
+		currentPolicy: async () => (await current()).review?.policy,
+		qualificationGuard: qualificationConfigFile ? createQualificationGuard(qualificationConfigFile) : undefined,
+	};
+}
 
 export interface LocalRecordOptions {
 	directory: string;
