@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #869: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
 - #868: `compare_scenarios` returns `npvDifferences`, the NPV of each scenario minus that of the first one.
 
 - #868: the check that a review holds exactly the drafted work comes from the SDK. Nothing changes for callers.
