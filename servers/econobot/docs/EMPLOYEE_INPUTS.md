@@ -66,6 +66,8 @@ review. No binding offer, capital commitment or external publication is exposed.
 
 Operator CSV and licensed exports use the installed file connector. Public and
 internal systems can supply the same source contract through installed adapters.
+To compare a scenario with published prices or federal royalties, [import published
+data](PUBLIC_DATA.md) and add the table to the inputs of the task.
 
 PHDwin's [economic calculation guide](https://www.phdwin.com/wp-content/uploads/2017/03/Economics-Basics.pdf)
 and [report guide](https://support.phdwin.com/documentation/running-reports/)

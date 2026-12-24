@@ -60,7 +60,8 @@ explicit unavailable state on failure. The default CLI does not enable it.
 For source-backed employee work, set `ECONOBOT_CONFIG_FILE` to an owner-only
 operator binding. It selects the exact task, seven financial source exports,
 scenario definitions, current read/export rights and a separate enrolled reviewer.
-See [financial inputs](docs/EMPLOYEE_INPUTS.md). Source identities are checked
+See [financial inputs](docs/EMPLOYEE_INPUTS.md). To cite published prices or federal
+royalties next to a scenario, [import public data](docs/PUBLIC_DATA.md). Source identities are checked
 against actual authorized bytes; missing or changed basis blocks the scenario.
 
 Configured tools add `read_scenario_inputs`, paginated `read_scenario_source`,

@@ -259,6 +259,10 @@ Check first whether configuration is enough: a new folder, source or unit needs 
 You do not write any of the access checks, hashing, auditing or token storage. Keep SDK
 objects, sessions and credentials out of errors and results.
 
+**To test a server that imports published files,** `@shaleyeah/connectors/rehearsal` has
+`openPublisher`, an HTTPS site on loopback, and `publisherConfiguration`, a connector
+configuration that reads it. They need `openssl`.
+
 Credentials come from `resolveCredential`. The SDK's `connectorCredentialResolver`
 supplies one that resolves only as the source's own employee; see
 [credentials](../docs/credentials.md). A signed-in credential is kept in memory for one
