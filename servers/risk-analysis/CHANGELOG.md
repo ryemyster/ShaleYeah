@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1119: the documents and `.env.example` name the import settings, past events and policies.
+
 - #1082, breaking: risk results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used and the `test:coverage` alias.
 
 - #882: an owner's policy may approve `record_risk_assessment`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).

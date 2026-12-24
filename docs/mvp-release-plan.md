@@ -330,6 +330,24 @@ Still open: a live run with a real model and a named economist's judgment
 a first fetch from EIA by the importer itself ([#1112](https://github.com/ryemyster/ShaleYeah/issues/1112)), and a
 scorecard baseline, which needs real decisions.
 
+### Risk Analyst (milestone 11)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#874](https://github.com/ryemyster/ShaleYeah/issues/874) | Sources through the shared connector runtime | [Inputs](../servers/risk-analysis/docs/INPUTS.md) |
+| [#875](https://github.com/ryemyster/ShaleYeah/issues/875) | Published tables of past events, such as USGS earthquakes | [Past events](../servers/risk-analysis/docs/PUBLIC_DATA.md) |
+| [#876](https://github.com/ryemyster/ShaleYeah/issues/876) | Any qualified model, with managed keys | [Choose your model](../agents/risk-analyst/README.md#choose-your-model) |
+| [#877](https://github.com/ryemyster/ShaleYeah/issues/877) | Its own service for chat clients and applications | [Talk to it](../agents/risk-analyst/README.md#talk-to-it) |
+| [#999](https://github.com/ryemyster/ShaleYeah/issues/999) | The owner's own MCP servers | [Give it more tools](../agents/risk-analyst/README.md#give-it-more-tools) |
+| [#878](https://github.com/ryemyster/ShaleYeah/issues/878) | Procedures as skills | [What it knows how to do](../agents/risk-analyst/README.md#what-it-knows-how-to-do) |
+| [#879](https://github.com/ryemyster/ShaleYeah/issues/879) | Memory of approved appraisals, with [#880](https://github.com/ryemyster/ShaleYeah/issues/880) scorecards and [#881](https://github.com/ryemyster/ShaleYeah/issues/881) lessons | [Remember](../agents/risk-analyst/README.md#let-it-remember-approved-appraisals) |
+| [#882](https://github.com/ryemyster/ShaleYeah/issues/882) | Owner's policies for private appraisals | [Autonomy](../servers/risk-analysis/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named risk owner's judgment
+([#883](https://github.com/ryemyster/ShaleYeah/issues/883), with this [checklist](../agents/risk-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#hazards-and-incidents), and a scorecard baseline, which
+needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

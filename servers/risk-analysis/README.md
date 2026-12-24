@@ -21,14 +21,14 @@ Set `RISK_ANALYSIS_CONFIG_FILE` to an owner-only private binding with the task, 
 ## Tools
 | Tool | Purpose |
 | --- | --- |
-| `read_risk_inputs` | Discover permitted register, policy, scenario models and exact source identities |
+| `read_risk_inputs` | Discover permitted register, policy, scenario models, past events and exact source identities |
 | `read_risk_source` | Read bounded source detail |
 | `get_context_source_metadata` | Revalidate source access without returning text |
 | `calculate_risk` | Calculate one exact joint model |
-| `compare_risk_scenarios` | Compare explicit model revisions |
+| `compare_risk_scenarios` | Compare several models: key figures, differences and exceeded limits |
 | `draft_risk` | Derive canonical unreviewed work and risk packet |
 | `prepare_review` | Persist the exact proposed review revision |
 | `get_review_status` | Read its durable scoped checkpoint |
-| `record_risk_assessment` | Record the currently qualified human-approved private appraisal once |
+| `record_risk_assessment` | Record the currently qualified and approved private appraisal once |
 
-Human inspection and decisions are separate API/CLI operations. The employee cannot approve, relax policy, choose a write path, certify compliance or commit capital. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).
+Human inspection and decisions are separate API/CLI operations. An owner's [policy](docs/AUTONOMY.md) may approve routine appraisals; it is off by default. The employee cannot approve, relax policy, choose a write path, certify compliance or commit capital. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).
