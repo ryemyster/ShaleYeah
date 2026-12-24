@@ -11,7 +11,7 @@ There are two ways in. Both use the same rules, records and audit:
 | MCP at `/mcp` | Any chat client that supports MCP protocol `2026-07-28` over HTTP |
 | HTTP at `/v1` | In-house applications and scripts, with live progress |
 
-The Geologist is the first employee to use it. The others join in their own milestones: a role package
+The Geologist and the Reservoir Engineer use it. The others join in their own milestones: a role package
 calls [`launch`](../README.md#build-an-employee) and needs no launcher of its own.
 
 ## What it does and does not do
@@ -65,6 +65,12 @@ You need three private files, each owned by you with permissions `0600`. The Geo
    GEOWIZ_MCP_ACCESS_TOKEN_FILE=/absolute/private/mcp-token \
    uv run --locked python -m app.service
    ```
+
+   Set `…_EVENT_CONFIG_FILE` too if the tool server requires correlated events, as Curve-smith does. The file
+   names one task, and a turn of another task is refused with `scope_mismatch`.
+
+   If the assignment lists `inputs`, the employee gets them from its tool server before the first answer. An
+   input that the server refuses ends the turn with `missing_input`.
 
 5. **Ask something** with the reference client:
 
@@ -150,6 +156,12 @@ An answer disappears from a turn if the right to its evidence is withdrawn or ex
 
 One task runs one turn at a time (`409 turn_in_progress`), and one service runs eight at once
 (`429 service_busy`). A message has at most 16,000 characters, and a turn at most ten minutes.
+
+## Test a role's service
+
+`service.rehearsal.Rehearsal` writes the private files for one task and one person, and
+[`scripted_models`](../README.md) stands in for the model. A role's tests then need only its questions and
+answers.
 
 ## Build your own host
 

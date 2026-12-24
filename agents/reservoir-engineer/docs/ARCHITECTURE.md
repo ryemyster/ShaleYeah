@@ -8,7 +8,7 @@ coordinator are required.
 `app/agent.py` owns instructions and tool exposure. `curve_smith_mcp.py` maps
 task/source/forecast identifiers to MCP. `context_runtime.py` binds
 the role to the installed employee runtime, which keeps source, work and
-pending-review references. `evaluation.py` grades actual final output against trusted backend
+pending-review references. `service.py` starts it with the shared launcher. `evaluation.py` grades actual final output against trusted backend
 observations and independent frozen references.
 
 The MCP backend owns source mapping, fixed-b calculations, exact human review

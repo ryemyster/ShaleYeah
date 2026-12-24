@@ -84,7 +84,8 @@ A role package holds what is about its role. `agent` and `service.launcher` do t
 | `launch(runtime)` | The [service](docs/SERVICE.md) |
 
 `settings="GEOLOGIST"` makes the host's files `GEOLOGIST_MODEL_CONFIG_FILE`, and likewise `EVENT`,
-`CREDENTIAL`, `SERVICE`, `TOOLS` and `MEMORY`. `server="GEOWIZ"` names the tool server's variables, such as
+`CREDENTIAL`, `SERVICE`, `TOOLS` and `MEMORY`. If tasks of the role name their inputs, `source_tool` is the
+server's tool that confirms one. `server="GEOWIZ"` names the tool server's variables, such as
 `GEOWIZ_MCP_ACCESS_TOKEN_REF`. A missing, unsafe or ambiguous setting stops startup.
 
 The [Geologist](../../agents/geologist/app/agent.py) is the example.

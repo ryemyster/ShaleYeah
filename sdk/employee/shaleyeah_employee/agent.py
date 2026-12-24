@@ -18,7 +18,7 @@ from google.adk.agents import Agent
 from google.adk.models import LlmRequest
 from google.genai import types
 from shaleyeah_contracts import validate_contract
-from shaleyeah_mcp import MCPClientConfig, MCPClientError, missing_credential
+from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool, missing_credential
 from shaleyeah_mcp.events import load_jsonl_emitter
 
 from .context import ContextError
@@ -127,6 +127,8 @@ class EmployeeRole:
     supervisor: Callable[[MCPClientConfig], EmployeeReviewSupervisor]
     attached_rules: str
     """What a tool that the owner attached must never do for this role."""
+    source_tool: str | None = None
+    """The server's tool that confirms one source of the task, if tasks of this role name their inputs."""
 
     def file(self, purpose: str) -> str | None:
         """The private file that the host set for one purpose, such as `MODEL` or `TOOLS`."""
@@ -178,6 +180,10 @@ class RoleRuntime(EmployeeRuntime):
     async def open(cls, catalog, config, *, backend_config=None, tool_bindings=None, memory=None, **native):
         """`native` is passed on: resolve_credential, adapter_factory and events."""
         role = cls.role
+        events = native.get("events")
+        if events is not None and events.context["scope"] != catalog.scope:
+            # A record under another task's name would be worse than no answer.
+            raise ContextError("scope_mismatch")
         backend = backend_config or role.backend()
         if memory is not None:
             catalog.use_memory(memory)
@@ -187,7 +193,7 @@ class RoleRuntime(EmployeeRuntime):
             hooks, events = options["context_hooks"], options["events"]
             return attach_tools(created, tool_bindings, hooks, events, role.attached_rules)
 
-        return await super().open(
+        runtime = await super().open(
             catalog,
             config,
             agent_factory=agent,
@@ -198,6 +204,32 @@ class RoleRuntime(EmployeeRuntime):
             credential_guard=None if backend.credential is missing_credential else backend.credential,
             **native,
         )
+        runtime._emitter = events
+        return runtime
+
+    async def load_inputs(self):
+        """Get the inputs that the task names and that are not here yet, from the role's own server.
+
+        Without them the task is blocked, and a model could not help. An input that the server
+        refuses stays missing, so the turn ends with `missing_input`.
+        """
+        if self.role.source_tool is None:
+            return
+        for wanted in (await self.catalog._task())["inputs"]:
+            if self.catalog._head(wanted["id"]) is not None:
+                continue
+            reference = {name: wanted[name] for name in ("id", "revision")}
+            events = {"events": self._emitter} if self._emitter is not None else {}
+            result = await call_tool(
+                self._backend, self.role.source_tool, {"sourceRef": reference, "operation": "read"}, **events
+            )
+            analysis = (result.get("structuredContent") or {}).get("analysis") or {}
+            source = analysis.get("sourceArtifact")
+            if result.get("isError") or source is None:
+                continue
+            if any(source["artifact"][name] != reference[name] for name in reference):
+                raise ContextError("revision_mismatch")
+            await self.catalog.put_source(source, expected=None)
 
     async def _checkpoint(self, **changes):
         """Replace parts of the task's current state, and keep the rest as it is."""

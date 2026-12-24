@@ -6,7 +6,7 @@ requires-python = ">=3.11,<3.14"
 license = "Apache-2.0"
 dependencies = [
   "shaleyeah-contracts==0.3.0", "shaleyeah-evaluations==0.3.0",
-  "shaleyeah-mcp-client==0.3.0", "shaleyeah-employee-runtime[adk]==0.1.0",
+  "shaleyeah-mcp-client==0.3.0", "shaleyeah-employee-runtime[adk,service]==0.1.0",
   "httpx==0.28.1",
 ]
 

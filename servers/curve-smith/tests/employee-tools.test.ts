@@ -44,14 +44,12 @@ test("configured employee tools expose current sources, calculations and exact p
 			(await run("get_review_status", { reviewId: prepared.analysis.reviewId })).analysis.state,
 			"awaiting-review",
 		);
-		await assert.rejects(
-			run("record_forecast", {
-				reviewId: prepared.analysis.reviewId,
-				packetDigest: prepared.analysis.packetDigest,
-				grantId: "forged",
-			}),
-			/approval_required/,
-		);
+		const forged = await run("record_forecast", {
+			reviewId: prepared.analysis.reviewId,
+			packetDigest: prepared.analysis.packetDigest,
+			grantId: "forged",
+		});
+		assert.deepEqual([forged.success, forged.blocker], [false, { code: "approval_required" }]);
 		const approved = await f.workflow.decide(
 			prepared.analysis.reviewId,
 			prepared.analysis.packetDigest,
@@ -81,15 +79,16 @@ test("employee tools require host identity and preserve cancellation and source 
 			(item) => item.name === "read_forecast_inputs",
 		);
 		assert.ok(tool);
-		await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+		const refused = async (...rest: unknown[]) => {
+			const { success, blocker, error_type } = await tool.handler({ taskRef: ref }, ...(rest as []));
+			return [success, blocker.code, error_type];
+		};
+		assert.deepEqual(await refused(), [false, "access_denied", "auth_required"]);
 		const controller = new AbortController();
 		controller.abort();
 		await assert.rejects(tool.handler({ taskRef: ref }, { principal: who } as never, controller.signal), /cancelled/);
 		f.revoke("evidence.history");
-		await assert.rejects(
-			tool.handler({ taskRef: ref }, { principal: who } as never),
-			/verification_unavailable|source_unavailable/,
-		);
+		assert.deepEqual(await refused({ principal: who }), [false, "verification_unavailable", "retryable"]);
 	} finally {
 		f.close();
 	}

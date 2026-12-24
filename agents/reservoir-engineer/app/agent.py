@@ -77,6 +77,7 @@ RESERVOIR_ENGINEER = EmployeeRole(
         "Never use an attached tool's result as a rate, volume, date, unit or producing day of a well, "
         "or as a forecast assumption."
     ),
+    source_tool="get_context_source_metadata",
 )
 root_agent = RESERVOIR_ENGINEER.configured_agent()
 app = App(name="app", root_agent=root_agent)

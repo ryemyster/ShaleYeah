@@ -433,6 +433,9 @@ class EmployeeRuntime:
         except (ContextError, ModelProviderError, MCPClientError) as error:
             return {**reply, "code": error.code}
 
+    async def load_inputs(self):
+        """Get what the task needs before a model is asked. A role that has something to load extends this."""
+
     async def _turn(self, text, on_progress=None):
         if self._running:
             raise ContextError("writer_unavailable")
@@ -443,6 +446,7 @@ class EmployeeRuntime:
             await self.catalog._authorize("assemble")
             if not isinstance(text, str) or not text.strip():
                 raise ContextError("invalid_contract")
+            await self.load_inputs()
             session = await self.sessions.get_session(
                 app_name=self.app_name, user_id=self.user_id, session_id=self.session_id
             )
