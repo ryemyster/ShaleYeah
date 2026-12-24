@@ -6,13 +6,20 @@ shows that those files are enough.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import socket
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from secrets import token_urlsafe
 from typing import Any
+
+import mcp_types
+import uvicorn
+from mcp.server.lowlevel import Server
+from shaleyeah_mcp import MCPClientConfig, describe_tools, tool_digest
 
 from .conversations import Caller, EmployeeService
 
@@ -80,3 +87,64 @@ class Rehearsal:
         caller = Caller(self.person)
         turn = await service.send(caller, self.task_id, text)
         return await service.wait(caller, self.task_id, turn["turnId"], 30)
+
+
+class OwnerServer:
+    """An MCP server that an owner already runs, with one read-only tool, on this machine."""
+
+    def __init__(self, name: str, tool: str, answer: Callable[[dict[str, Any]], dict[str, Any]]):
+        self.name, self.tool, self.answer = name, tool, answer
+        self.token, self.calls = token_urlsafe(32), []
+        self.description = f"Look something up in {name}"
+        self.url = ""
+
+    @contextlib.asynccontextmanager
+    async def running(self) -> AsyncIterator[OwnerServer]:
+        async def listed(ctx: Any, params: Any) -> mcp_types.ListToolsResult:
+            schema = {"type": "object", "properties": {"query": {"type": "string"}},
+                      "required": ["query"], "additionalProperties": False}
+            tool = mcp_types.Tool(name=self.tool, description=self.description, input_schema=schema)
+            return mcp_types.ListToolsResult(tools=[tool])
+
+        async def called(ctx: Any, params: Any) -> mcp_types.CallToolResult:
+            self.calls.append((params.arguments, ctx.request.headers["authorization"]))
+            return mcp_types.CallToolResult(content=[], structured_content=self.answer(params.arguments))
+
+        server = Server(self.name, version="1", on_list_tools=listed, on_call_tool=called)
+        application = server.streamable_http_app(json_response=True, stateless_http=True)
+        port = free_port()
+        self.url = f"http://127.0.0.1:{port}/mcp"
+        config = uvicorn.Config(application, host="127.0.0.1", port=port, log_level="error")
+        running = uvicorn.Server(config)
+        job = asyncio.create_task(running.serve())
+        while not running.started:
+            await asyncio.sleep(0.01)
+        try:
+            yield self
+        finally:
+            running.should_exit = True
+            await job
+
+    async def attachment(self, root: Path, alias: str, **changes: Any) -> dict[str, Any]:
+        """The entry that an owner writes after looking at the tool. Needs the server to run."""
+        connection = MCPClientConfig(endpoint=self.url, credential=self._token, allow_loopback_http=True)
+        (tool,) = await describe_tools(connection)
+        qualification = {"id": f"review.{alias}", "revision": "r1", "expiresAt": soon()}
+        return {
+            "alias": alias, "endpoint": self.url, "profile": "mcp-2026-07-28-http-bearer",
+            "credentialRef": "file:" + private_file(root / f"{alias}-token", self.token),
+            "enabled": True, "required": False, "expiresAt": soon(), "taskIds": None,
+            "limits": {"timeoutSeconds": 10, "maxCallsPerTurn": 4, "maxResultBytes": 4096},
+            "tools": [{"name": tool.name, "digest": tool_digest(tool), "effect": "read",
+                       "qualification": qualification}],
+            **changes,
+        }
+
+    async def _token(self) -> str:
+        return self.token
+
+
+def attachments(root: Path, owner: Mapping[str, str], *entries: dict[str, Any]) -> str:
+    """Write the owner's list of attached servers and return its file."""
+    value = {"version": "0.1.0", "revision": "r1", "owner": dict(owner), "servers": list(entries)}
+    return private_file(root / "tools.json", value)
