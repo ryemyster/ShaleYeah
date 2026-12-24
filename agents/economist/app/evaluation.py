@@ -5,8 +5,12 @@ import json
 
 from google.adk.agents import LlmAgent
 from shaleyeah_evaluations import EvaluationError
-from shaleyeah_evaluations.economist_output import parse_response
+from shaleyeah_evaluations.employee_output import parse_employee_response
 from shaleyeah_evaluations.runner import run_case
+
+
+def parse_response(response):
+    return parse_employee_response(response, "scenario")
 
 
 def observe_economist(

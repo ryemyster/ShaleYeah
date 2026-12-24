@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Economist cleaned up (#1081):** a tool that did nothing, unused exports, a second copy of each source record and notes from October are gone.
+
 - **Approval policies for scenarios (#872):** the owner can let a policy approve routine private scenarios of the Economist, with limits, a daily maximum and a stop switch. It is off by default. Capital, offers and bids always stay with people.
 
 - **The Economist learns from corrections (#871):** the same correction on two tasks becomes a proposed lesson. It counts only after your reviewer approves it, and it can never give authority.

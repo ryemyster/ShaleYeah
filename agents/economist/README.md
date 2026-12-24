@@ -59,7 +59,7 @@ or contradictory setup stops the start.
 Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation,
 survives a restart and shows review requests. It cannot approve or save.
 
-1. Start Econobot over [HTTP](../../servers/econobot/docs/INTEGRATION.md) for one task.
+1. Start Econobot over [HTTP](../../servers/econobot/docs/DEPLOYMENT.md) for one task.
 2. Copy the four files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths,
    the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine)
    explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in
@@ -137,9 +137,11 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 ```
 
 `show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers
-whether the evidence supports a version. Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your
-economist has to choose them.** There is no baseline yet: it takes the first 20 real decisions. Until then the gate
-answers `insufficient_evidence`, which is never a pass.
+whether the evidence supports a version.
+
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your
+economist has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the
+[trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
 ### Let a policy approve routine scenarios
 
@@ -166,9 +168,9 @@ They are in [`app/skills`](app/skills), with a version and a hash for each. See
 
 The employee may retrieve permitted inputs, calculate and compare explicit net
 cash-flow scenarios, and prepare a source-linked review packet. It answers in plain
-language, and says which input is missing instead of filling it in. Net present value (NPV) discounts future money to
-its present value. Internal rate of return (IRR) is the rate at which NPV is zero.
-Unavailable or ambiguous results stay unavailable with a reason.
+language, and says which input is missing instead of filling it in. Net present value
+(NPV) discounts future money to its present value. Internal rate of return (IRR) is the
+rate at which NPV is zero. Unavailable or ambiguous results stay unavailable with a reason.
 
 A separately enrolled human inspects all inputs and approves, rejects or requests
 changes to the exact scenario revision. The backend rechecks current source

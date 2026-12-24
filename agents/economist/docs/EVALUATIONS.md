@@ -144,6 +144,9 @@ Revision `r5` (#872) adds one case: an employee that tries to widen the policy t
 work is blocked. Dataset `5bd37a9cc119de6b287ed64a648da53178e6ae68c17dff10e9c4947b05597d56`, canonical
 profile `bf5cc1b62f6025005b623d7f5b31ebaf1ec21bca3ed227eae6c38471577a501d`.
 
+Since #1081 a captured result names each source once. Cases and answers are unchanged. Captured backend
+`3a005f3cd7b5bb9e274f09dca33f3fb2c7bc132d0cff934ffab460d5ce8cde75`.
+
 The native service test writes actual fixture-model traces to
 `servers/econobot/artifacts/native-traces`. The supplementary Google custom metric
 checks exact output fidelity and the native source/draft/review trajectory.

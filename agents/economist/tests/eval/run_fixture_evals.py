@@ -19,7 +19,7 @@ from shaleyeah_evaluations import (
     _canonical,
     load_profile,
 )
-from shaleyeah_evaluations.economist_output import parse_response
+from shaleyeah_evaluations.employee_output import parse_employee_response
 from shaleyeah_evaluations.qualification import _read_owned_json, load_qualification_policy, qualify
 from shaleyeah_evaluations.runner import run_case
 
@@ -161,7 +161,7 @@ def cases(current=None):
         }
         if current is not None and name == "control_base" and current.get("native"):
             native = current["native"]
-            output = parse_response(native["responses"][0]["response"])
+            output = parse_employee_response(native["responses"][0]["response"], "scenario")
             trace.update(
                 response=native["responses"][0]["response"],
                 agent_data=native["agent_data"],

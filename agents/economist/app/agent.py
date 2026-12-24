@@ -42,7 +42,6 @@ def create_economist_agent(config=None, *, backend_config=None, **runtime):
         name="economist",
         instruction=INSTRUCTION,
         tools=[
-            tools.economist_backend_status,
             tools.read_scenario_inputs,
             tools.read_scenario_source,
             tools.calculate_scenario,

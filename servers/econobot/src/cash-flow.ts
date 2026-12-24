@@ -13,7 +13,6 @@ export const cashFlowInputSchema = z
 		assumptionRefs: z.array(reference).max(64),
 	})
 	.strict();
-export type CashFlowInput = z.infer<typeof cashFlowInputSchema>;
 type Metric = { status: "available" | "unavailable"; value: number | null; reason?: string };
 type IRRMetric = Metric & { relativeResidual?: number; iterations?: number };
 const unavailable = (reason: string): Metric => ({ status: "unavailable", value: null, reason });

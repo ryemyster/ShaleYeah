@@ -153,6 +153,32 @@ async def submit_draft(
     return result
 
 
+def draft_submitter(
+    call: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
+    draft: tuple[str, tuple[str, ...]],
+    *,
+    evaluation: str,
+    context_hooks: Any | None,
+) -> Callable[[dict[str, Any], str | None], Awaitable[dict[str, Any]]]:
+    """`submit_draft` for one role. `draft` is its drafting tool and the parts that are submitted.
+
+    A role's tools keep this function and not the context itself: ADK copies its tools, and the task's
+    open store cannot be copied.
+    """
+    tool, parts = draft
+
+    async def submit(arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
+        return await submit_draft(
+            call,
+            (tool, arguments, parts),
+            evaluation=evaluation,
+            expected_head=expected_head,
+            context_hooks=context_hooks,
+        )
+
+    return submit
+
+
 def person_confirms_unless_policy(
     setting: str, status: Callable[[str], Awaitable[dict[str, Any]]]
 ) -> Callable[..., Awaitable[bool]]:

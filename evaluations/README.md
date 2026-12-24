@@ -224,7 +224,7 @@ bounds; the profile and an optional judge cannot disable these requirements.
 The [Economist evaluation guide](../agents/economist/docs/EVALUATIONS.md) records
 the provisional starter labels, frozen hashes, benchmark and native-trace limits.
 
-The installed `economist_output.parse_response` contract reads the candidate's
+The installed `employee_output.parse_employee_response` contract reads the candidate's
 actual final text parts. It rejects malformed/mixed/oversized output, duplicate
 keys and nonfinite numbers, and accepts only work/scenario or explicit deferral.
 Both the employee grader and independent tool verifier use this contract without
@@ -242,8 +242,7 @@ Exact current backend work/forecast observations are separate trusted evidence.
 Configurable tolerances cannot waive installed numerical or authority limits.
 
 `employee_output.parse_employee_response` applies the same strict final-text
-contract to `work`/`forecast` or explicit deferral; the existing financial parser
-delegates to it without changing its API. Neither parser imports an employee.
+contract to `work`/`forecast` or explicit deferral. It does not import an employee.
 The [Reservoir evaluation guide](../agents/reservoir-engineer/docs/EVALUATIONS.md)
 records the frozen 21 cases, independent references, hashes and provisional
 research rationale. These fixtures establish no field accuracy or reserves.
