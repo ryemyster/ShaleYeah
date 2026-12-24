@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #895: read one section of the Code of Federal Regulations word for word (`cfrFormat`, `readCfrSection`), from the XML of the US Government Publishing Office. A table, picture, formula or footnote is refused, because text cannot show it in full.
+
 - #865: add `@shaleyeah/connectors/rehearsal`, a publisher's website on loopback for the tests of servers that import published files.
 
 - #855: `delimited` also reads tables without a header row and numbers their columns. Add `readTableRows` for a role that needs the rows themselves. An archive can unpack to 256 MB.

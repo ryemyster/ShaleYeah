@@ -11,7 +11,13 @@ import {
 	TaskSourceService,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { buildLegalMemo, legalProvisionApplicability, legalRefSchema, parseLegalInputs } from "./legal-memo.js";
+import {
+	buildLegalMemo,
+	joinCorpora,
+	legalProvisionApplicability,
+	legalRefSchema,
+	parseLegalInputs,
+} from "./legal-memo.js";
 
 export { legalRefSchema } from "./legal-memo.js";
 
@@ -20,6 +26,8 @@ export type LegalServiceOptions = TaskSourceOptions;
 /** The settings that name the matter, the checklist and the documents. */
 export const references = ["matterSourceRef", "policySourceRef", "corpusSourceRef"] as const;
 type Packet = TaskPacket<(typeof references)[number]>;
+/** The matter, the checklist and the documents, and up to 13 further files of documents, such as regulations. */
+const MAX_SOURCES = 16;
 export class LegalServiceError extends Error {
 	constructor(public readonly code: string) {
 		super(`Legal source work blocked: ${code}`);
@@ -36,6 +44,7 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 	constructor(options: LegalServiceOptions) {
 		super(options, {
 			references,
+			maxSources: MAX_SOURCES,
 			formats: ["json"],
 			scopes: ["legal:read", "source:read"],
 			refuse: (code) => new LegalServiceError(code),
@@ -44,7 +53,11 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
 		const packet = await this.sources.load(reference, who, operation, signal);
 		const content = (name: (typeof references)[number]) => this.sources.json(this.sources.named(packet, name));
-		const inputs = parseLegalInputs(content("matterSourceRef"), content("corpusSourceRef"), content("policySourceRef"));
+		const { matterSourceRef, policySourceRef } = packet.config;
+		const files = packet.snapshots
+			.filter(({ source: { artifact } }) => ![matterSourceRef, policySourceRef].some((ref) => sameRef(artifact, ref)))
+			.map((snapshot) => this.sources.json(snapshot));
+		const inputs = parseLegalInputs(content("matterSourceRef"), joinCorpora(files), content("policySourceRef"));
 		const applicability = legalProvisionApplicability(inputs.matter, inputs.corpus);
 		return {
 			...packet,

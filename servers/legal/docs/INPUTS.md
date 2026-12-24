@@ -26,7 +26,7 @@ The backend derives canonical `work` and `legal`, including all applicability re
 
 Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
 
-`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with exactly three `json` sources in one private folder:
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder:
 
 ```json
 "transport": {
@@ -45,6 +45,8 @@ Every file is read through the [shared connector runtime](../../../connectors/RE
 ```
 
 The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+Documents may come in more than one file. Up to 13 further `json` sources in the form of the corpus are joined with it, each with its own hash and date, for example [federal regulations](PUBLIC_DATA.md). Every document may appear only once.
 
 ## Review
 

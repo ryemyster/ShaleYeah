@@ -19,7 +19,7 @@ Tests exercise actual operator files, source permissions, Unicode citations, dat
 
 ## Configure and run
 
-Set `LEGAL_CONFIG_FILE` to an owner-only private binding with the task, a [connector configuration](docs/INPUTS.md#name-the-three-files) that names the three files and the current grant, secret-scanner references, private audit path and review policy. See [inputs](docs/INPUTS.md) and [integration](docs/INTEGRATION.md).
+Set `LEGAL_CONFIG_FILE` to an owner-only private binding with the task, a [connector configuration](docs/INPUTS.md#name-the-three-files) that names the three files and the current grant, secret-scanner references, private audit path and review policy. See [inputs](docs/INPUTS.md) and [integration](docs/INTEGRATION.md). [Import federal regulations](docs/PUBLIC_DATA.md) fetches their exact text and dates.
 
 `pnpm start` runs the compiled stdio entry. Starting without a binding exposes no analysis tools. An HTTP host must explicitly configure the installed SDK's identity/scope, credential and audit boundaries; setting a port alone grants no access.
 
