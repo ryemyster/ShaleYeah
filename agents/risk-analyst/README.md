@@ -9,7 +9,7 @@ The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
 ## Inputs and output
 The backend accepts three normalized JSON exports: a register with specialist references and severity rationale, a policy defining coverage and limits, and complete joint states with integer probability weights and residual losses. Currency, horizon and dependence are explicit.
 
-The employee returns exactly `{"work": ..., "risk": ...}`, copied from the current successful draft. Missing inputs produce an explicit JSON deferral. Expected loss, weighted-CDF loss quantiles, tail probability, indicator correlations, policy blockers and limitations remain visible. These are conditional calculations from declared assumptions; they do not establish field probabilities or professional risk acceptance.
+The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. Expected loss, weighted-CDF loss quantiles, tail probability, indicator correlations, policy blockers and limitations remain visible. These are conditional calculations from declared assumptions; they do not establish field probabilities or professional risk acceptance.
 
 ## Run and check
 From this directory:
@@ -70,6 +70,17 @@ A host with its own identity and policy services opens `RiskAnalystRuntime` with
 You can attach MCP servers that you already run, for example one with your incident log, and use their tools next to those of Risk Analysis. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `RISK_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
 
 Attached tools can only read. The Risk Analyst names the server as the origin of what it returns. It never uses it as a probability, loss, severity, limit or mitigation status, or in place of Risk Analysis's appraisal. To use such data as evidence, [export it as a source](../../servers/risk-analysis/docs/INPUTS.md#past-events) of the task.
+
+## What it knows how to do
+Its instruction holds what always applies, in about 1,200 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `risk-register-review` | The biggest risks, what supports them, their mitigation, past events, and why an input is blocked |
+| `loss-scenario-review` | Expected loss, quantiles, limits of the policy, stress cases, and which risks occur together |
+| `risk-review-preparation` | Drafting an appraisal and submitting it to the risk owner |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
 
 ## Review and context
 `RiskAnalystRuntime.open` embeds the installed native runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops.

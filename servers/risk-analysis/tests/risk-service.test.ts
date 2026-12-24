@@ -20,6 +20,10 @@ test("all exact sources drive risk work, actual quantities, comparisons and unre
 		comparison.analyses.map((item) => item.summary.expectedLoss),
 		[80, 160],
 	);
+	const [base, stress] = comparison.comparison;
+	assert.deepEqual([base.expectedLoss, stress.expectedLoss, base.minusFirstModel], [80, 160, null]);
+	const minusFirst = { expectedLoss: 80, p10: 0, p50: 0, p90: 200, probabilityLossAtOrAbove: 0.1 };
+	assert.deepEqual(stress.minusFirstModel, minusFirst, "0.1, and not 0.09999999999999998");
 	await assert.rejects(() => f.service.compare(ref, ["joint.fixture", "joint.fixture"], who));
 	await assert.rejects(() => f.service.calculate(ref, { id: "missing", revision: "r1" }, who));
 });
