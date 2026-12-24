@@ -116,6 +116,13 @@ which ones were used. The numbers in the scorecard policy show the format. **You
 and there is no baseline yet: it takes the first 20 real decisions. Until then the gate answers
 `insufficient_evidence`, which is never a pass.
 
+### Let a policy approve routine forecasts
+
+By default, a person approves every forecast. You can write a policy that approves routine ones, with your own
+limits, a daily maximum and a stop switch: [approval policies](../../servers/curve-smith/docs/AUTONOMY.md).
+With `RESERVOIR_ENGINEER_POLICY_SAVES=enabled`, the Reservoir Engineer records such a forecast without a
+pause in the chat. Certifying reserves, field controls and capital always stay with people.
+
 ### How it works
 
 Its instruction holds what always applies, in about 1,000 bytes. The steps are three skills in
@@ -159,7 +166,7 @@ uv build --wheel
 
 The [performance profile](tests/eval/performance_profile.json) configures freshness,
 numerical tolerances and expected tool usage over a hash-bound
-[dataset](tests/eval/datasets/reservoir-performance.json) of 25 cases. Four of them use monthly volumes with
+[dataset](tests/eval/datasets/reservoir-performance.json) of 26 cases. Four of them use monthly volumes with
 shut-in, partial and unreported months. Mandatory numerical,
 source and authority gates cannot be removed or overridden by a model judge.
 The initial synthetic labels are provisional technical controls; they do not

@@ -35,6 +35,9 @@ export const forecastCandidateSchema = z
 export const forecastReviewAdapter: ReviewRoleAdapter = {
 	id: "reservoir",
 	operation: "record_forecast",
+	// A stored forecast is private, commits nothing and can be undone, so the owner may let a policy
+	// approve it (ADR 0005). Certifying reserves or changing a field is no operation of this server.
+	consequence: "private-record",
 	destination: "private-production-forecasts",
 	humanScope: "reservoir:human-review",
 	employeeScopes: ["reservoir:review", "reservoir:forecast"],

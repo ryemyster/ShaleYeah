@@ -243,9 +243,12 @@ class RoleRuntime(EmployeeRuntime):
         await self.catalog.checkpoint(**{**kept, **changes})
 
     async def record_review(self, receipt):
-        """Remember that a review is pending. An approval is never kept here: only the server has it."""
-        pending = isinstance(receipt, dict) and receipt.get("state") == "awaiting-review"
-        if not pending or receipt.get("grantId"):
+        """Remember which review belongs to the task. An approval is never kept here: only the server has it."""
+        given = receipt if isinstance(receipt, dict) else {}
+        pending = given.get("state") == "awaiting-review" and not given.get("grantId")
+        # The owner's policy can approve work the moment it is submitted (ADR 0005).
+        by_policy = given.get("state") == "approved" and given.get("approver") == "policy"
+        if not pending and not by_policy:
             raise ContextError("invalid_review_checkpoint")
         await self._checkpoint(pending_review_refs=[{"id": receipt["reviewId"], "revision": "r1"}])
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #862: with `RESERVOIR_ENGINEER_POLICY_SAVES=enabled`, record a forecast that the owner's policy approved without a pause in the chat. The `forecast-review-preparation` skill is 1.1.0 and says when a policy decided. The profile and dataset are `r3`, with a case in which the employee tries to change its own policy.
+
 - #859, #860, #861: remember approved forecasts, learn from repeated corrections and keep scorecards, with example settings. All are off until they are set up. Behavior is unchanged without them.
 
 - #858: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, authority and supported inputs. The employee answers people in plain language, and with JSON only after a submission. It explains shut-in and missing months. The performance profile is `r2` with dataset `r2`, which adds four cases with monthly volumes.

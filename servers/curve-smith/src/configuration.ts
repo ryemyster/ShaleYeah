@@ -14,7 +14,9 @@ import {
 	validateContract,
 } from "@shaleyeah/contracts";
 import {
+	autonomyConfigSchema,
 	bindMCPEvents,
+	createAutonomyOptions,
 	createQualificationGuard,
 	localBindingFields,
 	openLocalRecords,
@@ -39,6 +41,7 @@ const schema = z
 		basisSourceRef: forecastRefSchema,
 		assumptionsSourceRef: forecastRefSchema,
 		maxObservationAgeSeconds: z.number().int().min(1).max(MAX_OBSERVATION_AGE_SECONDS),
+		review: localBindingFields.review.unwrap().extend({ autonomy: autonomyConfigSchema.optional() }).optional(),
 	})
 	.strict();
 
@@ -55,6 +58,14 @@ async function readBinding(file: string): Promise<Binding> {
 	return { ...settings, task, connectorConfiguration: validateConnectorConfiguration(settings.connectorConfiguration) };
 }
 
+/** The files behind the review. Who owns the approval policies may change, as the policy itself may. */
+function reviewFiles(review: Settings["review"]) {
+	if (!review) return null;
+	const { qualificationConfigFile = null, autonomy } = review;
+	const { stopFile = null, scorecardConfigFile = null, notifyFile = null } = autonomy ?? {};
+	return { qualificationConfigFile, stopFile, scorecardConfigFile, notifyFile };
+}
+
 /** What may not change while the server runs. Grants, selected revisions and the review policy may,
  * and are therefore read again for every use. */
 function fixedSettings(binding: Binding) {
@@ -64,13 +75,14 @@ function fixedSettings(binding: Binding) {
 	return reviewJson({
 		...{ directory, auditFile, correlation, qualification, task, localOperator, sensitiveFiles, connector },
 		...{ maxObservationAgeSeconds, maxSourceAgeSeconds },
-		review: review ? { qualificationConfigFile: review.qualificationConfigFile ?? null } : null,
+		review: reviewFiles(review),
 	});
 }
 
 function checkConfiguration(file: string, binding: Binding): void {
 	const { directory, auditFile, sensitiveFiles, review, task, connectorConfiguration: connector } = binding;
-	const files = [file, directory, auditFile, ...sensitiveFiles, review?.qualificationConfigFile ?? directory];
+	const reviewed = Object.values(reviewFiles(review) ?? {}).filter((name) => name !== null);
+	const files = [file, directory, auditFile, ...sensitiveFiles, ...reviewed];
 	const valid =
 		files.every(path.isAbsolute) &&
 		path.dirname(auditFile) === directory &&
@@ -180,6 +192,10 @@ export async function loadForecastBinding(file: string, options: { clock?: () =>
 		if (initial.review)
 			workflow = new ProductionForecastWorkflow(path.join(initial.directory, "review"), {
 				service,
+				autonomy: createAutonomyOptions(
+					initial.review.autonomy,
+					async () => (await current()).review?.autonomy?.ownerIds ?? [],
+				),
 				currentPolicy: async () => (await current()).review!.policy,
 				contentGuard,
 				clock: options.clock,

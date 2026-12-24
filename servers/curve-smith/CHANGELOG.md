@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #862: an owner's policy may approve `record_forecast`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
+
 - #859, #860, #861: the review command also has `outcomes`, `autonomy`, `later` and `purge`, and takes a reason as plain text. The context of a review may name the Reservoir Engineer's own earlier forecasts.
 
 - #858: the captured evaluation cases include monthly volumes. No product change.

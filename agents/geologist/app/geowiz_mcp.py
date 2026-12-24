@@ -3,7 +3,6 @@ from __future__ import annotations
 import inspect
 import json
 import math
-import os
 from contextvars import ContextVar
 from functools import wraps
 from typing import Any
@@ -192,27 +191,6 @@ async def save_geowiz_finding(
     return await call_geowiz_tool("save_finding", {
         "reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id,
     })
-
-
-async def person_confirms_save(review_id: str, packet_digest: str, grant_id: str) -> bool:
-    """Whether the chat should pause for a person before this save.
-
-    It always does, unless the owner turned on policy saves here and Geowiz says that a policy
-    approved exactly this packet. The pause is not the authority either way: Geowiz checks the
-    grant and the policy again when it saves.
-    """
-    del grant_id
-    if os.getenv("GEOLOGIST_POLICY_SAVES") != "enabled":
-        return True
-    try:
-        receipt = ((await get_geowiz_review_status(review_id)).get("structuredContent") or {}).get("analysis") or {}
-    except MCPClientError:
-        return True
-    return not (
-        receipt.get("approver") == "policy"
-        and receipt.get("state") == "approved"
-        and receipt.get("packetDigest") == packet_digest
-    )
 
 
 async def prepare_geowiz_review(candidate_json: str, expected_head: str | None = None) -> dict[str, Any]:

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #862: add `person_confirms_unless_policy`, which decides if the chat pauses before a save. `RoleRuntime.record_review` accepts work that the owner's policy approved at submission; before, it stopped the turn.
+
 - #997: add `OwnerServer` and `attachments` to `service.rehearsal`, a real attached MCP server for the tests of a role.
 
 - #857: the service launcher reads `…_EVENT_CONFIG_FILE`, so that a tool server which requires correlated events can be used. Events of one task never record another one (`scope_mismatch`). With `EmployeeRole.source_tool`, the runtime gets the inputs that a task names from the role's server before a model is asked. Add `service.rehearsal` for the tests of a role's service.

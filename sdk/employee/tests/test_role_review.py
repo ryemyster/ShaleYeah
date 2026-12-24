@@ -75,6 +75,11 @@ async def test_only_a_pending_review_is_recorded_and_never_a_grant(tmp_path):
         ):
             with pytest.raises(ContextError, match="invalid_review_checkpoint"):
                 await runtime.record_review(receipt)
+        by_policy = {"reviewId": "review-3", "state": "approved", "approver": "policy", "grantId": "g-1"}
+        await runtime.record_review(by_policy)
+        checkpoint = await runtime.catalog.current_checkpoint()
+        assert checkpoint["pendingReviewRefs"] == [{"id": "review-3", "revision": "r1"}]
+        assert "g-1" not in json.dumps(checkpoint), "the grant stays with the server"
         with pytest.raises(ContextError, match="invalid_draft"):
             await runtime.review_context(work_product(runtime, status="draft"))
     finally:

@@ -1,4 +1,5 @@
 export * from "./autonomy.js";
+export * from "./autonomy-options.js";
 export * from "./credentials.js";
 export * from "./employee-review.js";
 export * from "./errors.js";

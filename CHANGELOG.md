@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Approval policies for forecasts (#862):** the owner can let a policy approve routine private forecasts of the Reservoir Engineer, with limits, a daily maximum and a stop switch. It is off by default. Reserves, field controls and capital always stay with people.
+
 - **The Reservoir Engineer remembers and learns (#859, #860, #861):** it can use forecasts that your engineer approved earlier, follow lessons from repeated corrections, and be measured over time. Each is off until you set it up, and a person decides every step.
 
 - **The Reservoir Engineer speaks plainly (#858):** its procedures are three skills that it loads when needed, and its always-sent text is half as long. It explains shut-in and missing months. Four new evaluation cases cover monthly production, and a hidden or filled-in month is caught.
