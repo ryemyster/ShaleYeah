@@ -93,6 +93,29 @@ Attached tools can only read. The Reservoir Engineer names the server as the ori
 never uses it as a rate, volume, date, unit or producing day of a well, or as a forecast assumption.
 Curve-smith stays the only source of production evidence and the only way to record a forecast.
 
+### Let it remember, learn and be measured
+
+All three are off until you set them up, and a person decides each step. The person is an **enrolled reservoir
+engineer**: a reviewer in Curve-smith's review configuration and in `reviewerIds` of the memory settings.
+
+| What | How |
+| --- | --- |
+| **Remember approved forecasts** in later tasks of the same asset | Start from [`examples/memory.json`](examples/memory.json), set `RESERVOIR_ENGINEER_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md) |
+| **Learn from a correction** that you gave on two tasks | [Learning](../../sdk/employee/docs/LEARNING.md), with the same settings file |
+| **See how it does** over time, by model and skill version | [Scorecards](../../evaluations/docs/scorecards.md), starting from [`examples/scorecard-policy.json`](examples/scorecard-policy.json) |
+
+Where these guides use Geowiz's review command, use Curve-smith's, with `CURVE_SMITH_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+node examples/review.mjs outcomes /absolute/private/reviews.json
+```
+
+A remembered forecast helps with a question. It never replaces the current task's sources, and the reviewer sees
+which ones were used. The numbers in the scorecard policy show the format. **Your engineer has to choose them**,
+and there is no baseline yet: it takes the first 20 real decisions. Until then the gate answers
+`insufficient_evidence`, which is never a pass.
+
 ### How it works
 
 Its instruction holds what always applies, in about 1,000 bytes. The steps are three skills in

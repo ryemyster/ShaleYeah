@@ -190,6 +190,22 @@ export interface EmployeeReviewOptions {
 	/** Host test/failure-injection seam; never part of the wire/config protocol. */
 	beforeCommit?: (stage: string) => void;
 }
+/** Whether everything that was recalled for this work came from this employee's own memory. The reviewer
+ * sees it. It is not evidence, and what another employee shares needs its own checks (#833). */
+export function recalledOwnFindings(context: ContextManifest, work: WorkProduct): boolean {
+	return context.sharedKnowledge.every(({ origin }) => origin.employeeId === work.scope.employeeId);
+}
+/** Whether the context holds exactly this work and its complete evidence. The order may differ, because a
+ * catalog ranks its sources. An ID alone is never enough. */
+export function bindsExactWork({ selectedEvidence, workingArtifactRefs }: ContextManifest, work: WorkProduct): boolean {
+	const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
+	return (
+		new Set(selectedEvidence.map(({ id }) => id)).size === selectedEvidence.length &&
+		ordered(selectedEvidence) === ordered(work.evidence) &&
+		reviewJson(workingArtifactRefs) === reviewJson([work.artifact])
+	);
+}
+
 export class ReviewError extends Error {
 	constructor(public readonly code: string) {
 		super(`Employee review blocked: ${code}`);

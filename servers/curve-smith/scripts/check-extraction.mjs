@@ -72,7 +72,7 @@ try {
 	await fs.appendFile(path.join(agentSource, "pyproject.toml"), `\n[tool.uv.sources]\n${wheelSources.join("\n")}\n`);
 	await run("uv", ["lock", "--python", "3.12"], agentSource);
 	await copyFrom(employeeRoot, "tests/eval", path.join(root, "checks/eval"));
-	for (const step of ["context-step.py", "service-step.py"])
+	for (const step of ["context-step.py", "service-step.py", "improvement-step.py"])
 		await fs.copyFile(path.join(employeeRoot, "tests/fixtures", step), path.join(root, "checks/fixtures", step));
 	await fs.copyFile(path.join(packageRoot, "tests/extraction/generic-client.mjs"), path.join(root, "checks/generic-client.mjs"));
 	const code = (await run("git", ["rev-parse", "HEAD"])).trim();
@@ -95,6 +95,7 @@ try {
 	passed("installed-employee"); passed("external-mcp");
 	const testEnv = { RESERVOIR_TEST_PYTHON: employeePython, RESERVOIR_CONTEXT_STEP: path.join(root, "checks/fixtures/context-step.py"),
 		RESERVOIR_SERVICE_STEP: path.join(root, "checks/fixtures/service-step.py"),
+		RESERVOIR_IMPROVEMENT_STEP: path.join(root, "checks/fixtures/improvement-step.py"),
 		RESERVOIR_QUALIFICATION_SCRIPT: path.join(root, "checks/eval/run_fixture_evals.py"), RESERVOIR_TEST_CODE_REVISION: code };
 	const source = path.join(root, "source");
 	for (const name of ["src", "tests", "examples", "package.json", "tsconfig.json", "biome.json", "LICENSE"]) await copyFrom(packageRoot, name, path.join(source, name));

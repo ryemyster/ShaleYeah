@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { forecastFixture, now, who } from "./forecast.js";
 
-export async function localBindingFixture(options: { unsafeSource?: boolean; liveClock?: boolean } = {}) {
+export async function localBindingFixture(
+	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+) {
 	const f = forecastFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "curve-smith-binding-")));
 	const inputs = path.join(root, "inputs"),
@@ -116,7 +118,9 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 		maxSourceAgeSeconds: 86400,
 		review: { policy, localReviewer: { uid: process.getuid!(), subjectId: "human-owner" } },
 	};
-	const write = () => fs.writeFile(file, JSON.stringify(config), { mode: 0o600 });
+	/** Another task of the same asset, with the same files. */
+	const named = (text: string) => (options.taskId ? text.replaceAll(f.current.task.id, options.taskId) : text);
+	const write = () => fs.writeFile(file, named(JSON.stringify(config)), { mode: 0o600 });
 	if (options.liveClock) {
 		const timestamp = new Date().toISOString(),
 			expires = new Date(Date.now() + 3600000).toISOString();

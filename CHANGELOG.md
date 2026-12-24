@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Reservoir Engineer remembers and learns (#859, #860, #861):** it can use forecasts that your engineer approved earlier, follow lessons from repeated corrections, and be measured over time. Each is off until you set it up, and a person decides every step.
+
 - **The Reservoir Engineer speaks plainly (#858):** its procedures are three skills that it loads when needed, and its always-sent text is half as long. It explains shut-in and missing months. Four new evaluation cases cover monthly production, and a hidden or filled-in month is caught.
 
 - **Your own tools for the Reservoir Engineer (#997):** attach MCP servers that you already run, by configuration. They can only read, and never supply a rate, a volume or an assumption.

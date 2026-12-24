@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #860: `examples/review.mjs` uses the shared `runReviewCommand`. A failed command names a safe reason code, and `later` prints one line.
+
 - #856: start with the shared `loadHostModels`. No behavior changes.
 
 - #1039, breaking: `analyze_formation` no longer offers `analysisType`, `formationName`, `formationId` and `matchThreshold`, and `process_well_logs` no longer offers `qualityAssessment`, `wellName`, `wellId` and `matchThreshold`. They had no effect, and a name came back with `matchScore: 1.0` that nobody had compared. The LAS tools now refuse an input that they do not know. The `DASHBOARD_BASE_URL` setting is gone.

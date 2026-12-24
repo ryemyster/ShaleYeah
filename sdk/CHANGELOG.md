@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #859, #860, #861: add `runReviewCommand`, the command line of the enrolled reviewer, `recalledOwnFindings` and `bindsExactWork`. Servers no longer need their own copy.
+
 - #856: add `loadHostModels` and `loadSynthesisRuntime`, which give a server its optional model and credential resolver from the host's private files, and `verifyModelOwner`. They replace Geowiz's own start-up code.
 
 - #854: add `sourceAccessEvents`, which records what a connector runtime reports as employee events; `preparePrivateDirectory`; and `localBindingFields` and `openLocalRecords`, the configuration, audit file and secret check that locally run servers share. They replace copies in the servers.
