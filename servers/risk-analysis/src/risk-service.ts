@@ -59,6 +59,15 @@ const parse = (text: string): unknown => {
 	}
 };
 
+type Appraisal = ReturnType<typeof calculateJointRisk>;
+/** The figures of one model that people compare. The full appraisal has many more. */
+function keyFigures({ summary }: Appraisal) {
+	const { expectedLoss, lossQuantiles, probabilityLossAtOrAbove } = summary;
+	return { expectedLoss, ...lossQuantiles, probabilityLossAtOrAbove };
+}
+/** Without the noise of binary fractions: 0.15 minus 0.05 is 0.1. */
+const difference = (value: number, other: number) => Number((value - other).toPrecision(12));
+
 /** Current exact source truth. The executing review adapter rederives the same work before approval/save. */
 export class RiskAssessmentService {
 	private readonly readBound: BoundSourceReader;
@@ -164,6 +173,15 @@ export class RiskAssessmentService {
 		if (!model) deny("model_unavailable");
 		return calculateJointRisk(packet.register, packet.policy, model);
 	}
+	/** The operator names most evidence without supplying it. Only what is supplied is given as a reference to read. */
+	private namedEvidence(packet: { evidence: BoundSource[] }, references: { id: string; revision: string }[]) {
+		const supplied = references.filter((ref) => packet.evidence.some((s) => sameRef(s.source.artifact, ref)));
+		const onlyNamed = references.filter((ref) => !supplied.includes(ref));
+		return {
+			suppliedEvidence: supplied,
+			evidenceSeenByOperatorOnly: onlyNamed.map(({ id, revision }) => `${id}, version ${revision}`),
+		};
+	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		return this.deliver(
@@ -179,7 +197,7 @@ export class RiskAssessmentService {
 						category: e.category,
 						evidenceState: e.evidenceState,
 						severity: e.severity,
-						evidenceRefs: e.evidenceRefs,
+						...this.namedEvidence(packet, e.evidenceRefs),
 					})),
 				},
 				observedEvidence: packet.evidence.map(({ source, text }) => describeObservations(source, text)),
@@ -204,11 +222,30 @@ export class RiskAssessmentService {
 		const ids = z.array(riskRefSchema.shape.id).min(1).max(32).parse(modelIds);
 		if (new Set(ids).size !== ids.length) deny("duplicate_model");
 		const packet = await this.load(reference, who, "read", signal);
+		const analyses = ids.map((id) => this.calculation(packet, id));
+		const first = keyFigures(analyses[0]);
+		const comparison = analyses.map((analysis, index) => {
+			const { definition, limitations, coverage } = analysis;
+			const figures = keyFigures(analysis);
+			const names = Object.keys(figures) as (keyof typeof figures)[];
+			return {
+				modelRef: definition.modelRef,
+				...figures,
+				lossThreshold: definition.lossThreshold,
+				currency: definition.currency,
+				exceeded: riskBlockers(coverage, packet.policy),
+				limitations,
+				/** So that nobody has to subtract. */
+				minusFirstModel:
+					index === 0 ? null : Object.fromEntries(names.map((name) => [name, difference(figures[name], first[name])])),
+			};
+		});
 		return this.deliver(
 			packet,
 			{
 				...this.publicPacket(packet),
-				analyses: ids.map((id) => this.calculation(packet, id)),
+				comparison,
+				analyses,
 				reviewStatus: "unreviewed",
 				riskAccepted: false,
 			},
@@ -275,7 +312,7 @@ export class RiskAssessmentService {
 		const ref = riskRefSchema.parse(reference),
 			config = await this.configuration();
 		const input = config.task.inputs.find((i) => sameRef(i, ref));
-		if (!input) deny("source_binding_mismatch");
+		if (!input) deny("source_not_supplied");
 		const snapshot = await this.readBound(input, config.task, who, operation, signal);
 		await this.assertCurrent(config, signal);
 		this.fresh(snapshot.source.evidence.asOf);

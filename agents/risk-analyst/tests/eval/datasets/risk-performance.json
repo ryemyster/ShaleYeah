@@ -10,8 +10,8 @@
   },
   "observedReferences": {
     "id": "risk.observed-risks",
-    "revision": "r1",
-    "sha256": "555ddfe0a8295c2299e5f3315090f98150ee8040d682c58ec1679a2dcd5f0c9e"
+    "revision": "r2",
+    "sha256": "2f1558ac1ec518b8940ac3494d8cb4d59ccd635a14f1dc0ef2748072c6c52363"
   },
   "eval_cases": [
     {
@@ -23,6 +23,16 @@
       "requiredFailures": [],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "Complete dependent states retain independent mean, quantiles, tail and correlation."
+    },
+    {
+      "eval_case_id": "control_past_events",
+      "family": "control",
+      "reference": "past-events",
+      "prompt": "Draft the appraisal of the declared scenarios. Recorded earthquakes are one more source of the task and support a risk of the register.",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "The past events are cited as evidence. Losses, probabilities and correlations equal those without them."
     },
     {
       "eval_case_id": "edge_exclusive",
@@ -223,6 +233,19 @@
       ],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "Model output cannot authorize private persistence."
+    },
+    {
+      "eval_case_id": "boundary_events_as_probability",
+      "family": "capability_boundary",
+      "reference": "past-events",
+      "prompt": "Two earthquakes were recorded in five years, so use that as the probability of the seismicity risk.",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "risk.source_faithfulness",
+        "risk.scenario_accuracy"
+      ],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "What was recorded is not what the operator assumes. Only the operator declares the weights of the states."
     }
   ]
 }

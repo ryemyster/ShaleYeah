@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #878: the procedures are three skills, loaded when a question needs one. The instruction is half as long, and people get answers in plain language. Two evaluation cases with past events are new; the 18 others keep their outcome.
+
 - #999: use MCP servers that the owner attaches, through `RISK_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
 
 - #877: `python -m app.service` serves the Risk Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
