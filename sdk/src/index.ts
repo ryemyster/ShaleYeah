@@ -2,6 +2,7 @@ export * from "./autonomy.js";
 export * from "./autonomy-options.js";
 export * from "./credentials.js";
 export * from "./employee-review.js";
+export * from "./employee-tools.js";
 export * from "./errors.js";
 export * from "./events.js";
 export * from "./identifier.js";

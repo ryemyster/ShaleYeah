@@ -10,6 +10,7 @@ transitions. Its review state machine is separate from the agent's reasoning.
 shared runtime connects the model, keys, limits, events and context. `app/econobot_mcp.py` maps those tools to the configured independent MCP
 service. `app/context_runtime.py` binds the role to the shared runtime, which keeps its
 sources, work and pending review references.
+`app/service.py` starts it with the shared launcher.
 `app/review_supervision.py` resumes exact human decisions without another model
 call. `app/evaluation.py` grades the actual final response against trusted host
 observations and independent financial references.

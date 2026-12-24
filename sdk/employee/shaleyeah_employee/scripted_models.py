@@ -18,8 +18,9 @@ import httpx2
 
 from .models import native_adapter
 
-Step = str | tuple[str, Mapping[str, Any]]
-"""An answer, or the name and arguments of a tool to call."""
+Call = tuple[str, Mapping[str, Any]]
+Step = str | Call | list[Call]
+"""An answer, the name and arguments of a tool to call, or several calls at once, as real models make them."""
 
 SERVED_MODEL = "scripted-model-001"
 _PUBLIC = {"network": "public", "caFile": None, "clientCertificateFile": None, "clientKeyFile": None}
@@ -90,26 +91,24 @@ def scripted_configuration(provider: str, owner: Mapping[str, str], **limits: in
 
 def model_reply(provider: str, step: Step) -> dict[str, Any]:
     """The answer to one request, as this family's API would write it."""
-    tool = None if isinstance(step, str) else (step[0], dict(step[1]))
+    calls = [] if isinstance(step, str) else step if isinstance(step, list) else [step]
+    tools = [(f"call-{token_urlsafe(6)}", name, dict(arguments)) for name, arguments in calls]
     if provider.endswith("gemini"):
-        part = {"functionCall": {"name": tool[0], "args": tool[1]}} if tool else {"text": step}
-        content = {"role": "model", "parts": [part]}
+        parts = [{"functionCall": {"name": name, "args": given}} for _, name, given in tools]
+        content = {"role": "model", "parts": parts or [{"text": step}]}
         return {"candidates": [{"content": content, "finishReason": "STOP"}], "modelVersion": SERVED_MODEL}
-    call_id = f"call-{token_urlsafe(6)}"
     if provider == "openai-compatible":
-        message: dict[str, Any] = {"role": "assistant", "content": None if tool else step}
-        if tool:
-            function = {"name": tool[0], "arguments": json.dumps(tool[1])}
-            message["tool_calls"] = [{"id": call_id, "type": "function", "function": function}]
+        message: dict[str, Any] = {"role": "assistant", "content": None if tools else step}
+        if tools:
+            message["tool_calls"] = [
+                {"id": key, "type": "function", "function": {"name": name, "arguments": json.dumps(given)}}
+                for key, name, given in tools
+            ]
         return {"model": SERVED_MODEL, "choices": [{"message": message}]}
-    block = (
-        {"type": "tool_use", "id": call_id, "name": tool[0], "input": tool[1]}
-        if tool
-        else {"type": "text", "text": step}
-    )
+    blocks = [{"type": "tool_use", "id": key, "name": name, "input": given} for key, name, given in tools]
     return {
         "id": "scripted", "type": "message", "role": "assistant", "model": SERVED_MODEL,
-        "content": [block], "stop_reason": "tool_use" if tool else "end_turn",
+        "content": blocks or [{"type": "text", "text": step}], "stop_reason": "tool_use" if tools else "end_turn",
         "usage": {"input_tokens": 400, "output_tokens": 16},
     }
 

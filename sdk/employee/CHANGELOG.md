@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #867: a scripted model can call several tools in one step, as real models do.
+
 - #866: add `parse_candidate`, the strict JSON reader that two roles had copied. Roles that move to `submit_draft` no longer need it.
 
 - #1080: the source event names every source of a tool result. Before, it named one of them. Add `agent.without_text_copy`, which role packages repeated.

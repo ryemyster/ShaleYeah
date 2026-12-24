@@ -11,7 +11,7 @@ There are two ways in. Both use the same rules, records and audit:
 | MCP at `/mcp` | Any chat client that supports MCP protocol `2026-07-28` over HTTP |
 | HTTP at `/v1` | In-house applications and scripts, with live progress |
 
-The Geologist and the Reservoir Engineer use it. The others join in their own milestones: a role package
+The Geologist, the Reservoir Engineer and the Economist use it. The others join in their own milestones: a role package
 calls [`launch`](../README.md#build-an-employee) and needs no launcher of its own.
 
 ## What it does and does not do

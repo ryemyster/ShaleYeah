@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Talk to the Economist (#867):** it runs as a service for any MCP chat client or over HTTP, keeps the conversation across a restart and shows review requests. It cannot approve or save. When Econobot refuses something, the employee now gets the reason.
+
+- **A service no longer breaks after parallel tool calls (#867):** with events switched on, every question failed after a model had called several tools at once. This affected every employee that runs as a service.
+
 - **The Economist runs on any qualified model (#866):** seven provider families work by configuration, among them your own gateway or a local server, with keys from a file, keychain, Vault or cloud identity. It submits work by naming it, not by copying it. The old Claude-only `callLLM` is deleted.
 
 - **Published prices and royalties for the Economist (#865):** a command fetches EIA spot prices, or chosen rows of a published CSV table such as federal oil and gas sales, checks them and writes one private table that a scenario can cite. Nothing missing is filled in. [Public data](docs/public-data.md#prices-royalties-and-rates) lists eight sources with their terms.

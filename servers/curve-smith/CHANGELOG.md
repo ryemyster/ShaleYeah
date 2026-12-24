@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #867: the source and review tools come from the SDK. Nothing changes for callers.
+
 - #866: the optional note uses the SDK's `writeReviewerNote`. Nothing changes for callers.
 
 - #865, breaking: the production import uses the shared import code of the SDK. An existing history now stops it with `output_exists`, where it was `history_exists`, and messages start with `Import stopped`.

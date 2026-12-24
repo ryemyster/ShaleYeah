@@ -54,11 +54,42 @@ a cloud identity:
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete
 or contradictory setup stops the start.
 
-For retained work, the host opens `EconomistRuntime` with its own `ContextCatalog`,
-current source/context authority and model settings. The runtime restores this
-employee's exact task, evidence, work and pending-review references after restart.
-The CLI is an authoring interface; the scoped runtime and executing review backend
-provide the durable employee workflow. See [integration](docs/INTEGRATION.md).
+## Talk to it
+
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation,
+survives a restart and shows review requests. It cannot approve or save.
+
+1. Start Econobot over [HTTP](../../servers/econobot/docs/INTEGRATION.md) for one task.
+2. Copy the four files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths,
+   the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine)
+   explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in
+   Econobot's configuration. Econobot refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in Econobot's `task`. The employee gets
+   them from Econobot before its first answer. If one is refused, the answer is `blocked` with `missing_input`,
+   and no model is asked.
+4. Start it:
+
+   ```sh
+   ECONOMIST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   ECONOMIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   ECONOMIST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   ECONOBOT_MCP_URL=http://127.0.0.1:3002/mcp \
+   ECONOBOT_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. Seven sources and two scenarios need about 32 KB. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `EconomistRuntime` with its own `ContextCatalog`
+instead. See [integration](docs/INTEGRATION.md).
 
 ## Work and human decisions
 

@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "economist-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-economist-1",
+      "employeeId": "economist"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "economist",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/economist-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}
