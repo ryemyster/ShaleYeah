@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #875: `import-public-data` fetches a published CSV table live, with a ready example for USGS earthquakes. [How to use it](docs/PUBLIC_DATA.md). A task may have up to 13 tables or documents of evidence next to the three required files. `read_risk_inputs` returns `observedEvidence` and the `evidenceRefs` of each risk. A risk that names another revision than the supplied one stops the work.
+
 - #874, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`, and the unit of the scenarios is declared for `models.states.residualLoss`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createRiskSnapshotHook`, which no launcher used.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.

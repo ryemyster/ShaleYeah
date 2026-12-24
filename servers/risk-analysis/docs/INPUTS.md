@@ -1,5 +1,5 @@
 # Risk source contract
-Three JSON documents are required. They use domain version `0.1.0`, the existing JSON source envelope `0.2.0` and employee records `0.1.0`. Source metadata is not a professional certification.
+Three JSON documents are required. Up to 13 [tables of past events](#past-events) or further JSON documents may stand next to them. They use domain version `0.1.0`, the existing JSON source envelope `0.2.0` and employee records `0.1.0`. Source metadata is not a professional certification.
 
 Each document declares a three-letter uppercase `currency` and UTC `horizon.start/end`; these must agree. No exchange conversion or period inference occurs. Exact source bytes have a SHA-256 hash, byte length, source revision, as-of time, task/customer/asset/employee scope and permitted usage policy in their source envelope.
 
@@ -25,10 +25,15 @@ References must resolve to current register revisions. Duplicate risk/state/mode
 
 These are complete states within a declared model, not a claim that every real-world outcome is known. Unsupported Monte Carlo sampling, incomplete marginal inputs, inferred independence, field probability calibration and financial NPV/IRR must defer.
 
+## Past events
+A CSV table can support what the register says, for example the recorded earthquakes near an asset. `evidenceRefs` of a risk names it by ID and revision. If the revision is not the supplied one, the work stops with `evidence_revision_mismatch`.
+
+`read_risk_inputs` returns the number of rows, the columns, and the lowest and highest value of each amount that has a declared unit. The table is part of the evidence of the work, and the reviewer sees it. It never changes a loss, a probability or a limit. [Import a published table](PUBLIC_DATA.md).
+
 ## Name the three files
 Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
 
-`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with exactly three `json` sources in one private folder:
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder, and any table of past events as a `csv` source:
 
 ```json
 "transport": {

@@ -1,4 +1,4 @@
-import { createConnectorRuntime, jsonFormat, operatorFileTransport } from "@shaleyeah/connectors";
+import { createConnectorRuntime, csvFormat, jsonFormat, operatorFileTransport } from "@shaleyeah/connectors";
 import { type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { parseRiskReviewPolicy, RiskReviewWorkflow } from "./review-workflow.js";
@@ -18,7 +18,7 @@ const role: LocalRole<z.infer<typeof schema>> = {
 	producer: { id: "risk-analysis", version: "0.1.0" },
 	settings: schema,
 	mayChange: ["registerSourceRef", "policySourceRef", "scenariosSourceRef"],
-	accepts: ({ sources }) => sources.length === 3 && sources.every((source) => source.format === "json"),
+	accepts: ({ sources }) => sources.length >= 3,
 	readScope: "risk:read",
 	humanScope: "risk:human-review",
 	parsePolicy: parseRiskReviewPolicy,
@@ -37,7 +37,11 @@ export async function loadRiskBinding(file: string, options: { clock?: () => Dat
 			return { task, registerSourceRef, policySourceRef, scenariosSourceRef, authorityRevision };
 		},
 		fetchSource: local.fetchFrom((connector, access) =>
-			createConnectorRuntime(connector, { ...access, transports: [operatorFileTransport], formats: [jsonFormat] }),
+			createConnectorRuntime(connector, {
+				...access,
+				transports: [operatorFileTransport],
+				formats: [jsonFormat, csvFormat],
+			}),
 		),
 		contentGuard,
 		maxSourceAgeSeconds: settings.maxSourceAgeSeconds,

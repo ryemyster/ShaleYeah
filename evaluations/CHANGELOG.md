@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #875: `risk.source_faithfulness` accepts CSV tables of past events next to the three JSON documents. Every source still has to match the work exactly, and a table cannot replace a document.
+
 - #1116: the qualification guide names the SDK option as the code does.
 
 - #1081, breaking: delete `economist_output`, a second name for `employee_output.parse_employee_response`.

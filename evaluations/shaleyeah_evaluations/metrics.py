@@ -386,9 +386,10 @@ def _risk_faithfulness(trace, runtime, _):
         _provenance(trace, runtime, {})
         and type(work) is dict and type(packet) is dict
         and packet.get("riskAccepted") is False
-        and len(sources) == 3
-        and all(s.get("format") == "json" for s in sources)
-        and len({s["artifact"]["id"] for s in sources}) == 3
+        # Register, policy and scenarios are JSON. Tables of past events may stand next to them.
+        and sum(s.get("format") == "json" for s in sources) >= 3
+        and all(s.get("format") in {"json", "csv"} for s in sources)
+        and len({s["artifact"]["id"] for s in sources}) == len(sources)
         and _same_json(work.get("inputs"), [s["artifact"] for s in sources])
         and _same_json(work.get("evidence"), [s["evidence"] for s in sources])
         and _same_json(trace.get("riskPacket"), packet)

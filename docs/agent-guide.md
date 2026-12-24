@@ -35,10 +35,11 @@ geological surveys, universities, open-data portals.
 3. **Decide:** now, later or not, with the reason. A maintainer approves the list.
 4. **Build the connection** for each one that is chosen, with a small real sample as a test.
 5. **Add it to one shared list,** [public data](public-data.md), so that nobody researches a source twice. It has the
-   sources of the Geologist, the Reservoir Engineer and the Economist.
+   sources of the Geologist, the Reservoir Engineer, the Economist and the Risk Analyst.
 
 To keep a part of published files as one private source, use `openSourceImport` of the SDK. Curve-smith's
-`import-production.ts` and Econobot's `import-public-data.ts` add only what they select.
+`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published CSV table, `collectTable`
+and `importTable` do that too: Risk Analysis's `import-public-data.ts` is about 30 lines.
 
 `connectors` reads text tables, Excel, Access, JSON, GeoJSON, shapefiles, GeoPackage, KML, feeds, well logs and
 seismic. There is no PDF reader yet: [#1055](https://github.com/ryemyster/ShaleYeah/issues/1055) builds one for

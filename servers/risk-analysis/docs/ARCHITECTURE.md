@@ -1,8 +1,9 @@
 # Risk Analysis architecture
 This independent tool backend separates source truth, mathematical appraisal and business authority.
 
-- `risk-service.ts` binds the current task and three source identities, validates exact bytes and metadata, checks current read/export authority and rechecks it at delivery.
+- `risk-service.ts` binds the current task, its three required sources and any past events, validates exact bytes and metadata, checks current read/export authority and rechecks it at delivery.
 - `joint-scenarios.ts` validates domain inputs and calculates complete joint states. This pure helper grants no access or approval.
+- `observed-evidence.ts` says what a table of past events holds. `import-public-data.ts` is a separate command that fetches such a table live; the running server never opens a network connection to a publisher.
 - `review-workflow.ts` supplies the role adapter around installed durable review transitions. It rederives exact work/risk, binds retained context and requires all trust gates.
 - `employee-tools.ts` exposes bounded MCP operations with host identity, cancellation and deadlines.
 - `configuration.ts` states what is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people. The shared connector runtime is the only way to read a source.

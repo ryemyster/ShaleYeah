@@ -1,7 +1,7 @@
 # Risk Analysis MCP backend
 Risk Analysis checks declared joint downside scenarios against an operator's risk policy. It is an independent TypeScript MCP (Model Context Protocol) server, paired with the [Risk Analyst employee](../../agents/risk-analyst/README.md).
 
-It reads three exact operator JSON exports, calculates loss summaries and dependence from complete joint states, preserves policy blockers and enforces enrolled human review before a private record. The calculator needs no model key. Professional calibration and consequential decisions remain human owned.
+It reads three exact operator JSON exports, and any [table of past events](docs/PUBLIC_DATA.md) that supports the register, calculates loss summaries and dependence from complete joint states, preserves policy blockers and enforces enrolled human review before a private record. The calculator needs no model key. Professional calibration and consequential decisions remain human owned.
 
 ## Build and verify
 From this directory with the locked workspace dependencies:

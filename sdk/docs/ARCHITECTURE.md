@@ -48,7 +48,9 @@ sdk/src/
 ├── qualification.ts       Installed configured qualification launcher
 ├── verifier-process.ts    Internal: runs an installed check without a shell, keys or unbounded output
 ├── local-binding.ts       Opens a server's private configuration: rights, people, sources, review and records
+├── bound-source.ts        Proves that an input is exactly the source that a task names
 ├── source-import.ts       What every import of published data shares
+├── published-table.ts     Reads a published CSV table, and keeps the chosen rows and columns
 ├── private-json.ts        Bounded owner-only configuration reads
 ├── mcp-client-connection.ts  Connects a command to a server with a private credential
 ├── mcp-events.ts          Joins a request to the employee's events

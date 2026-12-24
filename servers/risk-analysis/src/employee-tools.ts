@@ -67,7 +67,7 @@ export function riskEmployeeTools(options: RiskEmployeeOptions): ServerTemplate[
 			name: "read_risk_inputs",
 			type: "query",
 			description:
-				"Read the current permitted risk appraisal inputs and every risk source identity. Use read_risk_source for bounded evidence detail; these assumptions remain unreviewed.",
+				"Read the current permitted risk appraisal inputs, every source identity, and what tables of past events hold (counts, lowest and highest values). Past events are not probabilities. Use read_risk_source for bounded evidence detail; these assumptions remain unreviewed.",
 			inputSchema: task,
 			handler: async (args, context, signal) => ({
 				success: true,

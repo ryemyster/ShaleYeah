@@ -26,9 +26,8 @@ transactional private storage and replay return the same completed outcome.
 
 `src/import-public-data.ts` is a separate command for [published data](PUBLIC_DATA.md): it fetches the
 files through the connector runtime and writes one private table. `src/eia-prices.ts` reads EIA's spot
-prices, and `src/public-table.ts` chosen rows and columns of a CSV table. Neither changes a value.
-`src/import-error.ts` lets only a safe code out of a refusal. The table is one more source of a task
-and never replaces the operator's price deck.
+prices, and the SDK's `collectTable` chosen rows and columns of a CSV table. Neither changes a value.
+The table is one more source of a task and never replaces the operator's price deck.
 
 `src/employee-tools.ts` supplies bounded query/command mappings and safe errors.
 Cancellation reaches source reads and review preparation.
