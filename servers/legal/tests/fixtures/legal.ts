@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { LegalMemoService, type LegalSource } from "../../src/legal-service.js";
+import { LegalMemoService } from "../../src/legal-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-12T12:00:00Z");
@@ -57,7 +57,7 @@ export function legalFixture() {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): LegalSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
@@ -83,7 +83,7 @@ export function legalFixture() {
 			sourceKind: "operator-file",
 			retrievedAt: now.toISOString(),
 			format: "json",
-			parserRef: { id: "json", version: "1" },
+			parserRef: { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "US-MI",
 			units: [],
 			byteLength: bytes.byteLength,

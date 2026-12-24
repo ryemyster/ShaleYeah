@@ -32,6 +32,7 @@ for (const [file, checks, e2e] of [
   ['servers/econobot/src/configuration.ts', ['economist'], ['economist']],
   ['servers/risk-analysis/src/configuration.ts', ['risk'], ['risk']],
   ['servers/title/src/configuration.ts', ['title'], ['title']],
+  ['servers/legal/src/configuration.ts', ['legal'], ['legal']],
   // Shared code: the Geologist uses all of it, and stands for the others. They follow in the weekly run.
   ['sdk/employee/shaleyeah_employee/context.py', ['geologist'], ['geologist']],
   ['sdk/python/shaleyeah_mcp/client.py', ['geologist'], ['geologist']],

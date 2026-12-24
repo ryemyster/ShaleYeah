@@ -17,4 +17,4 @@ Set `LEGAL_CONFIG_FILE` before running these commands. The current OS account mu
 
 Approval additionally requires current installed qualification configured by the operator's `review.qualificationConfigFile`. A model's evaluation claims do not replace it. `LegalReviewWorkflow` also exposes prepare/inspect/decide/status/execute for a host-controlled interface. Changes to source/work/context/policy revisions require fresh review; repeated authorized execution returns the same stored private record, and revoked authority is still rejected.
 
-Snapshot hooks accept host-selected normalized public/internal JSON under current rights and separate credential references. Tool callers cannot supply an arbitrary endpoint. Paid vendor access, native PDF interpretation, redistribution rights and legal correctness require separate evidence.
+Tool callers cannot supply a file or an endpoint. Paid vendor access, native PDF interpretation, redistribution rights and legal correctness require separate evidence.

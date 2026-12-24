@@ -1,6 +1,6 @@
 # Legal input contract
 
-The version 0.1.0 source payloads are exact JSON exports. A separate version 0.2.0 source-artifact envelope binds each file's SHA-256, byte length, source identity/revision, customer/asset/task/employee scope, retrieval observation, usage policy and read/export rights. Native PDF parsing and paid vendor mappings need separate qualification.
+The version 0.1.0 source payloads are exact JSON exports. A separate connector configuration binds each file's SHA-256, source identity/revision, customer/asset/task/employee scope, usage policy and read rights. Native PDF parsing and paid vendor mappings need separate qualification.
 
 ## Three source payloads
 
@@ -18,8 +18,34 @@ The backend derives canonical `work` and `legal`, including all applicability re
 
 ## Local private binding
 
-`LEGAL_CONFIG_FILE` names a version 0.1.0 binding with `sourceAuthority: "operator-attested-export"`, `qualification`, private `directory`/`auditFile`, event `correlation`, a closed task-assignment contract, `matterSourceRef`/`corpusSourceRef`/`policySourceRef`, and exactly three `sources` entries (`file`, source-artifact `artifact`). Task inputs and all exact source references must agree.
+`LEGAL_CONFIG_FILE` names a version 0.2.0 binding with `sourceAuthority: "operator-attested-export"`, `qualification`, private `directory`/`auditFile`, event `correlation`, a closed task-assignment contract, `matterSourceRef`/`corpusSourceRef`/`policySourceRef`, and `connectorConfiguration` with the [three files](#name-the-three-files). Task inputs and all exact source references must agree.
 
-The binding includes a current `sourceGrant` (`subjectId`, allowed `sourceIds`, `expiresAt`, `revoked`), `sourceOperations` (`read`, `export`), `localOperator` (`uid`, `subjectId`), `sensitiveFiles` and `maxSourceAgeSeconds`. Paths are absolute. Files are owner-only and symlinks are denied. The state directory and audit path are private; the audit file belongs directly inside that directory. Changing source bytes without a matching revision fails closed even if the binding file stays unchanged.
+`sourceOperations` says what a source may be used for: `read` lets the employee look at it, `export` lets it use the source in a memo and a review. The binding also has `localOperator` (`uid`, `subjectId`), `sensitiveFiles` and `maxSourceAgeSeconds`. Paths are absolute. Files are owner-only and symlinks are denied. The state directory and audit path are private; the audit file belongs directly inside that directory. A file that no longer has its declared hash is refused at its next read.
+
+## Name the three files
+
+Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
+
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with exactly three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "corpus.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.corpus", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+## Review
 
 Optional `review` supplies the closed review `policy`, separately enrolled `localReviewer` (`uid`, `subjectId`) and an optional installed `qualificationConfigFile`. The policy binds the task/requester, reviewer IDs, `record_legal_memo`, `private-legal-memos`, expiry, grant lifetime, bounds, usage/context/retention policies and mandatory `no-blockers`, `evidence-present`, `eval-present` gates. Employee scopes are `legal:review`/`legal:record`; source work also needs `legal:read`/`source:read`. Human review needs `legal:human-review` and independent enrollment. See `src/configuration.ts` and [integration](INTEGRATION.md).
