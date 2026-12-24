@@ -91,6 +91,17 @@ One service with one event file serves the one task that the file names. Run ano
 A host with its own identity and policy services opens `EconomistRuntime` with its own `ContextCatalog`
 instead. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+
+You can attach MCP servers that you already run, for example one with your budgets, and use their tools next to
+Econobot's. Write the private file described in
+[attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `ECONOMIST_TOOLS_CONFIG_FILE` to it when
+you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Economist names the server as the origin of what it returns. It never uses it
+as a cash flow, price, cost, tax, ownership share or discount rate of a scenario, or in place of Econobot's NPV,
+IRR or payback. Econobot stays the only source of financial evidence and the only way to record a scenario.
+
 ## Work and human decisions
 
 The employee may retrieve permitted inputs, calculate and compare explicit net
