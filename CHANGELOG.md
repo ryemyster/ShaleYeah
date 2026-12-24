@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Economist learns from corrections (#871):** the same correction on two tasks becomes a proposed lesson. It counts only after your reviewer approves it, and it can never give authority.
+
 - **Measure the Economist over time (#870):** approvals, rework, review time and cost of real decisions, for each model and skill version, with limits that your economist sets.
 
 - **The Economist remembers (#869):** scenarios that your reviewer approved can help in later tasks of the same asset, and disappear when the right to a source ends. It is off until you set it up.

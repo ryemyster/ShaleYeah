@@ -118,6 +118,15 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 A remembered scenario helps with a question in a later task of the same asset. It never replaces the current
 task's sources or prices, and the reviewer sees which ones were used.
 
+### Let it learn from corrections
+
+A correction that your reviewer gave on two tasks can become a lesson. The Economist only proposes it. The reviewer
+reads the proposal, changes or approves it, and can withdraw it later. See
+[learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Name the IRR as a rate per declared period". It cannot give authority,
+change a number or replace a source.
+
 ### See how it does
 
 [Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions,
