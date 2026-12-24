@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #859, #860, #861: the review command also has `outcomes`, `autonomy`, `later` and `purge`, and takes a reason as plain text. The context of a review may name the Reservoir Engineer's own earlier forecasts.
+
 - #858: the captured evaluation cases include monthly volumes. No product change.
 
 - #857: a refused or failed employee tool returns its reason as `blocker.code`, for example `authority_denied` or `stale_source`, and says if a retry can help. Before, every refusal looked like a temporary failure. A whole conversation through the Reservoir Engineer's service is tested against this server.

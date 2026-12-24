@@ -6,14 +6,13 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import { loadForecastBinding } from "../src/configuration.js";
 import { ref } from "./fixtures/forecast.js";
+import { improvementStep, scorecardPolicy } from "./fixtures/improvement.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
+import { python, qualifyPacket, reviewCandidate } from "./fixtures/qualification.js";
 
 test("separate human CLI and installed production verifier gate exact private forecast storage", async () => {
 	const f = await localBindingFixture({ liveClock: true });
-	const python = process.env.RESERVOIR_TEST_PYTHON ?? path.resolve("../../agents/reservoir-engineer/.venv/bin/python");
-	const settingsFile = path.join(f.root, "qualification.json"),
-		evidenceDirectory = path.join(f.root, "evidence");
-	const codeRevision = process.env.RESERVOIR_TEST_CODE_REVISION ?? "a".repeat(40);
+	const settingsFile = path.join(f.root, "qualification.json");
 	Object.assign(f.config.review, { qualificationConfigFile: settingsFile });
 	await f.write();
 	let binding = await loadForecastBinding(f.file);
@@ -24,27 +23,7 @@ test("separate human CLI and installed production verifier gate exact private fo
 		});
 	try {
 		const draft = await binding.service.draft(ref, ["base"], "r1", binding.localPrincipal);
-		const candidate = {
-			work: draft.work,
-			forecast: draft.forecast,
-			context: {
-				contractVersion: "0.1.0",
-				kind: "context-manifest",
-				id: "context.reservoir",
-				revision: "r1",
-				scope: draft.work.scope,
-				taskRevision: draft.work.taskRevision,
-				contextPolicy: f.config.review.policy.contextPolicy,
-				selectedEvidence: draft.work.evidence,
-				workingArtifactRefs: [draft.work.artifact],
-				sharedKnowledge: [],
-				assembledAt: new Date().toISOString(),
-				retention: { policy: f.config.review.policy.retentionPolicy, expiresAt: f.config.review.policy.expiresAt },
-				budget: { maxItems: 16, maxBytes: 100000, maxTokens: 16000 },
-				blockers: [],
-			},
-			evaluations: [{ id: "eval.reservoir", revision: "r2", result: "fixture", failures: [] }],
-		};
+		const candidate = reviewCandidate(draft, f.config.review.policy);
 		const prepared = await binding.reviewWorkflow!.prepare(candidate, binding.localPrincipal, null);
 		await assert.rejects(
 			binding.reviewWorkflow!.decide(
@@ -60,45 +39,11 @@ test("separate human CLI and installed production verifier gate exact private fo
 			(await binding.reviewWorkflow!.status(prepared.reviewId, binding.localPrincipal)).state,
 			"awaiting-review",
 		);
-		const packetFile = path.join(f.root, "packet.json"),
-			observedFile = path.join(f.root, "observed.json");
+		const packetFile = path.join(f.root, "packet.json");
 		await human(["inspect", prepared.reviewId, packetFile]);
-		await fs.writeFile(observedFile, JSON.stringify(draft), { mode: 0o600 });
-		const decisionFile = path.join(f.root, "decision.json");
-		await promisify(execFile)(
-			python,
-			[
-				"-I",
-				process.env.RESERVOIR_QUALIFICATION_SCRIPT ??
-					path.resolve("../../agents/reservoir-engineer/tests/eval/run_fixture_evals.py"),
-				"--packet",
-				packetFile,
-				"--observed",
-				observedFile,
-				"--evidence-directory",
-				evidenceDirectory,
-				"--output",
-				decisionFile,
-				"--code-revision",
-				codeRevision,
-			],
-			{ timeout: 30000 },
-		);
-		const decision = JSON.parse(await fs.readFile(decisionFile, "utf8"));
+		const { decision, evidenceDirectory } = await qualifyPacket(f.root, { packetFile, draft, settingsFile });
 		assert.equal(decision.status, "passed");
 		assert.equal(decision.professionalAcceptance, false);
-		await fs.writeFile(
-			settingsFile,
-			JSON.stringify({
-				schemaVersion: "0.1.0",
-				pythonExecutable: python,
-				evidenceDirectory,
-				policyFile: path.join(evidenceDirectory, "policy.json"),
-				codeRevision,
-				caseId: "control_base",
-			}),
-			{ mode: 0o600 },
-		);
 		const reasonFile = path.join(f.root, "reason.json");
 		await fs.writeFile(
 			reasonFile,
@@ -116,6 +61,20 @@ test("separate human CLI and installed production verifier gate exact private fo
 		binding = await loadForecastBinding(f.file);
 		assert.deepEqual(await binding.reviewWorkflow!.execute(execution, binding.localPrincipal), stored);
 		assert.equal(binding.reviewWorkflow!.findingCount(), 1);
+		const approvedPacket = path.join(f.root, "approved.json"),
+			outcomes = path.join(f.root, "outcomes.json");
+		await human(["inspect", prepared.reviewId, approvedPacket]);
+		await human(["outcomes", outcomes]);
+		assert.deepEqual(
+			await improvementStep(python, f.root, {
+				scope: f.current.task.scope,
+				reviewer: "human-owner",
+				approved: approvedPacket,
+				outcomes,
+				scorecardPolicy: await scorecardPolicy(f.root),
+			}),
+			{ remembered: draft.work.artifact.id },
+		);
 		const policyFile = path.join(evidenceDirectory, "policy.json");
 		const policy = JSON.parse(await fs.readFile(policyFile, "utf8"));
 		policy.revision = "unreviewed-change";

@@ -6,6 +6,7 @@ import {
 	parseEmployeeReviewPolicy,
 	ReviewError,
 	type ReviewRoleAdapter,
+	recalledOwnFindings,
 	reviewJson,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
@@ -62,10 +63,7 @@ export const geowizReviewAdapter: ReviewRoleAdapter = {
 	payload: (candidate) => reviewCandidateSchema.parse(candidate).finding,
 	sourceId: (candidate) => reviewCandidateSchema.parse(candidate).finding.dataSource,
 	validateContext: (context, work) => {
-		// The reviewer sees which earlier findings the Geologist recalled. They are not evidence for
-		// this one, and a finding that another employee shares needs its own checks (#833).
-		const recalled = context.sharedKnowledge.every(({ origin }) => origin.employeeId === work.scope.employeeId);
-		if (!recalled || reviewJson(context.selectedEvidence) !== reviewJson(work.evidence))
+		if (!recalledOwnFindings(context, work) || reviewJson(context.selectedEvidence) !== reviewJson(work.evidence))
 			throw new ReviewError("unverified_inputs");
 	},
 };

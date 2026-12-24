@@ -12,6 +12,7 @@ export * from "./mcp-server.js";
 export * from "./model-provider.js";
 export * from "./private-json.js";
 export * from "./qualification.js";
+export * from "./review-command.js";
 export * from "./scorecard-gate.js";
 export * from "./server-factory.js";
 export * from "./synthesis-runtime.js";

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #859, #860, #861: remember approved forecasts, learn from repeated corrections and keep scorecards, with example settings. All are off until they are set up. Behavior is unchanged without them.
+
 - #858: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, authority and supported inputs. The employee answers people in plain language, and with JSON only after a submission. It explains shut-in and missing months. The performance profile is `r2` with dataset `r2`, which adds four cases with monthly volumes.
 
 - #997: use MCP servers that the owner attaches, through `RESERVOIR_ENGINEER_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
