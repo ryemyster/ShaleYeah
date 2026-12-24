@@ -49,6 +49,8 @@ sdk/src/
 ├── verifier-process.ts    Internal: runs an installed check without a shell, keys or unbounded output
 ├── local-binding.ts       Opens a server's private configuration: rights, people, sources, review and records
 ├── bound-source.ts        Proves that an input is exactly the source that a task names
+├── task-sources.ts        Reads all sources of a task, and gives out a result only while they are current
+├── quote.ts               Finds the exact words that a citation names, with their bytes and hash
 ├── source-import.ts       What every import of published data shares
 ├── published-table.ts     Reads a published CSV table, and keeps the chosen rows and columns
 ├── private-json.ts        Bounded owner-only configuration reads

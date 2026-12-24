@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #884, #894: add `TaskSourceService`, the base of a server's service. It reads the sources that a task names, checks before every answer that the task, the rights and the sources are still current, and pages a text by whole characters. `locateQuote` finds the exact words of a citation. Title and Legal each had a copy.
+
 - #875: add `createBoundSourceReader`, which proves that an input is exactly the source that a task names: scope, revision, hash, age and secrets. Curve-smith, Econobot and Risk Analysis had their own copies.
 
 - #875: add `collectTable`, `tableSelectionSchema`, `readTextTable` and `importTable`, for the import of published tables. They were part of Econobot. `csv-parse` is a new dependency.

@@ -40,24 +40,63 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 		retentionPolicy: { id: "policy.retention", version: "r1" },
 		revoked: false,
 	};
+	const owner = { customerId: who.customerId, employeeId: who.employeeId };
+	const { scope, revision: taskRevision } = f.current.task;
+	const connectorConfiguration = {
+		contractVersion: "0.2.0",
+		manifest: {
+			contractVersion: "0.2.0",
+			kind: "data-connector-manifest",
+			id: "connector.operator",
+			revision: "r1",
+			owner,
+			sourceKinds: ["operator-file"],
+			formats: ["json"],
+			allowedOperations: ["fetch"],
+			requiredScopes: ["source:read"],
+			limits: { maxBytes: 8_000_000, maxAgeSeconds: 86400, timeoutMs: 5000 },
+		},
+		transport: { ref: { id: "operator-file", version: "0.1.0" }, settings: { workspaceRoot: inputs } },
+		auth: null,
+		scope,
+		taskRevision,
+		grant: {
+			subjectId: who.subjectId,
+			scope,
+			taskRevision,
+			connectorId: "connector.operator",
+			sourceIds: f.current.task.inputs.map((item) => item.id),
+			operations: ["fetch"],
+			requiredScopes: ["source:read"],
+			usagePolicy: { id: "policy.operator-data", version: "r1" },
+			expiresAt: policy.expiresAt,
+			revoked: false,
+		},
+		sources: [...f.texts.keys()].map((key) => {
+			const { evidence, sourceKind, format, jurisdiction, units, accessNotes, licenseNotes } = f.fetched(
+				`evidence.${key}`,
+			).artifact;
+			return {
+				evidence,
+				sourceKind,
+				format,
+				jurisdiction,
+				units,
+				accessNotes,
+				licenseNotes,
+				locator: `${key}.json`,
+			};
+		}),
+	};
 	const config = {
-		version: "0.1.0",
+		version: "0.2.0",
 		sourceAuthority: "operator-attested-export",
 		qualification: "fixture",
 		directory: state,
 		auditFile: path.join(state, "events.jsonl"),
 		correlation: { runId: "title-analyst.fixture", traceId: "a".repeat(32) },
 		...f.current,
-		sources: [...f.texts.keys()].map((key) => ({
-			file: path.join(inputs, `${key}.json`),
-			artifact: f.fetched(`evidence.${key}`).artifact,
-		})),
-		sourceGrant: {
-			subjectId: who.subjectId,
-			sourceIds: f.current.task.inputs.map((item) => item.id),
-			expiresAt: policy.expiresAt,
-			revoked: false,
-		},
+		connectorConfiguration,
 		sourceOperations: ["read", "export"],
 		localOperator: { uid: process.getuid!(), subjectId: who.subjectId },
 		sensitiveFiles: [secretFile],
@@ -67,11 +106,8 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 	if (options.liveClock) {
 		const timestamp = new Date().toISOString(),
 			expires = new Date(Date.now() + 3600000).toISOString();
-		for (const source of config.sources) {
-			source.artifact.evidence.asOf = timestamp;
-			source.artifact.retrievedAt = timestamp;
-		}
-		config.sourceGrant.expiresAt = expires;
+		for (const source of connectorConfiguration.sources) source.evidence.asOf = timestamp;
+		connectorConfiguration.grant.expiresAt = expires;
 		config.review.policy.expiresAt = expires;
 	}
 	const write = () => fs.writeFile(file, JSON.stringify(config), { mode: 0o600 });
