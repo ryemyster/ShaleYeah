@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { loadEconomicBinding } from "../src/configuration.js";
-import { improvementStep } from "./fixtures/improvement.js";
+import { improvementStep, scorecardPolicy } from "./fixtures/improvement.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 import { python, qualifyPacket, reviewCandidate } from "./fixtures/qualification.js";
 import { ref } from "./fixtures/scenario.js";
@@ -61,13 +61,17 @@ test("separate human CLI and installed financial verifier gate exact private sce
 		binding = await loadEconomicBinding(f.file);
 		assert.deepEqual(await binding.reviewWorkflow!.execute(execution, binding.localPrincipal), stored);
 		assert.equal(binding.reviewWorkflow!.findingCount(), 1);
-		const approvedPacket = path.join(f.root, "approved.json");
+		const approvedPacket = path.join(f.root, "approved.json"),
+			outcomes = path.join(f.root, "outcomes.json");
 		await human(["inspect", prepared.reviewId, approvedPacket]);
+		await human(["outcomes", outcomes]);
 		assert.deepEqual(
 			await improvementStep(python, f.root, {
 				scope: f.current.task.scope,
 				reviewer: "human-owner",
 				approved: approvedPacket,
+				outcomes,
+				scorecardPolicy: await scorecardPolicy(f.root),
 			}),
 			{ remembered: draft.work.artifact.id },
 		);
