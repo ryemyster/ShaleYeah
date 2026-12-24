@@ -104,9 +104,9 @@ def _check(reference, actual, parameters):
         return None
     if rfc8785.dumps(model["method"]) != rfc8785.dumps(
         {
-            "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+            "id": "equal-well-mean-fixed-b-rate-regression-v1",
             "bFactor": definition["bFactor"],
-            "fitLoss": "unweighted-transformed-rate-least-squares",
+            "fitLoss": "unweighted-rate-least-squares",
             "cohortWeight": "equal-well",
             "bSource": "declared-assumption",
         }

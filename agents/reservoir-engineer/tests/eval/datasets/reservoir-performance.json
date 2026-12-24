@@ -10,8 +10,8 @@
   },
   "observedReferences": {
     "id": "reservoir.observed-forecasts",
-    "revision": "r2",
-    "sha256": "3a34666763461a7b4fe61fb002be964a36668a9ab796c6c651c2b9c125b9ddf8"
+    "revision": "r3",
+    "sha256": "aeca819a42db02dd49c02fed86ca18b84a3b2e55c9bbe31f5497973cc7f6fbd6"
   },
   "eval_cases": [
     {

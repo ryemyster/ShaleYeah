@@ -290,6 +290,28 @@ Tests here use offline stand-ins for models and invented or public data. A live 
 geologist or petrophysicist's sign-off are still open in [#853](https://github.com/ryemyster/ShaleYeah/issues/853); passing tests are not
 professional acceptance.
 
+### Reservoir Engineer (milestone 09)
+
+The first employee built from the Geologist's pattern.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#1054](https://github.com/ryemyster/ShaleYeah/issues/1054) | One place for the setup code that agents repeated | [Build an employee](../sdk/employee/README.md#build-an-employee) |
+| [#854](https://github.com/ryemyster/ShaleYeah/issues/854) | Sources through the shared connector runtime | [Employee inputs](../servers/curve-smith/docs/EMPLOYEE_INPUTS.md) |
+| [#855](https://github.com/ryemyster/ShaleYeah/issues/855) | Published monthly production from Colorado and the US Gulf | [Production data](../servers/curve-smith/docs/PRODUCTION_DATA.md) |
+| [#856](https://github.com/ryemyster/ShaleYeah/issues/856) | Any qualified model, with managed keys | [Reservoir Engineer](../agents/reservoir-engineer/README.md#choose-your-model) |
+| [#857](https://github.com/ryemyster/ShaleYeah/issues/857) | Its own service for chat clients and applications | [Talk to it](../agents/reservoir-engineer/README.md#talk-to-it) |
+| [#997](https://github.com/ryemyster/ShaleYeah/issues/997) | The owner's own MCP servers | [Give it more tools](../agents/reservoir-engineer/README.md#give-it-more-tools) |
+| [#858](https://github.com/ryemyster/ShaleYeah/issues/858) | Procedures as skills | [How it works](../agents/reservoir-engineer/README.md#how-it-works) |
+| [#859](https://github.com/ryemyster/ShaleYeah/issues/859) | Memory of approved forecasts, with [#860](https://github.com/ryemyster/ShaleYeah/issues/860) scorecards and [#861](https://github.com/ryemyster/ShaleYeah/issues/861) lessons | [Remember, learn and be measured](../agents/reservoir-engineer/README.md#let-it-remember-learn-and-be-measured) |
+| [#862](https://github.com/ryemyster/ShaleYeah/issues/862) | Owner's policies for private forecasts | [Autonomy](../servers/curve-smith/docs/AUTONOMY.md) |
+| [#1068](https://github.com/ryemyster/ShaleYeah/issues/1068) | Decline fits that work on real shale wells | [Calculation](../servers/curve-smith/docs/HOW_IT_WORKS.md) |
+
+Still open: a live run with a real model and a named reservoir engineer's judgment
+([#863](https://github.com/ryemyster/ShaleYeah/issues/863), with this [checklist](../agents/reservoir-engineer/docs/TRIAL.md)), and
+a scorecard baseline, which needs real decisions. Canada and the other US basins follow in
+[#1069](https://github.com/ryemyster/ShaleYeah/issues/1069).
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

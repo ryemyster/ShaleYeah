@@ -34,7 +34,8 @@ Used by the Reservoir Engineer. The Economist, Risk Analyst and Research Analyst
 them and wrote the histories of three Niobrara wells and one Gulf completion. A second program, written
 separately, found the same values in all 129 months. The forecasts ran on them, with shut-in, partial and
 unreported months listed. This shows that the path works. No engineer has judged the wells or the forecasts.
-Fits with b above 0 mostly failed on the Colorado wells, see [#1068](https://github.com/ryemyster/ShaleYeah/issues/1068).
+Since [#1068](https://github.com/ryemyster/ShaleYeah/issues/1068), fits with b above 0 also work on the Colorado wells, and
+an independent tool gives the same curves.
 
 To use one of these, see [import published production](../servers/curve-smith/docs/PRODUCTION_DATA.md).
 

@@ -108,9 +108,10 @@ professional validation and real operator acceptance.
 
 Curve-smith's [versioned type-curve tools](servers/curve-smith/README.md) use
 supplied rate histories or explicit scenarios and report finite modeled volumes.
-The [Reservoir Engineer](agents/reservoir-engineer/README.md) binds three exact
-operator exports to forecast diagnostics, private context and human review.
-Its synthetic numerical fixtures do not establish field accuracy or reserves.
+The [Reservoir Engineer](agents/reservoir-engineer/README.md) binds operator exports, or
+published monthly production from Colorado and the US Gulf, to forecast diagnostics,
+private context and human review. No engineer has judged its forecasts yet, and it
+never certifies reserves.
 
 The [Risk Analyst](agents/risk-analyst/README.md) binds exact register, policy and
 joint-scenario exports to assumed loss/dependence calculations, policy blockers,

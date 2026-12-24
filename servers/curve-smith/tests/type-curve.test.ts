@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { periodHistorySchema, ratesFromPeriods } from "../src/period-history.js";
 import { generateTypeCurve } from "../src/type-curve.js";
 import { analogInput, forecastInput } from "./fixtures/type-curve.js";
 
@@ -19,7 +20,7 @@ test("the documented synthetic request runs through the actual versioned calcula
 test("actual per-well rate histories determine the equal-well forecast and retain synthetic/source labels", () => {
 	const result = generateTypeCurve(cohort());
 	assert.equal(result.status, "available");
-	assert.equal(result.method.id, "equal-well-mean-fixed-b-transformed-regression-v1");
+	assert.equal(result.method.id, "equal-well-mean-fixed-b-rate-regression-v1");
 	assert.equal(result.evidenceKind, "contains_synthetic");
 	assert.deepEqual(result.inputRef, analogInput.inputRef);
 	assert.deepEqual(result.assumptionRefs, analogInput.assumptionRefs);
@@ -132,7 +133,6 @@ test("unrepresentable analog fits/volumes cannot return a partial available coho
 	for (const rates of [
 		[1e308, 9e307, 8e307],
 		[1e308, 1, 1e-308],
-		[1, 1, 0.01],
 	]) {
 		const input = cohort();
 		input.basis.bFactor = 2;
@@ -220,4 +220,80 @@ test("duplicate identities/times, implicit age shifts, wrong units and horizon s
 	}
 	assert.throws(() => generateTypeCurve({ ...cohort(), rateUnit: "bbl/month" }));
 	assert.throws(() => generateTypeCurve({ ...cohort(), nominalDecline: forecastInput.nominalDecline }));
+});
+
+const colorado = JSON.parse(readFileSync(new URL("./fixtures/colorado-wells.json", import.meta.url), "utf8"));
+const { fitUntil, minimumDaysProduced } = colorado.reference;
+const { history: published } = ratesFromPeriods(periodHistorySchema.parse(colorado.history), {
+	method: "volume-per-producing-day",
+	position: "middle-of-month",
+	minimumDaysProduced,
+	maximumExcludedMonths: 12,
+});
+
+for (const [index, bFactor] of [0, 0.5, 1, 1.5, 2].entries())
+	test(`real shale wells with a declared b of ${bFactor} fit as an independent tool fits them`, () => {
+		const { formation, product, rateUnit, timeBasis, wells } = published;
+		const analogWells = wells.map(({ wellRef, evidenceKind, observations }) => ({
+			wellRef,
+			evidenceKind,
+			observations: observations
+				.filter(({ elapsedTime }) => elapsedTime <= fitUntil)
+				.map(({ elapsedTime, rate }) => ({ elapsedTime, rate })),
+		}));
+		const result = generateTypeCurve({
+			...cohort(),
+			...{ formation, product, rateUnit, timeBasis },
+			...{ horizon: 120, economicLimitRate: 0, forecastTimes: [0, 60, 120] },
+			basis: { kind: "analog-history", bFactor, analogWells },
+		});
+		assert.equal(result.status, "available");
+		for (const [position, { fit }] of result.wells.entries()) {
+			const expected = colorado.reference.wells[position].fits[index];
+			const highest = Math.max(...analogWells[position].observations.map(({ rate }) => rate));
+			assert.ok(fit);
+			assert.equal(fit.observationCount, colorado.reference.wells[position].trainingCount);
+			for (const [actual, wanted] of [
+				[fit.initialRate, expected.initialRate],
+				[fit.nominalDecline, expected.nominalDecline],
+				[fit.rmseRate / highest, expected.fitRelativeRmse],
+			])
+				assert.ok(Math.abs(actual / wanted - 1) < 1e-6, `${actual} is not ${wanted}`);
+			assert.ok(fit.initialRate < 1.2 * highest, "the curve starts near the first months");
+		}
+	});
+
+for (const [name, rates, reason] of [
+	["rise", [1, 2, 3], "rates_do_not_decline"],
+	["fall and then rise higher", [2, 1, 4, 5], "rates_do_not_decline"],
+	["stop at once", [1e300, 1, 1e-300], "decline_too_steep"],
+] as [string, number[], string][])
+	test(`rates that ${name} give no fit, no volume and a cause`, () => {
+		const input = cohort();
+		input.basis.analogWells[0].observations = rates.map((rate, elapsedTime) => ({ elapsedTime, rate }));
+		const result = generateTypeCurve(input);
+		assert.equal(result.cumulativeProduction.value, null);
+		assert.equal(result.wells[0].reason, reason);
+		assert.equal(result.wells[0].fit, undefined);
+	});
+
+test("a fit is the best one for its b: no nearby curve is closer to the rates", () => {
+	const input = cohort();
+	const rates = [100, 40, 35, 20, 22, 9];
+	input.basis.bFactor = 1.3;
+	input.basis.analogWells[0].observations = rates.map((rate, elapsedTime) => ({ elapsedTime: elapsedTime / 4, rate }));
+	const { fit } = generateTypeCurve(input).wells[0];
+	assert.ok(fit);
+	const error = (qi: number, decline: number) =>
+		rates.reduce((sum, rate, i) => sum + (rate - qi / (1 + (1.3 * decline * i) / 4) ** (1 / 1.3)) ** 2, 0);
+	const best = error(fit.initialRate, fit.nominalDecline);
+	for (const [qi, decline] of [
+		[1.001, 1],
+		[0.999, 1],
+		[1, 1.001],
+		[1, 0.999],
+		[1.001, 1.001],
+		[0.999, 0.999],
+	])
+		assert.ok(error(fit.initialRate * qi, fit.nominalDecline * decline) > best);
 });

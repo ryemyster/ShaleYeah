@@ -174,4 +174,5 @@ measure field accuracy, professional correctness or time saved.
 
 See [architecture](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md),
 [local testing](docs/LOCAL_TESTING.md), [evaluations](docs/EVALUATIONS.md),
-[workflow](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).
+[workflow](docs/HOW_IT_WORKS.md), [deployment](docs/DEPLOYMENT.md) and the checklist for the
+[trial with an engineer](docs/TRIAL.md).

@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.reservoir-engineer",
-    "version": "r3"
+    "version": "r4"
   },
   "roleId": "reservoir-engineer",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "reservoir.reference",
-      "revision": "r3",
-      "uri": "urn:sha256:8a94e4af29e9c4b54b09deacb7018f90c126519658cbc77286d8d86b67f82f35",
-      "sha256": "8a94e4af29e9c4b54b09deacb7018f90c126519658cbc77286d8d86b67f82f35"
+      "revision": "r4",
+      "uri": "urn:sha256:bd0b87f3857cb6a8f56061de65947e67a5dc90d76dfa72f7b720ce658ea6550a",
+      "sha256": "bd0b87f3857cb6a8f56061de65947e67a5dc90d76dfa72f7b720ce658ea6550a"
     }
   ],
   "metrics": [

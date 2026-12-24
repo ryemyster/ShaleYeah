@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1068: `reservoir.forecast_accuracy` expects the method `equal-well-mean-fixed-b-rate-regression-v1`. Its own calculation is unchanged.
+
 - #858: `reservoir.forecast_accuracy` checks that a forecast from monthly volumes shows every month that gave no rate, with its reason. Histories of rates are checked as before.
 
 - #1061: update the locked libraries to versions without known vulnerabilities.

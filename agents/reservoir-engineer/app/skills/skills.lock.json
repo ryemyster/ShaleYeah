@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "skills": {
     "forecast-comparison": {
-      "version": "1.0.0",
-      "sha256": "15a7998cf4f648574c9eda548f64dcdf1831211d4627af52ad1435e0ff005ed8"
+      "version": "1.0.1",
+      "sha256": "1eed948930214c5d4e564a5fb28fd86e491ace575d5e14d46ff7f0dfeef68f30"
     },
     "forecast-review-preparation": {
       "version": "1.1.0",

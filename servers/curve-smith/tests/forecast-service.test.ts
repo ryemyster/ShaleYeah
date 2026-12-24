@@ -314,3 +314,29 @@ test("a recent file whose last month is over a year old is used only if the oper
 	assert.equal((await allowing(2 * year).inspect(ref, who)).periods?.[0].lastMonth, "2025-12");
 	assert.throws(() => allowing(10 * year + 1), { code: "configuration" });
 });
+
+test("a long daily history can hold back more than 601 days", async () => {
+	const f = forecastFixture();
+	const well = f.history.wells[0];
+	const start = Date.parse("2023-01-01T00:00:00Z");
+	const timeBasis = { unit: "day", daysPerUnit: 1 };
+	well.origin = new Date(start).toISOString();
+	well.observations = Array.from({ length: 1090 }, (_, elapsedTime) => ({
+		elapsedTime,
+		observedAt: new Date(start + elapsedTime * 86_400_000).toISOString(),
+		rate: 100 / (1 + 0.001 * elapsedTime),
+		operation: "producing",
+	}));
+	Object.assign(f.history, { timeBasis });
+	Object.assign(f.basis, { timeBasis });
+	Object.assign(f.assumptions.forecasts[0], { horizon: 2000, forecastTimes: [0, 2000], fitUntil: 365 });
+	f.assumptions.forecasts.splice(1);
+	for (const [key, value] of Object.entries({ history: f.history, basis: f.basis, assumptions: f.assumptions }))
+		f.texts.set(key, JSON.stringify(value));
+	f.bind();
+	const service = new ProductionForecastService({ ...f.options, maxObservationAgeSeconds: 90 * 86_400 });
+	const [forecast] = (await service.compare(ref, ["base"], who)).forecasts;
+	const [{ holdoutCount, relativeRmse, status }] = forecast.validation;
+	assert.deepEqual([holdoutCount, status], [724, "passed"]);
+	assert.ok((relativeRmse.value ?? 1) < 1e-9);
+});
