@@ -1,0 +1,146 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "prices.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [
+		"/absolute/private/eia-key"
+	],
+	"outputId": "evidence.market-prices",
+	"outputFile": "/absolute/private/exports/market-prices.csv",
+	"selection": {
+		"kind": "eia-prices",
+		"series": [
+			"RWTC"
+		],
+		"frequency": "monthly",
+		"reportedUnit": "$/BBL",
+		"currency": "USD",
+		"unit": "bbl",
+		"maxObservationAgeDays": 400
+	},
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.eia",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "economist"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"json"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://api.eia.gov/v2/"
+				],
+				"apiKeyHeader": "X-Api-Key",
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": {
+			"ref": {
+				"id": "static-key",
+				"version": "0.1.0"
+			},
+			"credentialRef": "file:/absolute/private/eia-key",
+			"settings": {}
+		},
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "economist"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "economist"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.eia",
+			"sourceIds": [
+				"eia.wti-monthly"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://api.eia.gov/v2/petroleum/pri/spt/data/?frequency=monthly&data[0]=value&facets[series][]=RWTC&start=2021-01&end=2025-12&sort[0][column]=period&sort[0][direction]=asc&length=5000",
+				"jurisdiction": "US",
+				"units": [
+					{
+						"field": "response.data.value",
+						"unit": "$/BBL",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "EIA API v2, with your own free key",
+				"licenseNotes": "Source: U.S. Energy Information Administration. US public domain",
+				"evidence": {
+					"id": "eia.wti-monthly",
+					"uri": "https://api.eia.gov/v2/petroleum/pri/spt/data/",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-23T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

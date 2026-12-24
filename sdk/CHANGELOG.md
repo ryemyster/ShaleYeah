@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #865: add `openSourceImport`, `runSourceImport` and `sourceImportFields`, the shared parts of a command that keeps published files as one private source: account, grant, audit, terms, secret check and writing once.
+
 - #862: add `autonomyConfigSchema` and `createAutonomyOptions`, the private settings behind an owner's policies. A policy's limit on a field in a list has to hold for every entry. Before, such a limit always sent the work to a person.
 
 - #859, #860, #861: add `runReviewCommand`, the command line of the enrolled reviewer, `recalledOwnFindings` and `bindsExactWork`. Servers no longer need their own copy.

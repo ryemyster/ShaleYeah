@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #865: add `@shaleyeah/connectors/rehearsal`, a publisher's website on loopback for the tests of servers that import published files.
+
 - #855: `delimited` also reads tables without a header row and numbers their columns. Add `readTableRows` for a role that needs the rows themselves. An archive can unpack to 256 MB.
 
 - #1044: update `ssh2` to 2.0.0 and `mdb-reader` to 3.2.2. The SFTP transport and the Access reader behave as before.

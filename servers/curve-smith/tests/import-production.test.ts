@@ -115,7 +115,7 @@ test("an existing history is never replaced, because a task may rest on it", asy
 	const p = await published(t);
 	await importProduction(p.file, { clock: p.clock });
 	const before = await fs.readFile(p.config.historyFile);
-	await assert.rejects(importProduction(p.file, { clock: p.clock }), { code: "history_exists" });
+	await assert.rejects(importProduction(p.file, { clock: p.clock }), { code: "output_exists" });
 	assert.deepEqual(await fs.readFile(p.config.historyFile), before);
 });
 

@@ -39,6 +39,33 @@ an independent tool gives the same curves.
 
 To use one of these, see [import published production](../servers/curve-smith/docs/PRODUCTION_DATA.md).
 
+## Prices, royalties and rates
+
+Used by the Economist. The Market Analyst, Risk Analyst and Research Analyst can use them later. Read on
+23 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [EIA API](https://www.eia.gov/opendata/), version 2 | Spot prices of WTI, Brent and Henry Hub: daily, monthly and yearly, WTI since 1986 | JSON, with a free key. At most 5,000 rows in one answer | [Public domain](https://www.eia.gov/about/copyrights_reuse.php). Name EIA and the date. The [API terms](https://www.eia.gov/opendata/terms-of-service.php) forbid changing content and still naming EIA as its source | **Now** |
+| [ONRR federal sales](https://revenuedata.onrr.gov/downloads/federal-sales/) | Yearly sales volume and value, royalty, allowances and effective royalty rate of federal leases, by state or offshore region, since 2013 | One CSV of 0.1 MB, no key | CC0, says the [data.gov catalog](https://catalog.data.gov/dataset/calendar-year-federal-sales-of-u-s-natural-resources) | **Now** |
+| [US Treasury yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve) | Daily yields from one month to 30 years, to compare a discount rate with | One CSV for each year, no key | Not confirmed: no terms found on its policy page | Works today as a `csv-table`. Read the terms first |
+| [Bank of Canada](https://www.bankofcanada.ca/valet/docs) | Exchange rates, such as US to Canadian dollars by month | JSON or CSV, no key | [May be copied and distributed](https://www.bankofcanada.ca/terms/) if the Bank is named. A paid service must say that it is free there | Next, with Canada. Its CSV has several tables in one file |
+| [EIA short-term outlook](https://www.eia.gov/outlooks/steo/) | EIA's own price forecast, about a year ahead | The same API, with other field names | As EIA above | Next. A forecast must not look like an observed price |
+| [BLS producer prices](https://www.bls.gov/ppi/) | Cost trends, for example drilling (`PCU213111213111`) and support services (`PCU213112213112`) | JSON, three years without a key. The last four months are preliminary | Not confirmed: the page refuses automated reading | Next. It is an index, not a well's cost |
+| [World Bank commodity prices](https://www.worldbank.org/en/research/commodity-markets) | Monthly world prices | One Excel file | Not confirmed | Later. EIA covers the US prices |
+| State severance taxes | Rates by state | Laws, PDF and web pages. No table for programs was found | – | Not now: the operator supplies the fiscal terms |
+
+**Measured on real files:** 2,862 prices of EIA (WTI and Brent by month, WTI by day and by year, Henry Hub by month)
+had no missing month, no blank and one price below zero, WTI on 20 April 2020. ONRR's file has 940 rows for 2013 to
+2025, and 4 of them belong to no commodity.
+
+**Live check on 23 December 2026:** `econobot` fetched ONRR's file twice, for Colorado oil and for Wyoming and New
+Mexico gas, and the Treasury yields of 2025. It kept 13, 26 and 249 rows, the same as a second program. The
+EIA prices above were downloaded with `curl` and then read by the same code. EIA's public demo key allows ten
+requests a day, so **the importer itself has not fetched from EIA yet.** No economist has judged the data.
+
+To use one of these, see [import published data](../servers/econobot/docs/PUBLIC_DATA.md).
+
 ## Wells, geology and maps
 
 Used by the Geologist. Read on 22 December 2026, unless the last column says otherwise.

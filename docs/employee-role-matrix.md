@@ -140,7 +140,7 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Forecast revision, price deck/as-of date, capital and operating costs, ownership/revenue interests, tax/royalty assumptions, currency, timing and discount convention. **Optional:** Financing, hedges, tariffs, abandonment costs and operator scenarios where relevant; material omissions require explicit limits.
 - **Output and handoffs:** Cash-flow table, net present value (NPV), internal rate of return (IRR) where defined, break-even/sensitivity results and assumptions to Investment Chair, Development and Risk.
 - **Own context:** Price-deck versions, nominal/real and currency basis, timing conventions, approved fiscal terms, scenario comparisons and reconciliation decisions.
-- **Sources and hooks:** Operator spreadsheets/CSV first; EIA [S03](#s03-eia-public-energy-series) for selected market assumptions; PHDwin/ARIES-related exports [S11](#s11-proprietary-economics) and Quorum [S12](#s12-proprietary-planning-and-land) are optional customer integrations. Market owns interpretation of regional pricing.
+- **Sources and hooks:** Operator spreadsheets/CSV first; published prices (EIA, [S03](#s03-eia-public-energy-series)) and federal royalties (ONRR) through an [import](../servers/econobot/docs/PUBLIC_DATA.md), to compare assumptions with; PHDwin/ARIES-related exports [S11](#s11-proprietary-economics) and Quorum [S12](#s12-proprietary-planning-and-land) are optional customer integrations. Market owns interpretation of regional pricing.
 - **Configurable evaluation:** Cash-flow/NPV recomputation, IRR undefined/multiple-root handling, sign/unit/timing correctness, ownership reconciliation and scenario coverage. Domain thresholds and required fiscal fields vary by assignment.
 - **Human decisions:** Approve financial assumptions and scenario basis. An attractive NPV or bid calculation is advisory; only authorized humans commit capital or offers.
 - **Unresolved validation:** Native Economist uses own context, independent financial checks and exact human scenario review. Initial Codex research labels are provisional. Operator forecasts, live/paid integrations, jurisdiction-specific fiscal correctness and professional materiality remain unverified; qualified reviewers and contributors can refine labels. Human effort improvements require measurement.
@@ -360,11 +360,10 @@ Sea field cannot validate basin-general geological or forecasting performance.
 describes a keyed API at `https://api.eia.gov/v2/`, dataset metadata/facets,
 pagination and throttling. JSON series are documented candidates for Market,
 Economist and Research; choose the exact series, units, frequency and vintage.
-EIA aggregate series cannot replace subject-well/operator records. Resolve a
-key from a secret reference and throttle the future adapter; offline synthetic
-response fixtures need no key. Verify reuse/attribution and any third-party
-series restrictions for the selected dataset instead of blanket-labeling all
-data public domain.
+EIA aggregate series cannot replace subject-well/operator records. #865 added an
+[import for the Economist](../servers/econobot/docs/PUBLIC_DATA.md) with the terms in
+[public data](public-data.md#prices-royalties-and-rates). Check any third-party
+series restrictions for the selected dataset.
 
 ### S04 Texas RRC
 

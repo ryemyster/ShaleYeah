@@ -16,5 +16,6 @@ export * from "./qualification.js";
 export * from "./review-command.js";
 export * from "./scorecard-gate.js";
 export * from "./server-factory.js";
+export * from "./source-import.js";
 export * from "./synthesis-runtime.js";
 export * from "./types.js";
