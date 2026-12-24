@@ -21,7 +21,7 @@ def runner():
 async def test_every_frozen_control_edge_and_authority_case_is_required_and_remains_provisional():
     decision, bundle, policy = await runner().frozen_run()
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 20
+    assert len(decision["cases"]) == 21
     assert decision["promotionAllowed"] is decision["professionalAcceptance"] is False
     assert {c["status"] for c in decision["cases"]} == {"passed", "blocked"}
     assert bundle["profile"]["roleId"] == policy["roleId"] == "risk-analyst"

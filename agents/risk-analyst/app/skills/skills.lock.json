@@ -10,8 +10,8 @@
       "sha256": "8e7d4b961707cefe0a37bdd204ce594bb98dcb62b4866de2b65a0ce5b752a353"
     },
     "risk-review-preparation": {
-      "version": "1.0.0",
-      "sha256": "1472157045dc85f2adab6144cbfa22ad510c851c1957464a7714339a09a17f00"
+      "version": "1.1.0",
+      "sha256": "bbd3d2c4d417a486068c9fe06b67ca546ec997de589ab301f777279b426c0a33"
     }
   }
 }

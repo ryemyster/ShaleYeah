@@ -21,11 +21,29 @@ def test_native_risk_analyst_owns_its_tools_and_exact_risk_review_boundary():
         "risk_review_status",
         "record_risk_assessment",
     }
-    save = next(
-        tool for tool in agent.tools if getattr(tool, "name", "") == "record_risk_assessment"
-    )
-    assert save._require_confirmation is True
     assert "Stand-alone Agent with Progressive Disclosure (Skills)" in agent.instruction
+
+
+@pytest.mark.asyncio
+async def test_only_the_owners_policy_lets_an_appraisal_be_saved_without_a_pause(monkeypatch):
+    from app import risk_analysis_mcp
+    from app.agent import create_risk_analyst_agent
+
+    receipt = {"state": "approved", "packetDigest": "a" * 64}
+
+    async def answer(_config, name, arguments, **_options):
+        assert (name, arguments) == ("get_review_status", {"reviewId": "review.1"})
+        return {"structuredContent": {"success": True, "analysis": receipt}}
+
+    monkeypatch.setattr(risk_analysis_mcp, "call_tool", answer)
+    tools = create_risk_analyst_agent().tools
+    save = next(tool for tool in tools if getattr(tool, "name", "") == "record_risk_assessment")
+    exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}
+    assert await save._require_confirmation(**exact) is True, "a person's approval still pauses"
+    receipt["approver"] = "policy"
+    assert await save._require_confirmation(**exact) is True, "off by default"
+    monkeypatch.setenv("RISK_ANALYST_POLICY_SAVES", "enabled")
+    assert await save._require_confirmation(**exact) is False
 
 
 def test_the_employee_has_no_tool_that_reaches_its_own_policy():

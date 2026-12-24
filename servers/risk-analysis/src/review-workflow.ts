@@ -35,6 +35,9 @@ export const riskCandidateSchema = z
 export const riskReviewAdapter: ReviewRoleAdapter = {
 	id: "risk",
 	operation: "record_risk_assessment",
+	// A stored appraisal is private, accepts no risk and can be undone, so the owner may let a policy
+	// approve it (ADR 0005). Accepting a residual risk or relaxing the risk policy is no operation of this server.
+	consequence: "private-record",
 	destination: "private-risk-assessments",
 	humanScope: "risk:human-review",
 	employeeScopes: ["risk:review", "risk:assess"],

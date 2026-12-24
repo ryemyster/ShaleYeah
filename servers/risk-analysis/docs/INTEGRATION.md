@@ -8,7 +8,7 @@ A trusted host may construct `RiskAssessmentService`, `RiskReviewWorkflow` and `
 - `connectorConfiguration`: the [three files](INPUTS.md#name-the-three-files), and who may read them until when;
 - `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a draft and a review;
 - enrolled `localOperator`, scanner `sensitiveFiles`, freshness limit, private directory and audit path;
-- optional `review` with exact policy, enrolled `localReviewer` and a host-selected `qualificationConfigFile`.
+- optional `review` with exact policy, enrolled `localReviewer`, a host-selected `qualificationConfigFile` and [approval policies](AUTONOMY.md), which are off by default.
 
 The task's inputs must match all three exact source references. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again. Changing byte identity or required authority invalidates earlier results. Start a new bound revision for changed sources. See [schemas and limits](INPUTS.md).
 
