@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+	closeSync,
+	fstatSync,
+	mkdtempSync,
+	openSync,
+	readFileSync,
+	realpathSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
@@ -45,8 +54,10 @@ test("the packet goes to a new private file, and only its identity is shown", as
 	const p = person(t);
 	const target = path.join(p.root, "packet.json");
 	assert.equal(await p.run("inspect", "r-1", target), 0);
-	assert.equal(statSync(target).mode & 0o777, 0o600);
-	assert.match(readFileSync(target, "utf8"), /private/);
+	const written = openSync(target, "r");
+	assert.equal(fstatSync(written).mode & 0o777, 0o600);
+	assert.match(readFileSync(written, "utf8"), /private/);
+	closeSync(written);
 	assert.ok(!p.printed.join().includes("private"));
 	assert.equal(await p.run("inspect", "r-1", target), 1, "an existing file is never replaced");
 	assert.equal(await p.run("outcomes", path.join(p.root, "outcomes.json")), 0);
