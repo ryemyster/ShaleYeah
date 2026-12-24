@@ -96,7 +96,7 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 
 `show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
 
-Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your risk owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#883](https://github.com/ryemyster/ShaleYeah/issues/883)). Until then the gate answers `insufficient_evidence`, which is never a pass.
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your risk owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the [trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
 ### Let a policy approve routine appraisals
 By default, a person approves every appraisal. You can write a policy that approves routine ones, with your own limits, a daily maximum and a stop switch: [approval policies](../../servers/risk-analysis/docs/AUTONOMY.md). With `RISK_ANALYST_POLICY_SAVES=enabled`, the Risk Analyst records such an appraisal without a pause in the chat. Accepting a residual risk, changing the risk policy and committing capital always stay with people.

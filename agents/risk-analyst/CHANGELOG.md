@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1082: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
+
 - #882: with `RISK_ANALYST_POLICY_SAVES=enabled`, an appraisal that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.
 
 - #881: propose a lesson when the risk owner gives the same correction on two tasks. It counts only after approval.

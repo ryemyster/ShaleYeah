@@ -20,7 +20,7 @@ const category = z.enum(["geological", "technical", "economic", "regulatory", "e
 const severity = z.enum(["low", "medium", "high", "critical"]);
 const horizon = z.object({ start: z.iso.datetime(), end: z.iso.datetime() }).strict();
 const metadata = { version: z.literal("0.1.0"), currency: z.string().regex(/^[A-Z]{3}$/), horizon };
-export const riskRegisterSchema = z
+const riskRegisterSchema = z
 	.object({
 		...metadata,
 		entries: z
@@ -50,7 +50,7 @@ export const riskRegisterSchema = z
 			.max(64),
 	})
 	.strict();
-export const riskPolicySchema = z
+const riskPolicySchema = z
 	.object({
 		...metadata,
 		policyRef: riskRefSchema,
@@ -86,9 +86,8 @@ export const jointScenariosSchema = z
 			.max(512),
 	})
 	.strict();
-export type RiskRegister = z.infer<typeof riskRegisterSchema>;
-export type RiskPolicy = z.infer<typeof riskPolicySchema>;
-export type JointScenarios = z.infer<typeof jointScenariosSchema>;
+type RiskRegister = z.infer<typeof riskRegisterSchema>;
+type RiskPolicy = z.infer<typeof riskPolicySchema>;
 export class JointRiskError extends Error {
 	constructor(public readonly code: string) {
 		super(`Joint risk appraisal blocked: ${code}`);

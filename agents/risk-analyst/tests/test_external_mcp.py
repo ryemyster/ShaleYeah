@@ -25,9 +25,7 @@ async def test_risk_uses_an_independent_compatible_external_calculation_service(
     packet = json.loads((Path(__file__).parent / "eval/fixtures/observed-risks.json").read_text())[
         "dependent"
     ]
-    analysis = {
-        key: packet[key] for key in ("taskRef", "risk", "sourceArtifact", "sourceArtifacts")
-    }
+    analysis = {key: packet[key] for key in ("taskRef", "risk", "sourceArtifacts")}
     settings.write_text(
         json.dumps({"port": port, "tokenFile": str(token_file), "analysis": analysis})
     )

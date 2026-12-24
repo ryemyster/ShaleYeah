@@ -10,8 +10,8 @@
   },
   "observedReferences": {
     "id": "risk.observed-risks",
-    "revision": "r2",
-    "sha256": "2f1558ac1ec518b8940ac3494d8cb4d59ccd635a14f1dc0ef2748072c6c52363"
+    "revision": "r3",
+    "sha256": "74022dbfee197040118cf55866628504d3f3dd28bc797d8b0ceb6940ef007736"
   },
   "eval_cases": [
     {
