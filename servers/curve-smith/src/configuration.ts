@@ -14,13 +14,12 @@ import {
 	validateContract,
 } from "@shaleyeah/contracts";
 import {
-	autonomyConfigSchema,
 	bindMCPEvents,
-	createAutonomyOptions,
-	createQualificationGuard,
 	localBindingFields,
+	localReviewOptions,
 	openLocalRecords,
 	readPrivateJson,
+	reviewFiles,
 	reviewJson,
 	sourceAccessEvents,
 } from "@shaleyeah/sdk";
@@ -37,7 +36,6 @@ const schema = z
 		basisSourceRef: forecastRefSchema,
 		assumptionsSourceRef: forecastRefSchema,
 		maxObservationAgeSeconds: z.number().int().min(1).max(MAX_OBSERVATION_AGE_SECONDS),
-		review: localBindingFields.review.unwrap().extend({ autonomy: autonomyConfigSchema.optional() }).optional(),
 	})
 	.strict();
 
@@ -52,14 +50,6 @@ async function readBinding(file: string): Promise<Binding> {
 	const task = validateContract(settings.task);
 	if (task.kind !== "task-assignment") throw new ProductionForecastError("task_required");
 	return { ...settings, task, connectorConfiguration: validateConnectorConfiguration(settings.connectorConfiguration) };
-}
-
-/** The files behind the review. Who owns the approval policies may change, as the policy itself may. */
-function reviewFiles(review: Settings["review"]) {
-	if (!review) return null;
-	const { qualificationConfigFile = null, autonomy } = review;
-	const { stopFile = null, scorecardConfigFile = null, notifyFile = null } = autonomy ?? {};
-	return { qualificationConfigFile, stopFile, scorecardConfigFile, notifyFile };
 }
 
 /** What may not change while the server runs. Grants, selected revisions and the review policy may,
@@ -188,16 +178,9 @@ export async function loadForecastBinding(file: string, options: { clock?: () =>
 		if (initial.review)
 			workflow = new ProductionForecastWorkflow(path.join(initial.directory, "review"), {
 				service,
-				autonomy: createAutonomyOptions(
-					initial.review.autonomy,
-					async () => (await current()).review?.autonomy?.ownerIds ?? [],
-				),
-				currentPolicy: async () => (await current()).review!.policy,
+				...localReviewOptions(initial.review, current),
 				contentGuard,
 				clock: options.clock,
-				qualificationGuard: initial.review.qualificationConfigFile
-					? createQualificationGuard(initial.review.qualificationConfigFile)
-					: undefined,
 			});
 		return {
 			service,

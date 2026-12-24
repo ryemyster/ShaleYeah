@@ -34,6 +34,9 @@ export const economicCandidateSchema = z
 export const economicReviewAdapter: ReviewRoleAdapter = {
 	id: "economics",
 	operation: "record_scenario",
+	// A stored scenario is private, commits nothing and can be undone, so the owner may let a policy
+	// approve it (ADR 0005). Committing capital or submitting a bid is no operation of this server.
+	consequence: "private-record",
 	destination: "private-economic-scenarios",
 	humanScope: "economics:human-review",
 	employeeScopes: ["economics:review", "economics:scenario"],

@@ -141,6 +141,13 @@ whether the evidence supports a version. Start from [`examples/scorecard-policy.
 economist has to choose them.** There is no baseline yet: it takes the first 20 real decisions. Until then the gate
 answers `insufficient_evidence`, which is never a pass.
 
+### Let a policy approve routine scenarios
+
+By default, a person approves every scenario. You can write a policy that approves routine ones, with your own limits,
+a daily maximum and a stop switch: [approval policies](../../servers/econobot/docs/AUTONOMY.md). With
+`ECONOMIST_POLICY_SAVES=enabled`, the Economist records such a scenario without a pause in the chat. Capital, offers and
+bids always stay with people.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,200 bytes. The steps are three skills, and one is read only

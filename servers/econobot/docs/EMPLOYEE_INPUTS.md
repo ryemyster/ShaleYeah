@@ -63,6 +63,8 @@ installed qualification guard; a candidate's own claim of passing evaluations
 is insufficient. After approval, the employee can record the exact private
 scenario once. Changed sources, assumptions, rights or revisions require fresh
 review. No binding offer, capital commitment or external publication is exposed.
+By default a person approves every scenario. An owner can let an
+[approval policy](AUTONOMY.md) approve routine ones.
 
 Operator CSV and licensed exports use the installed file connector. Public and
 internal systems can supply the same source contract through installed adapters.

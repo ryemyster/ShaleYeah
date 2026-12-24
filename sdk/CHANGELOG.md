@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #872: `localBindingFields.review` accepts `autonomy`, `reviewFiles` names the files behind a review, and `localReviewOptions` connects them. Servers no longer do this themselves.
+
 - #868: `bindsExactWork` accepts a context with skills and earlier conversation turns. Before, Curve-smith refused every submission that was not made in the first question of a conversation.
 
 - #867: add `createEmployeeToolAnswer` (time limit, cancellation and safe reason of an employee's tool), `employeeSourceTools` and `employeeReviewTools`. Curve-smith and Econobot had their own copies.

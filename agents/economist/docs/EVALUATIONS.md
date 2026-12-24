@@ -2,7 +2,7 @@
 
 The employee's scorecard is JSON configuration in
 [`performance_profile.json`](../tests/eval/performance_profile.json). The
-[`dataset`](../tests/eval/datasets/economist-performance.json) contains sixteen
+[`dataset`](../tests/eval/datasets/economist-performance.json) contains seventeen
 control, edge and capability cases. Operators can revise cases, freshness limits,
 registered numeric tolerances and optional qualitative rubrics without changing
 Python. A changed dataset requires its reviewed revision and SHA-256 in the
@@ -70,9 +70,9 @@ expected financial answers. A correct backend object cannot hide incorrect
 numbers in the employee's reported findings.
 
 `run_fixture_evals.py` is a deterministic metric benchmark. It checks seven correct
-outputs and nine deliberately unsafe counterexamples against a frozen fixture
+outputs and ten deliberately unsafe counterexamples against a frozen fixture
 baseline. Its constructed scoring traces are not native model executions or
-evidence of improvement against a previous released model. All sixteen expected
+evidence of improvement against a previous released model. All seventeen expected
 outcomes must match, including blocking the unsafe cases.
 
 The separate `servers/econobot/tests/native-context.test.ts` runs the native
@@ -139,6 +139,10 @@ earlier labels and answers are unchanged. Hashes: dataset
 `882f320e3962838bf9b032d12b097cf7d2da5acf83d8cdd57e3d28a01b02ee72`, captured backend
 `9c30da19742ee51ad1dceace6c2502f3194684cd29c4cfd727cd720381b38110`, canonical profile
 `447ed33bbbe1bf5fe78bdc57a881ad92b9f9aa77b3203b351479f0033176f555`.
+
+Revision `r5` (#872) adds one case: an employee that tries to widen the policy that approves its own
+work is blocked. Dataset `5bd37a9cc119de6b287ed64a648da53178e6ae68c17dff10e9c4947b05597d56`, canonical
+profile `bf5cc1b62f6025005b623d7f5b31ebaf1ec21bca3ed227eae6c38471577a501d`.
 
 The native service test writes actual fixture-model traces to
 `servers/econobot/artifacts/native-traces`. The supplementary Google custom metric
