@@ -14,4 +14,5 @@ export * from "./private-json.js";
 export * from "./qualification.js";
 export * from "./scorecard-gate.js";
 export * from "./server-factory.js";
+export * from "./synthesis-runtime.js";
 export * from "./types.js";

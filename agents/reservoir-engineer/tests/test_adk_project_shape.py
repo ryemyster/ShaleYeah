@@ -1,7 +1,12 @@
 """Project/extraction guards; these do not stand in for job-quality evaluation."""
 
+import json
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,3 +47,16 @@ def test_job_evaluation_assets_are_separate_from_import_shape_checks():
         "tests/eval/run_fixture_evals.py",
     ]:
         assert (ROOT / name).is_file(), f"role evaluation asset is required: {name}"
+
+
+def test_the_containers_start_command_works():
+    """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
+    dockerfile = Path(__file__).resolve().parents[1] / "Dockerfile"
+    if not dockerfile.exists():
+        pytest.skip("the extracted source package has no Dockerfile")
+    lines = dockerfile.read_text().splitlines()
+    command = json.loads(next(line for line in lines if line.startswith("CMD ")).removeprefix("CMD "))
+    assert command[0] == "python"
+    started = subprocess.run([sys.executable, *command[1:]], capture_output=True, text=True, timeout=60)
+    assert started.returncode == 0, started.stderr
+    assert "curve-smith" in started.stdout

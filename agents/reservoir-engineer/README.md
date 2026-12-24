@@ -27,10 +27,30 @@ export CURVE_SMITH_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token
 agents-cli run
 ```
 
-The private model file selects provider/model revisions, credential references
-and limits for each purpose. See [provider configuration](../../docs/model-providers.md).
-Agent, optional synthesis and judge credentials are separate from tool access.
-Private files belong to the operating user and use mode `0600`.
+### Choose your model
+
+The private model file selects the provider, the model and its limits. Seven provider families work, among
+them your own gateway or a local server (`openai-compatible`). Start from the
+[example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model
+needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.reservoir-engineer`. Without it the employee does
+not start: follow the [three steps](../../docs/model-providers.md) from `agents/reservoir-engineer`. The
+tests run this role's cases on all seven families with made-up answers. That proves the connection and the
+limits, not that a real model is good at the work.
+
+### Manage your keys
+
+Agent, optional synthesis and judge keys are separate from the key for the tools. Without a credential
+configuration, each one is a private file with mode `0600`. To use Vault, a keychain or a cloud identity:
+
+| Setting | Meaning |
+| --- | --- |
+| `RESERVOIR_ENGINEER_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `CURVE_SMITH_MCP_ACCESS_TOKEN_REF` | A reference for the Curve-smith bearer. It replaces `CURVE_SMITH_MCP_ACCESS_TOKEN_FILE` |
+
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete
+or contradictory setup stops the start.
 
 For durable work, the host opens `ReservoirEngineerRuntime` with a private
 `ContextCatalog`, current context/source authorities, model configuration and

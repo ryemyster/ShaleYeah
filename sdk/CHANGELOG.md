@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #856: add `loadHostModels` and `loadSynthesisRuntime`, which give a server its optional model and credential resolver from the host's private files, and `verifyModelOwner`. They replace Geowiz's own start-up code.
+
 - #854: add `sourceAccessEvents`, which records what a connector runtime reports as employee events; `preparePrivateDirectory`; and `localBindingFields` and `openLocalRecords`, the configuration, audit file and secret check that locally run servers share. They replace copies in the servers.
 
 - #1063: the Claude adapter lets the model choose `submit_result` and asks for it in the instruction, because current Claude models refuse a forced tool. Only a completed call counts as a result.

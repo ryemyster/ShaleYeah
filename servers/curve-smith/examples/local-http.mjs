@@ -1,4 +1,4 @@
-import { bindMCPEvents, createFileModelCredentialResolver, loadJsonlEmitter, readPrivateJson } from "@shaleyeah/sdk";
+import { bindMCPEvents, createFileModelCredentialResolver, loadHostModels, loadJsonlEmitter, readPrivateJson } from "@shaleyeah/sdk";
 import { loadForecastBinding } from "../dist/configuration.js";
 import { CurveSmithServer } from "../dist/index.js";
 
@@ -19,8 +19,10 @@ try {
 		["prepare_review", "reservoir:review"], ["get_review_status", "reservoir:review"],
 		["record_forecast", "reservoir:forecast"],
 	].map(([name, scope]) => [name, [scope]]));
+	const { modelRuntime } = await loadHostModels("CURVE_SMITH");
 	server = new CurveSmithServer({
 		...binding,
+		modelRuntime,
 		events: bindMCPEvents(emitter),
 		dataPath: config.dataPath,
 		http: { access: {

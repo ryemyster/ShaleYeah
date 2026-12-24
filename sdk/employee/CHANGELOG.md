@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #856: `RoleRuntime` has `record_review` and `review_context`, and `EmployeeRuntime.after_tool` keeps every source of a result that names several. Role packages had copies of these. Add `scripted_models`, offline stand-ins for all seven model families for the tests of a role.
+
 - #1054: add `agent` with `build_agent`, `EmployeeRole` and `RoleRuntime`, and `service.launcher` with `launch`. They hold the wiring that every role package repeated: limits, events, context, credentials, attached tools, memory and startup. Existing role packages keep working unchanged.
 
 - #1061: use ADK 2.17.1, google-genai 2.34.0 and google-cloud-aiplatform 2.13.0, and libraries without known vulnerabilities. No interface changes.
