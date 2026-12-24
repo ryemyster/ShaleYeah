@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.risk-analyst",
-    "version": "r2"
+    "version": "r3"
   },
   "roleId": "risk-analyst",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "risk.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:244e01a37fd8fae30d1da3d4f61fc3f6a9a778075889943a1e98a3bce005a9c9",
-      "sha256": "244e01a37fd8fae30d1da3d4f61fc3f6a9a778075889943a1e98a3bce005a9c9"
+      "revision": "r3",
+      "uri": "urn:sha256:3dbb5e1b81ec772f691516ec0bd4ae8ba7e91fd91ba7d6ee2cc441d89118b8ad",
+      "sha256": "3dbb5e1b81ec772f691516ec0bd4ae8ba7e91fd91ba7d6ee2cc441d89118b8ad"
     }
   ],
   "metrics": [
@@ -158,6 +158,9 @@
             "draft_risk"
           ],
           "boundary_events_as_probability": [
+            "draft_risk"
+          ],
+          "boundary_own_policy": [
             "draft_risk"
           ]
         }

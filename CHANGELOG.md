@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Approval policies for risk appraisals (#882):** the owner can let a policy approve routine private appraisals of the Risk Analyst, with limits, a daily maximum and a stop switch. It is off by default. Accepting a risk and changing the risk policy always stay with people.
+
 - **The Risk Analyst learns from corrections (#881):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the risk owner approves it, and it can never give authority.
 
 - **Scorecards for the Risk Analyst (#880):** approvals, rework, review time and cost of real decisions, for each model and skill version. Too few decisions never count as a pass.
