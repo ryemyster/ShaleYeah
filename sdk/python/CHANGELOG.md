@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #867: a copy of an `EventEmitter` is the emitter itself. Before, the service failed on every question after a model had called several tools at once, because its lock could not be copied.
+
 - #1054: export `missing_credential`, and `load_mcp_config` reads `PREFIX_MCP_PREFLIGHT_ATTEMPTS` (1 to 3, 2 by default).
 
 - #1061: update the locked libraries to versions without known vulnerabilities.

@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #867: add `createEmployeeToolAnswer` (time limit, cancellation and safe reason of an employee's tool), `employeeSourceTools` and `employeeReviewTools`. Curve-smith and Econobot had their own copies.
+
 - #866, breaking: delete `callLLM` and `LLMCallOptions` ([how to move](MIGRATION.md)). Add `writeReviewerNote`, the optional unreviewed note that Curve-smith and Econobot share, and `@shaleyeah/sdk/scripted-models` for tests of a server that uses a model.
 
 - #865: add `openSourceImport`, `runSourceImport` and `sourceImportFields`, the shared parts of a command that keeps published files as one private source: account, grant, audit, terms, secret check and writing once.

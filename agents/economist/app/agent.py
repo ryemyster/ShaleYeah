@@ -74,6 +74,7 @@ ECONOMIST = EmployeeRole(
         "Never use an attached tool's result as a cash flow, price, cost, tax, ownership share or discount "
         "rate of a scenario, or in place of Econobot's NPV, IRR or payback."
     ),
+    source_tool="get_context_source_metadata",
 )
 root_agent = ECONOMIST.configured_agent()
 app = App(name="app", root_agent=root_agent)

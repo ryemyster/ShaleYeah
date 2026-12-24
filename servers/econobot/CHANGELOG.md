@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #867: a refused employee tool answers with the safe code in `blocker` and an `error_type`, where it only failed before.
+
 - #866, breaking: the optional note of `analyze_economics` runs on the model that the host configures in `ECONOBOT_MODEL_CONFIG_FILE`, from any supported provider. The options `synthesis` and `invokeLLM` are gone. The model no longer gets the names of sources, and a model of another employee is refused.
 
 - #865: add `import-public-data`. It fetches EIA spot prices, or chosen rows of a published CSV table, live through the connector runtime and writes one private table for a scenario to cite. [How to use it](docs/PUBLIC_DATA.md).
