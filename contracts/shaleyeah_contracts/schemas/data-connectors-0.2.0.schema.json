@@ -73,7 +73,8 @@
             "feed",
             "dlis",
             "witsml",
-            "segy"
+            "segy",
+            "cfr"
           ]
         },
         "parserRef": {
@@ -127,7 +128,8 @@
         "feed",
         "dlis",
         "witsml",
-        "segy"
+        "segy",
+        "cfr"
       ]
     },
     "PluggableSourceOperation": {
@@ -264,7 +266,7 @@
             "$ref": "#/$defs/PluggableSourceFormat"
           },
           "minItems": 1,
-          "maxItems": 14,
+          "maxItems": 15,
           "uniqueItems": true
         },
         "allowedOperations": {

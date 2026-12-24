@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #895: add `import-regulations`, which fetches sections of the Code of Federal Regulations live from the official edition, with the dates on which their text changed. Further files of documents can be supplied next to the corpus, each with its own hash.
+
 - #894, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createLegalSnapshotHook`, which no launcher used.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.

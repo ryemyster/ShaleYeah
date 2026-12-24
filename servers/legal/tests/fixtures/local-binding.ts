@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { legalFixture, now, who } from "./legal.js";
 
-export async function localBindingFixture(options: { unsafeSource?: boolean; liveClock?: boolean } = {}) {
+export async function localBindingFixture(
+	options: { unsafeSource?: boolean; liveClock?: boolean; regulations?: boolean } = {},
+) {
 	const f = legalFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "legal-binding-")));
 	const inputs = path.join(root, "inputs"),
@@ -18,6 +20,7 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 		f.texts.set("matter", JSON.stringify(f.matter));
 		f.bind();
 	}
+	if (options.regulations) f.addRegulations();
 	await fs.writeFile(secretFile, secret, { mode: 0o600 });
 	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, `${key}.json`), text, { mode: 0o600 });
 	const policy = {

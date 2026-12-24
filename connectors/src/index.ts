@@ -1,5 +1,6 @@
 export { staticKeyAuth } from "./auth.js";
 export { oauth2ClientCredentials } from "./auth-oauth2.js";
+export { type CfrSection, cfrFormat, readCfrSection } from "./cfr.js";
 export { SourceAccessError, SourceAuthenticationError } from "./errors.js";
 export { csvFormat, jsonFormat, lasFormat, standardFormats } from "./formats.js";
 export type * from "./plugins.js";

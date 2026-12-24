@@ -154,6 +154,14 @@ function parsed<T>(schema: z.ZodType<T>, value: unknown, code: string): T {
 	}
 }
 
+const corpusFileSchema = z.object({ version: z.literal("0.1.0"), documents: z.array(z.unknown()) }).strict();
+/** Documents may come in several files, each with its own hash and date, such as contracts in one and regulations in
+ * another. For the memo they are one corpus. */
+export function joinCorpora(files: unknown[]) {
+	const [first, ...further] = files.map((file) => parsed(corpusFileSchema, file, "invalid_inputs"));
+	return { ...first, documents: [...first.documents, ...further.flatMap(({ documents }) => documents)] };
+}
+
 /** Verify finite, versioned source assertions; never infer a jurisdiction hierarchy or a missing date. */
 export function parseLegalInputs(matterInput: unknown, corpusInput: unknown, policyInput: unknown) {
 	const matter = parsed(legalMatterSchema, matterInput, "invalid_inputs");

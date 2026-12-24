@@ -19,7 +19,7 @@ const role: LocalRole<z.infer<typeof schema>> = {
 	producer: { id: "legal", version: "0.1.0" },
 	settings: schema,
 	mayChange: references,
-	accepts: ({ sources }) => sources.length === 3 && sources.every((source) => source.format === "json"),
+	accepts: ({ sources }) => sources.length >= 3 && sources.every((source) => source.format === "json"),
 	readScope: "legal:read",
 	humanScope: "legal:human-review",
 	parsePolicy: parseLegalReviewPolicy,

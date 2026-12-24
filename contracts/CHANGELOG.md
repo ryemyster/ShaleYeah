@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #895: connector configuration 0.2.0 accepts the format `cfr`, one section of the Code of Federal Regulations.
+
 - #1061: update the locked libraries to versions without known vulnerabilities.
 
 - #1034: connector configuration 0.2.0 accepts the formats `dlis`, `witsml` and `segy`, at any age.
