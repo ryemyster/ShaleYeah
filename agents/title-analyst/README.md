@@ -27,7 +27,26 @@ uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/
 
 Use the actual tested commit for the revision placeholder. Fixtures require no provider key. Full HTTP tests need a host that permits a loopback listener. A technical pass keeps professional acceptance and promotion false. See [evaluation](docs/EVALUATIONS.md).
 
-For a model run, set `TITLE_ANALYST_MODEL_CONFIG_FILE` to an owner-only [model profile](../../docs/model-providers.md) with explicit Gemini or Anthropic model IDs and private credential references. Set `TITLE_MCP_URL` and `TITLE_MCP_ACCESS_TOKEN_FILE` separately for the authorized backend. The default backend address is `http://127.0.0.1:3010/mcp`; the role configuration helper permits HTTP on loopback. Remote endpoints use HTTPS. `TITLE_ANALYST_EVENT_CONFIG_FILE` selects private event configuration.
+### Choose your model
+
+Set `TITLE_ANALYST_MODEL_CONFIG_FILE` to a private file that selects the provider, the model and its limits. Seven provider families work, among them your own gateway or a local server (`openai-compatible`). Start from the [example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.title-analyst`. Without it the employee does not start: follow the [three steps](../../docs/model-providers.md) from `agents/title-analyst`. The tests run this role's cases on all seven families with made-up answers. That proves the connection and the limits, not that a real model is good at the work.
+
+### Manage your keys
+
+The model's key and the key for the tools are separate. Without a credential configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or a cloud identity:
+
+| Setting | Meaning |
+| --- | --- |
+| `TITLE_ANALYST_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `TITLE_MCP_ACCESS_TOKEN_REF` | A reference for the Title bearer. It replaces `TITLE_MCP_ACCESS_TOKEN_FILE` |
+
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
+
+### Run it
+
+`TITLE_MCP_URL` is the address of the backend, `http://127.0.0.1:3010/mcp` unless you set another. Remote endpoints use HTTPS. `TITLE_ANALYST_EVENT_CONFIG_FILE` selects private event configuration.
 
 ```sh
 agents-cli run "Read task.title revision r1, inspect the supplied instruments and draft an ownership/exception packet for title review"

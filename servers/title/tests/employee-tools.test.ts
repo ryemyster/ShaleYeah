@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { titleEmployeeTools } from "../src/employee-tools.js";
 import { TitlePacketService } from "../src/title-service.js";
 import { reviewFixture } from "./fixtures/review.js";
-import { ref, titleFixture, who } from "./fixtures/title.js";
+import { ref, titleFixture, who, written } from "./fixtures/title.js";
 
 test("configured Title tools read actual instruments, compute source facts and record only exact reviewed private work", async () => {
 	const f = await reviewFixture();
@@ -35,16 +35,13 @@ test("configured Title tools read actual instruments, compute source facts and r
 		);
 		for (const name of ["examine_ownership", "trace_chain_of_title", "check_burdens", "analyze_lease"])
 			assert.equal((await run(name, { taskRef: ref })).analysis.title.titleClearance, false);
-		const draft = await run("draft_title_packet", { taskRef: ref, proposal: f.proposal, revision: "r2" });
+		const draft = await run("draft_title_packet", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.title.netRevenue[0].netRevenueInterest, "5/16");
-		const pending = (await run("prepare_title_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal((await run("title_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
-		await assert.rejects(
-			run("record_title_packet", { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" }),
-			/approval_required/,
-		);
+		const pending = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
+		const forged = { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" };
+		assert.equal((await run("record_title_packet", forged)).blocker.code, "approval_required");
 		const approved = await f.workflow.decide(
 			pending.reviewId,
 			pending.packetDigest,
@@ -65,7 +62,7 @@ test("Title tool identity comes from the host request and cannot be supplied as 
 	const f = titleFixture(),
 		tool = titleEmployeeTools({ service: f.service }).find((row) => row.name === "read_title_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "access_denied");
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, principal: who }));
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, credential: "model-chosen" }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.title" };
@@ -73,7 +70,7 @@ test("Title tool identity comes from the host request and cannot be supplied as 
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: ref }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: ref }, context));
+	assert.equal((await tool.handler({ taskRef: ref }, context)).success, false);
 });
 
 test("Title tool deadlines cancel stalled I/O without a fabricated success", async () => {
@@ -90,7 +87,7 @@ test("Title tool deadlines cancel stalled I/O without a fabricated success", asy
 		(row) => row.name === "read_title_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /timeout/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "timeout");
 	assert.equal(observed?.aborted, true);
 });
 
@@ -103,16 +100,47 @@ test("missing review runtime, invented approval and model-selected paths cannot 
 	const f = await reviewFixture();
 	try {
 		const tools = titleEmployeeTools({ service: f.service, localPrincipal: who });
-		const review = tools.find((row) => row.name === "prepare_title_review");
+		const review = tools.find((row) => row.name === "prepare_review");
 		assert.ok(review);
-		await assert.rejects(review.handler({ candidate: await f.candidate(), expectedHead: null }), /review_unavailable/);
-		await assert.rejects(review.handler({ candidate: {}, expectedHead: null, approve: true }), /invalid_arguments/);
+		const refused = await review.handler({ candidate: await f.candidate(), expectedHead: null });
+		assert.equal(refused.blocker.code, "review_unavailable");
+		assert.throws(() => review.inputSchema.parse({ candidate: {}, expectedHead: null, approve: true }));
 		const draft = tools.find((row) => row.name === "draft_title_packet");
 		assert.ok(draft);
 		assert.throws(() =>
-			draft.inputSchema.parse({ taskRef: ref, proposal: f.proposal, revision: "r1", outputPath: "/tmp/model-chosen" }),
+			draft.inputSchema.parse({
+				taskRef: ref,
+				...written(f.proposal),
+				revision: "r1",
+				outputPath: "/tmp/model-chosen",
+			}),
 		);
 	} finally {
 		f.close();
 	}
+});
+
+test("the server finds the quoted words, and says which quote is wrong", async () => {
+	const f = titleFixture();
+	const draft = titleEmployeeTools({ service: f.service, localPrincipal: who }).find(
+		(row) => row.name === "draft_title_packet",
+	);
+	assert.ok(draft);
+	const run = (args: object) => draft.handler(draft.inputSchema.parse({ taskRef: ref, revision: "r3", ...args }));
+	const composed = (await run(written(f.proposal))).analysis;
+	const canonical = await f.service.draft(ref, f.proposal, "r3", who);
+	const { observations: first } = composed.title;
+	assert.deepEqual(
+		first.map((item: { citations: unknown }) => item.citations),
+		canonical.title.observations.map((item) => item.citations),
+	);
+	assert.deepEqual(first[1].observationRef, { id: "observation.2", revision: "r3" });
+	assert.equal(composed.work.status, "ready_for_review");
+	const wrong = written(f.proposal);
+	wrong.observations[1].citations[0].quote = "words that nobody wrote";
+	const refused = await run(wrong);
+	assert.equal(refused.success, false);
+	assert.equal(refused.blocker.code, "quote_unavailable");
+	assert.match(refused.error, /observation 2, citation 1/);
+	assert.throws(() => run({ ...written(f.proposal), version: "0.1.0" }));
 });

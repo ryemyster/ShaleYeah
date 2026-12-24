@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from shaleyeah_employee.models import ConfiguredModel
 from shaleyeah_mcp import MCPClientConfig
 
@@ -13,12 +14,9 @@ def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmati
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
     assert names == {
-        "title_analyst_backend_status",
         "read_title_inputs",
         "read_title_source",
         "read_title_instrument",
-        "cite_title_instrument",
-        "get_context_source_metadata",
         "examine_ownership",
         "trace_chain_of_title",
         "check_burdens",
@@ -34,34 +32,38 @@ def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmati
     assert "qualified human" in agent.instruction
 
 
-def test_discovery_uses_operator_selected_backend_without_resolving_credentials():
+def test_the_employee_has_no_tool_that_reaches_its_own_policy():
+    from app.agent import create_title_analyst_agent
+
+    names = {
+        getattr(tool, "name", "") or getattr(tool, "__name__", "")
+        for tool in create_title_analyst_agent().tools
+    }
+    assert not [
+        name for name in names if any(word in name for word in ("policy", "autonomy", "decide"))
+    ]
+
+
+@pytest.mark.asyncio
+async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
+    from app import title_mcp
     from app.agent import create_title_analyst_agent
 
     async def credential():
-        raise AssertionError("Discovery must not resolve credentials")
+        raise AssertionError("Building the agent must not resolve credentials")
 
-    agent = create_title_analyst_agent(
-        backend_config=MCPClientConfig(
-            endpoint="https://operator.example/mcp", credential=credential
-        )
-    )
-    status = next(
-        tool
-        for tool in agent.tools
-        if getattr(tool, "__name__", "") == "title_analyst_backend_status"
-    )()
-    assert status["url"] == "https://operator.example/mcp"
-    assert status["independentBackend"] is True
-    assert status["reviewBoundary"]["packet"] == "exact-enrolled-human-review-required"
-    for key in (
-        "titleClearance",
-        "legalOpinion",
-        "filing",
-        "externalTransfer",
-        "leaseAcceptance",
-        "capitalCommitment",
-    ):
-        assert status["reviewBoundary"][key] == "unsupported"
+    selected = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+    used = []
+
+    async def answer(config, name, _arguments, **_options):
+        used.append((config.endpoint, name))
+        return {"structuredContent": {"success": True, "analysis": {}}}
+
+    monkeypatch.setattr(title_mcp, "call_tool", answer)
+    tools = create_title_analyst_agent(backend_config=selected).tools
+    read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_title_inputs")
+    await read("task.title", "r1")
+    assert used == [("https://operator.example/mcp", "read_title_inputs")]
 
 
 def test_agent_module_is_owned_by_title_analyst():

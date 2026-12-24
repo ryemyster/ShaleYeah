@@ -24,8 +24,8 @@ try {
 			["check_burdens", "title:read"],
 			["analyze_lease", "title:read"],
 			["draft_title_packet", "title:read"],
-			["prepare_title_review", "title:review"],
-			["title_review_status", "title:review"],
+			["prepare_review", "title:review"],
+			["get_review_status", "title:review"],
 			["record_title_packet", "title:record"],
 		].map(([name, scope]) => [name, [scope]]),
 	);

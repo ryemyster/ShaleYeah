@@ -1,5 +1,6 @@
 /** Reconcile supplied instrument claims; arithmetic and citations do not establish legal title. */
 import { createHash } from "node:crypto";
+import { quoteFields } from "@shaleyeah/sdk";
 import { z } from "zod";
 
 export const titleRefSchema = z
@@ -535,6 +536,28 @@ export const titleProposalSchema = z
 						kind: z.enum(["observation", "exception", "question"]),
 						statement: text,
 						citations: z.array(titleCitationSchema).max(16),
+					})
+					.strict(),
+			)
+			.min(1)
+			.max(128),
+	})
+	.strict();
+/** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
+ * a model never counts or copies them. */
+export const titleDraftSchema = z
+	.object({
+		title: text,
+		observations: z
+			.array(
+				z
+					.object({
+						questionId: id,
+						kind: z.enum(["observation", "exception", "question"]),
+						statement: text,
+						citations: z
+							.array(z.object({ instrumentRef: titleRefSchema, sectionId: id, ...quoteFields }).strict())
+							.max(16),
 					})
 					.strict(),
 			)

@@ -12,9 +12,17 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { describePublicRecords } from "./public-records.js";
-import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleRefSchema } from "./title-packet.js";
+import {
+	buildTitlePacket,
+	parseTitleInputs,
+	reconcileTitle,
+	titleDraftSchema,
+	titleRefSchema,
+} from "./title-packet.js";
 
 const selectionSchema = z.object({ instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id }).strict();
+const quotationSchema = selectionSchema.extend(quoteFields);
+type Quotation = z.infer<typeof quotationSchema>;
 export type TitleServiceOptions = TaskSourceOptions;
 /** The settings that name the examination, the policy and the instruments. */
 export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
@@ -22,8 +30,12 @@ type Packet = TaskPacket<(typeof references)[number]>;
 /** The examination, the policy and the instruments, and up to 13 tables of public records. */
 const MAX_SOURCES = 16;
 export class TitleServiceError extends Error {
-	constructor(public readonly code: string) {
-		super(`Title source work blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which part is meant. Only numbers that the caller gave, never a value or a path. */
+		where = "",
+	) {
+		super(`Title source work blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
@@ -62,12 +74,16 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
 		};
 	}
-	private instrument(packet: Awaited<ReturnType<TitlePacketService["load"]>>, input: unknown) {
+	private instrument(
+		packet: Awaited<ReturnType<TitlePacketService["load"]>>,
+		input: unknown,
+		refuse = (code: string) => new TitleServiceError(code),
+	) {
 		const ref = selectionSchema.parse(input);
 		const documents = packet.corpus.documents.filter((d) => sameRef(d.instrumentRef, ref.instrumentRef));
 		const section =
 			documents.length === 1 ? documents[0].sections.find((s) => s.sectionId === ref.sectionId) : undefined;
-		if (!section) deny("instrument_unavailable");
+		if (!section) throw refuse("instrument_unavailable");
 		return { document: documents[0], section };
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
@@ -160,30 +176,50 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			signal,
 		);
 	}
-	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = selectionSchema.extend(quoteFields).strict().parse(selection);
-		const packet = await this.load(reference, who, "read", signal);
-		const { section } = this.instrument(packet, {
-			instrumentRef: selected.instrumentRef,
-			sectionId: selected.sectionId,
-		});
-		const found = locateQuote(section.text, selected, (code) => new TitleServiceError(code));
-		return this.sources.deliver(
-			packet,
-			{
-				...this.publicPacket(packet),
-				citation: {
-					instrumentRef: selected.instrumentRef,
-					sectionId: selected.sectionId,
-					...found,
-				},
-			},
-			signal,
-		);
+	private locate(packet: Awaited<ReturnType<TitlePacketService["load"]>>, selected: Quotation, where = "") {
+		const { instrumentRef, sectionId } = selected;
+		const refuse = (code: string) => new TitleServiceError(code, where);
+		const { section } = this.instrument(packet, { instrumentRef, sectionId }, refuse);
+		return { instrumentRef, sectionId, ...locateQuote(section.text, selected, refuse) };
 	}
+	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const selected = quotationSchema.parse(selection);
+		const packet = await this.load(reference, who, "read", signal);
+		const citation = this.locate(packet, selected);
+		return this.sources.deliver(packet, { ...this.publicPacket(packet), citation }, signal);
+	}
+	/** Draft from what the employee wrote. */
+	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const { title, observations } = titleDraftSchema.parse(written);
+		const workRevision = titleRefSchema.shape.revision.parse(revision);
+		const packet = await this.load(reference, who, "export", signal);
+		const proposal = {
+			version: "0.1.0",
+			title,
+			observations: observations.map((item, index) => ({
+				observationRef: { id: `observation.${index + 1}`, revision: workRevision },
+				questionId: item.questionId,
+				kind: item.kind,
+				statement: item.statement,
+				citations: item.citations.map((citation, quote) =>
+					this.locate(packet, citation, `observation ${index + 1}, citation ${quote + 1}`),
+				),
+			})),
+		};
+		return this.drafted(packet, proposal, workRevision, signal);
+	}
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const workRevision = titleRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
+		return this.drafted(packet, proposal, workRevision, signal);
+	}
+	private drafted(
+		packet: Awaited<ReturnType<TitlePacketService["load"]>>,
+		proposal: unknown,
+		workRevision: string,
+		signal?: AbortSignal,
+	) {
 		const title = buildTitlePacket(packet.examination, packet.corpus, packet.policy, proposal);
 		// The facts come from the three documents alone. A public record is shown beside them, and proves none.
 		const evidenceIds = packet.snapshots
