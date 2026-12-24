@@ -2,7 +2,7 @@ import { createConnectorRuntime, jsonFormat, operatorFileTransport } from "@shal
 import { type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { legalRefSchema } from "./legal-memo.js";
-import { LegalMemoService, LegalServiceError } from "./legal-service.js";
+import { LegalMemoService, LegalServiceError, references } from "./legal-service.js";
 import { LegalReviewWorkflow, parseLegalReviewPolicy } from "./review-workflow.js";
 
 const schema = z
@@ -18,7 +18,7 @@ const schema = z
 const role: LocalRole<z.infer<typeof schema>> = {
 	producer: { id: "legal", version: "0.1.0" },
 	settings: schema,
-	mayChange: ["matterSourceRef", "policySourceRef", "corpusSourceRef"],
+	mayChange: references,
 	accepts: ({ sources }) => sources.length === 3 && sources.every((source) => source.format === "json"),
 	readScope: "legal:read",
 	humanScope: "legal:human-review",
@@ -31,12 +31,7 @@ export async function loadLegalBinding(file: string, options: { clock?: () => Da
 	const local = await openLocalBinding(file, role, clock);
 	const { settings, contentGuard } = local;
 	const service = new LegalMemoService({
-		current: async () => {
-			const value = await local.current();
-			const { task, matterSourceRef, policySourceRef, corpusSourceRef } = value;
-			const authorityRevision = local.authorityRevision(value);
-			return { task, matterSourceRef, policySourceRef, corpusSourceRef, authorityRevision };
-		},
+		current: local.currentSources(references),
 		fetchSource: local.fetchFrom((connector, access) =>
 			createConnectorRuntime(connector, { ...access, transports: [operatorFileTransport], formats: [jsonFormat] }),
 		),

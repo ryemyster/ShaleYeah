@@ -1,5 +1,11 @@
 import { SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
-import { type MCPExecutionContext, ReviewError, reviewExecutionSchema, type ServerTemplate } from "@shaleyeah/sdk";
+import {
+	type MCPExecutionContext,
+	quoteFields,
+	ReviewError,
+	reviewExecutionSchema,
+	type ServerTemplate,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 import { type TitleReviewWorkflow, titleCandidateSchema } from "./review-workflow.js";
 import { TitlePacketError, titleProposalSchema, titleRefSchema } from "./title-packet.js";
@@ -153,8 +159,7 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 			"Look up selected original text in an authorized instrument revision/section. The backend computes UTF-8 byte spans and SHA-256. Repeated matches need an explicit zero-based occurrence; citation validity grants no title authority.",
 			task.extend({
 				...selected,
-				quote: z.string().min(1).max(8192),
-				occurrence: z.number().int().min(0).max(4096).optional(),
+				...quoteFields,
 			}),
 			(args, who, signal) =>
 				service.cite(

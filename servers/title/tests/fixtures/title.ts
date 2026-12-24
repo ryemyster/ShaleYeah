@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { TitlePacketService, type TitleSource } from "../../src/title-service.js";
+import { TitlePacketService } from "../../src/title-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-18T12:00:00Z");
@@ -110,7 +110,7 @@ export function titleFixture({ liveClock = false } = {}) {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): TitleSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence[.]/, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
@@ -136,7 +136,7 @@ export function titleFixture({ liveClock = false } = {}) {
 			sourceKind: "operator-file",
 			retrievedAt: observedAt,
 			format: "json",
-			parserRef: { id: "json", version: "1" },
+			parserRef: { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "fixture-only",
 			units: [],
 			byteLength: bytes.byteLength,

@@ -17,7 +17,8 @@ export { legalRefSchema } from "./legal-memo.js";
 
 const provisionSchema = z.object({ documentRef: legalRefSchema, sectionId: legalRefSchema.shape.id }).strict();
 export type LegalServiceOptions = TaskSourceOptions;
-const references = ["matterSourceRef", "policySourceRef", "corpusSourceRef"] as const;
+/** The settings that name the matter, the checklist and the documents. */
+export const references = ["matterSourceRef", "policySourceRef", "corpusSourceRef"] as const;
 type Packet = TaskPacket<(typeof references)[number]>;
 export class LegalServiceError extends Error {
 	constructor(public readonly code: string) {

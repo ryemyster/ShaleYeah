@@ -10,6 +10,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Legal Analyst reads sources the shared way (#894):** the `legal` server has no source reading of its own left, and changes to this role are now also tested end to end.
 
+- **Title Analyst reads sources the shared way (#884):** the `title` server has no source reading of its own left, and changes to this role are now also tested end to end.
+
 - **Documents of the Risk Analyst match its code (#1119):** the role's pages and the shared ones describe its service, skills, past events, memory and policies. The release plan has a section for milestone 11.
 
 - **Risk Analyst cleaned up (#1082):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.

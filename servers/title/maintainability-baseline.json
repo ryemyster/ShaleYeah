@@ -1,30 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "loadTitleBinding",
-			"score": 17
-		},
-		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "current",
-			"score": 30
-		},
-		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "fetchSource",
-			"score": 19
-		},
-		{
-			"file": "src/source-hooks.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "TitleServiceError(\"configuration\")",
-			"score": 31
-		},
-		{
 			"file": "src/title-packet.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "parseTitleInputs",
