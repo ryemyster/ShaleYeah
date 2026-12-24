@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #871: a correction that a reviewer gave on two tasks becomes a proposed lesson, and advice only after the reviewer approves it. It is off until the memory is set up.
+
 - #870: scorecards of real decisions, with an example policy. There is no baseline until 20 real decisions exist.
 
 - #869: remember approved scenarios across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
