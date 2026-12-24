@@ -10,8 +10,9 @@ financial assumptions, source/as-of revisions, currency and timing. Every basis
 reference must resolve; ownership and price dates are reconciled with actual
 source evidence. It does not reconstruct proprietary fiscal models.
 
-`src/configuration.ts` binds private host files to the installed connector runtime,
+`src/configuration.ts` binds private host files to the shared connector runtime,
 current grants, read/export rights, content scanner and required audit sink.
+This server has no other way to read a source.
 Source IDs are not credentials. Changing bytes, task/source revisions or current
 rights invalidates earlier work. The default local file mode attests operator
 rights; enterprise hosts must supply their own authoritative identity/permissions.
@@ -24,9 +25,7 @@ through MCP. Installed qualification and exact-revision grants are required;
 transactional private storage and replay return the same completed outcome.
 
 `src/employee-tools.ts` supplies bounded query/command mappings and safe errors.
-Cancellation reaches source reads and review preparation. `src/source-hooks.ts`
-normalizes explicitly supplied EIA APIv2-shaped observations; it does not fetch
-live prices, infer forecasts or grant redistribution rights.
+Cancellation reaches source reads and review preparation.
 
 `src/index.ts` retains the three direct calculation tools. Without private
 configuration they require no model, source files or database. Optional host
