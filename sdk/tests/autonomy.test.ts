@@ -106,3 +106,20 @@ test("a policy's name can never pass for a person's", () => {
 	for (const name of ["human-owner", "autonomy", "autonomy:only-one", "autonomy:a:b:c"])
 		assert.equal(approvingPolicy(name), undefined);
 });
+
+test("a limit on a list holds for every entry, so one good forecast cannot let another through", () => {
+	const limited = structuredClone(policy);
+	limited.conditions.limits = [{ field: "forecasts.checks.error", minimum: null, maximum: 0.1 }];
+	const reasons = (forecasts: unknown) => decide({ action: { forecasts } }, [limited]).reasons;
+	const checked = (...errors: unknown[]) => ({ checks: errors.map((error) => ({ error })) });
+	assert.deepEqual(reasons([checked(0.05, 0.1), checked(0)]), []);
+	for (const bad of [
+		[checked(0.05), checked(0.2)],
+		[checked(0.05, 0.2)],
+		[checked(0.05), {}],
+		[checked(0.05), checked(null)],
+		[checked(0.05), checked()],
+		[],
+	])
+		assert.deepEqual(reasons(bad), ["outside_limits"], JSON.stringify(bad));
+});

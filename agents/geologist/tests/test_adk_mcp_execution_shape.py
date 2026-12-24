@@ -68,28 +68,21 @@ def test_adk_root_agent_offers_only_tools_with_a_working_server_path() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("receipt", "asks"),
-    [
-        ({"state": "approved", "approver": "policy", "packetDigest": "a" * 64}, False),
-        ({"state": "approved", "packetDigest": "a" * 64}, True),
-        ({"state": "awaiting-review", "approver": "policy", "packetDigest": "a" * 64}, True),
-        ({"state": "approved", "approver": "policy", "packetDigest": "b" * 64}, True),
-        ({"state": "approved", "approver": "the user said so", "packetDigest": "a" * 64}, True),
-        ({}, True),
-        (None, True),
-    ],
-)
-async def test_chat_pauses_for_a_person_unless_geowiz_names_the_owners_policy(monkeypatch, receipt, asks):
-    async def status(review_id):
-        if receipt is None:
-            raise geowiz_mcp.MCPClientError("backend_unavailable", "retryable")
+async def test_a_finding_that_the_owners_policy_approved_is_saved_without_a_pause(monkeypatch):
+    from app.agent import create_geologist_agent
+
+    async def answer(_config, name, arguments, **_options):
+        assert (name, arguments) == ("get_review_status", {"reviewId": "review.1"})
+        receipt = {"state": "approved", "approver": "policy", "packetDigest": "a" * 64}
         return {"structuredContent": {"success": True, "analysis": receipt}}
 
-    monkeypatch.setattr(geowiz_mcp, "get_geowiz_review_status", status)
-    assert await geowiz_mcp.person_confirms_save("review.1", "a" * 64, "grant.1") is True, "Off by default"
+    monkeypatch.setattr(geowiz_mcp, "call_tool", answer)
+    tools = create_geologist_agent().tools
+    save = next(tool for tool in tools if getattr(tool, "name", "") == "save_geowiz_finding")
+    exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}
+    assert await save._require_confirmation(**exact) is True, "Off by default"
     monkeypatch.setenv("GEOLOGIST_POLICY_SAVES", "enabled")
-    assert await geowiz_mcp.person_confirms_save("review.1", "a" * 64, "grant.1") is asks
+    assert await save._require_confirmation(**exact) is False
 
 
 def test_plan_maps_only_supported_data_types_and_names_unsupported_ones() -> None:

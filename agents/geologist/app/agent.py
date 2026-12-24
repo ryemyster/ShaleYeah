@@ -5,6 +5,7 @@ from typing import Any
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
+from shaleyeah_employee.review import person_confirms_unless_policy
 from shaleyeah_employee.skills import load_employee_skills
 
 from app.geowiz_mcp import (
@@ -14,7 +15,6 @@ from app.geowiz_mcp import (
     bind_backend,
     geowiz_backend_url,
     get_geowiz_review_status,
-    person_confirms_save,
     prepare_geowiz_review,
     process_geowiz_well_logs,
     review_geowiz_dataset,
@@ -112,6 +112,7 @@ def create_geologist_agent(config=None, *, backend_config=None, **runtime):
     def bind(function):
         return bind_backend(function, backend, expected, events)
 
+    confirms = person_confirms_unless_policy("GEOLOGIST_POLICY_SAVES", bind(get_geowiz_review_status))
     return build_agent(
         config,
         runtime,
@@ -126,7 +127,7 @@ def create_geologist_agent(config=None, *, backend_config=None, **runtime):
             bind(review_geowiz_dataset),
             bind(prepare_geowiz_review),
             bind(get_geowiz_review_status),
-            FunctionTool(bind(save_geowiz_finding), require_confirmation=bind(person_confirms_save)),
+            FunctionTool(bind(save_geowiz_finding), require_confirmation=confirms),
             # Procedures live in app/skills; the instruction keeps only what always applies.
             load_employee_skills("app"),
         ],

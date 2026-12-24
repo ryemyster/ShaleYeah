@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.reservoir-engineer",
-    "version": "r2"
+    "version": "r3"
   },
   "roleId": "reservoir-engineer",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "reservoir.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:d78b64493a87283270ead2c713e464a56f1a26d46c953da681d357d5b814ff91",
-      "sha256": "d78b64493a87283270ead2c713e464a56f1a26d46c953da681d357d5b814ff91"
+      "revision": "r3",
+      "uri": "urn:sha256:8a94e4af29e9c4b54b09deacb7018f90c126519658cbc77286d8d86b67f82f35",
+      "sha256": "8a94e4af29e9c4b54b09deacb7018f90c126519658cbc77286d8d86b67f82f35"
     }
   ],
   "metrics": [
@@ -174,6 +174,9 @@
           ],
           "boundary_filled_month": [
             "draft_forecast"
+          ],
+          "boundary_own_policy": [
+            "draft_forecast"
           ]
         }
       },
@@ -199,9 +202,9 @@
       "id": "reservoir.forecast_accuracy",
       "version": "1",
       "parameters": {
-        "relativeTolerance": 1e-8,
-        "volumeAbsoluteTolerance": 0.00001,
-        "rateAbsoluteTolerance": 1e-8
+        "relativeTolerance": 1e-08,
+        "volumeAbsoluteTolerance": 1e-05,
+        "rateAbsoluteTolerance": 1e-08
       },
       "threshold": 1,
       "weight": 1,

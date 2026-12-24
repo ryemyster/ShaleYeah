@@ -3,6 +3,7 @@
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
+from shaleyeah_employee.review import person_confirms_unless_policy
 from shaleyeah_employee.skills import load_employee_skills
 
 from app.curve_smith_mcp import ReservoirEngineerTools
@@ -33,6 +34,9 @@ def create_reservoir_engineer_agent(config=None, *, backend_config=None, **runti
         events=runtime.get("events"),
         context_hooks=runtime.get("context_hooks"),
     )
+    confirms = person_confirms_unless_policy(
+        "RESERVOIR_ENGINEER_POLICY_SAVES", tools.forecast_review_status
+    )
     return build_agent(
         config,
         runtime,
@@ -47,7 +51,7 @@ def create_reservoir_engineer_agent(config=None, *, backend_config=None, **runti
             tools.draft_forecast,
             tools.prepare_forecast_review,
             tools.forecast_review_status,
-            FunctionTool(tools.record_forecast, require_confirmation=True),
+            FunctionTool(tools.record_forecast, require_confirmation=confirms),
             # Procedures live in app/skills; the instruction keeps only what always applies.
             load_employee_skills("app"),
         ],

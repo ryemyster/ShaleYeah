@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #862: read the approval policy settings with the shared `autonomyConfigSchema` and `createAutonomyOptions`. The configuration is unchanged.
+
 - #860: `examples/review.mjs` uses the shared `runReviewCommand`. A failed command names a safe reason code, and `later` prints one line.
 
 - #856: start with the shared `loadHostModels`. No behavior changes.

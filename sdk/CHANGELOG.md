@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #862: add `autonomyConfigSchema` and `createAutonomyOptions`, the private settings behind an owner's policies. A policy's limit on a field in a list has to hold for every entry. Before, such a limit always sent the work to a person.
+
 - #859, #860, #861: add `runReviewCommand`, the command line of the enrolled reviewer, `recalledOwnFindings` and `bindsExactWork`. Servers no longer need their own copy.
 
 - #856: add `loadHostModels` and `loadSynthesisRuntime`, which give a server its optional model and credential resolver from the host's private files, and `verifyModelOwner`. They replace Geowiz's own start-up code.

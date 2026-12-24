@@ -72,7 +72,8 @@ The host-owned binding specifies:
 - `maxSourceAgeSeconds` (at most one year), `maxObservationAgeSeconds` (the last month or
   rate of a well, at most ten years), a private state directory,
   audit file, correlation IDs and secret files to exclude from content.
-- Optional review policy, enrolled reviewer and installed qualification config.
+- Optional review policy, enrolled reviewer, installed qualification config and
+  [approval policies](AUTONOMY.md).
   Missing installed qualification cannot be replaced by claimed passing evals.
 
 The connector configuration lists exactly three `json` sources in one private folder:

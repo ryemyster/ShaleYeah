@@ -197,7 +197,7 @@ is never a pass. The Geologist and Geowiz are the first to supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
-approve routine private findings (#831). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
 decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent

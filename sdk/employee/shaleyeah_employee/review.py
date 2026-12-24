@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
@@ -80,3 +82,31 @@ class EmployeeReviewSupervisor:
         if result.get("stored") is not True:
             raise MCPClientError("review_blocked", "user_action")
         return {**receipt, "state": "completed", "outcome": result}
+
+
+def person_confirms_unless_policy(
+    setting: str, status: Callable[[str], Awaitable[dict[str, Any]]]
+) -> Callable[..., Awaitable[bool]]:
+    """Whether the chat should pause for a person before a save. Pass it to a tool as `require_confirmation`.
+
+    It always does, unless the owner turned policy saves on in the environment variable `setting`, and
+    the backend's `status` says that a policy approved exactly this packet. The pause is not the
+    authority either way: the backend checks the grant and the policy again when it saves.
+    """
+
+    async def person_confirms_save(review_id: str, packet_digest: str, grant_id: str) -> bool:
+        del grant_id
+        if os.getenv(setting) != "enabled":
+            return True
+        try:
+            receipt = ((await status(review_id)).get("structuredContent") or {}).get("analysis")
+        except MCPClientError:
+            return True
+        return not (
+            type(receipt) is dict
+            and receipt.get("approver") == "policy"
+            and receipt.get("state") == "approved"
+            and receipt.get("packetDigest") == packet_digest
+        )
+
+    return person_confirms_save

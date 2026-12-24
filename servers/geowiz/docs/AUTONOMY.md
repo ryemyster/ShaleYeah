@@ -64,7 +64,8 @@ You need a working [human review](HUMAN_REVIEW.md) with qualification first.
    ```
 
    `limits` checks numbers in the finding itself: `confidence`, or your own values such as
-   `metadata.netFeet`. A finding without that number goes to a person.
+   `metadata.netFeet`. A finding without that number goes to a person. In a list, the limit has to hold
+   for every entry.
 
 4. **Set it:**
 
