@@ -31,14 +31,32 @@ export function readTextTable(source: Uint8Array | string): { header: string[]; 
 	return { header, rows: lines.map((line) => Object.fromEntries(header.map((name, index) => [name, line[index]]))) };
 }
 
-/** Collects one table from any number of published CSV files that have the same columns. */
-export function collectTable({ rows: wanted, columns, units }: TableSelection): ImportReader {
+interface TableFiles {
+	/** The connector format of the files. */
+	format: string;
+	read: (bytes: Uint8Array) => { header: string[]; rows: Row[] };
+	/** Some agencies publish a row several times. Without this, each copy would count. */
+	dropRepeatedRows?: boolean;
+}
+
+/** Collects one table from any number of published files that have the same columns. */
+export function collectTable(
+	{ rows: wanted, columns, units }: TableSelection,
+	files: TableFiles = { format: "csv", read: readTextTable },
+): ImportReader {
 	const amounts = Object.keys(units);
 	if (new Set(columns).size !== columns.length || !amounts.every((name) => columns.includes(name)))
 		stopImport("configuration");
 	const kept: string[][] = [];
+	const seen = new Set<string>();
 
 	function take(row: Row): void {
+		if (files.dropRepeatedRows) {
+			// Compared with every column that was published, so that two different records are never taken for one.
+			const whole = JSON.stringify(Object.values(row));
+			if (seen.has(whole)) return;
+			seen.add(whole);
+		}
 		if (!Object.entries(wanted).every(([name, values]) => values.includes(row[name]))) return;
 		// A blank or a mark such as "W" (withheld) is not zero.
 		if (!amounts.every((name) => DECIMAL.test(row[name]))) stopImport("value_not_reported");
@@ -47,11 +65,11 @@ export function collectTable({ rows: wanted, columns, units }: TableSelection): 
 
 	const declared = amounts.map((field) => ({ field, unit: units[field], origin: "operator-declared" as const }));
 	return {
-		format: "csv",
+		format: files.format,
 		units: declared,
 		declared,
 		read(bytes): void {
-			const { header, rows } = readTextTable(bytes);
+			const { header, rows } = files.read(bytes);
 			if (![...columns, ...Object.keys(wanted)].every((name) => header.includes(name))) stopImport("column_missing");
 			for (const row of rows) take(row);
 		},

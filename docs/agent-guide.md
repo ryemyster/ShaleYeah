@@ -35,7 +35,7 @@ geological surveys, universities, open-data portals.
 3. **Decide:** now, later or not, with the reason. A maintainer approves the list.
 4. **Build the connection** for each one that is chosen, with a small real sample as a test.
 5. **Add it to one shared list,** [public data](public-data.md), so that nobody researches a source twice. It has the
-   sources of the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst and the Legal Analyst.
+   sources of every agent whose milestone has started.
 
 To keep a part of published files as one private source, use `openSourceImport` of the SDK. Curve-smith's
 `import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published CSV table, `collectTable`

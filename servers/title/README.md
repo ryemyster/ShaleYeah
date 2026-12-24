@@ -13,7 +13,7 @@ pnpm build
 TITLE_CONFIG_FILE=/absolute/private/title.json pnpm start
 ```
 
-Keep `PORT` unset for an MCP client's stdio child. Stdout carries protocol messages. With no source binding, the server advertises no work tools. The [input guide](docs/INPUTS.md) describes the three exports and private operator configuration.
+Keep `PORT` unset for an MCP client's stdio child. Stdout carries protocol messages. With no source binding, the server advertises no work tools. The [input guide](docs/INPUTS.md) describes the three exports and private operator configuration. [Import public ownership records](docs/PUBLIC_DATA.md) adds an agency's list of owners.
 
 For protected local HTTP:
 

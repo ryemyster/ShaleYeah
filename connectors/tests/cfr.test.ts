@@ -20,8 +20,10 @@ test("a real section is read word for word, with its edition and history", () =>
 		/^\(a\) The operator shall put into marketable condition, .* produced from the leased land\.\n\(b\) /,
 	);
 	assert.match(read.notes, /^\[47 FR 47765, Oct\. 27, 1982\./);
-	const words = (text: string) => text.replace(/<[^>]*>/g, "").replace(/\s/g, "");
-	const published = words(/<SECTION>.*<\/SECTION>/s.exec(real.toString("utf8"))![0]);
+	const words = (text: string) => text.replace(/\s/g, "");
+	// Every second piece between angle brackets is a tag.
+	const pieces = /<SECTION>.*<\/SECTION>/s.exec(real.toString("utf8"))![0].split(/[<>]/);
+	const published = words(pieces.filter((_, index) => index % 2 === 0).join(""));
 	assert.equal(words(`§${read.section}${read.subject}${read.text}${read.notes}`), published);
 	const parsed = cfrFormat.inspect(real, { units: [] } as never);
 	assert.deepEqual(parsed, []);

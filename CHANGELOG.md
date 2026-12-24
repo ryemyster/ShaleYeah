@@ -8,6 +8,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Federal regulations for the Legal Analyst (#895):** a command fetches sections of the Code of Federal Regulations live, word for word from the official edition, with the dates on which they changed. A section supports a requirement only after somebody has checked that it applies.
 
+- **Public ownership records for the Title Analyst (#885):** a command fetches an agency's list of owners live, for example of an offshore lease from the Bureau of Ocean Energy Management. It is shown next to the instruments, and never changes a share or clears a title.
+
 - **Two issues at once (#1149):** two issues, each with its own worktree and pull request, can be in progress together. `pnpm sdlc sync` brings the second one up to date after the first one merges, and CI tests it again.
 
 - **Legal Analyst reads sources the shared way (#894):** the `legal` server has no source reading of its own left, and changes to this role are now also tested end to end.

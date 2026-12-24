@@ -107,6 +107,30 @@ Greeley, Colorado, since 2014: 19 events, the same as a second program. No risk 
 
 To use one of these, see [import past events](../servers/risk-analysis/docs/PUBLIC_DATA.md).
 
+## Leases and ownership
+
+Used by the Title Analyst. The Legal Analyst, Economist and Research Analyst can use them later. Read on
+24 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [BOEM lease owners](https://www.data.boem.gov/Main/Leasing.aspx) | The current owners of each federal offshore lease, with their percentage and the dates of approval and effect | One zipped text table, written again every night. No key | Not confirmed: BOEM's disclaimer page was not found | **Now** |
+| [BOEM assignments and serial register](https://www.data.boem.gov/Main/RawData.aspx) | Who assigned a lease to whom since the start, the depths of operating rights in words, remarks | Zipped text tables. The remarks have 39 MB when unpacked | As above | Next. The same command reads a table. The depths are free text, so a person has to read them |
+| [BLM oil and gas leases](https://catalog.data.gov/dataset/blm-natl-mlrs-oil-and-gas-leases-9c0ca) | Federal onshore leases as areas | Map service, CSV, shapefile | "Neither legal documents nor land surveys", says the catalog | Next. The service that the catalog names did not answer with data, and the download is a redirect, which the runtime refuses |
+| [BLM land office records](https://glorecords.blm.gov/) | Federal land patents and survey plats | Search page with images | Not confirmed | Later. No table for programs was found |
+| [Texas General Land Office](https://www.glo.texas.gov/land/gis-maps-and-data) | Leases on state land, active and inactive | Map data through ArcGIS, weekly | No warranty of accuracy or completeness, says a search summary | Next. No file was tried |
+| New Mexico and Wyoming state land offices | Leases on state trust land | Map data; status sheets | Not confirmed. From a search summary | Next |
+| County records | Deeds, assignments, leases: the actual chain of title | Each county differs, often with a fee | Not confirmed for any county | Not now. Confirm access, fees and automated use for one county first. The operator supplies the instruments |
+
+**Measured on real files:** BOEM's table had 3,551 rows for 1,791 leases. 262 rows repeat another one in every column.
+Added up as published, 115 of 1,836 parts of a lease came to 200% or more. Without the repeats, every part came to exactly
+100%. The import drops them.
+
+**Live check on 24 December 2026:** `title` fetched the file and kept the four owners of lease G13964. No land professional
+has judged them.
+
+To use one of these, see [import public ownership records](../servers/title/docs/PUBLIC_DATA.md).
+
 ## Wells, geology and maps
 
 Used by the Geologist. Read on 22 December 2026, unless the last column says otherwise.
