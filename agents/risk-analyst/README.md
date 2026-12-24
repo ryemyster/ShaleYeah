@@ -66,6 +66,11 @@ One service with one event file serves the one task that the file names. Run ano
 
 A host with its own identity and policy services opens `RiskAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+You can attach MCP servers that you already run, for example one with your incident log, and use their tools next to those of Risk Analysis. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `RISK_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Risk Analyst names the server as the origin of what it returns. It never uses it as a probability, loss, severity, limit or mitigation status, or in place of Risk Analysis's appraisal. To use such data as evidence, [export it as a source](../../servers/risk-analysis/docs/INPUTS.md#past-events) of the task.
+
 ## Review and context
 `RiskAnalystRuntime.open` embeds the installed native runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops.
 

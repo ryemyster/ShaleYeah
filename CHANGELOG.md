@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Your own tools for the Risk Analyst (#999):** attach an MCP server that you already run, such as an incident log. Its tools can only read, and never supply a probability, loss or limit.
+
 - **Talk to the Risk Analyst (#877):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
 
 - **Risk Analyst on your own model (#876):** it runs on any qualified model of seven families, with keys from a secret manager, and submits its work by naming it instead of copying it.
