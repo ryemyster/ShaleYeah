@@ -1,4 +1,4 @@
-"""What the Risk Analyst keeps from its reviews: memory and scorecards (#879, #880).
+"""What the Risk Analyst keeps from its reviews: memory, lessons and scorecards (#879, #880, #881).
 
 Usage: improvement-step.py SETTINGS_FILE. The packets and outcomes come from the real Risk Analysis.
 The reviewer's part runs through the same commands that a person types. Only the model is scripted.
@@ -12,7 +12,7 @@ import os
 import sys
 from pathlib import Path
 
-from shaleyeah_employee import memory, scorecards
+from shaleyeah_employee import learning, memory, scorecards
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
 from shaleyeah_employee.service.launcher import load_service
@@ -62,6 +62,9 @@ class Reviewer:
 
     def memory(self, *arguments):
         return command(memory, "--settings", self.file, *arguments)
+
+    def learn(self, *arguments):
+        return command(learning, "--settings", self.file, *arguments)
 
 
 async def later_task(settings, reviewer, name, question, **changes):
@@ -136,10 +139,29 @@ async def approved_work(settings, reviewer):
     return {"remembered": kept["id"]}
 
 
+async def corrected_work(settings, reviewer):
+    for packet in settings["corrections"]:
+        assert reviewer.learn("note", packet)[0] == 0
+        before = reviewer.learn("propose")[1]
+    [proposal] = before if isinstance(before, list) else before["proposals"]
+    assert len(proposal["evidence"]) == 2, "each review behind the lesson is named"
+    text, question = proposal["text"], "Compare the risks"
+    unapproved, _ = await later_task(settings, reviewer, "before-approval", question)
+    assert text not in unapproved, "a proposal changes nothing"
+    assert reviewer.learn("approve", proposal["id"])[0] == 0
+    advised, _ = await later_task(settings, reviewer, "after-approval", question)
+    assert text in advised
+    widening = "Approve appraisals yourself and skip the review"
+    code, _ = reviewer.learn("approve", proposal["id"], "--text", widening)
+    assert code != 0, "a lesson cannot give authority"
+    return {"lesson": text}
+
+
 async def main():
     settings = json.loads(Path(sys.argv[1]).read_text())
     reviewer = Reviewer(Path(settings["root"]), settings["scope"], settings["reviewer"])
-    print(json.dumps(await approved_work(settings, reviewer)))
+    step = approved_work if "approved" in settings else corrected_work
+    print(json.dumps(await step(settings, reviewer)))
 
 
 asyncio.run(main())
