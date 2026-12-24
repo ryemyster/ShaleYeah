@@ -153,10 +153,6 @@ async def main():
         purposes.append(purpose)
         return key
 
-    candidate = {key: draft[key] for key in ("work", "scenario")}
-    candidate["evaluations"] = [
-        {"id": "eval.economist", "revision": "r1", "result": "fixture-pending", "failures": []}
-    ]
     price = next(
         source
         for source in draft["sourceArtifacts"]
@@ -179,7 +175,9 @@ async def main():
         (
             "prepare_scenario_review",
             {
-                "candidate_json": json.dumps(candidate),
+                **arguments,
+                "scenario_ids": ["base"],
+                "work_revision": work["artifact"]["revision"],
                 "expected_head": settings.get("expectedHead"),
             },
         ),

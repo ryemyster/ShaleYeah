@@ -33,7 +33,8 @@ sdk/src/
 ├── server-factory.ts      ServerFactory — bootstraps an MCPServer from config
 ├── confidence-metadata.ts Internal score availability/range/declared-scale validation
 ├── model-provider.ts      Owner-scoped configured Gemini/Anthropic model adapters
-├── llm-client.ts          Optional callLLM() convenience client
+├── synthesis-runtime.ts   A server's optional model, and its unreviewed note for the reviewer
+├── scripted-models.ts     Models with made-up answers, for tests of a server
 ├── employee-review.ts     Exact reviewed private operation and recovery boundary
 ├── qualification.ts       Installed configured qualification launcher
 ├── private-json.ts        Bounded owner-only configuration reads
@@ -45,8 +46,8 @@ sdk/src/
 
 TypeScript consumers select configured models through `createModelRuntime`,
 with explicit owner/profile/credential references and bounded provider calls.
-`callLLM` remains for its retained optional Anthropic helper consumers. Server
-code uses these SDK interfaces rather than constructing vendor clients directly.
+Server code uses these SDK interfaces rather than constructing vendor clients directly.
+`writeReviewerNote` gives a reviewer an optional, unreviewed explanation of a result.
 ADK/Python employees select their own installed provider adapters.
 
 Durable employee context belongs to the Python employee helpers. The TypeScript

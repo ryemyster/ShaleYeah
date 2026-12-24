@@ -150,7 +150,7 @@ and real archive checks prevent old compiled modules from surviving source remov
 | [compensation.ts](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/compensation.ts) | Four loops + shared loop call registry; registration observed in tests, not production handler setup | Deleted in SDK 0.4 / #692 after accepted role replacements; complete public retirement list and replacement boundaries are in MIGRATION.md. Source, export, stale-output and packed-archive controls cover removal. |
 | [contracts.ts](https://github.com/ryemyster/ShaleYeah/blob/55218ea3432437c5f4376dae51113068130a7747/sdk/src/contracts.ts) | Four employee imports, runtime/service/loop; public legacy runtime/transport interfaces, distinct from `contracts/` business records | Deleted in SDK 0.4 / #692 after accepted role replacements; complete public retirement list and replacement boundaries are in MIGRATION.md. Source, export, stale-output and packed-archive controls cover removal. |
 | [errors.ts](../sdk/src/errors.ts) | Current MCP client, server/factory and error tests use the typed classes and failure classifiers | Keep: supported executing-boundary error handling; no runtime-only export remains in this file |
-| [llm-client.ts](../sdk/src/llm-client.ts) | Econobot retains an explicit host-configured optional synthesis consumer; Curve-smith uses `model-provider.ts` since #856 | Delete with Econobot's step in milestone 10. Configured model-provider adapters and native Python employee providers remain separate; deterministic tools need no model key |
+| [llm-client.ts](https://github.com/ryemyster/ShaleYeah/blob/4178ddae5c89446acb7de4eab3dd726f30d5c333/sdk/src/llm-client.ts) | None: Curve-smith moved in #856 and Econobot in #866 | Deleted in SDK 0.5 / #866. Servers use `model-provider.ts`; deterministic tools need no model key |
 | [mcp-server.ts](../sdk/src/mcp-server.ts) | `ServerFactory` constructs base used by all 14 MCPs; owns dispatch and transport | Keep: #668/#677/#678 supply sessions, schemas/errors and configured HTTP identity/scopes; [access migration](../sdk/docs/http-access.md) requires explicit launchers/client credentials. #670/#673/#674 still own source/review/extraction qualification |
 | [server-factory.ts](../sdk/src/server-factory.ts) | All 14 MCP entrypoints; `createAnalysisTool` wraps domain results | Keep/refactor metadata in [#710](https://github.com/ryemyster/ShaleYeah/issues/710); preserve zero/absence. Schema/error work remains #677 |
 | `canonical-model.ts` | Public domain schemas that no server, employee or connector read | Deleted in SDK 0.5 / #1039; replacements are in [MIGRATION.md](../sdk/MIGRATION.md) |
@@ -353,8 +353,7 @@ Deleted Geowiz’s hardcoded Anthropic call, missing-key/model-error demo synthe
 TOC/recommendation replacement helpers and obsolete live-key anti-stub tests.
 The remaining `deriveDefaultFormationProperties` export and its utility tests
 are deleted in #671 with unsupported LAS interpretation heuristics and fitted QC.
-SDK `callLLM` remains an explicit compatibility entry
-point for remaining server callers; the original four TypeScript employee callers
+SDK `callLLM` was deleted in #866; the original four TypeScript employee callers
 are removed by #541/#542/#680/#681, with shared API disposition
 owned by #692/#576. Native reference adapters and dependencies are pinned.
 

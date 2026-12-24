@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #866: run on the shared builder and runtime, with any qualified model profile, managed keys and rotation without a restart. `prepare_scenario_review` takes the task, the scenarios and a revision, and submits Econobot's own draft; the JSON argument is gone.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

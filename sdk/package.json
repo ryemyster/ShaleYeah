@@ -10,6 +10,10 @@
 		".": {
 			"import": "./dist/index.js",
 			"types": "./dist/index.d.ts"
+		},
+		"./scripted-models": {
+			"import": "./dist/scripted-models.js",
+			"types": "./dist/scripted-models.d.ts"
 		}
 	},
 	"scripts": {

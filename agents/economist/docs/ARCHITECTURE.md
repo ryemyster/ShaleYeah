@@ -6,10 +6,10 @@ source detail as needed instead of inserting all historical conversations into
 every prompt. Econobot owns deterministic calculations and protected business
 transitions. Its review state machine is separate from the agent's reasoning.
 
-`app/agent.py` creates the role and constrained tools using the installed model
-adapter. `app/econobot_mcp.py` maps those tools to the configured independent MCP
-service. `app/context_runtime.py` binds the installed native runtime to this role's
-catalog, all financial source identities and pending review references.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The
+shared runtime connects the model, keys, limits, events and context. `app/econobot_mcp.py` maps those tools to the configured independent MCP
+service. `app/context_runtime.py` binds the role to the shared runtime, which keeps its
+sources, work and pending review references.
 `app/review_supervision.py` resumes exact human decisions without another model
 call. `app/evaluation.py` grades the actual final response against trusted host
 observations and independent financial references.

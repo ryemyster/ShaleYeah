@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -82,6 +83,32 @@ class EmployeeReviewSupervisor:
         if result.get("stored") is not True:
             raise MCPClientError("review_blocked", "user_action")
         return {**receipt, "state": "completed", "outcome": result}
+
+
+def parse_candidate(text: str) -> dict[str, Any]:
+    """Read the JSON object of a role whose model still copies its draft. New roles use `submit_draft`.
+
+    A repeated key or a number such as NaN could mean one thing here and another at the backend.
+    """
+
+    def pairs(items):
+        if len({key for key, _ in items}) != len(items):
+            raise ValueError
+        return dict(items)
+
+    def constant(_value):
+        raise ValueError
+
+    try:
+        if len(text.encode()) > 1_000_000:
+            raise ValueError
+        candidate = json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+        if type(candidate) is not dict:
+            raise ValueError
+        json.dumps(candidate, allow_nan=False)  # 1e999 reads as infinity
+    except (AttributeError, ValueError, TypeError, RecursionError):
+        raise MCPClientError("invalid_arguments", "user_action") from None
+    return candidate
 
 
 async def submit_draft(

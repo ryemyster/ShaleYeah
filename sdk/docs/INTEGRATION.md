@@ -29,7 +29,7 @@ A tool schema cannot grant access to files, a reviewer identity or a protected w
 ## Models, errors and records
 
 Use `createModelRuntime` for declared provider profiles, owner-scoped credentials
-and bounded native adapter calls. Retained optional consumers may use `callLLM`.
+and bounded native adapter calls.
 Native Python employees configure their own providers through installed helpers;
 model-provider and MCP credentials are separate.
 

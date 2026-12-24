@@ -3,6 +3,15 @@
 Each breaking `@shaleyeah/sdk` release lists what it removed and what to use
 instead. The newest release is first.
 
+## 0.5.0: `callLLM` removed
+
+Econobot was the last server that used `callLLM` (#866). It called Claude only and could read
+`ANTHROPIC_API_KEY` from the environment. `callLLM` and `LLMCallOptions` are gone, without a shim.
+
+| Removed | Use instead |
+| --- | --- |
+| `callLLM`, `LLMCallOptions` | `loadHostModels` for the host's model, then `writeReviewerNote` for a note, or `createModelRuntime` for any other answer |
+
 ## 0.5.0: unused shared model and helpers removed
 
 A review of the shared code (#1039) removed exports that no server, employee or
@@ -91,8 +100,8 @@ does not publish an npm package or remove an existing registry version.
 
 MCP servers/factories, typed failure handling, event export, model adapters,
 qualified review/source helpers, identifiers and schemas remain supported.
-(0.5.0 later removed the unused file parsers; see above.) `callLLM` remains available for its retained optional consumers;
-provider configuration and paid/live execution remain separate decisions.
+(0.5.0 later removed the unused file parsers and `callLLM`; see above.)
+Provider configuration and paid/live execution remain separate decisions.
 
 ### Removed public exports
 

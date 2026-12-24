@@ -1,5 +1,10 @@
+import json
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
+
+import pytest
 
 
 def test_economist_has_one_native_surface_and_own_configurable_job_evals():
@@ -28,3 +33,16 @@ def test_direct_imports_have_declared_installable_dependencies():
         "shaleyeah-mcp-client==0.3.0",
         "shaleyeah-employee-runtime[adk]==0.1.0",
     }
+
+
+def test_the_containers_start_command_works():
+    """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
+    dockerfile = Path(__file__).resolve().parents[1] / "Dockerfile"
+    if not dockerfile.exists():
+        pytest.skip("the extracted source package has no Dockerfile")
+    lines = dockerfile.read_text().splitlines()
+    command = json.loads(next(line for line in lines if line.startswith("CMD ")).removeprefix("CMD "))
+    assert command[0] == "python"
+    started = subprocess.run([sys.executable, *command[1:]], capture_output=True, text=True, timeout=60)
+    assert started.returncode == 0, started.stderr
+    assert "econobot" in started.stdout

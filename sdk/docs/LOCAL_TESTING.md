@@ -19,7 +19,7 @@ those controls when a sandbox forbids listeners.
 
 ```sh
 pnpm exec node --import tsx --test tests/runtime-retirement.test.ts
-pnpm exec node --import tsx --test tests/model-provider.test.ts tests/llm-client.test.ts
+pnpm exec node --import tsx --test tests/model-provider.test.ts tests/synthesis-runtime.test.ts
 pnpm exec node --import tsx --test tests/mcp-server-transport.test.ts tests/mcp-http-access.test.ts
 ```
 

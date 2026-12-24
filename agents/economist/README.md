@@ -28,11 +28,31 @@ export ECONOBOT_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token
 agents-cli run
 ```
 
-The private model file selects provider/model, revision, credential references
-and limits for each purpose. See [provider configuration](../../docs/model-providers.md).
-Gemini and Anthropic are explicit choices, with separate agent, optional synthesis
-and judge credentials. Tool access uses its own private credential. Files must
-belong to the operating user with mode `0600`; keep them outside the checkout.
+### Choose your model
+
+The private model file selects the provider, the model and its limits. Seven provider families work, among
+them your own gateway or a local server (`openai-compatible`). Start from the
+[example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model
+needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.economist`. Without it the employee does not start:
+follow the [three steps](../../docs/model-providers.md) from `agents/economist`. The tests run this role's
+cases on all seven families with made-up answers. That proves the connection and the limits, not that a real
+model is good at the work.
+
+### Manage your keys
+
+Agent, optional synthesis and judge keys are separate from the key for the tools. Without a credential
+configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or
+a cloud identity:
+
+| Setting | Meaning |
+| --- | --- |
+| `ECONOMIST_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `ECONOBOT_MCP_ACCESS_TOKEN_REF` | A reference for the Econobot bearer. It replaces `ECONOBOT_MCP_ACCESS_TOKEN_FILE` |
+
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete
+or contradictory setup stops the start.
 
 For retained work, the host opens `EconomistRuntime` with its own `ContextCatalog`,
 current source/context authority and model settings. The runtime restores this

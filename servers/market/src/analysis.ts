@@ -1,10 +1,4 @@
-import {
-	type LLMCallOptions,
-	ModelProviderError,
-	type ModelRuntime,
-	normalizeIdentifier,
-	reviewJson,
-} from "@shaleyeah/sdk";
+import { ModelProviderError, type ModelRuntime, normalizeIdentifier, reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import {
 	assessRecord,
@@ -46,10 +40,17 @@ export const competitorQuerySchema = z
 			new Set(value.competitors).size === value.competitors.length &&
 			new Set(value.metrics).size === value.metrics.length,
 	);
+/** What an injected model is asked, in place of the configured one. */
+export interface MarketModelRequest {
+	prompt: string;
+	system?: string;
+	/** The configured model has its own limit. */
+	maxTokens: number;
+}
 export interface MarketAnalysisOptions {
 	clock?: () => Date;
 	readSources?: () => Promise<unknown>;
-	llm?: (options: LLMCallOptions) => Promise<string>;
+	llm?: (options: MarketModelRequest) => Promise<string>;
 	modelRuntime?: ModelRuntime;
 	prices?: () => Promise<EiaPrices>;
 	maxObservationAgeSeconds?: number;
@@ -111,7 +112,7 @@ function dependencies(options: MarketAnalysisOptions) {
 			options.maxObservationAgeSeconds ?? (configured === undefined ? undefined : Number(configured)),
 		),
 		read: options.readSources ?? (() => readMarketSourceFile(process.env.MARKET_SOURCE_FILE)),
-		model: async (request: LLMCallOptions, schema: z.ZodType) => {
+		model: async (request: MarketModelRequest, schema: z.ZodType) => {
 			if (options.llm && options.modelRuntime) throw new ModelProviderError("configuration");
 			if (options.llm) return options.llm(request);
 			if (!options.modelRuntime) throw new ModelProviderError("configuration");
