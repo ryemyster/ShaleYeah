@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Risk Analyst remembers (#879):** appraisals that the risk owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.
+
 - **The Risk Analyst answers in plain language (#878):** its procedures are skills that load when a question needs one. A comparison holds the differences, so that a model does not calculate them.
 
 - **Your own tools for the Risk Analyst (#999):** attach an MCP server that you already run, such as an incident log. Its tools can only read, and never supply a probability, loss or limit.
