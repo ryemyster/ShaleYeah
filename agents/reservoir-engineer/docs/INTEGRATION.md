@@ -26,9 +26,9 @@ tools can implement this role surface without importing the employee.
 
 Curve-smith binds three exact inputs: production history, operating basis and
 forecast assumptions. See its [input contract](../../../servers/curve-smith/docs/EMPLOYEE_INPUTS.md).
-The default adapter reads private operator exports. An installed normalized
-public/internal snapshot hook is separate from vendor-native API qualification
-and redistribution rights. BYO model credentials and BYO external employees are
+It reads private operator exports, and an
+[import](../../../servers/curve-smith/docs/PRODUCTION_DATA.md) makes one from published production files.
+Check the publisher's terms first. BYO model credentials and BYO external employees are
 separate conformance choices.
 
 After a separate human approves an exactly qualified packet,

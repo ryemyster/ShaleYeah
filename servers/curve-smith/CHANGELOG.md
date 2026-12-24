@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1080, breaking: forecast results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used, fallback values that could never apply, and the `test:coverage` alias.
+
 - #1076: a modeled result says in `quantity` that its rates and volumes are an `average-per-well`, or belong to `one-scenario`.
 
 - #1068, breaking: a fit minimizes the squared error of the daily rates, and the method is `equal-well-mean-fixed-b-rate-regression-v1`. Before, it minimized the error of transformed rates, which failed on real shale wells with b above 0. Forecasts of noisy histories change; b stays a declared assumption. `rates_do_not_decline` and `decline_too_steep` replace `outside_decline_model`. A daily history may hold back more than 601 days.

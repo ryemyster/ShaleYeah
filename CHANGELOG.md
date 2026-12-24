@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Reservoir Engineer cleaned up (#1080):** its container now starts the service; before, it printed a text and stopped. The event log names all sources of a forecast and not only the first. A tool, settings, exports and notes that did nothing are gone.
+
 - **The Reservoir Engineer can really submit its work (#1076):** a first run with a real model showed that it had to copy thousands of words exactly, and to add a field that nobody explained. Now it names the forecasts, and the server's own draft goes to the reviewer.
 
 - **Decline fits work on real shale wells (#1068):** with b above 0, the fit failed on three published Colorado wells. It now finds the curve that is closest to the daily rates, and gives the same results as an independent tool. If rates do not decline, or fall too fast for the model, it says so.

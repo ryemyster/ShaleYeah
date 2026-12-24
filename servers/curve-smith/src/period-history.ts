@@ -9,7 +9,7 @@ import { deny } from "./production-error.js";
 const DAY = 86_400_000;
 const label = z.string().min(1).max(2048);
 const reference = z.object({ id: z.string().min(1).max(128), revision: z.string().min(1).max(128) }).strict();
-export const monthSchema = z.string().regex(/^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/);
+const monthSchema = z.string().regex(/^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/);
 
 /** `null` means that the report leaves the value open. It is never the same as zero. */
 export const productionPeriodSchema = z
@@ -73,7 +73,7 @@ export const periodBasisSchema = z
 		maximumExcludedMonths: z.number().int().min(0).max(1200),
 	})
 	.strict();
-export type PeriodBasis = z.infer<typeof periodBasisSchema>;
+type PeriodBasis = z.infer<typeof periodBasisSchema>;
 
 type ExclusionReason =
 	"shut_in" | "too_few_producing_days" | "no_volume" | "not_reported" | "days_not_reported" | "volume_not_reported";
@@ -93,6 +93,12 @@ function exclusion({ volume, daysProduced }: ProductionPeriod, minimum: number):
 	return volume === 0 ? "no_volume" : null;
 }
 
+type UsedPeriod = ProductionPeriod & { volume: number; daysProduced: number };
+const gaveRate =
+	(minimum: number) =>
+	(period: ProductionPeriod): period is UsedPeriod =>
+		exclusion(period, minimum) === null;
+
 /** Contradictions inside a report are errors. They are not a reason to leave a month out. */
 function checkPeriods(periods: readonly ProductionPeriod[]): void {
 	for (const [index, { month, volume, daysProduced }] of periods.entries()) {
@@ -106,7 +112,7 @@ function checkPeriods(periods: readonly ProductionPeriod[]): void {
 function convertWell(well: PeriodHistory["wells"][number], history: PeriodHistory, basis: PeriodBasis) {
 	const { wellRef, evidenceKind, periods } = well;
 	checkPeriods(periods);
-	const used = periods.filter((period) => exclusion(period, basis.minimumDaysProduced) === null);
+	const used = periods.filter(gaveRate(basis.minimumDaysProduced));
 	const first = used[0] ?? deny("no_production");
 	const last = used[used.length - 1];
 	const middle = (month: string) => (start(month) + start(next(month))) / 2;
@@ -114,7 +120,7 @@ function convertWell(well: PeriodHistory["wells"][number], history: PeriodHistor
 	const observations = used.map(({ month, volume, daysProduced }) => ({
 		elapsedTime: (middle(month) - origin) / DAY / history.timeBasis.daysPerUnit,
 		observedAt: new Date(middle(month)).toISOString(),
-		rate: (volume ?? 0) / (daysProduced ?? 1),
+		rate: volume / daysProduced,
 		operation: "producing" as const,
 	}));
 	const reported = new Map(periods.map((period) => [period.month, period]));

@@ -1,7 +1,8 @@
 import { SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
 import { type MCPExecutionContext, ReviewError, reviewExecutionSchema, type ServerTemplate } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { forecastRefSchema, ProductionForecastError, type ProductionForecastService } from "./forecast-service.js";
+import { forecastRefSchema, type ProductionForecastService } from "./forecast-service.js";
+import { ProductionForecastError } from "./production-error.js";
 import { forecastCandidateSchema, type ProductionForecastWorkflow } from "./review-workflow.js";
 
 export interface ForecastEmployeeOptions {

@@ -2345,7 +2345,6 @@ name = "shaleyeah-reservoir-engineer-adk"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "httpx" },
     { name = "shaleyeah-contracts" },
     { name = "shaleyeah-employee-runtime", extra = ["adk", "service"] },
     { name = "shaleyeah-evaluations" },
@@ -2354,6 +2353,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -2362,7 +2362,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "httpx", specifier = "==0.28.1" },
     { name = "shaleyeah-contracts", editable = "../../contracts" },
     { name = "shaleyeah-employee-runtime", extras = ["adk", "service"], editable = "../../sdk/employee" },
     { name = "shaleyeah-evaluations", editable = "../../evaluations" },
@@ -2371,6 +2370,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx", specifier = "==0.28.1" },
     { name = "pytest", specifier = ">=9,<10" },
     { name = "pytest-asyncio", specifier = ">=1,<2" },
     { name = "pytest-cov", specifier = ">=7,<8" },

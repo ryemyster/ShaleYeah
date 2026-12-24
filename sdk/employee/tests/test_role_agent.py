@@ -9,7 +9,7 @@ from shaleyeah_mcp import MCPClientConfig, MCPClientError
 from test_models import configuration
 from test_restore import seeded
 
-from shaleyeah_employee.agent import EmployeeRole, RoleRuntime, build_agent
+from shaleyeah_employee.agent import EmployeeRole, RoleRuntime, build_agent, without_text_copy
 from shaleyeah_employee.context import ContextError
 from shaleyeah_employee.credentials import CredentialError
 from shaleyeah_employee.models import ModelProviderError, parse_reference_config
@@ -222,3 +222,16 @@ def test_the_agent_for_the_command_line_reads_its_model_from_a_private_file(host
     file.chmod(0o644)
     with pytest.raises(ModelProviderError):
         role().configured_agent()
+
+
+def test_a_success_reaches_the_model_once_and_a_failure_keeps_its_text():
+    text = [{"type": "text", "text": "{}"}]
+    success = {"structuredContent": {"success": True, "analysis": {}}, "content": text}
+    assert without_text_copy(success) == {"structuredContent": {"success": True, "analysis": {}}}
+    assert success["content"] == text, "the receipt of the client is not changed"
+    for failure in (
+        {**success, "isError": True},
+        {"structuredContent": {"success": False}, "content": text},
+        {"content": text},
+    ):
+        assert without_text_copy(failure) == failure
