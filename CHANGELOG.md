@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Curve-smith's architecture page is complete (#1117):** it describes the files that came with published production.
+
 - **Documents match the code again (#1116):** the README, the pages about shared code and those of the Geologist and Geowiz no longer describe removed code, old versions or finished work as open.
 
 - **Economist cleaned up (#1081):** a tool that did nothing, unused exports, a second copy of each source record and notes from October are gone.

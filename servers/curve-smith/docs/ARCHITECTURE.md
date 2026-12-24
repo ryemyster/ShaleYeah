@@ -4,13 +4,22 @@ Curve-smith is independent MCP tooling for the **Stand-alone Agent with Progress
 Disclosure (Skills)** Reservoir Engineer. It has no agent reasoning loop and
 requires no coordinator.
 
-`arps.ts` owns finite numerical integration/cutoff behavior. `type-curve.ts`
-fits each well under the declared fixed b and forms an equal-well mean.
+`arps.ts` owns finite numerical integration/cutoff behavior. `decline-fit.ts` finds the
+decline that is closest to a well's rates, for the b that the engineer declared. `type-curve.ts`
+fits each well with it and forms an equal-well mean. `type-curve-tools.ts` offers the two
+calculations that need no private configuration.
 `forecast-service.ts` binds current JSON sources, reconciles units/time/grain and
 operating basis, separates training/holdout and constructs canonical work.
 `configuration.ts` reads the private binding and gives its sources to the shared connector
 runtime (`@shaleyeah/connectors`), which decides access and verifies each file. This server
 has no source reading of its own.
+
+`period-history.ts` keeps monthly volumes as they were reported, and turns them into daily rates
+only as the engineer declared. `import-production.ts` is a separate command for
+[published production](PRODUCTION_DATA.md): it fetches the files through the connector runtime and
+writes one private history. `production-table.ts` maps a publisher's columns to it. A new publisher
+needs a new layout in `examples/layouts`, not new code. `production-error.ts` lets only a safe code
+out of a refusal.
 
 `employee-tools.ts` exposes bounded MCP calls with current trusted principals,
 timeouts/cancellation and typed failures. `review-workflow.ts` adds role-specific
