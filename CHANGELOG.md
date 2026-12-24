@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Scorecards for the Risk Analyst (#880):** approvals, rework, review time and cost of real decisions, for each model and skill version. Too few decisions never count as a pass.
+
 - **The Risk Analyst remembers (#879):** appraisals that the risk owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.
 
 - **The Risk Analyst answers in plain language (#878):** its procedures are skills that load when a question needs one. A comparison holds the differences, so that a model does not calculate them.
