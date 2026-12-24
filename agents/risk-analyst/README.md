@@ -71,6 +71,17 @@ You can attach MCP servers that you already run, for example one with your incid
 
 Attached tools can only read. The Risk Analyst names the server as the origin of what it returns. It never uses it as a probability, loss, severity, limit or mitigation status, or in place of Risk Analysis's appraisal. To use such data as evidence, [export it as a source](../../servers/risk-analysis/docs/INPUTS.md#past-events) of the task.
 
+### Let it remember approved appraisals
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled risk owner**: a reviewer in the review configuration of Risk Analysis and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `RISK_ANALYST_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Risk Analysis, with `RISK_ANALYSIS_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered appraisal helps with a question in a later task of the same asset. It never replaces the register, policy or scenarios of the current task, and the reviewer sees which ones were used.
+
 ## What it knows how to do
 Its instruction holds what always applies, in about 1,200 bytes. The steps are three skills, and one is read only when a question needs it:
 

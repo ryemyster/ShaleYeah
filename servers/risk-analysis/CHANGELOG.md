@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #879: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
 - #878: `compare_risk_scenarios` returns `comparison`, with the key figures of each model, the limits that it exceeds and its difference to the first one. `read_risk_inputs` separates evidence that can be read (`suppliedEvidence`) from evidence that the operator only names, and reading the latter is refused with `source_not_supplied`. Work can be submitted in any question of a conversation; before, only the first one worked.
 
 - #876, breaking: `prepare_risk_review` is now `prepare_review` and `risk_review_status` is `get_review_status`, as in the other servers. `calculate_risk` and `draft_risk` take `modelId`, and `compare_risk_scenarios` takes `modelIds`: the task already binds the file that defines the models. A refused tool returns `success: false` with a `blocker` instead of failing.

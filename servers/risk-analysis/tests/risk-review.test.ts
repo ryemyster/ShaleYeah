@@ -199,3 +199,28 @@ test("work can be submitted in a later question, after earlier ones and with a s
 		f.close();
 	}
 });
+
+test("the reviewer sees which own earlier appraisal was recalled, and another employee's is refused", async () => {
+	const f = await reviewFixture();
+	try {
+		const candidate = await f.candidate();
+		const { work } = candidate;
+		const recalled = (employeeId: string) => ({
+			artifact: { id: "work.earlier", revision: "r1", uri: "urn:test:earlier" },
+			origin: { ...work.scope, taskId: "task.earlier", employeeId },
+			evidence: work.evidence,
+			reviewDecisionRef: { id: "decision.earlier", revision: "r1" },
+			usagePolicy: { id: "policy.employee-memory", version: "r1" },
+			retentionPolicy: { id: "policy.memory-retention", version: "r1" },
+		});
+		const withRecall = (employeeId: string) => ({
+			...candidate,
+			context: { ...candidate.context, sharedKnowledge: [recalled(employeeId)] },
+		});
+		await assert.rejects(f.workflow.prepare(withRecall("geologist"), who, null), /context_binding_mismatch/);
+		const prepared = await f.workflow.prepare(withRecall(work.scope.employeeId), who, null);
+		assert.equal(prepared.state, "awaiting-review");
+	} finally {
+		f.close();
+	}
+});

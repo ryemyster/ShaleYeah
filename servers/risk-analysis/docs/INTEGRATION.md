@@ -21,11 +21,11 @@ The host calls `prepare_review` with exact work, risk, context, evaluation refer
 From the package directory, with `RISK_ANALYSIS_CONFIG_FILE` set:
 ```sh
 node examples/review.mjs inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes PRIVATE_REASON_JSON
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST reject PRIVATE_REASON_JSON
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST approve PRIVATE_REASON_JSON
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes PRIVATE_REASON_FILE
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST reject PRIVATE_REASON_FILE
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST approve PRIVATE_REASON_FILE
 ```
-Inspection writes a new owner-only packet file. The private reason file contains `{"reason":"..."}` and may include actual `humanReviewSeconds` and `corrections`. The enrolled human must inspect the exact policy, sources, assumptions, work and context before deciding. Source changes require fresh work and review; decision prose cannot waive blockers.
+Inspection writes a new owner-only packet file. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. The enrolled human must inspect the exact policy, sources, assumptions, work and context before deciding. Source changes require fresh work and review; decision prose cannot waive blockers.
 
 Approval and execution both require a host-selected installed verifier bound to packet digest, work hash, scope, task and product revision. The raw mathematical packet remains immutable and unreviewed; the separate human decision records approval of the exact private action. Neither produces a compliance certificate or capital authority.
 
