@@ -26,12 +26,6 @@
 		},
 		{
 			"file": "app/qa_mcp.py",
-			"rule": "C901",
-			"symbol": "prepare_disposition_review",
-			"score": 14
-		},
-		{
-			"file": "app/qa_mcp.py",
 			"rule": "PLR0913",
 			"symbol": "draft_disposition",
 			"score": 7

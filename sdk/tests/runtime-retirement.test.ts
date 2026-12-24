@@ -135,11 +135,11 @@ const retiredExports = [
 	"buildMutualExclusivityError",
 	"ToolResponseEnvelope",
 	"wrapWithGuiUrl",
+	"callLLM",
 ];
 const supported = [
 	"MCPServer",
 	"ServerFactory",
-	"callLLM",
 	"ModelProviderError",
 	"createModelRuntime",
 	"EmployeeReviewWorkflow",

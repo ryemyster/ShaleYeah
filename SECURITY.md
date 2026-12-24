@@ -30,9 +30,8 @@ person ([ADR 0005](contracts/docs/0005-owner-autonomy.md)).
 ## Secrets
 
 - Configuration holds a [reference](docs/credentials.md) to a secret, never the secret.
-- Model, tool server and source keys are not read from the environment. Two older paths still
-  do that: `EIA_API_KEY` for the Market server's public prices, and `ANTHROPIC_API_KEY` for
-  the old `callLLM` helper, which is being removed.
+- Model, tool server and source keys are not read from the environment. One older path still
+  does that: `EIA_API_KEY` for the Market server's public prices.
 
 ## Logs
 

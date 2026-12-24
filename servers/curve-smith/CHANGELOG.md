@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #866: the optional note uses the SDK's `writeReviewerNote`. Nothing changes for callers.
+
 - #865, breaking: the production import uses the shared import code of the SDK. An existing history now stops it with `output_exists`, where it was `history_exists`, and messages start with `Import stopped`.
 
 - #1080, breaking: forecast results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used, fallback values that could never apply, and the `test:coverage` alias.

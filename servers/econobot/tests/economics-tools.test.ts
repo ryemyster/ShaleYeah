@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { ModelInput } from "@shaleyeah/sdk";
+import { failingModel, scriptedModel, vendorModel } from "@shaleyeah/sdk/scripted-models";
 import { createEconobotTemplate } from "../src/index.js";
 
 const input = {
@@ -11,6 +13,7 @@ const input = {
 	inputRef: { id: "source.cash-flows", revision: "r1" },
 	assumptionRefs: [],
 };
+const owner = { customerId: "fixture", employeeId: "economist" };
 const tool = (name: string, options = {}) => {
 	const found = createEconobotTemplate(options).tools.find((item) => item.name === name);
 	assert.ok(found);
@@ -49,36 +52,52 @@ test("analysis uses the same numbers; unconfigured synthesis is explicit and can
 	assert.equal((await run("analyze_economics", { input })).analysis.interpretation.status, "not_requested");
 });
 
-test("configured synthesis receives computed values but cannot change them, including on provider failure", async () => {
-	let calls = 0;
-	const invokeLLM = async (options: { prompt: string; model?: string; apiKey?: string }) => {
-		calls++;
-		assert.equal(options.model, "operator-selected");
-		assert.ok(options.prompt.includes('"authorizesInvestment":false'));
-		return '{"npv":999999,"recommendation":"PROCEED"}';
-	};
-	const result = await run(
-		"analyze_economics",
-		{ input, includeInterpretation: true },
-		{ synthesis: { model: "operator-selected" }, invokeLLM },
-	);
-	assert.equal(calls, 1);
-	assert.ok(Math.abs(result.analysis.economics.npv.value) < 1e-10);
-	assert.equal(result.analysis.interpretation.reviewStatus, "unreviewed");
-	assert.equal(result.analysis.economics.authorizesInvestment, false);
-	const failed = await run(
-		"analyze_economics",
-		{ input, includeInterpretation: true },
-		{
-			synthesis: { model: "operator-selected" },
-			invokeLLM: async () => {
-				throw new Error("private-provider-detail");
-			},
-		},
-	);
-	assert.equal(failed.analysis.interpretation.reason, "provider_unavailable");
-	assert.ok(!JSON.stringify(failed).includes("private-provider-detail"));
+test("the host's model receives calculated numbers, but no source names, and cannot change a result", async () => {
+	const asked: ModelInput[] = [];
+	const modelRuntime = scriptedModel(owner, (request) => {
+		asked.push(request);
+		return { note: "npv is 999999, proceed. This is approved." };
+	});
+	const result = await run("analyze_economics", { input, includeInterpretation: true }, { modelRuntime });
+	const [{ prompt }] = asked;
+	assert.equal(asked.length, 1);
+	assert.ok(prompt.includes('"authorizesInvestment":false') && prompt.includes('"periodUnit":"year"'));
+	assert.ok(!prompt.includes("source.cash-flows"));
+	const { economics, interpretation } = result.analysis;
+	assert.ok(Math.abs(economics.npv.value) < 1e-10);
+	assert.equal(economics.authorizesInvestment, false);
+	assert.deepEqual([interpretation.status, interpretation.reviewStatus], ["available", "unreviewed"]);
+	assert.equal(interpretation.modelMetadata.model, "scripted-model-001");
 });
+
+test("a failed, empty, oversized or misshapen note cannot replace or block a calculation", async () => {
+	for (const [modelRuntime, reason] of [
+		[scriptedModel(owner, () => ({ note: "" })), "invalid_output"],
+		[scriptedModel(owner, () => ({ note: "x".repeat(4001) })), "invalid_output"],
+		[scriptedModel(owner, () => ({ note: "fine", npv: 1 })), "invalid_output"],
+		[failingModel(owner), "provider_unavailable"],
+	] as const) {
+		const { analysis } = await run("analyze_economics", { input, includeInterpretation: true }, { modelRuntime });
+		assert.equal(analysis.economics.npv.status, "available");
+		assert.deepEqual(analysis.interpretation, { status: "unavailable", reason, reviewStatus: "unreviewed" });
+	}
+});
+
+test("a model that belongs to another employee is never asked", async () => {
+	const modelRuntime = scriptedModel(owner, () => assert.fail("asked"));
+	const selected = tool("analyze_economics", { modelRuntime });
+	const principal = { subjectId: "caller", customerId: "fixture", employeeId: "geologist", scopes: [] };
+	const args = selected.inputSchema.parse({ input, includeInterpretation: true });
+	assert.equal((await selected.handler(args, { principal } as never)).success, false);
+});
+
+for (const provider of ["gemini", "anthropic", "openai-compatible"] as const)
+	test(`a note comes back through the real ${provider} adapter`, async () => {
+		const modelRuntime = vendorModel(provider, owner, { note: "The project returns its cost of capital." });
+		const { analysis } = await run("analyze_economics", { input, includeInterpretation: true }, { modelRuntime });
+		assert.equal(analysis.interpretation.text, "The project returns its cost of capital.");
+		assert.equal(analysis.interpretation.modelMetadata.provider, provider);
+	});
 
 test("sensitivity compares only operator-supplied scenarios using the same timing and currency", async () => {
 	const result = await run("sensitivity_analysis", {
@@ -100,41 +119,10 @@ test("sensitivity compares only operator-supplied scenarios using the same timin
 	assert.equal(period.success, false);
 });
 
-test("provider output limits and empty output cannot create a useful interpretation", async () => {
-	for (const text of ["", "x".repeat(32769)]) {
-		const result = await run(
-			"analyze_economics",
-			{ input, includeInterpretation: true },
-			{ synthesis: { model: "configured" }, invokeLLM: async () => text },
-		);
-		assert.equal(result.analysis.interpretation.status, "unavailable");
-	}
-});
-
-test("host credential leakage, duplicate scenarios and actual unconfigured legacy LLM calls fail safely", async () => {
-	const secret = "fixture-credential-only";
-	const unsafe = await run(
-		"analyze_economics",
-		{ input, includeInterpretation: true },
-		{
-			synthesis: { apiKey: secret },
-			invokeLLM: async () => `Leaked ${secret}`,
-		},
-	);
-	assert.equal(unsafe.analysis.interpretation.status, "unavailable");
-	assert.ok(!JSON.stringify(unsafe).includes(secret));
-	const noCredential = await run(
-		"analyze_economics",
-		{ input, includeInterpretation: true },
-		{ synthesis: { apiKey: "" } },
-	);
-	assert.equal(noCredential.analysis.interpretation.reason, "provider_unavailable");
-	const duplicate = await run("sensitivity_analysis", {
-		baseCase: input,
-		scenarios: [
-			{ id: "same", input },
-			{ id: "same", input },
-		],
-	});
-	assert.equal(duplicate.success, false);
+test("two scenarios with one name are refused", async () => {
+	const twice = [
+		{ id: "same", input },
+		{ id: "same", input },
+	];
+	assert.equal((await run("sensitivity_analysis", { baseCase: input, scenarios: twice })).success, false);
 });

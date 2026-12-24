@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Economist runs on any qualified model (#866):** seven provider families work by configuration, among them your own gateway or a local server, with keys from a file, keychain, Vault or cloud identity. It submits work by naming it, not by copying it. The old Claude-only `callLLM` is deleted.
+
 - **Published prices and royalties for the Economist (#865):** a command fetches EIA spot prices, or chosen rows of a published CSV table such as federal oil and gas sales, checks them and writes one private table that a scenario can cite. Nothing missing is filled in. [Public data](docs/public-data.md#prices-royalties-and-rates) lists eight sources with their terms.
 
 - **Economist reads sources the shared way (#864):** `econobot` has no source reading of its own left. A connection to EIA prices that nothing used is gone; a working one follows in #865. Changes to this role are now also tested end to end.

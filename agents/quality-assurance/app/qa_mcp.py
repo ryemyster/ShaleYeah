@@ -1,8 +1,8 @@
 """QA-owned tool mappings; installed transport resolves credentials outside model arguments."""
 
-import json
 from typing import Any
 
+from shaleyeah_employee.review import parse_candidate
 from shaleyeah_mcp import MCPClientError, call_tool, load_mcp_config
 
 
@@ -70,26 +70,7 @@ class QATools:
         self, candidate_json: str, expected_head: str | None = None
     ) -> dict[str, Any]:
         """Submit an exact disposition/work/context/eval revision; this cannot decide the review."""
-        try:
-            if not isinstance(candidate_json, str) or len(candidate_json.encode()) > 1_000_000:
-                raise ValueError
-
-            def pairs(items):
-                result = {}
-                for key, value in items:
-                    if key in result:
-                        raise ValueError
-                    result[key] = value
-                return result
-
-            def constant(_value):
-                raise ValueError
-
-            candidate = json.loads(candidate_json, object_pairs_hook=pairs, parse_constant=constant)
-            if type(candidate) is not dict:
-                raise ValueError
-        except (ValueError, TypeError):
-            raise MCPClientError("invalid_arguments", "user_action") from None
+        candidate = parse_candidate(candidate_json)
         if self._context_provider is not None:
             try:
                 disposition = candidate["disposition"]

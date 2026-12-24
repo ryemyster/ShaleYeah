@@ -63,7 +63,7 @@ await server.start();
 | Module | What it gives you |
 |--------|-------------------|
 | `MCPServer` | Base class for all Tier 1 MCP tool servers |
-| `createModelRuntime` / `callLLM` | Configured model adapters and the retained optional Anthropic convenience client |
+| `createModelRuntime` / `writeReviewerNote` | Configured model adapters, and an optional unreviewed note about a result |
 | `ServerFactory` | Standardized server bootstrap |
 | `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |

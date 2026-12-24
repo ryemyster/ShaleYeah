@@ -184,3 +184,15 @@ async def test_an_unclear_draft_or_receipt_is_an_error_and_a_refused_review_leav
     with pytest.raises(MCPClientError) as refused:
         await submitted(prepared={"structuredContent": {}}, hooks=hooks)
     assert (refused.value.code, hooks.recorded) == ("invalid_review_checkpoint", [])
+
+
+@pytest.mark.parametrize(
+    "text", ['{"work":{},"work":{}}', '{"work":NaN}', '{"work":1e999}', "[]", "{", None, '{"work":"' + "x" * 1_000_001 + '"}']
+)
+def test_a_candidate_that_two_readers_could_understand_differently_is_refused(text):
+    from shaleyeah_employee.review import parse_candidate
+
+    assert parse_candidate('{"work": {"a": 1}}') == {"work": {"a": 1}}
+    with pytest.raises(MCPClientError) as refused:
+        parse_candidate(text)
+    assert refused.value.code == "invalid_arguments"
