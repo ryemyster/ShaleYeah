@@ -22,10 +22,26 @@ uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/
 ```
 The last command writes a frozen technical decision, not human sign-off. Replace the revision placeholder with the actual tested commit. Tests use offline provider fixtures; the compatible external-tool test starts a loopback listener.
 
-For a configured model, set `RISK_ANALYST_MODEL_CONFIG_FILE` to an owner-only [model profile](../../docs/model-providers.md) with explicit Gemini or Anthropic IDs and private credential references. Set `RISK_ANALYSIS_MCP_URL` and `RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE` separately for the backend. Remote endpoints use HTTPS; loopback HTTP must be explicitly allowed by the installed client.
+### Choose your model
+Set `RISK_ANALYST_MODEL_CONFIG_FILE` to a private file that selects the provider, the model and its limits. Seven provider families work, among them your own gateway or a local server (`openai-compatible`). Start from the [example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.risk-analyst`. Without it the employee does not start: follow the [three steps](../../docs/model-providers.md) from `agents/risk-analyst`. The tests run this role's cases on all seven families with made-up answers. That proves the connection and the limits, not that a real model is good at the work.
+
+### Manage your keys
+The model's key and the key for the tools are separate. Without a credential configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or a cloud identity:
+
+| Setting | Meaning |
+| --- | --- |
+| `RISK_ANALYST_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF` | A reference for the Risk Analysis bearer. It replaces `RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE` |
+
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
+
+### Run it
+`RISK_ANALYSIS_MCP_URL` is the address of the backend. Remote endpoints use HTTPS; loopback HTTP must be explicitly allowed by the installed client.
 
 ```sh
-agents-cli run "Read task.risk revision r1, appraise joint.fixture revision r1 and prepare exact human risk review"
+agents-cli run "Read task.risk revision r1, appraise joint.fixture and prepare exact human risk review"
 ```
 This requires an authorized backend task and matching source/configuration revisions. It can contact the selected paid model. No provider credential is needed for the fixture checks above.
 

@@ -12,7 +12,7 @@ for (const name of [...Object.keys(oracles.cases), "missing-evidence", "severe-z
 	} else if (name === "severe-zero") f.register.entries[1].severity = "critical";
 	f.texts.set("register", JSON.stringify(f.register));
 	f.bind();
-	const result = await f.service.draft(ref, { id: "joint.fixture", revision: "r1" }, "r1", who);
+	const result = await f.service.draft(ref, "joint.fixture", "r1", who);
 	observations[name] = {
 		...result,
 		evaluatedAt: now.toISOString(),

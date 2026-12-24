@@ -42,8 +42,8 @@ test("native risk employees return graded work and resume exact human-approved p
 		"calculate_risk",
 		"compare_risk_scenarios",
 		"draft_risk",
-		"prepare_risk_review",
-		"risk_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_risk_assessment",
 	];
 	const server = new RiskAnalysisServer({
@@ -92,12 +92,7 @@ test("native risk employees return graded work and resume exact human-approved p
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(
-				ref,
-				{ id: "joint.fixture", revision: "r1" },
-				`${provider}-r1`,
-				binding.localPrincipal,
-			);
+			const draft = await binding.service.draft(ref, "joint.fixture", `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {

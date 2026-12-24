@@ -90,7 +90,7 @@ export class RiskReviewWorkflow extends EmployeeReviewWorkflow {
 					const definition = z.object({ modelRef: riskRefSchema }).passthrough().parse(candidate.risk.definition);
 					const actual = await options.service.draft(
 						{ id: policy.task.id, revision: policy.task.revision },
-						definition.modelRef,
+						definition.modelRef.id,
 						work.artifact.revision,
 						policy.requester,
 					);

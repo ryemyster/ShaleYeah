@@ -155,10 +155,6 @@ async def main():
         purposes.append(purpose)
         return key
 
-    candidate = {key: draft[key] for key in ("work", "risk")}
-    candidate["evaluations"] = [
-        {"id": "eval.risk", "revision": "r1", "result": "fixture-pending", "failures": []}
-    ]
     history = next(
         source
         for source in draft["sourceArtifacts"]
@@ -179,14 +175,15 @@ async def main():
             {
                 **arguments,
                 "model_id": "joint.fixture",
-                "model_revision": "r1",
                 "work_revision": work["artifact"]["revision"],
             },
         ),
         (
             "prepare_risk_review",
             {
-                "candidate_json": json.dumps(candidate),
+                **arguments,
+                "model_id": "joint.fixture",
+                "work_revision": work["artifact"]["revision"],
                 "expected_head": settings.get("expectedHead"),
             },
         ),

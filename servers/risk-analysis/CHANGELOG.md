@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #876, breaking: `prepare_risk_review` is now `prepare_review` and `risk_review_status` is `get_review_status`, as in the other servers. `calculate_risk` and `draft_risk` take `modelId`, and `compare_risk_scenarios` takes `modelIds`: the task already binds the file that defines the models. A refused tool returns `success: false` with a `blocker` instead of failing.
+
 - #875: `import-public-data` fetches a published CSV table live, with a ready example for USGS earthquakes. [How to use it](docs/PUBLIC_DATA.md). A task may have up to 13 tables or documents of evidence next to the three required files. `read_risk_inputs` returns `observedEvidence` and the `evidenceRefs` of each risk. A risk that names another revision than the supplied one stops the work.
 
 - #874, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`, and the unit of the scenarios is declared for `models.states.residualLoss`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createRiskSnapshotHook`, which no launcher used.

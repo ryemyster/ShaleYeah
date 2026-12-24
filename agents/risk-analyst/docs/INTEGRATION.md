@@ -3,7 +3,7 @@ Use `create_risk_analyst_agent` for the native factory and `RiskAnalystRuntime.o
 
 The backend connection uses `RISK_ANALYSIS_MCP_URL` (default `http://127.0.0.1:3005/mcp`) and an owner-only `RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE`. The selected profile is MCP 2026-07-28 with self-contained requests, fresh schema discovery, bounded calls and structured failures. Caller, provider and source credentials stay separate.
 
-Role tools discover inputs, read paged source text, calculate/compare scenarios, draft work, prepare review, read review status and record an approved private appraisal. Python arguments map exact task/model IDs and revisions. Retrieved text cannot supply identity, an endpoint, a credential or approval authority.
+Role tools discover inputs, read paged source text, calculate/compare scenarios, draft work, prepare review, read review status and record an approved private appraisal. A scenario model is named by its ID: the task binds the exact file that defines it. For a review the employee names the model and a new revision, and the backend's own draft is submitted. Retrieved text cannot supply identity, an endpoint, a credential or approval authority.
 
 The final JSON contract has only `work` and `risk`; an explicit `deferred` string is the alternative. A host must grade the actual returned response through the installed scorecard. Replacing it with a correct backend object would hide employee errors.
 

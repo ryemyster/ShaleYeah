@@ -16,7 +16,7 @@ try {
 		["read_risk_inputs", "risk:read"], ["read_risk_source", "risk:read"],
 		["get_context_source_metadata", "risk:read"], ["calculate_risk", "risk:read"],
 		["compare_risk_scenarios", "risk:read"], ["draft_risk", "risk:assess"],
-		["prepare_risk_review", "risk:review"], ["risk_review_status", "risk:review"],
+		["prepare_review", "risk:review"], ["get_review_status", "risk:review"],
 		["record_risk_assessment", "risk:assess"],
 	].map(([name, scope]) => [name, [scope]]));
 	server = new RiskAnalysisServer({

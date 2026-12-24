@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Risk Analyst on your own model (#876):** it runs on any qualified model of seven families, with keys from a secret manager, and submits its work by naming it instead of copying it.
+
 - **Real past events for the Risk Analyst (#875):** a command fetches a published table live, for example the earthquakes near an asset from the US Geological Survey. A risk can name it as evidence. It never becomes a probability.
 
 - **Risk Analyst reads sources the shared way (#874):** `risk-analysis` has no source reading of its own left, and changes to this role are now also tested end to end. Three servers open their private configuration with one shared function.

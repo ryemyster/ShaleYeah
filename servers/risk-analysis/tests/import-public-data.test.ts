@@ -85,7 +85,7 @@ test("the example is complete once its paths are filled in", async (t) => {
 
 test("past events are counted for the employee, and never become a number of the appraisal", async () => {
 	const f = riskFixture();
-	const model = { id: "joint.fixture", revision: "r1" };
+	const model = "joint.fixture";
 	const before = await f.service.draft(ref, model, "r1", who);
 	f.observe();
 	const inputs = await f.service.inspect(ref, who);

@@ -60,7 +60,7 @@ export async function reviewFixture() {
 	const candidate = async (revision = "r1") => {
 		const draft = await f.service.draft(
 			{ id: ref.id, revision: f.current.task.revision },
-			{ id: "joint.fixture", revision: "r1" },
+			"joint.fixture",
 			revision,
 			who,
 		);
