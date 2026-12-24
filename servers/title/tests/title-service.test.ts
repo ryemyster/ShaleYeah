@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { describePublicRecords } from "../src/public-records.js";
 import { TitlePacketService } from "../src/title-service.js";
-import { now, ref, titleFixture, who } from "./fixtures/title.js";
+import { now, OWNERS, ref, titleFixture, who } from "./fixtures/title.js";
 
 test("three current source exports drive exact unreviewed Title facts and proposed observations", async () => {
 	const f = titleFixture(),
@@ -161,4 +162,39 @@ test("cancellation, invalid pagination and incomplete source binding cannot acce
 	assert.throws(() => new TitlePacketService({ ...f.options, maxSourceAgeSeconds: 0 }));
 	f.current.task.inputs.pop();
 	await assert.rejects(() => f.service.inspect(ref, who), /source_binding_mismatch/);
+});
+
+test("an agency's owners are shown to the employee, and never become a share, a chain link or evidence of one", async () => {
+	const f = titleFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	assert.equal(publicRecords.length, 1);
+	const [owners] = publicRecords;
+	assert.deepEqual([owners.sourceRef.id, owners.rowCount, owners.complete], ["evidence.lease-owners", 2, true]);
+	assert.deepEqual(owners.units, [{ field: "ASSIGNMENT_PCT", unit: "percent" }]);
+	assert.equal(owners.rows[0].BUS_ASC_NAME, "Cobalt Example, LLC");
+	assert.match((await f.service.readSource(owners.sourceRef, who)).text, /Cedar Example/);
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.title, before.title);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+});
+
+test("a long record says that it is not shown in full", async () => {
+	const f = titleFixture();
+	const [header, row] = OWNERS.split("\n");
+	const { publicRecords } = await (f.addPublicRecord(), f.service.inspect(ref, who));
+	assert.equal(publicRecords[0].complete, true);
+	const text = [header, ...Array.from({ length: 51 }, () => row)].join("\n");
+	const source = (await f.options.fetchSource(publicRecords[0].sourceRef, who, "read")).artifact;
+	const long = describePublicRecords({ source, text, bytes: Buffer.from(text) });
+	assert.deepEqual([long.rowCount, long.rows.length, long.complete], [51, 50, false]);
+});
+
+test("a further source that is no table is refused", async () => {
+	const f = titleFixture();
+	f.addPublicRecord('{"owners": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
 });

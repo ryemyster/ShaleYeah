@@ -237,12 +237,15 @@ test("a role's named settings, its rights and its reviewer are read again for ev
 			const binding = await open();
 			const served = binding.serve({}, noReview);
 			const before = binding.authorityRevision(await binding.current());
+			const sources = binding.currentSources(["selected"]);
+			assert.deepEqual(await sources(), { task, authorityRevision: before, selected: "one" });
 			settings.selected = "two";
 			settings.sourceOperations = ["read", "export"];
 			save();
 			const after = await binding.current();
 			assert.equal(after.selected, "two");
 			assert.notEqual(binding.authorityRevision(after), before);
+			assert.equal((await sources()).selected, "two");
 			assert.deepEqual(await served.reviewer?.(), { ...who, subjectId: "reviewer", scopes: ["role:human-review"] });
 			settings.review.localReviewer.subjectId = "somebody-else";
 			save();

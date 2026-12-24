@@ -252,13 +252,20 @@ export async function openLocalBinding<Settings extends LocalSettings>(
 		audit: sourceAccessEvents(emitter, connector.sources),
 		clock,
 	};
+	/** A new value whenever somebody's rights to the sources change. */
+	const authorityRevision = ({ connectorConfiguration: { grant }, sourceOperations }: LocalBinding<Settings>) =>
+		createHash("sha256").update(reviewJson({ grant, sourceOperations })).digest("hex");
 	return {
 		settings,
 		current,
 		contentGuard,
-		/** A new value whenever somebody's rights to the sources change. */
-		authorityRevision: ({ connectorConfiguration: { grant }, sourceOperations }: LocalBinding<Settings>) =>
-			createHash("sha256").update(reviewJson({ grant, sourceOperations })).digest("hex"),
+		authorityRevision,
+		/** What a `TaskSourceService` asks for before every use: the task, the rights, and the settings that name its sources. */
+		currentSources: (names: readonly (keyof Settings)[]) => async () => {
+			const binding = await current();
+			const named = Object.fromEntries(names.map((name) => [name, binding[name]]));
+			return { task: binding.task, authorityRevision: authorityRevision(binding), ...named };
+		},
 		/** `connect` opens the connector runtime with the transports and formats of the server. The runtime decides
 		 * access to the bytes. This adds who runs the server here, the role's own scope, and whether a source may be
 		 * used in work that leaves the server. */

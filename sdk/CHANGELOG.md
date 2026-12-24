@@ -4,7 +4,9 @@ All notable changes to this package.
 
 ## [Unreleased]
 
-- #884, #894: add `TaskSourceService`, the base of a server's service. It reads the sources that a task names, checks before every answer that the task, the rights and the sources are still current, and pages a text by whole characters. `locateQuote` finds the exact words of a citation. Title and Legal each had a copy.
+- #885: `collectTable` reads any table format that a role gives it, and can drop rows that an agency published twice.
+
+- #884, #894: add `TaskSourceService`, the base of a server's service. It reads the sources that a task names, checks before every answer that the task, the rights and the sources are still current, and pages a text by whole characters. `locateQuote` finds the exact words of a citation. `openLocalBinding` returns `currentSources`, which is what the service asks before every use. Title and Legal each had a copy.
 
 - #875: add `createBoundSourceReader`, which proves that an input is exactly the source that a task names: scope, revision, hash, age and secrets. Curve-smith, Econobot and Risk Analysis had their own copies.
 
@@ -99,6 +101,7 @@ All notable changes to this package.
 
 
 ### Changed
+
 - #669: explicit Gemini/Anthropic profiles across Geologist reasoning and Geowiz formation synthesis, private credentials, capability/limit checks, provider receipts and independent judge configuration. Remove reference vendor defaults and fabricated synthesis fallback; offline native ADK/MCP conformance preserves role tools and save confirmation.
 
 ### Added
@@ -129,12 +132,19 @@ All notable changes to this package.
 - **`LocalAgentRuntime.execute()` audits scope failures** (#403) — Scope rejections now call `this.audit()` before returning the `failed` result, so missing-scope events appear in the audit trail alongside HITL and eval failures.
 
 ### Added
+
 - **Paginated Result — Arcade #31** (#450) — `PaginatedResult<T>` interface (with `data`, `cursor?`, `hasMore`, `totalCount?`), `encodeCursor(offset)`, `decodeCursor(cursor)`, and `paginateArray(items, options)` helper exported from `sdk/src/types.ts`. Cursor is a base64url-encoded numeric offset; `decodeCursor` returns `0` on any malformed input. `paginateArray` clamps `pageSize` to `[1, 100]`, defaults to `25`. 11 tests in `sdk/tests/paginated-result.test.ts`.
+
 - **Identity Anchor — Arcade #35** (#449) — `SessionIdentity` interface (`userId`, `orgId`, `sessionId`, `roles`) added and exported. `AgentExecutionRequest` gains optional `identity` field. `AuditLogEntry` gains optional `userId` field. `LocalAgentRuntime.execute()` propagates identity to all audit call sites. `StandaloneToolHandlerContext` exposes `identity`. `MCPServer` now generates real UUIDs per session via `randomUUID()` (was `undefined`).
+
 - **Dependency Hints — Arcade #14** (#448) — `AgentToolManifestSchema` gains optional `dependsOn: string[]` and `provides: string[]` fields on each tool entry. Non-breaking — tools without these fields are unchanged.
+
 - **Tool Chain — Arcade #21** (#455) — `ToolChainSchema` exported from `@shaleyeah/sdk`. Optional `toolChains: ToolChain[]` field on `AgentManifestSchema`. Each `ToolChain` declares `id`, `description`, ordered `steps[]`, and optional `trigger` hint for the LLM. Non-breaking — manifests without `toolChains` are unchanged.
+
 - **Mutual Exclusivity — Arcade #9** (#453) — new `sdk/src/mutual-exclusivity.ts` exports `checkMutualExclusivity(args, groups)` (returns error string or null) and `buildMutualExclusivityError(group, provided)` (returns `{error_type: "permanent", error, hint}`). `AgentToolManifestSchema` gains optional `mutuallyExclusive: string[][]` field for declaring XOR param groups in tool manifests. 10 unit tests in `sdk/tests/mutual-exclusivity.test.ts`.
+
 - **Fallback Tool — Arcade #44** (#454) — `AgentToolManifestSchema` gains optional `fallbackTo: string` field. When a tool's `executeLoop` encounters a permanent failure (`retryable: false`), agents check this field and attempt the named fallback tool with the same args before surfacing an error. Successful fallback results are tagged `{ usedFallback: true, primaryTool }` in the conversation history.
+
 - **HTTP transport mode for `MCPServer`** (#363) — `MCPServer` now selects `StreamableHTTPServerTransport` when the `PORT` env var is set at construction time, and falls back to `StdioServerTransport` otherwise. All 14 inheriting servers gain HTTP capability without any per-server code change. New public helpers: `isHttpMode()` and `httpPort()`. `initialize()` starts the Node.js HTTP server and binds on the configured port; `stop()` closes it cleanly.
 
 ## [0.1.0] — 2026-06-04

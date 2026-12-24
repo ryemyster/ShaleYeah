@@ -127,7 +127,7 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 		tool(
 			"read_title_inputs",
 			"query",
-			"Discover the exact authorized examination, tract/jurisdiction, parties, depth bands, required instrument revisions and calculation policy. Load original text on demand; no title clearance.",
+			"Discover the exact authorized examination, tract/jurisdiction, parties, depth bands, required instrument revisions and calculation policy, and the public ownership records that the operator supplied. A public record is no instrument: it changes no share and closes no gap. Load original text on demand; no title clearance.",
 			task,
 			(args, who, signal) => service.inspect(args.taskRef, who, signal),
 		),

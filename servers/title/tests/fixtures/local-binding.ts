@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { now, titleFixture, who } from "./title.js";
 
-export async function localBindingFixture(options: { unsafeSource?: boolean; liveClock?: boolean } = {}) {
+export async function localBindingFixture(
+	options: { unsafeSource?: boolean; liveClock?: boolean; publicRecord?: boolean } = {},
+) {
 	const f = titleFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "title-binding-")));
 	const inputs = path.join(root, "inputs"),
@@ -18,8 +20,10 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 		f.texts.set("examination", JSON.stringify(f.examination));
 		f.bind();
 	}
+	if (options.publicRecord) f.addPublicRecord();
+	const locator = (key: string) => `${key}.${f.fetched(`evidence.${key}`).artifact.format}`;
 	await fs.writeFile(secretFile, secret, { mode: 0o600 });
-	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, `${key}.json`), text, { mode: 0o600 });
+	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, locator(key)), text, { mode: 0o600 });
 	const policy = {
 		version: "0.1.0",
 		id: "review.title-analyst",
@@ -51,7 +55,7 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 			revision: "r1",
 			owner,
 			sourceKinds: ["operator-file"],
-			formats: ["json"],
+			formats: options.publicRecord ? ["json", "csv"] : ["json"],
 			allowedOperations: ["fetch"],
 			requiredScopes: ["source:read"],
 			limits: { maxBytes: 8_000_000, maxAgeSeconds: 86400, timeoutMs: 5000 },
@@ -84,7 +88,7 @@ export async function localBindingFixture(options: { unsafeSource?: boolean; liv
 				units,
 				accessNotes,
 				licenseNotes,
-				locator: `${key}.json`,
+				locator: locator(key),
 			};
 		}),
 	};

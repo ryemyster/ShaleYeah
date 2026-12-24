@@ -11,12 +11,16 @@ import {
 	TaskSourceService,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
+import { describePublicRecords } from "./public-records.js";
 import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleRefSchema } from "./title-packet.js";
 
 const selectionSchema = z.object({ instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id }).strict();
 export type TitleServiceOptions = TaskSourceOptions;
-const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
+/** The settings that name the examination, the policy and the instruments. */
+export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
 type Packet = TaskPacket<(typeof references)[number]>;
+/** The examination, the policy and the instruments, and up to 13 tables of public records. */
+const MAX_SOURCES = 16;
 export class TitleServiceError extends Error {
 	constructor(public readonly code: string) {
 		super(`Title source work blocked: ${code}`);
@@ -31,7 +35,8 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 	constructor(options: TitleServiceOptions) {
 		super(options, {
 			references,
-			formats: ["json"],
+			maxSources: MAX_SOURCES,
+			formats: ["json", "csv"],
 			scopes: ["title:read", "source:read"],
 			refuse: (code) => new TitleServiceError(code),
 		});
@@ -44,7 +49,12 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			content("corpusSourceRef"),
 			content("policySourceRef"),
 		);
-		return { ...packet, ...inputs };
+		const { config, snapshots } = packet;
+		const publicRecords = snapshots.filter(
+			({ source }) => !references.some((name) => sameRef(source.artifact, config[name])),
+		);
+		if (publicRecords.some(({ source }) => source.format !== "csv")) deny("source_binding_mismatch");
+		return { ...packet, ...inputs, publicRecords };
 	}
 	private publicPacket(packet: Packet) {
 		return {
@@ -79,6 +89,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 					sourceStatus: d.sourceStatus,
 					sections: d.sections.map((s) => ({ sectionId: s.sectionId, byteLength: Buffer.byteLength(s.text, "utf8") })),
 				})),
+				publicRecords: packet.publicRecords.map(describePublicRecords),
 				reviewStatus: "unreviewed" as const,
 				titleClearance: false as const,
 			},
@@ -174,7 +185,10 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		const workRevision = titleRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
 		const title = buildTitlePacket(packet.examination, packet.corpus, packet.policy, proposal);
-		const evidenceIds = packet.snapshots.map((s) => s.source.evidence.id);
+		// The facts come from the three documents alone. A public record is shown beside them, and proves none.
+		const evidenceIds = packet.snapshots
+			.filter((s) => !packet.publicRecords.includes(s))
+			.map((s) => s.source.evidence.id);
 		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
 		const assumptionId = `assumption.title.${identity}`;
 		const finding = (key: unknown, value: string, unit: string, reason: string) => ({
