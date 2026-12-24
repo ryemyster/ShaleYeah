@@ -12,7 +12,7 @@ import { reviewJson } from "./employee-review.js";
 import type { MCPPrincipal } from "./mcp-http-access.js";
 
 const MAX_BYTES = 8_000_000;
-type SourceUse = "read" | "export";
+export type SourceUse = "read" | "export";
 type Source = SourceArtifact | PluggableSourceArtifact;
 export interface BoundSourceRole {
 	fetchSource: (

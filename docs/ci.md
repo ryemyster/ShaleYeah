@@ -7,10 +7,10 @@ walks through a whole task with a review.
 | What changed | What runs besides the workspace checks |
 | --- | --- |
 | Documents in `docs/`, the root or a shared package | Nothing |
-| An employee or its server | That role's quick checks. The Geologist, the Reservoir Engineer, the Economist and the Risk Analyst also end to end, unless only tests or documents changed |
+| An employee or its server | That role's quick checks. If its milestone has started also end to end, unless only tests or documents changed |
 | Shared code: `sdk`, `contracts`, `connectors`, `evaluations`, and the build settings | The Geologist, end to end. Only tests changed: its quick checks |
 | `scripts/`, other workflows, the root `package.json` | Nothing: the workspace job tests them |
-| Library versions: `pnpm-lock.yaml`, `pnpm-workspace.yaml` or a shared `uv.lock` | Quick checks of every role, and those four end to end |
+| Library versions: `pnpm-lock.yaml`, `pnpm-workspace.yaml` or a shared `uv.lock` | Quick checks of every role, and those of started milestones end to end |
 | `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, `.nvmrc`, unknown files | The same |
 
 A change to one employee never runs another. The Geologist stands for the others when shared code
@@ -28,8 +28,8 @@ Python library everywhere, change its version where a `pyproject.toml` names it,
 `git ls-files '*uv.lock' | xargs -n 1 dirname | xargs -n 1 uv lock --upgrade-package <name> --directory`.
 The shared employee runtime is locked in all fourteen employees, so they must be updated together.
 
-**The other ten roles** join these four when their milestone starts: add the role to
-`END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. Until then a fault that only an end-to-end run
+**The roles that run end to end** are in `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. Add a
+role when its milestone starts. Until then a fault that only an end-to-end run
 finds can stay unnoticed for up to a week.
 
 **The same files are never tested twice.** If an earlier run tested exactly these files for the same

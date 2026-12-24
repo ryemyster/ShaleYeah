@@ -8,6 +8,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Two issues at once (#1149):** two issues, each with its own worktree and pull request, can be in progress together. `pnpm sdlc sync` brings the second one up to date after the first one merges, and CI tests it again.
 
+- **Title Analyst reads sources the shared way (#884):** the `title` server has no source reading of its own left, and changes to this role are now also tested end to end.
+
 - **Documents of the Risk Analyst match its code (#1119):** the role's pages and the shared ones describe its service, skills, past events, memory and policies. The release plan has a section for milestone 11.
 
 - **Risk Analyst cleaned up (#1082):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
@@ -194,6 +196,7 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   evidence, context and review contracts; role charters; separate BYO model-key
   and external-agent requirements; ordered issue-to-develop delivery commands
   and Git guards. (#567, #568, #571–#573, #664, #665, #675, #696, #698)
+
 - **Configurable evaluations:** versioned profiles and frozen datasets, independent
   financial checks, observed QA results, and required reference qualification.
   Technical fixture results and professional acceptance are recorded separately.
@@ -268,6 +271,7 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   the monorepo, ADK/Python agent authoring, and package-local setup, source/wheel/
   archive exports and container verification. Orchestration remains optional.
   (#385, #498, #527–#543, #578, #597, #674, #679)
+
 - **Reviewed employee workflows:** Geologist, Reporter, QA, Economist and Reservoir Engineer now have
   source-bound private context, configurable scorecards, human review and
   restart/resume paths. Displaced TypeScript agent paths were removed for these
@@ -275,10 +279,12 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   finite forecasts, independent synthetic numerical checks and qualified human
   private-save review. Required CI includes its native, package and container
   journeys. (#541, #542, #669, #671–#674, #680, #681)
+
 - **MCP interoperability and trust:** stateless MCP 2026-07-28 clients, explicit
   identities/scopes, schema and error validation, bounded discovery/preflight retries,
   cancellation, current source grants and redacted correlated events.
   (#574, #668, #670, #677–#679, #722)
+
 - **Contributor and CI workflow:** package-local verification, isolated reference
   checks, required native trace grading, affected-unit PR qualification, early
   workspace feedback and full merge/manual checks with serialized workspace
@@ -292,15 +298,18 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   for Legal's small current-configuration files. Native qualification reports
   safe phase, elapsed/deadline and actual request counts for bounded failures.
   Existing source checks, evaluation labels and approval gates remain in force. (#788)
+
 - **Employee context:** shared dependencies are checked once per authorization
   phase, with fresh checks across delivery boundaries. Exports validate captured
   task/checkpoint/record metadata after the final authority await and reject
   expired, changed, corrupt or rebound content. (#755, #757)
+
 - **Source and numerical fidelity:** replace geological guesses, invented
   confidence, estimated QA passes, fabricated economic results and type-curve
   percentiles with observations, unavailable states and independently checked
   calculations.
   (#671, #710–#712, #716)
+
 - **SDK and runtime safety:** bounded fenced-JSON parsing, explicit protocol/tool
   failures, current checkpoint lineage and removal of the anonymous job poller.
   (#571, #677, #680, #722)
