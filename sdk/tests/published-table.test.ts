@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectTable, tableSelectionSchema } from "../src/published-table.js";
+import { collectTable, readTextTable, tableSelectionSchema } from "../src/published-table.js";
 
 /** Rows in the layout of ONRR's federal sales. The amounts are synthetic. */
 const SALES = `Calendar Year,State/Offshore Region,Commodity,Sales Volume,Sales Value,Notes
@@ -30,6 +30,16 @@ test("only the chosen rows and columns are kept, with every value as it was publ
 
 test("a byte order mark is not part of the first column's name", () => {
 	assert.equal(table([`\uFEFF${SALES}`]), table([SALES]));
+});
+
+test("a row that an agency published twice counts once, and only if every column is the same", () => {
+	const twice = `${SALES}2023,Colorado,Oil,1000,75000.50,"late, corrected"\n2023,Colorado,Oil,1000,75000.50,other\n`;
+	const files = { format: "delimited", read: (bytes: Uint8Array) => readTextTable(bytes), dropRepeatedRows: true };
+	const collected = collectTable(tableSelectionSchema.parse(selection), files);
+	assert.equal(collected.format, "delimited");
+	collected.read(Buffer.from(twice), "2026-10-10T00:00:00Z");
+	assert.equal(collected.finish().split("\n").length, 5);
+	assert.equal(table([twice]).split("\n").length, 6);
 });
 
 for (const [name, texts, code, change] of [

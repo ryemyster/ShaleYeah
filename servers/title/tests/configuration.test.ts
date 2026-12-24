@@ -215,3 +215,16 @@ test("a read by someone else, or without the role's scope, is refused before the
 		},
 	);
 });
+
+test("a table of public records is read through the same runtime", async () => {
+	const f = await localBindingFixture({ publicRecord: true });
+	const binding = await loadTitleBinding(f.file, { clock: f.clock });
+	try {
+		const { publicRecords, sourceArtifacts } = await binding.service.inspect(ref, binding.localPrincipal);
+		assert.equal(sourceArtifacts.length, 4);
+		assert.equal(publicRecords[0].rowCount, 2);
+	} finally {
+		binding.close();
+		await f.close();
+	}
+});

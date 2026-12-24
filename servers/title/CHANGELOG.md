@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #885: add `import-public-data`, which fetches a published table of owners live, for example of an offshore lease from BOEM. `read_title_inputs` shows it as `publicRecords`. It changes no share and closes no gap. Rows that an agency lists twice count once.
+
 - #884, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createTitleSnapshotHook`, which no launcher used.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
