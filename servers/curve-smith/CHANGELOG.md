@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1117: the architecture page describes the decline fit, monthly volumes and the import of published production. No behavior changes.
+
 - #872: the settings of the approval policies come from the SDK's shared binding. Nothing changes for operators.
 
 - #868: work can be submitted in any question of a conversation. Before, only the first one worked, and later ones failed with `context_binding_mismatch`.
