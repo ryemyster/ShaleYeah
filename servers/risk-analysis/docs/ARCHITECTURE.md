@@ -5,7 +5,7 @@ This independent tool backend separates source truth, mathematical appraisal and
 - `joint-scenarios.ts` validates domain inputs and calculates complete joint states. This pure helper grants no access or approval.
 - `review-workflow.ts` supplies the role adapter around installed durable review transitions. It rederives exact work/risk, binds retained context and requires all trust gates.
 - `employee-tools.ts` exposes bounded MCP operations with host identity, cancellation and deadlines.
-- `configuration.ts` loads private local exports, current grants, enrolled operator/reviewer identity, required audit and the installed verifier. `source-hooks.ts` is the normalized public/internal snapshot seam.
+- `configuration.ts` states what is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people. The shared connector runtime is the only way to read a source.
 
 Contracts/source profiles, connectors and SDK helpers are declared installable dependencies. The backend imports no employee source. Independent MCP clients can use it directly. The agent's ADK runtime, providers, private context and reasoning remain in its own package.
 

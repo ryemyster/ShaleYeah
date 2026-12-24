@@ -1,9 +1,20 @@
+import { createHash } from "node:crypto";
+import path from "node:path";
+import {
+	type AnyConnectorConfiguration,
+	type TaskAssignment,
+	validateConnectorConfiguration,
+	validateContract,
+} from "@shaleyeah/contracts";
 import type { EmployeeEventContext, EventProducer } from "@shaleyeah/contracts/events";
 import { z } from "zod";
 import { autonomyConfigSchema, createAutonomyOptions } from "./autonomy-options.js";
-import { createJsonlSink, EventEmitter } from "./events.js";
+import { type ReviewPolicy, reviewJson } from "./employee-review.js";
+import { createJsonlSink, EventEmitter, sourceAccessEvents } from "./events.js";
+import { bindMCPEvents } from "./mcp-events.js";
+import type { MCPPrincipal } from "./mcp-http-access.js";
 import { createFileModelCredentialResolver } from "./model-provider.js";
-import { preparePrivateDirectory } from "./private-json.js";
+import { preparePrivateDirectory, readPrivateJson } from "./private-json.js";
 import { createQualificationGuard } from "./qualification.js";
 
 const file = z.string().min(1).max(4096);
@@ -92,4 +103,203 @@ export async function openLocalRecords(options: LocalRecordOptions) {
 		!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
 		(await secrets()).every((secret) => !text.includes(secret));
 	return { emitter, contentGuard };
+}
+
+type LocalSettings = z.infer<z.ZodObject<typeof localBindingFields>>;
+type LocalBinding<Settings extends LocalSettings> = Settings & {
+	task: TaskAssignment;
+	connectorConfiguration: AnyConnectorConfiguration;
+};
+type SourceUse = "read" | "export";
+
+/** What a role adds to the local binding that every server shares. */
+export interface LocalRole<Settings extends LocalSettings> {
+	producer: EventProducer;
+	/** `localBindingFields`, and the settings of the role's own subject. */
+	settings: z.ZodType<Settings>;
+	/** The role's own settings that may change while the server runs, such as which source is meant. They are
+	 * read again for every use. Any other change stops the server until it is started again. */
+	mayChange: readonly Exclude<keyof Settings, keyof LocalSettings>[];
+	/** What the role needs of its sources, beyond what every connector configuration has to state. */
+	accepts?: (connector: AnyConnectorConfiguration) => boolean;
+	readScope: string;
+	humanScope: string;
+	parsePolicy: (value: unknown) => ReviewPolicy;
+	refuse: (code: string) => Error;
+}
+
+/** The part of a connector runtime that a binding uses. */
+interface LocalSources<Request, Fetched extends { artifact: { artifact: { revision: string } } }> {
+	request: (id: string) => Request;
+	fetch: (request: Request, who: MCPPrincipal, signal?: AbortSignal) => Promise<Fetched>;
+}
+
+type LocalReview = ReturnType<typeof localReviewOptions> & {
+	contentGuard: (text: string) => Promise<boolean>;
+	clock?: () => Date;
+};
+
+/** What may not change while the server runs. The grant, the review policy and what the role names may. */
+function fixedSettings<Settings extends LocalSettings>(
+	{ connectorConfiguration, review, sourceOperations: _operations, ...settings }: LocalBinding<Settings>,
+	mayChange: readonly PropertyKey[],
+) {
+	const { grant: _grant, ...connector } = connectorConfiguration;
+	const fixed = Object.entries(settings).filter(([name]) => !mayChange.includes(name));
+	return reviewJson({ ...Object.fromEntries(fixed), connector, review: reviewFiles(review) });
+}
+
+function hasValidPlaces(file: string, binding: LocalBinding<LocalSettings>): boolean {
+	const { directory, auditFile, sensitiveFiles, review, task, connectorConfiguration: connector } = binding;
+	const reviewed = Object.values(reviewFiles(review) ?? {}).filter((name) => name !== null);
+	return (
+		[file, directory, auditFile, ...sensitiveFiles, ...reviewed].every((name) => path.isAbsolute(name)) &&
+		path.dirname(auditFile) === directory &&
+		reviewJson(connector.scope) === reviewJson(task.scope) &&
+		connector.taskRevision === task.revision
+	);
+}
+
+/** Why the current settings give nobody any access, or null if they do. */
+function refusalOf(
+	{ localOperator, review, task, qualification, connectorConfiguration: { grant } }: LocalBinding<LocalSettings>,
+	parsePolicy: LocalRole<LocalSettings>["parsePolicy"],
+	now: Date,
+) {
+	if (process.getuid?.() !== localOperator.uid || grant.subjectId !== localOperator.subjectId) return "access_denied";
+	if (grant.revoked || Date.parse(grant.expiresAt) <= now.getTime()) return "authority_denied";
+	if (!review) return null;
+	const policy = parsePolicy(review.policy);
+	const matches =
+		reviewJson(policy.task) === reviewJson(task) &&
+		policy.qualification === qualification &&
+		policy.requester.subjectId === localOperator.subjectId;
+	return matches ? null : "configuration";
+}
+
+/** Open the private configuration of a locally run server: its state folder, audit file, current rights and
+ * people. The server connects its sources and its own service to what this returns.
+ *
+ * Private local exports attest upstream source rights. Hosted operators inject their own current authorities. */
+export async function openLocalBinding<Settings extends LocalSettings>(
+	file: string,
+	role: LocalRole<Settings>,
+	clock?: () => Date,
+) {
+	const { parsePolicy, refuse } = role;
+	const read = async (): Promise<LocalBinding<Settings>> => {
+		const settings = role.settings.parse(await readPrivateJson(file, 8_000_000));
+		const task = validateContract(settings.task);
+		if (task.kind !== "task-assignment") throw refuse("task_required");
+		return {
+			...settings,
+			task,
+			connectorConfiguration: validateConnectorConfiguration(settings.connectorConfiguration),
+		};
+	};
+	const settings = await read();
+	const { task, connectorConfiguration: connector, review } = settings;
+	if (!hasValidPlaces(file, settings) || role.accepts?.(connector) === false) throw refuse("configuration");
+	const fixed = fixedSettings(settings, role.mayChange);
+	const current = async () => {
+		const binding = await read();
+		if (fixedSettings(binding, role.mayChange) !== fixed) throw refuse("configuration_changed");
+		const refusal = refusalOf(binding, parsePolicy, clock?.() ?? new Date());
+		if (refusal) throw refuse(refusal);
+		return binding;
+	};
+	await current();
+	const { emitter, contentGuard } = await openLocalRecords({
+		directory: settings.directory,
+		auditFile: settings.auditFile,
+		producer: role.producer,
+		context: {
+			scope: task.scope,
+			taskRevision: task.revision,
+			...settings.correlation,
+			qualification: settings.qualification,
+		},
+		sensitiveFiles: async () => (await current()).sensitiveFiles,
+		clock,
+	});
+	const owner = { customerId: task.scope.customerId, employeeId: task.scope.employeeId };
+	const permit = async (who: MCPPrincipal, use: SourceUse) => {
+		const { localOperator, sourceOperations } = await current();
+		if (who.subjectId !== localOperator.subjectId || !sourceOperations.includes(use)) throw refuse("source_use_denied");
+		if (!who.scopes.includes(role.readScope)) throw refuse("access_denied");
+	};
+	const localReviewer = async (): Promise<MCPPrincipal> => {
+		const { review } = await current();
+		const { uid, subjectId } = review?.localReviewer ?? {};
+		if (
+			!review ||
+			!subjectId ||
+			process.getuid?.() !== uid ||
+			!parsePolicy(review.policy).reviewerIds.includes(subjectId)
+		)
+			throw refuse("authority_denied");
+		return { subjectId, ...owner, scopes: [role.humanScope] };
+	};
+	const localPrincipal = review
+		? parsePolicy(review.policy).requester
+		: {
+				subjectId: settings.localOperator.subjectId,
+				...owner,
+				scopes: [role.readScope, ...connector.manifest.requiredScopes],
+			};
+	const sourceAccess = {
+		currentGrant: async () => (await current()).connectorConfiguration.grant,
+		audit: sourceAccessEvents(emitter, connector.sources),
+		clock,
+	};
+	return {
+		settings,
+		current,
+		contentGuard,
+		/** A new value whenever somebody's rights to the sources change. */
+		authorityRevision: ({ connectorConfiguration: { grant }, sourceOperations }: LocalBinding<Settings>) =>
+			createHash("sha256").update(reviewJson({ grant, sourceOperations })).digest("hex"),
+		/** `connect` opens the connector runtime with the transports and formats of the server. The runtime decides
+		 * access to the bytes. This adds who runs the server here, the role's own scope, and whether a source may be
+		 * used in work that leaves the server. */
+		fetchFrom<Request, Fetched extends { artifact: { artifact: { revision: string } } }>(
+			connect: (connector: AnyConnectorConfiguration, access: typeof sourceAccess) => LocalSources<Request, Fetched>,
+		) {
+			const sources = connect(connector, sourceAccess);
+			return async (
+				reference: { id: string; revision: string },
+				who: MCPPrincipal,
+				use: SourceUse,
+				signal?: AbortSignal,
+			) => {
+				await permit(who, use);
+				const fetched = await sources.fetch(sources.request(reference.id), who, signal);
+				if (fetched.artifact.artifact.revision !== reference.revision) throw refuse("revision_mismatch");
+				await permit(who, use);
+				return fetched;
+			};
+		},
+		/** What the server runs with. `openReview` is called only when the configuration has a review. */
+		serve<Service, Workflow extends { close: () => void }>(
+			service: Service,
+			openReview: (directory: string, options: LocalReview) => Workflow,
+		) {
+			const reviewWorkflow =
+				review &&
+				openReview(path.join(settings.directory, "review"), {
+					...localReviewOptions(review, current),
+					contentGuard,
+					clock,
+				});
+			return {
+				service,
+				reviewWorkflow,
+				localPrincipal,
+				reviewer: review ? localReviewer : undefined,
+				events: bindMCPEvents(emitter),
+				dataPath: settings.directory,
+				close: () => reviewWorkflow?.close(),
+			};
+		},
+	};
 }

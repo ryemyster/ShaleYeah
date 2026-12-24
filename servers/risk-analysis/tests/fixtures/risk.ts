@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { RiskAssessmentService, type RiskSource } from "../../src/risk-service.js";
+import { RiskAssessmentService } from "../../src/risk-service.js";
 import { jointRiskFixture } from "./joint-risk.js";
 
 export const now = new Date("2026-01-02T12:00:00Z");
@@ -58,7 +58,7 @@ export function riskFixture(name = "dependent") {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): RiskSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
@@ -87,7 +87,9 @@ export function riskFixture(name = "dependent") {
 			parserRef: { id: "json", version: "1" },
 			jurisdiction: "US-TX",
 			units:
-				key === "scenarios" ? [{ field: "residualLoss", unit: register.currency, origin: "operator-declared" }] : [],
+				key === "scenarios"
+					? [{ field: "models.states.residualLoss", unit: register.currency, origin: "operator-declared" }]
+					: [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator-only",
 			licenseNotes: "Synthetic fixture",

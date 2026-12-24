@@ -14,7 +14,7 @@ pnpm test
 The suite starts local fixture listeners and uses the separately installed Risk Analyst runtime. Follow [local testing](docs/LOCAL_TESTING.md) to install it first. Tests cover current sources, arithmetic, policy, actual native output, independent clients and protected human review.
 
 ## Configure sources and authority
-Set `RISK_ANALYSIS_CONFIG_FILE` to an owner-only private binding with the task, three exact source envelopes/files, current read/export grant, scanner references, audit path and review policy. See [input contract](docs/INPUTS.md) and [integration](docs/INTEGRATION.md). Starting without a binding exposes no analysis tools.
+Set `RISK_ANALYSIS_CONFIG_FILE` to an owner-only private binding with the task, [connector configuration](docs/INPUTS.md#name-the-three-files) with the three files and the current grant, scanner references, audit path and review policy. See [input contract](docs/INPUTS.md) and [integration](docs/INTEGRATION.md). Starting without a binding exposes no analysis tools.
 
 `pnpm start` runs compiled stdio. The explicit loopback HTTP example uses `RISK_ANALYSIS_HTTP_CONFIG_FILE` and `node examples/local-http.mjs`; it additionally requires a private access-token file and event configuration. Setting a port alone grants no access.
 

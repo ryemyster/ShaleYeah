@@ -47,7 +47,7 @@ sdk/src/
 ├── scorecard-gate.ts      Asks the installed scorecards whether a version may use a policy
 ├── qualification.ts       Installed configured qualification launcher
 ├── verifier-process.ts    Internal: runs an installed check without a shell, keys or unbounded output
-├── local-binding.ts       Reads a server's private binding, review and records for one operator
+├── local-binding.ts       Opens a server's private configuration: rights, people, sources, review and records
 ├── source-import.ts       What every import of published data shares
 ├── private-json.ts        Bounded owner-only configuration reads
 ├── mcp-client-connection.ts  Connects a command to a server with a private credential

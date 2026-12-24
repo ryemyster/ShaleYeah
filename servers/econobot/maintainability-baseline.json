@@ -1,12 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "current",
-			"score": 16
-		},
-		{
 			"file": "src/scenario-service.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "config.scenarios.map(…)",

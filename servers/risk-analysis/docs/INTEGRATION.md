@@ -3,13 +3,14 @@ A trusted host may construct `RiskAssessmentService`, `RiskReviewWorkflow` and `
 
 ## Operator files
 `loadRiskBinding` (in `dist/configuration.js`) reads an owner-only binding file. All file paths are absolute. The private state directory and audit file belong to the current operating-system account. The binding includes:
-- `version: "0.1.0"`, `sourceAuthority: "operator-attested-export"`, qualification mode and event correlation;
-- canonical task, `registerSourceRef`, `policySourceRef`, `scenariosSourceRef`, and exactly three `sources` entries, each with private file and source envelope;
-- current `sourceGrant` (subject, allowed source IDs, expiry, revocation) and `sourceOperations`;
+- `version: "0.2.0"`, `sourceAuthority: "operator-attested-export"`, qualification mode and event correlation;
+- canonical task, `registerSourceRef`, `policySourceRef`, `scenariosSourceRef`;
+- `connectorConfiguration`: the [three files](INPUTS.md#name-the-three-files), and who may read them until when;
+- `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a draft and a review;
 - enrolled `localOperator`, scanner `sensitiveFiles`, freshness limit, private directory and audit path;
 - optional `review` with exact policy, enrolled `localReviewer` and a host-selected `qualificationConfigFile`.
 
-The task's inputs must match all three exact source references. Changing byte identity or required authority invalidates earlier results. Start a new bound revision for changed sources. See [schemas and limits](INPUTS.md).
+The task's inputs must match all three exact source references. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again. Changing byte identity or required authority invalidates earlier results. Start a new bound revision for changed sources. See [schemas and limits](INPUTS.md).
 
 ## MCP calls
 A calculation takes `{taskRef: {id, revision}, modelRef: {id, revision}}`. A comparison takes `modelRefs`; a draft adds its work `revision`. Discovery returns model summaries; source text is paged separately. The selected MCP profile is 2026-07-28.
@@ -30,7 +31,7 @@ Approval and execution both require a host-selected installed verifier bound to 
 
 After approval, the employee's fixed record operation revalidates authority and saves once. Restart reads the durable checkpoint; replay returns the same record. Missing qualification, changed policy, retired review or revoked sources block execution.
 
-## Source hooks and substitutes
-`createRiskSnapshotHook` consumes host-selected normalized public/internal JSON snapshots with current grants, exact hashes, scope, freshness, scanner and audit. Credentials are resolved outside source/output text. Vendor-native API mapping, paid access and redistribution rights require separate evidence. Compatible external-tool fixtures qualify argument/transport/result mapping only.
+## Other sources and tools
+Vendor-native API mapping, paid access and redistribution rights require separate evidence. Compatible external-tool fixtures qualify argument/transport/result mapping only.
 
 Licensed inputs require an authorized operator export or internal normalization path with the applicable usage policy and license notes. The local operator attests those upstream rights; a credential reference does not establish vendor permission. No named paid connector is qualified by this package.
