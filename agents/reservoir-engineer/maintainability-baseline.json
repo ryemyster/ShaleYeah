@@ -13,18 +13,6 @@
 			"score": 9
 		},
 		{
-			"file": "tests/eval/run_fixture_evals.py",
-			"rule": "C901",
-			"symbol": "cases",
-			"score": 17
-		},
-		{
-			"file": "tests/eval/run_fixture_evals.py",
-			"rule": "PLR0912",
-			"symbol": "cases",
-			"score": 16
-		},
-		{
 			"file": "tests/fixtures/context-step.py",
 			"rule": "C901",
 			"symbol": "main",

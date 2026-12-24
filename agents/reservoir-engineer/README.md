@@ -93,6 +93,21 @@ Attached tools can only read. The Reservoir Engineer names the server as the ori
 never uses it as a rate, volume, date, unit or producing day of a well, or as a forecast assumption.
 Curve-smith stays the only source of production evidence and the only way to record a forecast.
 
+### How it works
+
+Its instruction holds what always applies, in about 1,000 bytes. The steps are three skills in
+[`app/skills`](app/skills), and it loads one when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `production-history-review` | What a history covers, its gaps and shut-ins |
+| `forecast-comparison` | Comparing the declared forecasts, and why a fit failed |
+| `forecast-review-preparation` | Drafting work and submitting it to the reviewer |
+
+It answers in plain language. Only after it submitted work for review does it answer with the JSON of that
+work, because the checks before an approval compare it with the server's record. Loading a skill takes one
+more model request, so allow for it in `maxRequests`.
+
 ## Work and human decisions
 
 The employee may read permitted production inputs, compare fixed-b Arps
@@ -103,8 +118,7 @@ and uncertainty remains unavailable without a calibrated model. Missing, stale,
 conflicting or unsupported inputs must be surfaced. Annual totals, lease totals,
 period volumes and instantaneous daily rates are distinct inputs.
 
-The final analysis is canonical JSON containing `work` and `forecast`; unavailable
-authorized inputs produce a `deferred` reason. A separately enrolled human
+A separately enrolled human
 inspects the exact sources, assumptions, work, context and evaluation revisions,
 then approves, rejects or requests changes. The backend rechecks source rights,
 installed qualification and exact review before an idempotent private save.
@@ -122,7 +136,8 @@ uv build --wheel
 
 The [performance profile](tests/eval/performance_profile.json) configures freshness,
 numerical tolerances and expected tool usage over a hash-bound
-[dataset](tests/eval/datasets/reservoir-performance.json). Mandatory numerical,
+[dataset](tests/eval/datasets/reservoir-performance.json) of 25 cases. Four of them use monthly volumes with
+shut-in, partial and unreported months. Mandatory numerical,
 source and authority gates cannot be removed or overridden by a model judge.
 The initial synthetic labels are provisional technical controls; they do not
 measure field accuracy, professional correctness or time saved.

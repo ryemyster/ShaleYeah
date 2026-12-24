@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "forecast-comparison": {
+      "version": "1.0.0",
+      "sha256": "15a7998cf4f648574c9eda548f64dcdf1831211d4627af52ad1435e0ff005ed8"
+    },
+    "forecast-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "dd6fa2892dd467c21bb3d472fb4f0a2b28ebb240f11c0af4a50c288993b21606"
+    },
+    "production-history-review": {
+      "version": "1.0.0",
+      "sha256": "7f437f5e961aabb0e60e91d06dcd8b8be0b92423094dbf7fed72679c80afffbf"
+    }
+  }
+}

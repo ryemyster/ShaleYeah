@@ -166,6 +166,8 @@ async def main():
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
     sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#858).
+        ("load_skill", {"skill_name": "forecast-review-preparation"}),
         ("read_forecast_inputs", arguments),
         (
             "read_forecast_source",
