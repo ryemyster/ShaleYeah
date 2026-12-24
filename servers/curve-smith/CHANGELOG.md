@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1068, breaking: a fit minimizes the squared error of the daily rates, and the method is `equal-well-mean-fixed-b-rate-regression-v1`. Before, it minimized the error of transformed rates, which failed on real shale wells with b above 0. Forecasts of noisy histories change; b stays a declared assumption. `rates_do_not_decline` and `decline_too_steep` replace `outside_decline_model`. A daily history may hold back more than 601 days.
+
 - #862: an owner's policy may approve `record_forecast`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. [How to set it up](docs/AUTONOMY.md).
 
 - #859, #860, #861: the review command also has `outcomes`, `autonomy`, `later` and `purge`, and takes a reason as plain text. The context of a review may name the Reservoir Engineer's own earlier forecasts.

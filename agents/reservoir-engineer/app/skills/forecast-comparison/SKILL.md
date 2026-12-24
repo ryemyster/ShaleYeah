@@ -2,7 +2,7 @@
 name: forecast-comparison
 description: Calculate and compare the declared decline forecasts of a task. Use for questions about decline, b factor, fit, held-out error, remaining volume, modeled volume or which forecast to look at.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Compare the declared forecasts

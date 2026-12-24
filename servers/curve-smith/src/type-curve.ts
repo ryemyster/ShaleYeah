@@ -1,12 +1,6 @@
 import { z } from "zod";
-import {
-	calculateForecast,
-	expm1Ratio,
-	type ForecastPoint,
-	forecastContextSchema,
-	log1pRatio,
-	type NumericMetric,
-} from "./arps.js";
+import { calculateForecast, type ForecastPoint, forecastContextSchema, type NumericMetric } from "./arps.js";
+import { fitDecline } from "./decline-fit.js";
 
 const wellSchema = z
 	.object({
@@ -82,39 +76,13 @@ type WellResult = {
 function fitFixedB(observations: z.infer<typeof wellSchema>["observations"], b: number): Fit | string {
 	if (observations.length < 3) return "insufficient_history";
 	if (observations.some((point) => point.rate <= 0)) return "nonpositive_history_rate";
+	const fitted = fitDecline(observations, b);
+	if (typeof fitted === "string") return fitted;
+	const { initialRate, nominalDecline, predictions } = fitted;
+	const n = observations.length;
+	// Judged in shares of the highest rate, so that very large or small rates keep their precision.
 	const referenceRate = Math.max(...observations.map((point) => point.rate));
-	const span = observations.at(-1)!.elapsedTime;
-	const xs = observations.map((point) => point.elapsedTime / span);
-	const ys = observations.map((point) => {
-		const logRatio = Math.log(referenceRate) - Math.log(point.rate);
-		return logRatio * expm1Ratio(b * logRatio);
-	});
-	if (ys.some((value) => !Number.isFinite(value))) return "numeric_range";
-	const n = xs.length,
-		meanX = xs.reduce((a, x) => a + x / n, 0),
-		meanY = ys.reduce((a, y) => a + y / n, 0);
-	let xx = 0,
-		xy = 0;
-	for (let i = 0; i < n; i++) {
-		xx += (xs[i] - meanX) ** 2;
-		xy += (xs[i] - meanX) * (ys[i] - meanY);
-	}
-	const slope = xy / xx,
-		intercept = meanY - slope * meanX,
-		denominator = 1 + b * intercept;
-	const initialRate = Math.exp(Math.log(referenceRate) - intercept * log1pRatio(b * intercept));
-	const nominalDecline = slope / (denominator * span);
-	if (!(denominator > 0) || !Number.isFinite(initialRate) || initialRate <= 0 || !Number.isFinite(nominalDecline))
-		return "numeric_range";
-	if (nominalDecline < 0 || nominalDecline > 1_000_000) return "outside_decline_model";
 	const scaled = observations.map((point) => point.rate / referenceRate);
-	const predictions = observations.map((point) =>
-		Math.exp(
-			Math.log(initialRate) -
-				Math.log(referenceRate) -
-				nominalDecline * point.elapsedTime * log1pRatio(b * nominalDecline * point.elapsedTime),
-		),
-	);
 	const meanRate = scaled.reduce((sum, rate) => sum + rate / n, 0);
 	const sse = predictions.reduce((sum, rate, i) => sum + (rate - scaled[i]) ** 2, 0);
 	const sst = scaled.reduce((sum, rate) => sum + (rate - meanRate) ** 2, 0);
@@ -142,9 +110,9 @@ export function generateTypeCurve(input: unknown) {
 		volumeUnit: context.product === "oil" ? ("bbl" as const) : ("Mcf" as const),
 		volumeBasis: "modeled-from-declared-time-zero" as const,
 		method: {
-			id: "equal-well-mean-fixed-b-transformed-regression-v1",
+			id: "equal-well-mean-fixed-b-rate-regression-v1",
 			bFactor: basis.bFactor,
-			fitLoss: "unweighted-transformed-rate-least-squares",
+			fitLoss: "unweighted-rate-least-squares",
 			cohortWeight: "equal-well",
 			bSource: "declared-assumption",
 		},

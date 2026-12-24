@@ -1,18 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/forecast-service.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "load",
-			"score": 21
-		},
-		{
-			"file": "src/forecast-service.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "packet.history.wells.map(…)",
-			"score": 16
-		},
-		{
 			"file": "tests/native-context.test.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "test(…)",

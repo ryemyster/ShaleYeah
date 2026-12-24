@@ -84,7 +84,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 147994.76445948004,
+          "value": 147994.76445948007,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -182,9 +182,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -199,28 +199,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 147994.76445948004
+              "value": 147994.76445948007
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.215628578575
               },
               {
                 "time": 3,
-                "rate": 76.92307692307693,
-                "cumulativeProduction": 95762.95653063426
+                "rate": 76.923076923077,
+                "cumulativeProduction": 95762.95653063428
               },
               {
                 "time": 5,
-                "rate": 66.66666666666669,
-                "cumulativeProduction": 147994.76445948004
+                "rate": 66.66666666666674,
+                "cumulativeProduction": 147994.76445948007
               }
             ],
             "wells": [
@@ -232,11 +232,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -244,7 +244,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 147994.76445948004
+                  "value": 147994.76445948007
                 },
                 "interval": {
                   "start": 0,
@@ -282,11 +282,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 1.4210854715202004e-16
+                "value": 8.526512829121202e-16
               },
               "status": "passed"
             }
@@ -584,7 +584,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 143616.30920488885,
+          "value": 143616.30920488882,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -682,9 +682,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -699,28 +699,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 143616.30920488885
+              "value": 143616.30920488882
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100.00000000000003,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.48374180359603,
-                "cumulativeProduction": 34734.34241687477
+                "cumulativeProduction": 34734.342416874766
               },
               {
                 "time": 3,
-                "rate": 74.08182206817176,
-                "cumulativeProduction": 94601.349451173
+                "rate": 74.08182206817183,
+                "cumulativeProduction": 94601.34945117301
               },
               {
                 "time": 5,
                 "rate": 60.653065971263366,
-                "cumulativeProduction": 143616.30920488885
+                "cumulativeProduction": 143616.30920488882
               }
             ],
             "wells": [
@@ -732,11 +732,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000009,
+                  "initialRate": 100.00000000000003,
+                  "nominalDecline": 0.10000000000000003,
                   "bFactor": 0,
                   "observationCount": 3,
-                  "rmseRate": 1.2819751242557093e-14,
+                  "rmseRate": 1.922962686383564e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -744,7 +744,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 143616.30920488885
+                  "value": 143616.30920488882
                 },
                 "interval": {
                   "start": 0,
@@ -768,7 +768,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 49014.959753715855
+                "value": 49014.95975371581
               }
             }
           ],
@@ -782,11 +782,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.2819751242557092e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 1.4210854715202004e-16
+                "value": 5.684341886080802e-16
               },
               "status": "passed"
             }
@@ -1084,7 +1084,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 146000.00000000003,
+          "value": 145999.99999999997,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -1182,9 +1182,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0.5,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1199,7 +1199,7 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 146000.00000000003
+              "value": 145999.99999999997
             },
             "forecast": [
               {
@@ -1210,17 +1210,17 @@
               {
                 "time": 1,
                 "rate": 99.17355371900827,
-                "cumulativeProduction": 39818.181818181816
+                "cumulativeProduction": 39818.18181818181
               },
               {
                 "time": 3,
                 "rate": 71.00591715976333,
-                "cumulativeProduction": 101076.92307692309
+                "cumulativeProduction": 101076.92307692305
               },
               {
                 "time": 5,
-                "rate": 53.33333333333337,
-                "cumulativeProduction": 146000.00000000003
+                "rate": 53.33333333333332,
+                "cumulativeProduction": 145999.99999999997
               }
             ],
             "wells": [
@@ -1233,10 +1233,10 @@
                 "status": "available",
                 "fit": {
                   "initialRate": 119.99999999999997,
-                  "nominalDecline": 0.1999999999999998,
+                  "nominalDecline": 0.19999999999999996,
                   "bFactor": 0.5,
                   "observationCount": 3,
-                  "rmseRate": 1.7199501139797033e-14,
+                  "rmseRate": 2.3075552236602765e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -1244,7 +1244,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 146000.00000000003
+                  "value": 145999.99999999997
                 },
                 "interval": {
                   "start": 0,
@@ -1268,7 +1268,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 44923.07692307694
+                "value": 44923.07692307692
               }
             }
           ],
@@ -1282,7 +1282,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.4332917616497527e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -1584,7 +1584,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 7298.371945946958,
+          "value": 7298.371945946961,
           "unit": "Mcf",
           "evidenceIds": [
             "evidence.history",
@@ -1682,9 +1682,9 @@
             "volumeUnit": "Mcf",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1699,7 +1699,7 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 7298.371945946958
+              "value": 7298.371945946961
             },
             "forecast": [
               {
@@ -1714,13 +1714,13 @@
               },
               {
                 "time": 3,
-                "rate": 46.15384615384615,
-                "cumulativeProduction": 4722.556760414839
+                "rate": 46.153846153846175,
+                "cumulativeProduction": 4722.556760414841
               },
               {
                 "time": 5,
-                "rate": 40,
-                "cumulativeProduction": 7298.371945946958
+                "rate": 40.000000000000036,
+                "cumulativeProduction": 7298.371945946961
               }
             ],
             "wells": [
@@ -1733,10 +1733,10 @@
                 "status": "available",
                 "fit": {
                   "initialRate": 59.999999999999986,
-                  "nominalDecline": 0.0999999999999999,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 8.599750569898516e-15,
+                  "rmseRate": 1.1537776118301382e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -1744,7 +1744,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 7298.371945946958
+                  "value": 7298.371945946961
                 },
                 "interval": {
                   "start": 0,
@@ -1768,7 +1768,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 2575.8151855321184
+                "value": 2575.8151855321203
               }
             }
           ],
@@ -1782,11 +1782,11 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.4332917616497527e-16
+                "value": 1.9229626863835638e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 0
+                "value": 3.552713678800501e-16
               },
               "status": "passed"
             }
@@ -2188,9 +2188,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2557,7 +2557,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 81447.39622968664,
+          "value": 81447.39622968681,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -2666,9 +2666,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2683,28 +2683,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 81447.39622968664
+              "value": 81447.39622968681
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.215628578575
               },
               {
                 "time": 3,
                 "rate": 0,
-                "cumulativeProduction": 81447.39622968664
+                "cumulativeProduction": 81447.39622968681
               },
               {
                 "time": 5,
                 "rate": 0,
-                "cumulativeProduction": 81447.39622968664
+                "cumulativeProduction": 81447.39622968681
               }
             ],
             "wells": [
@@ -2716,11 +2716,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -2728,11 +2728,11 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 81447.39622968664
+                  "value": 81447.39622968681
                 },
                 "interval": {
                   "start": 0,
-                  "end": 2.500000000000002,
+                  "end": 2.500000000000007,
                   "reason": "economic_limit"
                 }
               }
@@ -2766,7 +2766,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -3177,9 +3177,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3227,11 +3227,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.10000000000000013,
+                  "initialRate": 100,
+                  "nominalDecline": 0.0999999999999997,
                   "bFactor": 1,
                   "observationCount": 3,
-                  "rmseRate": 2.026980648162706e-14,
+                  "rmseRate": 2.3111135221866394e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -3277,7 +3277,7 @@
               "holdoutCount": 1,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 2.026980648162706e-16
+                "value": 2.3111135221866393e-16
               },
               "relativeRmse": {
                 "status": "available",
@@ -3579,7 +3579,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 147994.76445948007,
+          "value": 147994.76445948,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -3688,9 +3688,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3705,28 +3705,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 147994.76445948007
+              "value": 147994.76445948
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 100.00000000000004,
+                "rate": 100.00000000000003,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 90.90909090909096,
-                "cumulativeProduction": 34788.21562857859
+                "cumulativeProduction": 34788.21562857858
               },
               {
                 "time": 3,
                 "rate": 76.92307692307693,
-                "cumulativeProduction": 95762.95653063427
+                "cumulativeProduction": 95762.95653063426
               },
               {
                 "time": 5,
                 "rate": 66.66666666666669,
-                "cumulativeProduction": 147994.76445948007
+                "cumulativeProduction": 147994.76445948
               }
             ],
             "wells": [
@@ -3738,8 +3738,8 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 100.00000000000004,
-                  "nominalDecline": 0.09999999999999996,
+                  "initialRate": 100.00000000000003,
+                  "nominalDecline": 0.10000000000000014,
                   "bFactor": 1,
                   "observationCount": 4,
                   "rmseRate": 1.3597399555105182e-14,
@@ -3750,7 +3750,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 147994.76445948007
+                  "value": 147994.76445948
                 },
                 "interval": {
                   "start": 0,
@@ -3774,7 +3774,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 52231.807928845796
+                "value": 52231.80792884575
               }
             }
           ],
@@ -4091,7 +4091,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 69365.54400914595,
+          "value": 69365.54400914589,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -4189,9 +4189,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -4206,28 +4206,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 69365.54400914595
+              "value": 69365.54400914589
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 119.99999999999997,
+                "rate": 120,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
-                "rate": 65.85739633128318,
-                "cumulativeProduction": 32936.75056513607
+                "rate": 65.85739633128313,
+                "cumulativeProduction": 32936.75056513606
               },
               {
                 "time": 3,
-                "rate": 19.83586658659039,
-                "cumulativeProduction": 60933.18115982418
+                "rate": 19.835866586590367,
+                "cumulativeProduction": 60933.181159824155
               },
               {
                 "time": 5,
-                "rate": 5.97444820414368,
-                "cumulativeProduction": 69365.54400914595
+                "rate": 5.974448204143661,
+                "cumulativeProduction": 69365.54400914589
               }
             ],
             "wells": [
@@ -4239,11 +4239,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 119.99999999999997,
-                  "nominalDecline": 0.5999999999999998,
+                  "initialRate": 120,
+                  "nominalDecline": 0.6000000000000003,
                   "bFactor": 0,
                   "observationCount": 19,
-                  "rmseRate": 1.341003904334853e-14,
+                  "rmseRate": 2.2145950613484746e-14,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -4251,7 +4251,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 69365.54400914595
+                  "value": 69365.54400914589
                 },
                 "interval": {
                   "start": 0,
@@ -4275,7 +4275,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 19464.201755972725
+                "value": 19464.201755972666
               }
             }
           ],
@@ -4289,11 +4289,11 @@
               "holdoutCount": 5,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.1175032536123776e-16
+                "value": 1.845495884457062e-16
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 9.173067274558417e-17
+                "value": 3.155499587723471e-16
               },
               "status": "passed"
             }
@@ -4609,7 +4609,7 @@
         {
           "id": "base.modeled-volume",
           "basis": "assumed",
-          "value": 69365.54400914592,
+          "value": 69365.54400914596,
           "unit": "bbl",
           "evidenceIds": [
             "evidence.history",
@@ -4707,9 +4707,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -4724,28 +4724,28 @@
             "status": "available",
             "cumulativeProduction": {
               "status": "available",
-              "value": 69365.54400914592
+              "value": 69365.54400914596
             },
             "forecast": [
               {
                 "time": 0,
-                "rate": 119.99999999999997,
+                "rate": 120,
                 "cumulativeProduction": 0
               },
               {
                 "time": 1,
                 "rate": 65.85739633128318,
-                "cumulativeProduction": 32936.75056513606
+                "cumulativeProduction": 32936.75056513608
               },
               {
                 "time": 3,
                 "rate": 19.835866586590384,
-                "cumulativeProduction": 60933.18115982417
+                "cumulativeProduction": 60933.18115982418
               },
               {
                 "time": 5,
-                "rate": 5.9744482041436715,
-                "cumulativeProduction": 69365.54400914592
+                "rate": 5.974448204143677,
+                "cumulativeProduction": 69365.54400914596
               }
             ],
             "wells": [
@@ -4757,11 +4757,11 @@
                 "evidenceKind": "synthetic",
                 "status": "available",
                 "fit": {
-                  "initialRate": 119.99999999999997,
-                  "nominalDecline": 0.6,
+                  "initialRate": 120,
+                  "nominalDecline": 0.5999999999999999,
                   "bFactor": 0,
                   "observationCount": 15,
-                  "rmseRate": 1.7199501139797031e-15,
+                  "rmseRate": 7.29713033338574e-15,
                   "rSquared": {
                     "status": "available",
                     "value": 1
@@ -4769,7 +4769,7 @@
                 },
                 "cumulativeProduction": {
                   "status": "available",
-                  "value": 69365.54400914592
+                  "value": 69365.54400914596
                 },
                 "interval": {
                   "start": 0,
@@ -4793,7 +4793,7 @@
               "volumeBasis": "future-only-after-last-observation",
               "cumulativeProduction": {
                 "status": "available",
-                "value": 19464.201755972696
+                "value": 19464.201755972725
               }
             }
           ],
@@ -4807,11 +4807,11 @@
               "holdoutCount": 5,
               "fitRelativeRmse": {
                 "status": "available",
-                "value": 1.4332917616497526e-17
+                "value": 6.080941944488117e-17
               },
               "relativeRmse": {
                 "status": "available",
-                "value": 1.1234667099445445e-16
+                "value": 4.586533637279209e-17
               },
               "status": "passed"
             }

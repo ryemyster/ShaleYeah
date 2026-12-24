@@ -91,7 +91,8 @@ preserves completed review history across restart without reviving a retired rec
 
 The [Reservoir Engineer](../agents/reservoir-engineer/README.md) retains its own
 source-bound production context. Curve-smith reconciles exact history, operating
-basis and forecast-assumption JSON exports using source profile 0.2.0, while
+basis and forecast-assumption JSON exports, or a history imported from published monthly
+production, using source profile 0.2.0, while
 employee work/context remains 0.1.0. Existing qualified Arps/type-curve kernels
 produce finite forecasts and actual training/holdout diagnostics. An independent
 Python verifier checks the returned work against known-parameter synthetic

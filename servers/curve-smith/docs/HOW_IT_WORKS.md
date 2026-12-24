@@ -3,6 +3,8 @@
 The numerical tools require explicit product, daily-rate units, fixed time basis,
 finite horizon, economic cutoff, exact references and model assumptions. For
 analog histories, each well is fitted separately with the declared fixed b.
+The fit finds the curve with the smallest squared error in daily rates. The high
+first months therefore count most, and the errors in the result use the same measure.
 Unusable cohorts stay unavailable; identifier counts cannot create a type curve,
 confidence, P10/P50/P90 distribution or a reservoir interpretation.
 

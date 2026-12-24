@@ -182,9 +182,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -682,9 +682,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1182,9 +1182,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 0.5,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -1682,9 +1682,9 @@
             "volumeUnit": "Mcf",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2188,9 +2188,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -2666,9 +2666,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3177,9 +3177,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },
@@ -3688,9 +3688,9 @@
             "volumeUnit": "bbl",
             "volumeBasis": "modeled-from-declared-time-zero",
             "method": {
-              "id": "equal-well-mean-fixed-b-transformed-regression-v1",
+              "id": "equal-well-mean-fixed-b-rate-regression-v1",
               "bFactor": 1,
-              "fitLoss": "unweighted-transformed-rate-least-squares",
+              "fitLoss": "unweighted-rate-least-squares",
               "cohortWeight": "equal-well",
               "bSource": "declared-assumption"
             },

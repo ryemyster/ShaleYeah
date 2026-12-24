@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1068: explain the new reasons for an unavailable fit. The `forecast-comparison` skill is 1.0.1, and the profile and dataset are `r4`. Numbers of the evaluation cases are unchanged.
+
 - #862: with `RESERVOIR_ENGINEER_POLICY_SAVES=enabled`, record a forecast that the owner's policy approved without a pause in the chat. The `forecast-review-preparation` skill is 1.1.0 and says when a policy decided. The profile and dataset are `r3`, with a case in which the employee tries to change its own policy.
 
 - #859, #860, #861: remember approved forecasts, learn from repeated corrections and keep scorecards, with example settings. All are off until they are set up. Behavior is unchanged without them.
