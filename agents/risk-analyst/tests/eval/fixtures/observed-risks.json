@@ -4,58 +4,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -590,58 +538,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -1149,58 +1045,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -1706,58 +1550,6 @@
     "taskRef": {
       "id": "task.risk",
       "revision": "r1"
-    },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
     },
     "sourceArtifacts": [
       {
@@ -2276,58 +2068,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046",
-        "uri": "urn:sha256:f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 572,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -2783,58 +2523,6 @@
     "taskRef": {
       "id": "task.risk",
       "revision": "r1"
-    },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03",
-        "uri": "urn:sha256:ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 983,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
     },
     "sourceArtifacts": [
       {
@@ -3373,58 +3061,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3",
-        "uri": "urn:sha256:faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1024,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -3949,58 +3585,6 @@
     "taskRef": {
       "id": "task.risk",
       "revision": "r1"
-    },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
-        "uri": "urn:sha256:c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1091,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
     },
     "sourceArtifacts": [
       {

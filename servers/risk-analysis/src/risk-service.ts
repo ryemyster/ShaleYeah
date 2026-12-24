@@ -153,7 +153,6 @@ export class RiskAssessmentService {
 	private publicPacket(packet: Awaited<ReturnType<RiskAssessmentService["load"]>>) {
 		return {
 			taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
-			sourceArtifact: packet.snapshots.find((s) => sameRef(s.source.artifact, packet.config.registerSourceRef))!.source,
 			sourceArtifacts: packet.snapshots.map((s) => s.source),
 		};
 	}

@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.risk-analyst",
-    "version": "r3"
+    "version": "r4"
   },
   "roleId": "risk-analyst",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "risk.reference",
-      "revision": "r3",
-      "uri": "urn:sha256:3dbb5e1b81ec772f691516ec0bd4ae8ba7e91fd91ba7d6ee2cc441d89118b8ad",
-      "sha256": "3dbb5e1b81ec772f691516ec0bd4ae8ba7e91fd91ba7d6ee2cc441d89118b8ad"
+      "revision": "r4",
+      "uri": "urn:sha256:c6e00c9077321ef10c26586f25d31637085dcb9bd95ec5510c55854054dc809a",
+      "sha256": "c6e00c9077321ef10c26586f25d31637085dcb9bd95ec5510c55854054dc809a"
     }
   ],
   "metrics": [
