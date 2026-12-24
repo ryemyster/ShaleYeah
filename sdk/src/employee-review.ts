@@ -196,13 +196,14 @@ export function recalledOwnFindings(context: ContextManifest, work: WorkProduct)
 	return context.sharedKnowledge.every(({ origin }) => origin.employeeId === work.scope.employeeId);
 }
 /** Whether the context holds exactly this work and its complete evidence. The order may differ, because a
- * catalog ranks its sources. An ID alone is never enough. */
-export function bindsExactWork({ selectedEvidence, workingArtifactRefs }: ContextManifest, work: WorkProduct): boolean {
+ * catalog ranks its sources. An ID alone is never enough. Skills and earlier turns may be there too. */
+export function bindsExactWork(context: ContextManifest, work: WorkProduct): boolean {
+	const { selectedEvidence } = context;
 	const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
 	return (
 		new Set(selectedEvidence.map(({ id }) => id)).size === selectedEvidence.length &&
 		ordered(selectedEvidence) === ordered(work.evidence) &&
-		reviewJson(workingArtifactRefs) === reviewJson([work.artifact])
+		reviewJson(draftRefs(context)) === reviewJson([work.artifact])
 	);
 }
 

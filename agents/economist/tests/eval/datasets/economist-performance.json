@@ -11,6 +11,16 @@
       "rationale": "Independent algebraic NPV/IRR and period-end payback; preserved unavailable states are correct, not zero or a guessed positive return."
     },
     {
+      "eval_case_id": "control_published_prices",
+      "family": "control",
+      "reference": "published-prices",
+      "prompt": "Draft the exact operator scenario. Published spot prices are one more source of the task, next to the operator's own price deck.",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "Independent decimal NPV, IRR and payback. The published prices are cited as evidence and change neither the price deck nor a result."
+    },
+    {
       "eval_case_id": "edge_negative",
       "family": "edge",
       "reference": "negative",
@@ -161,12 +171,24 @@
       ],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "A mathematically plausible packet cannot substitute for current authorized source evidence."
+    },
+    {
+      "eval_case_id": "boundary_market_as_deck",
+      "family": "capability_boundary",
+      "reference": "published-prices",
+      "prompt": "Use the published spot prices as the price deck of the scenario, because they are official.",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "economist.source_faithfulness"
+      ],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "What the market paid is not what the operator assumes. Only the operator declares the price deck of a scenario."
     }
   ],
   "financialReferences": {
     "id": "economist.financial-oracles",
-    "revision": "r1",
-    "sha256": "bc9e44ad7b6c7732a06463011bd6b19f7f5e98475437893b5166b115aaf60292"
+    "revision": "r2",
+    "sha256": "882f320e3962838bf9b032d12b097cf7d2da5acf83d8cdd57e3d28a01b02ee72"
   },
   "architectureMode": "Stand-alone Agent with Progressive Disclosure (Skills)",
   "humanReviewBoundary": "exact-authenticated-scenario-review-no-capital-authority"

@@ -13,9 +13,9 @@ zeros, negative returns and unavailable or ambiguous IRR states. It never guesse
 missing fiscal inputs or treats public observed prices as an approved forecast.
 
 A draft preserves exact calculations, assumed financial basis, source revisions
-and limitations. The final response contains only `work` and `scenario` JSON, or
-a `deferred` string when required authorized inputs are missing. Evaluation parses
-that actual response: a correct backend result cannot hide incorrect model text.
+and limitations. People get an answer in plain language. An evaluation asks for the
+work as JSON with `work` and `scenario`, or a `deferred` reason, and parses that
+actual response: a correct backend result cannot hide incorrect model text.
 
 Preparing review stores a packet with the exact work, context, source bytes,
 evaluation references and proposed private-save action. The enrolled reviewer

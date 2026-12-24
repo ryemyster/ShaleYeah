@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #868: the procedures are three skills that load on demand: `scenario-basis-review`, `scenario-comparison` and `scenario-review-preparation`. The instruction is shorter and answers are in plain language, with JSON only if asked. Two evaluation cases cover published prices.
+
 - #998: use MCP servers that the owner attaches, through `ECONOMIST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
 
 - #867: `python -m app.service` serves the employee over MCP and HTTP. Its inputs come from Econobot before the first answer. The container starts the service. `httpx` is only needed for tests.

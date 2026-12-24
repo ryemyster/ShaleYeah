@@ -160,6 +160,8 @@ async def main():
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
     sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#868).
+        ("load_skill", {"skill_name": "scenario-review-preparation"}),
         ("read_scenario_inputs", arguments),
         (
             "read_scenario_source",
@@ -304,7 +306,7 @@ async def main():
             )
             return
         first = await runtime.run(
-            "Read exact sources, draft the base scenario and prepare human review"
+            "Read exact sources, submit the base scenario for review and give me the work as JSON"
         )
         assert first["status"] == "ready", first.get("code")
         analyses = []

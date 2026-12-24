@@ -177,3 +177,30 @@ test("the reviewer sees which own earlier forecast was recalled, and another emp
 		f.close();
 	}
 });
+
+test("work can be submitted in a later question, after earlier ones and with a skill", async () => {
+	const f = await reviewFixture();
+	try {
+		const candidate = await f.candidate();
+		const { artifact } = candidate.work;
+		const seen = ["skill.review-preparation", "turn.000001"].map((id) => ({
+			id,
+			revision: "r1",
+			uri: `urn:test:${id}`,
+		}));
+		const submitted = (workingArtifactRefs: object[]) => ({
+			...candidate,
+			context: { ...candidate.context, workingArtifactRefs },
+		});
+		const other = { ...artifact, id: "work.other" };
+		for (const refs of [seen, [...seen, artifact, other]])
+			await assert.rejects(
+				f.workflow.prepare(submitted(refs), who, null),
+				/context_binding_mismatch|unverified_inputs/,
+			);
+		const prepared = await f.workflow.prepare(submitted([...seen, artifact]), who, null);
+		assert.equal(prepared.state, "awaiting-review");
+	} finally {
+		f.close();
+	}
+});
