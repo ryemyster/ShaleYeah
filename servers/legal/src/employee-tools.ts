@@ -1,5 +1,11 @@
 import { SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
-import { type MCPExecutionContext, ReviewError, reviewExecutionSchema, type ServerTemplate } from "@shaleyeah/sdk";
+import {
+	type MCPExecutionContext,
+	quoteFields,
+	ReviewError,
+	reviewExecutionSchema,
+	type ServerTemplate,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 import { LegalMemoError, legalProposalSchema, legalRefSchema } from "./legal-memo.js";
 import { type LegalMemoService, LegalServiceError } from "./legal-service.js";
@@ -131,8 +137,7 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 			"Look up an exact quote in a permitted document revision/section. The backend computes UTF-8 startByte/endByte and SHA-256; do not calculate them yourself. Repeated matches require explicit zero-based occurrence. No legal interpretation or clearance is inferred.",
 			task.extend({
 				...selected,
-				quote: z.string().min(1).max(8192),
-				occurrence: z.number().int().min(0).max(4096).optional(),
+				...quoteFields,
 			}),
 			(args, who, signal) =>
 				service.cite(

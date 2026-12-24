@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #894, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createLegalSnapshotHook`, which no launcher used.
+
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
 
 - #788: report safe native child phases, elapsed/deadline, exit/termination and
