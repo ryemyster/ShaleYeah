@@ -7,9 +7,10 @@ financial source/review settings and an installed portable evaluation verifier.
 It does not install the employee brain.
 
 For local authoring, use `uv sync --locked`, configure the environment variables
-in the [README](../README.md), and run `agents-cli run`. A host opens
-`EconomistRuntime` with its own private catalog and current authority adapters
-for durable assigned work. See [integration](INTEGRATION.md). Keep model, tool,
+in the [README](../README.md), and run `agents-cli run`. For assigned work, start the
+service with `python -m app.service`: the container does, and without its settings it
+says which are missing and stops. A host with its own identity services opens
+`EconomistRuntime` instead, see [integration](INTEGRATION.md). Keep model, tool,
 optional synthesis and judge credentials with their respective actors.
 
 Build a wheel with `uv build --wheel`. Independent installations use the declared

@@ -57,7 +57,7 @@ export function createEconobotTemplate(options: EconobotOptions = {}): ServerTem
 			),
 			ServerFactory.createAnalysisTool(
 				"analyze_economics",
-				"Calculate supplied cash flows with optional separately configured unreviewed interpretation. Legacy inferred price/cost/production files are unsupported.",
+				"Calculate supplied cash flows, with an optional unreviewed note from the model that the host configured.",
 				z.object({ input: cashFlowInputSchema, includeInterpretation: z.boolean().default(false) }).strict(),
 				async (args, context, signal) => {
 					const { modelRuntime } = options;

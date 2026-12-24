@@ -3,7 +3,7 @@
 from typing import Any
 
 from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import submit_draft
+from shaleyeah_employee.review import draft_submitter
 from shaleyeah_mcp import call_tool, load_mcp_config
 
 EVALUATION = "eval.reservoir-engineer"
@@ -21,18 +21,12 @@ def _draft(task_id: str, task_revision: str, forecast_ids: list[str], revision: 
 class ReservoirEngineerTools:
     def __init__(self, backend, *, events=None, context_hooks=None):
         self.backend, self.events = backend, events
-
-        # A function and not an attribute: ADK copies its tools, and the task's open store cannot be copied.
-        async def submit(arguments, expected_head):
-            return await submit_draft(
-                self._call,
-                ("draft_forecast", arguments, ("work", "forecast")),
-                evaluation=EVALUATION,
-                expected_head=expected_head,
-                context_hooks=context_hooks,
-            )
-
-        self._submit = submit
+        self._submit = draft_submitter(
+            self._call,
+            ("draft_forecast", ("work", "forecast")),
+            evaluation=EVALUATION,
+            context_hooks=context_hooks,
+        )
 
     async def _call(self, name, arguments):
         options = {"events": self.events} if self.events is not None else {}

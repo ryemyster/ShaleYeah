@@ -54,7 +54,7 @@ export const economicReviewAdapter: ReviewRoleAdapter = {
 	},
 };
 export const parseEconomicReviewPolicy = (value: unknown) => parseEmployeeReviewPolicy(value, economicReviewAdapter);
-export type EconomicReviewOptions = Omit<EmployeeReviewOptions, "sources"> & { service: EconomicScenarioService };
+type EconomicReviewOptions = Omit<EmployeeReviewOptions, "sources"> & { service: EconomicScenarioService };
 
 /** The shared review store owns transitions. This adapter rederives role-specific financial truth. */
 export class EconomicScenarioWorkflow extends EmployeeReviewWorkflow {

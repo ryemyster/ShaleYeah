@@ -14,7 +14,7 @@ const id = z
 export const economicRefSchema = z
 	.object({ id: z.string().min(1).max(128), revision: z.string().min(1).max(128) })
 	.strict();
-export const financialBasisSchema = z
+const financialBasisSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		assumptionsRef: economicRefSchema,
@@ -51,7 +51,7 @@ const configurationSchema = z
 		scenarios: z.array(scenarioDefinitionSchema).min(1).max(100),
 	})
 	.strict();
-export interface EconomicScenarioOptions {
+interface EconomicScenarioOptions {
 	/** Current host-owned task and assumption revisions. They are not model arguments. */
 	current: () => Promise<unknown>;
 	/** Installed source boundary must enforce current read/export rights and source identity. */
@@ -270,7 +270,6 @@ export class EconomicScenarioService {
 		return {
 			task: config.task,
 			taskRef: ref,
-			sourceArtifact: source,
 			sourceArtifacts: snapshots.map((item) => item.source),
 			scenarios,
 		};
@@ -334,7 +333,6 @@ export class EconomicScenarioService {
 			reference: scenario.reference,
 			basis: scenario.basis,
 			economics: calculateCashFlows(scenario.input),
-			sourceArtifact: packet.sourceArtifact,
 			sourceArtifacts: packet.sourceArtifacts,
 		};
 	}
@@ -365,7 +363,6 @@ export class EconomicScenarioService {
 			taskRef: packet.taskRef,
 			scenarios,
 			npvDifferences: npvDifferences(scenarios),
-			sourceArtifact: packet.sourceArtifact,
 			sourceArtifacts: packet.sourceArtifacts,
 			reviewStatus: "unreviewed",
 			authorizesInvestment: false,
@@ -440,7 +437,7 @@ export class EconomicScenarioService {
 			review: { status: "unreviewed", decisionRefs: [] },
 		});
 		if (work.kind !== "work-product") deny("invalid_work");
-		const result = { work, scenario, sourceArtifact: packet.sourceArtifact, sourceArtifacts: packet.sourceArtifacts };
+		const result = { work, scenario, sourceArtifacts: packet.sourceArtifacts };
 		if (!(await this.options.contentGuard(reviewJson(result)))) deny("unsafe_content");
 		if (signal?.aborted) deny("cancelled");
 		return result;

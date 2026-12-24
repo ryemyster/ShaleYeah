@@ -14,7 +14,6 @@ def test_native_economist_owns_its_tools_and_exact_scenario_review_boundary():
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
     assert names >= {
-        "economist_backend_status",
         "calculate_scenario",
         "compare_scenarios",
         "draft_scenario",
@@ -59,24 +58,26 @@ def test_the_employee_has_no_tool_that_reaches_its_own_policy():
     ]
 
 
-def test_discovery_and_tools_share_the_operator_selected_external_connection():
+@pytest.mark.asyncio
+async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
+    from app import econobot_mcp
     from app.agent import create_economist_agent
 
     async def credential():
-        raise AssertionError("Discovery must not resolve credentials")
+        raise AssertionError("Building the agent must not resolve credentials")
 
-    agent = create_economist_agent(
-        backend_config=MCPClientConfig(
-            endpoint="https://operator.example/mcp", credential=credential
-        )
-    )
-    status = next(
-        tool for tool in agent.tools if getattr(tool, "__name__", "") == "economist_backend_status"
-    )()
-    assert status["url"] == "https://operator.example/mcp"
-    assert status["independentBackend"] is True
-    assert status["reviewBoundary"]["scenario"] == "exact-authenticated-human-review-required"
-    assert status["reviewBoundary"]["capitalCommitment"] == "unsupported"
+    selected = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+    used = []
+
+    async def answer(config, name, _arguments, **_options):
+        used.append((config.endpoint, name))
+        return {"structuredContent": {"success": True, "analysis": {}}}
+
+    monkeypatch.setattr(econobot_mcp, "call_tool", answer)
+    tools = create_economist_agent(backend_config=selected).tools
+    read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_scenario_inputs")
+    await read("task.eco", "r1")
+    assert used == [("https://operator.example/mcp", "read_scenario_inputs")]
 
 
 def test_agent_module_is_owned_by_economist_instead_of_another_employee():

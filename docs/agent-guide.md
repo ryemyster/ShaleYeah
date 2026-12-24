@@ -70,7 +70,7 @@ still has its own copy deletes it in its milestone.
 - **Five actions always need a person:** committing capital, binding bids, legal filings, publishing outside
   and deleting records ([ADR 0005](../contracts/docs/0005-owner-autonomy.md)).
 - **Every number comes from a tool result,** never from the model. The model also never copies a draft to submit
-  it: use `submit_draft`, which sends the server's own ([#1076](https://github.com/ryemyster/ShaleYeah/issues/1076)).
+  it: use `draft_submitter`, which sends the server's own ([#1076](https://github.com/ryemyster/ShaleYeah/issues/1076)).
 
 ## An agent is done when
 

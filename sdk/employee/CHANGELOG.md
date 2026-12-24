@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1081: add `draft_submitter`, `submit_draft` bound to one role. The Economist and the Reservoir Engineer had their own copies.
+
 - #867: a scripted model can call several tools in one step, as real models do.
 
 - #866: add `parse_candidate`, the strict JSON reader that two roles had copied. Roles that move to `submit_draft` no longer need it.

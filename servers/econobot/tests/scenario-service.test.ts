@@ -114,3 +114,17 @@ test("a comparison gives the NPV difference to the first scenario, so that nobod
 	assert.ok(Math.abs(difference.value! - (base - low)) < 1e-9 && difference.value! > 18);
 	assert.deepEqual((await f.service.compare(ref, ["base"], who)).npvDifferences, []);
 });
+
+test("a result names each source once", async () => {
+	const f = fixture();
+	const reference = { id: "base", revision: "r1" };
+	for (const result of [
+		await f.service.inspect(ref, who),
+		await f.service.calculate(ref, reference, who),
+		await f.service.compare(ref, ["base"], who),
+		await f.service.draft(ref, ["base"], "r1", who),
+	]) {
+		assert.ok(!("sourceArtifact" in result));
+		assert.equal(result.sourceArtifacts.length, 7);
+	}
+});

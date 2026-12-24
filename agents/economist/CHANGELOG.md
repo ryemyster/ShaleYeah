@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1081: remove `economist_backend_status`, which returned fixed text and never contacted the server. The specification and guides say what is true today, and `docs/TRIAL.md` is the checklist for the first real use.
+
 - #872: with `ECONOMIST_POLICY_SAVES=enabled`, record a scenario that the owner's policy approved without a pause in the chat. The `scenario-review-preparation` skill is 1.1.0 and says when a policy decided. The profile is `r5` with a case for an employee that widens its own policy.
 
 - #871: a correction that a reviewer gave on two tasks becomes a proposed lesson, and advice only after the reviewer approves it. It is off until the memory is set up.

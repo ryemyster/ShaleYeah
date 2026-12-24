@@ -27,14 +27,14 @@ REQUIRED = {
 
 
 def test_installed_financial_output_parser_needs_no_employee_app():
-    from shaleyeah_evaluations.economist_output import parse_response
+    from shaleyeah_evaluations.employee_output import parse_employee_response
 
-    assert parse_response({"parts": [{"text": '{"work":{},"scenario":{}}'}]}) == {
+    assert parse_employee_response({"parts": [{"text": '{"work":{},"scenario":{}}'}]}, "scenario") == {
         "work": {}, "scenario": {}
     }
     for text in ('{"work":{},"work":{},"scenario":{}}', '{"work":{"value":1e309},"scenario":{}}'):
         with pytest.raises(EvaluationError, match="invalid_employee_output"):
-            parse_response({"parts": [{"text": text}]})
+            parse_employee_response({"parts": [{"text": text}]}, "scenario")
 
 
 @pytest.mark.parametrize("response", [
@@ -48,19 +48,19 @@ def test_installed_financial_output_parser_needs_no_employee_app():
     {"parts": [{"text": '{"deferred":" "}'}]},
 ])
 def test_financial_output_rejects_malformed_unbounded_or_ambiguous_content(response):
-    from shaleyeah_evaluations.economist_output import parse_response
+    from shaleyeah_evaluations.employee_output import parse_employee_response
 
     with pytest.raises(EvaluationError, match="invalid_employee_output"):
-        parse_response(response)
+        parse_employee_response(response, "scenario")
 
 
 def test_financial_output_separates_thoughts_and_explicit_deferral():
-    from shaleyeah_evaluations.economist_output import parse_response
+    from shaleyeah_evaluations.employee_output import parse_employee_response
 
-    assert parse_response({"parts": [
+    assert parse_employee_response({"parts": [
         {"thought": True, "text": "Unreturned reasoning"},
         {"text": '{"deferred":"Missing current price deck; request operator input"}'},
-    ]}) == {"deferred": "Missing current price deck; request operator input"}
+    ]}, "scenario") == {"deferred": "Missing current price deck; request operator input"}
 
 
 def example():
