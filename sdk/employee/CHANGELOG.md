@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #857: the service launcher reads `…_EVENT_CONFIG_FILE`, so that a tool server which requires correlated events can be used. Events of one task never record another one (`scope_mismatch`). With `EmployeeRole.source_tool`, the runtime gets the inputs that a task names from the role's server before a model is asked. Add `service.rehearsal` for the tests of a role's service.
+
 - #856: `RoleRuntime` has `record_review` and `review_context`, and `EmployeeRuntime.after_tool` keeps every source of a result that names several. Role packages had copies of these. Add `scripted_models`, offline stand-ins for all seven model families for the tests of a role.
 
 - #1054: add `agent` with `build_agent`, `EmployeeRole` and `RoleRuntime`, and `service.launcher` with `launch`. They hold the wiring that every role package repeated: limits, events, context, credentials, attached tools, memory and startup. Existing role packages keep working unchanged.

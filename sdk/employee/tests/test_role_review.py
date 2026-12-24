@@ -1,6 +1,7 @@
-"""What a role keeps of its evidence and of a review it asked for. A review is never an approval here."""
+"""What a role loads and keeps for its task, and of a review it asked for. A review is never an approval here."""
 
 import copy
+import dataclasses
 import json
 from pathlib import Path
 
@@ -15,11 +16,11 @@ from shaleyeah_employee.context import ContextError
 from shaleyeah_employee.models import parse_reference_config
 
 
-async def opened(root):
+async def opened(root, **changes):
     worker = FixtureEmployee()
 
     class ReporterRuntime(RoleRuntime):
-        role = role(worker)
+        role = dataclasses.replace(role(worker), **changes)
 
     catalog, *_ = await seeded(root)
     config = parse_reference_config(configuration())
@@ -84,3 +85,46 @@ def work_product(runtime, **changes):
     records = json.loads((Path(__file__).parents[3] / "contracts/fixtures/records.json").read_text())
     work = next(item for item in records.values() if item.get("kind") == "work-product")
     return {**work, "scope": runtime.catalog.scope, **changes}
+
+
+@pytest.mark.asyncio
+async def test_the_inputs_that_a_task_names_are_loaded_from_the_roles_own_server_once(
+    tmp_path, monkeypatch
+):
+    asked, answers = [], {}
+
+    async def call_tool(config, name, arguments, **options):
+        asked.append((config.endpoint, name, arguments, options.get("events")))
+        return answers["reply"]
+
+    monkeypatch.setattr("shaleyeah_employee.agent.call_tool", call_tool)
+    runtime = await opened(tmp_path / "context", source_tool="get_context_source_metadata")
+    source = copy.deepcopy(SOURCE)
+    reference = source["artifact"]
+    kept = {}
+    runtime.catalog._head = lambda name: kept.get(name)
+
+    async def task():
+        return {"inputs": [reference]}
+
+    async def put_source(item, *, expected):
+        kept[item["artifact"]["id"]] = item["artifact"]["revision"]
+
+    monkeypatch.setattr(runtime.catalog, "_task", task)
+    monkeypatch.setattr(runtime.catalog, "put_source", put_source)
+    try:
+        answers["reply"] = {"isError": True, "structuredContent": {"success": False}}
+        await runtime.load_inputs()
+        assert kept == {}, "a refused input stays missing, and the task then says so"
+        other = {**source, "artifact": {**reference, "revision": "another"}}
+        answers["reply"] = reply({"sourceArtifact": other})
+        with pytest.raises(ContextError, match="revision_mismatch"):
+            await runtime.load_inputs()
+        answers["reply"] = reply({"sourceArtifact": source})
+        await runtime.load_inputs()
+        await runtime.load_inputs()
+        assert kept == {reference["id"]: reference["revision"]}
+        wanted = {"sourceRef": {"id": reference["id"], "revision": reference["revision"]}, "operation": "read"}
+        assert [item[1:3] for item in asked] == [("get_context_source_metadata", wanted)] * 3
+    finally:
+        await runtime.close()

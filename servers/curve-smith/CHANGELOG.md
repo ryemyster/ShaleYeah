@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #857: a refused or failed employee tool returns its reason as `blocker.code`, for example `authority_denied` or `stale_source`, and says if a retry can help. Before, every refusal looked like a temporary failure. A whole conversation through the Reservoir Engineer's service is tested against this server.
+
 - #856, breaking: the optional note of `generate_type_curve` uses the shared model runtime. Set `CURVE_SMITH_MODEL_CONFIG_FILE` instead of passing `synthesis` or `invokeLLM`. The old `callLLM` path is gone. The note names the model that wrote it, and `invalid_output` is a new reason.
 
 - #855: import monthly production live from published files, with layouts for Colorado (ECMC) and the US Gulf (BSEE). A history can hold monthly volumes with producing days (version `0.2.0`). The operating basis declares how they become rates, and shut-in, partial and unreported months are listed. Production can be up to ten years old if the operator allows it (`maxObservationAgeSeconds`).

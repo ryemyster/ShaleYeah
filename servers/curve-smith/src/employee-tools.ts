@@ -48,6 +48,25 @@ async function bounded<T>(
 		parent?.removeEventListener("abort", cancel);
 	}
 }
+const DENIED = new Set(["access_denied", "authority_denied", "source_use_denied", "scope_mismatch"]);
+const TEMPORARY = new Set(["source_unavailable", "timeout", "verification_unavailable"]);
+
+/** A refusal names its safe code, so that the employee can say what is missing instead of guessing or
+ * trying again. The codes never hold a path, a credential or a source value. */
+async function answer<T>(
+	options: ForecastEmployeeOptions,
+	signal: AbortSignal | undefined,
+	run: (signal: AbortSignal) => Promise<T>,
+) {
+	try {
+		return { success: true, analysis: await bounded(options, signal, run) };
+	} catch (error) {
+		const { code, message } = error as ProductionForecastError | ReviewError | SourceAccessError;
+		if (code === "cancelled") throw error;
+		const error_type = DENIED.has(code) ? "auth_required" : TEMPORARY.has(code) ? "retryable" : "user_action";
+		return { success: false, error: message, blocker: { code }, error_type };
+	}
+}
 export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerTemplate["tools"] {
 	if (
 		!Number.isSafeInteger(options.timeoutMs ?? 30000) ||
@@ -69,12 +88,8 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			description:
 				"Read the current permitted forecast inputs and every production source identity. Use read_forecast_source for bounded evidence detail; these assumptions remain unreviewed.",
 			inputSchema: task,
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
-					service.inspect(args.taskRef, principal(options, context), active),
-				),
-			}),
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) => service.inspect(args.taskRef, principal(options, context), active)),
 		},
 		{
 			name: "read_forecast_source",
@@ -88,12 +103,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 					maxChars: z.number().int().min(1).max(32000).default(16000),
 				})
 				.strict(),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					service.readSource(args.sourceRef, principal(options, context), args.offset, args.maxChars, active),
 				),
-			}),
 		},
 		{
 			name: "get_context_source_metadata",
@@ -103,12 +116,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			inputSchema: z
 				.object({ sourceRef: forecastRefSchema, operation: z.enum(["read", "export"]).default("read") })
 				.strict(),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					service.sourceMetadata(args.sourceRef, args.operation, principal(options, context), active),
 				),
-			}),
 		},
 		{
 			name: "calculate_forecast",
@@ -116,12 +127,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			description:
 				"Calculate an exact operator forecast from current authorized production histories and operating basis; preserve unavailable uncertainty and declared units. No reserves approval.",
 			inputSchema: z.object({ taskRef: forecastRefSchema, forecastRef: forecastRefSchema }).strict(),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					service.calculate(args.taskRef, args.forecastRef, principal(options, context), active),
 				),
-			}),
 		},
 		{
 			name: "compare_forecasts",
@@ -129,12 +138,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			description:
 				"Compare explicit authorized forecasts with declared units, operating basis and fit/held-out diagnostics. No inferred b or reserves authority.",
 			inputSchema: task.extend({ forecastIds: z.array(z.string().min(1).max(64)).min(1).max(100) }),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					service.compare(args.taskRef, args.forecastIds, principal(options, context), active),
 				),
-			}),
 		},
 		{
 			name: "draft_forecast",
@@ -145,12 +152,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 				forecastIds: z.array(z.string().min(1).max(64)).min(1).max(100),
 				revision: forecastRefSchema.shape.revision,
 			}),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					service.draft(args.taskRef, args.forecastIds, args.revision, principal(options, context), active),
 				),
-			}),
 		},
 		{
 			name: "prepare_review",
@@ -166,12 +171,10 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 						.nullable(),
 				})
 				.strict(),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) =>
 					workflow().prepare(args.candidate, principal(options, context), args.expectedHead, active),
 				),
-			}),
 		},
 		{
 			name: "get_review_status",
@@ -179,10 +182,8 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			description:
 				"Read the current exact scoped human-review checkpoint after restart, revision, rejection or approval; current source rights still apply.",
 			inputSchema: z.object({ reviewId: z.string().min(1).max(128).optional() }).strict(),
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, () => workflow().status(args.reviewId, principal(options, context))),
-			}),
+			handler: async (args, context, signal) =>
+				answer(options, signal, () => workflow().status(args.reviewId, principal(options, context))),
 		},
 		{
 			name: "record_forecast",
@@ -190,12 +191,8 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			description:
 				"Record only the exact currently qualified human-approved private forecast once. This is not capital commitment, field operation or reserves certification.",
 			inputSchema: reviewExecutionSchema,
-			handler: async (args, context, signal) => ({
-				success: true,
-				analysis: await bounded(options, signal, (active) =>
-					workflow().execute(args, principal(options, context), active),
-				),
-			}),
+			handler: async (args, context, signal) =>
+				answer(options, signal, (active) => workflow().execute(args, principal(options, context), active)),
 		},
 	];
 }

@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "reservoir-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "well-demo-1",
+      "taskId": "task-reservoir-1",
+      "employeeId": "reservoir-engineer"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "reservoir-engineer",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/reservoir-engineer-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

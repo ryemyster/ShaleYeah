@@ -52,11 +52,34 @@ configuration, each one is a private file with mode `0600`. To use Vault, a keyc
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete
 or contradictory setup stops the start.
 
-For durable work, the host opens `ReservoirEngineerRuntime` with a private
-`ContextCatalog`, current context/source authorities, model configuration and
-MCP connection. Task, evidence, work and pending-review references survive
-restart. The CLI is an authoring entrypoint; the retained runtime and executing
-backend supply the durable workflow. See [integration](docs/INTEGRATION.md).
+## Talk to it
+
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation,
+survives a restart and shows review requests. It cannot approve or save.
+
+1. Start Curve-smith over [HTTP](../../servers/curve-smith/README.md#run-and-configure) for one task.
+2. Copy the four files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths,
+   the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine)
+   explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in
+   Curve-smith's configuration. Curve-smith refuses calls without them.
+3. In `tasks.json`, list the three sources of the task under `inputs`, as in Curve-smith's `task`. The
+   employee gets them from Curve-smith before its first answer. If one is refused, the answer is `blocked`
+   with `missing_input`, and no model is asked.
+4. Start it:
+
+   ```sh
+   RESERVOIR_ENGINEER_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   RESERVOIR_ENGINEER_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   RESERVOIR_ENGINEER_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   CURVE_SMITH_MCP_URL=http://127.0.0.1:3004/mcp \
+   CURVE_SMITH_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+A host with its own identity and policy services opens `ReservoirEngineerRuntime` with its own
+`ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
 ## Work and human decisions
 

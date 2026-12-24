@@ -116,3 +116,54 @@ async def test_reviews_come_from_the_server_and_an_outage_is_reported():
     supervisor.client = outage
     with pytest.raises(MCPClientError):
         await launcher.review_requests(supervisor)("task")
+
+
+def event_settings(operator, **scope):
+    assignment = operator.task["assignment"]
+    context = {
+        "runId": "service.fixture", "traceId": "a" * 32, "qualification": "fixture",
+        "scope": {**assignment["scope"], **scope}, "taskRevision": assignment["revision"],
+    }
+    return operator.private("events.json", json.dumps({
+        "version": "0.1.0", "context": context, "producer": {"id": "reporter", "version": "1"},
+        "jsonlFile": str(operator.root / "events.jsonl"), "required": True, "timeoutMs": 5000,
+    }))
+
+
+@pytest.mark.asyncio
+async def test_the_hosts_event_settings_reach_the_employee_and_its_tool_server(
+    started, monkeypatch
+):
+    operator, served = started
+    worker = FixtureEmployee()
+    monkeypatch.setenv("FIXTURE_EVENT_CONFIG_FILE", event_settings(operator))
+    reporter = runtime(worker)
+    monkeypatch.setattr(type(reporter.role), "credential_options", lambda *_: worker.native())
+    launcher.launch(reporter)
+    service = served[0].service
+    try:
+        assert (await ask(service, operator))["status"] == "completed"
+        lines = (operator.root / "events.jsonl").read_text().splitlines()
+        kinds = {json.loads(line)["eventType"] for line in lines}
+        assert {"agent", "context", "model"} <= kinds
+    finally:
+        await service.close()
+
+
+@pytest.mark.asyncio
+async def test_event_settings_for_another_task_stop_the_turn_instead_of_mislabelling_it(
+    started, monkeypatch
+):
+    operator, served = started
+    worker = FixtureEmployee()
+    monkeypatch.setenv("FIXTURE_EVENT_CONFIG_FILE", event_settings(operator, taskId="task.other"))
+    reporter = runtime(worker)
+    monkeypatch.setattr(type(reporter.role), "credential_options", lambda *_: worker.native())
+    launcher.launch(reporter)
+    service = served[0].service
+    try:
+        turn = await ask(service, operator)
+        assert (turn["status"], turn["code"]) == ("failed", "scope_mismatch")
+        assert worker.requests == []
+    finally:
+        await service.close()

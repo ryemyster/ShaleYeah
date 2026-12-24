@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Talk to the Reservoir Engineer (#857):** it runs as its own service for chat clients and applications, keeps the conversation over a restart, and cannot approve or save. It gets the sources of its task by itself, and says why something is blocked.
+
 - **Reservoir Engineer on your own model (#856):** it runs on any of seven model families, with keys from files, Vault, a keychain or a cloud identity, and does not start on a model without a passed check for its role. `curve-smith` no longer uses the old model client.
 
 - **Live public production data (#855):** the Reservoir Engineer's server imports monthly production from Colorado and the US Gulf, straight from the regulators' files. It lists shut-in and missing months, counts corrected reports once, and refuses lease totals. [Public data](docs/public-data.md) is the new shared list of what the agents can use.

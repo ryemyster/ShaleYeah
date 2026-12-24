@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from shaleyeah_mcp import FileBearerCredential, MCPClientError
+from shaleyeah_mcp.events import load_jsonl_emitter
 
 from ..agent import EmployeeRole, RoleRuntime
 from ..memory import load_employee_memory
@@ -56,8 +57,10 @@ def load_service(
 
 
 def _host_options(role: EmployeeRole, config: Any) -> dict[str, Any]:
-    """Credentials, attached tools and memory, as far as the host configured them."""
+    """Credentials, events, attached tools and memory, as far as the host configured them."""
     options, owner = role.credential_options(config), config.agent["owner"]
+    if events := role.file("EVENT"):
+        options["events"] = load_jsonl_emitter(events)
     if tools := role.file("TOOLS"):
         resolve = options.get("resolve_credential", file_credential)
         options["tool_bindings"] = load_employee_tool_bindings(tools, owner, resolve)
