@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #877: `python -m app.service` serves the Risk Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
+
 - #876: run on any qualified model of seven families, with keys from the credential resolver (`RISK_ANALYST_CREDENTIAL_CONFIG_FILE`, `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF`). The model names the work to submit, and the backend's own draft goes to the reviewer; copying it as JSON is gone. A scenario model is named by its ID alone. Delete `risk_analyst_backend_status`, which returned a fixed text.
 
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.

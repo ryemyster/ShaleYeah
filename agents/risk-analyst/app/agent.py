@@ -76,6 +76,7 @@ RISK_ANALYST = EmployeeRole(
         "Never use an attached tool's result as a probability, loss, severity, limit or mitigation status, or "
         "in place of Risk Analysis's appraisal."
     ),
+    source_tool="get_context_source_metadata",
 )
 root_agent = RISK_ANALYST.configured_agent()
 app = App(name="app", root_agent=root_agent)

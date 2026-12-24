@@ -37,16 +37,37 @@ The model's key and the key for the tools are separate. Without a credential con
 
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-### Run it
-`RISK_ANALYSIS_MCP_URL` is the address of the backend. Remote endpoints use HTTPS; loopback HTTP must be explicitly allowed by the installed client.
+## Talk to it
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
 
-```sh
-agents-cli run "Read task.risk revision r1, appraise joint.fixture and prepare exact human risk review"
-```
-This requires an authorized backend task and matching source/configuration revisions. It can contact the selected paid model. No provider credential is needed for the fixture checks above.
+1. Start Risk Analysis over [HTTP](../../servers/risk-analysis/docs/DEPLOYMENT.md) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Risk Analysis, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Risk Analysis. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
+
+   ```sh
+   RISK_ANALYST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   RISK_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   RISK_ANALYST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   RISK_ANALYSIS_MCP_URL=http://127.0.0.1:3005/mcp \
+   RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `RiskAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
 ## Review and context
-`RiskAnalystRuntime.open` embeds the installed native runtime with an operator-owned context catalog and current source-authority callbacks. The simple CLI app uses its host's session lifecycle; durable restart guarantees require the retained runtime. The native integration fixture exercises that path.
+`RiskAnalystRuntime.open` embeds the installed native runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops.
 
 Human inspect/change/reject/approve operations use the backend's separate [review API and CLI](../../servers/risk-analysis/docs/INTEGRATION.md). Installed qualification is required before approval and recording. Native confirmation and model prose cannot waive risk policy, accept residual risk, commit capital or certify compliance. Changed or revoked sources require fresh calculation and review.
 

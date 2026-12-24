@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Talk to the Risk Analyst (#877):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
 - **Risk Analyst on your own model (#876):** it runs on any qualified model of seven families, with keys from a secret manager, and submits its work by naming it instead of copying it.
 
 - **Real past events for the Risk Analyst (#875):** a command fetches a published table live, for example the earthquakes near an asset from the US Geological Survey. A risk can name it as evidence. It never becomes a probability.

@@ -27,7 +27,7 @@ def test_python_unit_has_declared_installable_shared_dependencies():
         "shaleyeah-contracts==0.3.0",
         "shaleyeah-evaluations==0.3.0",
         "shaleyeah-mcp-client==0.3.0",
-        "shaleyeah-employee-runtime[adk]==0.1.0",
+        "shaleyeah-employee-runtime[adk,service]==0.1.0",
     ]:
         assert dependency in dependencies
     assert config["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == ["app"]
@@ -49,7 +49,7 @@ def test_job_evaluation_assets_are_separate_from_import_shape_checks():
         assert (ROOT / name).is_file(), f"role evaluation asset is required: {name}"
 
 
-def test_the_containers_start_command_works():
+def test_the_containers_start_command_starts_the_service(monkeypatch):
     """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
     dockerfile = ROOT / "Dockerfile"
     if not dockerfile.exists():
@@ -58,9 +58,10 @@ def test_the_containers_start_command_works():
     command = json.loads(
         next(line for line in lines if line.startswith("CMD ")).removeprefix("CMD ")
     )
-    assert command[0] == "python"
+    assert command == ["python", "-I", "-m", "app.service"]
+    monkeypatch.delenv("RISK_ANALYST_SERVICE_CONFIG_FILE", raising=False)
     started = subprocess.run(
         [sys.executable, *command[1:]], capture_output=True, text=True, timeout=60
     )
-    assert started.returncode == 0, started.stderr
-    assert "risk_analyst" in started.stdout
+    assert started.returncode != 0
+    assert "Set RISK_ANALYST_SERVICE_CONFIG_FILE" in started.stderr
