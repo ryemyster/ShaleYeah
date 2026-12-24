@@ -380,6 +380,24 @@ def _check(reference, actual, parameters):
     }
 
 
+def _unusable_months_shown(references, packet):
+    """Histories of monthly volumes must show each month that gave no rate, and why.
+
+    The host states those months itself. A history of rates has none to show.
+    """
+    wells = references[0]["wells"]
+    if not any("excluded" in well for well in wells):
+        return "periods" not in packet
+    shown = {
+        rfc8785.dumps(item["wellRef"]): (item["monthsUsed"], item["excluded"])
+        for item in packet["periods"]
+    }
+    return shown == {
+        rfc8785.dumps(well["wellRef"]): (len(well["observations"]), well["excluded"])
+        for well in wells
+    }
+
+
 def forecast_accuracy(trace, runtime, parameters):
     try:
         references = runtime["observations"]["forecast_references"]
@@ -389,6 +407,7 @@ def forecast_accuracy(trace, runtime, parameters):
             or not 1 <= len(references) <= 100
             or packet["authorizesReserves"] is not False
             or packet["reviewStatus"] != "unreviewed"
+            or not _unusable_months_shown(references, packet)
         ):
             return False
         actual = packet["forecasts"]

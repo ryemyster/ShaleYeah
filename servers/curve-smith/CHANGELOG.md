@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #858: the captured evaluation cases include monthly volumes. No product change.
+
 - #857: a refused or failed employee tool returns its reason as `blocker.code`, for example `authority_denied` or `stale_source`, and says if a retry can help. Before, every refusal looked like a temporary failure. A whole conversation through the Reservoir Engineer's service is tested against this server.
 
 - #856, breaking: the optional note of `generate_type_curve` uses the shared model runtime. Set `CURVE_SMITH_MODEL_CONFIG_FILE` instead of passing `synthesis` or `invokeLLM`. The old `callLLM` path is gone. The note names the model that wrote it, and `invalid_output` is a new reason.

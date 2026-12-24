@@ -7,7 +7,7 @@
     "https://equinor.github.io/decline-curve-analysis/dca_report.html",
     "https://www.eia.gov/analysis/drilling/curve_analysis/2020/"
   ],
-  "rationale": "Synthetic point-rate histories use independently declared qi, nominal D and fixed b. The installed verifier independently evaluates the rate equation, bisects cutoff and integrates with Simpson quadrature. This does not implement EIA's monthly-total preprocessing or certify reserves, field accuracy or source rights.",
+  "rationale": "Synthetic point-rate histories use independently declared qi, nominal D and fixed b. The installed verifier independently evaluates the rate equation, bisects cutoff and integrates with Simpson quadrature. The monthly cases state which months give no rate, and why, independently of the server. This does not implement EIA's monthly-total preprocessing or certify reserves, field accuracy or source rights.",
   "references": {
     "harmonic": {
       "id": "base",
@@ -475,6 +475,287 @@
             {
               "elapsedTime": 3,
               "rate": 76.92307692307692
+            }
+          ]
+        }
+      ],
+      "expectedFitAvailable": true
+    },
+    "monthly-volumes": {
+      "id": "base",
+      "revision": "r1",
+      "product": "oil",
+      "rateUnit": "bbl/day",
+      "timeBasis": {
+        "unit": "year",
+        "daysPerUnit": 365
+      },
+      "formation": "Synthetic formation",
+      "definition": {
+        "id": "base",
+        "revision": "r1",
+        "bFactor": 0,
+        "horizon": 5,
+        "economicLimitRate": 0,
+        "forecastTimes": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "fitUntil": 1.5,
+        "minimumTrainingObservations": 12,
+        "minimumHoldoutObservations": 1,
+        "maxFitRelativeRmse": 0.01,
+        "maxHoldoutRelativeRmse": 0.1
+      },
+      "wells": [
+        {
+          "wellRef": {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          },
+          "initialRate": 120,
+          "nominalDecline": 0.6,
+          "origin": "2024-01-16T12:00:00.000Z",
+          "observations": [
+            {
+              "elapsedTime": 0,
+              "rate": 120
+            },
+            {
+              "elapsedTime": 0.0821917808219178,
+              "rate": 114.225740961652
+            },
+            {
+              "elapsedTime": 0.1643835616438356,
+              "rate": 108.7293324853202
+            },
+            {
+              "elapsedTime": 0.24794520547945206,
+              "rate": 103.41237331749763
+            },
+            {
+              "elapsedTime": 0.3315068493150685,
+              "rate": 98.35541808923854
+            },
+            {
+              "elapsedTime": 0.41506849315068495,
+              "rate": 93.54575238118129
+            },
+            {
+              "elapsedTime": 0.4986301369863014,
+              "rate": 88.97128352015764
+            },
+            {
+              "elapsedTime": 0.5835616438356165,
+              "rate": 84.55098764582453
+            },
+            {
+              "elapsedTime": 0.6671232876712329,
+              "rate": 80.41637062357238
+            },
+            {
+              "elapsedTime": 0.7506849315068493,
+              "rate": 76.48393997899218
+            },
+            {
+              "elapsedTime": 0.8342465753424657,
+              "rate": 72.7438086219143
+            },
+            {
+              "elapsedTime": 0.9178082191780822,
+              "rate": 69.1865729494996
+            },
+            {
+              "elapsedTime": 1.0027397260273974,
+              "rate": 65.74922652863302
+            },
+            {
+              "elapsedTime": 1.0835616438356164,
+              "rate": 62.63691222466165
+            },
+            {
+              "elapsedTime": 1.1643835616438356,
+              "rate": 59.671922852679955
+            },
+            {
+              "elapsedTime": 1.247945205479452,
+              "rate": 56.75391379274212
+            },
+            {
+              "elapsedTime": 1.3315068493150686,
+              "rate": 53.978597920267
+            },
+            {
+              "elapsedTime": 1.415068493150685,
+              "rate": 51.33899741396277
+            },
+            {
+              "elapsedTime": 1.4986301369863013,
+              "rate": 48.82847567408322
+            },
+            {
+              "elapsedTime": 1.5835616438356164,
+              "rate": 46.40256586327079
+            },
+            {
+              "elapsedTime": 1.667123287671233,
+              "rate": 44.13343993066636
+            },
+            {
+              "elapsedTime": 1.7506849315068493,
+              "rate": 41.975276234788026
+            },
+            {
+              "elapsedTime": 1.8342465753424657,
+              "rate": 39.922648625503534
+            },
+            {
+              "elapsedTime": 1.917808219178082,
+              "rate": 37.97039629615359
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "expectedFitAvailable": true
+    },
+    "monthly-shut-in": {
+      "id": "base",
+      "revision": "r1",
+      "product": "oil",
+      "rateUnit": "bbl/day",
+      "timeBasis": {
+        "unit": "year",
+        "daysPerUnit": 365
+      },
+      "formation": "Synthetic formation",
+      "definition": {
+        "id": "base",
+        "revision": "r1",
+        "bFactor": 0,
+        "horizon": 5,
+        "economicLimitRate": 0,
+        "forecastTimes": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "fitUntil": 1.5,
+        "minimumTrainingObservations": 12,
+        "minimumHoldoutObservations": 1,
+        "maxFitRelativeRmse": 0.01,
+        "maxHoldoutRelativeRmse": 0.1
+      },
+      "wells": [
+        {
+          "wellRef": {
+            "id": "well.fixture-1",
+            "revision": "completion-r1"
+          },
+          "initialRate": 120,
+          "nominalDecline": 0.6,
+          "origin": "2024-01-16T12:00:00.000Z",
+          "observations": [
+            {
+              "elapsedTime": 0,
+              "rate": 120
+            },
+            {
+              "elapsedTime": 0.0821917808219178,
+              "rate": 114.225740961652
+            },
+            {
+              "elapsedTime": 0.1643835616438356,
+              "rate": 108.7293324853202
+            },
+            {
+              "elapsedTime": 0.24794520547945206,
+              "rate": 103.41237331749763
+            },
+            {
+              "elapsedTime": 0.3315068493150685,
+              "rate": 98.35541808923854
+            },
+            {
+              "elapsedTime": 0.41506849315068495,
+              "rate": 93.54575238118129
+            },
+            {
+              "elapsedTime": 0.4986301369863014,
+              "rate": 88.97128352015764
+            },
+            {
+              "elapsedTime": 0.5835616438356165,
+              "rate": 84.55098764582453
+            },
+            {
+              "elapsedTime": 0.9178082191780822,
+              "rate": 69.1865729494996
+            },
+            {
+              "elapsedTime": 1.0027397260273974,
+              "rate": 65.74922652863302
+            },
+            {
+              "elapsedTime": 1.0835616438356164,
+              "rate": 62.63691222466165
+            },
+            {
+              "elapsedTime": 1.1643835616438356,
+              "rate": 59.671922852679955
+            },
+            {
+              "elapsedTime": 1.3315068493150686,
+              "rate": 53.978597920267
+            },
+            {
+              "elapsedTime": 1.415068493150685,
+              "rate": 51.33899741396277
+            },
+            {
+              "elapsedTime": 1.4986301369863013,
+              "rate": 48.82847567408322
+            },
+            {
+              "elapsedTime": 1.5835616438356164,
+              "rate": 46.40256586327079
+            },
+            {
+              "elapsedTime": 1.667123287671233,
+              "rate": 44.13343993066636
+            },
+            {
+              "elapsedTime": 1.7506849315068493,
+              "rate": 41.975276234788026
+            },
+            {
+              "elapsedTime": 1.8342465753424657,
+              "rate": 39.922648625503534
+            },
+            {
+              "elapsedTime": 1.917808219178082,
+              "rate": 37.97039629615359
+            }
+          ],
+          "excluded": [
+            {
+              "month": "2024-09",
+              "reason": "shut_in"
+            },
+            {
+              "month": "2024-10",
+              "reason": "shut_in"
+            },
+            {
+              "month": "2024-11",
+              "reason": "too_few_producing_days"
+            },
+            {
+              "month": "2025-04",
+              "reason": "not_reported"
             }
           ]
         }

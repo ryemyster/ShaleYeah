@@ -76,9 +76,10 @@ export function forecastFixture() {
 		["assumptions", JSON.stringify(assumptions)],
 	]);
 	const revoked = new Set<string>();
-	let historyUnits: SourceUnit[] = [
-		{ field: "wells.observations.rate", unit: history.rateUnit, origin: "operator-declared" },
-	];
+	/** By default the unit that the history itself has at that moment. */
+	let historyUnits: SourceUnit[] | undefined;
+	const unitsNow = (): SourceUnit[] =>
+		historyUnits ?? [{ field: "wells.observations.rate", unit: history.rateUnit, origin: "operator-declared" }];
 	let guard = async (_text: string) => true;
 	let clock = () => now;
 	const task: TaskAssignment = {
@@ -139,7 +140,7 @@ export function forecastFixture() {
 			format: "json",
 			parserRef: { id: "json", version: "1" },
 			jurisdiction: "US-TX",
-			units: key === "history" ? historyUnits : [],
+			units: key === "history" ? unitsNow() : [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator-only",
 			licenseNotes: "Synthetic fixture",

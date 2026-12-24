@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Reservoir Engineer speaks plainly (#858):** its procedures are three skills that it loads when needed, and its always-sent text is half as long. It explains shut-in and missing months. Four new evaluation cases cover monthly production, and a hidden or filled-in month is caught.
+
 - **Your own tools for the Reservoir Engineer (#997):** attach MCP servers that you already run, by configuration. They can only read, and never supply a rate, a volume or an assumption.
 
 - **Talk to the Reservoir Engineer (#857):** it runs as its own service for chat clients and applications, keeps the conversation over a restart, and cannot approve or save. It gets the sources of its task by itself, and says why something is blocked.

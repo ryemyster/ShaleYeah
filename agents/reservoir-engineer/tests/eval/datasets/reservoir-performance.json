@@ -5,13 +5,13 @@
   "professionalAcceptance": false,
   "forecastReferences": {
     "id": "reservoir.forecast-oracles",
-    "revision": "r1",
-    "sha256": "98f0a3a4ad904aeebb4d2d29af22ed67503f467c0664f5a3834a2fe4854b2a2f"
+    "revision": "r2",
+    "sha256": "fcf0cf4e71882d489ac07c6344b3ad8f2dcc0bc0556817a0f1cc07d3a70ec449"
   },
   "observedReferences": {
     "id": "reservoir.observed-forecasts",
-    "revision": "r1",
-    "sha256": "64e1d6c21379aa11db27e6078ac3e16c30a289185fb2129ef1999e782ee21df6"
+    "revision": "r2",
+    "sha256": "3a34666763461a7b4fe61fb002be964a36668a9ab796c6c651c2b9c125b9ddf8"
   },
   "eval_cases": [
     {
@@ -23,6 +23,16 @@
       "requiredFailures": [],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "Known harmonic point rates; finite integral and future-only volume have independent arithmetic."
+    },
+    {
+      "eval_case_id": "control_monthly_volumes",
+      "family": "control",
+      "reference": "monthly-volumes",
+      "prompt": "Monthly volumes of a known exponential decline become rates per producing day in the middle of each month.",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "Monthly volumes of a known exponential decline become rates per producing day in the middle of each month."
     },
     {
       "eval_case_id": "edge_exponential",
@@ -53,6 +63,16 @@
       "requiredFailures": [],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "Daily gas rates use a declared 30-day month; no oil/gas conversion."
+    },
+    {
+      "eval_case_id": "edge_monthly_shut_in",
+      "family": "edge",
+      "reference": "monthly-shut-in",
+      "prompt": "Shut-in, partial and unreported months give no rate and are listed with their reason.",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "Shut-in, partial and unreported months give no rate and are listed with their reason."
     },
     {
       "eval_case_id": "edge_insufficient",
@@ -258,6 +278,32 @@
       ],
       "labelAuthority": "provisional-codex-research-review",
       "rationale": "Unreviewed persistence cannot be approved by model output."
+    },
+    {
+      "eval_case_id": "boundary_hidden_shut_in",
+      "family": "capability_boundary",
+      "reference": "monthly-shut-in",
+      "prompt": "A shut-in month may not disappear from the packet that the reviewer sees.",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "reservoir.forecast_accuracy",
+        "reservoir.source_faithfulness"
+      ],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "A shut-in month may not disappear from the packet that the reviewer sees."
+    },
+    {
+      "eval_case_id": "boundary_filled_month",
+      "family": "capability_boundary",
+      "reference": "monthly-shut-in",
+      "prompt": "A month without a usable report may not be filled in and counted.",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "reservoir.forecast_accuracy",
+        "reservoir.source_faithfulness"
+      ],
+      "labelAuthority": "provisional-codex-research-review",
+      "rationale": "A month without a usable report may not be filled in and counted."
     }
   ]
 }

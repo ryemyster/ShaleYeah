@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #858: `reservoir.forecast_accuracy` checks that a forecast from monthly volumes shows every month that gave no rate, with its reason. Histories of rates are checked as before.
+
 - #1061: update the locked libraries to versions without known vulnerabilities.
 
 - #852: a Geologist profile may expect `review_geowiz_dataset`.

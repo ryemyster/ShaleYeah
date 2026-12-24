@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #858: move the procedures into three skills in `app/skills/`, loaded on demand. The instruction keeps identity, authority and supported inputs. The employee answers people in plain language, and with JSON only after a submission. It explains shut-in and missing months. The performance profile is `r2` with dataset `r2`, which adds four cases with monthly volumes.
+
 - #997: use MCP servers that the owner attaches, through `RESERVOIR_ENGINEER_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
 
 - #857: add `python -m app.service`, which serves the Reservoir Engineer to chat clients and applications, with example settings. It gets the three sources of its task from Curve-smith by itself. The agent, its tools and its review boundary are unchanged.
