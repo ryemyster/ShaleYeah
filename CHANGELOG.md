@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Risk Analyst reads sources the shared way (#874):** `risk-analysis` has no source reading of its own left, and changes to this role are now also tested end to end. Three servers open their private configuration with one shared function.
+
 - **Econobot's architecture page is complete (#1118):** it describes the files that came with published prices and royalties.
 
 - **Curve-smith's architecture page is complete (#1117):** it describes the files that came with published production.

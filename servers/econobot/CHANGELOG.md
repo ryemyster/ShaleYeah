@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #874: the private binding is opened by `openLocalBinding` of the SDK. Nothing changes for operators.
+
 - #1118: the architecture page describes the import of published data. No behavior changes.
 
 - #1081, breaking: scenario results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used.

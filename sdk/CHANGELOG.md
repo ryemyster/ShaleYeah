@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #874: add `openLocalBinding`, which reads a server's private configuration, checks the current rights, and connects its sources and its review. A server states only what is particular to its role. Every setting is fixed while the server runs, unless the role names it in `mayChange`. Curve-smith, Econobot and Risk Analysis had their own copies.
+
 - #1116: the documents describe version 0.5.0. They no longer name `LLMClient` or `ANTHROPIC_API_KEY`, list every module, and say which tools add confidence metadata.
 
 - #872: `localBindingFields.review` accepts `autonomy`, `reviewFiles` names the files behind a review, and `localReviewOptions` connects them. Servers no longer do this themselves.

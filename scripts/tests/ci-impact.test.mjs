@@ -30,6 +30,7 @@ for (const [file, checks, e2e] of [
   ['servers/geowiz/Dockerfile', ['geologist'], ['geologist']],
   ['servers/curve-smith/src/configuration.ts', ['reservoir'], ['reservoir']],
   ['servers/econobot/src/configuration.ts', ['economist'], ['economist']],
+  ['servers/risk-analysis/src/configuration.ts', ['risk'], ['risk']],
   // Shared code: the Geologist uses all of it, and stands for the others. They follow in the weekly run.
   ['sdk/employee/shaleyeah_employee/context.py', ['geologist'], ['geologist']],
   ['sdk/python/shaleyeah_mcp/client.py', ['geologist'], ['geologist']],

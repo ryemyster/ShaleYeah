@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	type ArtifactRef,
 	type PluggableSourceArtifact,
@@ -114,10 +114,6 @@ const configurationSchema = z
 		assumptionsSourceRef: forecastRefSchema,
 	})
 	.strict();
-export interface ForecastSource {
-	bytes: Uint8Array;
-	artifact: PluggableSourceArtifact;
-}
 export interface ProductionForecastOptions {
 	/** Host-owned current task and grant revision. A model cannot supply authority. */
 	current: () => Promise<unknown>;
@@ -127,7 +123,7 @@ export interface ProductionForecastOptions {
 		who: SourcePrincipal,
 		operation: "read" | "export",
 		signal?: AbortSignal,
-	) => Promise<ForecastSource>;
+	) => Promise<FetchedSource>;
 	contentGuard: (text: string) => Promise<boolean>;
 	maxSourceAgeSeconds: number;
 	maxObservationAgeSeconds: number;

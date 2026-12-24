@@ -1,11 +1,6 @@
 import { createHash } from "node:crypto";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
-import {
-	type ArtifactRef,
-	type PluggableSourceArtifact,
-	validateContract,
-	validateSourceContract,
-} from "@shaleyeah/contracts";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
+import { type ArtifactRef, validateContract, validateSourceContract } from "@shaleyeah/contracts";
 import { reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import {
@@ -30,10 +25,6 @@ const configSchema = z
 		scenariosSourceRef: riskRefSchema,
 	})
 	.strict();
-export interface RiskSource {
-	bytes: Uint8Array;
-	artifact: PluggableSourceArtifact;
-}
 export interface RiskAssessmentOptions {
 	current: () => Promise<unknown>;
 	fetchSource: (
@@ -41,7 +32,7 @@ export interface RiskAssessmentOptions {
 		who: SourcePrincipal,
 		operation: "read" | "export",
 		signal?: AbortSignal,
-	) => Promise<RiskSource>;
+	) => Promise<FetchedSource>;
 	contentGuard: (text: string) => Promise<boolean>;
 	maxSourceAgeSeconds: number;
 	clock?: () => Date;
@@ -166,7 +157,9 @@ export class RiskAssessmentService {
 		if (
 			!snapshot(config.scenariosSourceRef).source.units.some(
 				(unit) =>
-					unit.field === "residualLoss" && unit.unit === register.currency && unit.origin === "operator-declared",
+					unit.field === "models.states.residualLoss" &&
+					unit.unit === register.currency &&
+					unit.origin === "operator-declared",
 			)
 		)
 			deny("unit_mismatch");
