@@ -4,7 +4,7 @@ import path from "node:path";
 import { now, riskFixture, who } from "./risk.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string; observed?: boolean } = {},
 ) {
 	const f = riskFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "risk-binding-")));
@@ -20,8 +20,10 @@ export async function localBindingFixture(
 		f.texts.set("register", JSON.stringify(f.register));
 		f.bind();
 	}
+	if (options.observed) f.observe();
+	const locator = (key: string) => `${key}.${f.fetched(`evidence.${key}`).artifact.format}`;
 	await fs.writeFile(secretFile, secret, { mode: 0o600 });
-	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, `${key}.json`), text, { mode: 0o600 });
+	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, locator(key)), text, { mode: 0o600 });
 	const policy = {
 		version: "0.1.0",
 		id: "review.risk-analyst",
@@ -53,7 +55,7 @@ export async function localBindingFixture(
 			revision: "r1",
 			owner,
 			sourceKinds: ["operator-file"],
-			formats: ["json"],
+			formats: options.observed ? ["json", "csv"] : ["json"],
 			allowedOperations: ["fetch"],
 			requiredScopes: ["source:read"],
 			limits: { maxBytes: 8_000_000, maxAgeSeconds: 86400, timeoutMs: 5000 },
@@ -86,7 +88,7 @@ export async function localBindingFixture(
 				units,
 				accessNotes,
 				licenseNotes,
-				locator: `${key}.json`,
+				locator: locator(key),
 			};
 		}),
 	};

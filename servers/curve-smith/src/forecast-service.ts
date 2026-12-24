@@ -1,16 +1,11 @@
 import { createHash } from "node:crypto";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
-import {
-	type ArtifactRef,
-	type PluggableSourceArtifact,
-	validateContract,
-	validateSourceContract,
-} from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+import { type PluggableSourceArtifact, validateContract } from "@shaleyeah/contracts";
+import { type BoundSource, type BoundSourceReader, createBoundSourceReader, reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { calculateForecast, forecastContextSchema, type NumericMetric, rateAt } from "./arps.js";
 import { periodBasisSchema, periodHistorySchema, ratesFromPeriods } from "./period-history.js";
-import { deny } from "./production-error.js";
+import { deny, ProductionForecastError } from "./production-error.js";
 import { generateTypeCurve } from "./type-curve.js";
 
 export const forecastRefSchema = z
@@ -272,6 +267,7 @@ function judgeWell(
 
 /** Normalized source mapping and observed diagnostics. Numerical fitting/integration stays in #712's kernel. */
 export class ProductionForecastService {
+	private readonly readBound: BoundSourceReader;
 	constructor(private readonly options: ProductionForecastOptions) {
 		const limits = [
 			[options.maxSourceAgeSeconds, 31_536_000],
@@ -281,6 +277,12 @@ export class ProductionForecastService {
 			if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > most) deny("configuration");
 		if ([options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function"))
 			deny("configuration");
+		this.readBound = createBoundSourceReader({
+			...options,
+			formats: ["json"],
+			scopes: [],
+			refuse: (code) => new ProductionForecastError(code),
+		});
 	}
 	private now() {
 		const now = (this.options.clock?.() ?? new Date()).getTime();
@@ -313,52 +315,14 @@ export class ProductionForecastService {
 		if (!same(config, await this.configuration())) deny("revision_mismatch");
 		if (signal?.aborted) deny("cancelled");
 	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<ProductionForecastService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (who.customerId !== config.task.scope.customerId || who.employeeId !== config.task.scope.employeeId)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(fetched.artifact, {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
-		});
-		if (source.kind !== "source-artifact" || source.format !== "json" || !same(source.artifact, reference))
-			deny("source_binding_mismatch");
-		if (
-			!(fetched.bytes instanceof Uint8Array) ||
-			fetched.bytes.byteLength > 8_000_000 ||
-			fetched.bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(fetched.bytes).digest("hex") !== source.evidence.hash.value
-		)
-			deny("source_binding_mismatch");
-		// Copy before awaiting host guards: the connector's buffer may be reused.
-		const bytes = Uint8Array.from(fetched.bytes),
-			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-		if (!(await this.options.contentGuard(text)) || !(await this.options.contentGuard(reviewJson(source))))
-			deny("unsafe_content");
-		this.fresh(source.evidence.asOf, this.options.maxSourceAgeSeconds);
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes, text };
-	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
 		const ref = forecastRefSchema.parse(reference),
 			config = await this.configuration();
 		if (!sameRef(ref, config.task)) deny("revision_mismatch");
-		const snapshots: Awaited<ReturnType<ProductionForecastService["fetchBound"]>>[] = [];
+		const snapshots: BoundSource[] = [];
 		let size = 0;
 		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
+			const snapshot = await this.readBound(input, config.task, who, operation, signal);
 			size += snapshot.bytes.byteLength;
 			if (size > 8_000_000) deny("source_limit");
 			snapshots.push(snapshot);
@@ -601,7 +565,7 @@ export class ProductionForecastService {
 			config = await this.configuration();
 		const input = config.task.inputs.find((item) => sameRef(item, ref));
 		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
+		const snapshot = await this.readBound(input, config.task, who, operation, signal);
 		await this.assertCurrent(config, signal);
 		this.fresh(snapshot.source.evidence.asOf, this.options.maxSourceAgeSeconds);
 		return snapshot;

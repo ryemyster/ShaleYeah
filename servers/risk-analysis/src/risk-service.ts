@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
-import { type ArtifactRef, validateContract, validateSourceContract } from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+import { validateContract } from "@shaleyeah/contracts";
+import { type BoundSource, type BoundSourceReader, createBoundSourceReader, reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import {
 	calculateJointRisk,
@@ -10,6 +10,7 @@ import {
 	riskBlockers,
 	riskRefSchema,
 } from "./joint-scenarios.js";
+import { describeObservations } from "./observed-evidence.js";
 
 export { riskRefSchema } from "./joint-scenarios.js";
 
@@ -45,6 +46,8 @@ export class RiskAssessmentError extends Error {
 function deny(code: string): never {
 	throw new RiskAssessmentError(code);
 }
+/** The register, the policy and the scenarios, and up to 13 tables or documents of evidence. */
+const MAX_SOURCES = 16;
 const same = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
 const sameRef = (a: { id: string; revision: string }, b: { id: string; revision: string }) =>
 	a.id === b.id && a.revision === b.revision;
@@ -58,6 +61,7 @@ const parse = (text: string): unknown => {
 
 /** Current exact source truth. The executing review adapter rederives the same work before approval/save. */
 export class RiskAssessmentService {
+	private readonly readBound: BoundSourceReader;
 	constructor(private readonly options: RiskAssessmentOptions) {
 		if (
 			!Number.isSafeInteger(options.maxSourceAgeSeconds) ||
@@ -66,6 +70,12 @@ export class RiskAssessmentService {
 			[options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function")
 		)
 			deny("configuration");
+		this.readBound = createBoundSourceReader({
+			...options,
+			formats: ["json", "csv"],
+			scopes: ["risk:read", "source:read"],
+			refuse: (code) => new RiskAssessmentError(code),
+		});
 	}
 	private fresh(asOf: string) {
 		const now = (this.options.clock?.() ?? new Date()).getTime(),
@@ -79,8 +89,9 @@ export class RiskAssessmentService {
 			deny("task_unavailable");
 		const refs = [config.registerSourceRef, config.policySourceRef, config.scenariosSourceRef];
 		if (
-			task.inputs.length !== 3 ||
-			new Set(task.inputs.map((i) => i.id)).size !== 3 ||
+			task.inputs.length < 3 ||
+			task.inputs.length > MAX_SOURCES ||
+			new Set(task.inputs.map((i) => i.id)).size !== task.inputs.length ||
 			new Set(refs.map((r) => r.id)).size !== 3 ||
 			refs.some((r) => !task.inputs.some((i) => sameRef(i, r)))
 		)
@@ -94,56 +105,14 @@ export class RiskAssessmentService {
 		if (!same(config, await this.configuration())) deny("revision_mismatch");
 		if (signal?.aborted) deny("cancelled");
 	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<RiskAssessmentService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (
-			who.customerId !== config.task.scope.customerId ||
-			who.employeeId !== config.task.scope.employeeId ||
-			!who.scopes.includes("risk:read") ||
-			!who.scopes.includes("source:read")
-		)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(structuredClone(fetched.artifact), {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
-		});
-		if (source.kind !== "source-artifact" || source.format !== "json" || !same(source.artifact, reference))
-			deny("source_binding_mismatch");
-		if (
-			!(fetched.bytes instanceof Uint8Array) ||
-			fetched.bytes.byteLength > 8_000_000 ||
-			fetched.bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(fetched.bytes).digest("hex") !== source.evidence.hash.value
-		)
-			deny("source_binding_mismatch");
-		const bytes = Uint8Array.from(fetched.bytes),
-			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-		if (!(await this.options.contentGuard(text)) || !(await this.options.contentGuard(reviewJson(source))))
-			deny("unsafe_content");
-		this.fresh(source.evidence.asOf);
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes, text };
-	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
 		const ref = riskRefSchema.parse(reference),
 			config = await this.configuration();
 		if (!sameRef(ref, config.task)) deny("revision_mismatch");
-		const snapshots: Awaited<ReturnType<RiskAssessmentService["fetchBound"]>>[] = [];
+		const snapshots: BoundSource[] = [];
 		let size = 0;
 		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
+			const snapshot = await this.readBound(input, config.task, who, operation, signal);
 			if ((size += snapshot.bytes.byteLength) > 8_000_000) deny("source_limit");
 			snapshots.push(snapshot);
 		}
@@ -154,6 +123,12 @@ export class RiskAssessmentService {
 		if (new Set(scenarios.models.map((m) => m.modelRef.id)).size !== scenarios.models.length) deny("duplicate_model");
 		const parsed = scenarios.models.map((model) => parseJointRiskInputs(registerInput, policyInput, model));
 		const { register, policy } = parsed[0];
+		const required = [config.registerSourceRef, config.policySourceRef, config.scenariosSourceRef];
+		const evidence = snapshots.filter((s) => !required.some((ref) => sameRef(s.source.artifact, ref)));
+		// A risk may not rest on another revision of a source than the one that the reviewer sees.
+		for (const cited of register.entries.flatMap((entry) => entry.evidenceRefs))
+			if (evidence.some(({ source: { artifact } }) => artifact.id === cited.id && artifact.revision !== cited.revision))
+				deny("evidence_revision_mismatch");
 		if (
 			!snapshot(config.scenariosSourceRef).source.units.some(
 				(unit) =>
@@ -164,7 +139,7 @@ export class RiskAssessmentService {
 		)
 			deny("unit_mismatch");
 		await this.assertCurrent(config, signal);
-		return { config, snapshots, register, policy, models: parsed.map((p) => p.model) };
+		return { config, snapshots, evidence, register, policy, models: parsed.map((p) => p.model) };
 	}
 	private publicPacket(packet: Awaited<ReturnType<RiskAssessmentService["load"]>>) {
 		return {
@@ -204,8 +179,10 @@ export class RiskAssessmentService {
 						category: e.category,
 						evidenceState: e.evidenceState,
 						severity: e.severity,
+						evidenceRefs: e.evidenceRefs,
 					})),
 				},
+				observedEvidence: packet.evidence.map(({ source, text }) => describeObservations(source, text)),
 				policy: packet.policy,
 				models: packet.models.map((m) => ({
 					modelRef: m.modelRef,
@@ -242,7 +219,8 @@ export class RiskAssessmentService {
 		const workRevision = riskRefSchema.shape.revision.parse(revision),
 			packet = await this.load(reference, who, "export", signal);
 		const risk = this.calculation(packet, model),
-			evidenceIds = packet.snapshots.map((s) => s.source.evidence.id);
+			// The loss comes from the operator's three files alone. Observed events support the register, not a number.
+			evidenceIds = packet.snapshots.filter((s) => !packet.evidence.includes(s)).map((s) => s.source.evidence.id);
 		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
 		const assumptionId = `${risk.definition.modelRef.id}.basis`;
 		const blockers = riskBlockers(risk.coverage, packet.policy).map((message) => ({
@@ -298,7 +276,7 @@ export class RiskAssessmentService {
 			config = await this.configuration();
 		const input = config.task.inputs.find((i) => sameRef(i, ref));
 		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
+		const snapshot = await this.readBound(input, config.task, who, operation, signal);
 		await this.assertCurrent(config, signal);
 		this.fresh(snapshot.source.evidence.asOf);
 		return snapshot;

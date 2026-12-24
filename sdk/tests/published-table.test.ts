@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectTable, tableSelectionSchema } from "../src/public-table.js";
+import { collectTable, tableSelectionSchema } from "../src/published-table.js";
 
 /** Rows in the layout of ONRR's federal sales. The amounts are synthetic. */
 const SALES = `Calendar Year,State/Offshore Region,Commodity,Sales Volume,Sales Value,Notes
@@ -17,7 +17,7 @@ const selection = {
 };
 function table(texts: string[], change: object = {}) {
 	const collected = collectTable(tableSelectionSchema.parse({ ...selection, ...change }));
-	for (const text of texts) collected.read(Buffer.from(text));
+	for (const text of texts) collected.read(Buffer.from(text), "2026-10-10T00:00:00Z");
 	return collected.finish();
 }
 

@@ -66,6 +66,25 @@ requests a day, so **the importer itself has not fetched from EIA yet.** No econ
 
 To use one of these, see [import published data](../servers/econobot/docs/PUBLIC_DATA.md).
 
+## Hazards and incidents
+
+Used by the Risk Analyst. The Drilling Engineer, Infrastructure Planner and Legal Analyst can use them later. Read on
+24 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/) | Time, place, depth and magnitude of earthquakes worldwide. Old events are corrected | CSV or GeoJSON for any area and time, no key. At most 20,000 events in one answer | [US public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits), except third-party material | **Now** |
+| [NOAA storm events](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/) | Hail, wind, floods and tornadoes by county, with injuries and damage | One gzip CSV for each year, republished several times a year under a new name | Not confirmed | Next. It needs a reader for gzip. In 2025, all 88 events of Weld County, Colorado, had a blank or zero damage: a blank is not "no damage" |
+| [BSEE offshore incidents](https://www.bsee.gov/stats-facts/offshore-incident-statistics) | Injuries, fires, spills, collisions and lost well control offshore, since 1956 | One Excel file for most years since 2013, PDF before. The page says that totals may change | Not confirmed | Later. The sheet of 2024 is 321 MB when unpacked |
+| [Colorado spills, ECMC](https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents) | Reported spills and releases, monthly | A download behind a disclaimer that a person has to accept | Not confirmed. The page refuses automated reading; this comes from a search summary | Next. Somebody has to read and accept the disclaimer first |
+| [PHMSA pipeline incidents](https://catalog.data.gov/dataset/pipeline-incident-flagged-files) | Pipeline incidents with cause and cost | Zipped tables | US public domain, says the data.gov catalog | Next. PHMSA's own site refuses automated reading, so no file was tried |
+| [OSHA severe injuries](https://www.osha.gov/severeinjury) | Amputations and hospital stays by industry since 2015, in states under federal OSHA only | Not confirmed | Not confirmed. The page refuses automated reading | Later |
+
+**Live check on 24 December 2026:** `risk-analysis` fetched the earthquakes of magnitude 2 and above within 100 km of
+Greeley, Colorado, since 2014: 19 events, the same as a second program. No risk professional has judged them.
+
+To use one of these, see [import past events](../servers/risk-analysis/docs/PUBLIC_DATA.md).
+
 ## Wells, geology and maps
 
 Used by the Geologist. Read on 22 December 2026, unless the last column says otherwise.

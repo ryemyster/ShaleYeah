@@ -290,7 +290,12 @@ def inspected_current(preview, observed):
                 != source["evidence"]["hash"]["value"]
             ):
                 raise ValueError
-        documents = [json.loads(item["text"]) for item in packet["sources"]]
+        # Tables of past events support the register. They hold none of the graded numbers.
+        documents = [
+            json.loads(item["text"])
+            for item in packet["sources"]
+            if indexed[item["artifact"]["evidence"]["id"]]["format"] == "json"
+        ]
         register = next(doc for doc in documents if "entries" in doc)
         risk_policy = next(doc for doc in documents if "policyRef" in doc)
         scenarios = next(doc for doc in documents if "models" in doc)

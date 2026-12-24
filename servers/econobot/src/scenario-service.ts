@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
-import { type ArtifactRef, validateContract, validateSourceContract } from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+import { validateContract } from "@shaleyeah/contracts";
+import { type BoundSource, type BoundSourceReader, createBoundSourceReader, reviewJson } from "@shaleyeah/sdk";
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import { calculateCashFlows, cashFlowInputSchema } from "./cash-flow.js";
@@ -114,6 +114,7 @@ function npvDifferences(
 
 /** Source/assumption mapping only. All numerical work uses the qualified cash-flow calculator. */
 export class EconomicScenarioService {
+	private readonly readBound: BoundSourceReader;
 	constructor(private readonly options: EconomicScenarioOptions) {
 		if (
 			!Number.isSafeInteger(options.maxPriceAgeSeconds) ||
@@ -127,6 +128,12 @@ export class EconomicScenarioService {
 			typeof options.fetchSource !== "function"
 		)
 			deny("configuration");
+		this.readBound = createBoundSourceReader({
+			...options,
+			formats: ["csv"],
+			scopes: [],
+			refuse: (code) => new EconomicScenarioError(code),
+		});
 	}
 	private async configuration() {
 		const config = configurationSchema.parse(await this.options.current());
@@ -148,43 +155,6 @@ export class EconomicScenarioService {
 			}
 		return { ...config, task };
 	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<EconomicScenarioService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (who.customerId !== config.task.scope.customerId || who.employeeId !== config.task.scope.employeeId)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(fetched.artifact, {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
-		});
-		if (source.kind !== "source-artifact" || source.format !== "csv" || !same(source.artifact, reference))
-			deny("source_binding_mismatch");
-		if (
-			!(fetched.bytes instanceof Uint8Array) ||
-			fetched.bytes.byteLength > 8_000_000 ||
-			fetched.bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(fetched.bytes).digest("hex") !== source.evidence.hash.value
-		)
-			deny("source_binding_mismatch");
-		const age = (this.options.clock?.() ?? new Date()).getTime() - Date.parse(source.evidence.asOf);
-		if (age < 0 || age > this.options.maxSourceAgeSeconds * 1000) deny("stale_source");
-		const text = new TextDecoder("utf-8", { fatal: true }).decode(fetched.bytes);
-		if (!(await this.options.contentGuard(text)) || !(await this.options.contentGuard(reviewJson(source))))
-			deny("unsafe_content");
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes: fetched.bytes, text };
-	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
 		if (signal?.aborted) deny("cancelled");
 		const ref = economicRefSchema.parse(reference),
@@ -192,10 +162,10 @@ export class EconomicScenarioService {
 		if (ref.id !== config.task.id || ref.revision !== config.task.revision) deny("revision_mismatch");
 		if (who.customerId !== config.task.scope.customerId || who.employeeId !== config.task.scope.employeeId)
 			deny("access_denied");
-		const snapshots: Awaited<ReturnType<EconomicScenarioService["fetchBound"]>>[] = [];
+		const snapshots: BoundSource[] = [];
 		let totalBytes = 0;
 		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
+			const snapshot = await this.readBound(input, config.task, who, operation, signal);
 			totalBytes += snapshot.bytes.byteLength;
 			if (totalBytes > 8_000_000) deny("source_limit");
 			snapshots.push(snapshot);
@@ -287,7 +257,7 @@ export class EconomicScenarioService {
 			deny("invalid_pagination");
 		const input = config.task.inputs.find((item) => sameRef(item, ref));
 		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, "read", signal);
+		const snapshot = await this.readBound(input, config.task, who, "read", signal);
 		if (!same(config, await this.configuration())) deny("revision_mismatch");
 		return {
 			sourceArtifact: snapshot.source,
@@ -301,7 +271,7 @@ export class EconomicScenarioService {
 			config = await this.configuration();
 		const input = config.task.inputs.find((item) => sameRef(item, ref));
 		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
+		const snapshot = await this.readBound(input, config.task, who, operation, signal);
 		if (!same(config, await this.configuration())) deny("revision_mismatch");
 		return { sourceArtifact: snapshot.source, operation };
 	}
@@ -309,7 +279,7 @@ export class EconomicScenarioService {
 		const config = await this.configuration(),
 			input = config.task.inputs.find((item) => item.id === id);
 		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, "export", signal);
+		const snapshot = await this.readBound(input, config.task, who, "export", signal);
 		if (!same(config, await this.configuration())) deny("revision_mismatch");
 		return {
 			artifact: {

@@ -204,3 +204,18 @@ test("a read by someone else, or without the role's scope, is refused before the
 		},
 	);
 });
+
+test("a table of past events is read through the same runtime, next to the three operator files", async () => {
+	const f = await localBindingFixture({ observed: true });
+	const binding = await loadRiskBinding(f.file, { clock: f.clock });
+	try {
+		const inputs = await binding.service.inspect(ref, binding.localPrincipal);
+		assert.equal(inputs.sourceArtifacts.length, 4);
+		assert.equal(inputs.observedEvidence.length, 1);
+		await fs.appendFile(path.join(f.inputs, "seismicity.csv"), "\n");
+		await assert.rejects(binding.service.inspect(ref, binding.localPrincipal), { code: "revision_mismatch" });
+	} finally {
+		binding.close();
+		await f.close();
+	}
+});

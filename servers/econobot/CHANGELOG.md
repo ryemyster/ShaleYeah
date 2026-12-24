@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #875: the import of a published CSV table comes from the SDK. Nothing changes for operators.
+
 - #874: the private binding is opened by `openLocalBinding` of the SDK. Nothing changes for operators.
 
 - #1118: the architecture page describes the import of published data. No behavior changes.

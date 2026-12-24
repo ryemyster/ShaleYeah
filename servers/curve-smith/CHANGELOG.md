@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #875: the check that an input is exactly the named source comes from the SDK. Nothing changes for operators.
+
 - #874: the private binding is opened by `openLocalBinding` of the SDK. Nothing changes for operators. The type `ForecastSource` is gone; it was the same as `FetchedSource` of the connectors.
 
 - #1117: the architecture page describes the decline fit, monthly volumes and the import of published production. No behavior changes.

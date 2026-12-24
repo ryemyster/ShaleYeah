@@ -1,5 +1,6 @@
 export * from "./autonomy.js";
 export * from "./autonomy-options.js";
+export * from "./bound-source.js";
 export * from "./credentials.js";
 export * from "./employee-review.js";
 export * from "./employee-tools.js";
@@ -12,6 +13,7 @@ export * from "./mcp-events.js";
 export * from "./mcp-server.js";
 export * from "./model-provider.js";
 export * from "./private-json.js";
+export * from "./published-table.js";
 export * from "./qualification.js";
 export * from "./review-command.js";
 export * from "./scorecard-gate.js";
