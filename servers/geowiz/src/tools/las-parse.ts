@@ -1,9 +1,5 @@
-#!/usr/bin/env tsx
+/** Reads a LAS well log strictly: its header, curves and depth index. A file that breaks a rule is refused. */
 import { createHash } from "node:crypto";
-/**
- * Enhanced LAS file parser for SHALE YEAH geological analysis
- * Extracts curve data, metadata, and validates depth intervals
- */
 import fs from "node:fs";
 
 interface LASCurve {
@@ -270,64 +266,6 @@ function parseLASFile(filePath: string): LASData {
 		field: well.FLD?.value,
 		location: well.LOC?.value,
 	};
-}
-
-// CLI usage
-const main = () => {
-	const filePath = process.argv[2];
-	const options = process.argv.slice(3);
-
-	if (!filePath) {
-		console.error("Usage: las-parse <file.las> [--json|--summary]");
-		console.error("Options:");
-		console.error("  --json     Output full JSON data including curve arrays");
-		console.error("  --summary  Output metadata summary only (default)");
-		process.exit(1);
-	}
-
-	if (!fs.existsSync(filePath)) {
-		console.error(`File not found: ${filePath}`);
-		process.exit(1);
-	}
-
-	try {
-		const lasData = parseLASFile(filePath);
-
-		if (options.includes("--json")) {
-			// Full JSON output with curve data
-			console.log(JSON.stringify(lasData, null, 2));
-		} else {
-			// Summary output (default)
-			const summary = {
-				version: lasData.version,
-				well_name: lasData.well_name,
-				depth_unit: lasData.depth_unit,
-				depth_range: `${lasData.depth_start}-${lasData.depth_stop}${lasData.depth_unit}`,
-				depth_step: lasData.depth_step,
-				rows: lasData.rows,
-				curves: lasData.curves.map((c) => ({
-					name: c.name,
-					unit: c.unit,
-					description: c.description,
-					valid_points: c.data.filter((v) => !Number.isNaN(v)).length,
-					null_points: c.data.filter((v) => Number.isNaN(v)).length,
-				})),
-				company: lasData.company,
-				field: lasData.field,
-				location: lasData.location,
-			};
-
-			console.log(JSON.stringify(summary, null, 2));
-		}
-	} catch (error) {
-		console.error(`Error parsing LAS file: ${error}`);
-		process.exit(1);
-	}
-};
-
-// ESM compatible check
-if (import.meta.url === `file://${process.argv[1]}`) {
-	main();
 }
 
 export { type LASCurve, type LASData, parseLASFile };

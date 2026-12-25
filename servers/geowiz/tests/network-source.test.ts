@@ -15,8 +15,9 @@ import { type TestContext, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { credentialResolverFromConfig } from "@shaleyeah/sdk";
+import { loadGeologyBinding } from "../src/configuration.js";
 import { GeowizServer } from "../src/index.js";
-import { createFileSourceAudit, loadSourceBinding } from "../src/source-config.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const sample = fileURLToPath(new URL("sample-files/sample.las", import.meta.url));
@@ -76,10 +77,10 @@ test("the Geologist's quality review reads a LAS file from object storage with p
 	};
 	await fs.writeFile(inside("key"), `${objectKey}\n`, { mode: 0o600 });
 	await fs.writeFile(inside("credentials.json"), JSON.stringify({ version: "0.1.0" }), { mode: 0o600 });
-	await fs.writeFile(inside("sources.json"), JSON.stringify(config), { mode: 0o600 });
+	const local = localBindingFixture(config);
+	t.after(local.close);
 	const credentials = await credentialResolverFromConfig(inside("credentials.json"));
-	const audit = createFileSourceAudit(inside("audit.jsonl"));
-	const { runtime } = await loadSourceBinding(inside("sources.json"), audit, credentials);
+	const binding = await loadGeologyBinding(local.file, { credentials });
 
 	const accessToken = randomBytes(32).toString("base64url");
 	const policy = {
@@ -99,7 +100,7 @@ test("the Geologist's quality review reads a LAS file from object storage with p
 	};
 	const port = process.env.PORT;
 	process.env.PORT = "0";
-	const server = new GeowizServer({ dataPath: directory, sourceRuntime: runtime, http: { access } });
+	const server = new GeowizServer({ dataPath: directory, service: binding.service, http: { access } });
 	if (port === undefined) delete process.env.PORT;
 	else process.env.PORT = port;
 	const client = new Client(
@@ -114,8 +115,7 @@ test("the Geologist's quality review reads a LAS file from object storage with p
 	const headers = { Authorization: `Bearer ${accessToken}` };
 	const url = new URL(`http://127.0.0.1:${server.httpPort()}/mcp`);
 	await client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers } }));
-	const review = (filePath: string) =>
-		client.callTool({ name: "assess_quality", arguments: { filePath, dataType: "las" } });
+	const review = (filePath: string) => client.callTool({ name: "assess_quality", arguments: { filePath } });
 
 	const result = await review(shared.sources[0].evidence.id);
 	assert.notEqual(result.isError, true, JSON.stringify(result.content));
@@ -130,6 +130,6 @@ test("the Geologist's quality review reads a LAS file from object storage with p
 	assert.equal((await review("s3://data-room/private/other.las")).isError, true);
 	assert.equal(store.seen.length, 1, "a location that is not configured is never requested");
 	assert.match(store.seen[0], /^\/data-room\/wells\/sample\.las AWS4-HMAC-SHA256 Credential=FIXTUREKEY\//);
-	const shown = JSON.stringify(result) + (await fs.readFile(inside("audit.jsonl"), "utf8"));
+	const shown = JSON.stringify(result) + JSON.stringify(local.events());
 	for (const secret of [objectKey, locator, store.endpoint, "FIXTUREKEY"]) assert.ok(!shown.includes(secret), secret);
 });

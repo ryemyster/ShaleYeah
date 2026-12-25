@@ -259,16 +259,11 @@ credentials/references before emission.
 
 ## Start the two processes
 
-Complete [MCP access setup](../servers/geowiz/docs/HTTP_ACCESS.md) first. For
-formation synthesis, the operator must add `get_model_profile` and
-`analyze_formation` to the tool policy and grant their explicit scopes. Match
-the policy customer/employee with the synthesis profile. The sample quality
-policy grants neither operation. Model setup does not grant save permission.
+Complete [MCP access setup](../servers/geowiz/docs/HTTP_ACCESS.md) first. The customer and employee of the synthesis
+profile have to be the ones of Geowiz's task. Model setup does not grant save permission.
 
-Add `modelConfigFile` with the absolute `models.json` path to Geowiz's private
-HTTP access JSON, then use its `pnpm start:http` launcher. For a stdio child,
-set `GEOWIZ_MODEL_CONFIG_FILE` to that file and use `pnpm start`. Startup and
-deterministic tools work without a model key; synthesis requires one.
+Set `GEOWIZ_MODEL_CONFIG_FILE` to the absolute `models.json` path, for `pnpm start:http` and for a stdio child with
+`pnpm start`. Startup and deterministic tools work without a model key; synthesis requires one.
 
 From `agents/geologist`:
 

@@ -46,7 +46,6 @@ that one path:
 src/tools/
   las-parse.ts    # strict LAS 1.2 and 2.0 parser; rejects malformed files with a line number
   las-review.ts   # per-curve observations, supplied density assumptions, review status
-  curve-qc.ts     # curve statistics; error metrics only against an explicit reference
 ```
 
 Before any of these run, the connector runtime has already checked the source

@@ -7,7 +7,6 @@ from typing import Literal, NotRequired, TypedDict
 
 class QualityFacts(TypedDict):
     fixture: Literal["compatible-external-mcp"]
-    dataType: Literal["las"]
     sourceSha256: str
     byteLength: int
     empty: bool
@@ -19,11 +18,10 @@ class QualityResult(TypedDict):
     analysis: QualityFacts
 
 
-def quality_result(settings, file_path, data_type) -> QualityResult:
+def quality_result(settings, file_path) -> QualityResult:
     file = Path(file_path)
     if (
         settings.get("current") is not True
-        or data_type != "las"
         or file.is_symlink()
         or file.resolve() != Path(settings["sourceFile"]).resolve()
         or file.stat().st_size > 1_048_576
@@ -38,7 +36,6 @@ def quality_result(settings, file_path, data_type) -> QualityResult:
         "success": True,
         "analysis": {
             "fixture": "compatible-external-mcp",
-            "dataType": data_type,
             "sourceSha256": digest,
             "byteLength": len(content),
             "empty": not bool(content),

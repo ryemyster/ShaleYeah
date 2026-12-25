@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- #1166, breaking: one private file, `GEOWIZ_CONFIG_FILE`, holds the task, its sources and the review, opened by the shared `openLocalBinding`.
+  - It replaces `GEOWIZ_SOURCE_CONFIG_FILE`, `GEOWIZ_SOURCE_AUDIT_FILE` and `GEOWIZ_REVIEW_CONFIG_FILE`. The launcher's settings name it as `geologyConfigFile`, and the model and credential files are set as `GEOWIZ_MODEL_CONFIG_FILE` and `GEOWIZ_CREDENTIAL_CONFIG_FILE`. `docs/DATA_SOURCES.md` says how to move. Only sources that the task names are read.
+  - New: `draft_finding` writes the work for a finding, and `get_context_source_metadata` confirms the rights to a source. The review writes the work again and refuses any other. Packets have version `geowiz-review-0.2.0`; open reviews of 0.1.0 have to be submitted again.
+  - A finding holds `assumptions` and `uncertainty` instead of free `metadata`, and the type `document` is gone, because Geowiz reads none.
+  - Removed inputs without effect: `outputPath`, `format` of `process_well_logs`, `dataType` and `thresholds.accuracy` of `assess_quality`. The last one failed every log. They are refused now.
+  - The tools find a source by its `id`, by its `uri` in the task, or by its configured place. Anything else is `source_not_supplied`; before, it was `access_denied`.
+  - A refusal of a review tool names its code under `blocker`, as in the other servers.
+  - `examples/review.mjs` signs in to a data room too. Before, it could not read such a source again.
+  - Removed: `src/tools/curve-qc.ts` and the command line of the parser, which only their tests used, and four empty folders that every start created.
+
 - #1116: the documents say that Geowiz keeps no HTTP sessions, and what it reads besides well logs. No behavior changes.
 
 - #862: read the approval policy settings with the shared `autonomyConfigSchema` and `createAutonomyOptions`. The configuration is unchanged.

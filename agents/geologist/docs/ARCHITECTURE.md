@@ -11,7 +11,7 @@
 | `pyproject.toml` | Python ADK dependencies |
 | `app/agent.py` | Instruction, tools and the `EmployeeRole` declaration. The installed employee runtime adds the model, limits, events and context |
 | `app/geowiz_mcp.py` | Geowiz role mappings/configuration using installed `shaleyeah-mcp-client` |
-| `app/working_context.py` | Role-local SQLite catalog, canonical records, dependency invalidation and bounded selection |
+| `app/skills/` | The procedures, each loaded only when a task needs it |
 | `app/context_runtime.py` | Binds the role to the installed runtime, which owns sessions and the current-source dispatch gate |
 | `app/service.py` | Starts the role with the shared service launcher |
 | `tests/` | pytest shape/result-boundary tests plus ADK eval dataset/config |
@@ -48,12 +48,11 @@ ADK runner / agents-cli
   v
 app/agent.py
   |
-  |-- geowiz_backend_status()
-  |-- plan_geowiz_tool_call()
   |-- analyze_geowiz_formation()
   |-- assess_geowiz_quality()
   |-- process_geowiz_well_logs()
   |-- review_geowiz_dataset()
+  |-- draft_geowiz_finding()
   |-- prepare_geowiz_review()
   |-- get_geowiz_review_status()
   |-- save_geowiz_finding() with ADK confirmation
@@ -77,13 +76,17 @@ servers/geowiz
 | `assess_quality` | `assess_geowiz_quality` |
 | `process_well_logs` | `process_geowiz_well_logs` |
 | `review_dataset` | `review_geowiz_dataset` |
+| `draft_finding` | `draft_geowiz_finding`, and the first step of `prepare_geowiz_review` |
 | `prepare_review` | `prepare_geowiz_review` |
 | `get_review_status` | `get_geowiz_review_status` |
 | `save_finding` | `save_geowiz_finding` with `FunctionTool(..., require_confirmation=True)` |
 
-Only tools with a working Geowiz path are wrapped. `plan_geowiz_tool_call` reports file
-types without a reviewed reader, such as documents and ARIES, as
-`unsupported_capability`.
+Every tool reaches Geowiz. A file type without a reviewed reader, such as a document, is refused there with
+`unsupported_capability`. The service also calls `get_context_source_metadata`, to load the sources that a task names
+before a model is asked.
+
+To submit, the model gives only the words of a finding. The shared `draft_submitter` fetches the work that Geowiz writes
+for them, adds the context of the turn and submits both.
 
 ## MCP result boundary
 
@@ -93,8 +96,8 @@ arguments against the selected advertised input schema. Successful structured
 results are validated against any advertised output schema using JSON Schema
 validation. The installed MCP client also performs output-schema checks.
 
-The wrapper returns backend/tool identifiers, original `content`,
-`structuredContent` and `isError`. Structured-only success is retained. JSON
+The model gets `structuredContent` and `isError`. The same data as text is dropped from a success, because it
+only costs tokens; the text of a failure stays. JSON
 compatibility text must match structured evidence; conflicts or schema failures
 raise a runtime error rather than return valid work. Error results retain their
 native details and are separate from the successful output schema.
@@ -106,7 +109,7 @@ preserves factory envelopes instead of adding the former extra outer `data`.
 An invocation may return partial/draft output; this wrapper does not mark a
 business task completed, approve a finding or promote employee memory.
 
-The role's `test_mcp_result_contract.py` checks tool mapping and genuine failure
+The role's `test_role_tools.py` checks tool mapping and genuine failure
 passthrough. Shared conformance tests cover schemas, errors and discovery.
 Credentials resolve from a dedicated private file before connection; validated
 destinations exclude URL credentials/query strings, redirects and ambient proxy
@@ -185,7 +188,7 @@ See [configuration and offline qualification](../../../docs/model-providers.md).
 
 ## Correlated observations
 
-`app/employee_events.py` provides host hooks and installed native ADK callbacks.
+The shared `shaleyeah_employee.events` provides host hooks and native ADK callbacks.
 `app/geowiz_mcp.py` forwards the bound emitter to the installed client; eval export
 stays in `app/eval_adapter.py`. The employee remains **Stand-alone Agent with
 Progressive Disclosure (Skills)** with its existing model budget and save gate.
@@ -212,7 +215,5 @@ preserves original expiry and current deletion markers. The adapter has a single
 native writer, owned private files and explicit expiry purge. Business schemas
 remain independent of the framework; no warehouse or coordinator is introduced.
 
-The context, provider, event, native runner and protected-review files are thin
-Geologist facades over the installed shared employee helpers. The Geologist
-factory and domain tool mappings remain in this package; the stored namespace
-and reference review behavior are preserved. No other employee is imported.
+Context, models, events and the native runner are the shared `shaleyeah_employee` package. This package holds the
+instruction, the skills, the tool mappings and the evaluation. No other employee is imported.

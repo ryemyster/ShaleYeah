@@ -32,7 +32,12 @@ async function connect(t: Parameters<typeof connectedServer>[0], file: string) {
 		config.sources[0].format = "csv";
 		config.sources[0].units = [{ field: "DEPT", unit: "FT", origin: "operator-declared" }];
 	}
-	return connectedServer(t, config, standardFormats, ["process_well_logs", "assess_quality", ...REMOVED_TOOLS]);
+	return connectedServer(t, config, standardFormats, [
+		"analyze_formation",
+		"process_well_logs",
+		"assess_quality",
+		...REMOVED_TOOLS,
+	]);
 }
 
 async function workspace(t: { after: (fn: () => Promise<void>) => void }) {
@@ -51,15 +56,6 @@ test("Geowiz lists no tool whose only behavior is to refuse, and no unsupported 
 	for (const removed of REMOVED_TOOLS) assert.ok(!names.includes(removed), removed);
 	for (const supported of ["analyze_formation", "process_well_logs", "assess_quality"])
 		assert.ok(names.includes(supported), supported);
-
-	const schema = (name: string, field: string) =>
-		(
-			tools.find((tool) => tool.name === name)?.inputSchema.properties as
-				| Record<string, { enum?: string[] }>
-				| undefined
-		)?.[field];
-	assert.deepEqual(schema("process_well_logs", "format").enum, ["auto", "las"]);
-	assert.deepEqual(schema("assess_quality", "dataType").enum, ["las"]);
 });
 
 test("a non-LAS source returns unsupported_capability and never demo data", async (t) => {
@@ -68,8 +64,8 @@ test("a non-LAS source returns unsupported_capability and never demo data", asyn
 	await fs.writeFile(input, "DEPT,GR\n1000,50\n1000.5,52\n");
 	const { client, sourceEvents } = await connect(t, input);
 	for (const [name, args] of [
-		["process_well_logs", { filePath: input, format: "auto" }],
-		["assess_quality", { filePath: input, dataType: "las" }],
+		["process_well_logs", { filePath: input }],
+		["assess_quality", { filePath: input }],
 	] as const) {
 		const result = await client.callTool({ name, arguments: args });
 		assert.equal(result.isError, true, name);
@@ -108,15 +104,18 @@ test("no tool offers or silently accepts an input that it does not use", async (
 	await fs.copyFile(new URL("sample-files/sample.las", import.meta.url), input);
 	const { client, sourceEvents } = await connect(t, input);
 	const { tools } = await client.listTools();
-	// Until #1039 these did nothing, and a name came back as a match of 1.0 that nobody had compared.
+	// Until #1039 a name came back as a match of 1.0 that nobody had compared. Until #1166 a path to write to was
+	// always refused, a format could only be LAS, and an accuracy threshold failed every log.
+	const names = { formationName: "Wolfcamp", wellName: "Another well", wellId: "w1", matchThreshold: 0.8 };
 	const unused = {
-		analyze_formation: { analysisType: "basic", formationName: "Wolfcamp", formationId: "f1", matchThreshold: 0.8 },
-		process_well_logs: { qualityAssessment: true, wellName: "Another well", wellId: "w1", matchThreshold: 0.8 },
+		analyze_formation: { ...names, analysisType: "basic", outputPath: "/tmp/unapproved.json" },
+		process_well_logs: { ...names, qualityAssessment: true, format: "las", outputPath: "/tmp/unapproved.json" },
+		assess_quality: { dataType: "las", thresholds: { completeness: 0.8, accuracy: 0.85 } },
 	};
 	for (const [name, inputs] of Object.entries(unused)) {
 		const offered = Object.keys(tools.find((tool) => tool.name === name)?.inputSchema.properties ?? {});
 		for (const [field, value] of Object.entries(inputs)) {
-			assert.ok(!offered.includes(field), `${name} offers ${field}`);
+			if (field !== "thresholds") assert.ok(!offered.includes(field), `${name} offers ${field}`);
 			const refused = await client.callTool({ name, arguments: { filePath: input, [field]: value } }).then(
 				(result) => result.isError,
 				() => true,

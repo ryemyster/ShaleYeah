@@ -7,20 +7,12 @@ from secrets import token_urlsafe
 import httpx
 import httpx2
 import pytest
+from shaleyeah_employee.context import ContextError
+from shaleyeah_employee.models import native_adapter
 from test_model_provider import configuration
 from test_working_context import SCOPE, opened, policy, seeded
 
-from app.agent import geowiz_backend_status
 from app.context_runtime import GeologistRuntime
-from app.model_provider import native_adapter
-from app.working_context import ContextError
-
-
-def test_status_exposes_the_private_draft_and_human_review_boundary():
-    status = geowiz_backend_status()
-    assert status["reviewBoundary"]["privateDrafts"] == "current-grants-required"
-    assert status["reviewBoundary"]["sharedKnowledge"] == "authenticated-human-review-required"
-    assert status["reviewBoundary"]["protectedActions"] == "executing-backend-authority-required"
 
 
 def model_config(provider):

@@ -8,12 +8,7 @@ from types import SimpleNamespace
 import pytest
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
-from shaleyeah_mcp import MCPClientError
-from test_model_provider import configuration, profile, request
-
-from app import geowiz_mcp
-from app.agent import create_geologist_agent
-from app.model_provider import (
+from shaleyeah_employee.models import (
     ConfiguredModel,
     ModelProviderError,
     begin_model_budget,
@@ -22,6 +17,7 @@ from app.model_provider import (
     read_private_config,
     resolve_file_credential,
 )
+from test_model_provider import configuration, profile, request
 
 
 def test_owned_private_configuration_is_bounded_and_not_a_key_container(tmp_path):
@@ -57,7 +53,7 @@ async def test_file_resolver_does_not_use_ambient_keys_or_other_secret_adapters(
             await resolve_file_credential(profile()["owner"], reference, "agent")
 
 
-def test_model_budget_is_per_invocation_and_factory_preserves_planning_tools():
+def test_model_budget_is_per_invocation():
     context = SimpleNamespace(state={})
     begin_model_budget(context)
     enforce_model_budget(profile(), context, request())
@@ -66,30 +62,6 @@ def test_model_budget_is_per_invocation_and_factory_preserves_planning_tools():
         enforce_model_budget(profile(), context, request())
     begin_model_budget(context)
     enforce_model_budget(profile(), context, request())
-    agent = create_geologist_agent(configuration(), resolve_credential=lambda *_: asyncio.sleep(0, result=token_urlsafe(32)))
-    status = agent.tools[0]()
-    plan = agent.tools[1]("Fixture", "fixture.las")
-    assert status["independentBackend"] is True
-    assert plan["toolName"] == "assess_quality"
-    assert geowiz_mcp._BINDING.get() is None
-
-
-@pytest.mark.asyncio
-async def test_backend_profile_mismatch_stops_before_model_tool_dispatch(monkeypatch):
-    calls = []
-
-    async def installed(_settings, name, _values):
-        calls.append(name)
-        return {"structuredContent": {"success": True, "analysis": {"provider": "anthropic"}}, "isError": False}
-
-    monkeypatch.setattr(geowiz_mcp, "call_tool", installed)
-    with pytest.raises(MCPClientError):
-        await geowiz_mcp.analyze_geowiz_formation("fixture.las")
-    bound = geowiz_mcp.bind_backend(geowiz_mcp.analyze_geowiz_formation, geowiz_mcp._backend_config(), {"provider": "gemini"})
-    with pytest.raises(MCPClientError):
-        await bound("fixture.las")
-    assert calls == ["get_model_profile"]
-    assert geowiz_mcp._BINDING.get() is None
 
 
 @pytest.mark.asyncio

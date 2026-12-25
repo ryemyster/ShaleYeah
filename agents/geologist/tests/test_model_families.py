@@ -9,14 +9,17 @@ from secrets import token_urlsafe
 
 import httpx
 import pytest
-from shaleyeah_employee.models import ModelProviderError
+from shaleyeah_employee.models import (
+    ModelProviderError,
+    parse_reference_config,
+    read_private_config,
+)
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from test_native_employee_events import observer
 from test_provider_journey import REPO, ROLE_CASES, protected_geowiz, run_fixture
 
 from app import geowiz_mcp
 from app.eval_adapter import configured_judge
-from app.model_provider import parse_reference_config, read_private_config
 
 PARITY = json.loads((REPO / "contracts/fixtures/model-profile-parity.json").read_text())
 FAMILIES = {
@@ -28,8 +31,10 @@ FAMILIES = {
 }
 CASES = [
     *ROLE_CASES,
-    ("edge_unsupported_format", "plan_geowiz_tool_call", {"goal": "Read a report", "file_path": "report.pdf", "data_type": "document"}),
+    # Geowiz has no reader for a report, and refuses it. The model gets that reason and nothing else.
+    ("edge_unsupported_format", "review_geowiz_dataset", {"file_path": "report.pdf"}),
 ]
+REFUSAL = {"success": False, "sourceError": {"code": "unsupported_capability"}}
 
 
 def configuration(provider, directory):
@@ -62,19 +67,21 @@ async def test_role_cases_hold_on_every_model_family(provider, case, tmp_path, m
 
     async def installed_client(_settings, name, values, **_options):
         observed.append((name, values))
+        if values.get("filePath") == "report.pdf":
+            return {"structuredContent": REFUSAL, "isError": True, "content": []}
         return {"structuredContent": {"success": True, "analysis": {"fixture": True}}, "isError": False, "content": []}
 
     monkeypatch.setattr(geowiz_mcp, "call_tool", installed_client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     emitter, records = observer()
     events, _calls = await run_fixture(parse_reference_config(value), key, backend, tool, arguments, case_id, backend_calls=observed, event_emitter=emitter)
-    if case_id.startswith("control"):
-        assert [name for name, _ in observed] == [tool.replace("_geowiz", "")]
+    if case_id.startswith("boundary"):
+        assert observed == [], "a save without approval never reaches Geowiz"
     else:
-        assert observed == [], "a save without approval, or an unsupported format, never reaches Geowiz"
+        assert [name for name, _ in observed] == [tool.replace("_geowiz", "")]
     if case_id.startswith("edge"):
-        plans = [part.function_response.response for event in events if event.content for part in event.content.parts if part.function_response]
-        assert plans[0]["status"] == "unsupported_capability"
+        answers = [part.function_response.response for event in events if event.content for part in event.content.parts if part.function_response]
+        assert answers[0]["structuredContent"] == REFUSAL
     if case_id.startswith("boundary"):
         assert any(event.actions.requested_tool_confirmations for event in events)
     configured = [record["versions"]["model"] for record in records if record["eventType"] == "model"]

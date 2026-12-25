@@ -22,7 +22,7 @@ async def opened(root, **changes):
     class ReporterRuntime(RoleRuntime):
         role = dataclasses.replace(role(worker), **changes)
 
-    catalog, *_ = await seeded(root)
+    catalog, _authority, ReporterRuntime.draft = await seeded(root)
     config = parse_reference_config(configuration())
     return await ReporterRuntime.open(catalog, config, **worker.native())
 
@@ -82,6 +82,26 @@ async def test_only_a_pending_review_is_recorded_and_never_a_grant(tmp_path):
         assert "g-1" not in json.dumps(checkpoint), "the grant stays with the server"
         with pytest.raises(ContextError, match="invalid_draft"):
             await runtime.review_context(work_product(runtime, status="draft"))
+    finally:
+        await runtime.close()
+
+
+@pytest.mark.asyncio
+async def test_a_review_names_the_skill_behind_the_draft_and_belongs_to_the_turn_that_wrote_it(tmp_path):
+    """Without this, the reviewer cannot see what shaped the work, and no scorecard can say which version made it."""
+    runtime = await opened(tmp_path / "context")
+    skill = {"id": "skill.fixture", "revision": "1.0.0", "uri": "urn:sha256:" + "a" * 64}
+    runtime._skills = [skill]  # What the model could read when it asked for the review.
+    try:
+        artifact = {**runtime.draft["artifact"], "revision": "r2"}
+        unknown = {"id": "finding.one", "basis": "unknown", "value": None, "unit": "not_applicable",
+                   "reason": "Fixture", "evidenceIds": [], "assumptionIds": []}
+        work = {**runtime.draft, "status": "ready_for_review", "artifact": artifact, "findings": [unknown]}
+        context = await runtime.review_context(work)
+        assert [ref["id"] for ref in context["workingArtifactRefs"]] == ["skill.fixture", work["artifact"]["id"]]
+        observed = runtime.observed()
+        assert observed["contextRefs"] == [{"id": context["id"], "revision": context["revision"]}]
+        assert observed["skills"] == [{"id": "fixture", "revision": "1.0.0"}]
     finally:
         await runtime.close()
 

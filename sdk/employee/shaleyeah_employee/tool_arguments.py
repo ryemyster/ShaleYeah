@@ -19,10 +19,14 @@ def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
     """The argument as `kind`, a model or a list of models. Or an answer for the model that says which fields are
     wrong, so that it can correct them.
 
-    ADK converts such an argument too, but hands it over unchecked when something in it does not fit.
+    ADK converts such an argument too, but hands it over unchecked when something in it does not fit. A small model
+    may write the whole object as JSON text; that is read too, and checked in the same way.
     """
     try:
-        return TypeAdapter(kind).validate_python(_plain(value)), None
+        wanted = TypeAdapter(kind)
+        if isinstance(value, str):
+            return wanted.validate_json(value), None
+        return wanted.validate_python(_plain(value)), None
     except ValidationError as error:
         # Names of fields and what they may hold. The value itself is not repeated.
         problems = error.errors(include_url=False, include_context=False, include_input=False)

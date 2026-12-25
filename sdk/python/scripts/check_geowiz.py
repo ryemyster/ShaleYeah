@@ -20,43 +20,30 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 import httpx
-from app.geowiz_mcp import assess_geowiz_quality, save_geowiz_finding
+from app.geowiz_mcp import GeologistTools, backend_config
 
 from shaleyeah_mcp import MCPClientError
 
 REPO = Path(__file__).resolve().parents[3]
 
 
+FIXTURE = runpy.run_path(str(REPO / "servers/geowiz/tests/fixtures/binding_fixture.py"))
+
+
 def fixture_source(private):
     """A local sample file with an explicit offline source declaration."""
     source = private / "transport-control.las"
     source.write_bytes((REPO / "servers/geowiz/tests/sample-files/sample.las").read_bytes())
-    principal = {"subjectId": "reference-operator", "customerId": "fixture", "employeeId": "geologist", "scopes": ["mcp:connect", "geowiz:quality", "source:read"]}
-    source_file = private / "sources.json"
-    source_file.write_text(json.dumps(runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](source, principal)))
-    source_file.chmod(0o600)
-    return source_file, principal, str(source)
-
-
-def live_source(file):
-    """The operator's own private configuration. Geowiz checks its permissions and grant."""
-    config = json.loads(file.read_text())
-    scopes = {"mcp:connect", "geowiz:quality", *config["manifest"]["requiredScopes"], *config["grant"]["requiredScopes"]}
-    principal = {
-        "subjectId": config["grant"]["subjectId"],
-        "customerId": config["scope"]["customerId"],
-        "employeeId": config["scope"]["employeeId"],
-        "scopes": sorted(scopes),
-    }
-    return file.resolve(), principal, config["sources"][0]["evidence"]["id"]
+    principal = {"subjectId": "reference-operator", "customerId": "fixture", "employeeId": "geologist"}
+    return runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](source, principal)
 
 
 def select_source(options, private):
-    """What to read, how to sign in, and how long to wait: (file, principal, source, settings, timeouts)."""
+    """What to read, how to sign in, and how long to wait: (connector configuration, environment, timeouts)."""
     if not options.live_sources:
-        return *fixture_source(private), {}, ("5", "2")
-    credentials = {"credentialConfigFile": str(options.credentials.resolve())} if options.credentials else {}
-    return *live_source(options.live_sources), credentials, ("120", "60")
+        return fixture_source(private), {}, ("5", "2")
+    credentials = {"GEOWIZ_CREDENTIAL_CONFIG_FILE": str(options.credentials.resolve())} if options.credentials else {}
+    return json.loads(options.live_sources.read_text()), credentials, ("120", "60")
 
 
 def live_record(result, seconds):
@@ -77,45 +64,43 @@ def live_record(result, seconds):
     }
 
 
+def private_files(options, private, token):
+    """Everything that an operator writes to start Geowiz on one source."""
+    def write(name, value):
+        (private / name).write_text(value if isinstance(value, str) else json.dumps(value))
+        (private / name).chmod(0o600)
+        return private / name
+
+    connector, environment, timeouts = select_source(options, private)
+    token_file, access = write("token", token), private / "access-events.jsonl"
+    binding = FIXTURE["geology_binding"](connector, private / "state", [token_file])
+    launcher = {
+        "geologyConfigFile": str(write("geology.json", binding)),
+        "accessTokenFile": str(token_file),
+        "eventConfigFile": str(write("events.json", FIXTURE["access_events"](binding, access))),
+        "requireCorrelation": False,
+        "dataPath": str(private / "data"),
+    }
+    return {
+        "token": token_file,
+        "access": access,
+        "reads": Path(binding["auditFile"]),
+        "source": connector["sources"][0]["evidence"]["id"],
+        "launcher": str(write("http.json", launcher)),
+        "environment": environment,
+    }, timeouts
+
+
 async def main(options):
     with TemporaryDirectory(prefix="shale-python-geowiz-") as temporary:
         private = Path(temporary).resolve()
         token = token_urlsafe(32)
-        token_file, config_file, audit = (
-            private / "token",
-            private / "access.json",
-            private / "audit.jsonl",
-        )
-        token_file.write_text(token)
-        token_file.chmod(0o600)
-        source_file, principal, source, credentials, timeouts = select_source(options, private)
-        config_file.write_text(
-            json.dumps(
-                {
-                    "bindHost": "127.0.0.1",
-                    "allowedHosts": ["127.0.0.1"],
-                    "allowedOrigins": [],
-                    "principal": principal,
-                    "policy": {
-                        "id": "reference-ingress",
-                        "version": "r1",
-                        "connectionScopes": ["mcp:connect"],
-                        "toolScopes": {"assess_quality": ["geowiz:quality"]},
-                        "resourceScopes": {},
-                    },
-                    "accessTokenFile": str(token_file),
-                    "sourceConfigFile": str(source_file),
-                    **credentials,
-                    "auditFile": str(audit),
-                    "dataPath": str(private / "data"),
-                }
-            )
-        )
-        config_file.chmod(0o600)
+        files, timeouts = private_files(options, private, token)
+        token_file, audit, source = files["token"], files["access"], files["source"]
         process = await asyncio.create_subprocess_exec(
             "node",
             str(REPO / "servers/geowiz/examples/local-http.mjs"),
-            env={**os.environ, "PORT": "0", "GEOWIZ_HTTP_CONFIG_FILE": str(config_file)},
+            env={**os.environ, **files["environment"], "PORT": "0", "GEOWIZ_HTTP_CONFIG_FILE": files["launcher"]},
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
         )
@@ -146,17 +131,15 @@ async def main(options):
             settings = {name: os.environ.get(name) for name in updates}
             os.environ.update(updates)
             started = time.monotonic()
-            result = await assess_geowiz_quality(source)
+            tools = GeologistTools(backend_config())
+            result = await tools.assess_geowiz_quality(source)
             elapsed = time.monotonic() - started
             assert result["isError"] is False
-            assert result["structuredContent"]["analysis"]["dataType"] == "las"
+            assert result["structuredContent"]["analysis"]["metrics"]["completeness"] > 0
             assert token not in repr(result)
+            # Without the right to review, a save never reaches the tool.
             try:
-                await save_geowiz_finding(
-                    "review.unapproved",
-                    "a" * 64,
-                    "grant.forged",
-                )
+                await tools.save_geowiz_finding("review.unapproved", "a" * 64, "grant.forged")
             except MCPClientError as error:
                 assert error.code == "forbidden"
             else:
@@ -177,12 +160,9 @@ async def main(options):
                 )
                 assert response.status_code == 401
             events = [json.loads(line) for line in audit.read_text().splitlines()]
-            assert any(
-                event.get("decision") == "allow" and event["operation"] == "tools/call"
-                for event in events
-            )
-            assert any(event.get("decision") == "deny" for event in events)
-            assert any(event.get("kind") == "source-access" and event["stage"] == "retrieved" for event in events)
+            assert {"succeeded", "blocked"} <= {event["status"] for event in events}
+            reads = [json.loads(line) for line in files["reads"].read_text().splitlines()]
+            assert any(event["eventType"] == "source" and event["status"] == "succeeded" for event in reads)
             assert token not in audit.read_text()
             assert not list((private / "data/findings").glob("**/*"))
         finally:
@@ -213,6 +193,6 @@ def report(options, result, elapsed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live-sources", type=Path, help="private source configuration for a real location")
+    parser.add_argument("--live-sources", type=Path, help="private connector configuration of a real location")
     parser.add_argument("--credentials", type=Path, help="private credential resolver configuration")
     asyncio.run(main(parser.parse_args()))

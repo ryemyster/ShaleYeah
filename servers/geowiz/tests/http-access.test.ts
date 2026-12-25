@@ -6,9 +6,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import type { MCPHttpAccessConfig, MCPHttpSecurityEvent } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
+import { geologyService } from "./fixtures/geology-service.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const sample = new URL("sample-files/sample.las", import.meta.url).pathname;
@@ -47,11 +48,11 @@ async function control(url: URL, token: string) {
 		await client.connect(transport);
 		const result = await client.callTool({
 			name: "assess_quality",
-			arguments: { filePath: sample, dataType: "las" },
+			arguments: { filePath: sample },
 		});
-		assert.equal(result.isError, false);
-		assert.equal((result.structuredContent?.analysis as Record<string, unknown> | undefined)?.dataType, "las");
-		// This existing tool does not inspect the file; the test qualifies ingress, not its scores.
+		assert.equal(result.isError, false, JSON.stringify(result.structuredContent));
+		const { analysis } = result.structuredContent as { analysis: { metrics: Record<string, number | null> } };
+		assert.ok((analysis.metrics.completeness ?? 0) > 0);
 		const denied = await fetch(url, {
 			method: "POST",
 			headers: {
@@ -104,12 +105,7 @@ test("real Geowiz enforces configured ingress for an external MCP client", async
 		const source = await sourceConfig(sample, localPolicy(token, () => {}).principal);
 		server = new GeowizServer({
 			dataPath,
-			sourceRuntime: createConnectorRuntime(source, {
-				audit: async () => {},
-				transports: [operatorFileTransport],
-				formats: standardFormats,
-				currentGrant: async () => source.grant,
-			}),
+			service: geologyService(source),
 			http: {
 				access: localPolicy(token, (event) => {
 					events.push(event);
@@ -136,31 +132,37 @@ test("real Geowiz enforces configured ingress for an external MCP client", async
 	}
 });
 
+/** Everything that an operator writes to start the launcher. */
+async function launcherFiles() {
+	const token = randomUUID();
+	const files = localBindingFixture(await sourceConfig(sample, localPolicy(token, () => {}).principal));
+	const tokenFile = files.privateFile("credential", token);
+	files.value.sensitiveFiles.push(tokenFile);
+	files.write();
+	const eventFile = files.inside("access-events.jsonl");
+	const { task, correlation, qualification } = files.value;
+	const httpFile = files.privateFile("access.json", {
+		geologyConfigFile: files.file,
+		accessTokenFile: tokenFile,
+		eventConfigFile: files.privateFile("events.json", {
+			version: "0.1.0",
+			context: { ...correlation, scope: task.scope, taskRevision: task.revision, qualification },
+			producer: { id: "geowiz", version: "1.0.0" },
+			jsonlFile: eventFile,
+			required: true,
+			timeoutMs: 5000,
+		}),
+		dataPath: files.inside("data"),
+	});
+	return { files, token, tokenFile, eventFile, httpFile };
+}
+
 test("local reference launcher loads private credential references and records redacted ingress", {
 	timeout: 20000,
 }, async () => {
-	const dir = await fs.mkdtemp(path.join(os.tmpdir(), "shale-geowiz-launcher-"));
-	const token = randomUUID();
-	const tokenFile = path.join(dir, "credential");
-	const auditFile = path.join(dir, "audit.jsonl");
-	await fs.writeFile(tokenFile, token, { mode: 0o600 });
-	const { accessToken: _token, audit: _audit, mode: _mode, ...settings } = localPolicy(token, () => {});
-	const configFile = path.join(dir, "access.json");
-	const sourceConfigFile = path.join(dir, "sources.json");
-	await fs.writeFile(sourceConfigFile, JSON.stringify(await sourceConfig(sample, settings.principal)), { mode: 0o600 });
-	await fs.writeFile(
-		configFile,
-		JSON.stringify({
-			...settings,
-			accessTokenFile: tokenFile,
-			auditFile,
-			sourceConfigFile,
-			dataPath: path.join(dir, "data"),
-		}),
-		{ mode: 0o600 },
-	);
+	const { files, token, httpFile, eventFile } = await launcherFiles();
 	const child = spawn(process.execPath, ["examples/local-http.mjs"], {
-		env: { ...process.env, PORT: "0", GEOWIZ_HTTP_CONFIG_FILE: configFile },
+		env: { ...process.env, PORT: "0", GEOWIZ_HTTP_CONFIG_FILE: httpFile },
 		stdio: ["ignore", "pipe", "pipe"],
 	});
 	let output = "";
@@ -192,20 +194,44 @@ test("local reference launcher loads private credential references and records r
 			});
 		});
 		await control(new URL(`http://127.0.0.1:${port}/mcp`), token);
-		const events = (await fs.readFile(auditFile, "utf8"))
+		const events = (await fs.readFile(eventFile, "utf8"))
 			.trim()
 			.split("\n")
 			.map((line) => JSON.parse(line));
-		assert.ok(events.some((event) => event.decision === "allow" && event.operation === "tools/call"));
-		assert.ok(events.some((event) => event.decision === "deny"));
+		assert.ok(events.some(({ eventType, status }) => eventType === "tool" && status === "succeeded"));
+		assert.ok(events.some(({ errorCode, status }) => status === "blocked" && errorCode === "access_denied"));
+		assert.ok(files.events().some(({ eventType, status }) => eventType === "source" && status === "succeeded"));
 		assert.equal(JSON.stringify(events).includes(token), false);
 		assert.equal(output.includes(token), false);
-		assert.deepEqual(await findingFiles(path.join(dir, "data/findings")), []);
+		assert.deepEqual(await findingFiles(files.inside("data/findings")), []);
 	} finally {
 		child.kill("SIGTERM");
 		await exited;
-		await fs.rm(dir, { recursive: true, force: true });
+		files.close();
 	}
+});
+
+test("an operator can require event data, and then a client that sends none gets no work", {
+	timeout: 20000,
+}, async (t) => {
+	const { files, token, httpFile } = await launcherFiles();
+	t.after(files.close);
+	files.privateFile("access.json", { ...JSON.parse(await fs.readFile(httpFile, "utf8")), requireCorrelation: true });
+	const child = spawn(process.execPath, ["examples/local-http.mjs"], {
+		env: { ...process.env, PORT: "0", GEOWIZ_HTTP_CONFIG_FILE: httpFile },
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	t.after(() => child.kill("SIGTERM"));
+	const port = await new Promise<string>((resolve, reject) => {
+		const look = (chunk: Buffer) => {
+			const match = /listening on port (\d+)/.exec(String(chunk));
+			if (match) resolve(match[1]);
+		};
+		child.stdout.on("data", look);
+		child.stderr.on("data", look);
+		child.once("exit", () => reject(new Error("The launcher stopped")));
+	});
+	await assert.rejects(control(new URL(`http://127.0.0.1:${port}/mcp`), token), /correlation_rejected/);
 });
 
 // Each cold launcher gets its own deadline; one combined budget cancels valid controls under workspace load.
@@ -213,22 +239,14 @@ for (const kind of ["shared", "symlink"] as const) {
 	test(`local launcher refuses ${kind} credential files without printing secrets`, {
 		timeout: 10000,
 	}, async () => {
-		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "shale-geowiz-private-"));
-		const token = randomUUID();
-		const target = path.join(dir, "target");
-		const credential = path.join(dir, "credential");
-		await fs.writeFile(target, token, { mode: 0o600 });
-		if (kind === "shared") await fs.writeFile(credential, token, { mode: 0o644 });
-		else await fs.symlink(target, credential);
-		const { accessToken: _token, audit: _audit, mode: _mode, ...settings } = localPolicy(token, () => {});
-		const config = path.join(dir, "access.json");
-		await fs.writeFile(
-			config,
-			JSON.stringify({ ...settings, accessTokenFile: credential, auditFile: path.join(dir, "audit.jsonl") }),
-			{ mode: 0o600 },
-		);
+		const { files, token, httpFile, tokenFile } = await launcherFiles();
+		if (kind === "shared") await fs.chmod(tokenFile, 0o644);
+		else {
+			await fs.rename(tokenFile, files.inside("target"));
+			await fs.symlink(files.inside("target"), tokenFile);
+		}
 		const child = spawn(process.execPath, ["examples/local-http.mjs"], {
-			env: { ...process.env, PORT: "0", GEOWIZ_HTTP_CONFIG_FILE: config },
+			env: { ...process.env, PORT: "0", GEOWIZ_HTTP_CONFIG_FILE: httpFile },
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		let output = "";
@@ -245,7 +263,7 @@ for (const kind of ["shared", "symlink"] as const) {
 			assert.equal(output.includes("listening"), false);
 		} finally {
 			child.kill("SIGTERM");
-			await fs.rm(dir, { recursive: true, force: true });
+			files.close();
 		}
 	});
 }

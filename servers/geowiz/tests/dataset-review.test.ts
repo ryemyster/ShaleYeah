@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
 import { type DatasetLayer, SourceAccessError, standardFormats } from "@shaleyeah/connectors";
-import { installedFormats } from "../src/source-config.js";
+import { installedFormats } from "../src/configuration.js";
 import { connectedServer, principal } from "./fixtures/connected-server.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 import { pluggableSourceConfig } from "./fixtures/source-config.mjs";
@@ -74,7 +74,7 @@ test("one layer or one page can be read, and an unknown layer is an input error"
 
 test("a log is not a dataset, a dataset is not a log, and an uninstalled format is refused at start", async (t) => {
 	const map = await review(t, "wells.geojson", "geojson");
-	const asLog = await map.call("assess_quality", { dataType: "las" });
+	const asLog = await map.call("assess_quality");
 	assert.deepEqual([asLog.isError, asLog.content.sourceError], [true, { code: "unsupported_capability" }]);
 	const log = await review(t, "approved.las", "las", [{ field: "DEPT", unit: "FT", origin: "header" }]);
 	const asMap = await log.call("review_dataset");

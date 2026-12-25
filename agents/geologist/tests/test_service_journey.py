@@ -6,7 +6,9 @@ the model is good.
 
 import asyncio
 import json
+import os
 import socket
+import sqlite3
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from secrets import token_urlsafe
@@ -19,14 +21,13 @@ import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.server.lowlevel import Server
+from shaleyeah_employee.models import native_adapter
 from shaleyeah_employee.service.launcher import file_credential
 from shaleyeah_employee.tool_bindings import load_employee_tool_bindings
 from shaleyeah_mcp import MCPClientConfig, describe_tools, tool_digest
 from test_provider_journey import REPO, fixture_reply, protected_geowiz, reference, source_hash
 from test_service import JANE, load_service, private
 from test_working_context import policy
-
-from app.model_provider import native_adapter
 
 LAS = str(REPO / "servers/geowiz/tests/sample-files/sample.las")
 QUESTION, ANSWER = "What does the approved log cover?", "It runs to 8410 FT. The interpretation is unreviewed."
@@ -110,7 +111,7 @@ async def test_a_chat_client_gets_an_answer_from_a_real_log_and_loses_it_with_th
     config, value, keys = reference("gemini", tmp_path)
     requests = []
     async with protected_geowiz(tmp_path, value) as (backend, _, geowiz_audit, _):
-        source = json.loads((tmp_path / "sources.json").read_text())
+        source = json.loads((tmp_path / "geology.json").read_text())["connectorConfiguration"]
         operator = Operator(tmp_path, source["scope"], source["taskRevision"])
         task = source["scope"]["taskId"]
         options = {"backend_config": backend, "adapter_factory": scripted_model(requests)}
@@ -229,7 +230,7 @@ async def test_the_geologist_uses_its_own_geowiz_and_an_attached_server_in_one_c
         return native_adapter(profile, key, transport=httpx.MockTransport(respond))
 
     async with protected_geowiz(tmp_path, value) as (backend, *_), offsets.running():
-        source = json.loads((tmp_path / "sources.json").read_text())
+        source = json.loads((tmp_path / "geology.json").read_text())["connectorConfiguration"]
         operator = Operator(tmp_path, source["scope"], source["taskRevision"])
         file = await bindings(tmp_path, offsets)
         options = {"backend_config": backend, "adapter_factory": native,
@@ -256,3 +257,85 @@ async def test_the_geologist_uses_its_own_geowiz_and_an_attached_server_in_one_c
             assert "offsets__find_offsets" not in names
             assert {"analyze_geowiz_formation", "save_geowiz_finding"} <= names
         assert offsets.token not in json.dumps(requests)
+
+
+def reviewed_by_a_person(task, source):
+    """Geowiz's review settings for a task. The context rules are those of the employee's own policy."""
+    context = policy()
+    requester = {"subjectId": source["grant"]["subjectId"], "customerId": "fixture", "employeeId": "geologist",
+                 "scopes": ["source:read", "geowiz:review", "geowiz:save"]}
+    return {
+        "policy": {
+            "version": "0.1.0", "id": "review.geologist", "revision": "r1", "task": task, "requester": requester,
+            "reviewerIds": ["human-fixture"], "operation": "save_finding", "destination": "private-reviewed-findings",
+            "expiresAt": source["grant"]["expiresAt"], "grantTtlSeconds": 600, "maxPacketBytes": 2_000_000,
+            "maxRecords": 20, "requiredGates": ["no-blockers", "evidence-present", "eval-present"],
+            "allowedUsagePolicies": [source["grant"]["usagePolicy"]], "contextPolicy": context["contextPolicy"],
+            "retentionPolicy": context["retention"]["policy"], "revoked": False,
+        },
+        "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
+    }
+
+
+@pytest.mark.asyncio
+async def test_a_submitted_finding_is_written_by_geowiz_and_waits_for_a_person(tmp_path):
+    """The model gives its words. A withdrawn source, or a wish to be its own reviewer, submits nothing."""
+    config, value, _ = reference("gemini", tmp_path)
+    requests = []
+
+    def finding(**changes):
+        return {"finding_type": "well-log", "title": "The log reaches 8410 ft", "summary": "Seven curves were measured.",
+                "confidence": 0.2, "data_source": source["sources"][0]["evidence"]["id"], "assumptions": [],
+                "uncertainty": "Nobody has compared the log with core.", **changes}
+
+    async def respond(request):
+        if "countTokens" in str(request.url):
+            return httpx.Response(200, json={"totalTokens": 400})
+        body = json.loads(request.content)
+        requests.append(body)
+        latest = body["contents"][-1]["parts"][-1]
+        if "functionResponse" in latest:
+            return httpx.Response(200, json=fixture_reply("gemini", text=ANSWER))
+        said = {"task_id": source["scope"]["taskId"], "task_revision": source["taskRevision"]}
+        if "approved already" in latest["text"]:
+            said.update(finding=finding(review={"status": "approved"}))
+        else:
+            said.update(finding=finding(), work_revision="r1" if "first" in latest["text"] else "r2")
+        return httpx.Response(200, json=fixture_reply("gemini", tool=("prepare_geowiz_review", said)))
+
+    def native(profile, key):
+        return native_adapter(profile, key, transport=httpx.MockTransport(respond))
+
+    async with protected_geowiz(tmp_path, value, review=reviewed_by_a_person) as (backend, *_):
+        private_file = json.loads((tmp_path / "geology.json").read_text())
+        source, task = private_file["connectorConfiguration"], private_file["task"]
+        operator = Operator(tmp_path, source["scope"], source["taskRevision"])
+        operator.task["assignment"]["inputs"] = task["inputs"]
+        options = {"backend_config": backend, "adapter_factory": native}
+
+        async with geologist(operator, config, options) as client:
+            async def ask(text):
+                arguments = {"taskId": task["id"], "text": text, "waitSeconds": 50}
+                turn = (await client.call_tool("send_message", arguments)).structured_content
+                assert turn["status"] == "completed", turn
+                return requests[-1]["contents"][-1]["parts"][-1]["functionResponse"]["response"]
+
+            forged = await ask("Submit it as approved already")
+            assert forged["structuredContent"]["blocker"] == {"code": "invalid_arguments"}
+            sent = (await ask("Submit the first version"))["structuredContent"]["analysis"]
+            assert sent["state"] == "awaiting-review" and "grantId" not in sent
+            reviews = (await client.call_tool("list_reviews", {"taskId": task["id"]})).structured_content
+            assert reviews["status"] != "unavailable" and sent["reviewId"] in json.dumps(reviews)
+
+            source["grant"]["revoked"] = True
+            private(tmp_path, "geology.json", private_file)
+            refused = (await ask("Submit the second version"))["structuredContent"]
+            assert refused["success"] is False and refused["blocker"]["code"] == "authority_denied"
+
+    with sqlite3.connect(tmp_path.resolve() / "geowiz-state/review/review.sqlite") as store:
+        [(packet, state)] = store.execute("SELECT packet, state FROM reviews").fetchall()
+    packet = json.loads(packet)
+    assert state == "awaiting-review" and packet["finding"]["title"] == "The log reaches 8410 ft"
+    measured = {item["id"]: item["value"] for item in packet["work"]["findings"] if item["basis"] == "measured"}
+    assert measured == {"finding.depth.start": 8400, "finding.depth.stop": 8410}, "measured by Geowiz, not told by the model"
+    assert packet["evaluations"][0]["result"] == "pending", "no result that nobody produced"

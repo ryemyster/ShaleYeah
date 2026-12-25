@@ -77,9 +77,8 @@ directories, normally mode 0700. Existing log files must be owned private regula
 files with one link; final-component symlinks are rejected. Use one writer per
 file. Operators own rotation, retention, backups and access to these files.
 
-In the private Geowiz HTTP configuration, add
-`"eventConfigFile": "/absolute/private/backend-events.json"` alongside
-`sourceConfigFile`. Start its existing HTTP launcher. For Geologist, set
+In the private [Geowiz launcher settings](../servers/geowiz/docs/HTTP_ACCESS.md), name the backend copy as
+`eventConfigFile` and set `"requireCorrelation": true`. Start its HTTP launcher. For Geologist, set
 `GEOLOGIST_EVENT_CONFIG_FILE=/absolute/private/agent-events.json` alongside the
 existing model and MCP credential settings. Every other employee has the same setting,
 with the prefix of its `_MODEL_CONFIG_FILE`. Event configuration contains no keys,
@@ -121,7 +120,7 @@ literals. This is not general-purpose free-text anonymization.
 
 ## Record host work, evaluations and review
 
-`app.employee_events.GeologistEvents` exposes `record_task`, `record_context`,
+`shaleyeah_employee.events.EmployeeEvents` exposes `record_task`, `record_context`,
 `record_work`, `record_evaluation`, `record_review_request` and `record_review`.
 It validates records against the emitter's scope/revision and hashes canonical
 JSON using RFC 8785. Work claiming approval still records review-required until

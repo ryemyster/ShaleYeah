@@ -44,12 +44,12 @@ process with Ctrl-C.
 | --- | --- |
 | `PORT` unset | stdio transport, managed as a child process by an MCP client |
 | `PORT=3001` | HTTP transport only with explicit access configuration |
-| `GEOWIZ_HTTP_CONFIG_FILE` | Private local-launch policy with credential/audit file references; see HTTP access setup |
-| `GEOWIZ_MODEL_CONFIG_FILE` | Private model profile for stdio synthesis; HTTP uses `modelConfigFile` in its private access JSON |
-| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | Optional [credential resolver](../../../docs/credentials.md) for stdio; HTTP uses `credentialConfigFile` in its private access JSON |
-| Storage | SDK defaults to `./data/geowiz`; approved findings use the explicitly configured private `review.sqlite` |
-| `GEOWIZ_SOURCE_CONFIG_FILE` / `GEOWIZ_SOURCE_AUDIT_FILE` | Required private source/audit paths for stdio file reads; HTTP uses `sourceConfigFile` and its audit file |
-| Input / output paths | Only configured approved sources are read; file-tool `outputPath` writes are denied |
+| `GEOWIZ_CONFIG_FILE` | Private [task, sources, state folder and review](DATA_SOURCES.md). Without it, file tools deny access |
+| `GEOWIZ_HTTP_CONFIG_FILE` | Private settings of the local HTTP launcher, which name the file above; see [HTTP access setup](HTTP_ACCESS.md) |
+| `GEOWIZ_MODEL_CONFIG_FILE` | Optional private model profile for notes |
+| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | Optional [credential resolver](../../../docs/credentials.md) for model and source keys |
+| Storage | Reviews and saved findings in `review/review.sqlite`, and the log of reads, inside the private `directory` |
+| Input / output paths | Only the task's own sources are read. No tool writes a file that a caller names |
 
 [Source setup](DATA_SOURCES.md) supplies read-only root/grant/hash controls and
 source audit; [correlated metadata export](../../../docs/employee-events.md) is optional.
@@ -95,7 +95,7 @@ Missing, expired or changed qualification blocks approval/continuation. Native
 employee context remains its separate owned SQLite directory. Keep both current
 stores and source audit on persistent
 volumes; old database rollback and replicated execution remain unsupported.
-#674 verifies the independently installed/container pair.
+The [reference proof](../../../docs/reference-packages.md) verifies the independently installed/container pair.
 
 ## Verification
 

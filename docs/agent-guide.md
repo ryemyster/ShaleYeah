@@ -49,13 +49,14 @@ everyone.
 
 | To do this | Read this |
 | --- | --- |
-| Connect the sources | `servers/geowiz/src/source-config.ts` |
+| Connect the sources | `servers/geowiz/src/configuration.ts`, on the shared `openLocalBinding` |
+| Write the work that a reviewer sees | `draft` in `servers/geowiz/src/geology-service.ts` |
 | Say who the agent is and what always applies | `INSTRUCTION` in `agents/geologist/app/agent.py`. It is short, because procedures are skills |
 | Offer the server's tools | `agents/geologist/app/geowiz_mcp.py` |
 | Build the agent with its limits, events and context | `create_geologist_agent` in `agents/geologist/app/agent.py`. It calls the shared `build_agent` |
 | Turn on keys, memory, attached tools and the service | `GEOLOGIST` in the same file. It is an `EmployeeRole`, and the shared `launch` starts it |
 | Write a skill | `agents/geologist/app/skills/las-quality-review/SKILL.md` |
-| Allow a policy for private records | `consequence` in `servers/geowiz/src/review-workflow.ts`, `autonomyConfigSchema` in its configuration, and `person_confirms_unless_policy` in the agent |
+| Allow a policy for private records | `consequence` in `servers/geowiz/src/review-workflow.ts`, and `person_confirms_unless_policy` in the agent |
 | Test all of it as installed packages | `servers/geowiz/scripts/check-extraction.mjs` |
 
 Copy the shape, not the geology. If you are about to copy code that has nothing to do with the role, move it to

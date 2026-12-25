@@ -55,22 +55,6 @@ async def test_failed_or_foreign_checkpoint_is_not_completion(body):
 
 
 @pytest.mark.asyncio
-async def test_review_tool_mappings_validate_json_before_transport(monkeypatch):
-    calls = []
-    async def client(name, args):
-        calls.append((name, args))
-        return {"isError": True}
-    monkeypatch.setattr(geowiz_mcp, "call_geowiz_tool", client)
-    await geowiz_mcp.prepare_geowiz_review('{"work":{}}', "a" * 64)
-    await geowiz_mcp.get_geowiz_review_status("review.fixture")
-    assert calls == [("prepare_review", {"candidate": {"work": {}}, "expectedHead": "a" * 64}), ("get_review_status", {"reviewId": "review.fixture"})]
-    for value in ("[]", "bad", '{"work":{},"work":{}}', '{"work":NaN}', "x" * 2_000_001):
-        with pytest.raises(MCPClientError):
-            await geowiz_mcp.prepare_geowiz_review(value)
-    assert len(calls) == 2
-
-
-@pytest.mark.asyncio
 async def test_prepare_retains_exact_candidate_and_cas_checkpoint():
     calls = []
     async def client(_config, name, arguments):
@@ -112,11 +96,10 @@ async def test_pinned_native_sqlite_confirmation_restart_does_not_supply_backend
     from google.adk.runners import Runner
     from google.adk.sessions import DatabaseSessionService
     from google.genai import types
+    from shaleyeah_employee.models import native_adapter
     from test_model_provider import configuration
 
-    from app import geowiz_mcp
     from app.agent import create_geologist_agent
-    from app.model_provider import native_adapter
 
     config = configuration("gemini")
     config.agent["limits"].update(maxInputChars=65536, timeoutMs=10000)
@@ -131,7 +114,7 @@ async def test_pinned_native_sqlite_confirmation_restart_does_not_supply_backend
 
     async def client(_config, name, values):
         dispatches.append((name, values))
-        return {"isError": True, "structuredContent": {"success": False, "reviewError": {"code": "approval_required"}}}
+        return {"isError": True, "structuredContent": {"success": False, "blocker": {"code": "approval_required"}}}
 
     monkeypatch.setattr(geowiz_mcp, "call_tool", client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=lambda: "unused-fixture-credential", allow_loopback_http=True)

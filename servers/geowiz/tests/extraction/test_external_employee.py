@@ -182,8 +182,10 @@ async def test_external_draft_builds_valid_current_context_from_actual_source_by
     async def tool(_backend, name, arguments):
         if name == "fetch_source":
             analysis = source
-        elif name == "analyze_formation":
-            analysis = {"inputReview": {"input": {"index": {"start": 1000, "unit": "FT"}}}}
+        elif name == "draft_finding":
+            assert arguments["revision"] == "r1" and "work" not in arguments["finding"]
+            work = {**value["work"], "evidence": [evidence]}
+            analysis = {"work": work, "finding": arguments["finding"], "sourceArtifacts": [source]}
         else:
             assert name == "prepare_review"
             candidates.append(arguments["candidate"])
@@ -204,9 +206,8 @@ async def test_external_draft_builds_valid_current_context_from_actual_source_by
         "tokenFile": str(tmp_path / "unused-token"),
         "sourceFile": str(source_file),
         "sourceId": evidence["id"],
-        "workTemplate": value["work"],
         "contextTemplate": value["context"],
-        "productRef": value["work"]["artifact"],
+        "workRevision": "r1",
         "contextPolicy": value["context"]["contextPolicy"],
         "retentionPolicy": value["context"]["retention"]["policy"],
         "expiresAt": (datetime.now(UTC) + timedelta(hours=1)).isoformat(timespec="milliseconds"),

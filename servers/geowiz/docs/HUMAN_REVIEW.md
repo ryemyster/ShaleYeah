@@ -19,16 +19,17 @@ configuration, credentials and files must be owned regular files with mode 0600.
 The adapter rejects unsafe directory/file ownership, symlinks and hardlinks.
 Use persistent local storage with SQLite locking and fsync semantics.
 
-Create a private JSON review configuration outside the repository:
+Add `review` to the [private configuration](DATA_SOURCES.md#prepare-the-operator-configuration):
 
 | Field | Value to supply |
 | --- | --- |
-| `directory` | Absolute private persistent directory for `review.sqlite` |
-| `sourceConfigFile`, `sourceAuditFile` | Owned source configuration and durable private audit destination |
-| `policy` | The operator-controlled policy described below |
+| `policy` | The operator-controlled policy described below. Its `task` is the same as the one of the file |
 | `localReviewer` | `{ "uid": <your OS user ID>, "subjectId": <enrolled human ID> }` |
-| `sensitiveFiles` | Absolute private files for **every** credential available to this employee/backend, including the MCP credential and selected model keys |
 | `qualificationConfigFile` | Owned verifier settings and frozen-evidence paths; required for approval and continuation; [setup](../../../evaluations/docs/qualification.md) |
+| `autonomy` | Optional: your own [approval policies](AUTONOMY.md) |
+
+List **every** credential file of this employee and server in `sensitiveFiles`. Reviews are kept in
+`review/review.sqlite` inside the private `directory`.
 
 The local CLI derives the human from this owned configuration and the current
 OS user ID, never from model arguments. It is a single trusted operator setup,
@@ -57,48 +58,46 @@ The policy is data, so operators can change these limits without editing code:
 
 The task's inputs must match the fetched canonical source ArtifactRefs, not
 manually invented hashes. The connector verifies current grants and actual
-bytes at preparation, human inspection/decision, status and execution. This
-reference accepts source-backed LAS/CSV inputs; it declines unverified working
-artifacts/shared context. Skills, lessons, earlier conversation turns and findings that the
+bytes at preparation, human inspection/decision, status and execution. It declines unverified working
+artifacts and shared context. Skills, lessons, earlier conversation turns and findings that the
 Geologist remembers are listed in the packet so that you can see what shaped the draft. They are not
 evidence for it. Select versions granting this specific private
 retention and configure expiry within source retention rights. The caller
 cannot add destinations or approve licensed export through metadata.
 
-Add `reviewConfigFile` to the private local HTTP configuration. Grant ingress
-scopes for `prepare_review`, `get_review_status` and `save_finding`. Restart the
-launcher. Unconfigured review fails closed even when ingress permits a save.
-Current review/source policy files are reread for every operation; changing
-storage or connector binding requires a deliberate restart.
+Restart the launcher after you add the review. The caller then has the scopes of `requester`. Without a
+review, submitting and saving answer `review_unavailable`. The policy and the rights to sources are read again
+for every step; any other change needs a restart.
 
 You can let a policy of your own approve routine findings instead; see
 [autonomy](AUTONOMY.md). Without that setup, a person approves every one.
 
 ## Prepare, inspect and decide
 
-The agent's `prepare_geowiz_review(candidate_json, expected_head)` submits an
-exact candidate with `work`, `context`, `evaluations` and `finding`. Work and
-context use the shared canonical contracts. The work must be `ready_for_review`
-and `unreviewed`; input refs/evidence must match the operator's task and actual
-sources. Evaluation entries contain `id`, `revision`, `result` and `failures`.
-They are **reported evidence**, not an authenticated score or authority grant.
-The human must inspect their limitations; passing a score cannot approve work.
-Approval additionally requires the host-owned qualification verifier to pass for
-this exact work product and packet. Continuation rechecks the same receipt,
-source authority and original expiry. Changed/missing qualification blocks the
-save; obtain fresh evaluation and human review. Pre-upgrade grants without a
-qualification receipt cannot continue. Reject/request-changes remain available.
+The Geologist calls `prepare_geowiz_review` with a finding in its own words:
 
-The proposed finding contains bounded `findingType`, `title`, `summary`,
-`confidence`, `dataSource` (evidence ID) and optional structured `metadata`.
-Confidence is a declared assessment. This interface does not calibrate it.
-The full proposed arguments and destination appear in the human packet.
+| It writes | Geowiz adds |
+| --- | --- |
+| Type, title and summary | The evidence of every source of the task, with hash, date and rights |
+| Its own confidence, 0 to 1. Nobody has calibrated it | What it measured itself: for a log the depth range, for another file the number of layers |
+| The source that the finding rests on | For a log, what it cannot show, such as net pay or permeability |
+| Its assumptions, and what is not known | The label that these are the Geologist's words, which Geowiz did not check |
+
+`draft_geowiz_finding` shows that work without submitting it. A model cannot supply a measurement, evidence, a context
+or an evaluation result, and Geowiz refuses work that it did not write (`source_fidelity_mismatch`). It writes the work
+again from the current sources whenever a review is read, decided or saved.
+
+The packet names the skills, lessons and earlier turns that the model could read. Its evaluation says `pending`:
+Geowiz asks the host's verifier itself, for exactly this work, before it approves and again before it saves. Changed or
+missing qualification blocks the save. You can always reject or ask for changes.
+
+If a source was withdrawn, changed or is too old, nothing is submitted, and the reason goes back to the Geologist.
 
 `expected_head` is null for the first request, then the previous `packetDigest`.
 Changed content requires a new work revision. The backend compares the head
 atomically, prevents rewriting an existing artifact ID/revision and supersedes
 older unfinished requests. It computes a digest of sorted-key finite JSON
-(`geowiz-review-0.1.0`), preserving array order. Review and execution use those
+(`geowiz-review-0.2.0`), preserving array order. Review and execution use those
 same server-owned bytes; a caller's claimed digest is not accepted as proof.
 
 Preparation returns a reference-only checkpoint, including `reviewId`,
@@ -106,7 +105,7 @@ Preparation returns a reference-only checkpoint, including `reviewId`,
 these commands from `servers/geowiz`; secrets are referenced by file paths:
 
 ```bash
-GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
   node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
 ```
 
@@ -117,7 +116,7 @@ Keep the packet private and delete the preview within the same retention window.
 Write a nonsecret review reason in an owned mode-0600 file, then decide:
 
 ```bash
-GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
   node examples/review.mjs decide REVIEW_ID PACKET_DIGEST approve /absolute/private/reason.txt
 ```
 
@@ -136,6 +135,10 @@ operator audit paging can export that event to the existing event consumer.
 No measurement can grant authority or certify model/domain accuracy.
 
 ## Resume and recover
+
+**Reviews from an earlier version:** a packet of version 0.1.0 can no longer be approved or saved, because the model
+had copied its work. Finish open ones before you update, or let the Geologist submit them again. `outcomes` still lists them,
+and memories that you kept stay as they are.
 
 The trusted Python host can use `app.review_supervision.ReviewSupervisor` with
 its `MCPClientConfig`. `checkpoint(review_id)` reads durable backend state;
@@ -174,14 +177,14 @@ The file has identities, times and your measurements, and no findings or reasons
 before you run the cleanup below, then follow [scorecards](../../../evaluations/docs/scorecards.md).
 
 ```bash
-GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
   node examples/review.mjs outcomes /absolute/private/reviews.json
 ```
 
 Expired content is inaccessible. Run the operator cleanup periodically:
 
 ```bash
-GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json node examples/review.mjs purge
+GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json node examples/review.mjs purge
 ```
 
 Cleanup erases expired packets, decisions and saved bodies and vacuums SQLite;
