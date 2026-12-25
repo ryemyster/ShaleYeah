@@ -6,8 +6,8 @@
       "sha256": "dcf9a7ed48554251fad5fdff1a43e4bc1d44829f1050e2bcfcb39f432cee2da5"
     },
     "forecast-review-preparation": {
-      "version": "2.0.0",
-      "sha256": "dfa08d19cf1b43efabe80b17016eb38006fba9104c5a8b0cf6ad40ebfaac5e4d"
+      "version": "2.1.0",
+      "sha256": "0f56ba8c2c3ecd87512c083c80515917e23ba1d3168c2ec62c437b58d0394ac2"
     },
     "production-history-review": {
       "version": "1.0.0",
