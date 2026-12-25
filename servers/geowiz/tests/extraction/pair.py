@@ -12,7 +12,6 @@ import shutil
 import socket
 import sys
 from datetime import UTC, datetime, timedelta
-from importlib import resources
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
@@ -160,7 +159,7 @@ def scored_by_version(private, reviews_file, observed):
     }
     later = now + timedelta(minutes=5)
     [card] = scorecards(store.records(), policy=policy, now=later)
-    installed = json.loads((resources.files("app") / "skills/skills.lock.json").read_text())["skills"]
+    installed = json.loads((importlib.resources.files("app") / "skills/skills.lock.json").read_text())["skills"]
     expected = [f"formation-analysis@{installed['formation-analysis']['version']}"]
     assert card["approvalRate"] == 1 and card["skills"] == expected, card
     assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
