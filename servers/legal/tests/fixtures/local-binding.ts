@@ -4,9 +4,9 @@ import path from "node:path";
 import { legalFixture, now, who } from "./legal.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; regulations?: boolean } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; regulations?: boolean; taskId?: string } = {},
 ) {
-	const f = legalFixture(),
+	const f = legalFixture({ taskId: options.taskId }),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "legal-binding-")));
 	const inputs = path.join(root, "inputs"),
 		state = path.join(root, "state"),
