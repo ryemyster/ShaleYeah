@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #888: the procedures are three skills, loaded when a question needs one. The instruction is less than half as long, and people get answers in plain language. Two evaluation cases with a public ownership record are new; the 28 others keep their outcome.
+
 - #1000: use MCP servers that the owner attaches, through `TITLE_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
 - #887: `python -m app.service` serves the Title Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. `httpx` is no longer installed with the employee.
 

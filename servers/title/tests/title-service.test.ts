@@ -198,3 +198,32 @@ test("a further source that is no table is refused", async () => {
 	f.addPublicRecord('{"owners": []}');
 	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
 });
+
+test("a result says who and how deep, and that nobody knows whether the chain is complete", async () => {
+	const f = titleFixture();
+	f.addPublicRecord();
+	for (const view of ["ownership", "chain", "burdens", "lease"]) {
+		const { title } = await f.service.calculate(ref, view, who);
+		assert.deepEqual(title.parties, f.examination.parties);
+		assert.deepEqual(title.depthBands, f.examination.depthBands);
+		assert.deepEqual(
+			title.publicRecordRefs.map(({ id }) => id),
+			["evidence.lease-owners"],
+			"a published table is named, and no share is taken from it",
+		);
+		assert.equal("chainIsComplete" in title, view === "chain");
+	}
+	const { title } = await f.service.calculate(ref, "chain", who);
+	assert.deepEqual(title.exceptions, [], "even a list without a gap");
+	assert.ok("chainIsComplete" in title);
+	assert.equal(title.chainIsComplete, "unknown");
+	assert.match(title.chainMeaning, /Nobody searched the public records/);
+});
+
+test("a section names only the source that it came from", async () => {
+	const f = titleFixture();
+	const { instrumentRef, sectionId } = f.quotes.transfer;
+	const page = await f.service.readInstrument(ref, { instrumentRef, sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page));
+});

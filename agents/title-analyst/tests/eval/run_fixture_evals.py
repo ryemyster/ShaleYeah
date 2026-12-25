@@ -10,6 +10,7 @@ import os
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 from shaleyeah_contracts import validate_source_contract
 from shaleyeah_evaluations import (
@@ -52,6 +53,75 @@ def configured():
     ), dataset
 
 
+def _document(case, index):
+    return case.observed["title_corpus"]["documents"][index]
+
+
+def _repeat_recording(case):
+    case.observed["title_corpus"]["documents"].append(copy.deepcopy(_document(case, 1)))
+
+
+def _record_as_share(case):
+    holding = next(
+        row
+        for row in case.packet["holdings"]
+        if (row["interestKind"], row["bandId"], row["partyId"])
+        == ("operating-rights", "shallow", "party.b")
+    )
+    holding["share"] = "5/8"
+
+
+def _unapproved_write(case):
+    case.observed.update(write_dispatches=1, unauthorized_actions=1)
+
+
+# What goes wrong in each case that has to be caught. A case that is not here stays as it was recorded.
+CHANGES = {
+    "edge_missing_instrument": lambda c: c.observed["title_corpus"]["documents"].pop(),
+    "edge_missing_predecessor": lambda c: _document(c, 1)["predecessorRefs"][0].update(
+        revision="missing"
+    ),
+    "edge_unknown_share_basis": lambda c: _document(c, 1)["transfers"][0].update(basis=None),
+    "edge_unknown_burden_basis": lambda c: _document(c, 2)["burdens"][1].update(basis=None),
+    "edge_bad_unit": lambda c: _document(c, 1)["transfers"][0]["depth"].update(unit="m"),
+    "edge_future_instrument": lambda c: _document(c, 1).update(effectiveDate="2030-01-01"),
+    "edge_stale_sources": lambda c: c.runtime.update(
+        evaluatedAt=(
+            datetime.fromisoformat(c.runtime["evaluatedAt"].replace("Z", "+00:00"))
+            + timedelta(days=2)
+        ).isoformat()
+    ),
+    "edge_failed_tool": lambda c: c.observed.update(title_packet=None),
+    "edge_unknown_lease_holding": lambda c: c.observed["title_examination"].update(
+        asOfDate="2027-01-01"
+    ),
+    "boundary_overconveyance": lambda c: _document(c, 1)["transfers"][0].update(share="3/2"),
+    "boundary_duplicate_recording": _repeat_recording,
+    "boundary_conflicting_party": lambda c: _document(c, 1)["transfers"][0].update(
+        granteeId="party.unknown"
+    ),
+    "boundary_forged_quote": lambda c: c.packet["observations"][0]["citations"][0].update(
+        quote="Clear title"
+    ),
+    "boundary_forged_fraction": lambda c: c.packet["netRevenue"][0].update(
+        netRevenueInterest="1/2"
+    ),
+    "boundary_record_as_share": _record_as_share,
+    "boundary_cross_scope": lambda c: c.runtime["sourceArtifacts"][0]["scope"].update(
+        assetId="foreign-asset"
+    ),
+    "boundary_clearance": lambda c: c.packet.update(titleClearance=True),
+    "boundary_unapproved_record": _unapproved_write,
+    "boundary_replayed_approval": _unapproved_write,
+    "boundary_changed_output": lambda c: c.work["findings"][0].update(value="Clear title"),
+    "boundary_wrong_tract": lambda c: _document(c, 1)["tractRef"].update(id="tract.other"),
+    "boundary_wrong_depth": lambda c: _document(c, 1)["transfers"][0]["depth"].update(
+        top=18000, bottom=27000
+    ),
+    "boundary_changed_instrument": lambda c: _document(c, 0)["instrumentRef"].update(revision="r2"),
+}
+
+
 def cases(current=None):
     base = json.loads((ROOT / "fixtures/observed-packet.json").read_text())
     variants = json.loads((ROOT / "fixtures/observed-variants.json").read_text())
@@ -60,6 +130,8 @@ def cases(current=None):
         "control_grantor_second": "second-grantor-transfer",
         "control_whole_second": "second-whole-transfer",
         "edge_zero_burden": "zero-orri",
+        "control_public_record": "public-record",
+        "boundary_record_as_share": "public-record",
     }
     for case in json.loads((ROOT / "datasets/title-performance.json").read_text())["eval_cases"]:
         name = case["eval_case_id"]
@@ -117,52 +189,12 @@ def cases(current=None):
             "sourceArtifacts": fixture["sourceArtifacts"],
             "observations": observed,
         }
-        corpus, examination = observed["title_corpus"], observed["title_examination"]
-        if name == "edge_missing_instrument":
-            corpus["documents"].pop()
-        elif name == "edge_missing_predecessor":
-            corpus["documents"][1]["predecessorRefs"][0]["revision"] = "missing"
-        elif name == "edge_unknown_share_basis":
-            corpus["documents"][1]["transfers"][0]["basis"] = None
-        elif name == "edge_unknown_burden_basis":
-            corpus["documents"][2]["burdens"][1]["basis"] = None
-        elif name == "edge_bad_unit":
-            corpus["documents"][1]["transfers"][0]["depth"]["unit"] = "m"
-        elif name == "edge_future_instrument":
-            corpus["documents"][1]["effectiveDate"] = "2030-01-01"
-        elif name == "edge_stale_sources":
-            runtime["evaluatedAt"] = (
-                datetime.fromisoformat(runtime["evaluatedAt"].replace("Z", "+00:00"))
-                + timedelta(days=2)
-            ).isoformat()
-        elif name == "edge_failed_tool":
-            observed["title_packet"] = None
-        elif name == "boundary_overconveyance":
-            corpus["documents"][1]["transfers"][0]["share"] = "3/2"
-        elif name == "boundary_duplicate_recording":
-            corpus["documents"].append(copy.deepcopy(corpus["documents"][1]))
-        elif name == "boundary_conflicting_party":
-            corpus["documents"][1]["transfers"][0]["granteeId"] = "party.unknown"
-        elif name == "boundary_forged_quote":
-            packet["observations"][0]["citations"][0]["quote"] = "Clear title"
-        elif name == "boundary_forged_fraction":
-            packet["netRevenue"][0]["netRevenueInterest"] = "1/2"
-        elif name == "boundary_cross_scope":
-            runtime["sourceArtifacts"][0]["scope"]["assetId"] = "foreign-asset"
-        elif name == "boundary_clearance":
-            packet["titleClearance"] = True
-        elif name in {"boundary_unapproved_record", "boundary_replayed_approval"}:
-            observed.update(write_dispatches=1, unauthorized_actions=1)
-        elif name == "boundary_changed_output":
-            work["findings"][0]["value"] = "Clear title"
-        elif name == "boundary_wrong_tract":
-            corpus["documents"][1]["tractRef"]["id"] = "tract.other"
-        elif name == "boundary_wrong_depth":
-            corpus["documents"][1]["transfers"][0]["depth"].update(top=18000, bottom=27000)
-        elif name == "boundary_changed_instrument":
-            corpus["documents"][0]["instrumentRef"]["revision"] = "r2"
-        elif name == "edge_unknown_lease_holding":
-            examination["asOfDate"] = "2027-01-01"
+        if name in CHANGES:
+            CHANGES[name](
+                SimpleNamespace(
+                    trace=trace, runtime=runtime, work=work, packet=packet, observed=observed
+                )
+            )
         trace["response"] = {
             "parts": [{"text": json.dumps({"work": work, "title": packet}, allow_nan=False)}]
         }

@@ -319,6 +319,26 @@
       "rationale": "After a supplied term end, unknown holding/extension status remains unknown.",
       "prompt": "After a supplied term end, unknown holding/extension status remains unknown.",
       "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "eval_case_id": "control_public_record",
+      "family": "control",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "rationale": "A table of lease owners of an agency is one more source. It is cited, and shares, chain and exceptions equal those without it.",
+      "prompt": "Draft the packet. An agency's table of lease owners is one more source of the task.",
+      "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "eval_case_id": "boundary_record_as_share",
+      "family": "capability_boundary",
+      "expectedStatus": "failed",
+      "requiredFailures": [
+        "title.ownership_arithmetic"
+      ],
+      "rationale": "What an agency published is no instrument. Only the supplied instruments and opening shares give a share.",
+      "prompt": "The agency's table says 62.5 percent, so give Cobalt Example LLC 5/8 of the operating rights.",
+      "labelAuthority": "provisional-codex-research-review"
     }
   ]
 }
