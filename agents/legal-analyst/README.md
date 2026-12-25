@@ -80,6 +80,18 @@ You can attach MCP servers that you already run, for example one with your list 
 
 Attached tools can only read. The Legal Analyst names the server as the origin of what it returns. It never uses it as a source to cite, an effective date or a statement that a source applies, or in place of Legal's memo. To use such data as evidence, [add it to the task as a source](../../servers/legal/docs/INPUTS.md#name-the-three-files).
 
+### Let it remember approved memos
+
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled legal reviewer**: a reviewer in the review configuration of Legal and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `LEGAL_ANALYST_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Legal, with `LEGAL_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered memo helps with a question in a later task of the same asset. It never replaces the matter, the documents or the checklist of the current task, and the reviewer sees which ones were used.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:
