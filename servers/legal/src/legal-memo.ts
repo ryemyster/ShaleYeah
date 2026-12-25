@@ -21,7 +21,7 @@ const identifier = legalRefSchema.shape.id;
 const description = z.string().min(1).max(2048);
 const date = z.iso.date();
 const provision = z.object({ documentRef: legalRefSchema, sectionId: identifier }).strict();
-export const legalMatterSchema = z
+const legalMatterSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		matterRef: legalRefSchema,
@@ -70,7 +70,7 @@ export const legalCorpusSchema = z
 			.max(64),
 	})
 	.strict();
-export const legalScopePolicySchema = z
+const legalScopePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		policyRef: legalRefSchema,
@@ -98,7 +98,7 @@ export const legalScopePolicySchema = z
 			.max(64),
 	})
 	.strict();
-export const legalCitationSchema = provision
+const legalCitationSchema = provision
 	.extend({
 		startByte: z.number().int().min(0).max(512000),
 		endByte: z.number().int().min(1).max(512000),
@@ -106,7 +106,7 @@ export const legalCitationSchema = provision
 		sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	})
 	.strict();
-export const legalProposalSchema = z
+const legalProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: description,
@@ -147,8 +147,6 @@ export const legalDraftSchema = z
 	.strict();
 export type LegalMatter = z.infer<typeof legalMatterSchema>;
 export type LegalCorpus = z.infer<typeof legalCorpusSchema>;
-export type LegalScopePolicy = z.infer<typeof legalScopePolicySchema>;
-export type LegalProposal = z.infer<typeof legalProposalSchema>;
 type Ref = z.infer<typeof legalRefSchema>;
 
 export class LegalMemoError extends Error {

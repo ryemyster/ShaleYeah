@@ -6,7 +6,6 @@ import {
 	quoteFields,
 	reviewJson,
 	sameRef,
-	type TaskPacket,
 	type TaskSourceOptions,
 	TaskSourceService,
 } from "@shaleyeah/sdk";
@@ -30,7 +29,6 @@ type Quotation = z.infer<typeof quotationSchema>;
 export type LegalServiceOptions = TaskSourceOptions;
 /** The settings that name the matter, the checklist and the documents. */
 export const references = ["matterSourceRef", "policySourceRef", "corpusSourceRef"] as const;
-type Packet = TaskPacket<(typeof references)[number]>;
 /** The matter, the checklist and the documents, and up to 13 further files of documents, such as regulations. */
 const MAX_SOURCES = 16;
 export class LegalServiceError extends Error {
@@ -80,12 +78,6 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 			applicabilityIndex: new Map(applicability.map((row) => [provisionKey(row), row])),
 		};
 	}
-	private publicPacket(packet: Packet) {
-		return {
-			...this.sources.provenance(packet),
-			sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
-		};
-	}
 	private provision(
 		packet: Awaited<ReturnType<LegalMemoService["load"]>>,
 		reference: unknown,
@@ -108,7 +100,7 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.sources.provenance(packet),
 				matter: packet.matter,
 				policy: packet.scopePolicy,
 				documents: packet.corpus.documents.map((d) => ({
@@ -132,7 +124,7 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.sources.provenance(packet),
 				provisions: selected.map((ref) => {
 					const { document, section, applicability } = this.provision(packet, ref);
 					return {
@@ -195,7 +187,7 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		const packet = await this.load(reference, who, "read", signal);
 		const citation = this.locate(packet, selected);
 		const applicability = packet.applicabilityIndex.get(provisionKey(selected));
-		return this.sources.deliver(packet, { ...this.publicPacket(packet), citation, applicability }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), citation, applicability }, signal);
 	}
 	/** Draft from what the employee wrote. */
 	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
@@ -292,6 +284,6 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 			review: { status: "unreviewed", decisionRefs: [] },
 		});
 		if (work.kind !== "work-product") deny("invalid_work");
-		return this.sources.deliver(packet, { ...this.publicPacket(packet), work, legal }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, legal }, signal);
 	}
 }

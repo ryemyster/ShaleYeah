@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Legal Analyst cleaned up (#1084):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
 - **Approval policies for legal memos (#902):** the owner can let a policy approve routine private memos of the Legal Analyst, with a daily maximum and a stop switch. It is off by default. A memo that asks the reviewer something always waits for a person. Legal clearance, signing, filing, waiving, settling and approving a contract always stay with people.
 
 - **The Legal Analyst learns from corrections (#901):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the legal reviewer approves it, and it can never give authority.
