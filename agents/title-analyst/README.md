@@ -92,6 +92,18 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 
 A remembered packet helps with a question in a later task of the same asset. It never replaces the instruments, the opening shares or the policy of the current task, and the reviewer sees which ones were used.
 
+### See how it does
+
+[Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Title, and the runs from the service:
+
+```sh
+node examples/review.mjs outcomes /absolute/private/reviews.json
+```
+
+`show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
+
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your title reviewer has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#893](https://github.com/ryemyster/ShaleYeah/issues/893)). Until then the gate answers `insufficient_evidence`, which is never a pass.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,500 bytes. The steps are three skills, and one is read only when a question needs it:
