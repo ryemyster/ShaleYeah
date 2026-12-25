@@ -5,7 +5,7 @@ from shaleyeah_employee.models import ConfiguredModel
 from shaleyeah_mcp import MCPClientConfig
 
 
-def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmation_for_recording():
+def test_native_title_agent_owns_citation_and_memo_tools():
     from app.agent import create_title_analyst_agent
 
     agent = create_title_analyst_agent()
@@ -27,10 +27,30 @@ def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmati
         "title_review_status",
         "record_title_packet",
     }
-    write = next(tool for tool in agent.tools if getattr(tool, "name", "") == "record_title_packet")
-    assert write._require_confirmation is True
     assert "Stand-alone Agent with Progressive Disclosure (Skills)" in agent.instruction
     assert "only the enrolled title reviewer can" in agent.instruction
+
+
+@pytest.mark.asyncio
+async def test_only_the_owners_policy_lets_a_packet_be_saved_without_a_pause(monkeypatch):
+    from app import title_mcp
+    from app.agent import create_title_analyst_agent
+
+    receipt = {"state": "approved", "packetDigest": "a" * 64}
+
+    async def answer(_config, name, arguments, **_options):
+        assert (name, arguments) == ("get_review_status", {"reviewId": "review.1"})
+        return {"structuredContent": {"success": True, "analysis": receipt}}
+
+    monkeypatch.setattr(title_mcp, "call_tool", answer)
+    tools = create_title_analyst_agent().tools
+    save = next(tool for tool in tools if getattr(tool, "name", "") == "record_title_packet")
+    exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}
+    assert await save._require_confirmation(**exact) is True, "a person's approval still pauses"
+    receipt["approver"] = "policy"
+    assert await save._require_confirmation(**exact) is True, "off by default"
+    monkeypatch.setenv("TITLE_ANALYST_POLICY_SAVES", "enabled")
+    assert await save._require_confirmation(**exact) is False
 
 
 def test_the_employee_has_no_tool_that_reaches_its_own_policy():

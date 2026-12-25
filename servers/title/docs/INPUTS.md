@@ -24,7 +24,7 @@ The binding contains:
 - `connectorConfiguration`: the [three files](#name-the-three-files), and who may read them until when.
 - `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a packet and a review. `maxSourceAgeSeconds` is the oldest source that counts.
 - `localOperator` UID/subject enrollment and private `sensitiveFiles` for secret scanning.
-- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`.
+- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`. It can also hold [approval policies](AUTONOMY.md), which are off by default.
 
 The review policy uses operation `record_title_packet`, destination `private-title-packets`, Title read/review/record scopes and all three mandatory gates: no blockers, evidence present, evaluation present. Approval without an installed current verifier fails. A file that no longer has its declared hash is refused at its next read.
 
