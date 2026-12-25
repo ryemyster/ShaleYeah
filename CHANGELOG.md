@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Legal Analyst cleaned up (#1084):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
 - **Documents of the Title Analyst match its code (#1120):** the role's pages and the shared ones describe its service, skills, published owners, memory and policies. The release plan has a section for milestone 12.
 
 - **Approval policies for legal memos (#902):** the owner can let a policy approve routine private memos of the Legal Analyst, with a daily maximum and a stop switch. It is off by default. A memo that asks the reviewer something always waits for a person. Legal clearance, signing, filing, waiving, settling and approving a contract always stay with people.

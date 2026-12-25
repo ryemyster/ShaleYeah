@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1084: a result lists its sources once, in `sourceArtifacts`. The second copy of the main one, `sourceArtifact`, is left only where one source was read. Schemas that nothing else used are no longer exported, and `test:coverage`, which only called `test`, is gone.
+
 - #902: an owner's policy may approve `record_legal_memo`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. A memo that asks the reviewer something is never covered. [How to set it up](docs/AUTONOMY.md).
 
 - #899: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.

@@ -108,7 +108,7 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 
 `show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
 
-Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your legal reviewer has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#903](https://github.com/ryemyster/ShaleYeah/issues/903)). Until then the gate answers `insufficient_evidence`, which is never a pass.
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your legal reviewer has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the [trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
 ### Let a policy approve routine memos
 
