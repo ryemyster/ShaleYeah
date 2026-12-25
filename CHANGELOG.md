@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Legal Analyst learns from corrections (#901):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the legal reviewer approves it, and it can never give authority.
+
 - **Scorecards for the Legal Analyst (#900):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
 
 - **Scorecards for the Title Analyst (#890):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.

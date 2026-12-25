@@ -92,6 +92,12 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 
 A remembered memo helps with a question in a later task of the same asset. It never replaces the matter, the documents or the checklist of the current task, and the reviewer sees which ones were used.
 
+### Let it learn from corrections
+
+A correction that your legal reviewer gave on two tasks can become a lesson. The Legal Analyst only proposes it. The legal reviewer reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Name the first day of effect of each provision". It cannot give authority, say what the law is, change what applies, or replace a source.
+
 ### See how it does
 
 [Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Legal, and the runs from the service:

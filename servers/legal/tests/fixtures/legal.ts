@@ -64,7 +64,8 @@ export function written({ title, issues }: { title: string; issues: Proposed[] }
 	};
 }
 
-export function legalFixture() {
+export function legalFixture({ taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { matter, corpus, policy: scopePolicy, proposal, quotes } = structuredClone(frozen);
 	const texts = new Map<string, string>([
 		["matter", JSON.stringify(matter)],
@@ -78,9 +79,9 @@ export function legalFixture() {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare a source-cited requirement/exception memo for an enrolled human legal reviewer",
 		requiredCapabilities: ["legal.memo"],
 		inputs: [],
@@ -109,7 +110,7 @@ export function legalFixture() {
 		const source = validateSourceContract({
 			contractVersion: "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
