@@ -7,6 +7,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 ## [Unreleased]
 
 - **The Title Analyst remembers (#889):** packets that the title reviewer approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the reviewer forgets them. It is off until you set it up.
+
 - **The Legal Analyst answers in plain language (#898):** its procedures are skills that load when a question needs one. It quotes exact words, and never answers from what a model remembers of the law.
 
 - **Your own tools for the Legal Analyst (#1001):** attach an MCP server that you already run, such as your list of matters. Its tools can only read, and never supply a source to cite or an effective date.
