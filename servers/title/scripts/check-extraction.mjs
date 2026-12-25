@@ -139,7 +139,7 @@ try {
 	await fs.appendFile(path.join(agentSource, "pyproject.toml"), `\n[tool.uv.sources]\n${wheelSources.join("\n")}\n`);
 	await run("uv", ["lock", "--python", "3.12"], agentSource);
 	await copyFrom(employeeRoot, "tests/eval", path.join(root, "checks/eval"));
-	for (const step of ["context-step.py", "service-step.py"])
+	for (const step of ["context-step.py", "service-step.py", "improvement-step.py"])
 		await fs.copyFile(path.join(employeeRoot, "tests/fixtures", step), path.join(root, "checks/fixtures", step));
 	const code = (await run("git", ["rev-parse", "HEAD"])).trim();
 	for (const [unit, name] of [
@@ -200,6 +200,7 @@ try {
 		TITLE_TEST_PYTHON: employeePython,
 		TITLE_CONTEXT_STEP: path.join(root, "checks/fixtures/context-step.py"),
 		TITLE_SERVICE_STEP: path.join(root, "checks/fixtures/service-step.py"),
+		TITLE_IMPROVEMENT_STEP: path.join(root, "checks/fixtures/improvement-step.py"),
 		TITLE_QUALIFICATION_SCRIPT: path.join(root, "checks/eval/run_fixture_evals.py"),
 		TITLE_TEST_CODE_REVISION: code,
 	};

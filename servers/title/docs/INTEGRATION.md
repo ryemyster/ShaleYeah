@@ -23,10 +23,10 @@ From the backend package, with `TITLE_CONFIG_FILE` selecting current operator/re
 
 ```sh
 node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
 ```
 
-Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, calculation assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason JSON contains `reason` and optional measured `humanReviewSeconds`/`corrections`. Choose `reject` or `approve` in the same command when appropriate.
+Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, calculation assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. Choose `reject` or `approve` in the same command when appropriate.
 
 A change request does not edit sources. Revise the actual operator exports/assumptions, issue current artifact/task revisions, redraft and prepare with the expected head. Approval is tied to the exact digest and current qualification/source/reviewer authority. A changed revision or revoked grant requires fresh review. The model tool list has no human approve/decide command.
 

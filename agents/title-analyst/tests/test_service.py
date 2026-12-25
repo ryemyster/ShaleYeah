@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
 from shaleyeah_employee.service import launcher
@@ -155,3 +156,9 @@ def test_the_service_names_the_settings_that_it_needs(monkeypatch):
         monkeypatch.delenv(f"TITLE_ANALYST_{name}_CONFIG_FILE", raising=False)
     with pytest.raises(SystemExit, match="TITLE_ANALYST_SERVICE_CONFIG_FILE"):
         launcher.launch(TitleAnalystRuntime)
+
+
+def test_the_published_memory_settings_are_accepted(tmp_path):
+    text = (EXAMPLES / "memory.json").read_text().replace("/absolute/private", str(tmp_path))
+    file = private_file(tmp_path / "memory.json", text)
+    load_employee_memory(file, OWNER).close()
