@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst and the Title Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure

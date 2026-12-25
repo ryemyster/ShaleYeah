@@ -102,8 +102,9 @@ The [Title Analyst](../agents/title-analyst/README.md) uses three exact supplied
 examination/instrument/policy exports, retains its own scoped context and proposes
 instrument-cited observations. The backend owns exact rational ownership/NRI
 arithmetic, original-text citations and explicit coverage/conflict blockers.
-Installed qualification and an enrolled human decision bind private recording to
-the exact current packet. This does not confer title clearance, legal authority
+Published ownership records stand beside the instruments and prove no share.
+Installed qualification and the approval of an enrolled title reviewer, or of a policy that the
+owner wrote, bind private recording to the exact current packet. This does not confer title clearance, legal authority
 or professional acceptance. Source, wheel and archive checks prove independent
 installation and protocol use.
 
@@ -122,7 +123,7 @@ capital authority. Independent package/container results retain their own receip
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
 | `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; read by the servers of started milestones. The others still check their own files, and move here in their own milestones | Extractable source runtime independent of agent, model, warehouse and orchestration |
-| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist and the Risk Analyst | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst and the Title Analyst | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP, source, review and event helpers, and the model runtime of a server | Small contract artifacts/bindings separated from installed utilities/adapters |
@@ -188,12 +189,12 @@ scope/source/review checks, source metadata revisions separate from byte identit
 transitive invalidation, original-expiry restore, deletion markers, native history
 purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
 [employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change. The
-same four employees use it. Warehouses, vectors and
+same five employees use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
 [Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
 faults per employee, model and skill version, from content-free local records. Too little evidence
-is never a pass. The Geologist, the Reservoir Engineer, the Economist and the Risk Analyst supply them.
+is never a pass. The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst and the Title Analyst supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
@@ -247,7 +248,7 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst and the Title Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure

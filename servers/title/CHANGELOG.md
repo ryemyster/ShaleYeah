@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1120: the documents and `.env.example` name the import settings, published owners and policies.
+
 - #1083: a result lists its sources once, in `sourceArtifacts`. The second copy of the main one, `sourceArtifact`, is left only where one source was read. Schemas that nothing else used are no longer exported, and `test:coverage`, which only called `test`, is gone.
 
 - #892: an owner's policy may approve `record_title_packet`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. A packet that asks the reviewer something is never covered. [How to set it up](docs/AUTONOMY.md).
