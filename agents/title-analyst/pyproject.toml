@@ -23,12 +23,6 @@ dev = [
   "ruff>=0.15,<1",
 ]
 
-[project.optional-dependencies]
-lint = [
-  "ruff>=0.4.6,<1.0.0",
-  "ty>=0.0.1a0",
-]
-
 [tool.ruff]
 line-length = 100
 target-version = "py311"

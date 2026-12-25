@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1083: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
+
 - #892: with `TITLE_ANALYST_POLICY_SAVES=enabled`, a packet that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.
 
 - #891: propose a lesson when the title reviewer gives the same correction on two tasks. It counts only after approval.
