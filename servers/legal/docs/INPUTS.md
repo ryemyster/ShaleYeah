@@ -12,7 +12,7 @@ IDs and revisions are exact canonical identifiers; two revisions of one document
 
 ## Proposal and result
 
-A proposal contains `version: "0.1.0"`, `title` and `issues`. Each issue has exact `issueRef`, `questionRef`, `kind` (`requirement`, `exception`, `question`, `conflict`), proposed `statement` and `citations`. Use quote lookup to obtain each citation's exact document/section, UTF-8 `startByte`/`endByte`, literal `quote` and `sha256`. Paging counts Unicode code points rather than bytes.
+The employee gives `draft_legal_memo` a `title` and `issues`. Each issue has a `questionId`, a `kind` (`requirement`, `exception`, `question`, `conflict`), a `statement` and `citations`: a document, a section and the quoted words. Legal finds the words, computes their UTF-8 span and SHA-256, and gives each issue its identity. If words are missing or appear more than once, the refusal says which issue and citation is meant. A refused tool returns `success: false` with a `blocker`.
 
 The backend derives canonical `work` and `legal`, including all applicability reasons, missing required questions/documents/eligible anchors and missing declared conflicts. Readiness means complete source-backed proposed work for review. It does not establish legal entailment, professional acceptance or clearance.
 

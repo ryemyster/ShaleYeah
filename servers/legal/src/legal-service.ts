@@ -14,6 +14,7 @@ import { z } from "zod";
 import {
 	buildLegalMemo,
 	joinCorpora,
+	legalDraftSchema,
 	legalProvisionApplicability,
 	legalRefSchema,
 	parseLegalInputs,
@@ -22,6 +23,8 @@ import {
 export { legalRefSchema } from "./legal-memo.js";
 
 const provisionSchema = z.object({ documentRef: legalRefSchema, sectionId: legalRefSchema.shape.id }).strict();
+const quotationSchema = provisionSchema.extend(quoteFields);
+type Quotation = z.infer<typeof quotationSchema>;
 export type LegalServiceOptions = TaskSourceOptions;
 /** The settings that name the matter, the checklist and the documents. */
 export const references = ["matterSourceRef", "policySourceRef", "corpusSourceRef"] as const;
@@ -29,8 +32,12 @@ type Packet = TaskPacket<(typeof references)[number]>;
 /** The matter, the checklist and the documents, and up to 13 further files of documents, such as regulations. */
 const MAX_SOURCES = 16;
 export class LegalServiceError extends Error {
-	constructor(public readonly code: string) {
-		super(`Legal source work blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which part is meant. Only numbers that the caller gave, never a value or a path. */
+		where = "",
+	) {
+		super(`Legal source work blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
@@ -74,11 +81,15 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 			sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
 		};
 	}
-	private provision(packet: Awaited<ReturnType<LegalMemoService["load"]>>, reference: unknown) {
+	private provision(
+		packet: Awaited<ReturnType<LegalMemoService["load"]>>,
+		reference: unknown,
+		refuse = (code: string) => new LegalServiceError(code),
+	) {
 		const ref = provisionSchema.parse(reference);
 		const document = packet.corpus.documents.find((d) => sameRef(d.documentRef, ref.documentRef));
 		const section = document?.sections.find((s) => s.sectionId === ref.sectionId);
-		if (!document || !section) deny("provision_unavailable");
+		if (!document || !section) throw refuse("provision_unavailable");
 		const applicability = packet.applicabilityIndex.get(provisionKey(ref))!;
 		return { document, section, applicability };
 	}
@@ -156,24 +167,56 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 			signal,
 		);
 	}
+	private question(packet: Awaited<ReturnType<LegalMemoService["load"]>>, id: string) {
+		return (
+			packet.matter.questions.find(({ questionRef }) => questionRef.id === id)?.questionRef ?? deny("question_unknown")
+		);
+	}
+	private locate(packet: Awaited<ReturnType<LegalMemoService["load"]>>, selected: Quotation, where = "") {
+		const { documentRef, sectionId } = selected;
+		const refuse = (code: string) => new LegalServiceError(code, where);
+		const { section } = this.provision(packet, { documentRef, sectionId }, refuse);
+		return { documentRef, sectionId, ...locateQuote(section.text, selected, refuse) };
+	}
 	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = provisionSchema.extend(quoteFields).strict().parse(selection);
+		const selected = quotationSchema.parse(selection);
 		const packet = await this.load(reference, who, "read", signal);
-		const { section, applicability } = this.provision(packet, {
-			documentRef: selected.documentRef,
-			sectionId: selected.sectionId,
-		});
-		const found = locateQuote(section.text, selected, (code) => new LegalServiceError(code));
-		const citation = {
-			documentRef: selected.documentRef,
-			sectionId: selected.sectionId,
-			...found,
-		};
+		const citation = this.locate(packet, selected);
+		const applicability = packet.applicabilityIndex.get(provisionKey(selected));
 		return this.sources.deliver(packet, { ...this.publicPacket(packet), citation, applicability }, signal);
 	}
+	/** Draft from what the employee wrote. */
+	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const { title, issues } = legalDraftSchema.parse(written);
+		const workRevision = legalRefSchema.shape.revision.parse(revision);
+		const packet = await this.load(reference, who, "export", signal);
+		const proposal = {
+			version: "0.1.0",
+			title,
+			issues: issues.map((item, index) => ({
+				issueRef: { id: `issue.${index + 1}`, revision: workRevision },
+				questionRef: this.question(packet, item.questionId),
+				kind: item.kind,
+				statement: item.statement,
+				citations: item.citations.map((citation, quote) =>
+					this.locate(packet, citation, `issue ${index + 1}, citation ${quote + 1}`),
+				),
+			})),
+		};
+		return this.drafted(packet, proposal, workRevision, signal);
+	}
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = legalRefSchema.shape.revision.parse(revision),
-			packet = await this.load(reference, who, "export", signal);
+		const workRevision = legalRefSchema.shape.revision.parse(revision);
+		const packet = await this.load(reference, who, "export", signal);
+		return this.drafted(packet, proposal, workRevision, signal);
+	}
+	private drafted(
+		packet: Awaited<ReturnType<LegalMemoService["load"]>>,
+		proposal: unknown,
+		workRevision: string,
+		signal?: AbortSignal,
+	) {
 		const legal = buildLegalMemo(packet.matter, packet.corpus, packet.scopePolicy, proposal);
 		const evidenceIds = packet.snapshots.map((s) => s.source.evidence.id);
 		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");

@@ -1,18 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "app/agent.py",
-			"rule": "PLR0913",
-			"symbol": "create_legal_analyst_agent",
-			"score": 6
-		},
-		{
-			"file": "app/context_runtime.py",
-			"rule": "PLR0913",
-			"symbol": "open",
-			"score": 6
-		},
-		{
 			"file": "app/evaluation.py",
 			"rule": "PLR0913",
 			"symbol": "observe_legal",
@@ -22,12 +10,6 @@
 			"file": "app/legal_mcp.py",
 			"rule": "PLR0913",
 			"symbol": "read_legal_provision",
-			"score": 7
-		},
-		{
-			"file": "app/legal_mcp.py",
-			"rule": "PLR0913",
-			"symbol": "cite_legal_source",
 			"score": 7
 		},
 		{
@@ -52,13 +34,13 @@
 			"file": "tests/fixtures/context-step.py",
 			"rule": "C901",
 			"symbol": "main",
-			"score": 22
+			"score": 20
 		},
 		{
 			"file": "tests/fixtures/context-step.py",
 			"rule": "PLR0915",
 			"symbol": "main",
-			"score": 143
+			"score": 138
 		},
 		{
 			"file": "tests/test_native_runtime.py",

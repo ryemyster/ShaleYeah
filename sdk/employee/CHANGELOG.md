@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #886, #896: add `read_argument`, which reads a structured tool argument and tells the model which fields do not fit.
+
 - #1081: add `draft_submitter`, `submit_draft` bound to one role. The Economist and the Reservoir Engineer had their own copies.
 
 - #867: a scripted model can call several tools in one step, as real models do.
@@ -68,6 +70,7 @@
   hooks and native session/runner adapters from the Geologist into an installable
   shared helper. Keep role factories and executing authority separate; preserve
   existing stored namespaces and interfaces through thin Geologist facades.
+
 - #541: reject native factories that reintroduce old conversation contents or omit
   context selection, tool capture or sealed dispatch; direct independent role,
   credentials, restart, retention and configuration controls.

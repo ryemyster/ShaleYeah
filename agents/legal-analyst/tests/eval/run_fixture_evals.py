@@ -251,7 +251,9 @@ def _one_corpus(files):
     The server joins them in the order of the task's inputs, and so does this."""
     corpora = [file for file in files if "documents" in file]
     documents = [document for corpus in corpora for document in corpus["documents"]]
-    return [file for file in files if file not in corpora] + [{**corpora[0], "documents": documents}]
+    return [file for file in files if file not in corpora] + [
+        {**corpora[0], "documents": documents}
+    ]
 
 
 def inspected_current(preview, observed):
