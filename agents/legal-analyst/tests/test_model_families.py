@@ -8,11 +8,11 @@ import json
 import pytest
 from google.adk.runners import InMemoryRunner
 from google.genai import types
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import ModelProviderError, parse_reference_config
 from shaleyeah_employee.scripted_models import FAMILIES, ScriptedModel, scripted_configuration
 from shaleyeah_mcp import MCPClientConfig, MCPClientError
 
-from app import legal_mcp
 from app.agent import LEGAL_ANALYST, create_legal_analyst_agent
 
 OWNER = {"customerId": "fixture", "employeeId": "legal-analyst"}
@@ -74,7 +74,7 @@ def backend(monkeypatch):
             raise answer
         return {"isError": False, "structuredContent": answer, "content": []}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", call_tool)
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
     return calls, answers
 
 

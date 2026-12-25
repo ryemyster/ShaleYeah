@@ -1,36 +1,22 @@
 /** Source-backed draft issues. Declared scope metadata is not a legal opinion or clearance. */
 import { createHash } from "node:crypto";
-import { quoteFields } from "@shaleyeah/sdk";
+import { exactRefSchema, quoteFields } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-export const legalRefSchema = z
-	.object({
-		id: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-		revision: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-	})
-	.strict();
-const identifier = legalRefSchema.shape.id;
+const identifier = exactRefSchema.shape.id;
 const description = z.string().min(1).max(2048);
 const date = z.iso.date();
-const provision = z.object({ documentRef: legalRefSchema, sectionId: identifier }).strict();
+const provision = z.object({ documentRef: exactRefSchema, sectionId: identifier }).strict();
 const legalMatterSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		matterRef: legalRefSchema,
+		matterRef: exactRefSchema,
 		jurisdictionId: identifier,
 		territoryId: identifier,
 		activityId: identifier,
 		asOfDate: date,
 		questions: z
-			.array(z.object({ questionRef: legalRefSchema, prompt: description }).strict())
+			.array(z.object({ questionRef: exactRefSchema, prompt: description }).strict())
 			.min(1)
 			.max(32),
 	})
@@ -42,7 +28,7 @@ export const legalCorpusSchema = z
 			.array(
 				z
 					.object({
-						documentRef: legalRefSchema,
+						documentRef: exactRefSchema,
 						title: description,
 						sourceKind: z.enum(["contract", "primary-law", "guidance", "counsel-note"]),
 						sourceUri: z.string().min(1).max(4096),
@@ -73,13 +59,13 @@ export const legalCorpusSchema = z
 const legalScopePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: legalRefSchema,
+		policyRef: exactRefSchema,
 		questions: z
 			.array(
 				z
 					.object({
-						questionRef: legalRefSchema,
-						requiredDocumentRefs: z.array(legalRefSchema).min(1).max(16),
+						questionRef: exactRefSchema,
+						requiredDocumentRefs: z.array(exactRefSchema).min(1).max(16),
 					})
 					.strict(),
 			)
@@ -89,8 +75,8 @@ const legalScopePolicySchema = z
 			.array(
 				z
 					.object({
-						conflictRef: legalRefSchema,
-						questionRef: legalRefSchema,
+						conflictRef: exactRefSchema,
+						questionRef: exactRefSchema,
 						provisions: z.array(provision).min(2).max(16),
 					})
 					.strict(),
@@ -114,8 +100,8 @@ const legalProposalSchema = z
 			.array(
 				z
 					.object({
-						issueRef: legalRefSchema,
-						questionRef: legalRefSchema,
+						issueRef: exactRefSchema,
+						questionRef: exactRefSchema,
 						kind: z.enum(["requirement", "exception", "question", "conflict"]),
 						statement: description,
 						citations: z.array(legalCitationSchema).max(16),
@@ -147,7 +133,7 @@ export const legalDraftSchema = z
 	.strict();
 export type LegalMatter = z.infer<typeof legalMatterSchema>;
 export type LegalCorpus = z.infer<typeof legalCorpusSchema>;
-type Ref = z.infer<typeof legalRefSchema>;
+type Ref = z.infer<typeof exactRefSchema>;
 
 export class LegalMemoError extends Error {
 	constructor(public readonly code: string) {

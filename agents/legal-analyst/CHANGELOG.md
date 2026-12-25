@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
+  - A field that Legal does not know is refused. Before, it was dropped without a word.
+
 - #1121: the documents name the skills, memory, policies and plain-language answers where they described the older workflow.
 
 - #1084: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.

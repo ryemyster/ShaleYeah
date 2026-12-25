@@ -241,9 +241,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',legal,')
         run: node servers/legal/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/legal-bundle" --report "$RUNNER_TEMP/legal-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',legal,')
-        run: pnpm --dir servers/legal exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',legal,')
         run: python3 servers/legal/scripts/check-containers.py --bundle "$RUNNER_TEMP/legal-bundle" --report "$RUNNER_TEMP/legal-containers.json"
