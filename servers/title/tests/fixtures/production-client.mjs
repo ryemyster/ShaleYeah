@@ -44,7 +44,7 @@ try {
 	assert.equal(inputs.sourceArtifacts.length, 3);
 	const packet = await call("draft_title_packet", {
 		taskRef: settings.taskRef,
-		proposal: settings.proposal,
+		...settings.written,
 		revision: "production-r1",
 	});
 	assert.equal(packet.work.status, "ready_for_review");

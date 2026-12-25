@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #886, breaking: `draft_title_packet` takes a `title` and `observations` with quoted words instead of a complete proposal. The server finds each quote, and a refusal says which one is wrong. `prepare_title_review` is now `prepare_review` and `title_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing.
+
 - #885: add `import-public-data`, which fetches a published table of owners live, for example of an offshore lease from BOEM. `read_title_inputs` shows it as `publicRecords`. It changes no share and closes no gap. Rows that an agency lists twice count once.
 
 - #884, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createTitleSnapshotHook`, which no launcher used.
@@ -28,6 +30,7 @@
   - `lease-analysis.ts` — lease term parsing, `parseLeaseTermMonths()`, `deriveLeaseAnalysis()`, `synthesizeLeaseAnalysisWithLLM()`
   - `burden-check.ts` — ORRI/encumbrance identification, `calculateTotalBurden()`, `deriveBurdenAssessment()`, `synthesizeBurdenCheckWithLLM()`
   - `chain-of-title.ts` — conveyance chain validation, `assessChainRisk()`, `deriveChainOfTitle()`, `synthesizeChainOfTitleWithLLM()`
+
 - **Four MCP tools** replace the single `examine_title`: `examine_ownership`, `analyze_lease`, `check_burdens`, `trace_chain_of_title`
 - `tests/tools.test.ts` — 22 tests covering domain math and parsing (NRI formula, lease term parsing, burden totals, chain risk scoring)
 

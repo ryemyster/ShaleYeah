@@ -1,6 +1,7 @@
 import { SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
 import {
 	createEmployeeToolAnswer,
+	employeeQueryTool,
 	employeeReviewTools,
 	employeeSourceTools,
 	type MCPExecutionContext,
@@ -38,21 +39,7 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 		if (!options.reviewWorkflow) throw new LegalServiceError("review_unavailable");
 		return options.reviewWorkflow;
 	};
-	function tool<S extends z.ZodRawShape>(
-		name: string,
-		description: string,
-		inputSchema: z.ZodObject<S>,
-		run: (args: z.infer<z.ZodObject<S>>, who: SourcePrincipal, signal: AbortSignal) => Promise<unknown>,
-	): ServerTemplate["tools"][number] {
-		return {
-			name,
-			type: "query",
-			description,
-			inputSchema,
-			handler: async (args, context, signal) =>
-				answer(signal, (active) => run(inputSchema.parse(args), who(context), active)),
-		};
-	}
+	const tool = employeeQueryTool({ answer, who });
 	const task = z.object({ taskRef: legalRefSchema }).strict();
 	const selected = { documentRef: legalRefSchema, sectionId: legalRefSchema.shape.id };
 	return [
