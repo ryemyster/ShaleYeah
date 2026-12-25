@@ -1,130 +1,81 @@
-import { constants } from "node:fs";
-import fs from "node:fs/promises";
 import {
 	bindMCPEvents,
 	createFileModelCredentialResolver,
-	createModelRuntime,
-	credentialResolverFromConfig,
+	loadHostModels,
 	loadJsonlEmitter,
-	modelCredentialResolver,
-	parseReferenceModelConfig,
+	readPrivateJson,
 } from "@shaleyeah/sdk";
+import { loadGeologyBinding } from "../dist/configuration.js";
 import { GeowizServer } from "../dist/index.js";
-import { loadReviewBinding } from "../dist/review-config.js";
-import { loadSourceBinding } from "../dist/source-config.js";
 
-// This local example uses owned private files. Remote issuers and other secret/audit adapters are injected through the SDK API.
-async function privateFile(file, flags, mode) {
-	if (!constants.O_NOFOLLOW || typeof file !== "string") throw new Error("Private-file adapter unavailable");
-	const handle = await fs.open(file, flags | constants.O_NOFOLLOW, mode);
-	try {
-		const stat = await handle.stat();
-		if (!stat.isFile() || (stat.mode & 0o077) !== 0 || (process.getuid && stat.uid !== process.getuid()))
-			throw new Error("Private-file policy denied");
-		return handle;
-	} catch (error) {
-		await handle.close();
-		throw error;
-	}
-}
-
-async function readPrivate(file, maximum) {
-	const handle = await privateFile(file, constants.O_RDONLY);
-	try {
-		const bytes = Buffer.alloc(maximum + 1);
-		let total = 0;
-		while (total < bytes.length) {
-			const { bytesRead } = await handle.read(bytes, total, bytes.length - total, total);
-			if (!bytesRead) break;
-			total += bytesRead;
-		}
-		if (total > maximum) throw new Error("Private configuration exceeds its limit");
-		return bytes.subarray(0, total).toString("utf8");
-	} finally {
-		await handle.close();
-	}
-}
-
-let server;
-let review;
-let auditFile;
-let pending = Promise.resolve();
-let queued = 0;
+let server, binding;
 try {
-	const config = JSON.parse(await readPrivate(process.env.GEOWIZ_HTTP_CONFIG_FILE, 65_536));
-	const accessToken = (await readPrivate(config.accessTokenFile, 4096)).trim();
-	auditFile = await privateFile(config.auditFile, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT, 0o600);
-	const {
-		accessTokenFile: _tokenFile,
-		auditFile: _auditFile,
-		modelConfigFile,
-		credentialConfigFile,
-		sourceConfigFile,
-		eventConfigFile,
-		reviewConfigFile,
-		dataPath,
-		...settings
-	} = config;
-	const modelConfig = modelConfigFile
-		? parseReferenceModelConfig(JSON.parse(await readPrivate(modelConfigFile, 65_536)))
-		: undefined;
-	const credentials = credentialConfigFile ? await credentialResolverFromConfig(credentialConfigFile) : undefined;
-	const modelRuntime = modelConfig
-		? createModelRuntime(modelConfig.synthesis, {
-				resolveCredential: credentials
-					? modelCredentialResolver(modelConfig.synthesis.owner, credentials)
-					: createFileModelCredentialResolver(modelConfig.synthesis.owner),
-			})
-		: undefined;
-	const audit = (event) => {
-		if (queued >= 128) throw new Error("Local access audit capacity reached");
-		queued++;
-		pending = pending.then(async () => {
-			await auditFile.writeFile(`${JSON.stringify(event)}\n`);
-			await auditFile.sync();
-		});
-		return pending.finally(() => {
-			queued--;
-		});
-	};
-	const sourceBinding = sourceConfigFile ? await loadSourceBinding(sourceConfigFile, audit, credentials) : undefined;
-	review = reviewConfigFile ? await loadReviewBinding(reviewConfigFile, credentials) : undefined;
-	const eventEmitter = eventConfigFile ? await loadJsonlEmitter(eventConfigFile, [accessToken]) : undefined;
-
+	const config = await readPrivateJson(process.env.GEOWIZ_HTTP_CONFIG_FILE);
+	const geology = await readPrivateJson(config.geologyConfigFile, 8_000_000);
+	if (!geology.sensitiveFiles.includes(config.accessTokenFile)) throw new Error("Access credential scanner required");
+	const { credentials, modelRuntime } = await loadHostModels("GEOWIZ");
+	binding = await loadGeologyBinding(config.geologyConfigFile, { credentials });
+	const principal = binding.localPrincipal;
+	const owner = { customerId: principal.customerId, employeeId: principal.employeeId };
+	const accessToken = await createFileModelCredentialResolver(owner)(owner, `file:${config.accessTokenFile}`, "agent");
+	const emitter = await loadJsonlEmitter(config.eventConfigFile, [accessToken]);
+	const toolScopes = Object.fromEntries(
+		[
+			["analyze_formation", "source:read"],
+			["process_well_logs", "source:read"],
+			["assess_quality", "source:read"],
+			["review_dataset", "source:read"],
+			["fetch_source", "source:read"],
+			["get_source_status", "source:read"],
+			["get_context_source_metadata", "source:read"],
+			["get_model_profile", "source:read"],
+			["draft_finding", "geowiz:review"],
+			["prepare_review", "geowiz:review"],
+			["get_review_status", "geowiz:review"],
+			["save_finding", "geowiz:save"],
+		].map(([name, scope]) => [name, [scope]]),
+	);
 	process.env.PORT ??= "3001";
 	server = new GeowizServer({
-		reviewWorkflow: review?.workflow,
-		dataPath,
+		...binding,
 		modelRuntime,
-		sourceRuntime: sourceBinding?.runtime,
-		events: eventEmitter ? bindMCPEvents(eventEmitter) : undefined,
+		// Only for clients that send the task's event data, such as the Geologist. Others are refused then.
+		events: config.requireCorrelation ? bindMCPEvents(emitter) : undefined,
+		dataPath: config.dataPath,
 		http: {
 			access: {
-				...settings,
 				mode: "local",
+				principal,
 				accessToken,
-				audit,
+				bindHost: "127.0.0.1",
+				allowedHosts: ["127.0.0.1"],
+				allowedOrigins: [],
+				policy: {
+					id: "access.geologist",
+					version: "r1",
+					connectionScopes: ["source:read"],
+					toolScopes,
+					resourceScopes: {},
+				},
+				audit: async (event) => {
+					await emitter.emit(
+						"tool",
+						event.decision === "allow" ? "succeeded" : "blocked",
+						event.decision === "deny" ? { errorCode: "access_denied" } : {},
+					);
+				},
 			},
 		},
 	});
 	await server.initialize();
 	const close = async () => {
 		await server.stop();
-		review?.workflow.close();
-		await pending.catch(() => {});
-		await auditFile.close();
-		process.exit(0);
+		binding.close();
 	};
-	process.once("SIGINT", () => {
-		void close();
-	});
-	process.once("SIGTERM", () => {
-		void close();
-	});
+	process.once("SIGINT", close);
+	process.once("SIGTERM", close);
 } catch {
-	await server?.stop().catch(() => {});
-	review?.workflow.close();
-	await auditFile?.close().catch(() => {});
-	console.error("Geowiz local HTTP setup failed. Check the private configuration, file permissions and access policy.");
+	console.error("Geowiz HTTP startup blocked: private access, source, event and review configuration required.");
+	binding?.close();
 	process.exitCode = 1;
 }

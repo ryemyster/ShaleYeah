@@ -151,13 +151,16 @@ test("declared reviewer confidence zero stays zero and is separate from unmeasur
 
 test("all reference tools inspect the same approved bytes; accuracy stays unknown", async () => {
 	await input(fixture(), async (filePath) => {
-		const quality = Reflect.apply(assessDataQuality, undefined, [
-			{ filePath, dataType: "las", thresholds: { completeness: 0.8, accuracy: 0.85 } },
-		]);
+		const quality = Reflect.apply(assessDataQuality, undefined, [{ filePath, thresholds: { completeness: 0.8 } }]);
 		const logs = processLASWellLog({ filePath });
 		assert.equal(quality.metrics.completeness, 2 / 3);
 		assert.equal(quality.metrics.accuracy, null);
 		assert.equal(quality.passesThresholds, false);
+		assert.deepEqual(quality.issues, ["Completeness below the configured threshold"]);
+		// Until #1166 no log could pass, because the threshold for accuracy failed every one.
+		const enough = assessDataQuality({ filePath, thresholds: { completeness: 0.6 } });
+		assert.deepEqual([enough.passesThresholds, enough.issues, enough.metrics.accuracy], [true, [], null]);
+		assert.equal(assessDataQuality({ filePath }).passesThresholds, null, "nobody asked for a threshold");
 		assert.equal(logs.inputReview.qc.completeness, quality.metrics.completeness);
 		assert.deepEqual(logs.geologicalInsights.formations, []);
 		assert.ok(!JSON.stringify(logs).includes("Proceed with development"));

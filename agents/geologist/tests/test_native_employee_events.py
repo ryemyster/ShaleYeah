@@ -13,8 +13,7 @@ from app import geowiz_mcp
 async def test_native_model_error_callback_records_failure_without_provider_prose(tmp_path, monkeypatch):
     import httpx
     import test_provider_journey
-
-    from app.model_provider import ModelProviderError, native_adapter
+    from shaleyeah_employee.models import ModelProviderError, native_adapter
 
     config, _value, keys = reference("gemini", tmp_path)
     emitter, records = observer()
@@ -132,14 +131,13 @@ async def test_native_adk_and_actual_protected_geowiz_share_redacted_trace_and_s
     from pathlib import Path
 
     import rfc8785
+    from shaleyeah_employee.events import EmployeeEvents, VerifiedReview
     from shaleyeah_evaluations import EvaluationContext
     from shaleyeah_evaluations.runner import run_case
     from shaleyeah_mcp.events import load_jsonl_emitter
     from test_employee_events import RECORDS
     from test_eval_adapter import fixture, performance
     from test_provider_journey import REPO, protected_geowiz, source_hash
-
-    from app.employee_events import GeologistEvents, VerifiedReview
 
     config, value, keys = reference(provider, tmp_path)
     async with protected_geowiz(tmp_path, value, employee_events=True) as (backend, _receipt, _audit, output):
@@ -149,14 +147,14 @@ async def test_native_adk_and_actual_protected_geowiz_share_redacted_trace_and_s
         file.write_text(json.dumps(settings))
         file.chmod(0o600)
         emitter = load_jsonl_emitter(file)
-        recorder = GeologistEvents(emitter)
+        recorder = EmployeeEvents(emitter)
         scope = settings["context"]["scope"]
         task = copy.deepcopy(RECORDS["task"])
         task.update(id=scope["taskId"], scope=scope, revision=settings["context"]["taskRevision"])
         task_receipt = await recorder.record_task(task)
         manifest = copy.deepcopy(RECORDS["context"])
         manifest.update(scope=scope, taskRevision=settings["context"]["taskRevision"])
-        source_config = json.loads((tmp_path / "sources.json").read_text())
+        source_config = json.loads((tmp_path / "geology.json").read_text())["connectorConfiguration"]
         manifest["selectedEvidence"] = [source_config["sources"][0]["evidence"]]
         manifest["workingArtifactRefs"] = []
         await recorder.record_context(manifest, parent_event_id=task_receipt["eventId"])
@@ -192,7 +190,8 @@ async def test_native_adk_and_actual_protected_geowiz_share_redacted_trace_and_s
             policy_id=decision["reviewer"]["authorityPolicy"]["id"], policy_version=decision["reviewer"]["authorityPolicy"]["version"])
         await recorder.record_review(request, decision, verified=proof, measurements={"humanReviewSeconds": 45, "corrections": 1, "reworkCount": 1})
         agent = [json.loads(line) for line in (tmp_path / "agent-events.jsonl").read_text().splitlines()]
-        server = [json.loads(line) for line in (tmp_path / "backend-events.jsonl").read_text().splitlines()]
+        # The launcher records who was let in in the same file. A tool call names the event that caused it.
+        server = [record for line in (tmp_path / "backend-events.jsonl").read_text().splitlines() if "parentEventId" in (record := json.loads(line))]
         assert [record["status"] for record in server] == ["started", "succeeded", "started", "succeeded"]
         ids = {record["eventId"] for record in agent}
         assert all(record["parentEventId"] in ids for record in server)

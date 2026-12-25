@@ -15,6 +15,7 @@ SUPPORTED_EXECUTION_TOOLS = {
     "assess_geowiz_quality": "assess_quality",
     "process_geowiz_well_logs": "process_well_logs",
     "review_geowiz_dataset": "review_dataset",
+    "draft_geowiz_finding": "draft_finding",
     "prepare_geowiz_review": "prepare_review",
     "get_geowiz_review_status": "get_review_status",
     "save_geowiz_finding": "save_finding",
@@ -28,25 +29,6 @@ REMOVED_TOOLS = (
 )
 
 
-def test_python_mcp_client_module_exists_for_geowiz_execution() -> None:
-    client = (PACKAGE_ROOT / "app" / "geowiz_mcp.py").read_text()
-
-    assert "from shaleyeah_mcp import" in client
-    assert "ClientSession" not in client
-    assert "streamablehttp_client" not in client
-    assert "jsonschema" not in client
-    assert "async def call_geowiz_tool" in client
-
-    for function_name, geowiz_tool_name in SUPPORTED_EXECUTION_TOOLS.items():
-        assert f"async def {function_name}" in client
-        assert f'"{geowiz_tool_name}"' in client
-    for removed in REMOVED_TOOLS:
-        assert removed not in client
-
-    assert '"pageSize"' in client
-    assert "GEOWIZ_MCP_URL" in client
-
-
 def test_adk_root_agent_offers_only_tools_with_a_working_server_path() -> None:
     from google.adk.tools import FunctionTool
     from shaleyeah_employee.skills import EmployeeSkills
@@ -56,10 +38,10 @@ def test_adk_root_agent_offers_only_tools_with_a_working_server_path() -> None:
     # Skills give text, not a way to act, so they are not one of these.
     acting = [tool for tool in root_agent.tools if not isinstance(tool, EmployeeSkills)]
     names = {getattr(tool, "name", None) or tool.__name__ for tool in acting}
-    assert names == {"geowiz_backend_status", "plan_geowiz_tool_call", *SUPPORTED_EXECUTION_TOOLS}
-    agent = (PACKAGE_ROOT / "app" / "agent.py").read_text()
+    assert names == set(SUPPORTED_EXECUTION_TOOLS), "every tool reaches Geowiz (#1166)"
+    client = (PACKAGE_ROOT / "app" / "geowiz_mcp.py").read_text()
     for removed in REMOVED_TOOLS:
-        assert removed not in agent
+        assert removed not in client
 
     writes = [tool for tool in root_agent.tools if isinstance(tool, FunctionTool)]
     assert len(writes) == 1
@@ -83,26 +65,3 @@ async def test_a_finding_that_the_owners_policy_approved_is_saved_without_a_paus
     assert await save._require_confirmation(**exact) is True, "Off by default"
     monkeypatch.setenv("GEOLOGIST_POLICY_SAVES", "enabled")
     assert await save._require_confirmation(**exact) is False
-
-
-def test_plan_maps_only_supported_data_types_and_names_unsupported_ones() -> None:
-    from app.agent import DATASET_FORMATS, plan_geowiz_tool_call
-
-    assert plan_geowiz_tool_call("QC", "fixture.las")["executionTool"] == "assess_geowiz_quality"
-    assert plan_geowiz_tool_call("Logs", "fixture.las", "well-log")["executionTool"] == "process_geowiz_well_logs"
-    for data_type in DATASET_FORMATS:
-        assert plan_geowiz_tool_call("Map", "fixture", data_type)["executionTool"] == "review_geowiz_dataset"
-    assert set(DATASET_FORMATS) >= {"dlis", "witsml", "segy"}
-    for data_type in ("gis", "document", "aries", "lis"):
-        plan = plan_geowiz_tool_call("Unsupported", f"fixture.{data_type}", data_type)
-        assert plan["status"] == "unsupported_capability"
-        assert plan["toolName"] is None and plan["executionTool"] is None
-
-
-def test_python_project_declares_adk_and_mcp_dependencies() -> None:
-    pyproject = (PACKAGE_ROOT / "pyproject.toml").read_text()
-
-    assert '"shaleyeah-mcp-client==0.3.0"' in pyproject
-    assert '"google-adk[db,gcp]==2.17.1"' in pyproject
-    assert '"sqlalchemy[asyncio]==2.1.4"' in pyproject
-    assert '"pytest>=' in pyproject

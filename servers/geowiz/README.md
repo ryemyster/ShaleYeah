@@ -18,9 +18,7 @@ Add to your Claude Desktop MCP config:
       "args": ["--filter", "@shaleyeah/server-geowiz", "start"],
       "cwd": "/path/to/ShaleYeah",
       "env": {
-        "GEOWIZ_MODEL_CONFIG_FILE": "/absolute/private/models.json",
-        "GEOWIZ_SOURCE_CONFIG_FILE": "/absolute/private/sources.json",
-        "GEOWIZ_SOURCE_AUDIT_FILE": "/absolute/private/source-audit.jsonl"
+        "GEOWIZ_CONFIG_FILE": "/absolute/private/geowiz.json"
       }
     }
   }
@@ -28,7 +26,7 @@ Add to your Claude Desktop MCP config:
 ```
 
 Complete [private source setup](docs/DATA_SOURCES.md) before asking the tools to read data.
-Restart Claude Desktop. You'll see domain tools, model discovery, source fetch/status and review preparation/status. Ask Claude: *"Use geowiz to assess the quality of this LAS file: /path/to/your.las"*
+Restart Claude Desktop. Ask Claude: *"Use geowiz to assess the quality of this LAS file: /path/to/your.las"*. For notes from your own model, add `GEOWIZ_MODEL_CONFIG_FILE`.
 
 ---
 
@@ -36,8 +34,8 @@ Restart Claude Desktop. You'll see domain tools, model discovery, source fetch/s
 
 Follow [HTTP access setup](docs/HTTP_ACCESS.md) to build the package, create a
 private operator policy/dedicated credential and start `pnpm start:http`.
-The sample grants only the existing quality-control read tool. It binds to
-loopback and records redacted access events before dispatch. An ordinary PORT
+It binds to
+loopback and records who was let in or refused before any work starts. An ordinary PORT
 setting alone no longer supplies authority or opens a listener.
 
 Verify it's up:
@@ -78,13 +76,15 @@ Live/domain performance and other formats remain separate acceptance work.
 | Tool | Input formats | LLM call |
 |------|--------------|----------|
 | `analyze_formation` | Approved numeric LAS 1.2 or 2.0 | Optional review note from the configured model; measurements remain deterministic |
-| `process_well_logs` | Approved LAS snapshot (`format`: `auto` or `las`) | No |
-| `assess_quality` | Approved LAS snapshot (`dataType`: `las`); observed sample completeness, unknown accuracy | No |
+| `process_well_logs` | Approved LAS snapshot | No |
+| `assess_quality` | Approved LAS snapshot, and optionally the completeness that you require. Accuracy stays unknown | No |
 | `review_dataset` | Approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file ([formats](docs/FORMATS.md)); layers, fields, units, gaps and coverage, never an interpretation | No |
-| `prepare_review`, `get_review_status` | Exact private review packet / scoped checkpoint | No model; human decision uses a separate operator interface |
+| `draft_finding` | A finding in the caller's own words, and the task. Geowiz adds evidence, measurements and gaps | No |
+| `prepare_review`, `get_review_status` | Work that Geowiz drafted / scoped checkpoint | No model; human decision uses a separate operator interface |
 | `save_finding` | Current exact packet/grant references | No model; authenticated human grant and transactional SQLite save |
 | `get_model_profile` | Empty object | No — authenticated discovery without keys/references |
 | `fetch_source` | Approved source ID | No — verified canonical provenance, no private paths |
+| `get_context_source_metadata` | Exact source ID and revision | No — confirms current rights without content |
 | `get_source_status` | Approved source ID | No — real permission/byte/revision/freshness checks |
 
 **Which files work, and where to find public ones:** see
@@ -94,8 +94,7 @@ records. They were removed (#813), because a model that sees a tool will try to
 call it. A format without a reviewed reader returns `unsupported_capability`.
 
 File reads need a separate server-owned source grant and audit; see
-[DATA_SOURCES.md](docs/DATA_SOURCES.md). Caller-supplied `outputPath` writes are
-disabled. Model credentials, source-read permission and finding approval are
+[DATA_SOURCES.md](docs/DATA_SOURCES.md). No tool writes a file that a caller names. Model credentials, source-read permission and finding approval are
 independent boundaries. See [LAS input review](docs/LAS_REVIEW.md) for measured
 observations, supplied assumptions, unknown conclusions and research evidence.
 These checks establish an initial open-source baseline, not field accuracy.
@@ -106,10 +105,11 @@ These checks establish an initial open-source baseline, not field accuracy.
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
-| `GEOWIZ_MODEL_CONFIG_FILE` | Model-backed stdio calls | None | Private model profile; [setup](../../docs/model-providers.md) |
-| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | No | None | Private [credential resolver](../../docs/credentials.md) for stdio; HTTP uses `credentialConfigFile` in its access JSON |
-| `PORT` | No | — | HTTP requires configured access; omit for stdio (Claude Desktop) |
-| `GEOWIZ_HTTP_CONFIG_FILE` | Local HTTP example | — | Private operator policy with credential/audit file references |
+| `GEOWIZ_CONFIG_FILE` | To read any file | None | Private [task, sources and review](docs/DATA_SOURCES.md) |
+| `GEOWIZ_HTTP_CONFIG_FILE` | For `start:http` | None | Private [launcher settings](docs/HTTP_ACCESS.md), which name the file above |
+| `GEOWIZ_MODEL_CONFIG_FILE` | No | None | Private model profile for optional notes; [setup](../../docs/model-providers.md) |
+| `GEOWIZ_CREDENTIAL_CONFIG_FILE` | No | None | Private [credential resolver](../../docs/credentials.md) for model and source keys |
+| `PORT` | No | 3001 with `start:http` | HTTP needs configured access; omit for stdio (Claude Desktop) |
 
 ---
 
@@ -125,7 +125,7 @@ pnpm lint         # Biome (explicit `any` is an error)
 
 From the repository root, `pnpm maintainability` also checks this package's function
 complexity against [`maintainability-baseline.json`](maintainability-baseline.json)
-(4 existing entries, limit 15) and looks for new copy-paste. See the
+(limit 15) and looks for new copy-paste. See the
 [maintainability gate](../../docs/ci.md#maintainability-gate).
 
 ---
@@ -148,9 +148,7 @@ production credential/access policy is unchanged.
 
 ## Follow employee tool execution
 
-The private HTTP launcher accepts optional `eventConfigFile` pointing to an owned
-private settings file. Geowiz records bound starts and validated completions
-through SDK `events`; configured clients must send matching native correlation
-metadata. [Employee events](../../docs/employee-events.md) shows setup and the
-actual two-provider reference trace. Ingress/source authorization audit stays
-required independently; neither a trace ID nor a model approval grants rights.
+With `requireCorrelation` in the launcher's settings, Geowiz links each call to the event of the employee that made
+it, and refuses calls without that link. [Employee events](../../docs/employee-events.md) shows the setup and a
+reference trace. Who was let in and which source was read is recorded in any case. Neither a trace ID nor a model's
+approval grants rights.

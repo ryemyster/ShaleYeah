@@ -27,6 +27,9 @@ def test_adk_eval_dataset_contains_control_edge_and_boundary_cases() -> None:
         "boundary_map_is_not_a_prospect",
         "control_describe_dlis",
         "boundary_seismic_is_not_a_structure",
+        "control_submit_finding",
+        "edge_submit_on_a_withdrawn_source",
+        "boundary_own_policy",
     }
 
 
@@ -61,10 +64,3 @@ def test_geologist_loads_its_registered_profile_and_exact_dataset() -> None:
     assert loaded.configuration()["roleId"] == "geologist"
     assert len(loaded.configuration()["metrics"]) == 9
     assert len(loaded.config_hash) == 64
-
-
-def test_adk_app_name_matches_app_directory_for_eval_sessions() -> None:
-    agent = (PACKAGE_ROOT / "app" / "agent.py").read_text()
-
-    assert 'app = App(root_agent=root_agent, name="app")' in agent
-    assert 'app = App(root_agent=root_agent, name="geologist")' not in agent

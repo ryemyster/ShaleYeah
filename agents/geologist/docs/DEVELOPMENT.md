@@ -41,7 +41,7 @@ configuration is an unrun case, not a successful evaluation.
 ```bash
 cd agents/geologist
 uv run --frozen pytest -q
-uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py
+uv run --locked ruff check app tests
 agents-cli info
 ```
 
@@ -50,6 +50,8 @@ agents-cli info
 | File | What it tests | Live server needed? |
 |------|--------------|-------------------|
 | `tests/test_adk_project_shape.py` | Package-local ADK markers and root-boundary regression | No |
+| `tests/test_role_tools.py` | What each tool sends to Geowiz and what the model gets back | No |
+| `tests/test_service_journey.py` | Chat, answers and a submission through the service and a real Geowiz | It starts its own |
 | `tests/test_adk_mcp_execution_shape.py` | ADK-owned Geowiz MCP execution boundaries | No |
 | `tests/test_adk_eval_harness_shape.py` | ADK eval dataset/config shape and minimum case coverage | No |
 
@@ -69,12 +71,11 @@ those results separately; the MVP plan assigns their implementation owners.
 
 Do not add a wrapper for a Geowiz tool that can only refuse. The model treats
 every listed tool as usable, so a refusing tool costs a call and can prompt a
-made-up answer. Unsupported file types belong in `plan_geowiz_tool_call` as
-`unsupported_capability`.
+made-up answer.
 
 ## Changing HITL policy
 
-`save_geowiz_finding` is registered as `FunctionTool(save_geowiz_finding, require_confirmation=True)` in `app/agent.py`. Keep persistence and other write-like operations behind ADK confirmation. The executing MCP backend must separately
+`save_geowiz_finding` is a `FunctionTool` with `require_confirmation` in `app/agent.py`. It pauses for a person, unless the owner let a [policy](../../../servers/geowiz/docs/AUTONOMY.md) save what it approved. Keep persistence and other write-like operations behind ADK confirmation. The executing MCP backend must separately
 enforce identity/scopes and reviewed revisions; this UI confirmation alone does
 not protect direct callers. Follow [deployment state/review limits](DEPLOYMENT.md#state-and-human-review).
 
@@ -86,23 +87,8 @@ See [provider configuration](../../../docs/model-providers.md).
 ## Lint
 
 ```bash
-uv sync --frozen --extra eval --extra lint
-uv run --frozen ruff check .
+uv run --locked ruff check app tests
 ```
-
-Run from `agents/geologist`. The lint extra supplies Ruff; preserve eval
-dependencies when syncing the same environment. A syntax check is not a type
-analysis or behavior eval.
-
-## Syntax checking
-
-```bash
-uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py
-```
-
-## Adding a custom audit logger (e.g. Supabase)
-
-Add durable audit logging at the ADK tool/orchestration boundary when a production runtime issue requires it.
 
 ---
 

@@ -63,14 +63,13 @@ You need a working [human review](HUMAN_REVIEW.md) with qualification first.
    }
    ```
 
-   `limits` checks numbers in the finding itself: `confidence`, or your own values such as
-   `metadata.netFeet`. A finding without that number goes to a person. In a list, the limit has to hold
-   for every entry.
+   `limits` checks numbers in the finding itself, and the only one that it has is `confidence`. A limit
+   on a value that a finding does not have sends it to a person.
 
 4. **Set it:**
 
    ```bash
-   GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+   GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
      node examples/review.mjs autonomy /absolute/private/policy.json
    ```
 

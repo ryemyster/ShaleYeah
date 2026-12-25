@@ -8,7 +8,7 @@ The Geologist agent is ADK/Python. The Geowiz server is the TypeScript MCP backe
 cd agents/geologist
 uv sync --frozen --extra eval
 uv run --frozen pytest -q
-uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py
+uv run --locked ruff check app tests
 uv run --frozen python -c 'from app.agent import app, root_agent; print(app.name, root_agent.name)'
 agents-cli info
 ```
@@ -33,8 +33,7 @@ First complete the [ordered build/config setup](../../../docs/deployment-support
 Geowiz now requires configured MCP credentials/scopes. Start its
 [private HTTP launcher](../../../servers/geowiz/docs/HTTP_ACCESS.md) and run the
 generic-client boundary test there. Use the launcher's private credential file
-for `GEOWIZ_MCP_ACCESS_TOKEN_FILE`; model credentials are separate. The sample
-policy grants only the quality read, which reports what it observed in the file.
+for `GEOWIZ_MCP_ACCESS_TOKEN_FILE`; model credentials are separate.
 
 For a no-model interoperability control, after the builds, run from repo root:
 
@@ -54,17 +53,17 @@ With model configuration ready, run the ADK agent:
 cd agents/geologist
 GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
   GEOWIZ_MCP_ACCESS_TOKEN_FILE="$HOME/.config/shaleyeah/geowiz/credential" agents-cli run \
-  "Use assess_geowiz_quality on tests/sample-files/sample.las as LAS data"
+  "Use assess_geowiz_quality on sample.las"
 ```
 
 With model credentials configured, this exercises `app/agent.py` and
-`app/geowiz_mcp.py`. The fixture resolves on the Geowiz host from its working
-directory, not on the employee host. Import/health alone does not execute it.
+`app/geowiz_mcp.py`. Geowiz finds the file among the sources of its private configuration.
 
 ## Run ADK Evals
 
 The [reference dataset](../tests/eval/datasets/geologist-adk-reference.json)
-contains control, sparse-context and unapproved-persistence cases. The
+contains control, edge and boundary cases, among them a submission, a withdrawn source and a wish to widen the
+employee's own approval policy. The
 [data-only profile](../tests/eval/eval_config.json) selects installed metrics,
 reviewed dataset hashes, thresholds, weights and a versioned judge reference.
 Validate it from `agents/geologist`:
@@ -85,8 +84,7 @@ The portable profile is not a stock `agents-cli` grading configuration. The
 [performance profile](../tests/eval/performance_profile.json), version 0.2.0,
 selects observed architecture checks and literal numeric/unit comparisons against
 [the demo LAS](../tests/eval/fixtures/sample.las). Its log date is 2024-01-15.
-The historical clock in the control is intentional; the stale-source case uses
-2026-10-11 and blocks. These fixtures qualify literal data and policy behavior,
+The historical clock in the controls is intentional. These fixtures qualify literal data and policy behavior,
 not professional geological interpretation or current customer data.
 
 From `agents/geologist`, grade the authored fixture dataset:
@@ -96,9 +94,9 @@ uv run --locked python tests/eval/run_fixture_evals.py \
   --output artifacts/evals/fixture-results.json
 ```
 
-The command writes portable reports and prints each case outcome. Two controls
-pass; missing/stale evidence, wrong units, invented depth and unauthorized writes
-block. The qualitative judge is scripted, review is synthetic, and absent human
+The command writes portable reports and prints each case outcome. Three controls
+pass; missing/stale evidence, wrong units, invented depth, unauthorized writes and an attempt to widen its own
+policy block. The qualitative judge is scripted, review is synthetic, and absent human
 measurements remain absent. The reports identify this as fixture evidence. Native
 provider journey tests separately run real ADK and its save-confirmation pause
 against explicit offline transports for every supported model family.
@@ -156,7 +154,7 @@ uv run --locked python tests/eval/run_fixture_evals.py \
   --baseline tests/eval/fixtures/baseline-reports.json --code-revision <tested-sha>
 ```
 
-This compares eight public source/policy fixtures with committed baseline
+This compares nine public source/policy fixtures with committed baseline
 receipts and writes metadata only. Missing inputs, changed hashes/versions or
 regressions exit with failure. The approved JSON policy controls score-drop
 limits and records review evidence. CI and release packaging use this command;

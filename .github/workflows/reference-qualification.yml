@@ -712,7 +712,7 @@ jobs:
       - name: Geologist package and project-shape controls
         working-directory: agents/geologist
         run: |
-          uv run --locked --extra lint ruff check app tests/eval/run_fixture_evals.py
+          uv run --locked ruff check app tests
           uv run --locked pytest tests ../../sdk/employee/tests -q --cov=app --cov=shaleyeah_employee --cov-fail-under=90 --junitxml="$RUNNER_TEMP/composition-evidence/native.xml"
       - name: Source access, human approval and protected continuation
         working-directory: servers/geowiz

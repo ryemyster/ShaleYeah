@@ -105,7 +105,9 @@ export async function openLocalRecords(options: LocalRecordOptions) {
 	return { emitter, contentGuard };
 }
 
-type LocalSettings = z.infer<z.ZodObject<typeof localBindingFields>>;
+/** `maxSourceAgeSeconds` is for servers that check the age of a source themselves. A server whose connector
+ * already does, with its own limit for each kind of source, leaves the field out. */
+type LocalSettings = Omit<z.infer<z.ZodObject<typeof localBindingFields>>, "maxSourceAgeSeconds">;
 type LocalBinding<Settings extends LocalSettings> = Settings & {
 	task: TaskAssignment;
 	connectorConfiguration: AnyConnectorConfiguration;

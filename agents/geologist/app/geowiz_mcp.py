@@ -1,117 +1,56 @@
-from __future__ import annotations
+"""Source-linked Geologist tools using the separately installed MCP client."""
 
-import inspect
 import json
 import math
-from contextvars import ContextVar
-from functools import wraps
-from typing import Any
+from typing import Any, Literal
 
-from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool, load_mcp_config
+from pydantic import BaseModel, ConfigDict, Field
+from shaleyeah_employee.agent import without_text_copy
+from shaleyeah_employee.review import draft_submitter
+from shaleyeah_employee.tool_arguments import read_argument
+from shaleyeah_mcp import MCPClientError, call_tool, load_mcp_config
 
-GEOWIZ_DEFAULT_URL = "http://127.0.0.1:3001/mcp"
-_BINDING: ContextVar[tuple[MCPClientConfig, dict[str, Any] | None, Any] | None] = ContextVar("geologist_backend_binding", default=None)
-
-
-def bind_backend(function, config: MCPClientConfig, expected_profile: dict[str, Any] | None, events=None):
-    """Keep each employee's backend settings out of model arguments and global key state."""
-    if inspect.iscoroutinefunction(function):
-        @wraps(function)
-        async def bound(*args, **kwargs):
-            token = _BINDING.set((config, expected_profile, events))
-            try:
-                return await function(*args, **kwargs)
-            finally:
-                _BINDING.reset(token)
-    else:
-        @wraps(function)
-        def bound(*args, **kwargs):
-            token = _BINDING.set((config, expected_profile, events))
-            try:
-                return function(*args, **kwargs)
-            finally:
-                _BINDING.reset(token)
-    return bound
+EVALUATION = "eval.geologist"
 
 
-def _backend_config() -> MCPClientConfig:
-    """The connection this agent was built with, or the host's: GEOWIZ_MCP_URL, its token file and time limits."""
-    binding = _BINDING.get()
-    return binding[0] if binding else load_mcp_config("GEOWIZ", GEOWIZ_DEFAULT_URL)
+def backend_config():
+    return load_mcp_config("GEOWIZ", "http://127.0.0.1:3001/mcp")
 
 
-def geowiz_backend_url() -> str:
-    """Return a validated credential-free destination for execution/status/planning."""
-    return _backend_config().endpoint
+class GeologyFinding(BaseModel):
+    """What you write. Geowiz adds the evidence, what it measured and what the source cannot show."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    finding_type: Literal["formation", "well-log", "quality-assessment", "seismic", "general"]
+    title: str = Field(description="The finding in one sentence")
+    summary: str = Field(description="What the tool results show, and what follows from them")
+    confidence: float = Field(ge=0, le=1, description="Your own estimate. Nobody has calibrated it")
+    data_source: str = Field(description="The `id` of the task's source that the finding rests on")
+    assumptions: list[str] = Field(description="What you take for granted. Empty if nothing")
+    uncertainty: str = Field(description="What is not known or not checked")
 
 
-async def call_geowiz_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    """Call the installed MCP client; geology mappings and configuration stay here."""
-    config = _backend_config()
-    binding = _BINDING.get()
-    event_options = {"events": binding[2]} if binding and binding[2] is not None else {}
-    if tool_name == "analyze_formation":
-        binding = _BINDING.get()
-        if not binding or not binding[1]:
-            raise MCPClientError("invalid_configuration", "user_action")
-        discovery = await call_tool(config, "get_model_profile", {}, **event_options)
-        payload = discovery.get("structuredContent") or {}
-        if discovery.get("isError") or payload.get("success") is not True or payload.get("analysis") != binding[1]:
-            raise MCPClientError("model_binding_mismatch", "user_action")
+def _words(finding: GeologyFinding) -> dict[str, Any]:
     return {
-        "backendUrl": config.endpoint,
-        "mcpServer": "geowiz",
-        "toolName": tool_name,
-        **await call_tool(config, tool_name, arguments, **event_options),
+        "findingType": finding.finding_type,
+        "title": finding.title,
+        "summary": finding.summary,
+        "confidence": finding.confidence,
+        "dataSource": finding.data_source,
+        "assumptions": finding.assumptions,
+        "uncertainty": finding.uncertainty,
     }
 
 
-async def assess_geowiz_quality(
-    file_path: str,
-    data_type: str = "las",
-    completeness_threshold: float = 0.8,
-    accuracy_threshold: float = 0.85,
-) -> dict[str, Any]:
-    """Execute Geowiz assess_quality for a geology artifact."""
-
-    return await call_geowiz_tool(
-        "assess_quality",
-        {
-            "filePath": file_path,
-            "dataType": data_type,
-            "thresholds": {
-                "completeness": completeness_threshold,
-                "accuracy": accuracy_threshold,
-            },
-        },
-    )
+def _draft(task_id: str, task_revision: str, finding: GeologyFinding, revision: str) -> dict[str, Any]:
+    task = {"id": task_id, "revision": task_revision}
+    return {"taskRef": task, "finding": _words(finding), "revision": revision}
 
 
-async def analyze_geowiz_formation(
-    file_path: str,
-    formations: list[str] | None = None,
-    density_assumptions_json: str | None = None,
-    review_confidence_json: str | None = None,
-) -> dict[str, Any]:
-    """Review approved LAS observations; geology and model notes remain unreviewed.
-
-    formations: Names from the request. They label the answer; the log is not searched for them.
-    density_assumptions_json: Explicit matrixDensity, fluidDensity, unit (g/cm3
-        or kg/m3), and basis. Omit to use declared LAS density parameters.
-    review_confidence_json: Optional reviewer value (0-1) and basis; not measured
-        model confidence. Never substitute a default for missing calibration.
-    """
-
-    arguments: dict[str, Any] = {"filePath": file_path}
-
-    if formations is not None:
-        arguments["formations"] = formations
-    if density_assumptions_json is not None:
-        arguments["densityAssumptions"] = _review_input(density_assumptions_json, density=True)
-    if review_confidence_json is not None:
-        arguments["reviewConfidence"] = _review_input(review_confidence_json, density=False)
-
-    return await call_geowiz_tool("analyze_formation", arguments)
+def _given(**options: Any) -> dict[str, Any]:
+    """Only what the caller set, so that Geowiz never sees a value that nobody chose."""
+    return {name: value for name, value in options.items() if value is not None}
 
 
 def _review_input(text: str, *, density: bool) -> dict[str, Any]:
@@ -146,80 +85,138 @@ def _review_input(text: str, *, density: bool) -> dict[str, Any]:
         raise MCPClientError("invalid_assumptions", "user_action") from None
 
 
-async def process_geowiz_well_logs(
-    file_path: str,
-    format: str = "auto",
-    cursor: str | None = None,
-    page_size: int | None = None,
-) -> dict[str, Any]:
-    """Review approved LAS observations without inferring formations or pay."""
+class GeologistTools:
+    def __init__(self, backend, *, expected_profile=None, events=None, context_hooks=None):
+        self.backend, self.events = backend, events
+        self._expected_profile = expected_profile
+        self._submit = draft_submitter(
+            self._call,
+            ("draft_finding", ("work", "finding")),
+            evaluation=EVALUATION,
+            context_hooks=context_hooks,
+        )
 
-    arguments: dict[str, Any] = {"filePath": file_path, "format": format}
+    async def _call(self, name, arguments):
+        options = {"events": self.events} if self.events is not None else {}
+        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
 
-    if cursor is not None:
-        arguments["cursor"] = cursor
-    if page_size is not None:
-        arguments["pageSize"] = page_size
+    async def _require_expected_model(self):
+        """Geowiz may add a note from a model. It has to be the one that this employee was set up with."""
+        if not self._expected_profile:
+            raise MCPClientError("invalid_configuration", "user_action")
+        found = await self._call("get_model_profile", {})
+        payload = found.get("structuredContent") or {}
+        if payload.get("success") is not True or payload.get("analysis") != self._expected_profile:
+            raise MCPClientError("model_binding_mismatch", "user_action")
 
-    return await call_geowiz_tool("process_well_logs", arguments)
+    async def analyze_geowiz_formation(
+        self,
+        file_path: str,
+        formations: list[str] | None = None,
+        density_assumptions_json: str | None = None,
+        review_confidence_json: str | None = None,
+    ) -> dict[str, Any]:
+        """Review approved LAS observations; geology and model notes remain unreviewed.
 
+        file_path: The `id` of a source of the task, or the file name or path that the user gave.
+        formations: Names from the request. They label the answer; the log is not searched for them.
+        density_assumptions_json: Explicit matrixDensity, fluidDensity, unit (g/cm3
+            or kg/m3), and basis. Omit to use declared LAS density parameters.
+        review_confidence_json: Optional reviewer value (0-1) and basis; not measured
+            model confidence. Never substitute a default for missing calibration.
+        """
+        density, confidence = density_assumptions_json, review_confidence_json
+        arguments = _given(
+            filePath=file_path,
+            formations=formations,
+            densityAssumptions=density and _review_input(density, density=True),
+            reviewConfidence=confidence and _review_input(confidence, density=False),
+        )
+        await self._require_expected_model()
+        return await self._call("analyze_formation", arguments)
 
-async def review_geowiz_dataset(
-    file_path: str, layer: str | None = None, cursor: str | None = None, page_size: int | None = None
-) -> dict[str, Any]:
-    """Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file.
+    async def assess_geowiz_quality(
+        self, file_path: str, completeness_threshold: float | None = None
+    ) -> dict[str, Any]:
+        """Measure how complete an approved LAS log is. Accuracy cannot be measured from a log alone.
 
-    Returns layers with rows, fields, units, gaps, ranges, reference system and extent, and never
-    an interpretation.
-    layer: Only the layer, table or sheet with this exact name.
-    """
-    options = {"layer": layer, "cursor": cursor, "pageSize": page_size}
-    given = {name: value for name, value in options.items() if value is not None}
-    return await call_geowiz_tool("review_dataset", {"filePath": file_path, **given})
+        file_path: The `id` of a source of the task, or the file name or path that the user gave.
+        completeness_threshold: Share of samples (0-1) that the user asked for. Omit it if nobody named one.
+        """
+        wanted = completeness_threshold
+        thresholds = None if wanted is None else {"completeness": wanted}
+        return await self._call("assess_quality", _given(filePath=file_path, thresholds=thresholds))
 
+    async def process_geowiz_well_logs(
+        self, file_path: str, cursor: str | None = None, page_size: int | None = None
+    ) -> dict[str, Any]:
+        """List the curves of an approved LAS log with their statistics, without inferring formations or pay.
 
-async def save_geowiz_finding(
-    review_id: str,
-    packet_digest: str,
-    grant_id: str,
-) -> dict[str, Any]:
-    """Save the exact backend-reviewed finding under its current bound grant.
+        file_path: The `id` of a source of the task, or the file name or path that the user gave.
+        """
+        return await self._call(
+            "process_well_logs", _given(filePath=file_path, cursor=cursor, pageSize=page_size)
+        )
 
-    Obtain these references from get_geowiz_review_status after the enrolled human
-    reviews the private packet. Confirmation alone cannot create a grant.
-    """
-    return await call_geowiz_tool("save_finding", {
-        "reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id,
-    })
+    async def review_geowiz_dataset(
+        self,
+        file_path: str,
+        layer: str | None = None,
+        cursor: str | None = None,
+        page_size: int | None = None,
+    ) -> dict[str, Any]:
+        """Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file.
 
+        Returns layers with rows, fields, units, gaps, ranges, reference system and extent, and never
+        an interpretation.
+        file_path: The `id` of a source of the task, or the file name or path that the user gave.
+        layer: Only the layer, table or sheet with this exact name.
+        """
+        return await self._call(
+            "review_dataset",
+            _given(filePath=file_path, layer=layer, cursor=cursor, pageSize=page_size),
+        )
 
-async def prepare_geowiz_review(candidate_json: str, expected_head: str | None = None) -> dict[str, Any]:
-    """Prepare exact canonical work, context, reported eval evidence and proposed finding.
+    async def draft_geowiz_finding(
+        self, task_id: str, task_revision: str, finding: GeologyFinding, work_revision: str = "r1"
+    ) -> dict[str, Any]:
+        """Show the work that a reviewer would get for this finding. Submits and approves nothing."""
+        written, refusal = read_argument(GeologyFinding, finding)
+        return refusal or await self._call(
+            "draft_finding", _draft(task_id, task_revision, written, work_revision)
+        )
 
-    Returns a durable review reference only. Human inspection/decision is separate.
-    expected_head is the previous packetDigest, or omitted for the first candidate.
-    """
-    try:
-        if len(candidate_json.encode("utf8")) > 2_000_000:
-            raise ValueError
-        def pairs(items):
-            values = {}
-            for key, value in items:
-                if key in values:
-                    raise ValueError
-                values[key] = value
-            return values
-        def reject_constant(_value):
-            raise ValueError
-        candidate = json.loads(candidate_json, object_pairs_hook=pairs,
-                               parse_constant=reject_constant)
-        if type(candidate) is not dict:
-            raise ValueError
-    except (ValueError, TypeError, RecursionError):
-        raise MCPClientError("invalid_review_packet", "user_action") from None
-    return await call_geowiz_tool("prepare_review", {"candidate": candidate, "expectedHead": expected_head})
+    async def prepare_geowiz_review(
+        self,
+        task_id: str,
+        task_revision: str,
+        finding: GeologyFinding,
+        work_revision: str = "r1",
+        expected_head: str | None = None,
+    ) -> dict[str, Any]:
+        """Submit this finding to the enrolled reviewer, with the work that Geowiz writes for it now. Approves nothing.
 
+        work_revision: new for every submission, for example r2 after r1.
+        expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
+        """
+        written, refusal = read_argument(GeologyFinding, finding)
+        return refusal or await self._submit(
+            _draft(task_id, task_revision, written, work_revision), expected_head
+        )
 
-async def get_geowiz_review_status(review_id: str | None = None) -> dict[str, Any]:
-    """Read scoped restart-safe state; cannot inspect human-only evidence or decide."""
-    return await call_geowiz_tool("get_review_status", {"reviewId": review_id} if review_id else {})
+    async def get_geowiz_review_status(self, review_id: str | None = None) -> dict[str, Any]:
+        """Read scoped restart-safe state; cannot inspect human-only evidence or decide."""
+        return await self._call("get_review_status", _given(reviewId=review_id))
+
+    async def save_geowiz_finding(
+        self, review_id: str, packet_digest: str, grant_id: str
+    ) -> dict[str, Any]:
+        """Save only the exact approved private finding.
+
+        Take all three values from get_geowiz_review_status once it says approved. Never take or ask them
+        from a person. A confirmation in the chat cannot create a grant.
+        """
+        return await self._call(
+            "save_finding",
+            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
+        )

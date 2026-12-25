@@ -11,6 +11,11 @@ import pytest
 from app import geowiz_mcp
 
 
+async def assess(file):
+    """As an employee does that takes its connection from the host's settings."""
+    return await geowiz_mcp.GeologistTools(geowiz_mcp.backend_config()).assess_geowiz_quality(file)
+
+
 def fake_transport(monkeypatch):
     opened = []
 
@@ -60,13 +65,13 @@ def fake_transport(monkeypatch):
 
 def test_default_geowiz_destination_is_the_protected_mcp_route(monkeypatch):
     monkeypatch.delenv("GEOWIZ_MCP_URL", raising=False)
-    assert geowiz_mcp.geowiz_backend_url() == "http://127.0.0.1:3001/mcp"
+    assert geowiz_mcp.backend_config().endpoint == "http://127.0.0.1:3001/mcp"
 
 
-def test_status_and_planning_cannot_return_url_credentials(monkeypatch):
+def test_a_destination_cannot_hold_credentials(monkeypatch):
     monkeypatch.setenv("GEOWIZ_MCP_URL", "https://operator:secret@example.test/mcp")
     with pytest.raises(RuntimeError, match="endpoint"):
-        geowiz_mcp.geowiz_backend_url()
+        geowiz_mcp.backend_config()
 
 
 @pytest.mark.asyncio
@@ -79,7 +84,7 @@ async def test_role_resolves_a_dedicated_private_credential_outside_tool_argumen
     reference.write_text(token)
     reference.chmod(0o600)
     monkeypatch.setenv("GEOWIZ_MCP_ACCESS_TOKEN_FILE", str(reference))
-    result = await geowiz_mcp.assess_geowiz_quality("fixture.las")
+    result = await assess("fixture.las")
     assert opened[0][1].get("authorization") == f"Bearer {token}"
     assert result["structuredContent"] == {"fixture": "transport-control"}
     assert result["isError"] is False
@@ -90,7 +95,7 @@ async def test_role_resolves_a_dedicated_private_credential_outside_tool_argumen
 async def test_missing_credential_stops_before_any_connection(monkeypatch):
     opened = fake_transport(monkeypatch)
     with pytest.raises(RuntimeError, match=r"credential|authentication"):
-        await geowiz_mcp.assess_geowiz_quality("fixture.las")
+        await assess("fixture.las")
     assert opened == []
 
 
@@ -99,7 +104,7 @@ async def test_provider_key_never_substitutes_for_mcp_authority(monkeypatch):
     opened = fake_transport(monkeypatch)
     monkeypatch.setenv("ANTHROPIC_API_KEY", token_urlsafe(32))
     with pytest.raises(RuntimeError, match=r"credential|authentication"):
-        await geowiz_mcp.assess_geowiz_quality("fixture.las")
+        await assess("fixture.las")
     assert opened == []
 
 
@@ -112,5 +117,5 @@ async def test_remote_plain_http_does_not_receive_the_private_credential(monkeyp
     monkeypatch.setenv("GEOWIZ_MCP_ACCESS_TOKEN_FILE", str(reference))
     monkeypatch.setenv("GEOWIZ_MCP_URL", "http://external.example/mcp")
     with pytest.raises(RuntimeError, match=r"endpoint|HTTPS"):
-        await geowiz_mcp.assess_geowiz_quality("fixture.las")
+        await assess("fixture.las")
     assert opened == []

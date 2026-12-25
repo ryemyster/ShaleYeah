@@ -132,7 +132,7 @@ checks results and bounds setup retries without replaying dispatched tools.
 4. Complete [model provider configuration](model-providers.md) with owned private
    profiles and dedicated key references. A version 0.2.0 file also needs a passed
    model qualification before the Geologist starts.
-   Geowiz's HTTP policy uses `modelConfigFile`; Geologist uses
+   Geowiz uses `GEOWIZ_MODEL_CONFIG_FILE`, and the Geologist
    `GEOLOGIST_MODEL_CONFIG_FILE`. A no-key import/health check does not qualify a model.
 
    From `agents/geologist`, use the same private credential file as the backend,
@@ -142,11 +142,10 @@ checks results and bounds setup retries without replaying dispatched tools.
    GEOLOGIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
    GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
   GEOWIZ_MCP_ACCESS_TOKEN_FILE="$HOME/.config/shaleyeah/geowiz/credential" agents-cli run \
-     "Use assess_geowiz_quality on tests/sample-files/sample.las as LAS data"
+     "Use assess_geowiz_quality on sample.las"
    ```
 
-   That fixture path resolves on the **Geowiz** host relative to its working
-   directory, not on the employee host. This command is a live-task example,
+   Geowiz finds the file among the sources of its private configuration. This command is a live-task example,
    and no real provider is qualified. The [LAS review baseline](../servers/geowiz/docs/LAS_REVIEW.md) covers
    deterministic inputs and missing-evidence behavior. Complete [private source setup](../servers/geowiz/docs/DATA_SOURCES.md).
    Never embed a real key in a command, prompt or JSON example.
@@ -167,8 +166,8 @@ checks results and bounds setup retries without replaying dispatched tools.
 | Unit | Actual settings / paths | What must survive deployment |
 | --- | --- | --- |
 | Geologist | `GEOLOGIST_MODEL_CONFIG_FILE` requires a fixed trusted profile; `GEOWIZ_MCP_URL` defaults to `http://127.0.0.1:3001/mcp`; provider credentials as above | Qualified provider/model/profile versions, permitted source/task identity, context revisions and human review |
-| Geowiz | `PORT` plus explicit `http.access` selects protected HTTP; private local example uses `GEOWIZ_HTTP_CONFIG_FILE`; optional `eventConfigFile` adds [correlated local metadata](employee-events.md); unset PORT selects stdio; model key is separate | Source grants and byte provenance use [connectors/](../connectors/README.md). A real remote issuer with TLS is not qualified |
-| Geowiz files | Approved findings/review/audit/outcomes use the private configured `review.sqlite`; file-tool caller `outputPath` writes are denied | Keep current owned review/source state and original retention on explicit mounts; [source setup](../servers/geowiz/docs/DATA_SOURCES.md) and [container proof](reference-packages.md) |
+| Geowiz | `PORT` plus explicit `http.access` selects protected HTTP; private local example uses `GEOWIZ_HTTP_CONFIG_FILE`; `requireCorrelation` links calls to [employee events](employee-events.md); unset PORT selects stdio; model key is separate | Source grants and byte provenance use [connectors/](../connectors/README.md). A real remote issuer with TLS is not qualified |
+| Geowiz files | Approved findings/review/audit/outcomes use the private configured `review.sqlite`; no tool writes a file that a caller names | Keep current owned review/source state and original retention on explicit mounts; [source setup](../servers/geowiz/docs/DATA_SOURCES.md) and [container proof](reference-packages.md) |
 | Current sessions | Development manifest `session_type: in_memory`; [embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) provides scoped native ADK/SQLite context | One native writer, fresh authority callbacks, private persistent directory and original-expiry recovery; review and private save are in Geowiz's own [review store](../servers/geowiz/docs/HUMAN_REVIEW.md) |
 
 ADK confirmation protects

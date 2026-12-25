@@ -18,34 +18,64 @@ pnpm --dir sdk build
 pnpm --dir servers/geowiz build
 ```
 
-For a fresh local setup, this one-time command creates a dedicated random access
-credential and configured identity/policy outside the repository. It stops if a
-credential/config file already exists. Choose the actual permitted operator,
-customer and employee in the private configuration before granting real data.
+For a fresh local setup, this one-time command writes four private files outside the repository: a random
+access credential, the [task and its source](DATA_SOURCES.md), the access event settings and the launcher's own
+settings. It stops if one of them exists. Set `LAS_FILE` to a well log that you may use.
 
 ```bash
 export SHALE_GEOWIZ_PRIVATE_DIR="$HOME/.config/shaleyeah/geowiz"
-node --input-type=module <<'JS'
-import { randomUUID } from "node:crypto";
+LAS_FILE=/absolute/path/to/your.las node --input-type=module <<'JS'
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 const dir = process.env.SHALE_GEOWIZ_PRIVATE_DIR;
 await fs.mkdir(dir, { recursive: true, mode: 0o700 });
-const policy = JSON.parse(await fs.readFile("servers/geowiz/examples/local-http-policy.json", "utf8"));
-policy.accessTokenFile = path.join(dir, "credential");
-policy.auditFile = path.join(dir, "audit.jsonl");
-policy.dataPath = path.join(dir, "data");
-await fs.writeFile(policy.accessTokenFile, randomUUID(), { mode: 0o600, flag: "wx" });
-await fs.writeFile(path.join(dir, "access.json"), JSON.stringify(policy, null, 2), { mode: 0o600, flag: "wx" });
+const inside = (name) => path.join(dir, name);
+const write = async (name, value) => {
+  await fs.writeFile(inside(name), typeof value === "string" ? value : JSON.stringify(value, null, 2), { mode: 0o600, flag: "wx" });
+  return inside(name);
+};
+const las = await fs.realpath(process.env.LAS_FILE);
+const value = createHash("sha256").update(await fs.readFile(las)).digest("hex");
+const config = JSON.parse(await fs.readFile("servers/geowiz/examples/local-config.json", "utf8"));
+const { connectorConfiguration: connector, task } = config;
+connector.workspaceRoot = path.dirname(las);
+connector.grant.expiresAt = new Date(Date.now() + 30 * 86_400_000).toISOString();
+Object.assign(connector.sources[0], { locator: path.basename(las) });
+Object.assign(connector.sources[0].evidence, { hash: { algorithm: "sha256", value }, asOf: new Date().toISOString() });
+task.inputs = [{ id: connector.sources[0].evidence.id, revision: value, uri: `urn:sha256:${value}` }];
+const accessTokenFile = await write("credential", randomUUID());
+Object.assign(config, {
+  directory: inside("state"),
+  auditFile: inside("state/events.jsonl"),
+  sensitiveFiles: [accessTokenFile],
+  localOperator: { uid: process.getuid(), subjectId: connector.grant.subjectId },
+  correlation: { runId: "local-run", traceId: randomBytes(16).toString("hex") },
+});
+await write("access.json", {
+  geologyConfigFile: await write("geowiz.json", config),
+  accessTokenFile,
+  eventConfigFile: await write("access-events.json", {
+    version: "0.1.0",
+    context: { ...config.correlation, scope: task.scope, taskRevision: task.revision, qualification: config.qualification },
+    producer: { id: "geowiz", version: "1.0.0" },
+    jsonlFile: inside("access.jsonl"),
+    required: true,
+    timeoutMs: 5000,
+  }),
+  requireCorrelation: false,
+  dataPath: inside("data"),
+});
 JS
 ```
 
-The sample grants connection and only `assess_quality` at ingress. Complete
-[source setup](DATA_SOURCES.md), configure `sourceConfigFile` and grant `source:read`
-to permit actual LAS reads. Missing source configuration denies file tools. The
-source is verified, and `assess_quality` reports what it observed in the file. Its accuracy stays unknown. Other
-tools, including `save_finding`, are ungranted. Extending ingress scopes does not
-replace source checks or exact-revision human review.
+**Then correct what the command cannot know,** in `geowiz.json`: the true date of the log (`asOf`), the customer,
+asset and task, the unit of the depth curve, and the access and license notes. Never keep a date that is not the
+log's own.
+
+The caller gets the rights of the operator in that file: `source:read` for reading and describing, and, once you add
+a [review](HUMAN_REVIEW.md), `geowiz:review` and `geowiz:save`. The launcher maps each tool to one of these. A
+save also needs the reviewer's grant for exactly that work.
 
 ## Start and verify
 
@@ -55,8 +85,8 @@ PORT=3001 GEOWIZ_HTTP_CONFIG_FILE="$SHALE_GEOWIZ_PRIVATE_DIR/access.json" \
 ```
 
 The tracked [launcher](../examples/local-http.mjs) reads bounded regular private
-files while rejecting final-component symlinks, checks ownership/permissions, binds to loopback
-and injects the credential-free policy into Geowiz. This example requires OS
+files while rejecting final-component symlinks, checks ownership/permissions and binds to loopback.
+It starts only if the credential is listed in `sensitiveFiles`, so that it can never appear in a result. This example requires OS
 no-follow/private-file semantics; other hosts supply their qualified secret/
 audit adapter through the portable SDK. Protect the parent directory through
 operator OS permissions. The launcher never prints the credential.
@@ -90,20 +120,17 @@ ungranted save requests fail, and audit excludes the token. It verifies permitte
 validate the tool's fixed domain scores or accept a geological interpretation. The SDK suite separately covers verified remote
 identity, scope failures, stolen sessions, revocation and concurrent users.
 
-The local audit file serializes allowlisted events with fsync before successful
-dispatch and bounds queued writes at 128. Full/failed/timed-out audit prevents
-execution. Events record authorization attempts, not domain completion. This
-single-process example does not certify multi-process durability, backup/replay,
-SIEM integration or protected-action transactionality. Correlated local employee
-events are configured separately below. [Human review](HUMAN_REVIEW.md) adds a
-separate owned `reviewConfigFile` and exact-grant enforcement at the local save.
+The launcher writes who was let in or refused to the file of `eventConfigFile`, and Geowiz writes every read of a
+source to `auditFile`. Both are flushed to disk before the work goes on, and a failed write stops it. They record
+attempts and reads, not the quality of the work. This single-process example does not certify multi-process
+durability, backup or delivery to a security system.
 
 ## Model and source credentials
 
-Add `credentialConfigFile` with an absolute path to the private access JSON to
-resolve model and source keys from Vault, the OS keychain or cloud identity, with
-rotation and a fingerprint-only audit. See [credentials](../../../docs/credentials.md).
-The server's own `accessTokenFile` stays a private file.
+Set `GEOWIZ_CREDENTIAL_CONFIG_FILE` to resolve model and source keys from Vault, the OS keychain or cloud identity,
+with rotation and a fingerprint-only audit. See [credentials](../../../docs/credentials.md). For notes from a model,
+set `GEOWIZ_MODEL_CONFIG_FILE` to the [model file](../../../docs/model-providers.md) that the Geologist uses too. The
+server's own `accessTokenFile` stays a private file.
 
 ## Employee client and qualification
 
@@ -122,9 +149,11 @@ model-generated approval never grants access.
 
 ## Correlated employee events
 
-Optional `eventConfigFile` enables a second, assignment-bound metadata stream;
-it does not replace ingress/source audit. Follow
-[private event configuration](../../../docs/employee-events.md#configure-private-local-files),
-use the same trusted context in employee/backend settings, and send native MCP
-correlation metadata. Missing/foreign metadata stops before handler execution.
-Required completion export failure reports an uncertain effect without replay.
+With `"requireCorrelation": true` in the launcher's settings, Geowiz accepts only calls that carry the task's event
+data, and links its own events to the ones of the caller. The Geologist sends them if
+`GEOLOGIST_EVENT_CONFIG_FILE` is set. Follow
+[private event configuration](../../../docs/employee-events.md#configure-private-local-files) and use the same
+context on both sides. Missing or foreign data stops a call before it runs. If a result cannot be recorded, the
+effect is reported as uncertain and the call is not repeated.
+
+Leave it `false` for clients that know nothing about these events, such as Claude Desktop or your own MCP client.

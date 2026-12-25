@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #1166: the Geologist has the structure of the later agents.
+  - `prepare_geowiz_review` takes a finding in the model's own words and the task. The JSON argument with work, context and evaluations is gone. `draft_geowiz_finding` shows the work without submitting it.
+  - `assess_geowiz_quality` takes only `completeness_threshold`, and none if nobody asked for one.
+  - Removed: `geowiz_backend_status` and `plan_geowiz_tool_call`, which never contacted Geowiz; `app/model_provider.py`, `app/employee_events.py` and `app/working_context.py`, which only repeated shared modules; direct dependencies that the shared runtime already brings; and the `lint` extra with a type checker that nothing ran.
+  - A tool result reaches the model once, and not again as text. The container starts the service.
+  - The sources that a task names are loaded before a model is asked.
+  - New: examples for events, memory and scorecards, `docs/TRIAL.md`, and evaluation cases for a submission, a withdrawn source and a wish to widen its own policy. The reference profile is `r10` with dataset `r7`, the performance profile `r6` with dataset `r4`, and the qualification policy `r4`. The eight earlier performance results are unchanged. `review-preparation` is 2.0.0 and `las-quality-review` 1.2.0.
+
 - #1116: the documents name the current formats, versions and open work. No behavior changes.
 
 - #862: use the shared `person_confirms_unless_policy`. Saves behave as before.

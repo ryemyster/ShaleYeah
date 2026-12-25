@@ -6,36 +6,27 @@ authors = [
   { name = "Ryan McDonald" },
 ]
 dependencies = [
-  "anthropic==1.13.0",
-  "google-adk[db,gcp]==2.17.1",
-  "google-genai==2.34.0",
-  "google-cloud-aiplatform==2.13.0",
-  "httpx==0.28.1",
-  "httpx2==2.13.1",
-  "rfc8785==0.1.4",
   "shaleyeah-contracts==0.3.0",
   "shaleyeah-employee-runtime[adk,service]==0.1.0",
-  "shaleyeah-mcp-client==0.3.0",
   "shaleyeah-evaluations==0.3.0",
-  "sqlalchemy[asyncio]==2.1.4",
+  "shaleyeah-mcp-client==0.3.0",
 ]
 requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
 
 [dependency-groups]
 dev = [
   "google-cloud-aiplatform[evaluation]==2.13.0",
+  "httpx==0.28.1",
   "pytest>=9.0.2,<10.0.0",
   "pytest-asyncio>=1.0.0,<2.0.0",
   "pytest-cov>=7.0.0,<8.0.0",
+  "ruff>=0.15,<1",
 ]
 
 [project.optional-dependencies]
 eval = [
   "google-adk[eval]==2.17.1",
-]
-lint = [
-  "ruff>=0.4.6,<1.0.0",
-  "ty>=0.0.1a0",
 ]
 
 [tool.ruff]

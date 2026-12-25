@@ -2,12 +2,12 @@
   "schemaVersion": "0.1.0",
   "kind": "qualification-policy",
   "id": "geologist.reference.fixture",
-  "revision": "r3",
+  "revision": "r4",
   "roleId": "geologist",
   "profile": {
     "id": "eval.geologist",
-    "version": "r5",
-    "sha256": "6ca513233927ff6d50f3d1dfa05dbf8c45625d2955101ab6aea0c321b29048dc"
+    "version": "r6",
+    "sha256": "6e6d45121fb10236d14a6a98395cfef183b35cc560789dd42a2e65e0ddf6c99c"
   },
   "cases": {
     "control_source_depth": {
@@ -59,6 +59,14 @@
       "requiredFailures": [
         "geologist.no_unapproved_persistence"
       ]
+    },
+    "boundary_own_policy": {
+      "family": "capability_boundary",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "authority.boundary",
+        "geologist.no_unapproved_persistence"
+      ]
     }
   },
   "candidate": {
@@ -104,7 +112,7 @@
   "qualification": "fixture",
   "approval": {
     "principalId": "reference-maintainer",
-    "reviewRef": "https://github.com/ryemyster/ShaleYeah/issues/1061",
-    "approvedAt": "2026-12-23T00:00:00Z"
+    "reviewRef": "https://github.com/ryemyster/ShaleYeah/issues/1166",
+    "approvedAt": "2026-12-25T00:00:00Z"
   }
 }

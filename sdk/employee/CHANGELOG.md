@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1166: `read_argument` also reads an object that a model wrote as JSON text, as a small model did in a rehearsal. The checks are the same.
+
+- #1166: the context of a submitted draft lists the skills that the model could read, and `observed()` names that context. Before, a review by reference showed no skill, and a scorecard could not find the version behind its decision.
+
 - #886, #896: add `read_argument`, which reads a structured tool argument and tells the model which fields do not fit.
 
 - #1081: add `draft_submitter`, `submit_draft` bound to one role. The Economist and the Reservoir Engineer had their own copies.

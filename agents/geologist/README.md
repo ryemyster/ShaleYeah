@@ -44,8 +44,8 @@ Geowiz requires configured MCP access credentials and scopes. Follow its
 [private access setup](../../servers/geowiz/docs/HTTP_ACCESS.md), then use the
 same credential file in the employee. The installed
 [Python MCP client](../../sdk/python/README.md) handles the connection.
-Model credentials are separate; the default local policy permits only
-`assess_quality` and does not authorize saves.
+Model credentials are separate. Saving needs a configured
+[review](../../servers/geowiz/docs/HUMAN_REVIEW.md).
 
 ```bash
 cd agents/geologist
@@ -53,16 +53,14 @@ uv sync --frozen --extra eval
 GEOLOGIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
 GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
   GEOWIZ_MCP_ACCESS_TOKEN_FILE="$HOME/.config/shaleyeah/geowiz/credential" agents-cli run \
-  "Use assess_geowiz_quality on tests/sample-files/sample.las as LAS data"
+  "Use assess_geowiz_quality on sample.las"
 ```
 
 Complete [model provider setup](../../docs/model-providers.md) before this live command;
 you can use a vendor API, your own cloud account, or a local or internal server.
 Start Geowiz with the same profile file;
 follow the [ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally).
-The fixture path resolves on the Geowiz host. This path uses `app/agent.py` and
-the role adapter in `app/geowiz_mcp.py` and its installed MCP client; it remains subject to provider,
-source and composition qualification.
+The file name is resolved by Geowiz, among the sources that its private configuration names.
 
 Start Geowiz separately through its [configured local HTTP launcher](../../servers/geowiz/docs/HTTP_ACCESS.md).
 
@@ -155,13 +153,12 @@ These are the exact tool names the model sees. Each one calls one Geowiz MCP too
 
 | Tool | What it does | Type | HITL |
 |------|-------------|------|------|
-| `geowiz_backend_status` | Report which Geowiz backend this employee is configured to use | query | No |
-| `plan_geowiz_tool_call` | Pick the Geowiz tool for a file type; types without a reader come back `unsupported_capability` | query | No |
 | `analyze_geowiz_formation` | Approved LAS observations, explicit density assumptions and missing geological evidence | query | No |
 | `process_geowiz_well_logs` | Per-curve LAS observations (units, coverage, statistics), paged | query | No |
 | `assess_geowiz_quality` | Observed LAS completeness; accuracy stays unknown without reference data | query | No |
 | `review_geowiz_dataset` | Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file: layers, fields, units, gaps and coverage | query | No |
-| `prepare_geowiz_review` | Prepare an immutable evidence/assumptions/eval/action packet | command | Returns pending review; cannot approve |
+| `draft_geowiz_finding` | Show the work that a reviewer would get for a finding | query | No |
+| `prepare_geowiz_review` | Submit a finding in the Geologist's own words. Geowiz writes the evidence, the measurements and the gaps | command | Returns pending review; cannot approve |
 | `get_geowiz_review_status` | Read the authenticated employee's durable review checkpoint | query | No decision authority |
 | `save_geowiz_finding` | Execute the exact reviewed private finding save in Geowiz SQLite | **command** | **Yes**, authenticated human grant plus ADK confirmation |
 
@@ -197,7 +194,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |
 | `GEOWIZ_MCP_ACCESS_TOKEN_FILE` | For HTTP tools | None | Owned private file with the launcher's dedicated MCP credential |
 | `GEOWIZ_MCP_ACCESS_TOKEN_REF` | No | None | Credential reference used instead of the token file; needs the resolver settings |
-| `GEOWIZ_MCP_TIMEOUT_SECONDS` | No | `30` | Total call deadline, at most 120 seconds |
+| `GEOWIZ_MCP_TIMEOUT_SECONDS` | No | `30` | Total call deadline, at most 120 seconds. Keep it above the `timeoutMs` of the `synthesis` model that Geowiz uses for its note, or a slow note ends the call |
 | `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS` | No | `10` | HTTP request deadline, at most 120 seconds |
 | `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS` | No | `2` | 1–3 setup attempts; tool actions are never automatically replayed |
 
@@ -211,14 +208,14 @@ Run these from `agents/geologist`.
 |------|---------|
 | Install dependencies | `uv sync --frozen --extra eval` |
 | Test project shape and MCP result boundaries | `uv run --frozen pytest -q` |
-| Syntax check | `uv run --frozen python -m py_compile app/agent.py app/geowiz_mcp.py` |
+| Lint | `uv run --locked ruff check app tests` |
 | Inspect ADK project | `agents-cli info` |
 | Maintainability gate (from the repository root) | `pnpm maintainability`: function size/complexity against [`maintainability-baseline.json`](maintainability-baseline.json) and new copy-paste; see the [gate](../../docs/ci.md#maintainability-gate) |
 | Run a live local task | Follow [the ordered setup](../../docs/deployment-support.md#run-the-current-reference-locally) with backend and provider configured |
 | Grade source/policy fixtures | `uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/fixture-results.json` |
 | Qualify against frozen baseline | See the [reference qualification command](docs/LOCAL_TESTING.md#reference-qualification) for policy, baseline and tested SHA |
 | Extract and verify independently | Follow [reference package/container proof](../../docs/reference-packages.md) for clean source builds, installed interfaces and required image receipts |
-| Validate the legacy tool profile | `uv run --locked python -m shaleyeah_evaluations tests/eval/eval_config.json --role geologist --dataset geologist.reference=tests/eval/datasets/geologist-adk-reference.json` |
+| Validate the reference cases | `uv run --locked python -m shaleyeah_evaluations tests/eval/eval_config.json --role geologist --dataset geologist.reference=tests/eval/datasets/geologist-adk-reference.json` |
 
 Pytest includes project/eval shape, role mapping/failure and credential controls.
 Shared discovery/schema/result, retry/cancel and error checks live in the
@@ -237,9 +234,8 @@ or backend approval enforcement.
 
 | Path | Purpose |
 |------|---------|
-| [`app/agent.py`](app/agent.py) | Package-local ADK entrypoint and Geowiz backend-selection tools |
-| [`app/geowiz_mcp.py`](app/geowiz_mcp.py) | Role configuration and ADK execution mappings using the installed MCP client |
-| [`app/working_context.py`](app/working_context.py) | Scoped durable catalog, source dependencies, bounded assembly and export/deletion |
+| [`app/agent.py`](app/agent.py) | Who the Geologist is, its tools and its `EmployeeRole` |
+| [`app/geowiz_mcp.py`](app/geowiz_mcp.py) | What each tool sends to Geowiz, and what a finding holds |
 | [`app/context_runtime.py`](app/context_runtime.py) | The Geologist on the shared employee runtime |
 | [`app/service.py`](app/service.py) | Starts the Geologist as a service for chat clients and applications |
 | [`agents-cli-manifest.yaml`](agents-cli-manifest.yaml) | agents-cli project marker for this package only |
@@ -247,7 +243,8 @@ or backend approval enforcement.
 | [`tests/test_adk_project_shape.py`](tests/test_adk_project_shape.py) | Regression tests for package-local ADK shape |
 | [`tests/test_adk_mcp_execution_shape.py`](tests/test_adk_mcp_execution_shape.py) | Regression tests for ADK-owned Geowiz MCP execution |
 | [`tests/test_adk_eval_harness_shape.py`](tests/test_adk_eval_harness_shape.py) | Regression tests for eval dataset/config coverage |
-| [`tests/test_mcp_result_contract.py`](tests/test_mcp_result_contract.py) | Role mapping and failure passthrough controls without a model key |
+| [`tests/test_role_tools.py`](tests/test_role_tools.py) | What each tool sends and returns, without a model key |
+| [`examples/`](examples) | Settings for the service, tasks, context, events, memory and scorecards |
 
 ---
 
@@ -262,6 +259,7 @@ or backend approval enforcement.
 | [LOCAL_TESTING.md](docs/LOCAL_TESTING.md) | Running both processes locally, HITL testing |
 | [WORKING_CONTEXT.md](docs/WORKING_CONTEXT.md) | Retaining and resuming scoped private work, configuration and recovery |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | TDD workflow, adding tools, implementation notes |
+| [TRIAL.md](docs/TRIAL.md) | The first real use, judged by a geologist |
 
 ## Follow a task's events
 

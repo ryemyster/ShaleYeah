@@ -1,0 +1,7 @@
+{
+	"geologyConfigFile": "/absolute/private/geowiz.json",
+	"accessTokenFile": "/absolute/private/geowiz-token",
+	"eventConfigFile": "/absolute/private/geowiz-events.json",
+	"requireCorrelation": false,
+	"dataPath": "/absolute/private/geowiz-data"
+}

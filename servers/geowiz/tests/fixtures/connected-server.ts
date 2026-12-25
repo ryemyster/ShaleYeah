@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileTransport, type SourceFormatProfile } from "@shaleyeah/connectors";
+import type { SourceFormatProfile } from "@shaleyeah/connectors";
 import type { AnyConnectorConfiguration } from "@shaleyeah/contracts";
 import type { MCPHttpAccessConfig } from "@shaleyeah/sdk";
 import { GeowizServer } from "../../src/index.js";
+import { geologyService } from "./geology-service.js";
 
 export const principal = {
 	subjectId: "operator",
@@ -22,13 +23,11 @@ export async function connectedServer(
 ) {
 	// Counts connector audit records, so a test can prove a call never reached the source.
 	const sourceEvents: unknown[] = [];
-	const sources = createConnectorRuntime(config, {
+	const service = geologyService(config, {
+		formats,
 		audit: async (event) => {
 			sourceEvents.push(event);
 		},
-		transports: [operatorFileTransport],
-		formats,
-		currentGrant: async () => config.grant,
 	});
 	const token = randomBytes(32).toString("base64url");
 	const access: MCPHttpAccessConfig = {
@@ -48,7 +47,7 @@ export async function connectedServer(
 	const workspace = "transport" in config ? String(config.transport.settings.workspaceRoot) : config.workspaceRoot;
 	const prior = process.env.PORT;
 	process.env.PORT = "0";
-	const server = new GeowizServer({ dataPath: path.join(workspace, "data"), sourceRuntime: sources, http: { access } });
+	const server = new GeowizServer({ dataPath: path.join(workspace, "data"), service, http: { access } });
 	if (prior === undefined) delete process.env.PORT;
 	else process.env.PORT = prior;
 	const client = new Client(

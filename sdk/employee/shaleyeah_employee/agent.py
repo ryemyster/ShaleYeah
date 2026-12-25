@@ -273,6 +273,8 @@ class RoleRuntime(EmployeeRuntime):
         await self.catalog.put_work(work, expected=self.catalog._head(draft["id"]))
         await self._checkpoint(work_refs=[draft])
         packet = await self._select(f"Prepare the private review context of the {self.role.name}")
+        # The turn's own record names this context, so that a scorecard finds the version behind a decision.
+        self._manifests.append(packet["manifest"])
         await self.catalog.record_selection(packet)
         await self.catalog.authorize_packet(packet)
         return copy.deepcopy(packet["manifest"])
@@ -281,7 +283,8 @@ class RoleRuntime(EmployeeRuntime):
         """What the model would see for this text, within the budget, or an error."""
         contents = [types.Content(role="user", parts=[types.Part(text=text)])]
         request = LlmRequest(model=self.config.agent["model"], contents=contents)
-        packet = await self.catalog.assemble(self.model.prepare_request(request), self._count)
+        prepared = self.model.prepare_request(request)
+        packet = await self.catalog.assemble(prepared, self._count, self._skills)
         if packet["status"] != "ready":
             raise ContextError("context_blocked")
         return packet

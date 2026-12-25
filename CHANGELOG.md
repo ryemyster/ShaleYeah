@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Geologist catches up with the later agents (#1166):** it submits a finding in its own words, and Geowiz writes the evidence, the measurements and the gaps. Before, the model had to copy a whole packet, including evaluation results. Geowiz now has one private configuration file instead of three. A log that is complete enough can pass a quality check; an accuracy limit that no log could meet had failed every one. The container starts the service. **Breaking for operators of Geowiz:** see [how to move your configuration](servers/geowiz/docs/DATA_SOURCES.md#prepare-the-operator-configuration).
+
+- **Scorecards find the version behind a decision (#1166):** when an agent submitted its server's own draft, the review did not name the skill that was used, and its decision could not be matched to a model and skill version. This affected every agent that submits by reference.
+
 - **Documents of the Legal Analyst match its code (#1121):** the role's pages and the shared ones describe its service, skills, regulations, memory and policies. The release plan has a section for milestone 13.
 
 - **Legal Analyst cleaned up (#1084):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.

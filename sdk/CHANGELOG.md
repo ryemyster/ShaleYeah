@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1166: `openLocalBinding` accepts settings without `maxSourceAgeSeconds`, for a server whose connector configuration already states how old a source may be. Nothing changes for the others.
+
 - #892, #902: a role can declare with `asksPerson` that a piece of work asks its reviewer to decide something. No approval policy covers such work, and the reason is `open_questions`.
 
 - #896: add `employeeQueryTool`, which declares a tool of a role: it checks the arguments, knows who asks and answers a refusal with its code. Title and Legal had the same copy.

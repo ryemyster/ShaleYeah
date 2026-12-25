@@ -34,7 +34,7 @@ async def test_external_mcp_advertises_and_returns_client_validated_structured_w
     assert tool.name == "assess_quality" and tool.output_schema is not None
     result = await server.call_tool(
         "assess_quality",
-        {"filePath": str(source), "dataType": "las", "thresholds": {}},
+        {"filePath": str(source), "thresholds": {}},
         context=SimpleNamespace(headers={"authorization": "Bearer " + token.read_text()}),
     )
     actual = read_result(result, tool.output_schema)
@@ -49,7 +49,7 @@ async def test_external_mcp_advertises_and_returns_client_validated_structured_w
 def test_external_quality_reads_the_exact_permitted_file_and_computes_its_digest(tmp_path):
     file = tmp_path / "sample.las"
     file.write_bytes(b"~Version\nVERS. 2.0\n")
-    result = quality_result({"sourceFile": str(file), "current": True}, str(file), "las")
+    result = quality_result({"sourceFile": str(file), "current": True}, str(file))
     assert result["analysis"]["sourceSha256"] == hashlib.sha256(file.read_bytes()).hexdigest()
     assert result["analysis"]["byteLength"] == file.stat().st_size
 
@@ -69,4 +69,4 @@ def test_external_quality_denies_foreign_revoked_and_changed_source_bytes(tmp_pa
     else:
         settings["sourceArtifact"] = {"evidence": {"hash": {"value": "0" * 64}}}
     with pytest.raises(ValueError, match="source_unavailable"):
-        quality_result(settings, requested, "las")
+        quality_result(settings, requested)
