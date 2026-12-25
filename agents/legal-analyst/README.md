@@ -74,6 +74,12 @@ One service with one event file serves the one task that the file names. Run ano
 
 A host with its own identity and policy services opens `LegalAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+
+You can attach MCP servers that you already run, for example one with your list of matters, and use their tools next to those of Legal. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `LEGAL_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Legal Analyst names the server as the origin of what it returns. It never uses it as a source to cite, an effective date or a statement that a source applies, or in place of Legal's memo. To use such data as evidence, [add it to the task as a source](../../servers/legal/docs/INPUTS.md#name-the-three-files).
+
 ## Review and retained context
 
 `LegalAnalystRuntime.open` embeds the installed native employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can be retained for review; raw model output cannot promote itself into shared knowledge.

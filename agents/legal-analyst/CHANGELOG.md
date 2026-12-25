@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1001: use MCP servers that the owner attaches, through `LEGAL_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
 - #897: `python -m app.service` serves the Legal Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
 
 - #896: run on any qualified model of seven families, with keys from the credential resolver (`LEGAL_ANALYST_CREDENTIAL_CONFIG_FILE`, `LEGAL_MCP_ACCESS_TOKEN_REF`). The model writes statements and quoted words only: Legal finds every quote and computes its position and hash. For a review Legal's own draft is submitted; copying it as JSON is gone. Delete `legal_analyst_backend_status`, which returned a fixed text, and the tool that looked up a quote.
