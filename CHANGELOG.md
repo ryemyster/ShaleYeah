@@ -10,6 +10,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Scorecards for the Legal Analyst (#900):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
 
+- **Title Analyst cleaned up (#1083):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
 - **Approval policies for title packets (#892):** the owner can let a policy approve routine private packets of the Title Analyst, with a daily maximum and a stop switch. It is off by default. A packet that asks the reviewer something always waits for a person. Clearing a title, a legal opinion, filing, transferring and accepting a lease always stay with people.
 
 - **The Title Analyst learns from corrections (#891):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the title reviewer approves it, and it can never give authority.

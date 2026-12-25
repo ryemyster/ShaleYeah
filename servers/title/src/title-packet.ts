@@ -35,7 +35,7 @@ const bandSchema = z
 	.refine((d) => d.bottom > d.top);
 const interestKind = z.enum(["record-title", "operating-rights"]);
 const factFields = { sectionId: id, depth: depthSchema };
-export const titleExaminationSchema = z
+const titleExaminationSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		examinationRef: titleRefSchema,
@@ -54,7 +54,7 @@ export const titleExaminationSchema = z
 			.max(32),
 	})
 	.strict();
-export const titleCorpusSchema = z
+const titleCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		corpusRef: titleRefSchema,
@@ -136,7 +136,7 @@ export const titleCorpusSchema = z
 			.max(64),
 	})
 	.strict();
-export const titlePolicySchema = z
+const titlePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		policyRef: titleRefSchema,
@@ -513,7 +513,7 @@ function reconcileParsed({ examination: e, corpus: c, policy: p }: ReturnType<ty
 	};
 }
 
-export const titleCitationSchema = z
+const titleCitationSchema = z
 	.object({
 		instrumentRef: titleRefSchema,
 		sectionId: id,
@@ -523,7 +523,7 @@ export const titleCitationSchema = z
 		sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	})
 	.strict();
-export const titleProposalSchema = z
+const titleProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: text,
@@ -568,7 +568,7 @@ export const titleDraftSchema = z
 export type TitleProposal = z.infer<typeof titleProposalSchema>;
 
 /** Check original bytes, not model assertions about a quotation or its character count. */
-export function validateTitleCitation(corpus: TitleCorpus, input: unknown) {
+function validateTitleCitation(corpus: TitleCorpus, input: unknown) {
 	let citation: z.infer<typeof titleCitationSchema>;
 	try {
 		citation = titleCitationSchema.parse(structuredClone(input));
