@@ -92,6 +92,12 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 
 A remembered packet helps with a question in a later task of the same asset. It never replaces the instruments, the opening shares or the policy of the current task, and the reviewer sees which ones were used.
 
+### Let it learn from corrections
+
+A correction that your title reviewer gave on two tasks can become a lesson. The Title Analyst only proposes it. The title reviewer reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Quote the words that state the basis of each share". It cannot give authority, change a share, or replace an instrument or a source.
+
 ### See how it does
 
 [Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Title, and the runs from the service:
