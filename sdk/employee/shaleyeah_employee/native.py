@@ -75,6 +75,27 @@ def _needs_review(events):
     )
 
 
+def _name_sources(request):
+    """Shorten what the model gets again: the context of the same request holds the full record of each source,
+    so a tool result only has to name them. The stored turn keeps the whole result, as proof."""
+
+    def reference(source):
+        return {name: source["artifact"][name] for name in ("id", "revision")}
+
+    for content in request.contents:
+        for part in content.parts or []:
+            result = (part.function_response and part.function_response.response) or {}
+            # The same results that `after_tool` keeps as evidence, whose sources were all checked there.
+            payload = None if result.get("isError") else result.get("structuredContent")
+            analysis = payload.get("analysis") if type(payload) is dict and payload.get("success") is True else None
+            if type(analysis) is not dict:
+                continue
+            if analysis.get("sourceArtifact"):
+                analysis["sourceArtifact"] = reference(analysis["sourceArtifact"])
+            if "sourceArtifacts" in analysis:
+                analysis["sourceArtifacts"] = [reference(source) for source in analysis["sourceArtifacts"]]
+
+
 def _distinct_sources(sources):
     """A result may name several sources, each once. All are checked before any is kept."""
     if type(sources) is not list or len(sources) > _MAX_SOURCES:
@@ -326,6 +347,7 @@ class EmployeeRuntime:
 
     async def before_model(self, callback_context, llm_request):
         prepared = self.model.prepare_request(llm_request)
+        _name_sources(prepared)
         # Kept for a review that the model asks for next: the reviewer sees what the model could read.
         self._skills = [
             skill

@@ -65,7 +65,11 @@ await server.start();
 | `MCPServer` | Base class for all Tier 1 MCP tool servers |
 | `createModelRuntime` / `writeReviewerNote` | Configured model adapters, and an optional unreviewed note about a result |
 | `ServerFactory` | Standardized server bootstrap |
-| `EmployeeReviewWorkflow`, `createQualificationGuard` | Executing-backend review and configured qualification helpers |
+| `openLocalBinding`, `serveLocalHttp` | A server's private configuration, and its start on this computer's own address for one employee |
+| `TaskSourceService` | The sources of a task: exact, current, permitted, and checked again before every answer |
+| `draftedReview`, `DraftedReviewWorkflow` | The review of work that the server drafted itself. A role adds its names, its own part and how to draft |
+| `EmployeeReviewWorkflow`, `createQualificationGuard` | The review steps and storage below it, and configured qualification helpers |
+| `employeeQueryTool`, `employeeSourceTools`, `employeeReviewTools` | The tools of an employee's server, with safe refusals |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |
 | Domain types | `LASData`, `GeologicalAnalysis`, `EconomicAnalysis`, `RiskAssessment`, etc. |
 

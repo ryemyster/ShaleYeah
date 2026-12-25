@@ -82,15 +82,6 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
     }
 
 
-def without_text_copy(result: dict[str, Any]) -> dict[str, Any]:
-    """A tool result as the model should get it. A server sends a success twice, as data and as text, and the
-    second copy only costs tokens. The text of a failure stays, because it can be all there is."""
-    payload = result.get("structuredContent")
-    if result.get("isError") or type(payload) is not dict or payload.get("success") is not True:
-        return result
-    return {key: value for key, value in result.items() if key != "content"}
-
-
 def build_agent(config: Any, runtime: Mapping[str, Any], **role: Any) -> Agent:
     """Build a role's ADK agent on its configured model, with every shared hook in place.
 

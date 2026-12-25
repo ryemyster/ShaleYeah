@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- #1197: add `RoleTools`, the base of a role's tools. `without_text_copy` moved there from `agent`.
+  - A reply that a model broke off at its length limit fails with `reply_incomplete`. Before, all seven model families showed it as a complete answer.
+  - The model gets the full record of a source once, in its context. In earlier tool results of the turn the source is named by ID and revision. The stored turn keeps the whole result.
+  - A waiting review and a second submission say what to do next (`whatNow`).
+
 - #1166: `read_argument` also reads an object that a model wrote as JSON text, as a small model did in a rehearsal. The checks are the same.
 
 - #1166: the context of a submitted draft lists the skills that the model could read, and `observed()` names that context. Before, a review by reference showed no skill, and a scorecard could not find the version behind its decision.

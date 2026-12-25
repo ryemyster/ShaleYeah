@@ -3,8 +3,8 @@
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from shaleyeah_employee.agent import without_text_copy
 from shaleyeah_employee.review import draft_submitter
+from shaleyeah_employee.role_tools import without_text_copy
 from shaleyeah_employee.tool_arguments import read_argument
 from shaleyeah_mcp import call_tool, load_mcp_config
 
