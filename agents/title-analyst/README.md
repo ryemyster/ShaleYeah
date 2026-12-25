@@ -74,6 +74,12 @@ One service with one event file serves the one task that the file names. Run ano
 
 A host with its own identity and policy services opens `TitleAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+
+You can attach MCP servers that you already run, for example one that searches your recording index, and use their tools next to those of Title. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `TITLE_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Title Analyst names the server as the origin of what it returns. It never uses it as an instrument, a share, a burden or a party, to close a gap in the chain, or in place of Title's packet. To use such data as evidence, [add it to the task as a source](../../servers/title/docs/INPUTS.md#name-the-three-files).
+
 ## Review and retained context
 
 `TitleAnalystRuntime.open` embeds the installed employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can enter private review context. Raw model output cannot promote itself to shared knowledge.
