@@ -6,7 +6,6 @@ import {
 	quoteFields,
 	reviewJson,
 	sameRef,
-	type TaskPacket,
 	type TaskSourceOptions,
 	TaskSourceService,
 } from "@shaleyeah/sdk";
@@ -29,7 +28,6 @@ export const references = ["examinationSourceRef", "policySourceRef", "corpusSou
 /** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
 const CHAIN_MEANING =
 	"Whether the chain of title is complete is not known. These are the instruments that the operator supplied, in the operator's order. Nobody searched the public records for others.";
-type Packet = TaskPacket<(typeof references)[number]>;
 /** The examination, the policy and the instruments, and up to 13 tables of public records. */
 const MAX_SOURCES = 16;
 export class TitleServiceError extends Error {
@@ -71,12 +69,6 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		if (publicRecords.some(({ source }) => source.format !== "csv")) deny("source_binding_mismatch");
 		return { ...packet, ...inputs, publicRecords };
 	}
-	private publicPacket(packet: Packet) {
-		return {
-			...this.sources.provenance(packet),
-			sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
-		};
-	}
 	private instrument(
 		packet: Awaited<ReturnType<TitlePacketService["load"]>>,
 		input: unknown,
@@ -94,7 +86,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.sources.provenance(packet),
 				examination: packet.examination,
 				policy: packet.policy,
 				instruments: packet.corpus.documents.map((d) => ({
@@ -156,7 +148,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 						: { leaseTerms: title.leaseTerms };
 		return this.sources.deliver(
 			packet,
-			{ ...this.publicPacket(packet), view: selected, title: { ...common, ...fields } },
+			{ ...this.sources.provenance(packet), view: selected, title: { ...common, ...fields } },
 			signal,
 		);
 	}
@@ -199,7 +191,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		const selected = quotationSchema.parse(selection);
 		const packet = await this.load(reference, who, "read", signal);
 		const citation = this.locate(packet, selected);
-		return this.sources.deliver(packet, { ...this.publicPacket(packet), citation }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), citation }, signal);
 	}
 	/** Draft from what the employee wrote. */
 	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
@@ -308,6 +300,6 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			review: { status: "unreviewed", decisionRefs: [] },
 		});
 		if (work.kind !== "work-product") deny("invalid_work");
-		return this.sources.deliver(packet, { ...this.publicPacket(packet), work, title }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, title }, signal);
 	}
 }
