@@ -366,6 +366,24 @@ Still open: a live run with a real model and a named land professional's judgmen
 the maintainer's view on the [list of sources](public-data.md#leases-and-ownership), and a scorecard baseline, which
 needs real decisions.
 
+### Legal Analyst (milestone 13)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#894](https://github.com/ryemyster/ShaleYeah/issues/894) | Sources through the shared connector runtime | [Inputs](../servers/legal/docs/INPUTS.md) |
+| [#895](https://github.com/ryemyster/ShaleYeah/issues/895) | Sections of the Code of Federal Regulations, with their dates | [Regulations](../servers/legal/docs/PUBLIC_DATA.md) |
+| [#896](https://github.com/ryemyster/ShaleYeah/issues/896) | Any qualified model, with managed keys. The server finds every quote | [Choose your model](../agents/legal-analyst/README.md#choose-your-model) |
+| [#897](https://github.com/ryemyster/ShaleYeah/issues/897) | Its own service for chat clients and applications | [Talk to it](../agents/legal-analyst/README.md#talk-to-it) |
+| [#1001](https://github.com/ryemyster/ShaleYeah/issues/1001) | The owner's own MCP servers | [Give it more tools](../agents/legal-analyst/README.md#give-it-more-tools) |
+| [#898](https://github.com/ryemyster/ShaleYeah/issues/898) | Procedures as skills | [What it knows how to do](../agents/legal-analyst/README.md#what-it-knows-how-to-do) |
+| [#899](https://github.com/ryemyster/ShaleYeah/issues/899) | Memory of approved memos, with [#900](https://github.com/ryemyster/ShaleYeah/issues/900) scorecards and [#901](https://github.com/ryemyster/ShaleYeah/issues/901) lessons | [Remember](../agents/legal-analyst/README.md#let-it-remember-approved-memos) |
+| [#902](https://github.com/ryemyster/ShaleYeah/issues/902) | Owner's policies for private memos | [Autonomy](../servers/legal/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named lawyer's judgment
+([#903](https://github.com/ryemyster/ShaleYeah/issues/903), with this [checklist](../agents/legal-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#laws-and-rules), and a scorecard baseline, which
+needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

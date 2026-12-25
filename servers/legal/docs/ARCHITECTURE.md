@@ -6,6 +6,6 @@ The paired employee uses **Stand-alone Agent with Progressive Disclosure (Skills
 
 `employee-tools.ts` exposes ten fixed queries/commands. `configuration.ts` states what is particular to this role: its three source references, its scopes and its format. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people. The shared connector runtime is the only way to read a source. `import-regulations.ts` is the command that fetches federal regulations as documents.
 
-`review-workflow.ts` uses the installed durable review protocol. It rederives current work at prepare, approval and execution, binds all exact source/context/evaluation revisions, and rejects stale authority or replay. Qualified human review and installed qualification are required for recording. The source-date assertions and reviewer enrollment are operator-attested, not automated legal truth or license verification.
+`review-workflow.ts` uses the installed durable review protocol. It rederives current work at prepare, approval and execution, binds all exact source/context/evaluation revisions, and rejects stale authority or replay. Installed qualification and an approval are required for recording. The approver is the enrolled legal reviewer, or a [policy](AUTONOMY.md) that the owner wrote. The source-date assertions and reviewer enrollment are operator-attested, not automated legal truth or license verification.
 
 See [inputs](INPUTS.md), [integration](INTEGRATION.md) and the employee's [evaluation limits](../../../agents/legal-analyst/docs/EVALUATIONS.md).

@@ -5,11 +5,11 @@ for data handoffs, human review, judge responsibilities and eval placements.
 
 Legatus Juridicus prepares a cited requirement/exception memo for a human legal reviewer. It reads the actual supplied provisions, compares declared jurisdiction and effective-date scope, and proposes issues through the independent [Legal MCP backend](../../servers/legal/README.md).
 
-The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. The employee loads source detail when needed and uses its own scoped working context. A separately enrolled human reviews exact source, memo, context and evaluation revisions before a private advisory record can be saved.
+The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. The employee loads source detail when needed and uses its own scoped working context. An enrolled legal reviewer reviews exact source, memo, context and evaluation revisions before a private advisory record can be saved, unless the owner lets a [policy](#let-a-policy-approve-routine-memos) approve routine ones.
 
 ## Inputs and output
 
-The backend accepts three exact JSON exports: matter/questions, a corpus of versioned documents and provisions, and a coverage checklist with declared source conflicts. Contract text, primary law, guidance and counsel notes remain distinguishable. See the [input contract](../../servers/legal/docs/INPUTS.md).
+The backend accepts three exact JSON exports: matter/questions, a corpus of versioned documents and provisions, and a coverage checklist with declared source conflicts. Contract text, primary law, guidance and counsel notes remain distinguishable. [Federal regulations](../../servers/legal/docs/PUBLIC_DATA.md) can come in a file of their own. See the [input contract](../../servers/legal/docs/INPUTS.md).
 
 The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The memo preserves exact citations, declared applicability, missing questions and sources, exceptions and conflicts. What applies is the operator's statement, and a correct quote does not prove that an interpretation follows from it.
 
