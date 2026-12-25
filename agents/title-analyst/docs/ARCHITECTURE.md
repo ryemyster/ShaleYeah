@@ -2,7 +2,7 @@
 
 Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and proposes cited observations. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/title_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/title_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/service.py` starts the shared service host with this role.
 
 The model writes a title, statements and quoted words. The backend finds the quotes, computes their positions and hashes, and does every calculation.
 

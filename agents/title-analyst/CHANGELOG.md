@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #887: `python -m app.service` serves the Title Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. `httpx` is no longer installed with the employee.
+
 - #886: run on any qualified model of seven families, with keys from the credential resolver (`TITLE_ANALYST_CREDENTIAL_CONFIG_FILE`, `TITLE_MCP_ACCESS_TOKEN_REF`). The model writes statements and quoted words only: Title finds every quote and computes its position and hash. For a review Title's own draft is submitted; copying it as JSON is gone. Delete `title_analyst_backend_status`, which returned a fixed text, and the tool that looked up a quote.
 
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
