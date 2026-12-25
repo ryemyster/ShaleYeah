@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import MCPClientConfig
 
 from app import legal_mcp
@@ -48,7 +49,7 @@ def calls(monkeypatch):
         text = [{"type": "text", "text": json.dumps(payload)}]
         return {"isError": False, "structuredContent": payload, "content": text}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     return made
 
 
@@ -113,6 +114,21 @@ async def test_a_finding_that_does_not_fit_is_explained_before_the_server_is_ask
 
 
 @pytest.mark.asyncio
+async def test_a_field_that_legal_does_not_know_is_refused_and_not_dropped_without_a_word(calls):
+    """Otherwise a model could believe that its approval or its reading of the law had been taken over."""
+    tools = legal_mcp.LegalAnalystTools(BACKEND)
+    memo = {"title": "Proposed", "issues": [ITEM]}
+    for forged in (
+        {**memo, "legalClearance": True},
+        {**memo, "issues": [{**ITEM, "applies": True}]},
+        {**memo, "issues": [{**ITEM, "quotes": [{**ITEM["quotes"][0], "sha256": "0"}]}]},
+    ):
+        refused = await tools.prepare_legal_review("task.legal", "r1", forged)
+        assert refused["isError"] and "Extra inputs are not permitted" in refused["structuredContent"]["error"]
+    assert calls == []
+
+
+@pytest.mark.asyncio
 async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(monkeypatch):
     work = {"artifact": {"id": "work.legal", "revision": "r2"}}
     draft = {"work": work, "legal": {"legalClearance": False}, "sourceArtifacts": []}
@@ -133,7 +149,7 @@ async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(m
         analysis = draft if name == "draft_legal_memo" else receipt
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = legal_mcp.LegalAnalystTools(BACKEND, context_hooks=Hooks())
     await tools.prepare_legal_review(
         "task.legal", "r1", {"title": "Proposed", "issues": [ITEM]}, "r2", "a" * 64
@@ -158,7 +174,7 @@ async def test_a_blocked_draft_is_not_submitted(monkeypatch):
         analysis = {"work": work, "legal": {}}
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = legal_mcp.LegalAnalystTools(BACKEND)
     refused = await tools.prepare_legal_review(
         "task.legal", "r1", {"title": "Proposed", "issues": [ITEM]}

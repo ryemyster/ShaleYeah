@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1197: add a container image, with a check that runs it beside the Title Analyst's.
+  - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.
+  - The packaging check is a shared script of the repository. `scripts/build.mjs` and `test:extraction` are gone; the check deletes earlier builds itself.
+
 - #1120: the documents and `.env.example` name the import settings, published owners and policies.
 
 - #1083: a result lists its sources once, in `sourceArtifacts`. The second copy of the main one, `sourceArtifact`, is left only where one source was read. Schemas that nothing else used are no longer exported, and `test:coverage`, which only called `test`, is gone.

@@ -1,4 +1,4 @@
-/** Independent protocol client for the offline container fixture, with no employee/server imports. */
+/** A plain MCP client for the container check. It imports nothing of an employee or a server. */
 import assert from "node:assert/strict";
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
@@ -22,7 +22,7 @@ try {
 	const settings = JSON.parse(await fs.readFile(settingsFile, "utf8"));
 	const token = (await fs.readFile(settings.tokenFile, "utf8")).trim();
 	client = new Client(
-		{ name: "reservoir-container-protocol-client", version: "r1" },
+		{ name: "container-protocol-client", version: "r1" },
 		{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
 	);
 	await client.connect(

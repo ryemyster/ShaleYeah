@@ -8,11 +8,11 @@ import json
 import pytest
 from google.adk.runners import InMemoryRunner
 from google.genai import types
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import ModelProviderError, parse_reference_config
 from shaleyeah_employee.scripted_models import FAMILIES, ScriptedModel, scripted_configuration
 from shaleyeah_mcp import MCPClientConfig, MCPClientError
 
-from app import econobot_mcp
 from app.agent import ECONOMIST, create_economist_agent
 
 OWNER = {"customerId": "fixture", "employeeId": "economist"}
@@ -61,7 +61,7 @@ def backend(monkeypatch):
             raise answer
         return {"isError": False, "structuredContent": answer, "content": []}
 
-    monkeypatch.setattr(econobot_mcp, "call_tool", call_tool)
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
     return calls, answers
 
 

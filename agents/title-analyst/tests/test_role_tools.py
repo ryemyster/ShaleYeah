@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import MCPClientConfig
 
 from app import title_mcp
@@ -48,7 +49,7 @@ def calls(monkeypatch):
         text = [{"type": "text", "text": json.dumps(payload)}]
         return {"isError": False, "structuredContent": payload, "content": text}
 
-    monkeypatch.setattr(title_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     return made
 
 
@@ -123,6 +124,21 @@ async def test_a_finding_that_does_not_fit_is_explained_before_the_server_is_ask
 
 
 @pytest.mark.asyncio
+async def test_a_field_that_title_does_not_know_is_refused_and_not_dropped_without_a_word(calls):
+    """Otherwise a model could believe that its approval or its share had been taken over."""
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    packet = {"title": "Proposed", "observations": [ITEM]}
+    for forged in (
+        {**packet, "titleClearance": True},
+        {**packet, "observations": [{**ITEM, "share": "1/2"}]},
+        {**packet, "observations": [{**ITEM, "quotes": [{**ITEM["quotes"][0], "sha256": "0"}]}]},
+    ):
+        refused = await tools.prepare_title_review("task.title", "r1", forged)
+        assert refused["isError"] and "Extra inputs are not permitted" in refused["structuredContent"]["error"]
+    assert calls == []
+
+
+@pytest.mark.asyncio
 async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(monkeypatch):
     work = {"artifact": {"id": "work.title", "revision": "r2"}}
     draft = {"work": work, "title": {"titleClearance": False}, "sourceArtifacts": []}
@@ -143,7 +159,7 @@ async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(m
         analysis = draft if name == "draft_title_packet" else receipt
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(title_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = title_mcp.TitleAnalystTools(BACKEND, context_hooks=Hooks())
     await tools.prepare_title_review(
         "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}, "r2", "a" * 64
@@ -168,7 +184,7 @@ async def test_a_blocked_draft_is_not_submitted(monkeypatch):
         analysis = {"work": work, "title": {}}
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(title_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = title_mcp.TitleAnalystTools(BACKEND)
     refused = await tools.prepare_title_review(
         "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}

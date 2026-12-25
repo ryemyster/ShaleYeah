@@ -1,28 +1,24 @@
 import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import { validateContract } from "@shaleyeah/contracts";
 import {
+	draftedWork,
+	exactRefSchema,
 	locateQuote,
 	quoteFields,
 	reviewJson,
 	sameRef,
 	type TaskSourceOptions,
 	TaskSourceService,
+	workIdentity,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { describePublicRecords } from "./public-records.js";
-import {
-	buildTitlePacket,
-	parseTitleInputs,
-	reconcileTitle,
-	titleDraftSchema,
-	titleRefSchema,
-} from "./title-packet.js";
+import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleDraftSchema } from "./title-packet.js";
 
-const selectionSchema = z.object({ instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id }).strict();
+const selectionSchema = z.object({ instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id }).strict();
 const quotationSchema = selectionSchema.extend(quoteFields);
 type Quotation = z.infer<typeof quotationSchema>;
-export type TitleServiceOptions = TaskSourceOptions;
+
 /** The settings that name the examination, the policy and the instruments. */
 export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
 /** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
@@ -43,9 +39,11 @@ function deny(code: string): never {
 	throw new TitleServiceError(code);
 }
 
+type Packet = Awaited<ReturnType<TitlePacketService["load"]>>;
+
 /** Current source bytes and read/export rights precede every useful Title result. */
 export class TitlePacketService extends TaskSourceService<(typeof references)[number]> {
-	constructor(options: TitleServiceOptions) {
+	constructor(options: TaskSourceOptions) {
 		super(options, {
 			references,
 			maxSources: MAX_SOURCES,
@@ -69,11 +67,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		if (publicRecords.some(({ source }) => source.format !== "csv")) deny("source_binding_mismatch");
 		return { ...packet, ...inputs, publicRecords };
 	}
-	private instrument(
-		packet: Awaited<ReturnType<TitlePacketService["load"]>>,
-		input: unknown,
-		refuse = (code: string) => new TitleServiceError(code),
-	) {
+	private instrument(packet: Packet, input: unknown, refuse = (code: string) => new TitleServiceError(code)) {
 		const ref = selectionSchema.parse(input);
 		const documents = packet.corpus.documents.filter((d) => sameRef(d.instrumentRef, ref.instrumentRef));
 		const section =
@@ -181,7 +175,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			signal,
 		);
 	}
-	private locate(packet: Awaited<ReturnType<TitlePacketService["load"]>>, selected: Quotation, where = "") {
+	private locate(packet: Packet, selected: Quotation, where = "") {
 		const { instrumentRef, sectionId } = selected;
 		const refuse = (code: string) => new TitleServiceError(code, where);
 		const { section } = this.instrument(packet, { instrumentRef, sectionId }, refuse);
@@ -193,10 +187,14 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		const citation = this.locate(packet, selected);
 		return this.sources.deliver(packet, { ...this.sources.provenance(packet), citation }, signal);
 	}
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
+	async draft(reference: unknown, proposal: unknown, revision: string, who: SourcePrincipal, signal?: AbortSignal) {
+		return this.drafted(await this.load(reference, who, "export", signal), proposal, revision, signal);
+	}
 	/** Draft from what the employee wrote. */
 	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const { title, observations } = titleDraftSchema.parse(written);
-		const workRevision = titleRefSchema.shape.revision.parse(revision);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
 		const proposal = {
 			version: "0.1.0",
@@ -213,25 +211,13 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		};
 		return this.drafted(packet, proposal, workRevision, signal);
 	}
-	/** Draft from a complete proposal, such as the one that a reviewer sees. */
-	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = titleRefSchema.shape.revision.parse(revision);
-		const packet = await this.load(reference, who, "export", signal);
-		return this.drafted(packet, proposal, workRevision, signal);
-	}
-	private drafted(
-		packet: Awaited<ReturnType<TitlePacketService["load"]>>,
-		proposal: unknown,
-		workRevision: string,
-		signal?: AbortSignal,
-	) {
+	private drafted(packet: Packet, proposal: unknown, revision: string, signal?: AbortSignal) {
 		const title = buildTitlePacket(packet.examination, packet.corpus, packet.policy, proposal);
 		// The facts come from the three documents alone. A public record is shown beside them, and proves none.
 		const evidenceIds = packet.snapshots
 			.filter((s) => !packet.publicRecords.includes(s))
 			.map((s) => s.source.evidence.id);
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const assumptionId = `assumption.title.${identity}`;
+		const assumptionId = `assumption.title.${workIdentity(packet.config.task)}`;
 		const finding = (key: unknown, value: string, unit: string, reason: string) => ({
 			id: `finding.title.${createHash("sha256").update(reviewJson(key)).digest("hex")}`,
 			basis: "assumed",
@@ -241,18 +227,10 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			assumptionIds: [assumptionId],
 			reason,
 		});
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.title.${identity}`,
-				revision: workRevision,
-				uri: `urn:shaleyeah:title:${identity}:${encodeURIComponent(workRevision)}`,
-			},
-			status: title.status === "ready-for-review" ? "ready_for_review" : "blocked",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "title",
+			task: packet.config.task,
+			revision,
 			evidence: packet.snapshots.map((s) => s.source.evidence),
 			findings: [
 				...title.holdings.map((row) =>
@@ -297,9 +275,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 				message: `Title input or proposed coverage requires fresh review: ${exception.code}`,
 				references: [],
 			})),
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
 		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, title }, signal);
 	}
 }

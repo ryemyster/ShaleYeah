@@ -58,9 +58,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',economist,')
         run: node servers/econobot/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/economist-bundle" --report "$RUNNER_TEMP/economist-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',economist,')
-        run: pnpm --dir servers/econobot exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',economist,')
         run: python3 servers/econobot/scripts/check-containers.py --bundle "$RUNNER_TEMP/economist-bundle" --report "$RUNNER_TEMP/economist-containers.json"
@@ -122,9 +119,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',reservoir,')
         run: node servers/curve-smith/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/reservoir-bundle" --report "$RUNNER_TEMP/reservoir-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',reservoir,')
-        run: pnpm --dir servers/curve-smith exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',reservoir,')
         run: python3 servers/curve-smith/scripts/check-containers.py --bundle "$RUNNER_TEMP/reservoir-bundle" --report "$RUNNER_TEMP/reservoir-containers.json"
@@ -186,9 +180,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',risk,')
         run: node servers/risk-analysis/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/risk-bundle" --report "$RUNNER_TEMP/risk-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',risk,')
-        run: pnpm --dir servers/risk-analysis exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',risk,')
         run: python3 servers/risk-analysis/scripts/check-containers.py --bundle "$RUNNER_TEMP/risk-bundle" --report "$RUNNER_TEMP/risk-containers.json"
@@ -250,9 +241,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',legal,')
         run: node servers/legal/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/legal-bundle" --report "$RUNNER_TEMP/legal-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',legal,')
-        run: pnpm --dir servers/legal exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',legal,')
         run: python3 servers/legal/scripts/check-containers.py --bundle "$RUNNER_TEMP/legal-bundle" --report "$RUNNER_TEMP/legal-containers.json"
@@ -379,6 +367,9 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',title,')
         run: node servers/title/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/title-bundle" --report "$RUNNER_TEMP/title-extraction.json"
+      - name: Separate non-root employee and tool containers
+        if: contains(inputs.e2e, ',title,')
+        run: python3 servers/title/scripts/check-containers.py --bundle "$RUNNER_TEMP/title-bundle" --report "$RUNNER_TEMP/title-containers.json"
       - name: Publish Title Analyst decisions
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -387,6 +378,7 @@ jobs:
           path: |
             ${{ runner.temp }}/title-extraction.json
             ${{ runner.temp }}/title-installed-http.json
+            ${{ runner.temp }}/title-containers.json
             ${{ runner.temp }}/title-traces
             ${{ runner.temp }}/title-cli-traces
             agents/title-analyst/artifacts/evals/title.json

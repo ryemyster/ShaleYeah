@@ -65,7 +65,8 @@ Current limits:
 - Proxy settings in the environment, such as `HTTPS_PROXY`, are ignored. The server
   must reach the address in the profile directly.
 - There is no automatic switch to another model. If a model fails, the request
-  stops with `model_unavailable`.
+  stops with `model_unavailable`. A reply that reaches `maxOutputTokens` stops with
+  `reply_incomplete`, because half an answer reads like a whole one: raise the limit, or ask for less.
 
 ## Configure a model (version 0.2.0)
 

@@ -508,7 +508,10 @@ test("approval cannot waive absent qualification through ordinary review setting
 	const f = await reviewFixture();
 	let guarded: ReviewWorkflow | undefined;
 	try {
-		f.policy.requiredGates = [];
+		const { requiredGates } = f.policy;
+		f.policy.requiredGates = requiredGates.slice(1);
+		await assert.rejects(f.workflow.prepare(f.candidate, f.requester, null), { code: "required_gates" });
+		f.policy.requiredGates = requiredGates;
 		guarded = new ReviewWorkflow(path.join(f.directory, "unqualified"), {
 			...f.options,
 			qualificationGuard: undefined,

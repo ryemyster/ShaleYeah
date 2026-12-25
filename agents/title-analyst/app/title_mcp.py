@@ -2,11 +2,10 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
-from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import draft_submitter
+from pydantic import BaseModel, ConfigDict, Field
+from shaleyeah_employee.role_tools import RoleTools
 from shaleyeah_employee.tool_arguments import read_argument
-from shaleyeah_mcp import call_tool, load_mcp_config
+from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.title-analyst"
 
@@ -15,7 +14,13 @@ def backend_config():
     return load_mcp_config("TITLE", "http://127.0.0.1:3010/mcp")
 
 
-class InstrumentQuote(BaseModel):
+class _Written(BaseModel):
+    """What a model writes. An unknown field is refused and not dropped, so that nothing seems to be accepted."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class InstrumentQuote(_Written):
     """Words of one section of an instrument. Title finds them itself, so give no position and no hash."""
 
     instrument_id: str
@@ -30,7 +35,7 @@ class InstrumentQuote(BaseModel):
     )
 
 
-class Observation(BaseModel):
+class Observation(_Written):
     """One answer to a question of the examination, with the words that support it."""
 
     question_id: str = Field(description="From read_title_inputs")
@@ -39,7 +44,7 @@ class Observation(BaseModel):
     quotes: list[InstrumentQuote]
 
 
-class TitlePacket(BaseModel):
+class TitlePacket(_Written):
     """What you write. Title adds everything that is found or calculated."""
 
     title: str = Field(description="A short name for the packet")
@@ -73,19 +78,9 @@ def _packet(packet: TitlePacket) -> dict[str, Any]:
     return {"title": packet.title, "observations": [_written(item) for item in packet.observations]}
 
 
-class TitleAnalystTools:
-    def __init__(self, backend, *, events=None, context_hooks=None):
-        self.backend, self.events = backend, events
-        self._submit = draft_submitter(
-            self._call,
-            ("draft_title_packet", ("work", "title")),
-            evaluation=EVALUATION,
-            context_hooks=context_hooks,
-        )
-
-    async def _call(self, name, arguments):
-        options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+class TitleAnalystTools(RoleTools):
+    evaluation = EVALUATION
+    draft_tool = ("draft_title_packet", ("work", "title"))
 
     async def read_title_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Read the examination, its questions, the inventory of instruments and any public records of this task.
@@ -189,7 +184,7 @@ class TitleAnalystTools:
 
     async def title_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read this scoped checkpoint after a human revision, rejection, approval or restart."""
-        return await self._call("get_review_status", {"reviewId": review_id} if review_id else {})
+        return await self._status(review_id)
 
     async def record_title_packet(
         self, review_id: str, packet_digest: str, grant_id: str
@@ -198,7 +193,4 @@ class TitleAnalystTools:
 
         Take all three values from title_review_status once it says approved. Never take or ask them from a person.
         """
-        return await self._call(
-            "record_title_packet",
-            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
-        )
+        return await self._save("record_title_packet", review_id, packet_digest, grant_id)

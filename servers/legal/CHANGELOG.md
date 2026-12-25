@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1197: the review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.
+  - The packaging and container checks are shared scripts of the repository. `test:extraction`, which ran the same check again, is gone.
+
 - #1121: the documents and `.env.example` name the import settings, files of regulations and policies.
 
 - #1084: a result lists its sources once, in `sourceArtifacts`. The second copy of the main one, `sourceArtifact`, is left only where one source was read. Schemas that nothing else used are no longer exported, and `test:coverage`, which only called `test`, is gone.

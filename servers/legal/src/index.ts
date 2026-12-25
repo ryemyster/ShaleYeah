@@ -4,10 +4,8 @@ import { runMCPServer } from "@shaleyeah/sdk";
 import { loadLegalBinding } from "./configuration.js";
 import { LegalServer } from "./server.js";
 
-export type { LegalServiceOptions } from "./legal-service.js";
 export { LegalMemoService } from "./legal-service.js";
-export type { LegalReviewOptions } from "./review-workflow.js";
-export { LegalReviewWorkflow, parseLegalReviewPolicy } from "./review-workflow.js";
+export { LegalReviewWorkflow } from "./review-workflow.js";
 export type { LegalServerOptions } from "./server.js";
 export { createLegalTemplate, LegalServer } from "./server.js";
 export default LegalServer;

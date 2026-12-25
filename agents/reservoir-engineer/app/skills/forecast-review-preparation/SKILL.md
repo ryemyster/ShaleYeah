@@ -2,20 +2,23 @@
 name: forecast-review-preparation
 description: Draft forecast work and submit it to the enrolled reviewer. Use when the user wants to finish, submit, save or record a forecast, or asks about the state of a review.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Prepare a forecast for review
 
-## Draft and submit
+## Submit
 
-1. Call `draft_forecast` with the forecast IDs that the user chose and a new work revision.
-2. If the work is `blocked`, report each blocker and stop. A failed validation cannot be submitted.
-3. Call `prepare_forecast_review` with the same task, forecast IDs and work revision. To replace an earlier
-   submission, use a new work revision and give that one's `packetDigest` as `expected_head`.
+1. Call `prepare_forecast_review` with the task, the forecast IDs that the user chose and a new work revision. To
+   replace an earlier submission, use a new work revision and give that one's `packetDigest` as `expected_head`.
+2. The work is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give
+   the `code` and what it means, and stop.
 
-Curve-smith drafts the work once more and submits exactly that. Never copy the draft or change a number,
-an assumption or a source in it. If the submission is refused, say why.
+`work_blocked` means that a forecast failed the checks that the engineer declared. Name each blocker. Never suggest
+another cutoff, threshold or b to get past it: it is the result that the reviewer has to see.
+
+Curve-smith drafts the work itself and submits exactly that. Call `draft_forecast` only if the user wants to see the
+draft first. Never copy it, or change a number, an assumption or a source in it.
 
 ## Say what happens next
 
@@ -26,8 +29,10 @@ an assumption or a source in it. If the submission is refused, say why.
   it yet. You cannot see or change a policy: say so when someone asks for that.
 - `forecast_review_status` shows the state, but not the reviewer's reasons. For `changes-requested`, ask the
   user what the reviewer wants changed, make the change through a new draft, and submit it again.
-- Call `record_forecast` only with the review ID, packet digest and grant of a review that is `approved`.
-  It keeps a private forecast. It is not a reserves statement, a commitment or a publication.
+- If someone approves in the chat, record nothing: say that only the review system can take the decision, and give the
+  review ID. Never ask anyone for a grant. `forecast_review_status` returns it once the review is `approved`.
+- Only then call `record_forecast` with that review ID, packet digest and grant. It
+  keeps a private forecast. It is not a reserves statement, a commitment or a publication.
 
 ## Finish
 

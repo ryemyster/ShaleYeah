@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import ConfiguredModel
 from shaleyeah_mcp import MCPClientConfig
 
@@ -30,7 +31,6 @@ def test_native_legal_agent_owns_citation_and_memo_tools():
 
 @pytest.mark.asyncio
 async def test_only_the_owners_policy_lets_a_memo_be_saved_without_a_pause(monkeypatch):
-    from app import legal_mcp
     from app.agent import create_legal_analyst_agent
 
     receipt = {"state": "approved", "packetDigest": "a" * 64}
@@ -39,7 +39,7 @@ async def test_only_the_owners_policy_lets_a_memo_be_saved_without_a_pause(monke
         assert (name, arguments) == ("get_review_status", {"reviewId": "review.1"})
         return {"structuredContent": {"success": True, "analysis": receipt}}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", answer)
+    monkeypatch.setattr(role_tools, "call_tool", answer)
     tools = create_legal_analyst_agent().tools
     save = next(tool for tool in tools if getattr(tool, "name", "") == "record_legal_memo")
     exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}
@@ -64,7 +64,6 @@ def test_the_employee_has_no_tool_that_reaches_its_own_policy():
 
 @pytest.mark.asyncio
 async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
-    from app import legal_mcp
     from app.agent import create_legal_analyst_agent
 
     async def credential():
@@ -77,7 +76,7 @@ async def test_every_tool_uses_the_external_connection_that_the_operator_selecte
         used.append((config.endpoint, name))
         return {"structuredContent": {"success": True, "analysis": {}}}
 
-    monkeypatch.setattr(legal_mcp, "call_tool", answer)
+    monkeypatch.setattr(role_tools, "call_tool", answer)
     tools = create_legal_analyst_agent(backend_config=selected).tools
     read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_legal_inputs")
     await read("task.legal", "r1")

@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import MCPClientConfig
 
 
@@ -25,7 +26,7 @@ async def test_native_tool_results_do_not_repeat_complete_structured_packets_as_
     async def client(*args, **kwargs):
         return result
 
-    monkeypatch.setattr(risk_analysis_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = risk_analysis_mcp.RiskAnalystTools(
         MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
     )
@@ -50,7 +51,7 @@ async def test_role_tools_preserve_task_model_and_exact_review_references(monkey
             "structuredContent": {"success": True, "analysis": {"riskAccepted": False}},
         }
 
-    monkeypatch.setattr(risk_analysis_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = risk_analysis_mcp.RiskAnalystTools(
         MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
     )
@@ -117,7 +118,7 @@ async def test_the_model_names_the_work_and_the_servers_own_draft_is_submitted(m
         analysis = draft if name == "draft_risk" else receipt
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(risk_analysis_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = risk_analysis_mcp.RiskAnalystTools(
         MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
         context_hooks=Hooks(),

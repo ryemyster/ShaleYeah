@@ -2,11 +2,10 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
-from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import draft_submitter
+from pydantic import BaseModel, ConfigDict, Field
+from shaleyeah_employee.role_tools import RoleTools
 from shaleyeah_employee.tool_arguments import read_argument
-from shaleyeah_mcp import call_tool, load_mcp_config
+from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.legal-analyst"
 
@@ -15,7 +14,13 @@ def backend_config():
     return load_mcp_config("LEGAL", "http://127.0.0.1:3006/mcp")
 
 
-class Provision(BaseModel):
+class _Written(BaseModel):
+    """What a model writes. An unknown field is refused and not dropped, so that nothing seems to be accepted."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class Provision(_Written):
     """One section of a document. Take the IDs from read_legal_inputs."""
 
     document_id: str
@@ -35,7 +40,7 @@ class ProvisionQuote(Provision):
     )
 
 
-class Issue(BaseModel):
+class Issue(_Written):
     """One answer to a question of the matter, with the words that support it."""
 
     question_id: str = Field(description="From read_legal_inputs")
@@ -44,7 +49,7 @@ class Issue(BaseModel):
     quotes: list[ProvisionQuote]
 
 
-class LegalMemo(BaseModel):
+class LegalMemo(_Written):
     """What you write. Legal adds everything that is found or calculated."""
 
     title: str = Field(description="A short name for the memo")
@@ -84,19 +89,9 @@ def _memo(memo: LegalMemo) -> dict[str, Any]:
     return {"title": memo.title, "issues": [_written(item) for item in memo.issues]}
 
 
-class LegalAnalystTools:
-    def __init__(self, backend, *, events=None, context_hooks=None):
-        self.backend, self.events = backend, events
-        self._submit = draft_submitter(
-            self._call,
-            ("draft_legal_memo", ("work", "legal")),
-            evaluation=EVALUATION,
-            context_hooks=context_hooks,
-        )
-
-    async def _call(self, name, arguments):
-        options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+class LegalAnalystTools(RoleTools):
+    evaluation = EVALUATION
+    draft_tool = ("draft_legal_memo", ("work", "legal"))
 
     async def read_legal_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Read the matter, its questions, the checklist and the inventory of documents of this task.
@@ -195,7 +190,7 @@ class LegalAnalystTools:
 
     async def legal_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read this scoped checkpoint after a human revision, rejection, approval or restart."""
-        return await self._call("get_review_status", {"reviewId": review_id} if review_id else {})
+        return await self._status(review_id)
 
     async def record_legal_memo(
         self, review_id: str, packet_digest: str, grant_id: str
@@ -204,7 +199,4 @@ class LegalAnalystTools:
 
         Take all three values from legal_review_status once it says approved. Never take or ask them from a person.
         """
-        return await self._call(
-            "record_legal_memo",
-            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
-        )
+        return await self._save("record_legal_memo", review_id, packet_digest, grant_id)

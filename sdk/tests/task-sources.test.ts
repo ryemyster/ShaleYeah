@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import { z } from "zod";
 import { type TaskSourceOptions, type TaskSourceRole, TaskSourceService } from "../src/task-sources.js";
 
 /** What a role sees of its sources. */
@@ -84,7 +85,7 @@ function fixture() {
 			scopes: ["role:read"],
 			refuse: (code) => Object.assign(new Error(code), { code }),
 		} satisfies TaskSourceRole<"firstRef" | "secondRef">);
-	return { texts, state, named, reference, exact, open };
+	return { texts, state, named, reference, exact, open, options };
 }
 
 test("all sources of the task are read together, and found by the setting that names them", async () => {
@@ -170,4 +171,39 @@ test("a server without its hooks or with an impossible age limit does not start"
 	const f = fixture();
 	for (const change of [{ maxSourceAgeSeconds: 0 }, { maxSourceAgeSeconds: 1.5 }, { current: undefined as never }])
 		assert.throws(() => f.open(change), { code: "configuration" });
+});
+
+test("a role can have settings of its own, which are checked and compared like the sources", async () => {
+	const f = fixture();
+	const own = { limits: [1, 2] };
+	const refuse = (code: string) => Object.assign(new Error(code), { code });
+	class WithSettings extends TaskSourceService<"firstRef" | "secondRef", { limits: number[] }> {
+		readonly own = this.sources;
+	}
+	const { current, ...rest } = f.options;
+	const service = new WithSettings(
+		{ ...rest, current: async () => ({ ...((await current()) as object), ...structuredClone(own) }) },
+		{
+			references: ["firstRef", "secondRef"],
+			settings: { limits: z.array(z.number()) },
+			check: ({ limits }) => {
+				if (new Set(limits).size !== limits.length) throw refuse("duplicate_limit");
+			},
+			formats: ["json"],
+			scopes: [],
+			refuse,
+		},
+	);
+	const packet = await service.own.load(taskRef, who, "read");
+	assert.deepEqual(packet.config.limits, [1, 2]);
+	own.limits = [1, 3];
+	await assert.rejects(service.own.deliver(packet, {}), { code: "revision_mismatch" });
+	own.limits = [1, 1];
+	await assert.rejects(service.readSource(f.exact("evidence.a"), who), { code: "duplicate_limit" });
+});
+
+test("a task or setting that holds a secret is not used", async () => {
+	const f = fixture();
+	f.state.secret = "Read two sources";
+	await assert.rejects(f.open().own.load(taskRef, who, "read"), { code: "unsafe_content" });
 });

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import ConfiguredModel
 from shaleyeah_mcp import MCPClientConfig
 
@@ -26,7 +27,6 @@ def test_native_economist_owns_its_tools_and_exact_scenario_review_boundary():
 
 @pytest.mark.asyncio
 async def test_only_the_owners_policy_lets_a_scenario_be_saved_without_a_pause(monkeypatch):
-    from app import econobot_mcp
     from app.agent import create_economist_agent
 
     receipt = {"state": "approved", "packetDigest": "a" * 64}
@@ -35,7 +35,7 @@ async def test_only_the_owners_policy_lets_a_scenario_be_saved_without_a_pause(m
         assert (name, arguments) == ("get_review_status", {"reviewId": "review.1"})
         return {"structuredContent": {"success": True, "analysis": receipt}}
 
-    monkeypatch.setattr(econobot_mcp, "call_tool", answer)
+    monkeypatch.setattr(role_tools, "call_tool", answer)
     tools = create_economist_agent().tools
     save = next(tool for tool in tools if getattr(tool, "name", "") == "record_scenario")
     exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}
@@ -60,7 +60,6 @@ def test_the_employee_has_no_tool_that_reaches_its_own_policy():
 
 @pytest.mark.asyncio
 async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
-    from app import econobot_mcp
     from app.agent import create_economist_agent
 
     async def credential():
@@ -73,7 +72,7 @@ async def test_every_tool_uses_the_external_connection_that_the_operator_selecte
         used.append((config.endpoint, name))
         return {"structuredContent": {"success": True, "analysis": {}}}
 
-    monkeypatch.setattr(econobot_mcp, "call_tool", answer)
+    monkeypatch.setattr(role_tools, "call_tool", answer)
     tools = create_economist_agent(backend_config=selected).tools
     read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_scenario_inputs")
     await read("task.eco", "r1")

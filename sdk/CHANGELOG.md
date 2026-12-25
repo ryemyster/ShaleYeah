@@ -4,6 +4,10 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1197: add `draftedReview` and `DraftedReviewWorkflow`, the review of work that a server drafts itself, `draftedWork`, the frame around such work, `serveLocalHttp`, the start of a server for one enrolled employee, and `tableImportFields`. Six servers had their own copies.
+  - `TaskSourceService` takes settings of the role's own, and checks the settings of a task for secrets.
+  - `writeReviewerNote` gives up after 20 seconds with `too_slow`, because an employee waits 30 seconds for the whole answer.
+
 - #1166: `openLocalBinding` accepts settings without `maxSourceAgeSeconds`, for a server whose connector configuration already states how old a source may be. Nothing changes for the others.
 
 - #892, #902: a role can declare with `asksPerson` that a piece of work asks its reviewer to decide something. No approval policy covers such work, and the reason is `open_questions`.

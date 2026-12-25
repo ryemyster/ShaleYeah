@@ -6,6 +6,7 @@ The attached server is a real one on loopback. Only the model and Econobot's ans
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
 from shaleyeah_employee.service import launcher
@@ -13,7 +14,6 @@ from shaleyeah_employee.service.rehearsal import OwnerServer, Rehearsal, attachm
 from shaleyeah_employee.tool_bindings import ToolBindingError, load_employee_tool_bindings
 from test_service import OWNER, SCOPE, assignment
 
-from app import econobot_mcp
 from app.context_runtime import EconomistRuntime
 
 TASK = {"task_id": SCOPE["taskId"], "task_revision": "r1"}
@@ -30,7 +30,7 @@ def econobot(monkeypatch):
         calls.append(name)
         return {"isError": False, "structuredContent": {"success": True, "analysis": {"scenarios": 1}}}
 
-    monkeypatch.setattr(econobot_mcp, "call_tool", call_tool)
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
     return calls
 
 

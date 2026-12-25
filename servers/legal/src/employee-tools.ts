@@ -4,12 +4,13 @@ import {
 	employeeQueryTool,
 	employeeReviewTools,
 	employeeSourceTools,
+	exactRefSchema,
 	type MCPExecutionContext,
 	quoteFields,
 	type ServerTemplate,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { LegalMemoError, legalDraftSchema, legalRefSchema } from "./legal-memo.js";
+import { LegalMemoError, legalDraftSchema } from "./legal-memo.js";
 import { type LegalMemoService, LegalServiceError } from "./legal-service.js";
 import { type LegalReviewWorkflow, legalCandidateSchema } from "./review-workflow.js";
 
@@ -40,8 +41,8 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 		return options.reviewWorkflow;
 	};
 	const tool = employeeQueryTool({ answer, who });
-	const task = z.object({ taskRef: legalRefSchema }).strict();
-	const selected = { documentRef: legalRefSchema, sectionId: legalRefSchema.shape.id };
+	const task = z.object({ taskRef: exactRefSchema }).strict();
+	const selected = { documentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
 	return [
 		tool(
 			"read_legal_inputs",
@@ -53,7 +54,7 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 			answer,
 			who,
 			service,
-			sourceRef: legalRefSchema,
+			sourceRef: exactRefSchema,
 			read: {
 				name: "read_legal_source",
 				description:
@@ -86,7 +87,7 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 		tool(
 			"draft_legal_memo",
 			"Turn your requirements, exceptions, questions and conflicts, each with quoted words of a source, into a memo for counsel. The server finds every quote, checks whether the source applies and lists what is missing. This is no legal clearance.",
-			task.extend({ ...legalDraftSchema.shape, revision: legalRefSchema.shape.revision }),
+			task.extend({ ...legalDraftSchema.shape, revision: exactRefSchema.shape.revision }),
 			({ taskRef, revision, ...written }, who, signal) => service.compose(taskRef, written, revision, who, signal),
 		),
 		...employeeReviewTools({

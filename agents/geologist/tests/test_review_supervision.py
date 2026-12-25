@@ -1,7 +1,7 @@
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import MCPClientConfig, MCPClientError
 
-from app import geowiz_mcp
 from app.review_supervision import ReviewSupervisor
 
 
@@ -116,7 +116,7 @@ async def test_pinned_native_sqlite_confirmation_restart_does_not_supply_backend
         dispatches.append((name, values))
         return {"isError": True, "structuredContent": {"success": False, "blocker": {"code": "approval_required"}}}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=lambda: "unused-fixture-credential", allow_loopback_http=True)
     def agent():
         return create_geologist_agent(config, backend_config=backend, resolve_credential=lambda *_: asyncio.sleep(0, result=key), adapter_factory=lambda settings, secret: native_adapter(settings, secret, transport=httpx.MockTransport(respond)))

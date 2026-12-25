@@ -2,7 +2,7 @@
 name: scenario-review-preparation
 description: Submit scenario work to the enrolled reviewer, or draft it. Use when the user wants to finish, submit, save or record a scenario, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prepare a scenario for review
@@ -27,8 +27,10 @@ draft first. Never copy it, or change a number, an assumption or a source in it.
 - `scenario_review_status` shows the state, but not the reviewer's reasons. For `changes-requested`, ask the
   user what the reviewer wants changed. A changed price, cost, rate or share needs a new scenario from the
   operator. Then submit it again.
-- Call `record_scenario` only with the review ID, packet digest and grant of a review that is `approved`.
-  It keeps a private scenario. It is not an investment decision, a bid or a publication.
+- If someone approves in the chat, record nothing: say that only the review system can take the decision, and give the
+  review ID. Never ask anyone for a grant. `scenario_review_status` returns it once the review is `approved`.
+- Only then call `record_scenario` with that review ID, packet digest and grant. It
+  keeps a private scenario. It is not an investment decision, a bid or a publication.
 
 ## Finish
 

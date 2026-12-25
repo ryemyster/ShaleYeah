@@ -8,6 +8,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **The agent guide has every step (#1195):** quality, clean-up and documents come between the approval policies and the trial.
 
+- **The six finished agents share one structure (#1197):** the Geologist, Reservoir Engineer, Economist, Risk Analyst, Title Analyst and Legal Analyst, with their servers, read sources, take work to review, start and offer tools with the same shared code. About 2,500 lines of copies are gone. The Title Analyst has a container now, like the others. **Breaking for operators of Geowiz, Curve-smith and Econobot:** a review policy has to name all three checks in `requiredGates`.
+
+- **A reply that a model broke off is no longer shown as an answer (#1197):** a reply that reached its length limit looked complete, on every model. The turn now fails with `reply_incomplete`.
+
 - **The Geologist catches up with the later agents (#1166):** it submits a finding in its own words, and Geowiz writes the evidence, the measurements and the gaps. Before, the model had to copy a whole packet, including evaluation results. Geowiz now has one private configuration file instead of three. A log that is complete enough can pass a quality check; an accuracy limit that no log could meet had failed every one. The container starts the service. **Breaking for operators of Geowiz:** see [how to move your configuration](servers/geowiz/docs/DATA_SOURCES.md#prepare-the-operator-configuration).
 
 - **Scorecards find the version behind a decision (#1166):** when an agent submitted its server's own draft, the review did not name the skill that was used, and its decision could not be matched to a model and skill version. This affected every agent that submits by reference.

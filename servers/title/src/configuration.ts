@@ -1,17 +1,16 @@
 import { createConnectorRuntime, csvFormat, jsonFormat, operatorFileTransport } from "@shaleyeah/connectors";
-import { type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
+import { exactRefSchema, type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { parseTitleReviewPolicy, TitleReviewWorkflow } from "./review-workflow.js";
-import { titleRefSchema } from "./title-packet.js";
 import { references, TitlePacketService, TitleServiceError } from "./title-service.js";
 
 const schema = z
 	.object({
 		...localBindingFields,
 		version: z.literal("0.2.0"),
-		examinationSourceRef: titleRefSchema,
-		policySourceRef: titleRefSchema,
-		corpusSourceRef: titleRefSchema,
+		examinationSourceRef: exactRefSchema,
+		policySourceRef: exactRefSchema,
+		corpusSourceRef: exactRefSchema,
 	})
 	.strict();
 

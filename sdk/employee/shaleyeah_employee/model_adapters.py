@@ -353,8 +353,17 @@ def _json_schema(config: types.GenerateContentConfig) -> dict[str, Any] | None:
     raise ModelProviderError("Unsupported model capability")
 
 
+def refuse_cut_off(reason: Any) -> None:
+    """A reply that reached its length limit looks whole, and may miss the blocker that came last."""
+    if reason in (types.FinishReason.MAX_TOKENS, "length"):
+        raise ModelProviderError("Model reply was cut off at its length limit", "reply_incomplete")
+
+
 def _chat_response(reply: Any) -> LlmResponse:
-    message = reply["choices"][0]["message"]
+    choice = reply["choices"][0]
+    # First of all, because the arguments of a tool call that was cut off are not even JSON.
+    refuse_cut_off(choice.get("finish_reason"))
+    message = choice["message"]
     if message.get("refusal"):
         raise ModelProviderError("Model declined the request", "model_refused")
     parts = [types.Part(text=message["content"])] if message.get("content") else []

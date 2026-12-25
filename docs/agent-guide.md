@@ -85,12 +85,15 @@ everyone.
 | Connect the sources | `servers/geowiz/src/configuration.ts`, on the shared `openLocalBinding` |
 | Write the work that a reviewer sees | `draft` in `servers/geowiz/src/geology-service.ts` |
 | Say who the agent is and what always applies | `INSTRUCTION` in `agents/geologist/app/agent.py`. It is short, because procedures are skills |
-| Offer the server's tools | `agents/geologist/app/geowiz_mcp.py` |
+| Offer the server's tools | `agents/geologist/app/geowiz_mcp.py`, on the shared `RoleTools` |
+| Read a task's sources in the server | `servers/title/src/title-service.ts`, on the shared `TaskSourceService` |
+| Let a person review what the server drafted | `servers/geowiz/src/review-workflow.ts`, on the shared `draftedReview` |
+| Start the server for one employee | `servers/title/examples/local-http.mjs`, on the shared `serveLocalHttp` |
 | Build the agent with its limits, events and context | `create_geologist_agent` in `agents/geologist/app/agent.py`. It calls the shared `build_agent` |
 | Turn on keys, memory, attached tools and the service | `GEOLOGIST` in the same file. It is an `EmployeeRole`, and the shared `launch` starts it |
 | Write a skill | `agents/geologist/app/skills/las-quality-review/SKILL.md` |
 | Allow a policy for private records | `consequence` in `servers/geowiz/src/review-workflow.ts`, and `person_confirms_unless_policy` in the agent |
-| Test all of it as installed packages | `servers/geowiz/scripts/check-extraction.mjs` |
+| Test all of it as installed packages, and as two containers | `check-extraction.mjs` and `check-containers.py` in `servers/title/scripts`. They only name the parts; the checks are shared |
 
 Copy the shape, not the geology. If you are about to copy code that has nothing to do with the role, move it to
 `sdk/employee` first and let both agents use it. The wiring of an agent is already there: use

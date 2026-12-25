@@ -1,7 +1,6 @@
 import { createConnectorRuntime, jsonFormat, operatorFileTransport } from "@shaleyeah/connectors";
-import { type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
+import { exactRefSchema, type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { legalRefSchema } from "./legal-memo.js";
 import { LegalMemoService, LegalServiceError, references } from "./legal-service.js";
 import { LegalReviewWorkflow, parseLegalReviewPolicy } from "./review-workflow.js";
 
@@ -9,9 +8,9 @@ const schema = z
 	.object({
 		...localBindingFields,
 		version: z.literal("0.2.0"),
-		matterSourceRef: legalRefSchema,
-		policySourceRef: legalRefSchema,
-		corpusSourceRef: legalRefSchema,
+		matterSourceRef: exactRefSchema,
+		policySourceRef: exactRefSchema,
+		corpusSourceRef: exactRefSchema,
 	})
 	.strict();
 

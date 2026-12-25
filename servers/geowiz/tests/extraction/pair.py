@@ -159,7 +159,9 @@ def scored_by_version(private, reviews_file, observed):
     }
     later = now + timedelta(minutes=5)
     [card] = scorecards(store.records(), policy=policy, now=later)
-    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.1"], card
+    installed = json.loads((importlib.resources.files("app") / "skills/skills.lock.json").read_text())["skills"]
+    expected = [f"formation-analysis@{installed['formation-analysis']['version']}"]
+    assert card["approvalRate"] == 1 and card["skills"] == expected, card
     assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
     store.close()
 

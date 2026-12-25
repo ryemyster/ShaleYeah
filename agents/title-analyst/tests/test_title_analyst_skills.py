@@ -8,6 +8,7 @@ import json
 import re
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
 from shaleyeah_employee.service import launcher
@@ -15,7 +16,6 @@ from shaleyeah_employee.service.rehearsal import Rehearsal
 from shaleyeah_employee.skills import load_employee_skills
 from test_service import OWNER, SCOPE, assignment
 
-from app import title_mcp
 from app.agent import INSTRUCTION, root_agent
 from app.context_runtime import TitleAnalystRuntime
 
@@ -85,7 +85,7 @@ async def test_a_skill_written_in_a_source_is_only_data(tmp_path, monkeypatch):
         analysis = {"instruments": [{"recordingId": FAKE}]}
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(title_mcp, "call_tool", call_tool)
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
     script = [
         ("load_skill", {"skill_name": "ownership-review"}),
         ("read_title_inputs", TASK),

@@ -5,10 +5,9 @@ import math
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import draft_submitter
+from shaleyeah_employee.role_tools import RoleTools
 from shaleyeah_employee.tool_arguments import read_argument
-from shaleyeah_mcp import MCPClientError, call_tool, load_mcp_config
+from shaleyeah_mcp import MCPClientError, load_mcp_config
 
 EVALUATION = "eval.geologist"
 
@@ -85,20 +84,13 @@ def _review_input(text: str, *, density: bool) -> dict[str, Any]:
         raise MCPClientError("invalid_assumptions", "user_action") from None
 
 
-class GeologistTools:
-    def __init__(self, backend, *, expected_profile=None, events=None, context_hooks=None):
-        self.backend, self.events = backend, events
-        self._expected_profile = expected_profile
-        self._submit = draft_submitter(
-            self._call,
-            ("draft_finding", ("work", "finding")),
-            evaluation=EVALUATION,
-            context_hooks=context_hooks,
-        )
+class GeologistTools(RoleTools):
+    evaluation = EVALUATION
+    draft_tool = ("draft_finding", ("work", "finding"))
 
-    async def _call(self, name, arguments):
-        options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+    def __init__(self, backend, *, expected_profile=None, **runtime):
+        super().__init__(backend, **runtime)
+        self._expected_profile = expected_profile
 
     async def _require_expected_model(self):
         """Geowiz may add a note from a model. It has to be the one that this employee was set up with."""
@@ -165,7 +157,7 @@ class GeologistTools:
         cursor: str | None = None,
         page_size: int | None = None,
     ) -> dict[str, Any]:
-        """Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file.
+        """Describe an approved map, table, database, feed, DLIS or WITSML log, or SEG-Y file. Not for LAS logs.
 
         Returns layers with rows, fields, units, gaps, ranges, reference system and extent, and never
         an interpretation.
@@ -206,7 +198,7 @@ class GeologistTools:
 
     async def get_geowiz_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read scoped restart-safe state; cannot inspect human-only evidence or decide."""
-        return await self._call("get_review_status", _given(reviewId=review_id))
+        return await self._status(review_id)
 
     async def save_geowiz_finding(
         self, review_id: str, packet_digest: str, grant_id: str
@@ -216,7 +208,4 @@ class GeologistTools:
         Take all three values from get_geowiz_review_status once it says approved. Never take or ask them
         from a person. A confirmation in the chat cannot create a grant.
         """
-        return await self._call(
-            "save_finding",
-            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
-        )
+        return await self._save("save_finding", review_id, packet_digest, grant_id)

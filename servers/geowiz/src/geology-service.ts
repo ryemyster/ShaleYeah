@@ -1,9 +1,8 @@
 /** What Geowiz does with the sources of one task: it reads only those, measures them, and writes the work that
  * a reviewer sees. The Geologist adds its own words. It never supplies a measurement or evidence. */
-import { createHash } from "node:crypto";
 import type { ConnectorRuntime, FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
-import { type TaskAssignment, validateContract, type WorkProduct } from "@shaleyeah/contracts";
-import { exactRefSchema, reviewJson, type SourceUse, sameRef } from "@shaleyeah/sdk";
+import type { TaskAssignment, WorkProduct } from "@shaleyeah/contracts";
+import { draftedWork, exactRefSchema, reviewJson, type SourceUse, sameRef } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { parseLASFile } from "./tools/las-parse.js";
 import { reviewLAS } from "./tools/las-review.js";
@@ -115,7 +114,7 @@ export class GeologyService {
 	}
 
 	private work(
-		{ scope, revision: taskRevision, inputs }: TaskAssignment,
+		task: TaskAssignment,
 		finding: z.infer<typeof findingSchema>,
 		revision: string,
 		read: FetchedSource[],
@@ -126,19 +125,10 @@ export class GeologyService {
 			OWN_WORDS,
 			...finding.assumptions.map((statement, index) => ({ id: `assumption.${index + 1}`, statement })),
 		].map((assumption) => ({ ...assumption, evidenceIds }));
-		const identity = createHash("sha256").update(reviewJson(scope)).digest("hex");
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope,
-			taskRevision,
-			artifact: {
-				id: `work.geology.${identity}`,
-				revision,
-				uri: `urn:shaleyeah:geology:${identity}:${encodeURIComponent(revision)}`,
-			},
-			status: "ready_for_review",
-			inputs,
+		const work = draftedWork({
+			subject: "geology",
+			task,
+			revision,
 			evidence: read.map(({ artifact }) => artifact.evidence),
 			findings: [
 				{
@@ -155,9 +145,7 @@ export class GeologyService {
 			uncertainty: finding.uncertainty,
 			confidence: finding.confidence,
 			blockers: [],
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") throw new GeologyError("invalid_draft");
 		return work;
 	}
 

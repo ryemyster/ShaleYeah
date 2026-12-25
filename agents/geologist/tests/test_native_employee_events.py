@@ -2,11 +2,10 @@ import copy
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from shaleyeah_mcp.events import EventEmitter, EventExportError
 from test_provider_journey import reference, run_fixture
-
-from app import geowiz_mcp
 
 
 @pytest.mark.asyncio
@@ -41,7 +40,7 @@ async def test_native_tool_error_callback_never_marks_the_agent_turn_successful(
     async def broken(*_args, **_options):
         raise ValueError("private-tool-body")
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", broken)
+    monkeypatch.setattr(role_tools, "call_tool", broken)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     with pytest.raises(ValueError):
         await run_fixture(config, keys["agent"], backend, "assess_geowiz_quality", {"file_path": "private-source.las"}, "tool-failed", event_emitter=emitter)
@@ -71,7 +70,7 @@ async def test_native_callbacks_capture_model_versions_without_content_or_creden
         calls.append((name, options))
         return {"structuredContent": {"success": True}, "isError": False, "content": []}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     await run_fixture(config, keys["agent"], backend, "assess_geowiz_quality", {"file_path": "private-source.las"}, "native-trace", event_emitter=emitter)
     model = [record for record in records if record["eventType"] == "model"]
@@ -97,7 +96,7 @@ async def test_native_confirmation_pause_records_review_required_without_dispatc
         calls.append(args)
         raise AssertionError("unapproved dispatch")
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     await run_fixture(config, keys["agent"], backend, "save_geowiz_finding", {"review_id": "review.fixture", "packet_digest": "a" * 64, "grant_id": "grant.unapproved"}, "review-pause", backend_calls=calls, event_emitter=emitter)
     assert not calls

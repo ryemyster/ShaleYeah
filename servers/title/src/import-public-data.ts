@@ -15,20 +15,13 @@ import {
 	openSourceImport,
 	runSourceImport,
 	type SourceImportOptions,
-	sourceImportFields,
+	tableImportFields,
+	tableOutput,
 	tableSelectionSchema,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { titleRefSchema } from "./title-packet.js";
 
-const schema = z
-	.object({
-		...sourceImportFields,
-		outputId: titleRefSchema.shape.id,
-		outputFile: z.string().min(1).max(4096),
-		selection: tableSelectionSchema,
-	})
-	.strict();
+const schema = z.object({ ...tableImportFields, selection: tableSelectionSchema }).strict();
 
 /** A text table, or the tables in a zip archive. */
 function readPublishedTable(bytes: Uint8Array) {
@@ -43,7 +36,7 @@ export async function importPublicData(file: string, options: SourceImportOption
 		...options,
 		producer: "title-import",
 		schema,
-		output: ({ outputId, outputFile }) => ({ id: outputId, file: outputFile }),
+		output: tableOutput,
 		createRuntime: (configuration, hooks) =>
 			createConnectorRuntime(configuration, {
 				...hooks,

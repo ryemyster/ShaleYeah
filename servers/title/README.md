@@ -38,6 +38,7 @@ pnpm type-check
 pnpm lint
 pnpm test
 node scripts/check-extraction.mjs --bundle /absolute/empty/title-bundle --report /absolute/private/extraction.json
+python3 scripts/check-containers.py --bundle /absolute/title-bundle --report /absolute/private/containers.json
 ```
 
 The complete suite needs loopback HTTP. Extraction builds independent source, npm archives and Python wheels, tests a generic client and compatible external service, and records artifact/lock hashes. Required CI runs the native provider, current source, exact human review and installed-package journeys. Support claims require actual passing reports on the tested revision.

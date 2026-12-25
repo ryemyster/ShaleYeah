@@ -53,7 +53,7 @@ The policy is data, so operators can change these limits without editing code:
 | `grantTtlSeconds` | 1–86400; packet/grant expires earlier if policy/context does |
 | `contextPolicy`, `retentionPolicy` | Exact `{id, version}` matching the reviewed context manifest |
 | `allowedUsagePolicies` | Explicit source-use policy versions permitting this scoped private review and retention; read access alone is insufficient |
-| `requiredGates` | Any of `no-blockers`, `evidence-present`, `eval-present`; all selected gates must pass before approval; removing them cannot waive verified qualification |
+| `requiredGates` | Always `no-blockers`, `evidence-present` and `eval-present`. A policy that leaves one out is refused with `required_gates` |
 | `maxPacketBytes`, `maxRecords` | Packet limit 1024–8000000 bytes, store limit 1–10000 immutable requests |
 
 The task's inputs must match the fetched canonical source ArtifactRefs, not

@@ -1,7 +1,8 @@
 /** Published tables: reads one, and keeps the chosen rows and columns without changing a value. */
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
-import { type ImportReader, stopImport } from "./source-import.js";
+import { type ImportReader, sourceImportFields, stopImport } from "./source-import.js";
+import { exactRefSchema } from "./task-sources.js";
 
 export const DECIMAL = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 const column = z.string().min(1).max(128);
@@ -15,6 +16,16 @@ export const tableSelectionSchema = z
 		units: z.record(column, z.string().min(1).max(32)),
 	})
 	.strict();
+/** What the private configuration of a table import holds, beside its `selection`. */
+export const tableImportFields = {
+	...sourceImportFields,
+	outputId: exactRefSchema.shape.id,
+	outputFile: z.string().min(1).max(4096),
+};
+export const tableOutput = ({ outputId, outputFile }: { outputId: string; outputFile: string }) => ({
+	id: outputId,
+	file: outputFile,
+});
 type TableSelection = z.infer<typeof tableSelectionSchema>;
 type Row = Readonly<Record<string, string>>;
 

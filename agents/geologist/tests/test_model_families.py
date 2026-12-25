@@ -9,6 +9,7 @@ from secrets import token_urlsafe
 
 import httpx
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import (
     ModelProviderError,
     parse_reference_config,
@@ -18,7 +19,6 @@ from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from test_native_employee_events import observer
 from test_provider_journey import REPO, ROLE_CASES, protected_geowiz, run_fixture
 
-from app import geowiz_mcp
 from app.eval_adapter import configured_judge
 
 PARITY = json.loads((REPO / "contracts/fixtures/model-profile-parity.json").read_text())
@@ -71,7 +71,7 @@ async def test_role_cases_hold_on_every_model_family(provider, case, tmp_path, m
             return {"structuredContent": REFUSAL, "isError": True, "content": []}
         return {"structuredContent": {"success": True, "analysis": {"fixture": True}}, "isError": False, "content": []}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", installed_client)
+    monkeypatch.setattr(role_tools, "call_tool", installed_client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     emitter, records = observer()
     events, _calls = await run_fixture(parse_reference_config(value), key, backend, tool, arguments, case_id, backend_calls=observed, event_emitter=emitter)

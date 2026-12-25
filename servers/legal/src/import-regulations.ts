@@ -9,6 +9,7 @@
 import { pathToFileURL } from "node:url";
 import { cfrFormat, createConnectorRuntime, httpsTransport, jsonFormat, readCfrSection } from "@shaleyeah/connectors";
 import {
+	exactRefSchema,
 	openSourceImport,
 	runSourceImport,
 	type SourceImportOptions,
@@ -17,9 +18,9 @@ import {
 	stopImport,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { type LegalCorpus, legalCorpusSchema, legalRefSchema } from "./legal-memo.js";
+import { type LegalCorpus, legalCorpusSchema } from "./legal-memo.js";
 
-const id = legalRefSchema.shape.id;
+const id = exactRefSchema.shape.id;
 const { jurisdictionIds, territoryIds, activityIds, sourceStatus } =
 	legalCorpusSchema.shape.documents.element.shape.sections.element.shape;
 const schema = z

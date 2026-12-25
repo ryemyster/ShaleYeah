@@ -29,7 +29,7 @@ export interface TaskSourceOptions {
 }
 
 /** What is particular to a role. */
-export interface TaskSourceRole<Name extends string> {
+export interface TaskSourceRole<Name extends string, Own extends object = object> {
 	/** The settings that say which input of the task is which, such as `policySourceRef`. */
 	references: readonly Name[];
 	/** How many inputs a task may have in all. Without it, only the named ones. */
@@ -37,12 +37,17 @@ export interface TaskSourceRole<Name extends string> {
 	formats: BoundSourceRole["formats"];
 	scopes: BoundSourceRole["scopes"];
 	refuse: (code: string) => Error;
+	/** Settings of the role's own, beside the sources, such as declared scenarios. They are read again for every use. */
+	settings?: { [Key in keyof Own]: z.ZodType<Own[Key]> };
+	/** Refuse settings that do not fit the task. */
+	check?: (config: Configuration<Name, Own>) => void;
 }
 
-type Configuration<Name extends string> = Record<Name, ExactRef> & { task: TaskAssignment; authorityRevision: string };
+type Configuration<Name extends string, Own extends object = object> = Record<Name, ExactRef> &
+	Own & { task: TaskAssignment; authorityRevision: string };
 /** The sources of a task as they were read together. */
-export interface TaskPacket<Name extends string> {
-	config: Configuration<Name>;
+export interface TaskPacket<Name extends string, Own extends object = object> {
+	config: Configuration<Name, Own>;
 	snapshots: BoundSource[];
 }
 
@@ -63,7 +68,10 @@ function page(text: string, offset: number, maxChars: number) {
 	};
 }
 
-function createTaskSources<Name extends string>(options: TaskSourceOptions, role: TaskSourceRole<Name>) {
+function createTaskSources<Name extends string, Own extends object>(
+	options: TaskSourceOptions,
+	role: TaskSourceRole<Name, Own>,
+) {
 	const { references, maxSources = references.length, refuse } = role;
 	const { contentGuard, maxSourceAgeSeconds, clock = () => new Date() } = options;
 	const age = wholeNumber.min(1).max(MAX_AGE_SECONDS);
@@ -75,11 +83,12 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 		.object({
 			task: z.unknown(),
 			authorityRevision: z.string().regex(/^[a-f0-9]{64}$/),
+			...role.settings,
 			...Object.fromEntries(references.map((name) => [name, exactRefSchema])),
 		})
 		.strict();
 
-	const configuration = async (): Promise<Configuration<Name>> => {
+	const configuration = async (): Promise<Configuration<Name, Own>> => {
 		const config = settings.parse(structuredClone(await options.current()));
 		const task = validateContract(config.task);
 		if (task.kind !== "task-assignment" || ["completed", "cancelled", "failed"].includes(task.status))
@@ -94,9 +103,11 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 			named.some((ref) => !inputs.some((input) => sameRef(input, ref)))
 		)
 			throw refuse("source_binding_mismatch");
-		return { ...config, task } as unknown as Configuration<Name>;
+		const checked = { ...config, task } as unknown as Configuration<Name, Own>;
+		role.check?.(checked);
+		return checked;
 	};
-	const assertCurrent = async (config: Configuration<Name>, signal?: AbortSignal) => {
+	const assertCurrent = async (config: Configuration<Name, Own>, signal?: AbortSignal) => {
 		if (reviewJson(config) !== reviewJson(await configuration())) throw refuse("revision_mismatch");
 		if (signal?.aborted) throw refuse("cancelled");
 	};
@@ -124,11 +135,17 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 
 	return {
 		/** Read every source of the task, for one purpose. */
-		async load(taskRef: unknown, who: MCPPrincipal, use: SourceUse, signal?: AbortSignal): Promise<TaskPacket<Name>> {
+		async load(
+			taskRef: unknown,
+			who: MCPPrincipal,
+			use: SourceUse,
+			signal?: AbortSignal,
+		): Promise<TaskPacket<Name, Own>> {
 			if (signal?.aborted) throw refuse("cancelled");
 			const ref = exactRefSchema.parse(taskRef);
 			const config = await configuration();
 			if (!sameRef(ref, config.task)) throw refuse("revision_mismatch");
+			if (!(await contentGuard(reviewJson(config)))) throw refuse("unsafe_content");
 			const snapshots: BoundSource[] = [];
 			let size = 0;
 			for (const input of config.task.inputs) {
@@ -141,11 +158,11 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 			return { config, snapshots };
 		},
 		/** What every result says about where it comes from. */
-		provenance({ config: { task }, snapshots }: TaskPacket<Name>) {
+		provenance({ config: { task }, snapshots }: TaskPacket<Name, Own>) {
 			return { taskRef: { id: task.id, revision: task.revision }, sourceArtifacts: snapshots.map((s) => s.source) };
 		},
 		/** The source that a setting names. */
-		named({ config, snapshots }: TaskPacket<Name>, name: Name): BoundSource {
+		named({ config, snapshots }: TaskPacket<Name, Own>, name: Name): BoundSource {
 			const snapshot = snapshots.find(({ source }) => sameRef(source.artifact, config[name]));
 			if (!snapshot) throw refuse("source_binding_mismatch");
 			return snapshot;
@@ -159,7 +176,7 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 			}
 		},
 		/** Give out a result, if it holds no secret and the task, the rights and the sources are still current. */
-		async deliver<Result>({ config, snapshots }: TaskPacket<Name>, result: Result, signal?: AbortSignal) {
+		async deliver<Result>({ config, snapshots }: TaskPacket<Name, Own>, result: Result, signal?: AbortSignal) {
 			if (!(await contentGuard(reviewJson(result)))) throw refuse("unsafe_content");
 			await assertCurrent(config, signal);
 			assertFresh(snapshots);
@@ -190,15 +207,15 @@ function createTaskSources<Name extends string>(options: TaskSourceOptions, role
 		},
 	};
 }
-type TaskSources<Name extends string> = ReturnType<typeof createTaskSources<Name>>;
+type TaskSources<Name extends string, Own extends object> = ReturnType<typeof createTaskSources<Name, Own>>;
 
 /** A role's service. It answers what every server answers in the same way, and the role adds its own work. */
-export abstract class TaskSourceService<Name extends string> {
-	protected readonly sources: TaskSources<Name>;
-	readonly readSource: TaskSources<Name>["readSource"];
-	readonly sourceMetadata: TaskSources<Name>["sourceMetadata"];
-	readonly reviewSource: TaskSources<Name>["reviewSource"];
-	constructor(options: TaskSourceOptions, role: TaskSourceRole<Name>) {
+export abstract class TaskSourceService<Name extends string, Own extends object = object> {
+	protected readonly sources: TaskSources<Name, Own>;
+	readonly readSource: TaskSources<Name, Own>["readSource"];
+	readonly sourceMetadata: TaskSources<Name, Own>["sourceMetadata"];
+	readonly reviewSource: TaskSources<Name, Own>["reviewSource"];
+	constructor(options: TaskSourceOptions, role: TaskSourceRole<Name, Own>) {
 		this.sources = createTaskSources(options, role);
 		({
 			readSource: this.readSource,
