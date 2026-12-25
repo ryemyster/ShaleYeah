@@ -1,7 +1,7 @@
 /** Synthetic wire records only; independent expected decisions live in evaluation-cases.json. */
-import { legalFixture, ref, who } from "./legal.js";
+import { legalFixture, REGULATIONS, ref, who } from "./legal.js";
 
-async function capture(fixture: ReturnType<typeof legalFixture>) {
+async function capture(fixture: ReturnType<typeof legalFixture>, further: typeof REGULATIONS.documents = []) {
 	fixture.texts.set("matter", JSON.stringify(fixture.matter));
 	fixture.texts.set("corpus", JSON.stringify(fixture.corpus));
 	fixture.texts.set("policy", JSON.stringify(fixture.scopePolicy));
@@ -12,7 +12,7 @@ async function capture(fixture: ReturnType<typeof legalFixture>) {
 		legal: result.legal,
 		sourceArtifacts: result.sourceArtifacts,
 		matter: fixture.matter,
-		corpus: fixture.corpus,
+		corpus: { ...fixture.corpus, documents: [...fixture.corpus.documents, ...further] },
 		policy: fixture.scopePolicy,
 	};
 }
@@ -38,7 +38,27 @@ if (process.argv.includes("--variants")) {
 			sectionId,
 		})),
 	});
-	output = { "indian-country": await capture(territorial), "historical-context": await capture(historical) };
+	const regulated = legalFixture();
+	const regulations = structuredClone(REGULATIONS);
+	const [regulation] = regulations.documents;
+	const [section] = regulation.sections;
+	section.jurisdictionIds = [regulated.matter.jurisdictionId];
+	section.territoryIds = [regulated.matter.territoryId];
+	section.activityIds = [regulated.matter.activityId];
+	regulated.addRegulations(regulations);
+	const { citation } = await regulated.service.cite(
+		ref,
+		{ documentRef: regulation.documentRef, sectionId: section.sectionId, quote: section.text },
+		who,
+	);
+	regulated.scopePolicy.questions[3].requiredDocumentRefs.push(regulation.documentRef);
+	regulated.proposal.issues[3].citations.push(citation);
+	output = {
+		"indian-country": await capture(territorial),
+		"historical-context": await capture(historical),
+		// The reader joins the files, so the graded documents are those of both.
+		"regulation-file": await capture(regulated, regulations.documents),
+	};
 } else {
 	output = await capture(fixture);
 }

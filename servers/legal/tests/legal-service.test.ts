@@ -196,6 +196,12 @@ test("regulations in a file of their own can be read and cited like any supplied
 	assert.equal(citation.startByte, 6);
 	// What the operator says about its scope decides, as for every document.
 	assert.equal(applicability.status, "ineligible");
+	// A page names the file that it was read from, and no other.
+	const page = await f.service.readProvision(ref, target, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.regulations");
+	const first = { documentRef: before.documents[0].documentRef, sectionId: before.documents[0].sections[0].sectionId };
+	assert.equal((await f.service.readProvision(ref, first, who)).sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page));
 	const { work } = await f.service.draft(ref, f.proposal, "r1", who);
 	assert.equal(work.status, "ready_for_review");
 	assert.equal(work.evidence.length, 4);

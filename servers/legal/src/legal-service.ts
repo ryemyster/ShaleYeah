@@ -14,6 +14,7 @@ import { z } from "zod";
 import {
 	buildLegalMemo,
 	joinCorpora,
+	type LegalCorpus,
 	legalDraftSchema,
 	legalProvisionApplicability,
 	legalRefSchema,
@@ -24,6 +25,7 @@ export { legalRefSchema } from "./legal-memo.js";
 
 const provisionSchema = z.object({ documentRef: legalRefSchema, sectionId: legalRefSchema.shape.id }).strict();
 const quotationSchema = provisionSchema.extend(quoteFields);
+type LegalReference = z.infer<typeof legalRefSchema>;
 type Quotation = z.infer<typeof quotationSchema>;
 export type LegalServiceOptions = TaskSourceOptions;
 /** The settings that name the matter, the checklist and the documents. */
@@ -63,8 +65,9 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		const { matterSourceRef, policySourceRef } = packet.config;
 		const files = packet.snapshots
 			.filter(({ source: { artifact } }) => ![matterSourceRef, policySourceRef].some((ref) => sameRef(artifact, ref)))
-			.map((snapshot) => this.sources.json(snapshot));
-		const inputs = parseLegalInputs(content("matterSourceRef"), joinCorpora(files), content("policySourceRef"));
+			.map((snapshot) => ({ source: snapshot.source, content: this.sources.json(snapshot) }));
+		const corpus = joinCorpora(files.map((file) => file.content));
+		const inputs = parseLegalInputs(content("matterSourceRef"), corpus, content("policySourceRef"));
 		const applicability = legalProvisionApplicability(inputs.matter, inputs.corpus);
 		return {
 			...packet,
@@ -72,6 +75,8 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 			corpus: inputs.corpus,
 			scopePolicy: inputs.policy,
 			applicability,
+			// The content was checked above, so every file has documents.
+			files: files.map(({ source, content }) => ({ source, documents: (content as LegalCorpus).documents })),
 			applicabilityIndex: new Map(applicability.map((row) => [provisionKey(row), row])),
 		};
 	}
@@ -92,6 +97,11 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		if (!document || !section) throw refuse("provision_unavailable");
 		const applicability = packet.applicabilityIndex.get(provisionKey(ref))!;
 		return { document, section, applicability };
+	}
+	/** The file that a document came in. */
+	private holder({ files }: Awaited<ReturnType<LegalMemoService["load"]>>, documentRef: LegalReference) {
+		const file = files.find(({ documents }) => documents.some((d) => sameRef(d.documentRef, documentRef)));
+		return file?.source ?? deny("provision_unavailable");
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
@@ -156,7 +166,9 @@ export class LegalMemoService extends TaskSourceService<(typeof references)[numb
 		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
+				// The file that holds this section. The others would only fill the context of the employee.
+				sourceArtifact: this.holder(packet, document.documentRef),
 				documentRef: document.documentRef,
 				sectionId: section.sectionId,
 				sourceKind: document.sourceKind,

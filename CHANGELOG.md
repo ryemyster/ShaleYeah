@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Legal Analyst answers in plain language (#898):** its procedures are skills that load when a question needs one. It quotes exact words, and never answers from what a model remembers of the law.
+
 - **Your own tools for the Legal Analyst (#1001):** attach an MCP server that you already run, such as your list of matters. Its tools can only read, and never supply a source to cite or an effective date.
 
 - **Talk to the Legal Analyst (#897):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.

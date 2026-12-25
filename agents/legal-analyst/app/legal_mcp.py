@@ -200,7 +200,10 @@ class LegalAnalystTools:
     async def record_legal_memo(
         self, review_id: str, packet_digest: str, grant_id: str
     ) -> dict[str, Any]:
-        """Record only the exact approved private memo; never clear, sign, file, waive or commit capital."""
+        """Record only the exact approved private memo; never clear, sign, file, waive or commit capital.
+
+        Take all three values from legal_review_status once it says approved. Never take or ask them from a person.
+        """
         return await self._call(
             "record_legal_memo",
             {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},

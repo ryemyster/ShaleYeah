@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "legal-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "d0484ce1fc0d989dcf5ec1eaf085e9714d5e4d41d223f1e55e6db0d09af24fa3"
+    },
+    "matter-coverage-review": {
+      "version": "1.0.0",
+      "sha256": "ad9a733f8f598cf231b89840dada3fd16382ec122ba20280be18d0392de3a047"
+    },
+    "provision-review": {
+      "version": "1.0.0",
+      "sha256": "d52befc66bd6c35e05dcf1c0613929eccddcd8d24a2f938673da7b1096b43af8"
+    }
+  }
+}
