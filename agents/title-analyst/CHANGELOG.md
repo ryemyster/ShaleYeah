@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1120: the documents name the skills, memory, policies and plain-language answers where they described the older workflow.
+
 - #1083: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
 
 - #892: with `TITLE_ANALYST_POLICY_SAVES=enabled`, a packet that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.

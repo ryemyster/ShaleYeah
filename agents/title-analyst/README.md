@@ -5,11 +5,11 @@ for data handoffs, human review, judge responsibilities and eval placements.
 
 Titulus Verificatus prepares an instrument-cited ownership and exception packet for a human title/land reviewer. It reads supplied instruments, keeps interest kinds and depth intervals separate, requests exact calculations, and proposes observations through the independent [Title MCP backend](../../servers/title/README.md).
 
-The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One specialist loads source detail on demand and keeps its own scoped working context. A separately enrolled human reviews the exact packet and qualification evidence before it can be recorded privately.
+The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One specialist loads source detail on demand and keeps its own scoped working context. An enrolled title reviewer reviews the exact packet and qualification evidence before it can be recorded privately, unless the owner lets a [policy](#let-a-policy-approve-routine-packets) approve routine ones.
 
 ## Inputs and output
 
-The backend accepts three exact JSON exports: examination scope, an instrument corpus, and a declared calculation/coverage policy. Opening holdings, normalized terms, record order and source validity are operator-attested assumptions. See the [input contract](../../servers/title/docs/INPUTS.md).
+The backend accepts three exact JSON exports: examination scope, an instrument corpus, and a declared calculation/coverage policy. Opening holdings, normalized terms, record order and source validity are operator-attested assumptions. A [table of published owners](../../servers/title/docs/PUBLIC_DATA.md) can stand beside them. It proves no share. See the [input contract](../../servers/title/docs/INPUTS.md).
 
 The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The packet preserves exact shares, original-text citations, missing records, questions and conflicts. A correct quote does not establish that an interpretation follows from it.
 

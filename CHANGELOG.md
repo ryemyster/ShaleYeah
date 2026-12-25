@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Documents of the Title Analyst match its code (#1120):** the role's pages and the shared ones describe its service, skills, published owners, memory and policies. The release plan has a section for milestone 12.
+
 - **Approval policies for legal memos (#902):** the owner can let a policy approve routine private memos of the Legal Analyst, with a daily maximum and a stop switch. It is off by default. A memo that asks the reviewer something always waits for a person. Legal clearance, signing, filing, waiving, settling and approving a contract always stay with people.
 
 - **The Legal Analyst learns from corrections (#901):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the legal reviewer approves it, and it can never give authority.
