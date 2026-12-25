@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadLegalBinding } from "../src/configuration.js";
 import { LegalServer } from "../src/server.js";
-import { REGULATIONS, ref } from "./fixtures/legal.js";
+import { REGULATIONS, ref, written } from "./fixtures/legal.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 import { runNativeChild } from "./fixtures/native-child.js";
 
@@ -41,11 +41,10 @@ test("native Legal employees return graded work and resume exact human-approved 
 		"read_legal_source",
 		"get_context_source_metadata",
 		"read_legal_provision",
-		"cite_legal_source",
 		"compare_legal_sources",
 		"draft_legal_memo",
-		"prepare_legal_review",
-		"legal_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_legal_memo",
 	];
 	const server = new LegalServer({
@@ -94,7 +93,7 @@ test("native Legal employees return graded work and resume exact human-approved 
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(ref, f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {

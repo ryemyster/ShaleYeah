@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { ref } from "./fixtures/legal.js";
+import { ref, written } from "./fixtures/legal.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 test("generic MCP client and separate enrolled operator inspect, revise and recover exact legal memo review", async () => {
@@ -82,7 +82,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			(citation.structuredContent as { analysis: { citation: unknown } }).analysis.citation,
 			f.quotes.party,
 		);
-		const draft = await call("draft_legal_memo", { taskRef: ref, proposal: f.proposal, revision: "r1" });
+		const draft = await call("draft_legal_memo", { taskRef: ref, ...written(f.proposal), revision: "r1" });
 		const product = (draft.structuredContent as { analysis: { work: Record<string, unknown>; legal: unknown } })
 			.analysis;
 		const candidate = {
@@ -106,7 +106,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			},
 			evaluations: [{ id: "eval.legal-analyst", revision: "r1", result: "fixture", failures: [] }],
 		};
-		const prepared = await call("prepare_legal_review", { candidate, expectedHead: null });
+		const prepared = await call("prepare_review", { candidate, expectedHead: null });
 		assert.equal(prepared.isError, false);
 		const receipt = (prepared.structuredContent as { analysis: { reviewId: string; packetDigest: string } }).analysis;
 		const previewFile = path.join(f.root, "human-preview.json");
@@ -121,7 +121,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		assert.equal(changed.status, 0, changed.stderr);
 		await client.close();
 		client = await connected();
-		const restored = await call("legal_review_status", { reviewId: receipt.reviewId });
+		const restored = await call("get_review_status", { reviewId: receipt.reviewId });
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_legal_memo", { ...receipt, grantId: "forged" });
 		assert.equal(forged.isError, true);

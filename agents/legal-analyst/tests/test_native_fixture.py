@@ -1,6 +1,5 @@
 """The native provider fixture cannot supply invented citations or substitute expected work."""
 
-import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -19,17 +18,13 @@ def fixture_module():
     return module
 
 
-def test_fixture_proposal_requires_actual_backend_quote_results_for_every_citation():
-    module = fixture_module()
-    source = json.loads((ROOT / "eval/fixtures/source-oracles.json").read_text())
-    with pytest.raises(ValueError, match="quote_lookup_required"):
-        module.proposed_memo([])
-    actual = [{"citation": cite} for cite in source["quotes"].values()]
-    assert module.proposed_memo(actual) == source["proposal"]
-    changed = copy.deepcopy(actual)
-    changed[0]["citation"]["quote"] = "No approval is required"
-    with pytest.raises(ValueError, match="quote_lookup_required"):
-        module.proposed_memo(changed)
+def test_the_scripted_model_writes_words_only_and_no_position_or_hash():
+    written = fixture_module().written_proposal()
+    assert set(written) == {"title", "issues"}
+    quotes = [quote for item in written["issues"] for quote in item["quotes"]]
+    assert quotes
+    for quote in quotes:
+        assert set(quote) == {"document_id", "document_revision", "section_id", "quote"}
 
 
 def test_fixture_final_response_comes_from_actual_successful_tool_output():

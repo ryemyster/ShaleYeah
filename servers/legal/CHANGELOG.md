@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #896, breaking: `draft_legal_memo` takes a `title` and `issues` with quoted words instead of a complete proposal. The server finds each quote, and a refusal says which one is wrong. `prepare_legal_review` is now `prepare_review` and `legal_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing.
+
 - #895: add `import-regulations`, which fetches sections of the Code of Federal Regulations live from the official edition, with the dates on which their text changed. Further files of documents can be supplied next to the corpus, each with its own hash.
 
 - #894, breaking: read every source through the shared connector runtime. The private binding is version 0.2.0: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to name the files](docs/INPUTS.md#name-the-three-files). Delete the snapshot hook `createLegalSnapshotHook`, which no launcher used.

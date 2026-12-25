@@ -30,12 +30,12 @@ Set `LEGAL_CONFIG_FILE` to an owner-only private binding with the task, a [conne
 | `read_legal_inputs` | Discover exact permitted matter, source revisions and checklist |
 | `read_legal_source` | Read a bounded exact JSON source export |
 | `read_legal_provision` | Read a versioned provision and declared applicability |
-| `cite_legal_source` | Compute an exact quote's UTF-8 byte spans and SHA-256 |
+| `cite_legal_source` | Find quoted words, and compute their position and hash |
 | `get_context_source_metadata` | Revalidate read/export rights without returning text |
 | `compare_legal_sources` | Compare selected source kinds and applicability assertions |
-| `draft_legal_memo` | Validate proposed issues and derive canonical unreviewed work |
-| `prepare_legal_review` | Persist an exact private memo/work/context/evaluation revision |
-| `legal_review_status` | Read its current scoped checkpoint |
+| `draft_legal_memo` | Take issues with quoted words, find every quote, check what applies and derive canonical unreviewed work |
+| `prepare_review` | Persist an exact private memo/work/context/evaluation revision |
+| `get_review_status` | Read its current scoped checkpoint |
 | `record_legal_memo` | Record the currently qualified human-approved private memo once |
 
 Human inspection and decisions are separate API/CLI operations. Recording grants no legal clearance, professional certification, contract/redline approval, signature, filing, waiver, settlement or capital authority. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).
