@@ -82,6 +82,31 @@ def _reference(runtime):
     return mandate, bundle, assumptions, benchmark, realized
 
 
+def _published(mandate, bundle, key):
+    """A published series that the mandate names for one purpose, or None."""
+    return _index(bundle["series"])[mandate[key]] if key in mandate else None
+
+
+def _published_factor(mandate, bundle, series, day):
+    """MMBtu in one Mcf, from the published monthly heat content that the mandate names."""
+    heat = _published(mandate, bundle, "heatContentSeriesId")
+    month = day.strftime("%Y-%m")
+    factor = _fraction(_index(heat["observations"], "period")[month]["value"]) / 1000
+    age = (_timestamp(mandate["asOf"]) - _period(month, "monthly")).total_seconds()
+    if (
+        heat["basis"] != "heat-content"
+        or heat["unit"] != "BTU/CF"
+        or heat["frequency"] != "monthly"
+        or heat["commodity"] != "gas"
+        or factor <= 0
+        or _timestamp(heat["retrievedAt"]) > _timestamp(mandate["asOf"])
+        or _place(heat["location"]) != _place(series["location"])
+        or not 0 <= age <= mandate["maxConversionAgeSeconds"]
+    ):
+        raise ValueError
+    return factor
+
+
 def _selection(mandate, key):
     values = mandate[key]
     if (
@@ -94,18 +119,21 @@ def _selection(mandate, key):
     return values
 
 
-def _normalized(series, period, mandate, native_value):
+def _normalized(series, period, mandate, bundle, native_value):
     value = _fraction(native_value)
     if series["unit"] == mandate["targetUnit"]:
         return value
+    if mandate["commodity"] != "gas" or series["unit"] != "USD/Mcf":
+        raise ValueError
+    if series["heatContent"] is None:
+        day = _period(period, series["frequency"]).date()
+        return value / _published_factor(mandate, bundle, series, day)
     heat = series["heatContent"]
     factor = _fraction(heat["value"])
     age = (_timestamp(mandate["asOf"]) - _timestamp(heat["asOf"])).total_seconds()
     day = _period(period, series["frequency"]).date()
     if (
-        mandate["commodity"] != "gas"
-        or mandate["targetUnit"] != "USD/MMBtu"
-        or series["unit"] != "USD/Mcf"
+        mandate["targetUnit"] != "USD/MMBtu"
         or heat["unit"] != "MMBtu/Mcf"
         or factor <= 0
         or _place(heat["location"]) != _place(series["location"])
@@ -166,7 +194,7 @@ def source_coverage(trace, runtime, _):
     try:
         if not regional_relevance(trace, runtime, {}):
             return False
-        mandate, _bundle, assumptions, benchmark, realized = _reference(runtime)
+        mandate, bundle, assumptions, benchmark, realized = _reference(runtime)
         as_of = _timestamp(mandate["asOf"])
         evaluated_at = _timestamp(runtime["evaluatedAt"])
         if as_of > evaluated_at:
@@ -203,7 +231,7 @@ def source_coverage(trace, runtime, _):
                     <= mandate["maxObservationAgeSeconds"]
                 ):
                     return False
-                _normalized(series, period, mandate, observations[period]["value"])
+                _normalized(series, period, mandate, bundle, observations[period]["value"])
         packet, work = trace["marketScenario"], trace["workProduct"]
         rows = packet["comparison"]["rows"]
         if (
@@ -256,15 +284,62 @@ def _close(actual, expected, parameters):
     )
 
 
+def _expected_regional(mandate, bundle, benchmark, periods):
+    """The published regional average against the benchmark. A month that is not published is a gap."""
+    regional = _published(mandate, bundle, "regionalSeriesId")
+    if regional["basis"] != "regional-average":
+        raise ValueError
+    known, benchmarks = (
+        _index(series["observations"], "period") for series in (regional, benchmark)
+    )
+
+    def row(period):
+        if period not in known:
+            return {"nativeValue": None, "value": None, "differential": None}
+        native = known[period]["value"]
+        value = _normalized(regional, period, mandate, bundle, native)
+        base = _normalized(benchmark, period, mandate, bundle, benchmarks[period]["value"])
+        return {"nativeValue": _fraction(native), "value": value, "differential": value - base}
+
+    rows = [row(period) for period in periods]
+    missing = [period for period in periods if period not in known]
+    mean = None if missing else sum((item["differential"] for item in rows), Fraction()) / len(rows)
+    identity = {"seriesId": regional["id"], "location": regional["location"], "missing": missing}
+    return identity, rows, mean
+
+
+def _regional_accuracy(mandate, bundle, comparison, benchmark, parameters):
+    shown = comparison.get("regional")
+    if "regionalSeriesId" not in mandate or shown is None:
+        return "regionalSeriesId" not in mandate and shown is None
+
+    def matches(actual, expected):
+        return actual is None if expected is None else _close(actual, expected, parameters)
+
+    periods = [row["period"] for row in comparison["rows"]]
+    identity, rows, mean = _expected_regional(mandate, bundle, benchmark, periods)
+    return (
+        all(_same(shown[key], value) for key, value in identity.items())
+        and [row["period"] for row in shown["rows"]] == periods
+        and all(
+            matches(actual[key], value)
+            for actual, expected in zip(shown["rows"], rows, strict=True)
+            for key, value in expected.items()
+        )
+        and matches(shown["meanDifferential"], mean)
+    )
+
+
 def transformation_accuracy(trace, runtime, parameters):
     try:
         if not source_coverage(trace, runtime, {}):
             return False
-        mandate, _bundle, assumptions, benchmark, realized = _reference(runtime)
+        mandate, bundle, assumptions, benchmark, realized = _reference(runtime)
         packet, work = trace["marketScenario"], trace["workProduct"]
         comparison = packet["comparison"]
         if (
-            comparison["unit"] != mandate["targetUnit"]
+            not _regional_accuracy(mandate, bundle, comparison, benchmark, parameters)
+            or comparison["unit"] != mandate["targetUnit"]
             or comparison["benchmarkSeriesId"] != benchmark["id"]
             or comparison["realizedSeriesId"] != realized["id"]
         ):
@@ -274,8 +349,8 @@ def transformation_accuracy(trace, runtime, parameters):
         realized_rows = _index(realized["observations"], "period")
         for row in comparison["rows"]:
             period = row["period"]
-            left = _normalized(benchmark, period, mandate, benchmark_rows[period]["value"])
-            right = _normalized(realized, period, mandate, realized_rows[period]["value"])
+            left = _normalized(benchmark, period, mandate, bundle, benchmark_rows[period]["value"])
+            right = _normalized(realized, period, mandate, bundle, realized_rows[period]["value"])
             expected = {
                 "benchmarkNativeValue": _fraction(benchmark_rows[period]["value"]),
                 "benchmarkValue": left,

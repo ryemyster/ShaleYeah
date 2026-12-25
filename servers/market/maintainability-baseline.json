@@ -1,34 +1,10 @@
 {
 	"entries": [
 		{
-			"file": "src/analysis.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "marketView",
-			"score": 26
-		},
-		{
 			"file": "src/market-scenario.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "parseMarketScenarioInputs",
 			"score": 17
-		},
-		{
-			"file": "src/market-scenario.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "normalized",
-			"score": 19
-		},
-		{
-			"file": "src/prices.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "fetchQuote",
-			"score": 27
-		},
-		{
-			"file": "src/prices.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "fetchPrices",
-			"score": 20
 		},
 		{
 			"file": "tests/native-context.test.ts",

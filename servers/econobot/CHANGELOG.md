@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #905: the reader of EIA's answers is now the shared `collectEiaSeries`. Nothing changes for an operator.
+
 - #1197: use the shared parts of the later servers.
   - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A caller needs the scopes `economics:read` and `source:read` for every use. Every answer, and not only a draft, is now checked for secrets, and the rights and the age of its sources are checked again before it leaves. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
   - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. Breaking: a review policy has to name all three `requiredGates`.

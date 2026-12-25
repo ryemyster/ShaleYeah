@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
+	type BoundSource,
 	draftedWork,
 	exactRefSchema,
 	reviewJson,
 	type SourceUse,
+	sameRef,
 	type TaskSourceOptions,
 	TaskSourceService,
 	workIdentity,
@@ -12,14 +14,18 @@ import {
 import type { z } from "zod";
 import {
 	buildMarketScenario,
+	mandatedSeries,
 	marketAssumptionsSchema,
 	marketMandateSchema,
 	marketSeriesSchema,
 	parseMarketScenarioInputs,
+	publishedSeriesSchema,
 } from "./market-scenario.js";
 
 /** The settings that name the mandate, the price series and the operator's assumptions. */
 export const references = ["mandateSourceRef", "seriesSourceRef", "assumptionsSourceRef"] as const;
+/** The three files of the operator, and up to 13 files of published series. */
+export const MAX_SOURCES = 16;
 type SourceName = (typeof references)[number];
 
 export class MarketServiceError extends Error {
@@ -38,7 +44,7 @@ function calculationProposal(mandate: z.infer<typeof marketMandateSchema>) {
 		title: "Supplied market comparison and scenarios",
 		summary:
 			"Arithmetic over the supplied dated observations and explicit operator scenarios. Commercial use requires human review.",
-		evidenceSeriesIds: [mandate.benchmarkSeriesId, mandate.realizedSeriesId],
+		evidenceSeriesIds: mandatedSeries(mandate),
 		scenarioIds: mandate.requiredScenarioIds,
 		limitations: [],
 	};
@@ -52,6 +58,7 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 	constructor(options: TaskSourceOptions) {
 		super(options, {
 			references,
+			maxSources: MAX_SOURCES,
 			formats: ["json"],
 			scopes: ["market:read", "source:read"],
 			refuse: (code) => new MarketServiceError(code),
@@ -64,12 +71,17 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: SourceUse, signal?: AbortSignal) {
 		const packet = await this.sources.load(reference, who, operation, signal);
-		const content = <T>(name: SourceName, schema: z.ZodType<T>): T => {
-			const parsed = schema.safeParse(this.sources.json(this.sources.named(packet, name)));
+		const valid = <T>(source: BoundSource, schema: z.ZodType<T>): T => {
+			const parsed = schema.safeParse(this.sources.json(source));
 			return parsed.success ? parsed.data : deny("invalid_content");
 		};
+		const content = <T>(name: SourceName, schema: z.ZodType<T>) => valid(this.sources.named(packet, name), schema);
 		const mandate = content("mandateSourceRef", marketMandateSchema);
-		const series = content("seriesSourceRef", marketSeriesSchema);
+		const own = content("seriesSourceRef", marketSeriesSchema);
+		const published = packet.snapshots
+			.filter(({ source }) => !references.some((name) => sameRef(source.artifact, packet.config[name])))
+			.flatMap((source) => valid(source, publishedSeriesSchema).series);
+		const series = { ...own, series: [...own.series, ...published] };
 		const assumptions = content("assumptionsSourceRef", marketAssumptionsSchema);
 		try {
 			parseMarketScenarioInputs({ mandate, series, assumptions, proposal: calculationProposal(mandate) });

@@ -131,10 +131,10 @@ private recording. A command fetches sections of the Code of Federal Regulations
 validity and fixture qualification do not establish legal clearance or
 professional acceptance.
 
-The [Market backend](servers/market/README.md) preserves dated benchmark and
-operator-source observations, separates reviewed scenario assumptions, and
-returns unavailable fields when evidence is missing. Its model narrative is
-unreviewed and cannot supply company metrics or commercial approval. The
+The [Market backend](servers/market/README.md) compares dated benchmark prices with
+the operator's realized prices, keeps price scenarios apart from observations, and
+leaves missing values missing. A command fetches prices that EIA publishes, such as
+what producers of a state were paid on average. The
 [Market Analyst](agents/market-analyst/README.md) binds exact mandate, dated series
 and commercial assumptions to private context, independent evaluation and separate
 human review before recording. Initial fixtures establish no commercial accuracy

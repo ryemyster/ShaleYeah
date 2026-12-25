@@ -247,7 +247,7 @@ sequenceDiagram
     Note over H,R: P5 offline placement: replay cases before model, skill or policy promotion
 ```
 
-Tool anchors in the current package are `analyze_market_conditions, read_market_inputs, calculate_market_scenarios` and the review/action names
+Tool anchors in the current package are `read_market_inputs, calculate_market_scenarios` and the review/action names
 shown above. Canonical results come from the MCP backend; the employee's actual
 returned response must also be checked. A correct backend object cannot rescue a
 changed or unsupported final claim. The P3 check may be an approved rubric with

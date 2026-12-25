@@ -1,15 +1,13 @@
 # How Market works
 
-Market helps answer two questions: what do the supplied commodity observations say, and what source facts are available about named competitors?
+Market answers one question for one task: how does the price that the operator got compare with the market, and what would the operator's own price scenarios mean?
 
-It reads WTI oil and Henry Hub gas benchmark data from EIA when access is configured. Each observation keeps the day it describes, its unit and when it was retrieved. A recent download of an old observation is still old data. These two benchmarks are not measured prices for every requested region.
+1. **The operator supplies three files:** a mandate, price series and price assumptions. They can add up to 13 files of [published prices](PUBLIC_DATA.md).
+2. **The server compares by period.** For each required day or month it takes the benchmark and the realized price, converts gas from Mcf to MMBtu if needed, and shows the difference. A missing day stays missing.
+3. **A published regional average explains, and decides nothing.** If the mandate names one, its own difference to the benchmark stands beside the operator's. This shows whether a discount is usual in the region.
+4. **Scenarios are assumptions.** The server adds the operator's benchmark assumption and differential. It never calls the sum an observed price or a forward quote.
+5. **A person decides.** The employee writes an interpretation. The reviewer sees the exact files, numbers and text, and approves, rejects or asks for changes.
 
-For companies, the operator supplies permitted source records through a private JSON file. Each value names its company, market, metric, source and dates. The operator may also supply a reviewed scenario assumption. Assumptions remain labeled and separate from observed values.
+A comparison is complete only if every required period has both prices, in the same unit, recent enough and known at the time of the analysis. Otherwise the packet names what is missing and stays blocked.
 
-The model receives eligible evidence and can return an advisory explanation with known evidence IDs. Its answer cannot fill the source metric fields. If evidence is missing, the field is `null`; if a model is unavailable or returns an unsupported answer, the interpretation is unavailable while valid source facts remain.
-
-The response reports source and review status. `available` means the requested observed fields are present within the declared freshness window. `partial` means some are missing; `assumption-only` means only explicit scenario inputs are eligible; `unavailable` means there is no eligible input. None of these statuses grants commercial approval or certifies professional accuracy.
-
-Before returning after a model call, the backend rechecks the host snapshot and observation age. A changed or revoked source cannot keep a prior narrative. Human reviewers still decide whether the evidence and interpretation are suitable for a real transaction.
-
-See [input records](INPUTS.md) and [integration](INTEGRATION.md) for the response fields and query shapes.
+See [inputs](INPUTS.md) for the files and [the review](EMPLOYEE_WORKFLOW.md#prepare-inspect-and-decide) for the decision.

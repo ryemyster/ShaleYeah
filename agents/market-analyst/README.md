@@ -7,6 +7,9 @@ Mercatus Analyticus helps a commercial owner compare dated benchmark and regiona
 realized prices, inspect unit conversions and prepare explicit price scenarios.
 All calculations come from the separate [Market MCP backend](../../servers/market).
 Missing or stale inputs remain gaps. Future scenario prices remain assumptions.
+The operator can add [prices that the government publishes](../../servers/market/docs/PUBLIC_DATA.md),
+such as what producers of a state were paid on average. They explain the operator's
+own price and never replace it.
 
 The agent uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one
 native ADK agent requests bounded source detail and backend tools as needed.
@@ -59,8 +62,6 @@ A chat history or model-supplied context is insufficient for protected review.
 | `prepare_market_review` | Bind exact work to current retained context and a separate human review packet |
 | `market_review_status` | Read current review state after revision or restart |
 | `record_market_scenarios` | Record only the exact currently qualified, human-approved private packet |
-| `analyze_market_conditions` | Query dated benchmark observations and optional unreviewed interpretation |
-| `competitive_market_analysis` | Query permitted company metrics through backend `competitive_analysis` |
 
 The successful final response contains exactly `work` and `market`, copied from
 the latest successful draft. An inaccessible input produces an explicit deferral.

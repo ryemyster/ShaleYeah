@@ -52,6 +52,7 @@ sdk/src/
 ├── task-sources.ts        Reads all sources of a task, and gives out a result only while they are current
 ├── quote.ts               Finds the exact words that a citation names, with their bytes and hash
 ├── source-import.ts       What every import of published data shares
+├── eia-series.ts          Reads the series that the EIA API answers, for every role that uses them
 ├── published-table.ts     Reads a published CSV table, and keeps the chosen rows and columns
 ├── private-json.ts        Bounded owner-only configuration reads
 ├── mcp-client-connection.ts  Connects a command to a server with a private credential

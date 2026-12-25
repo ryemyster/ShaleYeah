@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Market Analyst reads published prices (#905):** a command imports EIA's benchmark prices, what producers of a state were paid on average, and heat contents for gas. **Breaking:** `analyze_market_conditions` and `competitive_analysis` are gone, and with them the last key that was read from the environment (`EIA_API_KEY`).
+
 - **The Market Analyst starts its milestone (#904):** Market reads the sources of a task through the shared connector runtime, like the finished servers, and is tested end to end with every change. **Breaking for operators of Market:** the private binding has version `0.2.0`.
 
 - **The agent guide has every step (#1195):** quality, clean-up and documents come between the approval policies and the trial.

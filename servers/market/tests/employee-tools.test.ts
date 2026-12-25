@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SourceAccessError } from "@shaleyeah/connectors";
+import { marketEmployeeTools as employeeTools } from "../src/employee-tools.js";
 import * as market from "../src/index.js";
-import { marketEmployeeTools as employeeTools } from "../src/index.js";
 import { MarketScenarioService, MarketServiceError } from "../src/market-service.js";
 import { employeeFixture, who } from "./fixtures/employee.js";
 import { reviewFixture } from "./fixtures/review.js";
@@ -136,18 +136,4 @@ test("missing review runtime and invented approval arguments cannot prepare a Ma
 	} finally {
 		f.close();
 	}
-});
-
-test("the configured public Market template advertises the same source-bound employee tools", () => {
-	const f = employeeFixture();
-	const expected = employeeTools({ service: f.service, localPrincipal: who });
-	const template = market.createMarketTemplate({ service: f.service, localPrincipal: who } as Parameters<
-		typeof market.createMarketTemplate
-	>[0]);
-	for (const tool of expected)
-		assert.ok(
-			template.tools.some((item) => item.name === tool.name),
-			`Missing public tool ${tool.name}`,
-		);
-	assert.equal(template.tools.length, expected.length + 2);
 });

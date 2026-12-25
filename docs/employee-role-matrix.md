@@ -59,7 +59,7 @@ Versioned capability IDs will be published in #568.
 | Economist | [economist](../agents/economist/README.md) | [econobot](../servers/econobot/src/index.ts): explicit cash-flow calculation, source-linked scenarios and exact private human review | #680 |
 | Risk Analyst | [risk-analyst](../agents/risk-analyst/README.md) | [risk-analysis](../servers/risk-analysis/src/index.ts): source-bound joint-scenario appraisal and exact human review | #682 |
 | Legal Analyst | [legal-analyst](../agents/legal-analyst/README.md) | [legal](../servers/legal/src/index.ts): exact source/citation/applicability/coverage and qualified human private-memo review | #683 |
-| Market Analyst | [market-analyst](../agents/market-analyst/README.md) | [market](../servers/market/src/index.ts): `analyze_market_conditions`, `competitive_analysis` | #684 |
+| Market Analyst | [market-analyst](../agents/market-analyst/README.md) | [market](../servers/market/src/index.ts): `calculate_market_scenarios`, `draft_market_scenario` | #684 |
 | Title Analyst | [title-analyst](../agents/title-analyst/README.md) | [title](../servers/title/src/index.ts): `examine_ownership`, `analyze_lease`, `check_burdens`, `trace_chain_of_title` | #685 |
 | Drilling Engineer | [drilling-engineer](../agents/drilling-engineer/README.md) | [drilling](../servers/drilling/src/index.ts): `design_drilling_program`, `estimate_well_costs`, `assess_drilling_risks` | #686 |
 | Development Planner | [development-planner](../agents/development-planner/README.md) | [development](../servers/development/src/index.ts): `create_development_plan`, `estimate_project_timeline`, `monitor_development_progress` | #687 |
@@ -176,7 +176,7 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Commodity/region, period/as-of date, requested decision and sourced price/market series. **Optional:** Customer realized prices, transport differentials, contracts and licensed forward curves.
 - **Output and handoffs:** Dated market outlook, series transformations, differential/constraint assumptions and scenarios to Economist, Risk and Investment Chair; research requests to Research Analyst.
 - **Own context:** Series IDs, update frequency, vintages, price basis, location, conversions, prior forecasts and approved scenario changes.
-- **Sources and hooks:** EIA JSON [S03](#s03-eia-public-energy-series), FERC's source inventory [S06](#s06-ferc-regulatory-and-market-context), and permitted internal or licensed feed exports. A public aggregate or source inventory does not supply a free forward curve.
+- **Sources and hooks:** Mandate, price series and assumptions as JSON exports, read through the shared connector runtime (#904), and EIA prices and heat contents [S03](#s03-eia-public-energy-series) through an import (#905). Later: FERC's source inventory [S06](#s06-ferc-regulatory-and-market-context), and permitted internal or licensed feed exports. A public aggregate or source inventory does not supply a free forward curve.
 - **Configurable evaluation:** Freshness against series frequency, commodity/location relevance, aligned transformations, supported scenario claims and revisions. Compare forecasts against dated outcomes where adequate history exists.
 - **Human decisions:** Commercial owner approves price decks and contracting/trading assumptions; no agent-executed transaction follows from an outlook.
 - **Unresolved validation:** Market professional selects regional benchmarks, material basis risks, lag allowances and useful comparison windows. Owner #684.
@@ -366,7 +366,8 @@ pagination and throttling. JSON series are documented candidates for Market,
 Economist and Research; choose the exact series, units, frequency and vintage.
 EIA aggregate series cannot replace subject-well/operator records. #865 added an
 [import for the Economist](../servers/econobot/docs/PUBLIC_DATA.md) with the terms in
-[public data](public-data.md#prices-royalties-and-rates). Check any third-party
+[public data](public-data.md#prices-royalties-and-rates). #905 added an
+[import for the Market Analyst](../servers/market/docs/PUBLIC_DATA.md). Check any third-party
 series restrictions for the selected dataset.
 
 ### S04 Texas RRC
