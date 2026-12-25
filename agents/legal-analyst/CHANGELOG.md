@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #902: with `LEGAL_ANALYST_POLICY_SAVES=enabled`, a memo that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.
+
 - #901: propose a lesson when the legal reviewer gives the same correction on two tasks. It counts only after approval.
 
 - #900: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.

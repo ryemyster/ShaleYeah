@@ -38,7 +38,7 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
         "If sources conflict, show both sides and choose none",
         "never fill a gap from what you remember of the law: do not even name a law, a section",
         "Never give legal clearance, certify compliance, approve or change a contract",
-        "only the enrolled legal reviewer can",
+        "only the enrolled legal reviewer can, or a policy that the owner set, and only",
         "is a blocker: say which one and why",
     ):
         assert rule in INSTRUCTION
@@ -65,7 +65,7 @@ def test_the_text_that_is_always_sent_got_smaller():
     """Bytes, not tokens: each provider counts tokens its own way."""
     listed = sum(len(f"{skill.name}{skill.description}".encode()) for skill in SKILLS.values())
     sizes = [sum(len(text.encode()) for text in texts(skill)) for skill in SKILLS.values()]
-    assert len(INSTRUCTION.encode()) < 1300, "it had 2,663 before"
+    assert len(INSTRUCTION.encode()) < 1350, "it had 2,663 before"
     assert len(INSTRUCTION.encode()) + listed < 2663
     assert max(sizes) < 0.6 * sum(sizes), "one procedure costs less than all of them"
 
