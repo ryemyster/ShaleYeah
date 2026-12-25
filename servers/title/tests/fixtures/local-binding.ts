@@ -4,9 +4,9 @@ import path from "node:path";
 import { now, titleFixture, who } from "./title.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; publicRecord?: boolean } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; publicRecord?: boolean; taskId?: string } = {},
 ) {
-	const f = titleFixture(),
+	const f = titleFixture({ taskId: options.taskId }),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "title-binding-")));
 	const inputs = path.join(root, "inputs"),
 		state = path.join(root, "state"),

@@ -8,6 +8,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 - **Scorecards for the Legal Analyst (#900):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
 
+- **The Title Analyst learns from corrections (#891):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the title reviewer approves it, and it can never give authority.
+
 - **Scorecards for the Title Analyst (#890):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
 
 - **The Legal Analyst remembers (#899):** memos that the legal reviewer approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the reviewer forgets them. It is off until you set it up.
