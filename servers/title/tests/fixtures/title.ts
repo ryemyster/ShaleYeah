@@ -46,7 +46,8 @@ export function written({ title, observations }: { title: string; observations: 
 	};
 }
 
-export function titleFixture({ liveClock = false } = {}) {
+export function titleFixture({ liveClock = false, taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { examination, corpus, policy: calculationPolicy } = structuredClone(frozen);
 	let clock = () => (liveClock ? new Date() : now);
 	const observedAt = clock().toISOString();
@@ -113,9 +114,9 @@ export function titleFixture({ liveClock = false } = {}) {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare an instrument-cited ownership/exception packet for a separately enrolled title reviewer",
 		requiredCapabilities: ["title.packet"],
 		inputs: [],
@@ -145,7 +146,7 @@ export function titleFixture({ liveClock = false } = {}) {
 		const source = validateSourceContract({
 			contractVersion: record ? "0.1.0" : "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
