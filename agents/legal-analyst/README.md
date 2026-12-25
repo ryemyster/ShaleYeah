@@ -11,7 +11,7 @@ The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
 
 The backend accepts three exact JSON exports: matter/questions, a corpus of versioned documents and provisions, and a coverage checklist with declared source conflicts. Contract text, primary law, guidance and counsel notes remain distinguishable. See the [input contract](../../servers/legal/docs/INPUTS.md).
 
-The employee returns exactly `{"work": ..., "legal": ...}` from the latest successful draft, or an explicit JSON deferral. The memo preserves exact citations, declared applicability, missing questions/sources, exceptions and conflicts. Source metadata is operator-declared; citation validity does not prove that a legal interpretation follows from the quotation.
+The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The memo preserves exact citations, declared applicability, missing questions and sources, exceptions and conflicts. What applies is the operator's statement, and a correct quote does not prove that an interpretation follows from it.
 
 ## Run and check
 
@@ -79,6 +79,18 @@ A host with its own identity and policy services opens `LegalAnalystRuntime` wit
 You can attach MCP servers that you already run, for example one with your list of matters, and use their tools next to those of Legal. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `LEGAL_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
 
 Attached tools can only read. The Legal Analyst names the server as the origin of what it returns. It never uses it as a source to cite, an effective date or a statement that a source applies, or in place of Legal's memo. To use such data as evidence, [add it to the task as a source](../../servers/legal/docs/INPUTS.md#name-the-three-files).
+
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `provision-review` | What a clause, law or regulation says, and whether it applies to the matter |
+| `matter-coverage-review` | All questions of a matter: what is answered, open or in conflict |
+| `legal-review-preparation` | Writing a memo and submitting it to the legal reviewer |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
 
 ## Review and retained context
 

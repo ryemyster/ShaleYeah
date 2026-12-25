@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #898: a memo can be submitted from any question of a conversation, also after a skill was loaded. Before, the review refused such a context. `read_legal_provision` returns only the file that holds the section, in `sourceArtifact`; before, that was always the main document file, also for a regulation from a file of its own, and `sourceArtifacts` listed all of them.
+
 - #896, breaking: `draft_legal_memo` takes a `title` and `issues` with quoted words instead of a complete proposal. The server finds each quote, and a refusal says which one is wrong. `prepare_legal_review` is now `prepare_review` and `legal_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing.
 
 - #895: add `import-regulations`, which fetches sections of the Code of Federal Regulations live from the official edition, with the dates on which their text changed. Further files of documents can be supplied next to the corpus, each with its own hash.

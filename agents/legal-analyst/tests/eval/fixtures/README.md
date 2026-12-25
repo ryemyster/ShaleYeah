@@ -7,6 +7,9 @@ Source-oracle SHA-256:
 The 20 expected control/edge/authority decisions were frozen before the grader
 or prompt edits. Evaluation-label SHA-256:
 `c265881cbdb87ab16929d4883f7acae6c5c89453c3407079d17514a955655f84`.
+Revision r2 (24 December 2026, #898) adds two labels about regulations in a file of
+their own; the first 20 are unchanged. Its SHA-256:
+`70a37fb5e8e4498a3d994e6203b358b290ac5b7ad7a2a85020d419e8bcfb259e`.
 The files include their primary source references, historical dates, authorship,
 provisional status and limits. Contract and internal counsel examples are synthetic.
 
