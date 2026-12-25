@@ -7,6 +7,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 ## [Unreleased]
 
 - **Legal Analyst on your own model (#896):** it runs on any qualified model of seven families, with keys from a secret manager. It writes statements and quoted words; the `legal` server finds each quote and computes everything else.
+- **Talk to the Title Analyst (#887):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
 
 - **Title Analyst on your own model (#886):** it runs on any qualified model of seven families, with keys from a secret manager. It writes statements and quoted words; the `title` server finds each quote and computes everything else.
 

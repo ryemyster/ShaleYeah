@@ -44,19 +44,39 @@ The model's key and the key for the tools are separate. Without a credential con
 
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-### Run it
+## Talk to it
 
-`TITLE_MCP_URL` is the address of the backend, `http://127.0.0.1:3010/mcp` unless you set another. Remote endpoints use HTTPS. `TITLE_ANALYST_EVENT_CONFIG_FILE` selects private event configuration.
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
 
-```sh
-agents-cli run "Read task.title revision r1, inspect the supplied instruments and draft an ownership/exception packet for title review"
-```
+1. Start Title over [HTTP](../../servers/title/docs/DEPLOYMENT.md) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Title, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Title. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
 
-This requires matching authorized task/source revisions and a configured model, and can contact the selected paid provider. No source-less ownership estimate is available.
+   ```sh
+   TITLE_ANALYST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   TITLE_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   TITLE_ANALYST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   TITLE_MCP_URL=http://127.0.0.1:3010/mcp \
+   TITLE_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `TitleAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
 ## Review and retained context
 
-`TitleAnalystRuntime.open` embeds the installed employee runtime with an operator-owned context catalog and current source-authority callbacks. Durable restart and revision invalidation require that retained runtime; the simple CLI app uses its host's session lifecycle. Verified backend work can enter private review context. Raw model output cannot promote itself to shared knowledge.
+`TitleAnalystRuntime.open` embeds the installed employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can enter private review context. Raw model output cannot promote itself to shared knowledge.
 
 Human inspection, change requests, rejection and approval use the separate [review API/CLI](../../servers/title/docs/INTEGRATION.md). Installed qualification precedes approval and recording. Private recording grants no title clearance, marketability certification, legal opinion, curative execution, instrument filing, external transfer, lease acceptance or capital authority. Reviewer enrollment is operator-attested, not automated license verification.
 

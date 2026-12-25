@@ -22,7 +22,7 @@ def test_python_unit_has_declared_installable_shared_dependencies():
         "shaleyeah-contracts==0.3.0",
         "shaleyeah-evaluations==0.3.0",
         "shaleyeah-mcp-client==0.3.0",
-        "shaleyeah-employee-runtime[adk]==0.1.0",
+        "shaleyeah-employee-runtime[adk,service]==0.1.0",
     ]:
         assert dependency in dependencies
     assert config["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == ["app"]
