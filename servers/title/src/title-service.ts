@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import { validateContract } from "@shaleyeah/contracts";
 import {
+	exactRefSchema,
 	locateQuote,
 	quoteFields,
 	reviewJson,
@@ -11,18 +12,12 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { describePublicRecords } from "./public-records.js";
-import {
-	buildTitlePacket,
-	parseTitleInputs,
-	reconcileTitle,
-	titleDraftSchema,
-	titleRefSchema,
-} from "./title-packet.js";
+import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleDraftSchema } from "./title-packet.js";
 
-const selectionSchema = z.object({ instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id }).strict();
+const selectionSchema = z.object({ instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id }).strict();
 const quotationSchema = selectionSchema.extend(quoteFields);
 type Quotation = z.infer<typeof quotationSchema>;
-export type TitleServiceOptions = TaskSourceOptions;
+
 /** The settings that name the examination, the policy and the instruments. */
 export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
 /** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
@@ -45,7 +40,7 @@ function deny(code: string): never {
 
 /** Current source bytes and read/export rights precede every useful Title result. */
 export class TitlePacketService extends TaskSourceService<(typeof references)[number]> {
-	constructor(options: TitleServiceOptions) {
+	constructor(options: TaskSourceOptions) {
 		super(options, {
 			references,
 			maxSources: MAX_SOURCES,
@@ -196,7 +191,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 	/** Draft from what the employee wrote. */
 	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const { title, observations } = titleDraftSchema.parse(written);
-		const workRevision = titleRefSchema.shape.revision.parse(revision);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
 		const proposal = {
 			version: "0.1.0",
@@ -215,7 +210,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 	}
 	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = titleRefSchema.shape.revision.parse(revision);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
 		return this.drafted(packet, proposal, workRevision, signal);
 	}

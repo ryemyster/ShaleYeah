@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
 import { openPublisher, publisherConfiguration } from "@shaleyeah/connectors/rehearsal";
+import { exactRefSchema } from "@shaleyeah/sdk";
 import { importPublicData } from "../src/import-public-data.js";
-import { titleRefSchema } from "../src/title-packet.js";
 import { scope } from "./fixtures/title.js";
 
 /** The layout of BOEM's lease owner table, as published on 24 December 2026. The companies are fictional. The first
@@ -57,7 +57,7 @@ test("the owners of one lease are kept as published, and a repeated row counts o
 	assert.deepEqual(entry.units, [{ field: "ASSIGNMENT_PCT", unit: "percent", origin: "operator-declared" }]);
 	assert.equal((await fs.stat(s.config.outputFile)).mode & 0o777, 0o600);
 	assert.match(await fs.readFile(s.config.auditFile, "utf8"), /"status":"succeeded"/);
-	assert.doesNotThrow(() => titleRefSchema.parse({ id: entry.evidence.id, revision: entry.evidence.revision }));
+	assert.doesNotThrow(() => exactRefSchema.parse({ id: entry.evidence.id, revision: entry.evidence.revision }));
 });
 
 for (const [name, change, code] of [

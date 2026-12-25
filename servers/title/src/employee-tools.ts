@@ -4,13 +4,14 @@ import {
 	employeeQueryTool,
 	employeeReviewTools,
 	employeeSourceTools,
+	exactRefSchema,
 	type MCPExecutionContext,
 	quoteFields,
 	type ServerTemplate,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { type TitleReviewWorkflow, titleCandidateSchema } from "./review-workflow.js";
-import { TitlePacketError, titleDraftSchema, titleRefSchema } from "./title-packet.js";
+import { TitlePacketError, titleDraftSchema } from "./title-packet.js";
 import { type TitlePacketService, TitleServiceError } from "./title-service.js";
 
 export interface TitleEmployeeOptions {
@@ -62,8 +63,8 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 		return options.reviewWorkflow;
 	};
 	const tool = employeeQueryTool({ answer, who });
-	const task = z.object({ taskRef: titleRefSchema }).strict();
-	const selected = { instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id };
+	const task = z.object({ taskRef: exactRefSchema }).strict();
+	const selected = { instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
 	return [
 		tool(
 			"read_title_inputs",
@@ -75,7 +76,7 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 			answer,
 			who,
 			service,
-			sourceRef: titleRefSchema,
+			sourceRef: exactRefSchema,
 			read: {
 				name: "read_title_source",
 				description:
@@ -105,7 +106,7 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 		tool(
 			"draft_title_packet",
 			"Turn your observations and questions, each with quoted words of an instrument, into work for the title reviewer. The server finds every quote, computes the shares and lists what is missing or conflicts. You cannot choose a share or clear a title.",
-			task.extend({ ...titleDraftSchema.shape, revision: titleRefSchema.shape.revision }),
+			task.extend({ ...titleDraftSchema.shape, revision: exactRefSchema.shape.revision }),
 			({ taskRef, revision, ...written }, who, signal) => service.compose(taskRef, written, revision, who, signal),
 		),
 		...employeeReviewTools({
