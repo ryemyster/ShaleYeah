@@ -2,11 +2,14 @@
 
 ## [Unreleased]
 
+- #890: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
+
 - #889: remember approved packets across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
 
 - #888: the procedures are three skills, loaded when a question needs one. The instruction is less than half as long, and people get answers in plain language. Two evaluation cases with a public ownership record are new; the 28 others keep their outcome.
 
 - #1000: use MCP servers that the owner attaches, through `TITLE_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
 - #887: `python -m app.service` serves the Title Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. `httpx` is no longer installed with the employee.
 
 - #886: run on any qualified model of seven families, with keys from the credential resolver (`TITLE_ANALYST_CREDENTIAL_CONFIG_FILE`, `TITLE_MCP_ACCESS_TOKEN_REF`). The model writes statements and quoted words only: Title finds every quote and computes its position and hash. For a review Title's own draft is submitted; copying it as JSON is gone. Delete `title_analyst_backend_status`, which returned a fixed text, and the tool that looked up a quote.

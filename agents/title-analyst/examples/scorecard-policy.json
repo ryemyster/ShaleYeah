@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "kind": "scorecard-policy",
+  "id": "policy.title-analyst-scorecard",
+  "revision": "r1",
+  "windowDays": 180,
+  "minDecisions": 20,
+  "maxUnattributedShare": 0.05,
+  "judgeShare": 0,
+  "limits": {
+    "approvalRate": {
+      "bound": 0.8,
+      "mayWorsenBy": 0.1
+    },
+    "meanRework": {
+      "bound": null,
+      "mayWorsenBy": 0.5
+    },
+    "escapedDefectRate": {
+      "bound": 0.02,
+      "mayWorsenBy": null
+    }
+  }
+}
