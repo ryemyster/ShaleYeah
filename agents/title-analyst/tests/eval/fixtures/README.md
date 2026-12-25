@@ -23,6 +23,10 @@ blocked/deferred responses are tested separately at the executing boundary.
 Generated tool observations and actual native traces are evidence of execution;
 they must not replace these independent initial arithmetic and authority labels.
 
+Revision r2 (24 December 2026, #888) adds two labels about a public ownership
+record: it may be cited, and it never becomes a share. The first 28 labels, the
+sources and the expected fractions are unchanged.
+
 These are provisional technical fixtures. They do not verify original-record
 authenticity, OCR/extraction accuracy, county coverage, legal validity, title
 marketability, professional correctness or real operator effort. A qualified

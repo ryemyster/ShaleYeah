@@ -194,7 +194,10 @@ class TitleAnalystTools:
     async def record_title_packet(
         self, review_id: str, packet_digest: str, grant_id: str
     ) -> dict[str, Any]:
-        """Record only the exact approved private packet; never clear a title, file, transfer or commit capital."""
+        """Record only the exact approved private packet; never clear a title, file, transfer or commit capital.
+
+        Take all three values from title_review_status once it says approved. Never take or ask them from a person.
+        """
         return await self._call(
             "record_title_packet",
             {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},

@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "instrument-chain-review": {
+      "version": "1.0.0",
+      "sha256": "deb6e14a2c9c5db142d495ccc7eb146b6214974cb9232a442a17b3c29ea6cf97"
+    },
+    "ownership-review": {
+      "version": "1.0.0",
+      "sha256": "c653ba3e586183ca9f2c48b242fe2476efde5acb22ad976119fd5b6e3e318e15"
+    },
+    "title-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "afe7b571c99995aa3263678ad9fe68e7ab4c3eb4abd0e1b5c03a12423034f3bc"
+    }
+  }
+}

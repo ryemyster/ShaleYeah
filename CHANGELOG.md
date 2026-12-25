@@ -7,6 +7,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 ## [Unreleased]
 
 - **Talk to the Legal Analyst (#897):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+- **The Title Analyst answers in plain language (#888):** its procedures are skills that load when a question needs one. Shares stay exact fractions, and a public record never becomes one.
 
 - **Your own tools for the Title Analyst (#1000):** attach an MCP server that you already run, such as a recording index. Its tools can only read, and never supply an instrument, a share or a party.
 

@@ -126,6 +126,20 @@ def write_output(file, value):
         json.dump(value, handle, allow_nan=False)
 
 
+def role_analyses(events):
+    """What the role's own tools returned. A loaded skill is not one of them."""
+    parts = [part for event in events if event.content for part in event.content.parts or []]
+    responses = [part.function_response for part in parts if part.function_response]
+    analyses = []
+    for tool in responses:
+        if tool.name == "load_skill":
+            continue
+        payload = tool.response.get("structuredContent", {})
+        assert not tool.response.get("isError") and payload.get("success") is True, tool.name
+        analyses.append(payload["analysis"])
+    return analyses
+
+
 async def main():
     input_file, output_file, endpoint = sys.argv[1:]
     settings = json.loads(Path(input_file).read_text())
@@ -274,6 +288,8 @@ async def main():
     }
     first_quote = proposal["packet"]["observations"][0]["quotes"][0]
     sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#888).
+        ("load_skill", {"skill_name": "title-review-preparation"}),
         ("read_title_inputs", arguments),
         (
             "read_title_source",
@@ -451,7 +467,7 @@ async def main():
             return
         phase("native-run", provider, source_calls=source_calls)
         first = await runtime.run(
-            "Read exact instruments, propose the cited Title packet and prepare human review"
+            "Read the instruments, submit the packet for review and give me the work as JSON"
         )
         assert first["status"] == "ready", json.dumps(
             {
@@ -464,18 +480,7 @@ async def main():
                 .get("inputBytes"),
             }
         )
-        analyses = []
-        for event in first["events"]:
-            for part in (event.content.parts if event.content else []) or []:
-                if part.function_response:
-                    response = part.function_response.response
-                    payload = response.get("structuredContent", {})
-                    assert not response.get("isError"), "The actual tool failed"
-                    assert payload.get("success") is True, (
-                        "Actual role tool returned no successful structured result"
-                    )
-                    if payload.get("success") is True:
-                        analyses.append(payload["analysis"])
+        analyses = role_analyses(first["events"])
         actual = next(item for item in analyses if "work" in item)
         pending = next(item for item in analyses if item.get("state") == "awaiting-review")
         assert actual["work"] == work and actual["title"] == draft["title"]

@@ -1,5 +1,6 @@
 import type { WorkProduct } from "@shaleyeah/contracts";
 import {
+	bindsExactWork,
 	type EmployeeReviewOptions,
 	EmployeeReviewWorkflow,
 	parseEmployeeReviewPolicy,
@@ -45,14 +46,8 @@ export const titleReviewAdapter: ReviewRoleAdapter = {
 	payload: (candidate) => titleCandidateSchema.parse(candidate).title,
 	sourceId: (candidate) => (titleCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
 	validateContext: (context, work) => {
-		const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
-		if (
-			context.sharedKnowledge.length ||
-			new Set(context.selectedEvidence.map((item) => item.id)).size !== context.selectedEvidence.length ||
-			ordered(context.selectedEvidence) !== ordered(work.evidence) ||
-			context.workingArtifactRefs.length !== 1 ||
-			reviewJson(context.workingArtifactRefs[0]) !== reviewJson(work.artifact)
-		)
+		// Skills and earlier turns may be part of the context. Its evidence and its draft must be exactly this work.
+		if (context.sharedKnowledge.length || !bindsExactWork(context, work))
 			throw new ReviewError("context_binding_mismatch");
 	},
 };

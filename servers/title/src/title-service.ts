@@ -26,6 +26,9 @@ type Quotation = z.infer<typeof quotationSchema>;
 export type TitleServiceOptions = TaskSourceOptions;
 /** The settings that name the examination, the policy and the instruments. */
 export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
+/** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
+const CHAIN_MEANING =
+	"Whether the chain of title is complete is not known. These are the instruments that the operator supplied, in the operator's order. Nobody searched the public records for others.";
 type Packet = TaskPacket<(typeof references)[number]>;
 /** The examination, the policy and the instruments, and up to 13 tables of public records. */
 const MAX_SOURCES = 16;
@@ -122,6 +125,9 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			tractRef: title.tractRef,
 			jurisdictionId: title.jurisdictionId,
 			asOfDate: title.asOfDate,
+			// The results use identities. People need the name and the depth that belong to them.
+			parties: packet.examination.parties,
+			depthBands: packet.examination.depthBands,
 			basis: title.basis,
 			status: title.status,
 			reviewStatus: title.reviewStatus,
@@ -129,12 +135,17 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			professionalAcceptance: title.professionalAcceptance,
 			coverage: title.coverage,
 			exceptions: title.exceptions,
+			/** Published tables of this task. They are read with the inputs, and no share comes from them. */
+			publicRecordRefs: packet.publicRecords.map(({ source: { artifact } }) => ({
+				id: artifact.id,
+				revision: artifact.revision,
+			})),
 		};
 		const fields =
 			selected === "ownership"
 				? { holdings: title.holdings, netRevenue: title.netRevenue }
 				: selected === "chain"
-					? { chain: title.chain }
+					? { chainIsComplete: "unknown", chainMeaning: CHAIN_MEANING, chain: title.chain }
 					: selected === "burdens"
 						? {
 								netRevenue: title.netRevenue,
@@ -164,7 +175,9 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
+				// One section comes from one source. The others would only fill the context of the employee.
+				sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
 				instrumentRef: document.instrumentRef,
 				tractRef: document.tractRef,
 				jurisdictionId: document.jurisdictionId,

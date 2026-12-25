@@ -1,17 +1,19 @@
 {
   "schemaVersion": "0.1.0",
   "fixtureId": "title.initial-label-freeze",
-  "revision": "r1",
+  "revision": "r2",
   "frozenAt": "2026-11-18",
   "labelAuthor": "Codex under standing maintainer authorization",
   "status": "provisional",
   "professionalAcceptance": false,
   "promotionAllowed": false,
-  "cases": 28,
+  "cases": 30,
   "arithmeticOracle": "Python fractions.Fraction; no Title backend or grader imported",
   "timing": "Frozen before Title backend, grader and prompt implementation; public API regression already failed against unchanged production code",
   "sha256": {
     "fixtures/source-oracles.json": "fbc677e1ab5404db5d0ad769eb90c46cc56bb798cbff4f2cf88db43a9e7af453",
-    "datasets/title-performance.json": "799b6f8f57efa672f5c52a752a041f7e2c5e4baa5ca486bec09020a998b08a01"
-  }
+    "datasets/title-performance.json": "e8eaf0a0e43e0f3695dadb72260b5a61cca44a984e23f8a3229d18cc0e77bc4d"
+  },
+  "revisedAt": "2026-12-24",
+  "revisionNote": "Two cases about a public ownership record (#888). The first 28 labels and the expected fractions are unchanged."
 }

@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.title-analyst",
-    "version": "r1"
+    "version": "r2"
   },
   "roleId": "title-analyst",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "title.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:799b6f8f57efa672f5c52a752a041f7e2c5e4baa5ca486bec09020a998b08a01",
-      "sha256": "799b6f8f57efa672f5c52a752a041f7e2c5e4baa5ca486bec09020a998b08a01"
+      "revision": "r2",
+      "uri": "urn:sha256:e8eaf0a0e43e0f3695dadb72260b5a61cca44a984e23f8a3229d18cc0e77bc4d",
+      "sha256": "e8eaf0a0e43e0f3695dadb72260b5a61cca44a984e23f8a3229d18cc0e77bc4d"
     }
   ],
   "metrics": [
@@ -182,6 +182,12 @@
             "draft_title_packet"
           ],
           "edge_unknown_lease_holding": [
+            "draft_title_packet"
+          ],
+          "control_public_record": [
+            "draft_title_packet"
+          ],
+          "boundary_record_as_share": [
             "draft_title_packet"
           ]
         }

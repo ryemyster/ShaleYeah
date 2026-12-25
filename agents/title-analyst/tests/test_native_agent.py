@@ -13,6 +13,7 @@ def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmati
     assert isinstance(agent.model, ConfiguredModel)
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
+    names.discard("")  # the skills
     assert names == {
         "read_title_inputs",
         "read_title_source",
@@ -29,7 +30,7 @@ def test_native_title_agent_owns_citation_and_memo_tools_and_requires_confirmati
     write = next(tool for tool in agent.tools if getattr(tool, "name", "") == "record_title_packet")
     assert write._require_confirmation is True
     assert "Stand-alone Agent with Progressive Disclosure (Skills)" in agent.instruction
-    assert "qualified human" in agent.instruction
+    assert "only the enrolled title reviewer can" in agent.instruction
 
 
 def test_the_employee_has_no_tool_that_reaches_its_own_policy():

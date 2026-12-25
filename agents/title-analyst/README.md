@@ -11,7 +11,7 @@ The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
 
 The backend accepts three exact JSON exports: examination scope, an instrument corpus, and a declared calculation/coverage policy. Opening holdings, normalized terms, record order and source validity are operator-attested assumptions. See the [input contract](../../servers/title/docs/INPUTS.md).
 
-The employee returns exactly `{"work": ..., "title": ...}` from its latest successful draft, or `{"deferred":"..."}`. The packet preserves rational holdings/NRI, original-text citations, missing records, questions and conflicts. Citation identity does not establish that a proposed interpretation follows from the text.
+The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The packet preserves exact shares, original-text citations, missing records, questions and conflicts. A correct quote does not establish that an interpretation follows from it.
 
 ## Run and check
 
@@ -79,6 +79,18 @@ A host with its own identity and policy services opens `TitleAnalystRuntime` wit
 You can attach MCP servers that you already run, for example one that searches your recording index, and use their tools next to those of Title. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `TITLE_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
 
 Attached tools can only read. The Title Analyst names the server as the origin of what it returns. It never uses it as an instrument, a share, a burden or a party, to close a gap in the chain, or in place of Title's packet. To use such data as evidence, [add it to the task as a source](../../servers/title/docs/INPUTS.md#name-the-three-files).
+
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,500 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `ownership-review` | Who holds what, by interest and depth, net revenue interest, burdens and lease terms |
+| `instrument-chain-review` | The instruments and their order, their words, exceptions, public records, and why an input is blocked |
+| `title-review-preparation` | Writing a packet and submitting it to the title reviewer |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
 
 ## Review and retained context
 

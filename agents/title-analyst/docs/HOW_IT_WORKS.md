@@ -1,6 +1,6 @@
 # How Title Analyst works
 
-The operator supplies an examination, instrument corpus and explicit policy. The employee discovers current authorized records, reads selected original sections, requests exact ownership/burden/chain/lease views and proposes its own cited observations and questions.
+The operator supplies an examination, instrument corpus and explicit policy. The employee discovers current authorized records, loads the procedure that the question needs, reads selected original sections, requests exact ownership/burden/chain/lease views and proposes its own cited observations and questions.
 
 The backend calculates holdings and NRI from supplied opening balances, conveyances and royalty/ORRI bases. A shallow operating-right transfer cannot alter record title or deeper rights. Unknown terms, missing records and conflicts remain exceptions. It finds every quoted passage itself and returns an unreviewed packet with common work/evidence records.
 
