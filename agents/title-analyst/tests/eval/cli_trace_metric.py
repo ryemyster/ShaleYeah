@@ -35,7 +35,7 @@ def evaluate(instance):
             and {
                 "read_title_inputs",
                 "read_title_source",
-                "cite_title_instrument",
+                "read_title_instrument",
                 "draft_title_packet",
                 "prepare_title_review",
             }
