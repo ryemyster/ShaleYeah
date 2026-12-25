@@ -44,19 +44,39 @@ The model's key and the key for the tools are separate. Without a credential con
 
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-### Run it
+## Talk to it
 
-`LEGAL_MCP_URL` is the address of the backend, `http://127.0.0.1:3006/mcp` unless you set another. Remote endpoints use HTTPS. `LEGAL_ANALYST_EVENT_CONFIG_FILE` selects private event configuration.
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
 
-```sh
-agents-cli run "Read task.legal revision r1, inspect the supplied provisions and draft a cited memo for human legal review"
-```
+1. Start Legal over [HTTP](../../servers/legal/docs/DEPLOYMENT.md) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Legal, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Legal. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
 
-This requires a configured model and matching authorized task/source revisions, and can contact the selected paid provider. Model credentials are resolved separately from backend credentials.
+   ```sh
+   LEGAL_ANALYST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   LEGAL_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   LEGAL_ANALYST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   LEGAL_MCP_URL=http://127.0.0.1:3006/mcp \
+   LEGAL_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `LegalAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
 
 ## Review and retained context
 
-`LegalAnalystRuntime.open` embeds the installed native employee runtime with an operator-owned context catalog and current source-authority callbacks. Durable restart and input-revision guarantees require that retained runtime; the simple CLI app uses its host's session lifecycle. Verified backend work can be retained for review; raw model output cannot promote itself into shared knowledge.
+`LegalAnalystRuntime.open` embeds the installed native employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can be retained for review; raw model output cannot promote itself into shared knowledge.
 
 Human inspect/change/reject/approve operations use the separate [review API/CLI](../../servers/legal/docs/INTEGRATION.md). Installed qualification is required before approval and recording. Model prose and native confirmation cannot grant legal clearance, contract/redline approval, signatures, filings, waivers, settlements or capital authority. Reviewer enrollment is operator-attested authority, not automated professional-license verification.
 
