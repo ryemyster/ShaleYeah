@@ -197,7 +197,7 @@ is never a pass. The Geologist, the Reservoir Engineer, the Economist and the Ri
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
-approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [title packets](../servers/title/docs/AUTONOMY.md) (#892) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
 decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent

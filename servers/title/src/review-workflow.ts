@@ -33,9 +33,16 @@ export const titleCandidateSchema = z
 	})
 	.strict();
 
+const observations = z.object({ observations: z.array(z.object({ kind: z.string() })) });
 export const titleReviewAdapter: ReviewRoleAdapter = {
 	id: "title",
 	operation: "record_title_packet",
+	// The stored packet is private and can be undone, so the owner may let a policy approve it (ADR 0005).
+	// Clear a title, give a legal opinion, cure, file, transfer or accept a lease: none of this is an operation of this server.
+	consequence: "private-record",
+	// An exception or a question asks the reviewer to decide something. A policy cannot.
+	asksPerson: (payload) =>
+		observations.parse(payload).observations.some(({ kind }) => ["exception", "question"].includes(kind)),
 	destination: "private-title-packets",
 	humanScope: "title:human-review",
 	employeeScopes: ["title:review", "title:record"],
