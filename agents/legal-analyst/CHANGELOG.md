@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #901: propose a lesson when the legal reviewer gives the same correction on two tasks. It counts only after approval.
+
 - #900: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
 
 - #899: remember approved memos across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
