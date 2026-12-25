@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8095
+  },
+  "allowedHosts": [
+    "127.0.0.1:8095",
+    "localhost:8095"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/legal-analyst",
+  "auditFile": "/absolute/private/legal-analyst-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "legal-analyst.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}
