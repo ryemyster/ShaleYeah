@@ -14,20 +14,13 @@ import {
 	openSourceImport,
 	runSourceImport,
 	type SourceImportOptions,
-	sourceImportFields,
+	tableImportFields,
+	tableOutput,
 	tableSelectionSchema,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { riskRefSchema } from "./joint-scenarios.js";
 
-const schema = z
-	.object({
-		...sourceImportFields,
-		outputId: riskRefSchema.shape.id,
-		outputFile: z.string().min(1).max(4096),
-		selection: tableSelectionSchema,
-	})
-	.strict();
+const schema = z.object({ ...tableImportFields, selection: tableSelectionSchema }).strict();
 
 /** Returns the entry for `sources` in the connector configuration of `RISK_ANALYSIS_CONFIG_FILE`. */
 export async function importPublicData(file: string, options: SourceImportOptions = {}) {
@@ -35,7 +28,7 @@ export async function importPublicData(file: string, options: SourceImportOption
 		...options,
 		producer: "risk-analysis-import",
 		schema,
-		output: ({ outputId, outputFile }) => ({ id: outputId, file: outputFile }),
+		output: tableOutput,
 		createRuntime: (configuration, hooks) =>
 			createConnectorRuntime(configuration, {
 				...hooks,

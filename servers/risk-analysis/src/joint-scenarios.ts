@@ -1,20 +1,7 @@
 /** Exact appraisal of declared joint states. No field probabilities or financial solver are inferred. */
+import { exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-export const riskRefSchema = z
-	.object({
-		id: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-		revision: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-	})
-	.strict();
 const label = z.string().min(1).max(2048);
 const category = z.enum(["geological", "technical", "economic", "regulatory", "environmental", "operational"]);
 const severity = z.enum(["low", "medium", "high", "critical"]);
@@ -27,20 +14,20 @@ const riskRegisterSchema = z
 			.array(
 				z
 					.object({
-						riskRef: riskRefSchema,
+						riskRef: exactRefSchema,
 						category,
 						statement: label,
 						consequence: label,
 						severity: z.enum(["low", "medium", "high", "critical", "unknown"]),
 						severityBasis: label,
 						evidenceState: z.enum(["supported", "missing", "conflicting"]),
-						evidenceRefs: z.array(riskRefSchema).max(32),
+						evidenceRefs: z.array(exactRefSchema).max(32),
 						conflicts: z.array(label).max(16),
 						mitigation: z
 							.object({
 								state: z.enum(["none", "proposed", "implemented", "verified"]),
 								ownerId: label,
-								verificationRef: riskRefSchema.nullable(),
+								verificationRef: exactRefSchema.nullable(),
 							})
 							.strict(),
 					})
@@ -53,7 +40,7 @@ const riskRegisterSchema = z
 const riskPolicySchema = z
 	.object({
 		...metadata,
-		policyRef: riskRefSchema,
+		policyRef: exactRefSchema,
 		requiredCategories: z.array(category).min(1).max(6),
 		escalateSeverities: z.array(severity).min(1).max(4),
 		maxUnmitigatedSevereRisks: z.number().int().min(0).max(64),
@@ -65,7 +52,7 @@ const riskPolicySchema = z
 export const jointScenariosSchema = z
 	.object({
 		...metadata,
-		modelRef: riskRefSchema.extend({ id: riskRefSchema.shape.id.max(96) }),
+		modelRef: exactRefSchema.extend({ id: exactRefSchema.shape.id.max(96) }),
 		method: z.literal("complete-joint-scenarios-v1"),
 		totalWeight: z.number().int().min(1).max(512_000_000_000),
 		exhaustiveWithinDeclaredModel: z.literal(true),
@@ -75,9 +62,9 @@ export const jointScenariosSchema = z
 			.array(
 				z
 					.object({
-						stateRef: riskRefSchema,
+						stateRef: exactRefSchema,
 						weight: z.number().int().min(0).max(1_000_000_000),
-						riskRefs: z.array(riskRefSchema).max(64),
+						riskRefs: z.array(exactRefSchema).max(64),
 						residualLoss: z.number().finite().min(0).max(1e12),
 					})
 					.strict(),

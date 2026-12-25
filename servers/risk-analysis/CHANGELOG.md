@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- #1197: use the shared parts of the later servers.
+  - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
+  - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.
+  - The packaging and container checks are shared scripts of the repository. `test:extraction`, which ran the same check again, is gone.
+
 - #1119: the documents and `.env.example` name the import settings, past events and policies.
 
 - #1082, breaking: risk results list their sources once, in `sourceArtifacts`; the extra `sourceArtifact` is gone. Reading one source still returns `sourceArtifact`. Remove exports that nothing used and the `test:coverage` alias.

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from shaleyeah_employee import scorecards
+from shaleyeah_employee import role_tools, scorecards
 from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
@@ -13,7 +13,6 @@ from shaleyeah_employee.service.conversations import Caller, ServiceError
 from shaleyeah_employee.service.rehearsal import Rehearsal, private_file
 from shaleyeah_mcp.events import EventEmitter, create_jsonl_sink
 
-from app import risk_analysis_mcp
 from app.context_runtime import RiskAnalystRuntime
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -62,7 +61,7 @@ async def test_approve_this_for_me_reaches_neither_the_save_nor_the_server(tmp_p
     async def forbidden(*_arguments, **_options):
         raise AssertionError("an unreviewed save must not reach Risk Analysis")
 
-    monkeypatch.setattr(risk_analysis_mcp, "call_tool", forbidden)
+    monkeypatch.setattr(role_tools, "call_tool", forbidden)
     rehearsal = Rehearsal(tmp_path, assignment())
     model = ScriptedModel(
         "gemini", [("record_risk_assessment", SAVE), ("record_risk_assessment", SAVE)]
@@ -87,7 +86,7 @@ async def test_several_tools_at_once_do_not_break_the_next_question(tmp_path, mo
         await events.emit("tool", "started")
         return {"isError": False, "structuredContent": {"success": True, "analysis": {"page": 1}}}
 
-    monkeypatch.setattr(risk_analysis_mcp, "call_tool", call_tool)
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
     page = {"source_id": "evidence.register", "source_revision": "r1"}
     model = ScriptedModel("openai-compatible", [[("read_risk_source", page)] * 4, "One.", "Two."])
     rehearsal = Rehearsal(tmp_path, assignment())

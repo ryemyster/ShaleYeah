@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
 import { openPublisher, publisherConfiguration } from "@shaleyeah/connectors/rehearsal";
+import { exactRefSchema } from "@shaleyeah/sdk";
 import { importPublicData } from "../src/import-public-data.js";
-import { riskRefSchema } from "../src/joint-scenarios.js";
 import { EVENTS, ref, riskFixture, scope, who } from "./fixtures/risk.js";
 
 const QUERY = "query?format=csv&latitude=40.4&longitude=-104.6&maxradiuskm=100";
@@ -43,7 +43,7 @@ test("published earthquakes become evidence that a risk of the register names", 
 	assert.deepEqual([entry.evidence.id, entry.format], ["evidence.seismicity", "csv"]);
 	assert.equal((await fs.stat(s.config.outputFile)).mode & 0o777, 0o600);
 	assert.match(await fs.readFile(s.config.auditFile, "utf8"), /"status":"succeeded"/);
-	assert.doesNotThrow(() => riskRefSchema.parse({ id: entry.evidence.id, revision: entry.evidence.revision }));
+	assert.doesNotThrow(() => exactRefSchema.parse({ id: entry.evidence.id, revision: entry.evidence.revision }));
 	assert.match(text, /^time,latitude,longitude,depth,mag,.*\n2021-07-05T08:07:46.167Z,40.4401,-104.655,5.87,2.3,/);
 });
 
