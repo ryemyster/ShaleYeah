@@ -7,6 +7,7 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 ## [Unreleased]
 
 - **The agent guide has every step (#1195):** quality, clean-up and documents come between the approval policies and the trial.
+
 - **The five finished agents share one structure (#1197):** the Geologist, Reservoir Engineer, Economist, Risk Analyst and Title Analyst, with their servers, read sources, take work to review, start and offer tools with the same shared code. About 2,500 lines of copies are gone. The Title Analyst has a container now, like the others. **Breaking for operators of Geowiz, Curve-smith and Econobot:** a review policy has to name all three checks in `requiredGates`.
 
 - **A reply that a model broke off is no longer shown as an answer (#1197):** a reply that reached its length limit looked complete, on every model. The turn now fails with `reply_incomplete`.
