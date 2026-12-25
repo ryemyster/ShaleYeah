@@ -111,6 +111,7 @@ The review status gives the reasons in `waitsForPerson`.
 | `policy_expired`, `submitted_before_policy` | The policy ended, or is newer than the finding |
 | `switched_off` | The stop switch is on |
 | `open_blockers`, `stale_evidence`, `outside_limits`, `daily_limit` | A condition does not hold |
+| `open_questions` | The work asks its reviewer to decide something. Title packets and legal memos can |
 | `qualification_…` | The evidence for this packet is missing, not enough or did not pass |
 | `scorecard_…` | The record is too small, got worse or could not be read |
 | `human_only_action` | This action always needs a person |

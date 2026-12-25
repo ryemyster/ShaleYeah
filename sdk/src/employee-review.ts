@@ -121,6 +121,8 @@ export interface ReviewRoleAdapter {
 	validateContext?(context: ContextManifest, work: WorkProduct, sources: ReviewSourceSnapshot[]): void;
 	/** What the action does. Unless this is `private-record`, a person has to approve it (ADR 0005). */
 	consequence?: ActionConsequence;
+	/** Whether this work asks its reviewer to decide something. Then no policy covers it, whatever its limits say. */
+	asksPerson?(payload: unknown): boolean;
 }
 type State = "awaiting-review" | "changes-requested" | "approved" | "completed" | "rejected" | "superseded" | "expired";
 interface Packet extends Candidate {
@@ -1034,6 +1036,7 @@ export class EmployeeReviewWorkflow {
 			? decideAutonomy(settings, stop, { ...facts, approvedToday: this.approvedToday(found.policy.id) })
 			: found;
 		if (!decision.policy) return deny(decision.reasons.join(","));
+		if (this.role.asksPerson?.(packet.action.arguments)) return deny("open_questions");
 		this.stillOpen(row);
 		return decision.policy;
 	}

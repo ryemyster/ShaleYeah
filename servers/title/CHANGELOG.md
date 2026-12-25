@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #892: an owner's policy may approve `record_title_packet`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. A packet that asks the reviewer something is never covered. [How to set it up](docs/AUTONOMY.md).
+
 - #889: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
 
 - #888: a packet can be submitted from any question of a conversation, also after a skill was loaded. Before, the review refused such a context. `examine_ownership`, `trace_chain_of_title`, `check_burdens` and `analyze_lease` also return `parties`, `depthBands` and `publicRecordRefs`, and the chain comes with `chainIsComplete: "unknown"` and what that means. `read_title_instrument` returns only the source of the section, in `sourceArtifact`; `sourceArtifacts` is gone from it.

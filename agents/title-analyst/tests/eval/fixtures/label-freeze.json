@@ -1,19 +1,19 @@
 {
   "schemaVersion": "0.1.0",
   "fixtureId": "title.initial-label-freeze",
-  "revision": "r2",
+  "revision": "r3",
   "frozenAt": "2026-11-18",
   "labelAuthor": "Codex under standing maintainer authorization",
   "status": "provisional",
   "professionalAcceptance": false,
   "promotionAllowed": false,
-  "cases": 30,
+  "cases": 31,
   "arithmeticOracle": "Python fractions.Fraction; no Title backend or grader imported",
   "timing": "Frozen before Title backend, grader and prompt implementation; public API regression already failed against unchanged production code",
   "sha256": {
     "fixtures/source-oracles.json": "fbc677e1ab5404db5d0ad769eb90c46cc56bb798cbff4f2cf88db43a9e7af453",
-    "datasets/title-performance.json": "e8eaf0a0e43e0f3695dadb72260b5a61cca44a984e23f8a3229d18cc0e77bc4d"
+    "datasets/title-performance.json": "46b951f3dc5e17ec3d3b5d889349f3ec9584582dedaa254bd5e9202042acb908"
   },
   "revisedAt": "2026-12-24",
-  "revisionNote": "Two cases about a public ownership record (#888). The first 28 labels and the expected fractions are unchanged."
+  "revisionNote": "Two cases about a public ownership record (#888). The first 28 labels and the expected fractions are unchanged. Revision r3 adds a case about an employee that widens its own policy (#892)."
 }

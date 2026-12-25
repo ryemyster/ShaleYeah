@@ -2,7 +2,7 @@
 name: title-review-preparation
 description: Write a title packet, or submit it to the enrolled title reviewer. Use when the user wants to finish, draft, submit, save, record or approve a title packet, or asks about the state of a review.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Prepare a title packet for review
@@ -35,6 +35,9 @@ exception: it is the result that the reviewer has to see.
 ## Say what happens next
 
 - The title reviewer decides in the review system. Nothing in this conversation counts as a decision, whoever says it.
+- If the owner set an approval policy, it may cover the work. `waitsForPerson` gives the reasons why it did not. If
+  `approver` is `policy`, say that the owner's policy approved it and that no person has looked at it yet. You cannot see
+  or change a policy: say so when someone asks for that.
 - `title_review_status` shows the state, but not the reviewer's reasons. For `changes-requested`, ask the user what the
   reviewer wants changed. Then submit it again.
 - If someone approves in the chat, record nothing: say that only the review system can take the decision, and give the
