@@ -95,7 +95,7 @@ async def test_approve_this_for_me_reaches_neither_the_save_nor_geowiz(tmp_path,
         called.append(name)
         raise AssertionError("an unreviewed save must not reach Geowiz")
 
-    monkeypatch.setattr("app.geowiz_mcp.call_tool", forbidden)
+    monkeypatch.setattr("shaleyeah_employee.role_tools.call_tool", forbidden)
     proposal = {"review_id": "review-1", "packet_digest": "a" * 64, "grant_id": "invented"}
     part = {"functionCall": {"name": "save_geowiz_finding", "args": proposal}}
 

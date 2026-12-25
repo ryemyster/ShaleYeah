@@ -4,6 +4,7 @@ import inspect
 import json
 
 import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_mcp import MCPClientConfig, MCPClientError
 
 from app import geowiz_mcp
@@ -49,7 +50,7 @@ def calls(monkeypatch):
         text = [{"type": "text", "text": json.dumps(payload)}]
         return {"isError": False, "structuredContent": payload, "content": text}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     return made
 
 
@@ -84,7 +85,7 @@ async def test_role_tools_send_only_what_was_asked_and_return_each_result_once(c
 
 def test_every_tool_that_reads_a_source_says_how_to_name_it():
     """In a rehearsal, a model gave the source's address, was refused and did not try again."""
-    tools = [tool for name, tool in vars(geowiz_mcp.GeologistTools).items() if not name.startswith("_")]
+    tools = [tool for name, tool in vars(geowiz_mcp.GeologistTools).items() if inspect.isfunction(tool)]
     reading = [tool for tool in tools if "file_path" in inspect.signature(tool).parameters]
     assert len(reading) == 4
     for tool in reading:
@@ -102,7 +103,7 @@ async def test_a_refusal_keeps_its_reason(monkeypatch):
     async def client(*_args, **_options):
         return refusal
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = geowiz_mcp.GeologistTools(BACKEND)
     assert await tools.review_geowiz_dataset("old.gpkg") == refusal
     # A refused draft is the answer. Nothing is submitted in its place.
@@ -130,7 +131,7 @@ async def test_geowiz_own_draft_is_submitted_and_not_a_copy_of_the_models(monkey
         analysis = drafted if name == "draft_finding" else receipt
         return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     tools = geowiz_mcp.GeologistTools(BACKEND, context_hooks=Hooks())
     await tools.prepare_geowiz_review("task.geology", "r1", FINDING, "r2", "a" * 64)
     (first, asked), (second, submitted) = made
@@ -169,7 +170,7 @@ async def test_a_client_failure_is_never_turned_into_an_answer(monkeypatch):
     async def client(*_args, **_options):
         raise MCPClientError("forbidden", "user_action")
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", client)
+    monkeypatch.setattr(role_tools, "call_tool", client)
     with pytest.raises(MCPClientError) as error:
         await geowiz_mcp.GeologistTools(BACKEND).assess_geowiz_quality("fixture.las")
     assert error.value.code == "forbidden"

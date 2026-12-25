@@ -76,9 +76,12 @@ test("a log is not a dataset, a dataset is not a log, and an uninstalled format 
 	const map = await review(t, "wells.geojson", "geojson");
 	const asLog = await map.call("assess_quality");
 	assert.deepEqual([asLog.isError, asLog.content.sourceError], [true, { code: "unsupported_capability" }]);
+	// In a rehearsal a model took a readable log to the wrong tool, and then told the user that it cannot be read.
+	assert.match(String(asLog.content.error), /not a LAS log.*review_dataset/);
 	const log = await review(t, "approved.las", "las", [{ field: "DEPT", unit: "FT", origin: "header" }]);
 	const asMap = await log.call("review_dataset");
 	assert.deepEqual([asMap.isError, asMap.content.sourceError], [true, { code: "unsupported_capability" }]);
+	assert.match(String(asMap.content.error), /is a LAS log.*process_well_logs/);
 	await assert.rejects(review(t, "wells.kml", "kml", [], standardFormats), SourceAccessError);
 });
 

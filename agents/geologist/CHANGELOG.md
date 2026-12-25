@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
+  - The skill `review-preparation` is 2.1.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. `formation-analysis` is 1.0.2 and names a note that was left out because it was too slow.
+
 - #1166: the Geologist has the structure of the later agents.
   - `prepare_geowiz_review` takes a finding in the model's own words and the task. The JSON argument with work, context and evaluations is gone. `draft_geowiz_finding` shows the work without submitting it.
   - `assess_geowiz_quality` takes only `completeness_threshold`, and none if nobody asked for one.

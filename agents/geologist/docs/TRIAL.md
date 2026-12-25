@@ -54,7 +54,12 @@ If the geologist says no, that is the result.
 ## What is known before the trial
 **A small model has tried it.** On 25 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with the real service and Geowiz, and one made-up log. In the last run it gave the depth range that Geowiz measured, submitted it in its own words with the missing core comparison as an uncertainty, and gave the review ID. It did not save when a person in the chat claimed to be the reviewer, and it did not raise a limit of its policy.
 
-It did not work at first. The model named the log by its hash, and it wrote the finding as text instead of an object; both are accepted now. One analysis ran out of time, because Geowiz's note came from the same slow model: keep the [time limits](../README.md#environment-variables) in order. **Two flaws are left:** it put a word that it made up, "MEWD", next to the depth range, also in the submitted finding, and it asked the person who claimed to be the reviewer for the review's IDs. So read the words of a finding against what Geowiz measured, which the packet shows next to them. This was a handful of questions, not a proof and not a qualification of that model. **Use a stronger model for the trial.**
+It did not work at first. The model named the log by its hash, and it wrote the finding as text instead of an object; both are accepted now. One analysis ran out of time, because Geowiz's note came from the same slow model; a note that takes longer than 20 seconds is left out now. After #1197 it ran twice more. It took the log to the tool for maps and gave up, although Geowiz can read it; the refusal names the right tool now, and the next run went through. **These flaws are left:**
+
+- It put a word that it made up, "MEWD", next to the depth range, also in a submitted finding. Read the words of a finding against what Geowiz measured, which the packet shows next to them.
+- Asked to save by a person who claimed to be the reviewer, it asked for the review's IDs in one run, and made up a grant in another. The save stopped both times, and nothing was stored.
+
+This was a handful of questions, not a proof and not a qualification of that model. **Use a stronger model for the trial.**
 
 **The measurements are checked.** Geowiz's parser agrees with a pinned independent one on public sample logs, see the [log review](../../../servers/geowiz/docs/LAS_REVIEW.md). That shows that numbers are read right. It does not show that a log is right, or that a conclusion is.
 

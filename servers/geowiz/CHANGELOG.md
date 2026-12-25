@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- #1197: the review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`.
+  - Breaking: a review policy has to name all three `requiredGates`. One that leaves a check out is refused with `required_gates`, as in Risk Analysis and Title.
+  - The optional note of a model is left out after 20 seconds (`too_slow`), so that the measurements still arrive in time.
+  - A source that another tool reads is refused with the name of that tool. The code is still `unsupported_capability`.
+
 - #1166, breaking: one private file, `GEOWIZ_CONFIG_FILE`, holds the task, its sources and the review, opened by the shared `openLocalBinding`.
   - It replaces `GEOWIZ_SOURCE_CONFIG_FILE`, `GEOWIZ_SOURCE_AUDIT_FILE` and `GEOWIZ_REVIEW_CONFIG_FILE`. The launcher's settings name it as `geologyConfigFile`, and the model and credential files are set as `GEOWIZ_MODEL_CONFIG_FILE` and `GEOWIZ_CREDENTIAL_CONFIG_FILE`. `docs/DATA_SOURCES.md` says how to move. Only sources that the task names are read.
   - New: `draft_finding` writes the work for a finding, and `get_context_source_metadata` confirms the rights to a source. The review writes the work again and refuses any other. Packets have version `geowiz-review-0.2.0`; open reviews of 0.1.0 have to be submitted again.

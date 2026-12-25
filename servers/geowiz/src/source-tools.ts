@@ -16,6 +16,14 @@ const inputFailure = ({ message, code, line }: LASInputError) => ({
 	error_type: "permanent",
 });
 
+/** The source is permitted and readable, but another tool reads it. A bare code made a model give up. */
+export class OtherToolError extends SourceAccessError {
+	constructor(why: string) {
+		super("unsupported_capability");
+		this.message = why;
+	}
+}
+
 export async function withSourceErrors<T>(run: () => Promise<T>) {
 	try {
 		return await run();
@@ -70,7 +78,8 @@ export function createSourceAnalysisTool(
 					const result = await service.readPath(args.filePath, principal, signal);
 					// The tool schemas accept only LAS options; this check binds that to the verified bytes.
 					// A non-LAS source gets an explicit refusal, never a best-effort parse.
-					if (result.artifact.format !== "las") throw new SourceAccessError("unsupported_capability");
+					if (result.artifact.format !== "las")
+						throw new OtherToolError("This source is readable, but it is not a LAS log. Use review_dataset for it.");
 					const analyzed = (file: string) =>
 						withSource(result.artifact, () => analyze({ ...args, filePath: file }, context, signal));
 					return service.parse(result, principal, analyzed, signal);

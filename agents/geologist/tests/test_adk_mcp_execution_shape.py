@@ -1,8 +1,7 @@
 from pathlib import Path
 
 import pytest
-
-from app import geowiz_mcp
+from shaleyeah_employee import role_tools
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,7 +57,7 @@ async def test_a_finding_that_the_owners_policy_approved_is_saved_without_a_paus
         receipt = {"state": "approved", "approver": "policy", "packetDigest": "a" * 64}
         return {"structuredContent": {"success": True, "analysis": receipt}}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", answer)
+    monkeypatch.setattr(role_tools, "call_tool", answer)
     tools = create_geologist_agent().tools
     save = next(tool for tool in tools if getattr(tool, "name", "") == "save_geowiz_finding")
     exact = {"review_id": "review.1", "packet_digest": "a" * 64, "grant_id": "grant.1"}

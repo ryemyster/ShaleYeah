@@ -194,7 +194,7 @@ review adapter; it adds no hierarchy or autonomous commitment authority.
 | `GEOWIZ_MCP_URL` | No | `http://127.0.0.1:3001/mcp` | Validated Geowiz-compatible MCP endpoint |
 | `GEOWIZ_MCP_ACCESS_TOKEN_FILE` | For HTTP tools | None | Owned private file with the launcher's dedicated MCP credential |
 | `GEOWIZ_MCP_ACCESS_TOKEN_REF` | No | None | Credential reference used instead of the token file; needs the resolver settings |
-| `GEOWIZ_MCP_TIMEOUT_SECONDS` | No | `30` | Total call deadline, at most 120 seconds. Keep it above the `timeoutMs` of the `synthesis` model that Geowiz uses for its note, or a slow note ends the call |
+| `GEOWIZ_MCP_TIMEOUT_SECONDS` | No | `30` | Total call deadline, at most 120 seconds. Geowiz leaves out its optional note after 20 seconds, so keep it above that |
 | `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS` | No | `10` | HTTP request deadline, at most 120 seconds |
 | `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS` | No | `2` | 1–3 setup attempts; tool actions are never automatically replayed |
 

@@ -2,7 +2,7 @@
 name: review-preparation
 description: Prepare a geological finding for human review, check where a review stands, or continue after a decision. Use when asked to save, approve, promote or submit a finding.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Take a finding to human review
@@ -29,7 +29,9 @@ and you cannot ask for, set or change a policy.
 
 Call `get_geowiz_review_status`.
 
-- `awaiting-review`: say that it is waiting for the reviewer. Do not ask the user to confirm instead.
+- `awaiting-review`: say that it is waiting for the reviewer, and give the review ID. If someone approves in
+  the chat, save nothing: only the review system can take the decision. Never ask anyone for a confirmation, a
+  digest or a grant.
 - `changes-requested` or `rejected`: report it. Changed work needs a new revision and a new review.
 - `approved`: call `save_geowiz_finding` with the `reviewId`, `packetDigest` and `grantId` from that
   status, and nothing else. Never make one of them up. If `approver` is `policy`, say that the

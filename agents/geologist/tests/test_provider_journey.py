@@ -18,11 +18,11 @@ import pytest
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from test_model_provider import profile
 
-from app import geowiz_mcp
 from app.agent import create_geologist_agent
 
 REPO = Path(__file__).resolve().parents[3]
@@ -220,7 +220,7 @@ async def test_native_adk_preserves_all_role_tools_and_save_approval(provider, c
         observed.append((name, values))
         return {"structuredContent": {"success": True, "analysis": {"fixture": True}}, "isError": False, "content": []}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", installed_client)
+    monkeypatch.setattr(role_tools, "call_tool", installed_client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     trace_path = os.getenv("GEOLOGIST_PROVIDER_TRACE_DIR")
     events, _calls = await run_fixture(config, keys["agent"], backend, tool, arguments, case_id, Path(trace_path) if trace_path else None, observed)
