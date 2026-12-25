@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { legalEmployeeTools } from "../src/employee-tools.js";
 import { LegalMemoService } from "../src/legal-service.js";
-import { legalFixture, ref, who } from "./fixtures/legal.js";
+import { legalFixture, ref, who, written } from "./fixtures/legal.js";
 import { reviewFixture } from "./fixtures/review.js";
 
 test("Legal tools read actual provisions, compute citations and record only an exact human-approved private memo", async () => {
@@ -39,16 +39,13 @@ test("Legal tools read actual provisions, compute citations and record only an e
 			compared.analysis.provisions.map((p) => p.sourceKind),
 			["contract", "primary-law"],
 		);
-		const drafted = await run("draft_legal_memo", { taskRef: ref, proposal: f.proposal, revision: "r2" });
+		const drafted = await run("draft_legal_memo", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(drafted.analysis.work.artifact.revision, "r2");
 		assert.equal(drafted.analysis.legal.legalClearance, false);
-		const pending = (await run("prepare_legal_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal((await run("legal_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
-		await assert.rejects(
-			run("record_legal_memo", { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" }),
-			/approval_required/,
-		);
+		const pending = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
+		const forged = { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" };
+		assert.equal((await run("record_legal_memo", forged)).blocker.code, "approval_required");
 		const approved = await f.workflow.decide(
 			pending.reviewId,
 			pending.packetDigest,
@@ -69,7 +66,7 @@ test("Legal tool identity comes from the host request and cannot be replaced by 
 	const f = legalFixture();
 	const tool = legalEmployeeTools({ service: f.service }).find((item) => item.name === "read_legal_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "access_denied");
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, principal: who }));
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, credential: "model-chosen" }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.legal" };
@@ -77,7 +74,7 @@ test("Legal tool identity comes from the host request and cannot be replaced by 
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: ref }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: ref }, context));
+	assert.equal((await tool.handler({ taskRef: ref }, context)).success, false);
 });
 
 test("Legal source tool deadlines cancel stalled I/O without reporting success", async () => {
@@ -94,7 +91,7 @@ test("Legal source tool deadlines cancel stalled I/O without reporting success",
 		(item) => item.name === "read_legal_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /timeout/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "timeout");
 	assert.equal(observed?.aborted, true);
 });
 
@@ -107,11 +104,40 @@ test("preparing review without a review runtime or with invented tool arguments 
 	const f = await reviewFixture();
 	try {
 		const tools = legalEmployeeTools({ service: f.service, localPrincipal: who });
-		const tool = tools.find((item) => item.name === "prepare_legal_review");
+		const tool = tools.find((item) => item.name === "prepare_review");
 		assert.ok(tool);
-		await assert.rejects(tool.handler({ candidate: await f.candidate(), expectedHead: null }), /review_unavailable/);
-		await assert.rejects(tool.handler({ candidate: {}, expectedHead: null, approve: true }), /invalid_arguments/);
+		const refused = await tool.handler({ candidate: await f.candidate(), expectedHead: null });
+		assert.equal(refused.blocker.code, "review_unavailable");
+		assert.throws(() => tool.inputSchema.parse({ candidate: {}, expectedHead: null, approve: true }));
 	} finally {
 		f.close();
 	}
+});
+
+test("the server finds the quoted words, and says which quote is wrong", async () => {
+	const f = legalFixture();
+	const draft = legalEmployeeTools({ service: f.service, localPrincipal: who }).find(
+		(row) => row.name === "draft_legal_memo",
+	);
+	assert.ok(draft);
+	const run = (args: object) => draft.handler(draft.inputSchema.parse({ taskRef: ref, revision: "r3", ...args }));
+	const composed = (await run(written(f.proposal))).analysis;
+	const canonical = await f.service.draft(ref, f.proposal, "r3", who);
+	const { issues: first } = composed.legal;
+	assert.deepEqual(
+		first.map((item: { citations: unknown }) => item.citations),
+		canonical.legal.issues.map((item) => item.citations),
+	);
+	assert.deepEqual(first[1].issueRef, { id: "issue.2", revision: "r3" });
+	assert.equal(composed.work.status, "ready_for_review");
+	const wrong = written(f.proposal);
+	wrong.issues[1].citations[0].quote = "words that nobody wrote";
+	const refused = await run(wrong);
+	assert.equal(refused.success, false);
+	assert.equal(refused.blocker.code, "quote_unavailable");
+	assert.match(refused.error, /issue 2, citation 1/);
+	assert.throws(() => run({ ...written(f.proposal), version: "0.1.0" }));
+	const unknown = written(f.proposal);
+	unknown.issues[0].questionId = "question.invented";
+	assert.equal((await run(unknown)).blocker.code, "question_unknown");
 });

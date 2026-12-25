@@ -46,6 +46,24 @@ export const REGULATIONS = {
 	],
 };
 
+type Proposed = { questionRef: { id: string } } & {
+	kind: string;
+	statement: string;
+	citations: { documentRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: no identities, no bytes and no hashes. */
+export function written({ title, issues }: { title: string; issues: Proposed[] }) {
+	return {
+		title,
+		issues: issues.map((item) => ({
+			questionId: item.questionRef.id,
+			kind: item.kind,
+			statement: item.statement,
+			citations: item.citations.map(({ documentRef, sectionId, quote }) => ({ documentRef, sectionId, quote })),
+		})),
+	};
+}
+
 export function legalFixture() {
 	const { matter, corpus, policy: scopePolicy, proposal, quotes } = structuredClone(frozen);
 	const texts = new Map<string, string>([

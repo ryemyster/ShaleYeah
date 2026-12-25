@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #896: add `employeeQueryTool`, which declares a tool of a role: it checks the arguments, knows who asks and answers a refusal with its code. Title and Legal had the same copy.
+
 - #885: `collectTable` reads any table format that a role gives it, and can drop rows that an agency published twice.
 
 - #884, #894: add `TaskSourceService`, the base of a server's service. It reads the sources that a task names, checks before every answer that the task, the rights and the sources are still current, and pages a text by whole characters. `locateQuote` finds the exact words of a citation. `openLocalBinding` returns `currentSources`, which is what the service asks before every use. Title and Legal each had a copy.

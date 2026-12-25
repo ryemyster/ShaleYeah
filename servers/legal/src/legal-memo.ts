@@ -1,5 +1,6 @@
 /** Source-backed draft issues. Declared scope metadata is not a legal opinion or clearance. */
 import { createHash } from "node:crypto";
+import { quoteFields } from "@shaleyeah/sdk";
 import { z } from "zod";
 
 export const legalRefSchema = z
@@ -121,6 +122,26 @@ export const legalProposalSchema = z
 					})
 					.strict(),
 			)
+			.max(128),
+	})
+	.strict();
+/** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
+ * a model never counts or copies them. */
+export const legalDraftSchema = z
+	.object({
+		title: description,
+		issues: z
+			.array(
+				z
+					.object({
+						questionId: identifier,
+						kind: z.enum(["requirement", "exception", "question", "conflict"]),
+						statement: description,
+						citations: z.array(provision.extend(quoteFields)).max(16),
+					})
+					.strict(),
+			)
+			.min(1)
 			.max(128),
 	})
 	.strict();

@@ -102,6 +102,26 @@ interface SourceReader {
 	) => Promise<unknown>;
 }
 
+/** Declare the tools of a role. Each one checks its arguments, knows who asks, and answers a refusal with its code. */
+export function employeeQueryTool<Who>({
+	answer,
+	who,
+}: Pick<EmployeeTools, "answer"> & { who: (context?: MCPExecutionContext) => Who }) {
+	return <S extends z.ZodRawShape>(
+		name: string,
+		description: string,
+		inputSchema: z.ZodObject<S>,
+		run: (args: z.infer<z.ZodObject<S>>, who: Who, signal: AbortSignal) => Promise<unknown>,
+	): ServerTemplate["tools"][number] => ({
+		name,
+		type: "query",
+		description,
+		inputSchema,
+		handler: async (args, context, signal) =>
+			answer(signal, (active) => run(inputSchema.parse(args), who(context), active)),
+	});
+}
+
 /** Read one page of a source of the task, and confirm a source without its text. */
 export function employeeSourceTools({
 	answer,

@@ -85,29 +85,31 @@ def tool_analyses(body):
     return results
 
 
-def proposed_memo(analyses):
-    """Authored provider proposal fixture; all citation objects must come from real quote lookup."""
-    proposal = json.loads(
+def written_proposal():
+    """What a model writes for the authored proposal: the words, and never a position or a hash."""
+    authored = json.loads(
         (Path(__file__).parents[1] / "eval/fixtures/source-oracles.json").read_text()
     )["proposal"]
-    for issue in proposal["issues"]:
-        for index, expected in enumerate(issue["citations"]):
-            citation = next(
-                (
-                    item["citation"]
-                    for item in analyses
-                    if type(item.get("citation")) is dict
-                    and all(
-                        item["citation"].get(key) == expected[key]
-                        for key in ("documentRef", "sectionId", "quote")
-                    )
-                ),
-                None,
-            )
-            if citation is None:
-                raise ValueError("quote_lookup_required")
-            issue["citations"][index] = json.loads(json.dumps(citation))
-    return proposal
+    return {
+        "title": authored["title"],
+        "issues": [
+            {
+                "question_id": item["questionRef"]["id"],
+                "kind": item["kind"],
+                "statement": item["statement"],
+                "quotes": [
+                    {
+                        "document_id": citation["documentRef"]["id"],
+                        "document_revision": citation["documentRef"]["revision"],
+                        "section_id": citation["sectionId"],
+                        "quote": citation["quote"],
+                    }
+                    for citation in item["citations"]
+                ],
+            }
+            for item in authored["issues"]
+        ],
+    }
 
 
 def actual_memo(analyses):
@@ -265,39 +267,28 @@ async def main():
         if source["evidence"]["id"] == "evidence.corpus"
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
-    authored = json.loads(
-        (Path(__file__).parents[1] / "eval/fixtures/source-oracles.json").read_text()
-    )["proposal"]
-    sequence = (
-        [
-            ("read_legal_inputs", arguments),
-            (
-                "read_legal_source",
-                {
-                    "source_id": history["artifact"]["id"],
-                    "source_revision": history["artifact"]["revision"],
-                },
-            ),
-        ]
-        + [
-            (
-                "cite_legal_source",
-                {
-                    **arguments,
-                    "document_id": citation["documentRef"]["id"],
-                    "document_revision": citation["documentRef"]["revision"],
-                    "section_id": citation["sectionId"],
-                    "quote": citation["quote"],
-                },
-            )
-            for issue in authored["issues"]
-            for citation in issue["citations"]
-        ]
-        + [
-            ("draft_legal_memo", None),
-            ("prepare_legal_review", None),
-        ]
-    )
+    proposal = {
+        **arguments,
+        "memo": written_proposal(),
+        "work_revision": work["artifact"]["revision"],
+    }
+    first_quote = proposal["memo"]["issues"][0]["quotes"][0]
+    sequence = [
+        ("read_legal_inputs", arguments),
+        (
+            "read_legal_source",
+            {
+                "source_id": history["artifact"]["id"],
+                "source_revision": history["artifact"]["revision"],
+            },
+        ),
+        (
+            "read_legal_provision",
+            {**arguments, **{key: value for key, value in first_quote.items() if key != "quote"}},
+        ),
+        ("draft_legal_memo", proposal),
+        ("prepare_legal_review", {**proposal, "expected_head": settings.get("expectedHead")}),
+    ]
     observed_analyses = []
 
     async def respond(request):
@@ -327,26 +318,6 @@ async def main():
             )
             tool = generations < len(sequence)
             name, args = sequence[generations] if tool else (None, None)
-            if name == "draft_legal_memo":
-                args = {
-                    **arguments,
-                    "proposal_json": json.dumps(proposed_memo(observed_analyses)),
-                    "work_revision": work["artifact"]["revision"],
-                }
-            elif name == "prepare_legal_review":
-                candidate = actual_memo(observed_analyses)
-                candidate["evaluations"] = [
-                    {
-                        "id": "eval.legal",
-                        "revision": "r1",
-                        "result": "fixture-pending",
-                        "failures": [],
-                    }
-                ]
-                args = {
-                    "candidate_json": json.dumps(candidate),
-                    "expected_head": settings.get("expectedHead"),
-                }
             generations += 1
             final = (
                 {"deferred": "Pending exact human legal review"}

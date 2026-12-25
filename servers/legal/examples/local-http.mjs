@@ -16,7 +16,7 @@ try {
 		["read_legal_inputs", "legal:read"], ["read_legal_source", "legal:read"],
 		["get_context_source_metadata", "legal:read"], ["read_legal_provision", "legal:read"], ["cite_legal_source", "legal:read"],
 		["compare_legal_sources", "legal:read"], ["draft_legal_memo", "legal:read"],
-		["prepare_legal_review", "legal:review"], ["legal_review_status", "legal:review"],
+		["prepare_review", "legal:review"], ["get_review_status", "legal:review"],
 		["record_legal_memo", "legal:record"],
 	].map(([name, scope]) => [name, [scope]]));
 	server = new LegalServer({

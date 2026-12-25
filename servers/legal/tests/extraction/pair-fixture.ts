@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { loadLegalBinding } from "../node_modules/@shaleyeah/server-legal/dist/configuration.js";
-import { ref } from "./fixtures/legal.js";
+import { ref, written } from "./fixtures/legal.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 const destination = path.resolve(process.argv[2]);
@@ -14,7 +14,7 @@ try {
 	const binding = await loadLegalBinding(f.file);
 	try {
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(ref, f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
 			const config = JSON.parse(JSON.stringify(f.config).replaceAll(f.root, "/run/operator"));
 			config.directory = `/run/operator/state-${provider}`;
 			config.auditFile = `${config.directory}/events.jsonl`;
