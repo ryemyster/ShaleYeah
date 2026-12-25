@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #889: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
 - #888: a packet can be submitted from any question of a conversation, also after a skill was loaded. Before, the review refused such a context. `examine_ownership`, `trace_chain_of_title`, `check_burdens` and `analyze_lease` also return `parties`, `depthBands` and `publicRecordRefs`, and the chain comes with `chainIsComplete: "unknown"` and what that means. `read_title_instrument` returns only the source of the section, in `sourceArtifact`; `sourceArtifacts` is gone from it.
 
 - #886, breaking: `draft_title_packet` takes a `title` and `observations` with quoted words instead of a complete proposal. The server finds each quote, and a refusal says which one is wrong. `prepare_title_review` is now `prepare_review` and `title_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing.

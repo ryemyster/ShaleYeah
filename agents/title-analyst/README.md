@@ -80,6 +80,18 @@ You can attach MCP servers that you already run, for example one that searches y
 
 Attached tools can only read. The Title Analyst names the server as the origin of what it returns. It never uses it as an instrument, a share, a burden or a party, to close a gap in the chain, or in place of Title's packet. To use such data as evidence, [add it to the task as a source](../../servers/title/docs/INPUTS.md#name-the-three-files).
 
+### Let it remember approved packets
+
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled title reviewer**: a reviewer in the review configuration of Title and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `TITLE_ANALYST_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Title, with `TITLE_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered packet helps with a question in a later task of the same asset. It never replaces the instruments, the opening shares or the policy of the current task, and the reviewer sees which ones were used.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,500 bytes. The steps are three skills, and one is read only when a question needs it:
