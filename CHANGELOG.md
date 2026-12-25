@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Documents of the Legal Analyst match its code (#1121):** the role's pages and the shared ones describe its service, skills, regulations, memory and policies. The release plan has a section for milestone 13.
+
 - **Legal Analyst cleaned up (#1084):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
 
 - **Documents of the Title Analyst match its code (#1120):** the role's pages and the shared ones describe its service, skills, published owners, memory and policies. The release plan has a section for milestone 12.

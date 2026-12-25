@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst and the Title Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst and the Legal Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -474,10 +474,11 @@ financial NPV/IRR, compliance or capital authority. Source/package/container
 receipts and named human acceptance remain distinct evidence.
 
 Legal Analyst uses JSON source profile 0.2.0 for exact matter/questions, versioned
-document provisions and a scope/checklist with declared conflicts. The native
+document provisions and a scope/checklist with declared conflicts. Federal regulations
+can come in a file of their own. The native
 employee proposes cited issues; Legal computes exact UTF-8 citations, validates
 declared jurisdiction/territory/activity/effective dates and coverage, and binds
-human review to the current sources, work, context and qualification. Seven
+the approval, by the legal reviewer or a policy that the owner wrote, to the current sources, work, context and qualification. Seven
 mandatory Legal metrics grade actual output. Source metadata and reviewer
 enrollment are operator-attested; citation identity is not legal entailment or
 license verification. Private recording grants no legal clearance, signature,

@@ -2,7 +2,7 @@
 
 Legal validates source-cited requirement/exception memos for an enrolled human reviewer. It is an independent TypeScript MCP (Model Context Protocol) server paired with the [Legal Analyst employee](../../agents/legal-analyst/README.md).
 
-It reads three exact operator JSON exports, validates citations and declared applicability, preserves missing inputs/conflicts and enforces human review before a private advisory record. The backend needs no model key. The employee proposes the analysis; legal interpretation and consequential decisions remain human owned.
+It reads three exact operator JSON exports, and further files of documents such as federal regulations, validates citations and declared applicability, preserves missing inputs/conflicts and enforces review before a private advisory record. The backend needs no model key. The employee proposes the analysis; legal interpretation and consequential decisions remain human owned.
 
 ## Build and verify
 
@@ -36,6 +36,6 @@ Set `LEGAL_CONFIG_FILE` to an owner-only private binding with the task, a [conne
 | `draft_legal_memo` | Take issues with quoted words, find every quote, check what applies and derive canonical unreviewed work |
 | `prepare_review` | Persist an exact private memo/work/context/evaluation revision |
 | `get_review_status` | Read its current scoped checkpoint |
-| `record_legal_memo` | Record the currently qualified human-approved private memo once |
+| `record_legal_memo` | Record the currently qualified and approved private memo once |
 
-Human inspection and decisions are separate API/CLI operations. Recording grants no legal clearance, professional certification, contract/redline approval, signature, filing, waiver, settlement or capital authority. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).
+Human inspection and decisions are separate API/CLI operations. An owner's [policy](docs/AUTONOMY.md) may approve routine memos; it is off by default, and a memo that asks the reviewer something always waits for a person. Recording grants no legal clearance, professional certification, contract/redline approval, signature, filing, waiver, settlement or capital authority. See [architecture](docs/ARCHITECTURE.md), [method](docs/HOW_IT_WORKS.md) and [deployment](docs/DEPLOYMENT.md).

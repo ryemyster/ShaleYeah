@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst and the Title Analyst go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst and the Legal Analyst go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-nine get this [one at a time](docs/mvp-release-plan.md).
+eight get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -126,7 +126,8 @@ professional risk acceptance.
 The [Legal Analyst](agents/legal-analyst/README.md) reads exact matter, document
 and checklist exports and proposes a cited requirement/exception memo. The
 backend computes quote identity, preserves declared applicability and conflicts,
-and requires qualified exact human review before private recording. Citation
+and requires qualified exact human review, or a policy that the owner wrote, before
+private recording. A command fetches sections of the Code of Federal Regulations. Citation
 validity and fixture qualification do not establish legal clearance or
 professional acceptance.
 
