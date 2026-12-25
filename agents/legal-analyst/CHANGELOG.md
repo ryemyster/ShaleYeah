@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #900: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
+
 - #899: remember approved memos across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
 
 - #898: the procedures are three skills, loaded when a question needs one. The instruction is less than half as long, and people get answers in plain language. Two evaluation cases with regulations in a file of their own are new; the 20 others keep their outcome.
