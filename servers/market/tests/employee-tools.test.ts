@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SourceAccessError } from "@shaleyeah/connectors";
 import * as market from "../src/index.js";
 import { marketEmployeeTools as employeeTools } from "../src/index.js";
-import { MarketScenarioService } from "../src/market-service.js";
+import { MarketScenarioService, MarketServiceError } from "../src/market-service.js";
 import { employeeFixture, who } from "./fixtures/employee.js";
 import { reviewFixture } from "./fixtures/review.js";
 
@@ -70,6 +71,34 @@ test("Market tool identity comes from the host and cannot be supplied through mo
 	await assert.rejects(tool.handler({ taskRef: f.ref() }, context, controller.signal), /cancelled/);
 	f.revoke();
 	await assert.rejects(tool.handler({ taskRef: f.ref() }, context));
+});
+
+test("a refusal keeps its safe code, and any other failure shows nothing of what went wrong", async () => {
+	const f = employeeFixture();
+	const run = (name: string, args: object) => {
+		const tool = employeeTools({ service: f.service, localPrincipal: who }).find((item) => item.name === name);
+		assert.ok(tool);
+		return tool.handler(tool.inputSchema.parse(args));
+	};
+	const fails = (error: Error) =>
+		f.setFetcher(async () => {
+			throw error;
+		});
+	for (const error of [new MarketServiceError("source_use_denied"), new SourceAccessError("access_denied")]) {
+		fails(error);
+		await assert.rejects(run("read_market_inputs", { taskRef: f.ref() }), { code: error.code });
+	}
+	fails(new Error("private-secret-token-and-path"));
+	await assert.rejects(
+		run("read_market_inputs", { taskRef: f.ref() }),
+		(error: Error & { code?: string }) =>
+			error.code === "verification_unavailable" && !error.message.includes("private-secret"),
+	);
+	f.setFetcher(async (ref) => f.fetched(ref.id));
+	const proposal = { ...f.proposal, evidenceSeriesIds: ["series.unknown"] };
+	await assert.rejects(run("draft_market_scenario", { taskRef: f.ref(), proposal, revision: "r1" }), {
+		code: "invalid_arguments",
+	});
 });
 
 test("Market tool deadlines cancel stalled source I/O without returning success", async () => {

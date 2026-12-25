@@ -36,8 +36,6 @@ export { MarketScenarioService, MarketServiceError } from "./market-service.js";
 export type { EiaPriceOptions, EiaPrices } from "./prices.js";
 export { clearEiaCache, createEiaPriceClient, fetchEiaPrices } from "./prices.js";
 export { MarketReviewWorkflow } from "./review-workflow.js";
-export type { MarketSnapshotHookOptions } from "./source-hooks.js";
-export { createMarketSnapshotHook } from "./source-hooks.js";
 
 /** Host-only source/provider injection. MCP arguments contain queries, never source or approval assertions. */
 export type MarketServerOptions = MarketAnalysisOptions & MarketEmployeeOptions & ServerRuntimeOptions;

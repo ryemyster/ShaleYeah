@@ -1,8 +1,14 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import type { ArtifactRef, TaskAssignment } from "@shaleyeah/contracts";
-import { MarketScenarioService, type MarketServiceOptions, type MarketSource } from "../../src/market-service.js";
+import type { ArtifactRef, PluggableSourceArtifact, TaskAssignment } from "@shaleyeah/contracts";
+import type { TaskSourceOptions } from "@shaleyeah/sdk";
+import { MarketScenarioService } from "../../src/market-service.js";
+
+interface MarketSource {
+	bytes: Uint8Array;
+	artifact: PluggableSourceArtifact;
+}
 
 export const now = new Date("2026-11-13T12:00:00.000Z");
 export const scope = {
@@ -95,12 +101,12 @@ export function employeeFixture() {
 			},
 		};
 	}
-	let fetcher: MarketServiceOptions["fetchSource"] = async (ref, principal, operation) => {
+	let fetcher: TaskSourceOptions["fetchSource"] = async (ref, principal, operation) => {
 		if (principal.subjectId !== who.subjectId || revoked.has(ref.id) || !operations.includes(operation))
 			throw new Error("fixture private source access detail");
 		return fetched(ref.id);
 	};
-	const options: MarketServiceOptions = {
+	const options: TaskSourceOptions = {
 		current: async () => ({
 			...current,
 			authorityRevision: createHash("sha256")

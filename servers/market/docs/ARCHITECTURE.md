@@ -4,12 +4,14 @@ This TypeScript MCP (Model Context Protocol) package exposes source-bound scenar
 
 | Module | Responsibility |
 | --- | --- |
+| `src/configuration.ts` | What is particular to this role: its three source references, scopes and format. `openLocalBinding` of the SDK reads the private file, and the shared connector runtime reads the sources |
+| `src/market-service.ts`, `src/market-scenario.ts` | The task's price comparison and scenarios, on the SDK's `TaskSourceService` |
 | `src/prices.ts` | Fixed EIA series selection, bounded HTTP retrieval, per-host cache and separate observation/retrieval metadata |
 | `src/evidence.ts` | Strict host source/assumption records, declared permissions, units, dates, freshness and private-file loading |
 | `src/analysis.ts` | Canonical source projections and separately validated advisory configured-provider interpretation |
 | `src/index.ts` | Public MCP schemas, host dependency binding and explicit private advisory exports |
 
-The host chooses the source reader and model dependency. The default reader uses the private file named by `MARKET_SOURCE_FILE`; MCP arguments cannot select a source file, URL, credential or reviewer. Host source rights and review records are operator-attested, not independently certified.
+The host chooses the source reader and model dependency. The default reader uses the private file named by `MARKET_SOURCE_FILE`; MCP arguments cannot select a source file, URL, credential or reviewer. This reader and the EIA client serve only the two advisory queries. They belong to no task, and do not use the connector runtime yet. Host source rights and review records are operator-attested, not independently certified.
 
 `analyze_market_conditions` uses explicit host benchmark observations when supplied; otherwise it reads the intended EIA benchmark. Source-file assumptions stay separate. `competitive_analysis` reads exact company/market/metric records; missing or ambiguous records remain unavailable. A region query supplies interpretation context, not a measurement of every regional price.
 

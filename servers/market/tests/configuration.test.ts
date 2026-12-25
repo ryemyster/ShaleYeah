@@ -27,7 +27,7 @@ test("private Market binding reads three actual exports, audits source retrieval
 			/source_use_denied/,
 		);
 		await assert.rejects(binding.service.draft(f.ref(), f.proposal, "r1", binding.localPrincipal), /source_use_denied/);
-		f.config.sourceGrant.revoked = true;
+		f.config.connectorConfiguration.grant.revoked = true;
 		await f.write();
 		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), /authority_denied|access_denied/);
 	} finally {
@@ -52,18 +52,18 @@ test("current source authority includes file bytes even when declared input revi
 
 test("private binding and source ownership cannot be bypassed by broad permissions or symlinks", async () => {
 	const f = await localBindingFixture();
+	let binding: Binding | undefined;
 	try {
 		await fs.chmod(f.file, 0o644);
 		await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }));
 		await fs.chmod(f.file, 0o600);
+		binding = await loadMarketBinding(f.file, { clock: f.clock });
 		const input = path.join(f.inputs, "mandate.json");
-		await fs.chmod(input, 0o644);
-		await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }));
-		await fs.chmod(input, 0o600);
 		await fs.rename(input, `${input}.original`);
 		await fs.symlink(`${input}.original`, input);
-		await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }));
+		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal));
 	} finally {
+		binding?.close();
 		await f.close();
 	}
 });
@@ -109,14 +109,14 @@ test("local principal and separate commercial reviewer enrollment come from curr
 	}
 });
 
-test("task, input selection and local storage are sealed for the running Market service", async () => {
+test("task, source files and local storage are sealed for the running Market service", async () => {
 	for (const change of ["task", "selection", "directory"] as const) {
 		const f = await localBindingFixture();
 		let binding: Binding | undefined;
 		try {
 			binding = await loadMarketBinding(f.file, { clock: f.clock });
 			if (change === "task") f.config.task.revision = "r2";
-			if (change === "selection") f.config.seriesSourceRef = { id: "foreign", revision: "r1" };
+			if (change === "selection") f.config.connectorConfiguration.sources[1].locator = "another.json";
 			if (change === "directory") f.config.directory = path.join(f.root, "other-state");
 			await f.write();
 			await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), /configuration_changed/);
@@ -132,14 +132,50 @@ test("expired or narrowed source grants cannot continue using a previously loade
 	let binding: Binding | undefined;
 	try {
 		binding = await loadMarketBinding(f.file, { clock: f.clock });
-		f.config.sourceGrant.sourceIds = [f.current.mandateSourceRef.id];
+		f.config.connectorConfiguration.grant.sourceIds = [f.current.mandateSourceRef.id];
 		await f.write();
 		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), /access_denied/);
-		f.config.sourceGrant.expiresAt = "2026-11-13T11:59:00Z";
+		f.config.connectorConfiguration.grant.expiresAt = "2026-11-13T11:59:00Z";
 		await f.write();
 		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), /authority_denied/);
 	} finally {
 		binding?.close();
+		await f.close();
+	}
+});
+
+test("a source is refused if it is not what the operator declared, whatever says otherwise", async () => {
+	const f = await localBindingFixture();
+	let binding: Binding | undefined;
+	try {
+		// The bytes and the task agree here, and the operator's own hash does not.
+		f.config.connectorConfiguration.sources[1].evidence.hash.value = "0".repeat(64);
+		await f.write();
+		binding = await loadMarketBinding(f.file, { clock: f.clock });
+		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), { code: "revision_mismatch" });
+		f.config.seriesSourceRef = { id: "evidence.foreign", revision: "r1" };
+		await f.write();
+		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), { code: "source_binding_mismatch" });
+	} finally {
+		binding?.close();
+		await f.close();
+	}
+});
+
+test("the settings of the first version are refused, by their version and by their fields", async () => {
+	const f = await localBindingFixture();
+	try {
+		const { connectorConfiguration, ...rest } = f.config;
+		const first = { sources: connectorConfiguration.sources, sourceGrant: connectorConfiguration.grant };
+		for (const [old, reason] of [
+			[{ ...f.config, version: "0.1.0" }, /expected \\"0\.2\.0\\"/],
+			[{ ...rest, ...first }, /connectorConfiguration/],
+			[{ ...f.config, ...first }, /sourceGrant/],
+		] as const) {
+			await fs.writeFile(f.file, JSON.stringify(old), { mode: 0o600 });
+			await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }), reason);
+		}
+	} finally {
 		await f.close();
 	}
 });

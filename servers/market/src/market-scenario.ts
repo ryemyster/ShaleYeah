@@ -32,7 +32,6 @@ const sourceUri = z
 			return false;
 		}
 	});
-export const marketRefSchema = z.object({ id, revision: id }).strict();
 export const marketMandateSchema = z
 	.object({
 		version: z.literal("0.1.0"),

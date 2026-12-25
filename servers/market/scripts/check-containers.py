@@ -207,7 +207,7 @@ def main():
                 completed = employee("resume", provider + "-completed.json")
                 assert completed["state"] == "completed" and completed["outcome"]["stored"] is True
                 assert completed["pendingReviewRefs"] == []
-                config["sourceGrant"]["revoked"] = True
+                config["connectorConfiguration"]["grant"]["revoked"] = True
                 owned(operator / "market.json", config)
                 stage = "revoked_context_guard_failed"
                 assert employee("revoked", provider + "-revoked.json")["modelContacted"] is False

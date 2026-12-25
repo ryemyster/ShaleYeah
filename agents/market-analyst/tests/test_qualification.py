@@ -92,7 +92,7 @@ def test_inspected_packet_binding_rejects_source_or_output_substitution(change):
     if change == "bytes":
         preview["packet"]["sources"][0]["text"] += " "
     elif change == "metadata":
-        observed["sourceArtifacts"][0]["retrievedAt"] = "2026-11-12T00:00:00Z"
+        observed["sourceArtifacts"][0]["evidence"]["asOf"] = "2026-11-12T00:00:00Z"
     elif change == "duplicates":
         observed["sourceArtifacts"][1] = observed["sourceArtifacts"][0]
     elif change == "work":

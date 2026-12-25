@@ -253,13 +253,13 @@ test("native Market employees return graded work and resume exact human-approved
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}

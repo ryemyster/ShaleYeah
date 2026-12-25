@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- #904, breaking: the task's sources are read through the shared connector runtime, and the private binding is opened by `openLocalBinding` of the SDK. The binding has version `0.2.0`: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to move](docs/EMPLOYEE_WORKFLOW.md#name-the-three-files). A file of version 0.1.0 is refused.
+  - The SDK's `TaskSourceService` checks the task, the exact revision, the age and the rights. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`.
+  - The key files of `modelConfigFile` have to be in `sensitiveFiles`. Before, they were added without a word.
+  - The three source references may change while the server runs, as in the other servers.
+  - Removed: `createMarketSnapshotHook`, which no launcher used, and the server's own copies of the grant, hash and audit checks.
+  - The two advisory queries still read their own file and EIA directly. #905 decides about them.
+
 - #866: the injected `llm` option has its own type, `MarketModelRequest`, because the SDK no longer has `LLMCallOptions`. Nothing changes for callers.
 
 - #1039: the README and `.env.example` no longer list `DATA_PATH`, which nothing reads.
