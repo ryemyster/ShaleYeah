@@ -115,6 +115,7 @@ test("private Market binding loads the owned synthesis profile and rejects anoth
 		} finally {
 			binding.close();
 		}
+		await fs.writeFile(path.join(f.root, "access-key"), f.secret);
 		config.agent.owner.employeeId = config.synthesis.owner.employeeId = "employee.foreign";
 		await fs.writeFile(file, JSON.stringify(config));
 		await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }), /owner|scope|configuration/i);
@@ -123,7 +124,7 @@ test("private Market binding loads the owned synthesis profile and rejects anoth
 	}
 });
 
-test("configured model credentials are scanned in source exports even when not repeated in sensitiveFiles", async () => {
+test("a server does not start with a model key that nobody looks for in its sources and answers", async () => {
 	const f = await localBindingFixture({ unsafeSource: true });
 	const file = path.join(f.root, "models.json");
 	const config = { version: "0.1.0", agent: profile("gemini", "agent"), synthesis: profile("gemini"), judge: null };
@@ -133,6 +134,9 @@ test("configured model credentials are scanned in source exports even when not r
 	await f.write();
 	let binding: Awaited<ReturnType<typeof loadMarketBinding>> | undefined;
 	try {
+		await assert.rejects(loadMarketBinding(f.file, { clock: f.clock }), { code: "configuration" });
+		f.config.sensitiveFiles = [path.join(f.root, "access-key")];
+		await f.write();
 		binding = await loadMarketBinding(f.file, { clock: f.clock });
 		await assert.rejects(binding.service.inspect(f.ref(), binding.localPrincipal), /unsafe_content/);
 		assert.ok(!(await fs.readFile(f.config.auditFile, "utf8")).includes(f.secret));

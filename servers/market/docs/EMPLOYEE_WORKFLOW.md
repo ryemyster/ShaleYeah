@@ -2,10 +2,10 @@
 
 The operator supplies an owned 0600 `MARKET_CONFIG_FILE` and private source files.
 The file binds one task and principal to a market mandate, dated price series and
-commercial assumptions. These are local operator-attested exports. Public API or
-internal/licensed snapshots can use `createMarketSnapshotHook` with host-only
-credential resolution, exact hashes, current read/export rights and required
-audit. Offline API fixtures supply no verified paid-vendor entitlement.
+commercial assumptions. These are local operator-attested exports. Every one is read
+through the [shared connector runtime](../../../connectors/README.md), which checks the
+current grant, the hash, the age and the format, and records each read or refusal in the
+audit file. Nothing replaces a file that it refuses.
 
 ## Binding and source contracts
 
@@ -13,15 +13,46 @@ The binding's closed schema lives in `src/configuration.ts` and uses:
 
 | Field | Purpose |
 | --- | --- |
-| `version`, `sourceAuthority`, `qualification` | `0.1.0`, `operator-attested-export`, and explicit fixture/live status |
+| `version`, `sourceAuthority`, `qualification` | `0.2.0`, `operator-attested-export`, and explicit fixture/live status |
 | `task` | Common TaskAssignment with customer/asset/task/employee scope, revision and exact input artifacts |
 | `mandateSourceRef`, `seriesSourceRef`, `assumptionsSourceRef` | Exact bound input IDs/revisions |
-| `sources` | Three absolute private files and complete common SourceArtifacts, including byte length/hash, scope, dates and rights metadata |
-| `sourceGrant`, `sourceOperations`, `localOperator` | Current subject, allowed source IDs/operations, expiry, revocation and enrolled local UID |
+| `connectorConfiguration` | The [three files](#name-the-three-files), and who may read them until when |
+| `sourceOperations`, `localOperator` | `read` lets the employee look at a source, `export` lets it use the source in a packet and a review; and the enrolled local UID |
 | `directory`, `auditFile`, `correlation` | Owned 0700 storage, required redacted JSONL audit and run/trace identifiers |
 | `sensitiveFiles`, `maxSourceAgeSeconds` | Secret-file references for content scanning and the source metadata age limit |
-| `modelConfigFile` | Optional owned private reference model configuration for advisory synthesis |
+| `modelConfigFile` | Optional owned private reference model configuration for advisory synthesis. Its key files have to be in `sensitiveFiles` too |
 | `review` | Optional exact review policy, separate local reviewer enrollment and installed `qualificationConfigFile` |
+
+### Name the three files
+
+`connectorConfiguration` is the [standard connector configuration](../../../connectors/README.md#configuration-versions)
+0.2.0, with the three `json` files in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "series.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.series", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the
+three source references and the review policy may change while the server runs, and count at once. Any
+other change stops it until it is started again.
+
+**From version 0.1.0:** each entry of `sources` moves into `connectorConfiguration.sources`, with its file name
+as `locator` and the evidence, format, units and notes of its artifact. `sourceGrant` becomes
+`connectorConfiguration.grant`. A file of version 0.1.0 is refused.
+
+### What the files hold
 
 The mandate declares commodity, region, analysis as-of, daily/monthly frequency,
 required periods, benchmark/realized series IDs, target unit, required scenarios
@@ -31,8 +62,8 @@ publication vintage and optional applicable heat content. Future assumptions
 supply explicit benchmark price, basis differential, period, unit, region and
 rationale. The closed JSON shapes are in `src/market-scenario.ts`.
 
-The service hashes actual private file bytes and rechecks current authority.
-It does not fetch source URIs or execute source text. Missing periods are not
+The SDK's `TaskSourceService` checks the task, the exact revision and the age of each source for
+every use and again before an answer. The server does not fetch source URIs or execute source text. Missing periods are not
 filled. A hub benchmark is not the operator's regional realized price. USD/Mcf
 converts only with an applicable supplied MMBtu/Mcf factor. Future assumptions
 remain operator scenarios, without commercial authority.

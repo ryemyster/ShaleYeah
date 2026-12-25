@@ -128,7 +128,9 @@ def inspected_current(preview, observed):
             )
             raw = item["text"].encode()
             if (
-                _canonical(source) != _canonical(item["artifact"])
+                # The same exact source. The time of reading differs with every read.
+                source["artifact"] != item["artifact"]["artifact"]
+                or source["evidence"] != item["artifact"]["evidence"]
                 or source["format"] != "json"
                 or len(raw) != source["byteLength"]
                 or hashlib.sha256(raw).hexdigest() != source["evidence"]["hash"]["value"]

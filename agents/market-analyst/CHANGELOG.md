@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #904: the check of a finished packet compares the exact source and its evidence, and no longer the time of reading, which the shared runtime sets at every read. The evaluation results are unchanged.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.

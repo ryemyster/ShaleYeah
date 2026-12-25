@@ -97,7 +97,7 @@ test("generic MCP client and separate commercial CLI inspect, request changes an
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_market_scenarios", { ...receipt, grantId: "forged" });
 		assert.equal(forged.isError, true);
-		f.config.sourceGrant.revoked = true;
+		f.config.connectorConfiguration.grant.revoked = true;
 		await f.write();
 		assert.equal((await call("read_market_inputs", { taskRef: f.ref() })).isError, true);
 		assert.ok(!(await fs.readFile(f.config.auditFile, "utf8")).includes(f.secret));

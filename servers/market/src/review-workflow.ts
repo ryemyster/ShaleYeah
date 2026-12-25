@@ -2,14 +2,15 @@ import type { WorkProduct } from "@shaleyeah/contracts";
 import {
 	type EmployeeReviewOptions,
 	EmployeeReviewWorkflow,
+	exactRefSchema,
 	parseEmployeeReviewPolicy,
 	ReviewError,
 	type ReviewRoleAdapter,
 	reviewJson,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { marketProposalSchema, marketRefSchema } from "./market-scenario.js";
-import { type MarketScenarioService, MarketServiceError } from "./market-service.js";
+import { MarketScenarioError, marketProposalSchema } from "./market-scenario.js";
+import type { MarketScenarioService } from "./market-service.js";
 
 export const marketCandidateSchema = z
 	.object({
@@ -20,8 +21,8 @@ export const marketCandidateSchema = z
 			.array(
 				z
 					.object({
-						id: marketRefSchema.shape.id,
-						revision: marketRefSchema.shape.revision,
+						id: exactRefSchema.shape.id,
+						revision: exactRefSchema.shape.revision,
 						result: z.string().min(1).max(128),
 						failures: z.array(z.string().max(2048)).max(128),
 					})
@@ -99,10 +100,7 @@ export class MarketReviewWorkflow extends EmployeeReviewWorkflow {
 							policy.requester,
 						);
 					} catch (error) {
-						if (
-							error instanceof z.ZodError ||
-							(error instanceof MarketServiceError && error.code === "invalid_arguments")
-						)
+						if (error instanceof z.ZodError || error instanceof MarketScenarioError)
 							throw new ReviewError("source_fidelity_mismatch");
 						throw error;
 					}

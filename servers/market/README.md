@@ -31,7 +31,7 @@ The process reads environment variables; it does not automatically load an `.env
 | `EIA_API_KEY` | Optional Energy Information Administration (EIA) access for the two daily benchmarks; absent/failed access leaves unavailable fields |
 | `MARKET_SOURCE_FILE` | Optional absolute path to an owned private JSON file containing permitted observations and reviewed scenario assumptions |
 | `MARKET_MAX_OBSERVATION_AGE_SECONDS` | Analysis freshness policy; defaults to 604800 seconds (seven days), accepts integers from 1 to 31536000 |
-| `MARKET_CONFIG_FILE` | Optional absolute private employee binding: task, exact source files, current grants, storage, audit, review and optional `modelConfigFile` |
+| `MARKET_CONFIG_FILE` | Optional absolute private employee binding: task, [connector configuration](docs/EMPLOYEE_WORKFLOW.md#name-the-three-files) with the source files and current grants, storage, audit, review and optional `modelConfigFile` |
 
 See [input records](docs/INPUTS.md), [EIA setup](docs/EIA_API_SETUP.md), [integration](docs/INTEGRATION.md), and [local tests](docs/LOCAL_TESTING.md). HTTP requires explicit identity/scope and required audit configuration from the [shared SDK](../../sdk/docs/http-access.md); setting `PORT` alone does not provide access policy.
 

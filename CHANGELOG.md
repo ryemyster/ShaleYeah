@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Market Analyst starts its milestone (#904):** Market reads the sources of a task through the shared connector runtime, like the finished servers, and is tested end to end with every change. **Breaking for operators of Market:** the private binding has version `0.2.0`.
+
 - **The agent guide has every step (#1195):** quality, clean-up and documents come between the approval policies and the trial.
 
 - **The six finished agents share one structure (#1197):** the Geologist, Reservoir Engineer, Economist, Risk Analyst, Title Analyst and Legal Analyst, with their servers, read sources, take work to review, start and offer tools with the same shared code. About 2,500 lines of copies are gone. The Title Analyst has a container now, like the others. **Breaking for operators of Geowiz, Curve-smith and Econobot:** a review policy has to name all three checks in `requiredGates`.

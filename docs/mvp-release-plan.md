@@ -385,6 +385,14 @@ Still open: a live run with a real model and a named lawyer's judgment
 the maintainer's view on the [list of sources](public-data.md#laws-and-rules), and a scorecard baseline, which
 needs real decisions.
 
+### Market Analyst (milestone 14)
+
+Started on 25 December 2026.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#904](https://github.com/ryemyster/ShaleYeah/issues/904) | Sources through the shared connector runtime | [Sources](../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files) |
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

@@ -46,7 +46,7 @@ An explicit `outputPath` creates a new private file with mode `0600`. Existing f
 The employee binding's optional `modelConfigFile` uses the shared agent/synthesis/
 judge profile contract. It must select the task owner. This local binding resolves
 private file references; remote secret systems use the host integration instead.
-Model credentials are included in source redaction automatically. Profile/task
+Its key files have to be listed in `sensitiveFiles`; without that the server does not start. Profile/task
 changes invalidate the running binding before or after a model request; reopen
 with fresh configuration. An authenticated caller must match the synthesis owner.
 Source facts do not require model availability, and ambient model keys do not
