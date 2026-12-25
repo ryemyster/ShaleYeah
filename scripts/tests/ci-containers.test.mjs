@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-for (const server of ['curve-smith', 'econobot', 'risk-analysis', 'title']) {
+for (const server of ['curve-smith', 'econobot', 'risk-analysis', 'title', 'legal']) {
   test(`${server}: without a container runtime the check says so, before it reads a bundle`, async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'container-denial-'));
     try {

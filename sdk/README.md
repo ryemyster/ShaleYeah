@@ -68,6 +68,7 @@ await server.start();
 | `openLocalBinding`, `serveLocalHttp` | A server's private configuration, and its start on this computer's own address for one employee |
 | `TaskSourceService` | The sources of a task: exact, current, permitted, and checked again before every answer |
 | `draftedReview`, `DraftedReviewWorkflow` | The review of work that the server drafted itself. A role adds its names, its own part and how to draft |
+| `draftedWork` | The frame around drafted work: its task, sources, revision and that nobody has reviewed it |
 | `EmployeeReviewWorkflow`, `createQualificationGuard` | The review steps and storage below it, and configured qualification helpers |
 | `employeeQueryTool`, `employeeSourceTools`, `employeeReviewTools` | The tools of an employee's server, with safe refusals |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |

@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import { validateContract } from "@shaleyeah/contracts";
 import {
 	type BoundSource,
+	draftedWork,
 	exactRefSchema,
 	reviewJson,
 	type SourceUse,
@@ -169,7 +168,6 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 		const risk = this.calculation(packet, modelId),
 			// The loss comes from the operator's three files alone. Observed events support the register, not a number.
 			evidenceIds = packet.snapshots.filter((s) => !packet.evidence.includes(s)).map((s) => s.source.evidence.id);
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
 		const assumptionId = `${risk.definition.modelRef.id}.basis`;
 		const blockers = riskBlockers(risk.coverage, packet.policy).map((message) => ({
 			code:
@@ -181,18 +179,10 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 			message,
 			references: [],
 		}));
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.risk.${identity}`,
-				revision: workRevision,
-				uri: `urn:shaleyeah:risk:${identity}:${encodeURIComponent(workRevision)}`,
-			},
-			status: blockers.length ? "blocked" : "ready_for_review",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "risk",
+			task: packet.config.task,
+			revision: workRevision,
 			evidence: packet.snapshots.map((s) => s.source.evidence),
 			findings: [
 				{
@@ -214,9 +204,7 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 			uncertainty:
 				"Conditional scenario appraisal, not calibrated field probabilities, NPV/IRR, compliance certification or investment approval. A separate enrolled human owns residual risk acceptance.",
 			blockers,
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
 		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, risk }, signal);
 	}
 }

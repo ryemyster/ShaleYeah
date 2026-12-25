@@ -3,6 +3,7 @@ export * from "./autonomy-options.js";
 export * from "./bound-source.js";
 export * from "./credentials.js";
 export * from "./drafted-review.js";
+export * from "./drafted-work.js";
 export * from "./employee-review.js";
 export * from "./employee-tools.js";
 export * from "./errors.js";

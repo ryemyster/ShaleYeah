@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import { validateContract } from "@shaleyeah/contracts";
 import {
 	type BoundSource,
+	draftedWork,
 	exactRefSchema,
 	reviewJson,
 	type SourceUse,
@@ -319,28 +318,17 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 						};
 			}),
 		);
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.economics.${identity}`,
-				revision,
-				uri: `urn:shaleyeah:economics:${identity}:${encodeURIComponent(revision)}`,
-			},
-			status: "ready_for_review",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "economics",
+			task: packet.config.task,
+			revision,
 			evidence: packet.snapshots.map(({ source }) => source.evidence),
 			findings,
 			assumptions,
 			uncertainty:
 				"Operator-supplied forecasts and financial assumptions require human scenario review. No capital commitment or professional/fiscal certification.",
 			blockers: [],
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
 		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, scenario }, signal);
 	}
 }

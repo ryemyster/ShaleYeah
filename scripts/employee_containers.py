@@ -22,6 +22,8 @@ def invoke(*command, expected=0, timeout=600):
         [str(item) for item in command], capture_output=True, text=True, timeout=timeout, check=False
     )
     if result.returncode != expected:
+        if command[1] in ("pull", "build"):  # Nothing private exists yet, and the reason is only in here.
+            print("\n".join((result.stdout + result.stderr).splitlines()[-30:]), file=sys.stderr)
         raise RuntimeError(f"Subprocess exited {result.returncode}; expected {expected}")
     return result.stdout
 

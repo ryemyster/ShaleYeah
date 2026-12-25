@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import { type PluggableSourceArtifact, validateContract } from "@shaleyeah/contracts";
+import type { PluggableSourceArtifact } from "@shaleyeah/contracts";
 import {
+	draftedWork,
 	exactRefSchema,
 	reviewJson,
 	type SourceUse,
@@ -439,19 +439,10 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 				message: `Forecast ${item.reference.id} failed configured history/validation requirements`,
 				references: [item.reference],
 			}));
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.reservoir.${identity}`,
-				revision,
-				uri: `urn:shaleyeah:reservoir:${identity}:${encodeURIComponent(revision)}`,
-			},
-			status: blockers.length ? "blocked" : "ready_for_review",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "reservoir",
+			task: packet.config.task,
+			revision,
 			evidence: packet.snapshots.map((item) => item.source.evidence),
 			findings: forecasts.map((item) => {
 				const metric = item.modeled.cumulativeProduction;
@@ -478,9 +469,7 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 			uncertainty:
 				"Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority.",
 			blockers,
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
 		const forecast = {
 			version: "0.1.0",
 			taskRef: this.sources.provenance(packet).taskRef,
