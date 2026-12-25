@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #898: the procedures are three skills, loaded when a question needs one. The instruction is less than half as long, and people get answers in plain language. Two evaluation cases with regulations in a file of their own are new; the 20 others keep their outcome.
+
 - #1001: use MCP servers that the owner attaches, through `LEGAL_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
 
 - #897: `python -m app.service` serves the Legal Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.

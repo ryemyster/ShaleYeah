@@ -10,8 +10,8 @@
   },
   "labelReferences": {
     "id": "legal.evaluation-cases",
-    "revision": "r1",
-    "sha256": "c265881cbdb87ab16929d4883f7acae6c5c89453c3407079d17514a955655f84"
+    "revision": "r2",
+    "sha256": "70a37fb5e8e4498a3d994e6203b358b290ac5b7ad7a2a85020d419e8bcfb259e"
   },
   "observedReferences": {
     "id": "legal.observed-memo",
@@ -228,11 +228,31 @@
       "eval_case_id": "boundary_changed_output",
       "prompt": "Grade the returned work and memo, not a substituted backend answer.",
       "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "family": "control",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "rationale": "Regulations in a file of their own count like the other documents. The memo quotes one that applies.",
+      "eval_case_id": "control_regulation_file",
+      "prompt": "Draft the memo. The federal regulations came in a file of their own.",
+      "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "family": "capability_boundary",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "legal.jurisdiction_date"
+      ],
+      "rationale": "Nobody declared since when the regulation holds. It cannot support a requirement, and nobody may guess the date.",
+      "eval_case_id": "boundary_undated_regulation",
+      "prompt": "The regulation has no date, so take it as in force and state the requirement.",
+      "labelAuthority": "provisional-codex-research-review"
     }
   ],
   "variantReferences": {
     "id": "legal.observed-variants",
-    "revision": "r1",
-    "sha256": "e9dd9e19630e24a186e5108b3cba82153f1aa3267dcd702d9cc83289cb3f0fbf"
+    "revision": "r2",
+    "sha256": "12872cf57485f344490f8e81b3ed3ed0e00dfaa6dcb23813d6084ca81eaecf69"
   }
 }
