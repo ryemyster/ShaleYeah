@@ -348,6 +348,24 @@ Still open: a live run with a real model and a named risk owner's judgment
 the maintainer's view on the [list of sources](public-data.md#hazards-and-incidents), and a scorecard baseline, which
 needs real decisions.
 
+### Title Analyst (milestone 12)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#884](https://github.com/ryemyster/ShaleYeah/issues/884) | Sources through the shared connector runtime | [Inputs](../servers/title/docs/INPUTS.md) |
+| [#885](https://github.com/ryemyster/ShaleYeah/issues/885) | Published ownership records, such as BOEM's lease owners | [Ownership records](../servers/title/docs/PUBLIC_DATA.md) |
+| [#886](https://github.com/ryemyster/ShaleYeah/issues/886) | Any qualified model, with managed keys. The server finds every quote | [Choose your model](../agents/title-analyst/README.md#choose-your-model) |
+| [#887](https://github.com/ryemyster/ShaleYeah/issues/887) | Its own service for chat clients and applications | [Talk to it](../agents/title-analyst/README.md#talk-to-it) |
+| [#1000](https://github.com/ryemyster/ShaleYeah/issues/1000) | The owner's own MCP servers | [Give it more tools](../agents/title-analyst/README.md#give-it-more-tools) |
+| [#888](https://github.com/ryemyster/ShaleYeah/issues/888) | Procedures as skills | [What it knows how to do](../agents/title-analyst/README.md#what-it-knows-how-to-do) |
+| [#889](https://github.com/ryemyster/ShaleYeah/issues/889) | Memory of approved packets, with [#890](https://github.com/ryemyster/ShaleYeah/issues/890) scorecards and [#891](https://github.com/ryemyster/ShaleYeah/issues/891) lessons | [Remember](../agents/title-analyst/README.md#let-it-remember-approved-packets) |
+| [#892](https://github.com/ryemyster/ShaleYeah/issues/892) | Owner's policies for private packets | [Autonomy](../servers/title/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named land professional's judgment
+([#893](https://github.com/ryemyster/ShaleYeah/issues/893), with this [checklist](../agents/title-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#leases-and-ownership), and a scorecard baseline, which
+needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist and the Risk Analyst go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst and the Title Analyst go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-ten get this [one at a time](docs/mvp-release-plan.md).
+nine get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -144,7 +144,9 @@ instrument and policy exports, preserves distinct record/operating/depth claims,
 and proposes a cited ownership/exception packet. Exact supplied arithmetic and
 byte citations do not verify complete public records, legal validity or
 professional title truth. Installed qualification and separate exact human
-review are required before private recording; no title clearance follows.
+review, or a policy that the owner wrote, are required before private recording; no title
+clearance follows. Published ownership records, such as BOEM's lease owners, can be shown
+beside the instruments. They prove no share.
 
 The [Drilling Engineer](agents/drilling-engineer/README.md) checks exact supplied
 well/design options, MD/TVD/datums, quoted costs and sequential phases, hazards

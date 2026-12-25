@@ -27,7 +27,7 @@ The example requires separate private access, source, event and review settings 
 
 Discovery and bounded reads expose permitted sources and instrument sections. `cite_title_instrument` finds quoted words and computes their position and hash. `examine_ownership`, `trace_chain_of_title`, `check_burdens` and `analyze_lease` expose source-bound views. `draft_title_packet` takes observations with quoted words, finds every quote and returns canonical `work` and `title` objects. See the [tool contract](docs/INTEGRATION.md).
 
-`prepare_review` binds the exact work/context/evaluation revision. An enrolled human inspects source bytes, requests changes, rejects or approves through a separate API/CLI. `record_title_packet` requires current installed qualification and an exact human grant; restart and replay cannot create another record.
+`prepare_review` binds the exact work/context/evaluation revision. An enrolled human inspects source bytes, requests changes, rejects or approves through a separate API/CLI. An owner's [policy](docs/AUTONOMY.md) may approve routine packets; it is off by default, and a packet that asks the reviewer something always waits for a person. `record_title_packet` requires current installed qualification and the grant of exactly that approval; restart and replay cannot create another record.
 
 A supplied inventory is not complete public-record coverage. Operator-attested normalization does not verify OCR, authenticity, legal validity or professional entitlement. Private recording grants no title clearance, marketability certification, legal opinion, curative execution, filing, external transfer, lease acceptance or capital authority.
 
