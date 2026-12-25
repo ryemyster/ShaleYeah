@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Title Analyst remembers (#889):** packets that the title reviewer approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the reviewer forgets them. It is off until you set it up.
+
 - **Your own tools for the Legal Analyst (#1001):** attach an MCP server that you already run, such as your list of matters. Its tools can only read, and never supply a source to cite or an effective date.
 
 - **Talk to the Legal Analyst (#897):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
