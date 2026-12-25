@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
+  - The skill `scenario-review-preparation` is 1.2.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. `scenario-basis-review` is 1.0.1 and names the code `source_not_supplied`.
+
 - #1081: remove `economist_backend_status`, which returned fixed text and never contacted the server. The specification and guides say what is true today, and `docs/TRIAL.md` is the checklist for the first real use.
 
 - #872: with `ECONOMIST_POLICY_SAVES=enabled`, record a scenario that the owner's policy approved without a pause in the chat. The `scenario-review-preparation` skill is 1.1.0 and says when a policy decided. The profile is `r5` with a case for an employee that widens its own policy.

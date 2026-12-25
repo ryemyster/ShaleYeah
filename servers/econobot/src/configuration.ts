@@ -1,11 +1,11 @@
 import { createConnectorRuntime, operatorFileTransport, standardFormats, staticKeyAuth } from "@shaleyeah/connectors";
-import { type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
+import { exactRefSchema, type LocalRole, localBindingFields, openLocalBinding } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { EconomicScenarioWorkflow, parseEconomicReviewPolicy } from "./review-workflow.js";
 import {
 	EconomicScenarioError,
 	EconomicScenarioService,
-	economicRefSchema,
+	references,
 	scenarioDefinitionSchema,
 } from "./scenario-service.js";
 
@@ -13,7 +13,7 @@ const schema = z
 	.object({
 		...localBindingFields,
 		version: z.literal("0.1.0"),
-		cashFlowSourceRef: economicRefSchema,
+		cashFlowSourceRef: exactRefSchema,
 		scenarios: z.array(scenarioDefinitionSchema).min(1).max(100),
 		maxPriceAgeSeconds: z.number().int().min(1).max(31536000),
 	})
@@ -22,7 +22,7 @@ const schema = z
 const role: LocalRole<z.infer<typeof schema>> = {
 	producer: { id: "econobot", version: "0.1.0" },
 	settings: schema,
-	mayChange: ["cashFlowSourceRef", "scenarios"],
+	mayChange: [...references, "scenarios"],
 	readScope: "economics:read",
 	humanScope: "economics:human-review",
 	parsePolicy: parseEconomicReviewPolicy,
@@ -34,11 +34,7 @@ export async function loadEconomicBinding(file: string, options: { clock?: () =>
 	const local = await openLocalBinding(file, role, clock);
 	const { settings, contentGuard } = local;
 	const service = new EconomicScenarioService({
-		current: async () => {
-			const value = await local.current();
-			const { task, cashFlowSourceRef, scenarios } = value;
-			return { task, cashFlowSourceRef, scenarios, authorityRevision: local.authorityRevision(value) };
-		},
+		current: local.currentSources([...references, "scenarios"]),
 		fetchSource: local.fetchFrom((connector, access) =>
 			createConnectorRuntime(connector, {
 				...access,

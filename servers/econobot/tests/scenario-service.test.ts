@@ -57,7 +57,8 @@ test("ownership and price basis must match the actual authorized source", async 
 test("authority changes after source reads block publication of the assembled result", async () => {
 	const f = fixture();
 	f.setGuard(async (text) => {
-		if (text.includes('"cashFlowSourceRef"')) f.revoke("evidence.prices");
+		// Only the finished result says this, so every source was read by then.
+		if (text.includes('"authorizesInvestment"')) f.revoke("evidence.prices");
 		return true;
 	});
 	await assert.rejects(f.service.inspect(ref, who), blocked("revision_mismatch"));

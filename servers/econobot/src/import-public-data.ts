@@ -15,18 +15,16 @@ import {
 	openSourceImport,
 	runSourceImport,
 	type SourceImportOptions,
-	sourceImportFields,
+	tableImportFields,
+	tableOutput,
 	tableSelectionSchema,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { collectPrices, priceSelectionSchema } from "./eia-prices.js";
-import { economicRefSchema } from "./scenario-service.js";
 
 const schema = z
 	.object({
-		...sourceImportFields,
-		outputId: economicRefSchema.shape.id,
-		outputFile: z.string().min(1).max(4096),
+		...tableImportFields,
 		selection: z.discriminatedUnion("kind", [priceSelectionSchema, tableSelectionSchema]),
 	})
 	.strict();
@@ -50,7 +48,7 @@ export async function importPublicData(file: string, options: SourceImportOption
 		...options,
 		producer: "econobot-import",
 		schema,
-		output: ({ outputId, outputFile }) => ({ id: outputId, file: outputFile }),
+		output: tableOutput,
 		createRuntime: (configuration, hooks) =>
 			createConnectorRuntime(configuration, {
 				...hooks,

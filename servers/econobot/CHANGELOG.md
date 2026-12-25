@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1197: use the shared parts of the later servers.
+  - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A caller needs the scopes `economics:read` and `source:read` for every use. Every answer, and not only a draft, is now checked for secrets, and the rights and the age of its sources are checked again before it leaves. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
+  - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. Breaking: a review policy has to name all three `requiredGates`.
+  - The packaging and container checks are shared scripts of the repository. `test:extraction`, which ran the same check again, is gone.
+  - The optional note of a model is left out after 20 seconds (`too_slow`).
+
 - #875: the import of a published CSV table comes from the SDK. Nothing changes for operators.
 
 - #874: the private binding is opened by `openLocalBinding` of the SDK. Nothing changes for operators.
