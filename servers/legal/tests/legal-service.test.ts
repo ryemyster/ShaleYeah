@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LegalMemoService } from "../src/legal-service.js";
-import { legalFixture, now, ref, who } from "./fixtures/legal.js";
+import { legalFixture, now, REGULATIONS, ref, who } from "./fixtures/legal.js";
 
 test("three exact sources drive canonical unreviewed legal work from the proposed cited analysis", async () => {
 	const f = legalFixture();
@@ -182,4 +182,35 @@ test("invalid page bounds are rejected before source access or credential resolu
 		/invalid_pagination/,
 	);
 	assert.equal(reads, 0);
+});
+
+test("regulations in a file of their own can be read and cited like any supplied document", async () => {
+	const f = legalFixture();
+	const before = await f.service.inspect(ref, who);
+	f.addRegulations();
+	const inputs = await f.service.inspect(ref, who);
+	assert.equal(inputs.sourceArtifacts.length, 4);
+	assert.equal(inputs.documents.length, before.documents.length + 1);
+	const target = { documentRef: { id: "cfr.43.9999.1-1", revision: "2025-10-01" }, sectionId: "9999.1-1" };
+	const { citation, applicability } = await f.service.cite(ref, { ...target, quote: "synthetic operator" }, who);
+	assert.equal(citation.startByte, 6);
+	// What the operator says about its scope decides, as for every document.
+	assert.equal(applicability.status, "ineligible");
+	const { work } = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.equal(work.status, "ready_for_review");
+	assert.equal(work.evidence.length, 4);
+});
+
+test("a further file that repeats a document or holds none is refused", async () => {
+	const { documents } = legalFixture().corpus;
+	for (const value of [
+		{ version: "0.1.0" },
+		{ ...REGULATIONS, version: "0.2.0" },
+		{ ...REGULATIONS, unknown: true },
+		{ ...REGULATIONS, documents },
+	]) {
+		const f = legalFixture();
+		f.addRegulations(value);
+		await assert.rejects(f.service.inspect(ref, who), { code: "invalid_inputs" });
+	}
 });

@@ -66,6 +66,28 @@ requests a day, so **the importer itself has not fetched from EIA yet.** No econ
 
 To use one of these, see [import published data](../servers/econobot/docs/PUBLIC_DATA.md).
 
+## Laws and rules
+
+Used by the Legal Analyst. The Infrastructure Planner, Drilling Engineer and Research Analyst can use them later. Read on
+24 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [CFR yearly edition, govinfo.gov](https://www.govinfo.gov/app/collection/cfr) | The official text of all federal regulations, one edition a year | One XML file for each section, no key | US government works have [no copyright](https://www.govinfo.gov/about/policies) in the United States (17 USC 105) | **Now** |
+| [eCFR versions service](https://www.ecfr.gov/developers/documentation/api/v1) | On which days the text of a section changed, since December 2016 | JSON, no key | Not confirmed: its pages refuse automated reading | **Now**, for the dates |
+| [eCFR text](https://www.ecfr.gov/) | The text of any day | XML, only compressed | As above | Not now. The runtime hashes what a publisher sends, so it refuses compressed answers |
+| [Federal Register](https://www.federalregister.gov/developers/documentation/api/v1) | New and proposed rules, with the date of effect and the CFR parts that they change | JSON, CSV and text, no key | Not confirmed: its pages refuse automated reading | Next: a list of pending changes to the parts of a matter |
+| State rules: [Colorado](https://ecmc.colorado.gov/regulation/rules), [New Mexico](https://www.srca.nm.gov/parts/title19/19.015.0016.html), Texas | The rules of the oil and gas regulators | PDF and web pages. No file for programs was found | Not confirmed. New Mexico's page refuses automated reading | Later. The operator supplies them |
+| [FERC](https://www.ferc.gov/) and [EPA](https://www.epa.gov/uic) guidance | Orders and guidance | Web pages and PDF | FERC's feed refuses automated reading | Later. Their regulations are in the CFR, titles 18 and 40 |
+
+**Measured on real files:** three whole volumes of the 2025 edition, for titles 30, 40 and 43. 5,286 of 6,024 sections were
+read, and every word was kept. The others were refused: 327 hold a table, picture, formula or footnote, 207 are reserved,
+and 204 have no text or no clear number.
+
+**Live check on 24 December 2026:** `legal` fetched 43 CFR 3162.7-1 with its dates. No lawyer has judged the text or its use.
+
+To use one of these, see [import federal regulations](../servers/legal/docs/PUBLIC_DATA.md).
+
 ## Hazards and incidents
 
 Used by the Risk Analyst. The Drilling Engineer, Infrastructure Planner and Legal Analyst can use them later. Read on

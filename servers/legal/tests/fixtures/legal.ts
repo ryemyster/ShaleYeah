@@ -21,6 +21,31 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
+/** One regulation in the form that `import-regulations` writes. The text is synthetic. */
+export const REGULATIONS = {
+	version: "0.1.0",
+	documents: [
+		{
+			documentRef: { id: "cfr.43.9999.1-1", revision: "2025-10-01" },
+			title: "43 CFR 9999.1-1: Synthetic rule.",
+			sourceKind: "primary-law",
+			sourceUri: "https://example.invalid/cfr/9999.1-1.xml",
+			sections: [
+				{
+					sectionId: "9999.1-1",
+					text: "(a) A synthetic operator shall keep a synthetic record.",
+					jurisdictionIds: ["jurisdiction.elsewhere"],
+					territoryIds: ["territory.elsewhere"],
+					activityIds: ["activity.elsewhere"],
+					effectiveFrom: "2017-01-18",
+					effectiveUntilExclusive: null,
+					sourceStatus: "operator-reviewed",
+				},
+			],
+		},
+	],
+};
+
 export function legalFixture() {
 	const { matter, corpus, policy: scopePolicy, proposal, quotes } = structuredClone(frozen);
 	const texts = new Map<string, string>([
@@ -127,6 +152,11 @@ export function legalFixture() {
 		quotes,
 		texts,
 		bind,
+		/** The operator also supplies a second file of documents, with federal regulations. */
+		addRegulations(value: unknown = REGULATIONS) {
+			texts.set("regulations", JSON.stringify(value));
+			bind();
+		},
 		fetched,
 		fetchSource,
 		revoke: (id = "evidence.corpus") => revoked.add(id),
