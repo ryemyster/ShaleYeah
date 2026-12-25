@@ -110,6 +110,10 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 
 Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your legal reviewer has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#903](https://github.com/ryemyster/ShaleYeah/issues/903)). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
+### Let a policy approve routine memos
+
+By default, a person approves every memo. You can write a policy that approves routine ones, with a daily maximum and a stop switch: [approval policies](../../servers/legal/docs/AUTONOMY.md). A memo that asks the reviewer something always waits for a person. With `LEGAL_ANALYST_POLICY_SAVES=enabled`, the Legal Analyst records an approved one without a pause in the chat. Legal clearance, signing, filing, waiving, settling and approving a contract always stay with people.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:

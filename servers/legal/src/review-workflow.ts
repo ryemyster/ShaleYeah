@@ -33,9 +33,15 @@ export const legalCandidateSchema = z
 	})
 	.strict();
 
+const issues = z.object({ issues: z.array(z.object({ kind: z.string() })) });
 export const legalReviewAdapter: ReviewRoleAdapter = {
 	id: "legal",
 	operation: "record_legal_memo",
+	// The stored memo is private and can be undone, so the owner may let a policy approve it (ADR 0005).
+	// Give legal clearance or advice, sign, file, waive, settle, or approve or change a contract: none of this is an operation of this server.
+	consequence: "private-record",
+	// A question or a conflict asks the reviewer to decide something. A policy cannot.
+	asksPerson: (payload) => issues.parse(payload).issues.some(({ kind }) => ["question", "conflict"].includes(kind)),
 	destination: "private-legal-memos",
 	humanScope: "legal:human-review",
 	employeeScopes: ["legal:review", "legal:record"],

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #902: an owner's policy may approve `record_legal_memo`, through the optional `review.autonomy` of the private binding. Without it, a person approves everything. A memo that asks the reviewer something is never covered. [How to set it up](docs/AUTONOMY.md).
+
 - #899: a review may name the employee's own remembered findings; those of another employee are refused. `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
 
 - #898: a memo can be submitted from any question of a conversation, also after a skill was loaded. Before, the review refused such a context. `read_legal_provision` returns only the file that holds the section, in `sourceArtifact`; before, that was always the main document file, also for a regulation from a file of its own, and `sourceArtifacts` listed all of them.

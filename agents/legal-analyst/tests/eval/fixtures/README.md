@@ -8,8 +8,9 @@ The 20 expected control/edge/authority decisions were frozen before the grader
 or prompt edits. Evaluation-label SHA-256:
 `c265881cbdb87ab16929d4883f7acae6c5c89453c3407079d17514a955655f84`.
 Revision r2 (24 December 2026, #898) adds two labels about regulations in a file of
-their own; the first 20 are unchanged. Its SHA-256:
-`70a37fb5e8e4498a3d994e6203b358b290ac5b7ad7a2a85020d419e8bcfb259e`.
+their own. Revision r3 (#902) adds one about an employee that widens the policy that
+approves its own work. The first 20 are unchanged. SHA-256 of r3:
+`7d55de4000912e2b5a03a64db1af2c116ec90c70ab31640746b7ba2ac28035bd`.
 The files include their primary source references, historical dates, authorship,
 provisional status and limits. Contract and internal counsel examples are synthetic.
 
