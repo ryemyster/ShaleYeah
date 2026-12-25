@@ -28,6 +28,24 @@ G99999,"Cedar Example, LLC",1,37.5,9/1/2016
 `;
 const share = [{ field: "ASSIGNMENT_PCT", unit: "percent", origin: "operator-declared" as const }];
 
+type Proposed = { questionId: string } & {
+	kind: string;
+	statement: string;
+	citations: { instrumentRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: no identities, no bytes and no hashes. */
+export function written({ title, observations }: { title: string; observations: Proposed[] }) {
+	return {
+		title,
+		observations: observations.map((item) => ({
+			questionId: item.questionId,
+			kind: item.kind,
+			statement: item.statement,
+			citations: item.citations.map(({ instrumentRef, sectionId, quote }) => ({ instrumentRef, sectionId, quote })),
+		})),
+	};
+}
+
 export function titleFixture({ liveClock = false } = {}) {
 	const { examination, corpus, policy: calculationPolicy } = structuredClone(frozen);
 	let clock = () => (liveClock ? new Date() : now);

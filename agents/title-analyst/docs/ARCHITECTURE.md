@@ -1,8 +1,10 @@
 # Title Analyst architecture
 
-Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and proposes cited observations. `ConfiguredModel` owns the explicit Gemini/Anthropic adapter and request budget. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and proposes cited observations. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-`app/title_mcp.py` maps typed role arguments through the installed stateless MCP client. `app/context_runtime.py` binds all three permitted source identities, verified canonical work and pending review references into this employee's private catalog. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/review_supervision.py` maps fixed review/status/record operations through the shared supervisor.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/title_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner.
+
+The model writes a title, statements and quoted words. The backend finds the quotes, computes their positions and hashes, and does every calculation.
 
 The independent Title backend owns exact arithmetic, original-text citations and durable consequential state. An enrolled qualified human inspects the exact packet and installed qualification before private recording. Model confirmation does not approve work. Changed/revoked sources invalidate continuation; retained context cannot grant title clearance, filing, transfer, lease acceptance or capital authority.
 

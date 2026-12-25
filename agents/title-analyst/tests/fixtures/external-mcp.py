@@ -19,11 +19,17 @@ server = MCPServer("independent-title-fixture")
 
 @server.tool(structured_output=True)
 def draft_title_packet(
-    taskRef: dict[str, Any], proposal: dict[str, Any], revision: str, ctx: Context
+    taskRef: dict[str, Any],
+    title: str,
+    observations: list[dict[str, Any]],
+    revision: str,
+    ctx: Context,
 ) -> dict[str, Any]:
     assert ctx.headers.get("authorization") == "Bearer " + token
     assert taskRef == {"id": "task.title", "revision": "r1"}
-    assert proposal == settings["proposal"] and revision == "r1"
+    assert {"title": title, "observations": observations} == settings[
+        "written"
+    ] and revision == "r1"
     return {
         "success": True,
         "analysis": {

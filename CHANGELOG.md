@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Title Analyst on your own model (#886):** it runs on any qualified model of seven families, with keys from a secret manager. It writes statements and quoted words; the `title` server finds each quote and computes everything else.
+
 - **Federal regulations for the Legal Analyst (#895):** a command fetches sections of the Code of Federal Regulations live, word for word from the official edition, with the dates on which they changed. A section supports a requirement only after somebody has checked that it applies.
 
 - **Public ownership records for the Title Analyst (#885):** a command fetches an agency's list of owners live, for example of an offshore lease from the Bureau of Ocean Energy Management. It is shown next to the instruments, and never changes a share or clears a title.

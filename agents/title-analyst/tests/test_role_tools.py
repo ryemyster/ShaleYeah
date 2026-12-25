@@ -1,187 +1,199 @@
-import copy
 import json
 
 import pytest
-from shaleyeah_mcp import MCPClientConfig, MCPClientError
+from shaleyeah_mcp import MCPClientConfig
+
+from app import title_mcp
+
+QUOTE = {
+    "instrument_id": "instrument.one",
+    "instrument_revision": "r2",
+    "section_id": "part",
+    "quote": "Café 🛢 LLC",
+}
+ITEM = {
+    "question_id": "question.one",
+    "kind": "question",
+    "statement": "Who signed for the seller?",
+    "quotes": [QUOTE, {**QUOTE, "quote": "one half", "occurrence": 1}],
+}
+PLACE = {"instrumentRef": {"id": "instrument.one", "revision": "r2"}, "sectionId": "part"}
+WRITTEN = {
+    "questionId": "question.one",
+    "kind": "question",
+    "statement": "Who signed for the seller?",
+    "citations": [
+        {**PLACE, "quote": "Café 🛢 LLC"},
+        {**PLACE, "quote": "one half", "occurrence": 1},
+    ],
+}
+TASK = {"taskRef": {"id": "task.title", "revision": "r1"}}
 
 
-async def no_credential():
-    raise AssertionError("Mapping tests must not resolve credentials")
+async def credential():
+    raise AssertionError("Mocked role mapping must not resolve credentials")
+
+
+BACKEND = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+
+
+@pytest.fixture
+def calls(monkeypatch):
+    """Every call to the server, which answers each one with success."""
+    made = []
+
+    async def client(config, name, arguments, **kwargs):
+        made.append((name, arguments))
+        payload = {"success": True, "analysis": {"titleClearance": False}}
+        text = [{"type": "text", "text": json.dumps(payload)}]
+        return {"isError": False, "structuredContent": payload, "content": text}
+
+    monkeypatch.setattr(title_mcp, "call_tool", client)
+    return made
 
 
 @pytest.mark.asyncio
-async def test_role_tools_preserve_task_document_provision_and_review_bindings(monkeypatch):
-    from app import title_mcp as role
-
-    calls = []
-
-    async def client(config, name, arguments, **kwargs):
-        calls.append((name, arguments))
-        return {
-            "isError": False,
-            "structuredContent": {"success": True, "analysis": {"titleClearance": False}},
-            "content": [{"type": "text", "text": "duplicate encoding"}],
-        }
-
-    monkeypatch.setattr(role, "call_tool", client)
-    tools = role.TitleAnalystTools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=no_credential)
-    )
-    await tools.read_title_inputs("task.title", "r1")
+async def test_role_tools_preserve_task_instrument_and_review_references(calls):
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    result = await tools.read_title_inputs("task.title", "r1")
+    assert result["structuredContent"]["analysis"]["titleClearance"] is False
+    assert "content" not in result, "the same packet a second time, as text"
     await tools.read_title_source("source.corpus", "r2", 20, 100)
-    await tools.read_title_instrument(
-        "task.title", "r1", "instrument.contract", "r2", "transfer", 0, 6
+    await tools.read_title_instrument("task.title", "r1", "instrument.one", "r2", "part", 0, 6)
+    for view in (
+        tools.examine_ownership,
+        tools.trace_chain_of_title,
+        tools.check_burdens,
+        tools.analyze_lease,
+    ):
+        await view("task.title", "r1")
+    await tools.draft_title_packet(
+        "task.title", "r1", {"title": "Proposed packet", "observations": [ITEM]}, "r3"
     )
-    result = await tools.cite_title_instrument(
-        "task.title", "r1", "instrument.contract", "r2", "transfer", "Café 🛢 LLC"
-    )
-    assert "content" not in result
-    await tools.get_context_source_metadata("source.corpus", "r2", "export")
-    selected = [
-        {"instrumentRef": {"id": "instrument.contract", "revision": "r2"}, "sectionId": "transfer"}
-    ]
-    await tools.examine_ownership("task.title", "r1")
-    await tools.trace_chain_of_title("task.title", "r1")
-    await tools.check_burdens("task.title", "r1")
-    await tools.analyze_lease("task.title", "r1")
-    proposal = {"version": "0.1.0", "title": "Proposed memo", "observations": []}
-    await tools.draft_title_packet("task.title", "r1", json.dumps(proposal), "r3")
-    await tools.prepare_title_review('{"work":{}}')
     await tools.title_review_status("review.title")
-    await tools.record_title_packet("review.title", "a" * 64, "grant.title")
+    await tools.title_review_status()
+    await tools.record_title_packet("review.title", "b" * 64, "grant.title")
     assert [name for name, _ in calls] == [
         "read_title_inputs",
         "read_title_source",
         "read_title_instrument",
-        "cite_title_instrument",
-        "get_context_source_metadata",
         "examine_ownership",
         "trace_chain_of_title",
         "check_burdens",
         "analyze_lease",
         "draft_title_packet",
-        "prepare_title_review",
-        "title_review_status",
+        "get_review_status",
+        "get_review_status",
         "record_title_packet",
     ]
-    assert calls[2][1] == {
-        "taskRef": {"id": "task.title", "revision": "r1"},
-        **selected[0],
-        "offset": 0,
-        "maxChars": 6,
+    assert calls[1][1] == {
+        "sourceRef": {"id": "source.corpus", "revision": "r2"},
+        "offset": 20,
+        "maxChars": 100,
     }
-    assert calls[3][1] == {
-        "taskRef": {"id": "task.title", "revision": "r1"},
-        **selected[0],
-        "quote": "Café 🛢 LLC",
-    }
-    assert calls[9][1] == {
-        "taskRef": {"id": "task.title", "revision": "r1"},
-        "proposal": proposal,
+    assert calls[2][1] == {**TASK, **PLACE, "offset": 0, "maxChars": 6}
+    assert calls[-4][1] == {
+        **TASK,
+        "title": "Proposed packet",
+        "observations": [WRITTEN],
         "revision": "r3",
     }
-    assert "riskProfile" not in json.dumps(calls)
+    assert calls[-1][1] == {
+        "reviewId": "review.title",
+        "packetDigest": "b" * 64,
+        "grantId": "grant.title",
+    }
 
 
 @pytest.mark.asyncio
-async def test_current_cited_work_is_verified_before_host_context_is_retained(monkeypatch):
-    from app import title_mcp as role
+async def test_a_finding_that_does_not_fit_is_explained_before_the_server_is_asked(calls):
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    wrong = {**ITEM, "kind": "verdict", "quotes": [{"quote": "one half"}]}
+    for tool in (tools.draft_title_packet, tools.prepare_title_review):
+        refused = await tool(
+            "task.title", "r1", {"title": "Proposed", "observations": [ITEM, wrong]}
+        )
+        answer = refused["structuredContent"]
+        assert answer["success"] is False and answer["blocker"] == {"code": "invalid_arguments"}
+        assert (
+            "observations.1.kind" in answer["error"]
+            and "observations.1.quotes.0.instrument_id" in answer["error"]
+        )
+    assert calls == []
 
-    work = {
-        "scope": {"taskId": "task.title"},
-        "taskRevision": "r1",
-        "artifact": {"revision": "r1"},
-        "findings": [{"value": 0}],
-    }
-    title = {
-        "version": "0.1.0",
-        "title": "Proposed memo",
-        "observations": [],
-        "titleClearance": False,
-    }
-    retained, calls = [], []
+
+@pytest.mark.asyncio
+async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(monkeypatch):
+    work = {"artifact": {"id": "work.title", "revision": "r2"}}
+    draft = {"work": work, "title": {"titleClearance": False}, "sourceArtifacts": []}
+    manifest = {"kind": "context-manifest", "scope": {"employeeId": "employee.title"}}
+    receipt = {"reviewId": "review.title", "state": "awaiting-review"}
+    recorded, calls = [], []
 
     class Hooks:
-        async def review_context(self, actual):
-            retained.append(actual)
-            return {"host": "context"}
+        async def review_context(self, actual_work):
+            assert actual_work == work
+            return manifest
 
-        async def record_review(self, receipt):
-            retained.append(receipt)
+        async def record_review(self, actual):
+            recorded.append(actual)
 
-    async def client(config, name, args, **kwargs):
-        calls.append((name, args))
-        if name == "draft_title_packet":
-            return {
-                "structuredContent": {"success": True, "analysis": {"work": work, "title": title}}
-            }
-        assert name == "prepare_title_review" and args["candidate"]["context"] == {
-            "host": "context"
-        }
-        return {"structuredContent": {"success": True, "analysis": {"state": "awaiting-review"}}}
+    async def client(config, name, arguments, **kwargs):
+        calls.append((name, arguments))
+        analysis = draft if name == "draft_title_packet" else receipt
+        return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(role, "call_tool", client)
-    tools = role.TitleAnalystTools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=no_credential),
-        context_hooks=Hooks(),
+    monkeypatch.setattr(title_mcp, "call_tool", client)
+    tools = title_mcp.TitleAnalystTools(BACKEND, context_hooks=Hooks())
+    await tools.prepare_title_review(
+        "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}, "r2", "a" * 64
     )
-    candidate = {"work": work, "title": title, "evaluations": []}
-    for mutate in [
-        lambda value: value["work"]["findings"][0].update(value=False),
-        lambda value: value["title"].update(titleClearance=True),
-    ]:
-        forged = copy.deepcopy(candidate)
-        mutate(forged)
-        with pytest.raises(MCPClientError) as caught:
-            await tools.prepare_title_review(json.dumps(forged))
-        assert caught.value.code == "source_fidelity_mismatch"
-        assert not retained
-    await tools.prepare_title_review(json.dumps(candidate))
-    assert retained == [work, {"state": "awaiting-review"}]
-    assert calls[-2][1]["proposal"] == {
-        key: title[key] for key in ("version", "title", "observations")
-    }
+    (_, drafted), (_, submitted) = calls
+    assert drafted == {**TASK, "title": "Proposed", "observations": [WRITTEN], "revision": "r2"}
+    assert submitted["expectedHead"] == "a" * 64
+    candidate = submitted["candidate"]
+    assert candidate["work"] == work and candidate["title"] == draft["title"]
+    assert candidate["context"] == manifest
+    assert candidate["evaluations"][0]["id"] == "eval.title-analyst"
+    assert recorded == [receipt]
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("text", ['{"work":{},"work":{}}', '{"work":NaN}', "[]", '{"work":1e309}'])
-async def test_invalid_review_json_never_dispatches(monkeypatch, text):
-    from app import title_mcp as role
+async def test_a_blocked_draft_is_not_submitted(monkeypatch):
+    calls = []
 
-    async def forbidden(*args, **kwargs):
-        raise AssertionError("Invalid JSON must not dispatch")
+    async def client(config, name, arguments, **kwargs):
+        calls.append(name)
+        work = {"status": "blocked", "blockers": [{"code": "missing_input"}]}
+        analysis = {"work": work, "title": {}}
+        return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(role, "call_tool", forbidden)
-    tools = role.TitleAnalystTools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=no_credential)
+    monkeypatch.setattr(title_mcp, "call_tool", client)
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    refused = await tools.prepare_title_review(
+        "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}
     )
-    with pytest.raises(MCPClientError):
-        await tools.prepare_title_review(text)
+    assert refused["structuredContent"]["blocker"]["code"] == "work_blocked"
+    assert calls == ["draft_title_packet"]
 
 
 @pytest.mark.asyncio
-async def test_shared_review_supervisor_translates_only_fixed_title_operations():
+async def test_an_approved_packet_is_recorded_once_through_the_shared_supervisor():
     from app.review_supervision import ReviewSupervisor
 
     calls = []
 
     async def client(config, name, args):
         calls.append(name)
-        value = (
-            {
-                "reviewId": "review.title",
-                "state": "approved",
-                "packetDigest": "a" * 64,
-                "grantId": "grant.title",
-            }
-            if name == "title_review_status"
-            else {"stored": True}
-        )
+        approved = {
+            "reviewId": "review.title",
+            "state": "approved",
+            "packetDigest": "a" * 64,
+            "grantId": "grant.title",
+        }
+        value = approved if name == "get_review_status" else {"stored": True}
         return {"structuredContent": {"success": True, "analysis": value}}
 
-    supervisor = ReviewSupervisor(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=no_credential),
-        client=client,
-    )
+    supervisor = ReviewSupervisor(BACKEND, client=client)
     assert (await supervisor.resume("review.title"))["state"] == "completed"
-    assert calls == ["title_review_status", "record_title_packet"]
+    assert calls == ["get_review_status", "record_title_packet"]
