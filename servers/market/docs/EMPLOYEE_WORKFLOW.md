@@ -73,8 +73,8 @@ remain operator scenarios, without commercial authority.
 
 ## Prepare, inspect and decide
 
-The employee submits a proposed title, summary, evidence-series IDs, scenario IDs
-and limitations. The backend calculates the canonical draft. Preparation verifies
+The employee writes a title, a summary and limitations. The backend takes the series and
+the scenarios from the mandate and calculates the canonical draft. Preparation verifies
 it again against current sources and binds the host's exact context manifest,
 evaluations and private `record_market_scenarios` action.
 
@@ -82,11 +82,13 @@ The operator uses the separate CLI, from this package or its installed archive:
 
 ```sh
 MARKET_CONFIG_FILE=/absolute/private/market.json node examples/review.mjs inspect REVIEW_ID /absolute/private/NEW-packet.json
-MARKET_CONFIG_FILE=/absolute/private/market.json node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.json
+MARKET_CONFIG_FILE=/absolute/private/market.json node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
+MARKET_CONFIG_FILE=/absolute/private/market.json node examples/review.mjs outcomes /absolute/private/NEW-outcomes.json
 ```
 
-`reason.json` contains a bounded `reason` string. `reject` and `approve` use the
-same command shape. Inspection creates a new private file without printing source
+`reason.txt` holds your reason as plain text. `reject` and `approve` use the
+same command shape. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is
+optional; the scorecards use it. `outcomes` lists the decisions for them. Inspection creates a new private file without printing source
 text. Review enrollment is separate from the employee subject and attests the
 operator's commercial review role. A human can change assumptions by supplying new
 source bytes/revisions, creating a revised draft and reviewing that revision.

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #909: `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
 - #908: a packet can be submitted from any question of a conversation, also after a skill was loaded. The review uses the SDK's shared workflow. A context may name the employee's own remembered findings; those of another employee are refused.
 
 - #908: the comparison with a regional average says how far the region is from the benchmark (`regionMinusBenchmark`) and how far the operator is from the region (`operatorMinusRegion`). Before, it had one number called `differential`, and a model in a rehearsal took it for the other one.

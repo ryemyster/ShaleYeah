@@ -397,6 +397,7 @@ Started on 25 December 2026.
 | [#907](https://github.com/ryemyster/ShaleYeah/issues/907) | A service for chat clients and applications | [Talk to it](../agents/market-analyst/README.md#talk-to-it) |
 | [#1002](https://github.com/ryemyster/ShaleYeah/issues/1002) | MCP servers that the owner attaches | [Give it more tools](../agents/market-analyst/README.md#give-it-more-tools) |
 | [#908](https://github.com/ryemyster/ShaleYeah/issues/908) | Three skills, and answers in plain language | [What it knows how to do](../agents/market-analyst/README.md#what-it-knows-how-to-do) |
+| [#909](https://github.com/ryemyster/ShaleYeah/issues/909) | Memory of approved packets, off by default | [Let it remember](../agents/market-analyst/README.md#let-it-remember-approved-packets) |
 
 ### Later MVP work
 
