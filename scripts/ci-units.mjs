@@ -1,32 +1,40 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-/** Role, employee package, tool server and CI job. */
-const definitions = [
-  ['geologist', 'geologist', 'geowiz', 'reference'],
-  ['reporter', 'reporter-agent', 'reporter', 'reporter'],
-  ['economist', 'economist', 'econobot', 'economist'],
-  ['qa', 'quality-assurance', 'qa-server', 'qa-observed-qualification'],
-  ['reservoir', 'reservoir-engineer', 'curve-smith', 'reservoir'],
-  ['risk', 'risk-analyst', 'risk-analysis', 'risk'],
-  ['legal', 'legal-analyst', 'legal', 'legal'],
-  ['market', 'market-analyst', 'market', 'market'],
-  ['title', 'title-analyst', 'title', 'title'],
-  ['drilling', 'drilling-engineer', 'drilling', 'drilling'],
-  ['development', 'development-planner', 'development', 'development'],
-  ['research', 'research-analyst', 'research', 'research'],
-  ['infrastructure', 'infrastructure-planner', 'infrastructure', 'infrastructure'],
-  ['investment', 'investment-chair', 'decision', 'investment'],
-];
+/** Every agent has one row here: its packages, its CI job, and whether a change also runs it end to end. */
+export const AGENT_LIST = 'scripts/ci-agents.json';
+/** The job of `reference-qualification.yml` that runs once for each selected agent without a job of its own. */
+const SHARED_JOB = 'agent';
+const name = (value) => typeof value === 'string' && /^[a-z][a-z-]*$/.test(value);
 
-export const EMPLOYEE_UNITS = Object.freeze(definitions.map(([unit, agent, server, job]) => Object.freeze({
-  unit, agentDir: `agents/${agent}`, serverDir: `servers/${server}`, job,
-  workflow: unit === 'qa' ? '.github/workflows/ci.yml' : '.github/workflows/reference-qualification.yml',
-  shapeGuard: `agents/${agent}/tests/${['reporter', 'economist', 'qa'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
-  serverPackage: `@shaleyeah/server-${unit === 'qa' ? 'qa' : server}`,
-  ownerScript: ['reporter', 'qa'].includes(unit) ? 'test:coverage' : 'test',
-  ownsFullSuite: unit !== 'geologist',
-})));
+/** The rows of the list. A mistake in it stops the CI, because an agent could be left out without a sign. */
+export function parseAgents(text) {
+  const rows = JSON.parse(text);
+  const valid = Array.isArray(rows) && rows.length > 0 && new Set(rows.map((row) => row?.unit)).size === rows.length && rows.every((row) =>
+    [row.unit, row.agent, row.server].every(name) && /^[A-Z][A-Za-z ]*$/.test(row.name) && typeof row.endToEnd === 'boolean' &&
+    (row.job === undefined ? /^[A-Z]+$/.test(row.prefix) && typeof row.containers === 'boolean' : name(row.job) && row.job !== SHARED_JOB));
+  if (!valid) throw new Error('invalid_agent_list');
+  return rows;
+}
+
+export const EMPLOYEE_UNITS = Object.freeze(parseAgents(readFileSync(new URL('./ci-agents.json', import.meta.url), 'utf8')).map((row) => {
+  const { unit, agent, server, job = SHARED_JOB } = row;
+  return Object.freeze({
+    unit, agentDir: `agents/${agent}`, serverDir: `servers/${server}`, job, endToEnd: row.endToEnd,
+    /** What the shared job needs to know, or null for an agent with its own job. */
+    shared: job === SHARED_JOB ? Object.freeze({ unit, name: row.name, agent, server, prefix: row.prefix, containers: row.containers }) : null,
+    workflow: unit === 'qa' ? '.github/workflows/ci.yml' : '.github/workflows/reference-qualification.yml',
+    shapeGuard: `agents/${agent}/tests/${['reporter', 'economist', 'qa'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
+    serverPackage: `@shaleyeah/server-${unit === 'qa' ? 'qa' : server}`,
+    ownerScript: ['reporter', 'qa'].includes(unit) ? 'test:coverage' : 'test',
+    ownsFullSuite: unit !== 'geologist',
+  });
+}));
+
+/** The lines of an agent's job, with its own values where the shared job has placeholders. */
+export function jobOf(workflowText, { job, shared }) {
+  return jobBody(workflowText, job).replace(/\$\{\{ matrix\.([a-z]+) \}\}/gi, (placeholder, key) => shared && key in shared ? String(shared[key]) : placeholder);
+}
 
 function fail(reason) { throw new Error(reason); }
 function read(root, relative) {
@@ -75,7 +83,7 @@ export function loadUnitInventory(repoRoot) {
     const manifest = json(read(repoRoot, `${unit.serverDir}/package.json`), `invalid_server_manifest:${unit.unit}`);
     if (manifest.name !== unit.serverPackage || typeof manifest.scripts?.test !== 'string' || !manifest.scripts.test.trim())
       fail(`invalid_server_manifest:${unit.unit}`);
-    const body = jobBody(read(repoRoot, unit.workflow).toString('utf8'), unit.job);
+    const body = jobOf(read(repoRoot, unit.workflow).toString('utf8'), unit);
     const roleSteps = steps(body);
     if (!roleSteps.some((step) => directory(step, unit.agentDir) && /\buv run\b[^\n]*\bpytest tests(?:\s|$)/.test(step)))
       fail(`incomplete_native_test_scope:${unit.unit}`);

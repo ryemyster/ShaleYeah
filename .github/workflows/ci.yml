@@ -32,6 +32,7 @@ jobs:
     outputs:
       checks: ${{ steps.plan.outputs.checks }}
       e2e: ${{ steps.plan.outputs.e2e }}
+      agents: ${{ steps.plan.outputs.agents }}
       tested: ${{ steps.plan.outputs.tested }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -59,6 +60,7 @@ jobs:
     with:
       checks: ${{ needs.impact.outputs.checks }}
       e2e: ${{ needs.impact.outputs.e2e }}
+      agents: ${{ needs.impact.outputs.agents }}
   qa-observed-qualification:
     name: QA observed result qualification
     needs: impact

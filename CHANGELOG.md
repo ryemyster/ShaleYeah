@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **One shared CI job for the agents (#1052):** eleven copies are gone. An agent is one row in `scripts/ci-agents.json`, and changing that row checks only this agent. Files that a full run already tested are not tested again under a new commit. CodeQL runs on version 4, because version 3 is deprecated and the old copy had a security problem.
+
 - **CI prepares its tools faster and cannot hang (#1214):** uv no longer reads every file in `node_modules`, and no longer fills the repository's cache with copies that nobody can use. CodeQL no longer installs packages that it does not read. Every job has a time limit. A release starts once, from its tag, and no longer repeats the suites that its role jobs ran. `docs/ci.md` shows where the time goes and how much memory each step needs.
 
 - **Documents of the Market Analyst match its code (#1122):** the role's pages and the shared ones describe its service, skills, published prices, memory and policies.
