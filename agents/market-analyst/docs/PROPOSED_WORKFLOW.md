@@ -1,5 +1,9 @@
 # Market Analyst: proposed topology and workflow
 
+**Built since this was written:** the [service](../README.md#talk-to-it) for conversations (#907), attached
+tools (#1002), memory (#909), lessons (#911) and the owner's [policies](../../../servers/market/docs/AUTONOMY.md) (#912).
+Still proposed: autonomous runs (#828), handoffs between employees and the Chief of Staff.
+
 Status: **design proposal**, grounded in the current package and backend. The
 flow diagrams organize existing boundaries and mark where further quality checks
 belong. They do not implement a new runtime, a deployed judge or fleet routing.
@@ -46,7 +50,7 @@ and the specialist remains usable directly. This reactive path is proposed
 behavior, not a delivered event subscription or orchestration service.
 
 Autonomous work does not automatically approve its own result. Human review is
-the current default. Future #831 may allow an installed owner-authored policy to
+the default. An installed owner-authored policy may
 approve a configured exact action after required checks; policy miss, kill switch
 or unresolved blockers routes to a human. The employee and Chief of Staff cannot
 create that authority. Binding-action limits remain subject to the reviewed ADR.
@@ -75,11 +79,9 @@ cross-employee or cross-customer access.
 
 The paired **Market MCP** remains the default role backend. The target
 also lets this employee attach multiple qualified existing MCP servers and select
-their namespaced tools through owner configuration. This is a confirmed gap:
-today the factory has a fixed tool list and a compatible endpoint replacement
-path. The [shared attachment proposal](../../../docs/proposed-mcp-tools.md)
+their namespaced tools through owner configuration, which is [built](../README.md#give-it-more-tools). The [shared attachment proposal](../../../docs/proposed-mcp-tools.md)
 defines the common loader, credentials, discovery, allowed tools, qualification,
-revocation and authority behavior; this role adopts it through [#1002](https://github.com/ryemyster/ShaleYeah/issues/1002).
+revocation and authority behavior; this role adopted it through [#1002](https://github.com/ryemyster/ShaleYeah/issues/1002).
 
 The same tool-binding revision applies to conversational, autonomous and delegated
 runs. Compatible additions should need configuration rather than edits to this
