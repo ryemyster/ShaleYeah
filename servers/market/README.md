@@ -26,9 +26,9 @@ The default transport is standard input/output (stdio). Without `MARKET_CONFIG_F
 | `draft_market_scenario` | Adds the employee's interpretation, and returns the canonical unreviewed work |
 | `prepare_review` | Stores one exact revision for the human reviewer |
 | `get_review_status` | Shows where a review stands |
-| `record_market_scenarios` | Records the exact packet that a human approved, once |
+| `record_market_scenarios` | Records the exact approved packet, once |
 
-No tool can approve. Recording gives no authority to trade, sign, bid or commit capital.
+No tool can approve. The commercial owner decides with a command, or writes a [policy](docs/AUTONOMY.md) for routine packets. Recording gives no authority to trade, sign, bid or commit capital.
 
 ## Host configuration
 
@@ -46,6 +46,7 @@ HTTP needs explicit identity, scope and audit configuration from the [shared SDK
 
 - [Task, sources and review](docs/EMPLOYEE_WORKFLOW.md)
 - [Import published prices](docs/PUBLIC_DATA.md)
+- [Let a policy approve routine packets](docs/AUTONOMY.md)
 - [Architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md), [local tests](docs/LOCAL_TESTING.md) and [development](docs/DEVELOPMENT.md)
 
 Human reviewers own source rights and commercial suitability. The price and approval fixtures are fictional. They are no professional acceptance and no claim of a production deployment.

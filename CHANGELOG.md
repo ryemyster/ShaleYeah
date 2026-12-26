@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Documents of the Market Analyst match its code (#1122):** the role's pages and the shared ones describe its service, skills, published prices, memory and policies.
+
 - **Market Analyst cleaned up (#1085):** its own copies of the package, container and evaluation scripts are gone, with a second copy of a source record and settings that did nothing. A checklist for the first real use is written.
 
 - **Approval policies for the Market Analyst (#912):** the owner can let routine private packets be recorded without a person, with limits, a daily maximum, a stop switch and an undo. Off by default. A price deck, a trade, a contract and a bid always need a person.
