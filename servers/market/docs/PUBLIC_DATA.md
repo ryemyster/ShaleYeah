@@ -51,7 +51,7 @@ EIA's [route browser](https://www.eia.gov/opendata/browser/) has the names for t
 | Setting of the mandate | What it does |
 | --- | --- |
 | `benchmarkSeriesId` | The benchmark, from your own file or from an import |
-| `regionalSeriesId` | Shows the regional average and its differential beside the operator's. A month that is not published yet stays a gap, and blocks nothing |
+| `regionalSeriesId` | Shows the regional average, and how far it is from the benchmark (`regionMinusBenchmark`) and from the operator's price (`operatorMinusRegion`). A month that is not published yet stays a gap, and blocks nothing |
 | `heatContentSeriesId` | Converts gas prices in USD/Mcf that have no heat content of their own. The location has to be the same as the location of the price |
 
 **Take the heat content of your own gas statement if you have one.** EIA's figure is for gas that consumers receive. Gas at a wellhead can hold much more or less energy, and the price per MMBtu changes with it. If the published figure was used, the packet says so.

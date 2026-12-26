@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "market-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "c7c0e44fe4b18e863c7a83429c4f690ea22cfa0cc27c684d6ec60835f1ffa32c"
+    },
+    "price-comparison": {
+      "version": "1.0.0",
+      "sha256": "3a69ba15a7e9763ce4e7fe68d344fc9db6133bb2fccb0c9e75acf1558c513e65"
+    },
+    "scenario-review": {
+      "version": "1.0.0",
+      "sha256": "704b2b11d4c552e35c6817e4adbdb11017ba28e55730cf2bd67c34b68b32df6d"
+    }
+  }
+}

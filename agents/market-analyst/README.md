@@ -79,6 +79,18 @@ You can attach MCP servers that you already run, for example one with your sales
 
 Attached tools can only read. The Market Analyst names the server as the origin of what it returns. It never uses it as a price, a differential, a heat content or a scenario, or in place of Market's calculation. To use such data as evidence, [add it to the task as a source](../../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files).
 
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `price-comparison` | What the operator was paid beside a benchmark or a regional average, and why a price is missing |
+| `scenario-review` | The operator's future price scenarios, beside the prices of the past |
+| `market-review-preparation` | Writing a packet and submitting it to the commercial owner |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
+
 ## Workflow and tools
 
 | Tool | Purpose |
@@ -91,8 +103,8 @@ Attached tools can only read. The Market Analyst names the server as the origin 
 | `market_review_status` | Read current review state after revision or restart |
 | `record_market_scenarios` | Record only the exact currently qualified, human-approved private packet |
 
-The successful final response contains exactly `work` and `market`, copied from
-the latest successful draft. An inaccessible input produces an explicit deferral.
+The employee answers in plain language, and says which input is missing. Only an evaluation
+asks for the work as JSON, with exactly `work` and `market` from the latest draft.
 Native tool confirmation cannot grant human approval. A changed source, task,
 permission or reviewed assumption invalidates earlier continuation.
 

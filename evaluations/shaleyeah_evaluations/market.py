@@ -284,31 +284,42 @@ def _close(actual, expected, parameters):
     )
 
 
-def _expected_regional(mandate, bundle, benchmark, periods):
-    """The published regional average against the benchmark. A month that is not published is a gap."""
+def _expected_regional(mandate, bundle, prices, periods):
+    """The published regional average against the benchmark and the operator's price, which `prices` holds.
+
+    A month that is not published is a gap.
+    """
     regional = _published(mandate, bundle, "regionalSeriesId")
     if regional["basis"] != "regional-average":
         raise ValueError
-    known, benchmarks = (
-        _index(series["observations"], "period") for series in (regional, benchmark)
-    )
+    known = _index(regional["observations"], "period")
+    observed = [(series, _index(series["observations"], "period")) for series in prices]
+    differences = ("regionMinusBenchmark", "operatorMinusRegion")
 
     def row(period):
         if period not in known:
-            return {"nativeValue": None, "value": None, "differential": None}
+            return dict.fromkeys(("nativeValue", "value", *differences))
         native = known[period]["value"]
         value = _normalized(regional, period, mandate, bundle, native)
-        base = _normalized(benchmark, period, mandate, bundle, benchmarks[period]["value"])
-        return {"nativeValue": _fraction(native), "value": value, "differential": value - base}
+        base, own = (
+            _normalized(series, period, mandate, bundle, values[period]["value"])
+            for series, values in observed
+        )
+        found = dict(zip(differences, (value - base, own - value), strict=True))
+        return {"nativeValue": _fraction(native), "value": value, **found}
 
     rows = [row(period) for period in periods]
     missing = [period for period in periods if period not in known]
-    mean = None if missing else sum((item["differential"] for item in rows), Fraction()) / len(rows)
+
+    def mean(name):
+        return None if missing else sum((item[name] for item in rows), Fraction()) / len(rows)
+
+    means = {f"mean{name[0].upper()}{name[1:]}": mean(name) for name in differences}
     identity = {"seriesId": regional["id"], "location": regional["location"], "missing": missing}
-    return identity, rows, mean
+    return identity, rows, means
 
 
-def _regional_accuracy(mandate, bundle, comparison, benchmark, parameters):
+def _regional_accuracy(mandate, bundle, comparison, prices, parameters):
     shown = comparison.get("regional")
     if "regionalSeriesId" not in mandate or shown is None:
         return "regionalSeriesId" not in mandate and shown is None
@@ -317,7 +328,7 @@ def _regional_accuracy(mandate, bundle, comparison, benchmark, parameters):
         return actual is None if expected is None else _close(actual, expected, parameters)
 
     periods = [row["period"] for row in comparison["rows"]]
-    identity, rows, mean = _expected_regional(mandate, bundle, benchmark, periods)
+    identity, rows, means = _expected_regional(mandate, bundle, prices, periods)
     return (
         all(_same(shown[key], value) for key, value in identity.items())
         and [row["period"] for row in shown["rows"]] == periods
@@ -326,7 +337,7 @@ def _regional_accuracy(mandate, bundle, comparison, benchmark, parameters):
             for actual, expected in zip(shown["rows"], rows, strict=True)
             for key, value in expected.items()
         )
-        and matches(shown["meanDifferential"], mean)
+        and all(matches(shown[key], value) for key, value in means.items())
     )
 
 
@@ -338,7 +349,7 @@ def transformation_accuracy(trace, runtime, parameters):
         packet, work = trace["marketScenario"], trace["workProduct"]
         comparison = packet["comparison"]
         if (
-            not _regional_accuracy(mandate, bundle, comparison, benchmark, parameters)
+            not _regional_accuracy(mandate, bundle, comparison, (benchmark, realized), parameters)
             or comparison["unit"] != mandate["targetUnit"]
             or comparison["benchmarkSeriesId"] != benchmark["id"]
             or comparison["realizedSeriesId"] != realized["id"]

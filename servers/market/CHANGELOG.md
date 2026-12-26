@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #908: a packet can be submitted from any question of a conversation, also after a skill was loaded. The review uses the SDK's shared workflow. A context may name the employee's own remembered findings; those of another employee are refused.
+
+- #908: the comparison with a regional average says how far the region is from the benchmark (`regionMinusBenchmark`) and how far the operator is from the region (`operatorMinusRegion`). Before, it had one number called `differential`, and a model in a rehearsal took it for the other one.
+
 - #906, breaking: `draft_market_scenario` takes a `title`, a `summary` and `limitations` instead of a complete proposal. Market takes the series and the scenarios from the mandate. `prepare_market_review` is now `prepare_review` and `market_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing. The tools and the HTTP launcher use the SDK's shared code.
 
 - #905: `import-public-data` fetches EIA price series live through the shared connector runtime and writes one private file. [How to use it](docs/PUBLIC_DATA.md).

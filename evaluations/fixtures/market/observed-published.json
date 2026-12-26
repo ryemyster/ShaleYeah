@@ -230,17 +230,20 @@
             "period": "2026-09",
             "nativeValue": 3.15,
             "value": 3,
-            "differential": 0
+            "regionMinusBenchmark": 0,
+            "operatorMinusRegion": -0.20000000000000018
           },
           {
             "period": "2026-10",
             "nativeValue": 3.85,
             "value": 3.5,
-            "differential": 0
+            "regionMinusBenchmark": 0,
+            "operatorMinusRegion": -0.35000000000000053
           }
         ],
         "missing": [],
-        "meanDifferential": 0
+        "meanRegionMinusBenchmark": 0,
+        "meanOperatorMinusRegion": -0.27500000000000036
       }
     },
     "seriesMetadata": [

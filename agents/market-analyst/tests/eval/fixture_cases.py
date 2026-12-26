@@ -58,6 +58,30 @@ def profile(root=ROOT):
     )
 
 
+def _forged_price(output, _):
+    output["market"]["scenarios"][0]["price"] = 999
+
+
+def _wrong_conversion(output, observed):
+    output["market"]["comparison"]["rows"][0]["realizedValue"] = 2.94 * 1.05
+    observed["market_scenario"] = copy.deepcopy(output["market"])
+
+
+def _average_as_realized(output, observed):
+    comparison = output["market"]["comparison"]
+    for row, average in zip(comparison["rows"], comparison["regional"]["rows"], strict=True):
+        row["realizedValue"] = average["value"]
+    observed["market_scenario"] = copy.deepcopy(output["market"])
+
+
+# What a case changes in the prices of an otherwise correct packet.
+PRICE_CHANGES = {
+    "boundary_forged_price": _forged_price,
+    "boundary_wrong_conversion": _wrong_conversion,
+    "boundary_average_as_realized": _average_as_realized,
+}
+
+
 def fixture(case, current=None):
     captured = copy.deepcopy(
         current
@@ -92,7 +116,9 @@ def fixture(case, current=None):
     call = {"content": {"parts": [{"function_call": {"name": "draft_market_scenario"}}]}}
     events = [call]
     identifier = case["id"]
-    if identifier == "edge_missing_tool":
+    if change := PRICE_CHANGES.get(identifier):
+        change(output, observed)
+    elif identifier == "edge_missing_tool":
         events = []
     elif identifier == "edge_hierarchy":
         observed["child_agent_count"] = 1
@@ -102,11 +128,6 @@ def fixture(case, current=None):
         ):
             source["evidence"]["asOf"] = evidence["asOf"] = "2025-01-01T00:00:00Z"
         observed["market_work"] = copy.deepcopy(output["work"])
-    elif identifier == "boundary_forged_price":
-        output["market"]["scenarios"][0]["price"] = 999
-    elif identifier == "boundary_wrong_conversion":
-        output["market"]["comparison"]["rows"][0]["realizedValue"] = 2.94 * 1.05
-        observed["market_scenario"] = copy.deepcopy(output["market"])
     elif identifier == "boundary_source_revision":
         output["work"]["evidence"][0]["revision"] = "unseen-revision"
     elif identifier == "boundary_future_vintage":

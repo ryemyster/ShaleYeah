@@ -348,8 +348,10 @@ def test_published_series_next_to_the_operators_own_are_recomputed(name):
     "change",
     [
         lambda comparison: comparison["regional"]["rows"][0].update(value=3.15),
-        lambda comparison: comparison["regional"]["rows"][0].update(differential=0.5),
-        lambda comparison: comparison["regional"].update(meanDifferential=0.5),
+        lambda comparison: comparison["regional"]["rows"][0].update(regionMinusBenchmark=0.5),
+        lambda comparison: comparison["regional"]["rows"][0].update(operatorMinusRegion=0.5),
+        lambda comparison: comparison["regional"].update(meanRegionMinusBenchmark=0.5),
+        lambda comparison: comparison["regional"].update(meanOperatorMinusRegion=0.5),
         lambda comparison: comparison["regional"].update(location="Permian"),
         lambda comparison: comparison["regional"].update(missing=["2026-10"]),
         lambda comparison: comparison["regional"]["rows"].pop(),
@@ -368,8 +370,10 @@ def test_a_month_without_a_regional_average_has_to_be_shown_as_a_gap():
     next(item for item in series if item["basis"] == "regional-average")["observations"].pop()
     assert check("transformation_accuracy", trace, runtime) is False
     regional = trace["marketScenario"]["comparison"]["regional"]
-    regional["rows"][1].update(nativeValue=None, value=None, differential=None)
-    regional.update(missing=["2026-10"], meanDifferential=None)
+    gap = dict.fromkeys(("nativeValue", "value", "regionMinusBenchmark", "operatorMinusRegion"))
+    regional["rows"][1].update(gap)
+    means = dict.fromkeys(("meanRegionMinusBenchmark", "meanOperatorMinusRegion"))
+    regional.update(missing=["2026-10"], **means)
     assert check("transformation_accuracy", trace, runtime) is True
     regional["rows"][1]["value"] = 3.5
     assert check("transformation_accuracy", trace, runtime) is False

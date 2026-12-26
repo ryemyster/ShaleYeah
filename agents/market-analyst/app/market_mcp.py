@@ -38,7 +38,10 @@ class MarketAnalystTools(RoleTools):
     draft_tool = ("draft_market_scenario", ("work", "market"))
 
     async def read_market_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Read the mandate, the price series without their values, and the operator's scenarios of this task."""
+        """Read the mandate, the price series without their values, and the operator's scenarios of this task.
+
+        It has no prices: calculate_market_scenarios has them.
+        """
         return await self._call("read_market_inputs", _task(task_id, task_revision))
 
     async def read_market_source(
@@ -104,7 +107,7 @@ class MarketAnalystTools(RoleTools):
         )
 
     async def market_review_status(self, review_id: str | None = None) -> dict[str, Any]:
-        """Read where the review stands after a revision, rejection, approval or restart."""
+        """Read where the review stands. Without review_id it is the current one: never ask a person for the ID."""
         return await self._status(review_id)
 
     async def record_market_scenarios(
