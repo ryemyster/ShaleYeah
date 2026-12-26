@@ -4,7 +4,6 @@
  * minute ago then decides whether the CI passes (#1219). By hand: node scripts/locked-npm.mjs DIRECTORY [ARCHIVE...],
  * in the package whose locked versions count. */
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -62,7 +61,10 @@ export async function installLocked({ run, lockedBy, directory, archives = [], d
   };
   const trees = [await list('--prod'), ...(development ? [await list('--dev')] : [])];
   const file = path.join(directory, 'package.json');
-  const manifest = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : { private: true };
+  const manifest = JSON.parse(await readFile(file, 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return '{ "private": true }';
+  }));
   await writeFile(file, `${JSON.stringify(lockedManifest(manifest, overridesIn(...trees)), null, '\t')}\n`);
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...archives], directory);
 }

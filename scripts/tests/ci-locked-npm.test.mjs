@@ -53,6 +53,20 @@ test('an install writes the pins first, and uses the real lock file', async (t) 
   assert.match(await readFile(path.join(root, 'pnpm-lock.yaml'), 'utf8'), new RegExp(`\\n  eventsource-parser@${overrides['eventsource-parser'].replaceAll('.', '\\.')}:`));
 });
 
+test('a folder without a manifest gets one, and an unreadable manifest is an error', async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'ci-locked-npm-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const lockedBy = path.join(root, 'contracts'), file = path.join(directory, 'package.json');
+  const run = async (command, args, cwd) => command === 'pnpm' ? execFileSync(command, args, { cwd, encoding: 'utf8' }) : '';
+  await installLocked({ run, lockedBy, directory, development: false });
+  const { overrides, ...rest } = JSON.parse(await readFile(file, 'utf8'));
+  assert.deepEqual(rest, { private: true });
+  assert.ok(overrides.ajv);
+  await writeFile(file, '{broken');
+  await assert.rejects(installLocked({ run, lockedBy, directory, development: false }), SyntaxError);
+  assert.equal(await readFile(file, 'utf8'), '{broken');
+});
+
 test('no isolation check installs from npm without the lock file', () => {
   const files = execFileSync('git', ['ls-files', 'scripts/*.mjs', 'servers/*/scripts/*', 'contracts/scripts/*', 'connectors/scripts/*', 'sdk/scripts/*', 'evaluations/scripts/*'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   const offenders = files.filter((file) => file !== 'scripts/locked-npm.mjs').filter((file) => {
