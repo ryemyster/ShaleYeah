@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1002: owners can attach their own MCP servers (`MARKET_ANALYST_TOOLS_CONFIG_FILE`). Their tools can only read, and never supply a price, a differential, a heat content or a scenario.
+
 - #907: `python -m app.service` serves the Market Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
 
 - #906: run on any qualified model of seven families, with keys from the credential resolver (`MARKET_ANALYST_CREDENTIAL_CONFIG_FILE`, `MARKET_MCP_ACCESS_TOKEN_REF`). The agent, its context and its tools use the shared builder and runtime.

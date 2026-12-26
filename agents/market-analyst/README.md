@@ -73,6 +73,12 @@ One service with one event file serves the one task that the file names. Run ano
 
 `agents-cli run` starts the plain agent, which forgets everything when it stops. A host with its own identity and policy services opens `MarketAnalystRuntime` with its own `ContextCatalog`. See [integration](docs/INTEGRATION.md).
 
+### Give it more tools
+
+You can attach MCP servers that you already run, for example one with your sales contracts, and use their tools next to those of Market. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `MARKET_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Market Analyst names the server as the origin of what it returns. It never uses it as a price, a differential, a heat content or a scenario, or in place of Market's calculation. To use such data as evidence, [add it to the task as a source](../../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files).
+
 ## Workflow and tools
 
 | Tool | Purpose |
