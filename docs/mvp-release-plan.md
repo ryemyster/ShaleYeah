@@ -395,6 +395,7 @@ Started on 25 December 2026.
 | [#905](https://github.com/ryemyster/ShaleYeah/issues/905) | Published prices and heat contents from EIA. The two older tools that read past the shared checks are gone | [Import published prices](../servers/market/docs/PUBLIC_DATA.md) |
 | [#906](https://github.com/ryemyster/ShaleYeah/issues/906) | Any qualified model, with managed keys. The employee writes words, and the server calculates every price | [Choose your model](../agents/market-analyst/README.md#choose-your-model) |
 | [#907](https://github.com/ryemyster/ShaleYeah/issues/907) | A service for chat clients and applications | [Talk to it](../agents/market-analyst/README.md#talk-to-it) |
+| [#1002](https://github.com/ryemyster/ShaleYeah/issues/1002) | MCP servers that the owner attaches | [Give it more tools](../agents/market-analyst/README.md#give-it-more-tools) |
 
 ### Later MVP work
 

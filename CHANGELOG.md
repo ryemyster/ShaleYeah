@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Your own tools for the Market Analyst (#1002):** attach an MCP server that you already run, such as your sales contracts. Its tools can only read, and never supply a price or a scenario.
+
 - **Talk to the Market Analyst (#907):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
 
 - **Market Analyst on your own model (#906):** it runs on any qualified model of seven families, with keys from a secret manager. It writes a title, a summary and limitations; the `market` server calculates every price. **Breaking for other clients of Market:** two review tools have the names that all servers use, and a draft takes words only.
