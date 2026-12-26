@@ -66,6 +66,17 @@ step. A runner has 16 GB and four processor cores.
 | Longest job of a role that runs end to end on changes | 1,252 s | 510 s |
 | Highest memory in any job | 2.7 GB | 2.8 GB |
 
+**A pull request for one agent** has its result after about 8 minutes, where it was about 16. Three real runs of
+[#1218](https://github.com/ryemyster/ShaleYeah/pull/1218), each with a change to one agent only, started no other
+agent's job:
+
+| Agent | Start to end | Runner time |
+| --- | --- | --- |
+| Economist ([51998678094](https://github.com/ryemyster/ShaleYeah/actions/runs/51998678094)) | 388 s | 11.8 min |
+| Market Analyst ([51996501273](https://github.com/ryemyster/ShaleYeah/actions/runs/51996501273)) | 485 s | 14.6 min |
+| Title Analyst ([51997524628](https://github.com/ryemyster/ShaleYeah/actions/runs/51997524628)) | 530 s | 13.9 min |
+| Before: Market Analyst, 25 December ([51891004439](https://github.com/ryemyster/ShaleYeah/actions/runs/51891004439)) | 1,001 s | 18.3 min |
+
 ### After #1214, #1052 and #1210
 
 Run [51990793171](https://github.com/ryemyster/ShaleYeah/actions/runs/51990793171). The quick checks and the end-to-end run
