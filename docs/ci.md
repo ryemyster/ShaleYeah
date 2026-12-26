@@ -22,6 +22,9 @@ another role without a sign until the weekly run or that role's next change.
 by hand: `gh workflow run ci.yml --ref develop`. The weekly run is in `weekly.yml`. GitHub starts
 it from the copy on `main`, so a change to that file counts after the next merge there.
 
+**A release** starts once, from its `v*` tag. It runs every role job of `reference-qualification.yml` end to end, then
+only the suites that none of them ran: the shared packages, all of Geowiz, and the QA server.
+
 **Known vulnerabilities:** the weekly run also checks every locked library of `develop`, npm and Python,
 development tools included. Run the same check with `bash scripts/audit-libraries.sh`. To update a
 Python library everywhere, change its version where a `pyproject.toml` names it, then run
@@ -49,6 +52,44 @@ accepts only a run that included every role. If GitHub gives no clear answer, th
 
 GitHub requires `PR checks`, `Geologist and Geowiz qualification`, CodeQL and secret detection before
 a merge. A job that the change cannot affect is skipped, and GitHub counts that as passed.
+
+## Where the time goes
+
+Measured on 26 December 2026, before #1214, #1052 and #1210 changed anything, in one full run
+([51972361098](https://github.com/ryemyster/ShaleYeah/actions/runs/51972361098)). Memory is the highest
+use of the whole runner during the step. A runner has 16 GB and four processor cores.
+
+| Role | Whole job | Python checks | Server tests | Grading | Isolation | Containers |
+| --- | --- | --- | --- | --- | --- | --- |
+| Quality Assurance | 413 s | 14 s, 1.6 GB | 30 s, 2.5 GB | – | 102 s, 2.3 GB | 227 s, 2.3 GB |
+| Geologist | 471 s | 181 s, 2.1 GB | 15 s, 2.0 GB | – | 126 s, 1.8 GB | 117 s, 1.5 GB |
+| Reporter | 516 s | 20 s, 1.9 GB | 47 s, 2.2 GB | – | 264 s, 2.1 GB | 157 s, 1.5 GB |
+| Economist | 1143 s | 64 s, 2.1 GB | 213 s, 1.9 GB | 16 s, 1.4 GB | 587 s, 1.4 GB | 232 s, 1.4 GB |
+| Reservoir Engineer | 924 s | 58 s, 1.9 GB | 157 s, 1.9 GB | 14 s, 1.6 GB | 462 s, 1.5 GB | 200 s, 1.4 GB |
+| Risk Analyst | 647 s | 38 s, 2.1 GB | 112 s, 2.1 GB | 13 s, 1.8 GB | 319 s, 1.8 GB | 142 s, 1.5 GB |
+| Legal Analyst | 856 s | 52 s, 2.1 GB | 155 s, 1.9 GB | 13 s, 1.8 GB | 433 s, 1.6 GB | 172 s, 1.5 GB |
+| Market Analyst | 693 s | 58 s, 1.8 GB | 113 s, 1.9 GB | 11 s, 1.9 GB | 336 s, 1.7 GB | 145 s, 1.5 GB |
+| Title Analyst | 1252 s | 93 s, 2.1 GB | 232 s, 1.8 GB | 16 s, 1.4 GB | 659 s, 1.5 GB | 224 s, 1.4 GB |
+| Drilling Engineer | 792 s | 76 s, 1.8 GB | 164 s, 2.0 GB | 15 s, 1.4 GB | 508 s, 1.5 GB | – |
+| Development Planner | 1501 s | 210 s, 1.9 GB | 292 s, 1.6 GB | 15 s, 1.4 GB | 951 s, 1.5 GB | – |
+| Research Analyst | 364 s | 23 s, 1.9 GB | 76 s, 1.9 GB | 12 s, 1.8 GB | 229 s, 1.8 GB | – |
+| Infrastructure Planner | 761 s | 82 s, 2.0 GB | 152 s, 1.9 GB | 12 s, 1.6 GB | 483 s, 1.5 GB | – |
+| Investment Chair | 944 s | 110 s, 1.9 GB | 192 s, 1.9 GB | 15 s, 1.5 GB | 597 s, 1.6 GB | – |
+
+The workspace job took 169 s with a peak of 2.7 GB. Its uv setup took 32 s of that.
+
+The full run took 191 minutes of runner time and 26 minutes from start to end. The slow steps use about one of
+the four cores and never more than 2.7 GB, so a lack of memory does not limit them.
+
+Runners differ: the same Market tests took 113 s in this run and 165 s in
+[another](https://github.com/ryemyster/ShaleYeah/actions/runs/51891004439). Compare several runs before
+you call a change faster.
+
+**Tools and caches.** npm packages come from a cache that `develop` fills. uv has no cache: a pull request could only
+fill one for itself, and the packages download in seconds.
+
+**Time limits.** Every job has one, well above its longest run. The first job may take 70 minutes, because it waits up to
+an hour for an earlier run of the same files. The tests fail if a job has no limit.
 
 ## Maintainability gate
 
