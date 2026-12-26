@@ -1,6 +1,6 @@
-"""What the Market Analyst keeps from its reviews: memory (#909).
+"""What the Market Analyst keeps from its reviews: memory and scorecards (#909, #910).
 
-Usage: improvement-step.py SETTINGS_FILE. The packets come from the real Market.
+Usage: improvement-step.py SETTINGS_FILE. The packets and outcomes come from the real Market.
 The reviewer's part runs through the same commands that a person types. Only the model is scripted.
 """
 
@@ -12,7 +12,7 @@ import os
 import sys
 from pathlib import Path
 
-from shaleyeah_employee import memory
+from shaleyeah_employee import memory, scorecards
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
 from shaleyeah_employee.service.launcher import load_service
@@ -96,24 +96,42 @@ async def later_task(settings, reviewer, name, question, **changes):
     finally:
         await service.close()
         remembered.close()
-    return json.dumps(model.requests[0])
+    return json.dumps(model.requests[0]), root / "service-state/service/runs.jsonl"
 
 
 async def approved_work(settings, reviewer):
     code, kept = reviewer.memory("remember", settings["approved"])
     assert code == 0, "the reviewer can keep the approved packet"
     question = "Which future commercial assumptions did the earlier approved packet use?"
-    seen = await later_task(settings, reviewer, "same-asset", question)
+    seen, runs = await later_task(settings, reviewer, "same-asset", question)
     assert kept["id"] in seen and "future commercial assumptions" in seen
-    other = await later_task(
+    other, _ = await later_task(
         settings, reviewer, "other-asset", question, scope={"assetId": "asset-other"}
     )
     assert kept["id"] not in other, "a finding stays with its asset"
-    withdrawn = await later_task(settings, reviewer, "withdrawn", question, usagePolicies=[])
+    withdrawn, _ = await later_task(settings, reviewer, "withdrawn", question, usagePolicies=[])
     assert kept["id"] not in withdrawn, "without the right to the source, the finding is not used"
 
+    store = Path(settings["root"]) / "scores"
+    base = ("--store", store, "--customer", settings["scope"]["customerId"])
+    code, _ = command(
+        scorecards, *base, "record", "--reviews", settings["outcomes"], "--runs", runs
+    )
+    assert code == 0
+    code, shown = command(
+        scorecards,
+        *base,
+        "gate",
+        "--policy",
+        settings["scorecardPolicy"],
+        "--employee",
+        settings["scope"]["employeeId"],
+    )
+    assert "insufficient_evidence" in json.dumps(shown), (code, shown)
+    code, scores = command(scorecards, *base, "show", "--policy", settings["scorecardPolicy"])
+    assert code == 0 and "approvalRate" in json.dumps(scores), "the first decision is counted"
     assert reviewer.memory("forget", kept["id"])[0] == 0
-    gone = await later_task(settings, reviewer, "forgotten", question)
+    gone, _ = await later_task(settings, reviewer, "forgotten", question)
     assert kept["id"] not in gone
     return {"remembered": kept["id"]}
 
