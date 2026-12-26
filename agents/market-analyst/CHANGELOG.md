@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #912: with `MARKET_ANALYST_POLICY_SAVES=enabled`, a packet that the owner's policy approved is recorded without a pause in the chat. Off by default. A new evaluation case covers an employee that tries to widen its own policy.
+
 - #911: propose a lesson when the commercial owner gives the same correction on two tasks. It counts only after the owner approves it. It uses the settings of the memory, and is off without them.
 
 - #910: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.

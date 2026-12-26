@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "skills": {
     "market-review-preparation": {
-      "version": "1.0.0",
-      "sha256": "c7c0e44fe4b18e863c7a83429c4f690ea22cfa0cc27c684d6ec60835f1ffa32c"
+      "version": "1.1.0",
+      "sha256": "0abd0492e3ae6cf5d88544993e5a33e43150c5f9c00535a1714ba2c7a1a37007"
     },
     "price-comparison": {
       "version": "1.0.0",

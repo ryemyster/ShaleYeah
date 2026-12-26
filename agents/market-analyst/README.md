@@ -109,6 +109,10 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 
 Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your commercial owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#913](https://github.com/ryemyster/ShaleYeah/issues/913)). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
+### Let a policy approve routine packets
+
+By default, a person approves every packet. You can write a policy that approves routine ones, with limits, a daily maximum and a stop switch: [approval policies](../../servers/market/docs/AUTONOMY.md). With `MARKET_ANALYST_POLICY_SAVES=enabled`, the Market Analyst records an approved one without a pause in the chat. A policy approves no price deck: using the prices, trading, signing and bidding always stay with people.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:

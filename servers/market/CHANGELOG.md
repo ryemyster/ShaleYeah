@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #912: an owner's policy can approve routine private packets, with limits on prices and differentials. It is off by default, and it approves no price deck. [How to set it up](docs/AUTONOMY.md).
+
 - #909: `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
 
 - #908: a packet can be submitted from any question of a conversation, also after a skill was loaded. The review uses the SDK's shared workflow. A context may name the employee's own remembered findings; those of another employee are refused.

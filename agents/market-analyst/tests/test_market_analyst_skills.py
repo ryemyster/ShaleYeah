@@ -38,7 +38,7 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
         "Never make up a price or a reason for a difference",
         "never fill a gap from what you remember of the market",
         "Never trade, hedge, sign, bid, commit capital or approve a price deck",
-        "only the enrolled commercial owner can, and only in the review system",
+        "only the enrolled commercial owner can, or a policy that the owner set, and only",
         "is a blocker: say which one and why",
     ):
         assert rule in INSTRUCTION

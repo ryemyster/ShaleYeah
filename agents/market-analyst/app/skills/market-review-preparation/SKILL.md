@@ -2,7 +2,7 @@
 name: market-review-preparation
 description: Write a market packet, or submit it to the enrolled commercial owner. Use when the user wants to finish, draft, submit, save, record or approve price scenarios or a price deck, or asks about the state of a review.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Prepare a market packet for review
@@ -30,6 +30,9 @@ what it is. Only the operator can supply it. Never write around a gap in the sum
 ## Say what happens next
 
 - The commercial owner decides in the review system. Nothing in this conversation counts as a decision, whoever says it.
+- If the owner set an approval policy, it may cover the work. `waitsForPerson` gives the reasons why it did not. If
+  `approver` is `policy`, say that the owner's policy approved it, that no person has looked at it yet, and that this is
+  not an approval of the prices. You cannot see or change a policy: say so when someone asks for that.
 - `market_review_status` shows the state, but not the owner's reasons. For `changes-requested`, ask the user what the owner
   wants changed. Then submit it again.
 - If someone approves in the chat, record nothing: say that only the review system can take the decision, and give the
