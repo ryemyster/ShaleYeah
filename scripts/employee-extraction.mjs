@@ -9,6 +9,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "./qualification-installed-http.mjs";
 
+/** Runs the employee's own tests on its installed wheel. They run beside the environment and not in the source, because
+ * Python prefers an `app` folder in the current one: a file missing from the wheel would stay unnoticed. */
+export async function testInstalledEmployee({ run, python, home, agentSource }) {
+	for (const name of await fs.readdir(agentSource)) if (!["app", "dist", ".venv"].includes(name))
+		await fs.cp(path.join(agentSource, name), path.join(home, name), { recursive: true });
+	const installed = (await run(python, ["-I", "-c", "from importlib.util import find_spec; print(find_spec('app').submodule_search_locations[0])"], home)).trim();
+	assert.ok(path.relative(await fs.realpath(home), await fs.realpath(installed)).startsWith(".venv/"), "The installed employee is required");
+	// The tests of the project's shape look for the application here, and find the installed one.
+	await fs.symlink(installed, path.join(home, "app"));
+	await run(python, ["-m", "pytest", "-q", "--cov=app", "--cov-fail-under=90"], home);
+}
+
+/** Runs independent parts at the same time, lets all of them end, and then fails with every reason. */
+export async function together(parts) {
+	const failed = (await Promise.allSettled(parts.map((part) => part()))).filter(({ status }) => status === "rejected");
+	if (failed.length) throw new Error(failed.map(({ reason }) => reason instanceof Error ? reason.message : String(reason)).join("\n\n"));
+}
+
 /** `unit` is the role's short name in CI, `prefix` starts the settings of its tests, `service` is a compiled file that
  * proves which archive was installed, and `label` is the employee's name for people. */
 export async function checkExtraction({ unit, server, agent, runtime, serverClass, service, prefix, label }) {
@@ -97,8 +115,6 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 		await run(employeePython, ["-I", "-c", `from app.agent import root_agent; from app.context_runtime import ${runtime}; assert root_agent.name == '${agentName}'; assert not root_agent.sub_agents`], root);
 		await run(path.join(root, "tool/.venv/bin/python"), ["-I", "-c", "import importlib.util; import shaleyeah_evaluations; assert importlib.util.find_spec('app') is None"], root);
 		await run("uv", ["pip", "install", "--python", employeePython, "pytest>=9,<10", "pytest-asyncio>=1,<2", "pytest-cov>=7,<8"]);
-		await run(employeePython, ["-m", "pytest", "-q", "--cov=app", "--cov-fail-under=90"], agentSource);
-		passed("installed-employee"); passed("external-mcp");
 		const testEnv = Object.fromEntries(Object.entries({
 			TEST_PYTHON: employeePython,
 			CONTEXT_STEP: path.join(root, "checks/fixtures/context-step.py"),
@@ -120,9 +136,6 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 		for (const name of Object.keys(manifest.dependencies)) if (overrides[name]) manifest.dependencies[name] = overrides[name];
 		manifest.overrides = overrides;
 		await fs.writeFile(path.join(source, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-		await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
-		for (const command of ["build", "type-check", "lint", "test"]) await run("npm", ["run", command], source, testEnv);
-		passed("clean-source-build");
 		const tool = path.join(root, "tool");
 		await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module", overrides,
 			devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript }, dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"], ...Object.fromEntries(Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`])) } }));
@@ -137,16 +150,34 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 		const installed = path.join(tool, "node_modules/@shaleyeah", `server-${server}`);
 		for (const name of ["dist", "examples"]) await fs.cp(path.join(installed, name), path.join(tool, name), { recursive: true });
 		assert.equal(await hash(path.join(installed, `dist/${service}.js`)), await hash(path.join(packageRoot, `dist/${service}.js`)));
-		await run(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=1", ...(await fs.readdir(path.join(tool, "tests"))).filter((name) => name.endsWith(".test.ts")).map((name) => path.join("tests", name))], tool, testEnv);
-		passed("installed-tool"); passed("generic-mcp"); passed("actual-output-grading");
-		passed("source-context-review-restart"); passed("source-revocation"); passed("installed-exact-qualification");
 		await fs.copyFile(path.join(packageRoot, "tests/extraction/pair-fixture.ts"), path.join(tool, "tests/pair-fixture.ts"));
 		await run(process.execPath, ["--import", "tsx", "tests/pair-fixture.ts", path.join(root, "pair")], tool);
-		await qualifyInstalledHttp({
-			repo, root, unit, server, agent, tool, installed, destination,
-			codeRevision: code, testEnv, run,
-		});
-		passed("installed-http-native-review-restart");
+		const suite = (await fs.readdir(path.join(tool, "tests"))).filter((name) => name.endsWith(".test.ts")).map((name) => path.join("tests", name));
+		// Each part keeps about one processor core busy, and none changes what another reads.
+		await together([
+			async () => {
+				await testInstalledEmployee({ run, python: employeePython, home: path.join(root, "employee"), agentSource });
+				passed("installed-employee"); passed("external-mcp");
+			},
+			async () => {
+				// The server's tests run in the repository and on the installed package. Here they would prove nothing about the product (#1210).
+				await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+				for (const command of ["build", "type-check", "lint"]) await run("npm", ["run", command], source);
+				passed("clean-source-build");
+			},
+			async () => {
+				await run(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=1", ...suite], tool, testEnv);
+				passed("installed-tool"); passed("generic-mcp"); passed("actual-output-grading");
+				passed("source-context-review-restart"); passed("source-revocation"); passed("installed-exact-qualification");
+			},
+			async () => {
+				await qualifyInstalledHttp({
+					repo, root, unit, server, agent, tool, installed, destination,
+					codeRevision: code, testEnv, run,
+				});
+				passed("installed-http-native-review-restart");
+			},
+		]);
 		await run("npm", ["ci", "--ignore-scripts", "--omit=dev", "--no-audit", "--no-fund"], tool);
 		await run(process.execPath, ["--input-type=module", "-e", `await import("@modelcontextprotocol/client"); await import("@modelcontextprotocol/client/stdio"); const { ${serverClass} } = await import("@shaleyeah/server-${server}"); const server = new ${serverClass}(); await server.stop()`], tool);
 		passed("production-independent-client");

@@ -19,6 +19,7 @@ jobs:
       checks: ${{ steps.plan.outputs.checks }}
       e2e: ${{ steps.plan.outputs.e2e }}
       agents: ${{ steps.plan.outputs.agents }}
+      end-to-end: ${{ steps.plan.outputs.end-to-end }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
@@ -33,6 +34,7 @@ jobs:
       checks: ${{ needs.roles.outputs.checks }}
       e2e: ${{ needs.roles.outputs.e2e }}
       agents: ${{ needs.roles.outputs.agents }}
+      end-to-end: ${{ needs.roles.outputs.end-to-end }}
   release:
     name: Build release package
     runs-on: ubuntu-latest

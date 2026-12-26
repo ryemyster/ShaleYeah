@@ -101,9 +101,8 @@ export function selectImpact({ eventName, branch, baseSha, headSha, changedPaths
 
 /** A workflow asks `contains(list, ',legal,')`, so every name stands between commas. */
 export const roleList = (units) => `,${units.join(',')},`;
-/** The rows of the shared job, one for each selected agent that has no job of its own. */
-export const sharedJobs = ({ checks, e2e }) => EMPLOYEE_UNITS.filter(({ unit, shared }) => shared && checks.includes(unit))
-  .map(({ unit, shared }) => ({ ...shared, e2e: e2e.includes(unit) }));
+/** The rows of a shared job, one for each selected agent that has no job of its own. */
+export const sharedJobs = (units) => EMPLOYEE_UNITS.filter(({ unit, shared }) => shared && units.includes(unit)).map(({ shared }) => shared);
 /** The names in such a list. Without a list, every role. */
 export function rolesIn(list) {
   if (!list) return UNIT_NAMES;
@@ -177,7 +176,7 @@ export function runImpact({ repoRoot = process.cwd(), env = process.env, execute
   const plan = selectImpact({ eventName, branch: eventName === 'pull_request' ? base?.ref : env.GITHUB_REF_NAME,
     baseSha: base?.sha, headSha: head?.sha, testedRun: findTestedRun({ repoRoot, env, event, execute }),
     changedPaths: sides && changedFiles(sides), listedAgent: sides && listedAgentOf(sides) });
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `checks=${roleList(plan.checks)}\ne2e=${roleList(plan.e2e)}\nagents=${JSON.stringify(sharedJobs(plan))}\ntested=${plan.testedRun !== null}\n`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `checks=${roleList(plan.checks)}\ne2e=${roleList(plan.e2e)}\nagents=${JSON.stringify(sharedJobs(plan.checks))}\nend-to-end=${JSON.stringify(sharedJobs(plan.e2e))}\ntested=${plan.testedRun !== null}\n`);
   const names = (units) => units.length === UNIT_NAMES.length ? 'all fourteen roles' : units.join(', ') || 'none';
   const summary = `Checks: ${names(plan.checks)}. End to end: ${names(plan.e2e)}. Why: ${plan.reasons.join(', ')}${plan.testedRun ? ` in run ${plan.testedRun}` : ''}.`;
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);

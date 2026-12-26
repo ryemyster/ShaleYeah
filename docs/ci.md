@@ -86,6 +86,28 @@ Runners differ: the same Market tests took 113 s in this run and 165 s in
 [another](https://github.com/ryemyster/ShaleYeah/actions/runs/51891004439). Compare several runs before
 you call a change faster.
 
+### Which test run proves what
+
+The tests of a server run in three places and not in a fourth, decided in #1210. The same faults were put into the
+Market server everywhere:
+
+| Fault | Repository | Installed package | Clean source copy |
+| --- | --- | --- | --- |
+| Broken code | found | found | found |
+| A file is missing from the package | – | found | – |
+| The code needs a file of the repository | – | found | found |
+| The test command itself needs a file of the repository | – | – | found |
+
+- **In the repository:** the current source, with its coverage limit and the traces that are graded
+- **On the installed package:** what an operator gets. The employee's tests run on its installed wheel in the same way
+- **Again over HTTP, the longest file only:** sign-in, denial, restart and a withdrawn source over a real connection
+- **In a clean copy of the source:** only install, build, types and lint. The tests would add the last row of the table, which
+  concerns whoever runs our tests and nobody who uses the product
+
+The parts of the isolation check do not need each other, so they run at the same time. Each keeps about one core busy.
+Within one server the test files still run one after the other (`--test-concurrency=1`), because slow Python starts used
+up their deadlines before (#680).
+
 **Tools and caches.** npm packages come from a cache that `develop` fills. uv has no cache: a pull request could only
 fill one for itself, and the packages download in seconds.
 

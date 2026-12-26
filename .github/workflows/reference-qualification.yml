@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       # From scripts/ci-impact.mjs: the roles to check and those that also run end to end, between commas,
-      # and the rows of the shared job as JSON. There is no default, so a caller cannot forget a role.
+      # and the rows of the two shared jobs as JSON. There is no default, so a caller cannot forget a role.
       checks:
         type: string
         required: true
@@ -12,6 +12,9 @@ on:
         type: string
         required: true
       agents:
+        type: string
+        required: true
+      end-to-end:
         type: string
         required: true
 
@@ -65,25 +68,51 @@ jobs:
           grading_tools_dir="$(uv tool dir)"
           "$grading_tools_dir/google-agents-cli/bin/python" tests/eval/grade_local_google.py --traces "$RUNNER_TEMP/${{ matrix.unit }}-cli-traces" --config tests/eval/eval_config.json --output "artifacts/grade_results/${{ github.run_id }}-${{ github.run_attempt }}"
           uv run --locked python tests/eval/verify_cli_grade.py "artifacts/grade_results/${{ github.run_id }}-${{ github.run_attempt }}"
-      - name: Source, wheel and production archive isolation
-        if: matrix.e2e
-        run: node servers/${{ matrix.server }}/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/${{ matrix.unit }}-bundle" --report "$RUNNER_TEMP/${{ matrix.unit }}-extraction.json"
-      - name: Separate non-root employee and tool containers
-        if: matrix.e2e && matrix.containers
-        run: python3 servers/${{ matrix.server }}/scripts/check-containers.py --bundle "$RUNNER_TEMP/${{ matrix.unit }}-bundle" --report "$RUNNER_TEMP/${{ matrix.unit }}-containers.json"
       - name: Publish decisions
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.unit }}-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/${{ matrix.unit }}-extraction.json
-            ${{ runner.temp }}/${{ matrix.unit }}-installed-http.json
-            ${{ runner.temp }}/${{ matrix.unit }}-containers.json
             ${{ runner.temp }}/${{ matrix.unit }}-traces
             ${{ runner.temp }}/${{ matrix.unit }}-cli-traces
             agents/${{ matrix.agent }}/artifacts/evals/${{ matrix.unit }}.json
             agents/${{ matrix.agent }}/artifacts/grade_results
+          if-no-files-found: error
+          retention-days: 14
+  agent-end-to-end:
+    # Its own job, so that a result does not wait for the quick checks and this one after the other.
+    name: ${{ matrix.name }}, end to end
+    if: inputs.end-to-end != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.end-to-end) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: ./.github/actions/install-uv
+      - run: pnpm install --frozen-lockfile
+      - name: Source, wheel and production archive isolation
+        run: node servers/${{ matrix.server }}/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/${{ matrix.unit }}-bundle" --report "$RUNNER_TEMP/${{ matrix.unit }}-extraction.json"
+      - name: Separate non-root employee and tool containers
+        if: matrix.containers
+        run: python3 servers/${{ matrix.server }}/scripts/check-containers.py --bundle "$RUNNER_TEMP/${{ matrix.unit }}-bundle" --report "$RUNNER_TEMP/${{ matrix.unit }}-containers.json"
+      - name: Publish decisions
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.unit }}-end-to-end-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/${{ matrix.unit }}-extraction.json
+            ${{ runner.temp }}/${{ matrix.unit }}-installed-http.json
+            ${{ runner.temp }}/${{ matrix.unit }}-containers.json
           if-no-files-found: error
           retention-days: 14
   reference:

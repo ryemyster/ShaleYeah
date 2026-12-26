@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
@@ -26,6 +28,13 @@ def invoke(*command, expected=0, timeout=600):
             print("\n".join((result.stdout + result.stderr).splitlines()[-30:]), file=sys.stderr)
         raise RuntimeError(f"Subprocess exited {result.returncode}; expected {expected}")
     return result.stdout
+
+
+def together(*parts):
+    """Run independent parts at the same time, and fail with the first error after all have ended."""
+    with ThreadPoolExecutor(len(parts)) as pool:
+        for part in [pool.submit(part) for part in parts]:
+            part.result()
 
 
 def owned(file, value):
@@ -54,7 +63,7 @@ def main(*, unit, server, agent, config_file, settings, save_tool, reason):
     }
     name = f"shale-{unit}-" + hashlib.sha256(str(output).encode()).hexdigest()[:12]
     home = f"/opt/{server}/tool"
-    stage, started, built = "container_runtime_unavailable", False, []
+    stage, started, built, begin = "container_runtime_unavailable", False, [], time.monotonic()
     try:
         assert os.getuid() != 0, "Qualification requires a non-root operating user"
         info = json.loads(invoke("docker", "info", "--format", "{{json .}}", timeout=30))
@@ -75,17 +84,20 @@ def main(*, unit, server, agent, config_file, settings, save_tool, reason):
         decision["codeRevision"] = manifest["codeRevision"]
         stage = "container_build_failed"
         bases = {}
-        for part, tag in (("node", "node:26-bookworm-slim"), ("python", "python:3.12-slim-bookworm")):
-            invoke("docker", "pull", tag)
+        tags = {"node": "node:26-bookworm-slim", "python": "python:3.12-slim-bookworm"}
+        together(*(partial(invoke, "docker", "pull", tag) for tag in tags.values()))
+        for part, tag in tags.items():
             bases[part] = json.loads(invoke("docker", "image", "inspect", tag))[0]["RepoDigests"][0]
             assert "@sha256:" in bases[part]
         decision["baseImages"] = bases
         repo = Path(__file__).resolve().parents[1]
-        for part, recipe in (("tool", f"servers/{server}/Dockerfile"), ("employee", f"agents/{agent}/Dockerfile")):
-            invoke("docker", "build", "--build-arg", "PYTHON_IMAGE=" + bases["python"],
-                   "--build-arg", "NODE_IMAGE=" + bases["node"], "-f", repo / recipe,
-                   "-t", name + "-" + part, bundle)
-            built.append(name + "-" + part)
+        recipes = {"tool": f"servers/{server}/Dockerfile", "employee": f"agents/{agent}/Dockerfile"}
+        built += [name + "-" + part for part in recipes]
+        together(*(partial(invoke, "docker", "build", "--build-arg", "PYTHON_IMAGE=" + bases["python"],
+                           "--build-arg", "NODE_IMAGE=" + bases["node"], "-f", repo / recipe,
+                           "-t", name + "-" + part, bundle) for part, recipe in recipes.items()))
+        print(f"Containers: images ready after {time.monotonic() - begin:.0f} s", flush=True)
+        for part in recipes:
             image = json.loads(invoke("docker", "image", "inspect", name + "-" + part))[0]
             assert image["Config"]["User"] == "10001:10001"
             decision["images"][part] = {
@@ -222,6 +234,7 @@ def main(*, unit, server, agent, config_file, settings, save_tool, reason):
                 stage = "revoked_context_guard_failed"
                 assert employee("revoked", provider + "-revoked.json")["modelContacted"] is False
                 stop()
+                print(f"Containers: {provider} journey ended after {time.monotonic() - begin:.0f} s", flush=True)
                 decision["controls"].append({"id": provider + "-native-graded-review-restart-replay-revocation", "status": "passed"})
         decision["status"] = "passed"
         return 0

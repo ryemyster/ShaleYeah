@@ -235,9 +235,9 @@ test('the command gives the workflow its lists and says why, without any text of
     return readFileSync(output, 'utf8');
   };
   const sha = { base: { sha: initial, ref: 'develop' }, head: { sha: git('rev-parse', 'HEAD') } };
-  assert.equal(run(sha), 'checks=,,\ne2e=,,\nagents=[]\ntested=false\n');
+  assert.equal(run(sha), 'checks=,,\ne2e=,,\nagents=[]\nend-to-end=[]\ntested=false\n');
   assert.equal(readFileSync(summary, 'utf8'), 'Checks: none. End to end: none. Why: documentation.\n');
-  const all = `checks=${roleList(everyone)}\ne2e=${roleList(everyone)}\nagents=${JSON.stringify(sharedJobs({ checks: everyone, e2e: everyone }))}\ntested=false\n`;
+  const all = `checks=${roleList(everyone)}\ne2e=${roleList(everyone)}\nagents=${JSON.stringify(sharedJobs(everyone))}\nend-to-end=${JSON.stringify(sharedJobs(everyone))}\ntested=false\n`;
   assert.equal(run({ ...sha, base: { ...sha.base, ref: 'main' } }), all);
   assert.equal(run(null), all, 'an unreadable event runs everything');
 

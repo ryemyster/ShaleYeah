@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1210: the isolation check runs the employee's tests on its installed wheel, and no longer repeats the server tests in the clean source copy.
+
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
 
 - #690: Source-bound deterministic specialist/mandate, price/cost/funding and portfolio reconciliation with exact original citations and protected private human review. Retire monolithic model synthesis, source-count confidence, NPV bid multipliers, arbitrary output paths and obsolete heuristic/fake-provider tests. Add independent operator-file/API, generic/external client, native provider, review, wheel/archive and production-only qualification; clean standalone builds.
