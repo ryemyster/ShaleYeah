@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
+
 - #895: read one section of the Code of Federal Regulations word for word (`cfrFormat`, `readCfrSection`), from the XML of the US Government Publishing Office. A table, picture, formula or footnote is refused, because text cannot show it in full.
 
 - #865: add `@shaleyeah/connectors/rehearsal`, a publisher's website on loopback for the tests of servers that import published files.

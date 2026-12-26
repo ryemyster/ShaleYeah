@@ -10,7 +10,7 @@ pnpm build
 pnpm --dir ../contracts pack --pack-destination "$isolation_dir/packages" --json > "$isolation_dir/contracts-pack.json"
 pnpm pack --pack-destination "$isolation_dir/packages" --json > "$isolation_dir/connectors-pack.json"
 # Install whatever versions were just packed, so a version bump needs no edit here.
-npm install --prefix "$isolation_dir/consumer" "$isolation_dir"/packages/*.tgz --ignore-scripts --no-audit --no-fund
+node ../scripts/locked-npm.mjs "$isolation_dir/consumer" "$isolation_dir"/packages/*.tgz
 cp ../contracts/fixtures/data-connectors.json "$isolation_dir/consumer/records.json"
 cp scripts/isolation-control.mjs "$isolation_dir/consumer/control.mjs"
 (

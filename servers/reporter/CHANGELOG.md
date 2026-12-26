@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
+
 - #1116: the integration guide no longer names an old SDK version.
 
 - #816: the content guard accepts a shared SDK model profile without a credential (a model server on the same machine). Checks for configured keys are unchanged.

@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { installLocked } from "../../../scripts/locked-npm.mjs";
 import {
 	failureOutput,
 	qualifyInstalledHttp,
@@ -184,7 +185,7 @@ try {
 		REPORTER_QUALIFICATION_SCRIPT: path.join(root, "checks/eval/run_fixture_evals.py"),
 		REPORTER_TEST_CODE_REVISION: code,
 	};
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+	await installLocked({ run, lockedBy: packageRoot, directory: source });
 	await run("npm", ["run", "build"], source);
 	await run("npm", ["run", "test:coverage"], source, testEnv);
 	passed("clean-source-build");
@@ -198,17 +199,12 @@ try {
 			dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
-	await run(
-		"npm",
-		[
-			"install",
-			"--ignore-scripts",
-			"--no-audit",
-			"--no-fund",
-			...Object.values(artifacts).map((file) => path.relative(tool, file)),
-		],
-		tool,
-	);
+	await installLocked({
+		run,
+		lockedBy: packageRoot,
+		directory: tool,
+		archives: Object.values(artifacts).map((file) => path.relative(tool, file)),
+	});
 	await fs.cp(path.join(source, "tests"), path.join(tool, "tests"), { recursive: true });
 	// Installed-production checks import archive code, rather than the clean-source implementation.
 	for (const [directory, prefix] of [

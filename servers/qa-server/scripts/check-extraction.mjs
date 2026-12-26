@@ -1,5 +1,6 @@
 /** Authoring-only export control; extracted units import only their own code and declared archives. */
 import assert from "node:assert/strict";
+import { installLocked } from "../../../scripts/locked-npm.mjs";
 import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -96,7 +97,7 @@ try {
 	}
 	delete manifest.scripts["test:extraction"];
 	await fs.writeFile(path.join(source, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+	await installLocked({ run, lockedBy: packageRoot, directory: source });
 	await run("npm", ["run", "build"], source);
 	await run("npm", ["run", "type-check"], source);
 	await run("npm", ["run", "lint"], source);
@@ -104,7 +105,7 @@ try {
 	passed("clean-source-build");
 	const tool = path.join(root, "tool");
 	await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module", devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript }, dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"], ...Object.fromEntries(Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`])) } }));
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], tool);
+	await installLocked({ run, lockedBy: packageRoot, directory: tool });
 	await fs.cp(path.join(source, "tests"), path.join(tool, "tests"), { recursive: true });
 	for (const [directory, prefix] of [[path.join(tool, "tests"), "../"], [path.join(tool, "tests/fixtures"), "../../"]]) {
 		for (const name of await fs.readdir(directory)) if (name.endsWith(".ts")) {
