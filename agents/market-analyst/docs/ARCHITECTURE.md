@@ -11,6 +11,7 @@ current authority, exact review state and protected recording.
 | `app/agent.py` | The role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context |
 | `app/market_mcp.py` | What the employee sends to each tool of Market. It writes words, and never a price |
 | `app/context_runtime.py` | The role on the shared runtime, which keeps permitted sources, the draft and the pending review across a restart |
+| `app/service.py` | Start the shared service host with this role |
 | `app/evaluation.py` | Parse the actual final response and grade it against trusted host observations |
 | `app/review_supervision.py` | The one operation that the shared supervisor resumes after approval |
 
