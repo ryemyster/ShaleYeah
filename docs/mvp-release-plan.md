@@ -402,6 +402,11 @@ Started on 25 December 2026.
 | [#911](https://github.com/ryemyster/ShaleYeah/issues/911) | Lessons from repeated corrections | [Let it learn](../agents/market-analyst/README.md#let-it-learn-from-corrections) |
 | [#912](https://github.com/ryemyster/ShaleYeah/issues/912) | Owner's policies for private packets | [Autonomy](../servers/market/docs/AUTONOMY.md) |
 
+Still open: a live run with a real model and a named commercial owner's judgment
+([#913](https://github.com/ryemyster/ShaleYeah/issues/913), with this [checklist](../agents/market-analyst/docs/TRIAL.md)),
+the quality issue ([#1182](https://github.com/ryemyster/ShaleYeah/issues/1182)), an import from EIA with a real key
+([#1201](https://github.com/ryemyster/ShaleYeah/issues/1201)), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional
