@@ -9,7 +9,7 @@ mkdir -p "$isolation_dir/node" "$isolation_dir/python"
 pnpm build
 npm pack --pack-destination "$isolation_dir/node" --json > "$isolation_dir/pack.json"
 uv build --out-dir "$isolation_dir/python"
-npm install --prefix "$isolation_dir/node" "$isolation_dir/node/shaleyeah-contracts-0.3.0.tgz" --ignore-scripts --no-audit --no-fund
+node ../scripts/locked-npm.mjs "$isolation_dir/node" "$isolation_dir/node/shaleyeah-contracts-0.3.0.tgz"
 uv venv "$isolation_dir/python/.venv"
 uv pip install --python "$isolation_dir/python/.venv/bin/python" "$isolation_dir/python/shaleyeah_contracts-0.3.0-py3-none-any.whl"
 cp fixtures/records.json "$isolation_dir/node/records.json"

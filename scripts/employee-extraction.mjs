@@ -7,6 +7,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { installLocked } from "./locked-npm.mjs";
 import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "./qualification-installed-http.mjs";
 
 /** Runs the employee's own tests on its installed wheel. They run beside the environment and not in the source, because
@@ -36,7 +37,7 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 	assert.ok(reportIndex >= 2 && process.argv[reportIndex + 1], "Supply --report METADATA_FILE");
 	const destination = path.resolve(process.argv[reportIndex + 1]);
 	const root = keepIndex >= 2 ? path.resolve(process.argv[keepIndex + 1]) : await fs.mkdtemp(path.join(os.tmpdir(), `${unit}-extracted-`));
-	const controls = [], artifacts = {}, overrides = {};
+	const controls = [], artifacts = {};
 	const env = standaloneTestEnvironment(Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith(`${prefix}_`) && !/^PYTHON(?:PATH|HOME)/.test(name))));
 	const passed = (id) => { controls.push({ id, status: "passed" }); console.log(`Extraction: ${id}`); };
 	const hash = async (file) => createHash("sha256").update(await fs.readFile(file)).digest("hex");
@@ -66,8 +67,6 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 			await run("pnpm", ["pack", "--pack-destination", path.join(root, "npm")], folder);
 			const manifest = JSON.parse(await fs.readFile(path.join(folder, "package.json"), "utf8"));
 			artifacts[manifest.name] = path.join(root, "npm", `${manifest.name.replace(/^@/, "").replaceAll("/", "-")}-${manifest.version}.tgz`);
-			for (const [name, spec] of Object.entries(manifest.dependencies ?? {})) if (!spec.startsWith("workspace:"))
-				overrides[name] = JSON.parse(await fs.readFile(path.join(folder, "node_modules", name, "package.json"), "utf8")).version;
 		}
 		const archive = artifacts[`@shaleyeah/server-${server}`], entries = (await run("tar", ["-tzf", archive])).trim().split("\n");
 		for (const entry of entries) assert.ok(/^package\/(?:(?:package.json|LICENSE|README.md)$|(?:dist|examples|docs)\/)/.test(entry), `Unexpected archive entry ${entry}`);
@@ -131,15 +130,11 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 			await fs.copyFile(artifacts[name], path.join(source, "vendor", path.basename(artifacts[name])));
 			manifest.dependencies[name] = `file:vendor/${path.basename(artifacts[name])}`;
 		}
-		for (const name of Object.keys(manifest.devDependencies))
-			manifest.devDependencies[name] = JSON.parse(await fs.readFile(path.join(packageRoot, "node_modules", name, "package.json"), "utf8")).version;
-		for (const name of Object.keys(manifest.dependencies)) if (overrides[name]) manifest.dependencies[name] = overrides[name];
-		manifest.overrides = overrides;
 		await fs.writeFile(path.join(source, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
 		const tool = path.join(root, "tool");
-		await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module", overrides,
+		await fs.writeFile(path.join(tool, "package.json"), JSON.stringify({ private: true, type: "module",
 			devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript }, dependencies: { "@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"], ...Object.fromEntries(Object.entries(artifacts).map(([name, file]) => [name, `file:${path.relative(tool, file)}`])) } }));
-		await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], tool);
+		await installLocked({ run, lockedBy: packageRoot, directory: tool });
 		await fs.cp(path.join(source, "tests"), path.join(tool, "tests"), { recursive: true });
 		for (const [directory, up] of [[path.join(tool, "tests"), "../"], [path.join(tool, "tests/fixtures"), "../../"]]) {
 			for (const name of await fs.readdir(directory)) if (name.endsWith(".ts")) {
@@ -161,7 +156,7 @@ export async function checkExtraction({ unit, server, agent, runtime, serverClas
 			},
 			async () => {
 				// The server's tests run in the repository and on the installed package. Here they would prove nothing about the product (#1210).
-				await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+				await installLocked({ run, lockedBy: packageRoot, directory: source });
 				for (const command of ["build", "type-check", "lint"]) await run("npm", ["run", command], source);
 				passed("clean-source-build");
 			},

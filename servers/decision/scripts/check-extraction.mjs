@@ -1,6 +1,7 @@
 /** Authoring control: exported units use only their own source and declared archives. */
 import assert from "node:assert/strict";
 import { testInstalledEmployee } from "../../../scripts/employee-extraction.mjs";
+import { installLocked } from "../../../scripts/locked-npm.mjs";
 import { failureOutput, qualifyInstalledHttp, standaloneTestEnvironment } from "../../../scripts/qualification-installed-http.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,8 +21,7 @@ const root =
 		? path.resolve(process.argv[keepIndex + 1])
 		: await fs.mkdtemp(path.join(os.tmpdir(), "investment-extracted-"));
 const controls = [],
-	artifacts = {},
-	overrides = {};
+	artifacts = {};
 const env = standaloneTestEnvironment(Object.fromEntries(
 	Object.entries(process.env).filter(([name]) => !/^(DECISION_|INVESTMENT_CHAIR_|PYTHONPATH|PYTHONHOME)/.test(name)),
 ));
@@ -75,11 +75,6 @@ try {
 			"npm",
 			`${manifest.name.replace(/^@/, "").replaceAll("/", "-")}-${manifest.version}.tgz`,
 		);
-		for (const [name, spec] of Object.entries(manifest.dependencies ?? {}))
-			if (!spec.startsWith("workspace:"))
-				overrides[name] = JSON.parse(
-					await fs.readFile(path.join(folder, "node_modules", name, "package.json"), "utf8"),
-				).version;
 	}
 	const archive = artifacts["@shaleyeah/server-decision"],
 		entries = (await run("tar", ["-tzf", archive])).trim().split("\n");
@@ -222,16 +217,9 @@ try {
 		await fs.copyFile(artifacts[name], path.join(source, "vendor", path.basename(artifacts[name])));
 		manifest.dependencies[name] = `file:vendor/${path.basename(artifacts[name])}`;
 	}
-	for (const name of Object.keys(manifest.devDependencies))
-		manifest.devDependencies[name] = JSON.parse(
-			await fs.readFile(path.join(packageRoot, "node_modules", name, "package.json"), "utf8"),
-		).version;
-	for (const name of Object.keys(manifest.dependencies))
-		if (overrides[name]) manifest.dependencies[name] = overrides[name];
-	manifest.overrides = overrides;
 	delete manifest.scripts["test:extraction"];
 	await fs.writeFile(path.join(source, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+	await installLocked({ run, lockedBy: packageRoot, directory: source });
 	await fs.mkdir(path.join(source, "dist/tools"), { recursive: true });
 	await fs.writeFile(path.join(source, "dist/tools/retired-program.js"), 'throw new Error("retired");\n');
 	for (const command of ["build", "type-check", "lint"]) await run("npm", ["run", command], source);
@@ -243,7 +231,6 @@ try {
 		JSON.stringify({
 			private: true,
 			type: "module",
-			overrides,
 			devDependencies: { tsx: manifest.devDependencies.tsx, typescript: manifest.devDependencies.typescript },
 			dependencies: {
 				"@modelcontextprotocol/client": manifest.devDependencies["@modelcontextprotocol/client"],
@@ -253,7 +240,7 @@ try {
 			},
 		}),
 	);
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], tool);
+	await installLocked({ run, lockedBy: packageRoot, directory: tool });
 	await fs.cp(path.join(source, "tests"), path.join(tool, "tests"), { recursive: true });
 	for (const [directory, prefix] of [
 		[path.join(tool, "tests"), "../"],

@@ -243,6 +243,13 @@ These checks catch the usual ways to loosen the gate. They are not a substitute 
 reviewing configuration changes in the PR; for example, a `.gitignore` entry for a
 tracked source file can hide it from Ruff and jscpd.
 
+## Only locked library versions
+
+The isolation checks install packages outside the workspace, with exactly the versions of `pnpm-lock.yaml`, direct and
+indirect (`scripts/locked-npm.mjs`). Before, npm took the newest version of every indirect library. On 26 December 2026
+one was published during a run, npm listed it before it could deliver the file, and eleven jobs failed (#1219). A new version now
+arrives only through a change to the lock file, for example from Dependabot.
+
 ## If a job fails for a reason outside the code
 
 Find the cause first, and note it in the issue. Then run only what failed again:

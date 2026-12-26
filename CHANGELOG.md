@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **A new library version at npm no longer breaks the CI (#1219):** the isolation checks install every library, also the indirect ones, in exactly the version of our lock file. Before, npm chose the newest one, and a library that was published during a run made eleven jobs fail.
+
 - **CI results arrive sooner (#1210):** the end-to-end run of an agent has its own job beside the quick checks, and the independent parts of its isolation check run at the same time. The server tests no longer run in the clean source copy. The tests of an installed employee now really use the installed package: before, a file missing from it stayed unnoticed there.
 
 - **One shared CI job for the agents (#1052):** eleven copies are gone. An agent is one row in `scripts/ci-agents.json`, and changing that row checks only this agent. Files that a full run already tested are not tested again under a new commit. CodeQL runs on version 4, because version 3 is deprecated and the old copy had a security problem.

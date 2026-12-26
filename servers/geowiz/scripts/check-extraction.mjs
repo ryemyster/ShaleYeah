@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { installLocked } from "../../../scripts/locked-npm.mjs";
 import {
 	failureOutput,
 	recordInstalledHttp,
@@ -170,7 +171,7 @@ try {
 	delete packageManifest.scripts["test:extraction"];
 	await fs.writeFile(path.join(source, "package.json"), `${JSON.stringify(packageManifest, null, 2)}\n`);
 	console.log("Building and testing the extracted tool source without parent files");
-	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
+	await installLocked({ run, lockedBy: serverRoot, directory: source });
 	await run("npm", ["run", "build"], source);
 	await run("npm", ["test"], source, { GEOWIZ_TEST_PYTHON: path.join(root, "tool/.venv", pythonName) });
 	passed("tool-generic-client");
@@ -183,17 +184,12 @@ try {
 			dependencies: { "@modelcontextprotocol/client": packageManifest.devDependencies["@modelcontextprotocol/client"] },
 		}),
 	);
-	await run(
-		"npm",
-		[
-			"install",
-			"--ignore-scripts",
-			"--no-audit",
-			"--no-fund",
-			...Object.values(artifacts).map((file) => path.relative(path.join(root, "tool"), file)),
-		],
-		path.join(root, "tool"),
-	);
+	await installLocked({
+		run,
+		lockedBy: serverRoot,
+		directory: path.join(root, "tool"),
+		archives: Object.values(artifacts).map((file) => path.relative(path.join(root, "tool"), file)),
+	});
 	for (const [id, prefix] of [
 		["geowiz", "shaleyeah-server-geowiz-"],
 		["geologist", "shaleyeah_geologist_adk-"],

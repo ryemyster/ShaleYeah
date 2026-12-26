@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
+
 - #895: connector configuration 0.2.0 accepts the format `cfr`, one section of the Code of Federal Regulations.
 
 - #1061: update the locked libraries to versions without known vulnerabilities.

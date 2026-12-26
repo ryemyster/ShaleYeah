@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
+
 - #1197: the review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`.
   - Breaking: a review policy has to name all three `requiredGates`. One that leaves a check out is refused with `required_gates`, as in Risk Analysis and Title.
   - The optional note of a model is left out after 20 seconds (`too_slow`), so that the measurements still arrive in time.
