@@ -5,8 +5,8 @@ evaluation packages. Set the protected backend endpoint and owner-private MCP
 credential-file reference. The installed client uses MCP 2026-07-28, fresh tool
 discovery, validated arguments/results and bounded one-command requests.
 
-For ordinary ADK interaction, use the configured root app from the README.
-For durable employee work, a trusted host constructs a scoped `ContextCatalog`
+The [service](../README.md#talk-to-it) is the usual way in. A host with its own identity
+service constructs a scoped `ContextCatalog`
 with the task, policy, retention, current grants and source-authority callback,
 then opens `MarketAnalystRuntime.open(catalog, model_config, backend_config=...)`.
 The source callback revalidates through `get_context_source_metadata`; it must not

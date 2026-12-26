@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #907: `python -m app.service` serves the Market Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
+
 - #906: run on any qualified model of seven families, with keys from the credential resolver (`MARKET_ANALYST_CREDENTIAL_CONFIG_FILE`, `MARKET_MCP_ACCESS_TOKEN_REF`). The agent, its context and its tools use the shared builder and runtime.
   - The model writes a title, a summary and limitations only. Market takes the series and the scenarios from the mandate. For a review Market's own draft is submitted; copying it as JSON is gone.
   - Removed `market_analyst_backend_status`, which returned a fixed text, and the tool that looked up a source's metadata. The runtime still checks every source.

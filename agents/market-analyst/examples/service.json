@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8096
+  },
+  "allowedHosts": [
+    "127.0.0.1:8096",
+    "localhost:8096"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/market-analyst",
+  "auditFile": "/absolute/private/market-analyst-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "market-analyst.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

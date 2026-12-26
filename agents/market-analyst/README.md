@@ -43,20 +43,35 @@ The model's key and the key for the tools are separate. Without a credential con
 
 A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-### Run it
+## Talk to it
 
-Start the backend with its [deployment guide](../../servers/market/docs/DEPLOYMENT.md). `MARKET_MCP_URL` is its address, `http://127.0.0.1:3007/mcp` unless you set another. A remote address needs HTTPS.
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
 
-```sh
-MARKET_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
-MARKET_MCP_ACCESS_TOKEN_FILE=/absolute/private/mcp-token \
-agents-cli run "Inspect the assigned market task and prepare its dated scenarios for human review"
-```
+1. Start Market over [HTTP](../../servers/market/docs/DEPLOYMENT.md#protected-http) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Market, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Market. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
 
-Ordinary ADK chat exposes the role tools. For durable employee work, the trusted
-host opens `MarketAnalystRuntime` with a scoped `ContextCatalog`, current task,
-source authorization and retention policy; see [integration](docs/INTEGRATION.md).
-A chat history or model-supplied context is insufficient for protected review.
+   ```sh
+   MARKET_ANALYST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   MARKET_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   MARKET_ANALYST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   MARKET_MCP_URL=http://127.0.0.1:3007/mcp \
+   MARKET_MCP_ACCESS_TOKEN_FILE=/absolute/private/mcp-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task. A remote address of Market needs HTTPS.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+`agents-cli run` starts the plain agent, which forgets everything when it stops. A host with its own identity and policy services opens `MarketAnalystRuntime` with its own `ContextCatalog`. See [integration](docs/INTEGRATION.md).
 
 ## Workflow and tools
 

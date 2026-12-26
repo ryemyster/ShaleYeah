@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Talk to the Market Analyst (#907):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
 - **Market Analyst on your own model (#906):** it runs on any qualified model of seven families, with keys from a secret manager. It writes a title, a summary and limitations; the `market` server calculates every price. **Breaking for other clients of Market:** two review tools have the names that all servers use, and a draft takes words only.
 
 - **The Market Analyst reads published prices (#905):** a command imports EIA's benchmark prices, what producers of a state were paid on average, and heat contents for gas. **Breaking:** `analyze_market_conditions` and `competitive_analysis` are gone, and with them the last key that was read from the environment (`EIA_API_KEY`).
