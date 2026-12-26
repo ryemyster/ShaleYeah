@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { testInstalledEmployee } from "../../../scripts/employee-extraction.mjs";
 import {
 	failureOutput,
 	qualifyInstalledHttp,
@@ -196,7 +197,7 @@ try {
 		"pytest-asyncio>=1,<2",
 		"pytest-cov>=7,<8",
 	]);
-	await run(employeePython, ["-m", "pytest", "-q", "--cov=app", "--cov-fail-under=90"], agentSource);
+	await testInstalledEmployee({ run, python: employeePython, home: path.join(root, "employee"), agentSource });
 	passed("installed-employee");
 	passed("external-mcp");
 	const testEnv = {
@@ -238,7 +239,7 @@ try {
 	await run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], source);
 	await fs.mkdir(path.join(source, "dist/tools"), { recursive: true });
 	await fs.writeFile(path.join(source, "dist/tools/retired-program.js"), 'throw new Error("retired");\n');
-	for (const command of ["build", "type-check", "lint", "test"]) await run("npm", ["run", command], source, testEnv);
+	for (const command of ["build", "type-check", "lint"]) await run("npm", ["run", command], source);
 	await assert.rejects(fs.stat(path.join(source, "dist/tools/retired-program.js")), { code: "ENOENT" });
 	passed("clean-source-build");
 	const tool = path.join(root, "tool");

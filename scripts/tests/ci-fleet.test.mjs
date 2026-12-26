@@ -29,24 +29,25 @@ for (const row of EMPLOYEE_UNITS) {
   const { unit, serverDir, agentDir, ownerScript, ownsFullSuite, shared } = row;
   test(`${unit} has one job that runs all its tests, and its end-to-end steps only when asked`, () => {
     const [job, inputs] = unit === 'qa' ? [`\n${jobOf(main, row)}`, 'needs.impact.outputs'] : [`\n${jobOf(reference, row)}`, 'inputs'];
+    // An agent of the shared jobs has a second one for its end-to-end run.
+    const last = shared ? `\n${jobOf(reference, { ...row, job: 'agent-end-to-end' })}` : job;
     assert.ok(job.includes(shared ? "\n    if: inputs.agents != '[]'\n" : `\n    if: contains(${inputs}.checks, ',${unit},')\n`), 'the job waits for its own role');
+    if (shared) assert.ok(last.includes("\n    if: inputs.end-to-end != '[]'\n"));
     // Only the list of selected agents decides what a placeholder means.
-    assert.deepEqual([...job.matchAll(/\$\{\{ matrix\.(\w+)/g)].map(([, key]) => key), []);
+    for (const text of [job, last]) assert.doesNotMatch(text, /\$\{\{ matrix\./);
     assert.match(job, /\bpytest\s+tests(?:\s|$)/);
     assert.match(job, /--cov-fail-under=9\d/);
     if (ownsFullSuite) assert.match(job, new RegExp(`pnpm (?:--dir ${serverDir} )?${ownerScript}(?:\\s|$)`));
-    assert.doesNotMatch(job, /continue-on-error|--deselect|--ignore|test-name-pattern/);
+    for (const text of [job, last]) assert.doesNotMatch(text, /continue-on-error|--deselect|--ignore|test-name-pattern/);
 
-    const endToEnd = steps(job).filter((step) => /scripts\/check-(?:extraction|containers|employee-containers)\.|qualify-compositions/.test(step));
+    const endToEnd = steps(last).filter((step) => /scripts\/check-(?:extraction|containers|employee-containers)\.|qualify-compositions/.test(step));
     assert.ok(endToEnd.some((step) => step.includes(serverDir) && step.includes('scripts/check-extraction.mjs')));
     const containers = endToEnd.filter((step) => /check-(?:employee-)?containers/.test(step));
     const hasImage = existsSync(path.join(root, agentDir, 'Dockerfile'));
     if (shared) assert.deepEqual([shared.containers, containers.length], [hasImage, 1], 'the list says whether there is an image to test');
     else assert.equal(containers.length > 0, hasImage);
-    for (const step of endToEnd) {
-      const condition = shared ? `if: matrix.e2e${containers.includes(step) ? ' && matrix.containers' : ''}\n` : `contains(${inputs}.e2e, ',${unit},')`;
-      assert.ok(step.includes(condition), step.slice(0, 90));
-    }
+    if (shared) assert.deepEqual(endToEnd.map((step) => /\n\s+if: (.+)/.exec(step)?.[1]), [undefined, 'matrix.containers']);
+    else for (const step of endToEnd) assert.ok(step.includes(`contains(${inputs}.e2e, ',${unit},')`), step.slice(0, 90));
   });
 }
 
@@ -58,7 +59,7 @@ test('the branch protection of develop finds the checks that it requires', () =>
 });
 
 test('every caller names the roles, and a release names all of them', (t) => {
-  for (const input of ['checks', 'e2e', 'agents']) {
+  for (const input of ['checks', 'e2e', 'agents', 'end-to-end']) {
     assert.match(reference, new RegExp(`\\n      ${input}:\\n        type: string\\n        required: true\\n`));
     assert.ok(`${jobs(main)['reference-qualification']}\n`.includes(`\n      ${input}: \${{ needs.impact.outputs.${input} }}\n`));
     assert.ok(`${jobs(workflow('release.yml'))['reference-qualification']}\n`.includes(`\n      ${input}: \${{ needs.roles.outputs.${input} }}\n`));
@@ -73,18 +74,19 @@ test('every caller names the roles, and a release names all of them', (t) => {
   const values = Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
   assert.equal(values.checks, `,${UNIT_NAMES.join(',')},`);
   assert.equal(values.e2e, values.checks);
-  assert.equal(JSON.parse(values.agents).filter((row) => row.e2e).length, 11);
+  assert.equal(JSON.parse(values.agents).length, 11);
+  assert.equal(values['end-to-end'], values.agents);
 });
 
-test('the shared job starts once for each selected agent, and one failure stops no other', () => {
-  const { agent } = jobs(reference);
+test('a shared job starts once for each selected agent, and one failure stops no other', () => {
+  const { agent, 'agent-end-to-end': endToEnd } = jobs(reference);
   assert.match(agent, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.agents\) \}\}\n/);
-  assert.doesNotMatch(agent, /continue-on-error/);
-  assert.deepEqual(sharedJobs({ checks: ['geologist', 'qa'], e2e: ['geologist'] }), [], 'they have their own jobs');
-  assert.deepEqual(sharedJobs({ checks: ['market', 'drilling'], e2e: ['market'] }).map(({ unit, e2e }) => [unit, e2e]), [['market', true], ['drilling', false]]);
+  assert.match(endToEnd, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.end-to-end\) \}\}\n/);
+  assert.deepEqual(sharedJobs(['geologist', 'qa']), [], 'they have their own jobs');
+  assert.deepEqual(sharedJobs(['market', 'drilling']).map(({ unit }) => unit), ['market', 'drilling']);
   // Every value that the job uses is in every row.
-  const used = new Set([...agent.matchAll(/matrix\.(\w+)/g)].map(([, key]) => key));
-  for (const row of sharedJobs({ checks: UNIT_NAMES, e2e: [] })) for (const key of used) assert.ok(row[key] !== undefined, `${row.unit}: ${key}`);
+  const used = new Set([...`${agent}${endToEnd}`.matchAll(/matrix\.(\w+)/g)].map(([, key]) => key));
+  for (const row of sharedJobs(UNIT_NAMES)) for (const key of used) assert.ok(row[key] !== undefined, `${row.unit}: ${key}`);
 });
 
 test('a mistake in the list of agents stops the CI', () => {

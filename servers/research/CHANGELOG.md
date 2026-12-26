@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1210: the isolation check runs the employee's tests on its installed wheel, and no longer repeats the server tests in the clean source copy.
+
 - #984: `noExplicitAny` is an error; the existing `tests/employee-packet.test.ts` and `tests/fixtures/export-observations.ts` are listed as baseline exemptions to remove once typed. Existing complex functions are recorded in `maintainability-baseline.json`.
 
 - #810 (approved within #693): replace the invalid launcher denial event with the existing `blocked` status and `errorCode: access_denied`. Require actual installed HTTP 401/403 audit and required-sink 503 controls; preserve credentials, scopes, source rights and human review.
