@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** Measures the CI of one agent. This line does not stay (#1210). */
 import { pathToFileURL } from "node:url";
 import { runMCPServer } from "@shaleyeah/sdk";
 import { loadTitleBinding } from "./configuration.js";
