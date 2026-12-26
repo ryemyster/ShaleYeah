@@ -56,9 +56,54 @@ a merge. A job that the change cannot affect is skipped, and GitHub counts that 
 
 ## Where the time goes
 
-Measured on 26 December 2026, before #1214, #1052 and #1210 changed anything, in one full run
-([51972361098](https://github.com/ryemyster/ShaleYeah/actions/runs/51972361098)). Memory is the highest
-use of the whole runner during the step. A runner has 16 GB and four processor cores.
+Both tables come from one full run each on 26 December 2026. Memory is the highest use of the whole runner during the
+step. A runner has 16 GB and four processor cores.
+
+| Full run | Before | After |
+| --- | --- | --- |
+| From start to end | 1,544 s | 732 s |
+| Runner time | 191 min | 157 min |
+| Longest job of a role that runs end to end on changes | 1,252 s | 510 s |
+| Highest memory in any job | 2.7 GB | 2.8 GB |
+
+### After #1214, #1052 and #1210
+
+Run [51990793171](https://github.com/ryemyster/ShaleYeah/actions/runs/51990793171). The quick checks and the end-to-end run
+are two jobs that start together, so a pull request waits for the longer one.
+
+| Role | Quick checks | Python checks | Server tests | Grading | End to end | Isolation | Containers |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Economist | 246 s | 46 s, 1.7 GB | 155 s, 1.9 GB | 12 s, 1.8 GB | 510 s | 258 s, 2.7 GB | 231 s, 1.5 GB |
+| Reservoir Engineer | 200 s | 44 s, 1.9 GB | 119 s, 2.0 GB | 12 s, 1.8 GB | 411 s | 208 s, 2.5 GB | 183 s, 1.9 GB |
+| Risk Analyst | 262 s | 54 s, 1.9 GB | 168 s, 1.8 GB | 17 s, 1.4 GB | 416 s | 207 s, 2.5 GB | 185 s, 1.8 GB |
+| Legal Analyst | 256 s | 52 s, 2.0 GB | 161 s, 1.9 GB | 14 s, 1.7 GB | 415 s | 201 s, 2.5 GB | 187 s, 1.8 GB |
+| Market Analyst | 240 s | 69 s, 1.8 GB | 134 s, 1.9 GB | 13 s, 1.8 GB | 299 s | 151 s, 2.4 GB | 123 s, 1.8 GB |
+| Title Analyst | 337 s | 83 s, 1.9 GB | 215 s, 1.9 GB | 16 s, 1.5 GB | 463 s | 229 s, 2.6 GB | 203 s, 1.4 GB |
+| Drilling Engineer | 276 s | 75 s, 2.0 GB | 160 s, 2.0 GB | 16 s, 1.4 GB | 257 s | 236 s, 2.0 GB | – |
+| Development Planner | 540 s | 211 s, 1.9 GB | 290 s, 1.8 GB | 16 s, 1.4 GB | 705 s | 687 s, 1.8 GB | – |
+| Research Analyst | 158 s | 28 s, 1.7 GB | 84 s, 2.0 GB | 11 s, 1.8 GB | 203 s | 173 s, 1.9 GB | – |
+| Infrastructure Planner | 244 s | 74 s, 1.8 GB | 139 s, 1.9 GB | 13 s, 1.8 GB | 488 s | 462 s, 1.8 GB | – |
+| Investment Chair | 349 s | 109 s, 1.8 GB | 196 s, 1.9 GB | 16 s, 1.5 GB | 484 s | 464 s, 1.9 GB | – |
+
+The Geologist took 412 s, the Reporter 514 s, Quality Assurance 612 s and the workspace job 121 s, with at most 2.8 GB.
+The last five roles have the older isolation script, whose parts still run one after the other. They run end to end only
+in a full run, and change to the shared script in their own milestones.
+
+**Waiting for a runner:** GitHub runs at most 20 of our jobs at the same time. A full run has 28, so some wait: up to 281 s
+here. A pull request for one role has seven, with CodeQL and secret detection, and does not wait unless other runs are
+active.
+
+**Containers:** both images are ready after 44 to 77 s, and the rest is two real work sessions with a review. Pulling and
+building both images at once saves 4 to 13 s, measured six times on the same runners
+([51992472425](https://github.com/ryemyster/ShaleYeah/actions/runs/51992472425)). There is no layer cache: the packages
+in the images change with every commit, and the copies would push useful caches out.
+
+**Reliable at the same time:** the isolation check of six roles passed five times in a row each, and found a fault that
+was put into each installed package ([51989771633](https://github.com/ryemyster/ShaleYeah/actions/runs/51989771633)).
+
+### Before
+
+Run [51972361098](https://github.com/ryemyster/ShaleYeah/actions/runs/51972361098), with everything in one job.
 
 | Role | Whole job | Python checks | Server tests | Grading | Isolation | Containers |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,8 +124,7 @@ use of the whole runner during the step. A runner has 16 GB and four processor c
 
 The workspace job took 169 s with a peak of 2.7 GB. Its uv setup took 32 s of that.
 
-The full run took 191 minutes of runner time and 26 minutes from start to end. The slow steps use about one of
-the four cores and never more than 2.7 GB, so a lack of memory does not limit them.
+The slow steps used about one of the four cores and never more than 2.7 GB, so a lack of memory did not limit them.
 
 Runners differ: the same Market tests took 113 s in this run and 165 s in
 [another](https://github.com/ryemyster/ShaleYeah/actions/runs/51891004439). Compare several runs before
@@ -203,8 +247,8 @@ pnpm test:ci
 pnpm test:sdlc
 ```
 
-`actionlint` also checks the workflow files. **For a new employee, add one row** to `scripts/ci-agents.json`. The shared `agent` job in
-`reference-qualification.yml` then runs it:
+`actionlint` also checks the workflow files. **For a new employee, add one row** to `scripts/ci-agents.json`. The shared jobs `agent` and
+`agent-end-to-end` in `reference-qualification.yml` then run it:
 
 | Field | Meaning |
 | --- | --- |
