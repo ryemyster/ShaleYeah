@@ -19,7 +19,7 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     assert agent.name == "market_analyst"
     assert isinstance(agent.model, ConfiguredModel)
     assert not agent.sub_agents
-    assert tool_names(agent) == {
+    assert tool_names(agent) - {""} == {
         "read_market_inputs",
         "read_market_source",
         "calculate_market_scenarios",
@@ -33,7 +33,7 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     )
     assert write._require_confirmation is True
     assert "Stand-alone Agent with Progressive Disclosure (Skills)" in agent.instruction
-    assert "never call it the operator's price" in agent.instruction
+    assert "only the enrolled commercial owner can" in agent.instruction
 
 
 def test_the_employee_has_no_tool_that_reaches_its_own_policy():

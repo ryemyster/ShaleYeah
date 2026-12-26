@@ -10,9 +10,9 @@
   "datasets": [
     {
       "id": "market.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:87748558acb77562d076dd770a6bd88c55f81e180e0c5da000cf6aa4396156ce",
-      "sha256": "87748558acb77562d076dd770a6bd88c55f81e180e0c5da000cf6aa4396156ce"
+      "revision": "r2",
+      "uri": "urn:sha256:03a0ed064677093ae3833b896ac51b6624788eef000d7c1fee43ed5d7d6360a6",
+      "sha256": "03a0ed064677093ae3833b896ac51b6624788eef000d7c1fee43ed5d7d6360a6"
     }
   ],
   "metrics": [
@@ -101,6 +101,9 @@
       "parameters": {
         "expectedCalls": {
           "control_base": [
+            "draft_market_scenario"
+          ],
+          "control_published_average": [
             "draft_market_scenario"
           ],
           "control_oil": [

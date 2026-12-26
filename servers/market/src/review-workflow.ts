@@ -1,116 +1,43 @@
-import type { WorkProduct } from "@shaleyeah/contracts";
-import {
-	type EmployeeReviewOptions,
-	EmployeeReviewWorkflow,
-	exactRefSchema,
-	parseEmployeeReviewPolicy,
-	ReviewError,
-	type ReviewRoleAdapter,
-	reviewJson,
-} from "@shaleyeah/sdk";
+import { type DraftedReviewOptions, DraftedReviewWorkflow, draftedReview, ReviewError } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { MarketScenarioError, marketProposalSchema } from "./market-scenario.js";
+import { MarketScenarioError } from "./market-scenario.js";
 import type { MarketScenarioService } from "./market-service.js";
 
-export const marketCandidateSchema = z
-	.object({
-		work: z.unknown(),
-		context: z.unknown(),
-		market: z.record(z.string(), z.unknown()),
-		evaluations: z
-			.array(
-				z
-					.object({
-						id: exactRefSchema.shape.id,
-						revision: exactRefSchema.shape.revision,
-						result: z.string().min(1).max(128),
-						failures: z.array(z.string().max(2048)).max(128),
-					})
-					.strict(),
-			)
-			.max(32),
-	})
-	.strict();
-
-export const marketReviewAdapter: ReviewRoleAdapter = {
+const review = draftedReview({
 	id: "market",
 	operation: "record_market_scenarios",
+	// The stored packet is private and can be undone, so the owner may let a policy approve it (ADR 0005).
+	// Trade, sign, bid or commit capital: none of this is an operation of this server.
+	consequence: "private-record",
 	destination: "private-market-scenarios",
 	humanScope: "market:human-review",
 	employeeScopes: ["market:review", "market:record"],
 	packetVersion: "market-review-0.1.0",
 	payloadKey: "market",
+	payload: z.record(z.string(), z.unknown()),
 	requestedDecision:
 		"Review the exact mandate, source revisions, observation periods, frequency, region, native and normalized units, heat-content factors, commercial scenario assumptions, proposed interpretation, work, context and evaluations before recording this private scenario packet. Enrollment is operator-attested commercial review authority. This record grants no trading, contract, bid or capital authority.",
-	parseCandidate: (input) => marketCandidateSchema.parse(input),
-	payload: (candidate) => marketCandidateSchema.parse(candidate).market,
-	sourceId: (candidate) => (marketCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
-	validateContext: (context, work) => {
-		const ordered = (values: unknown[]) => reviewJson(values.map(reviewJson).sort());
-		if (
-			context.sharedKnowledge.length ||
-			new Set(context.selectedEvidence.map((item) => item.id)).size !== context.selectedEvidence.length ||
-			ordered(context.selectedEvidence) !== ordered(work.evidence) ||
-			context.workingArtifactRefs.length !== 1 ||
-			reviewJson(context.workingArtifactRefs[0]) !== reviewJson(work.artifact)
-		)
-			throw new ReviewError("context_binding_mismatch");
-	},
-};
+});
+export const {
+	adapter: marketReviewAdapter,
+	candidateSchema: marketCandidateSchema,
+	parsePolicy: parseMarketReviewPolicy,
+} = review;
+export type MarketReviewOptions = DraftedReviewOptions<MarketScenarioService>;
 
-/** Operator configuration cannot remove the executing trust gates. */
-export function parseMarketReviewPolicy(value: unknown) {
-	const policy = parseEmployeeReviewPolicy(value, marketReviewAdapter);
-	const required = ["no-blockers", "evidence-present", "eval-present"] as const;
-	if (policy.requiredGates.length !== required.length || required.some((gate) => !policy.requiredGates.includes(gate)))
-		throw new ReviewError("required_gates");
-	return policy;
-}
-export type MarketReviewOptions = Omit<EmployeeReviewOptions, "sources"> & { service: MarketScenarioService };
-
-/** Reuses durable review transitions while recalculating the exact proposed packet from current sources. */
-export class MarketReviewWorkflow extends EmployeeReviewWorkflow {
+/** Market calculates the packet again from the current sources, and refuses any other work. */
+export class MarketReviewWorkflow extends DraftedReviewWorkflow<Record<string, unknown>> {
 	constructor(directory: string, options: MarketReviewOptions) {
-		super(
-			directory,
-			{
-				...options,
-				currentPolicy: async () => parseMarketReviewPolicy(await options.currentPolicy()),
-				sources: {
-					request: (id) => id,
-					fetch: async (request, who, signal) => {
-						if (typeof request !== "string") throw new ReviewError("source_unavailable");
-						return options.service.reviewSource(request, who, signal);
-					},
-				},
-			},
-			{
-				...marketReviewAdapter,
-				validateCandidate: async (input, policy) => {
-					const candidate = marketCandidateSchema.parse(input),
-						work = candidate.work as WorkProduct;
-					let actual: Awaited<ReturnType<MarketScenarioService["draft"]>>;
-					try {
-						// The model proposes interpretation and references; source arithmetic and authority stay host-owned.
-						const proposal = marketProposalSchema.parse(candidate.market.proposal);
-						actual = await options.service.draft(
-							{ id: policy.task.id, revision: policy.task.revision },
-							proposal,
-							work.artifact.revision,
-							policy.requester,
-						);
-					} catch (error) {
-						if (error instanceof z.ZodError || error instanceof MarketScenarioError)
-							throw new ReviewError("source_fidelity_mismatch");
-						throw error;
-					}
-					if (
-						reviewJson(actual.work) !== reviewJson(work) ||
-						reviewJson(actual.market) !== reviewJson(candidate.market)
-					)
-						throw new ReviewError("source_fidelity_mismatch");
-				},
-			},
-		);
+		super(directory, options, review, async ({ taskRef, payload, revision, who }) => {
+			try {
+				// Only the words and the chosen series are taken over, and none of the numbers.
+				return await options.service.draft(taskRef, payload.proposal, revision, who);
+			} catch (error) {
+				// A changed proposal is not a wrong argument here: the submission is not what Market drafted.
+				if (error instanceof z.ZodError || error instanceof MarketScenarioError)
+					throw new ReviewError("source_fidelity_mismatch");
+				throw error;
+			}
+		});
 	}
 }

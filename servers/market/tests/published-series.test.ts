@@ -126,8 +126,10 @@ test("the regional average is compared with the benchmark beside the operator's 
 	assert.deepEqual(blockers, []);
 	near(comparison.meanDifferential, (-3.31 - 3.07) / 2);
 	assert.equal(comparison.regional?.location, "Colorado");
-	near(comparison.regional?.rows[0].differential, -1.7);
-	near(comparison.regional?.meanDifferential, (-1.7 - 4.07) / 2);
+	near(comparison.regional?.rows[0].regionMinusBenchmark, -1.7);
+	near(comparison.regional?.meanRegionMinusBenchmark, (-1.7 - 4.07) / 2);
+	near(comparison.regional?.rows[0].operatorMinusRegion, 94 - 95.61);
+	near(comparison.regional?.meanOperatorMinusRegion, (-1.61 + 1) / 2);
 	assert.ok(limitations.some((text) => /average for Colorado.*not the operator's realized price/.test(text)));
 
 	input.series.series.splice(1, 1);
@@ -145,7 +147,9 @@ test("a month that is not published yet leaves a gap in the regional average, an
 	assert.deepEqual(blockers, []);
 	assert.deepEqual(comparison.regional?.missing, ["2026-10"]);
 	assert.equal(comparison.regional?.rows[1].value, null);
-	assert.equal(comparison.regional?.meanDifferential, null);
+	assert.equal(comparison.regional?.rows[1].operatorMinusRegion, null);
+	assert.equal(comparison.regional?.meanRegionMinusBenchmark, null);
+	assert.equal(comparison.regional?.meanOperatorMinusRegion, null);
 });
 
 test("a regional average that is no regional average stops the packet", () => {

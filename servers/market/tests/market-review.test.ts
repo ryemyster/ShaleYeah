@@ -182,7 +182,7 @@ test("model eval claims cannot replace installed qualification or the required e
 	}
 });
 
-test("market review context must bind each source and its working artifact without promoting shared knowledge", async () => {
+test("market review context must bind each source and its working artifact, and nothing of another employee", async () => {
 	const f = await reviewFixture();
 	try {
 		for (const alter of [
@@ -198,7 +198,7 @@ test("market review context must bind each source and its working artifact witho
 			(c: Awaited<ReturnType<typeof f.candidate>>) => {
 				c.context.sharedKnowledge.push({
 					artifact: { id: "knowledge.shared", revision: "r1", uri: "urn:knowledge:shared" },
-					origin: c.work.scope,
+					origin: { ...c.work.scope, employeeId: "geologist" },
 					evidence: structuredClone(c.work.evidence),
 					reviewDecisionRef: { id: "decision.forged", revision: "r1" },
 					usagePolicy: f.policy.allowedUsagePolicies[0],
@@ -260,6 +260,26 @@ test("an expired approval grant cannot record a market packet", async () => {
 			/expired/,
 		);
 		assert.equal(f.workflow.findingCount(), 0);
+	} finally {
+		f.close();
+	}
+});
+
+test("the reviewer sees which own earlier packet was recalled", async () => {
+	const f = await reviewFixture();
+	try {
+		const candidate = await f.candidate();
+		candidate.context.sharedKnowledge.push({
+			artifact: { id: "work.earlier", revision: "r1", uri: "urn:test:earlier" },
+			origin: { ...candidate.work.scope, taskId: "task.earlier" },
+			evidence: structuredClone(candidate.work.evidence),
+			reviewDecisionRef: { id: "decision.earlier", revision: "r1" },
+			usagePolicy: { id: "policy.employee-memory", version: "r1" },
+			retentionPolicy: { id: "policy.memory-retention", version: "r1" },
+		});
+		const { reviewId } = await f.workflow.prepare(candidate, who, null);
+		const shown = JSON.stringify(await f.workflow.inspect(reviewId, f.reviewer));
+		assert.ok(shown.includes("work.earlier"));
 	} finally {
 		f.close();
 	}

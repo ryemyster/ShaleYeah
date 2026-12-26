@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Market Analyst answers in plain language (#908):** its procedures are skills that load when a question needs one. It keeps a benchmark, a published average and your own price apart, and never predicts one.
+
 - **Your own tools for the Market Analyst (#1002):** attach an MCP server that you already run, such as your sales contracts. Its tools can only read, and never supply a price or a scenario.
 
 - **Talk to the Market Analyst (#907):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.

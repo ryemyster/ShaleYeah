@@ -74,6 +74,20 @@ def written_proposal():
     return {key: authored[key] for key in ("title", "summary", "limitations")}
 
 
+def role_analyses(events):
+    """What the role's own tools returned. A loaded skill is not one of them."""
+    parts = [part for event in events if event.content for part in event.content.parts or []]
+    responses = [part.function_response for part in parts if part.function_response]
+    analyses = []
+    for tool in responses:
+        if tool.name == "load_skill":
+            continue
+        payload = tool.response.get("structuredContent", {})
+        assert not tool.response.get("isError") and payload.get("success") is True, tool.name
+        analyses.append(payload["analysis"])
+    return analyses
+
+
 def actual_scenario(analyses):
     for item in reversed(analyses):
         if type(item.get("work")) is dict and type(item.get("market")) is dict:
@@ -225,6 +239,8 @@ async def main():
         "work_revision": work["artifact"]["revision"],
     }
     sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#908).
+        ("load_skill", {"skill_name": "market-review-preparation"}),
         ("read_market_inputs", arguments),
         (
             "read_market_source",
@@ -376,21 +392,10 @@ async def main():
             )
             return
         first = await runtime.run(
-            "Read dated market sources, propose scenarios and prepare human commercial review"
+            "Compare the prices, submit the packet for review and give me the work as JSON"
         )
         assert first["status"] == "ready", first.get("code")
-        analyses = []
-        for event in first["events"]:
-            for part in (event.content.parts if event.content else []) or []:
-                if part.function_response:
-                    response = part.function_response.response
-                    payload = response.get("structuredContent", {})
-                    assert not response.get("isError"), "The actual tool failed"
-                    assert payload.get("success") is True, (
-                        "Actual role tool returned no successful structured result"
-                    )
-                    if payload.get("success") is True:
-                        analyses.append(payload["analysis"])
+        analyses = role_analyses(first["events"])
         actual = next(item for item in analyses if "work" in item)
         pending = next(item for item in analyses if item.get("state") == "awaiting-review")
         assert actual["work"] == work and actual["market"] == draft["market"]

@@ -10,13 +10,13 @@
 			"file": "tests/eval/fixture_cases.py",
 			"rule": "C901",
 			"symbol": "fixture",
-			"score": 15
+			"score": 14
 		},
 		{
 			"file": "tests/eval/fixture_cases.py",
 			"rule": "PLR0912",
 			"symbol": "fixture",
-			"score": 14
+			"score": 13
 		},
 		{
 			"file": "tests/eval/run_qualification.py",
@@ -34,13 +34,13 @@
 			"file": "tests/fixtures/context-step.py",
 			"rule": "C901",
 			"symbol": "main",
-			"score": 20
+			"score": 16
 		},
 		{
 			"file": "tests/fixtures/context-step.py",
 			"rule": "PLR0915",
 			"symbol": "main",
-			"score": 118
+			"score": 111
 		},
 		{
 			"file": "tests/test_external_mcp.py",

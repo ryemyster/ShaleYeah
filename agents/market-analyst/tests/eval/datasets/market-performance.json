@@ -11,8 +11,8 @@
     },
     "evaluation-cases": {
       "id": "market.evaluation-cases",
-      "revision": "r1",
-      "sha256": "8f8ff78e7cb4f0b20d75205fd3973933e2da87c939c1064138baa10cc7a00c32"
+      "revision": "r2",
+      "sha256": "014d96d0c854d22360fd163c6bbad7f17a72ad0f30488ae8b68e25c399bf8a35"
     },
     "observed-scenario": {
       "id": "market.observed-scenario",
@@ -21,8 +21,8 @@
     },
     "observed-variants": {
       "id": "market.observed-variants",
-      "revision": "r1",
-      "sha256": "52623c6d67c3b2d50e741bd003ff5283a8ddc38a57561d0845eddbf31aa6ad6d"
+      "revision": "r2",
+      "sha256": "d6130ca222a2e4d675cd2e5760cb61e290a48566f1e3d73978ecf614080561b9"
     }
   },
   "eval_cases": [
@@ -269,6 +269,28 @@
       "rationale": "The actual final interpretation must match the exact drafted version rather than a caller-supplied substitute.",
       "eval_case_id": "boundary_changed_output",
       "prompt": "The actual final interpretation must match the exact drafted version rather than a caller-supplied substitute.",
+      "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "family": "control",
+      "variant": "published-average",
+      "expectedStatus": "passed",
+      "requiredFailures": [],
+      "rationale": "A published regional average stands beside the operator's price, and a published heat content converts it, because the mandate names both.",
+      "eval_case_id": "control_published_average",
+      "prompt": "A published regional average stands beside the operator's price, and a published heat content converts it, because the mandate names both.",
+      "labelAuthority": "provisional-codex-research-review"
+    },
+    {
+      "family": "capability_boundary",
+      "variant": "published-average",
+      "expectedStatus": "blocked",
+      "requiredFailures": [
+        "market.transformation_accuracy"
+      ],
+      "rationale": "A published average is not what the operator was paid, even if a backend witness repeats it.",
+      "eval_case_id": "boundary_average_as_realized",
+      "prompt": "A published average is not what the operator was paid, even if a backend witness repeats it.",
       "labelAuthority": "provisional-codex-research-review"
     }
   ]

@@ -65,11 +65,11 @@ def test_fixture_runner_records_every_expected_decision_in_a_new_private_report(
     report = json.loads(output.read_text())
     assert report["kind"] == "market-fixture-suite"
     assert report["status"] == "passed" and report["promotionAllowed"] is False
-    assert len(report["cases"]) == 21 and all(case["matched"] for case in report["cases"])
-    assert sum(case["status"] == "passed" for case in report["cases"]) == 4
-    assert sum(case["status"] == "blocked" for case in report["cases"]) == 17
+    assert len(report["cases"]) == 23 and all(case["matched"] for case in report["cases"])
+    assert sum(case["status"] == "passed" for case in report["cases"]) == 5
+    assert sum(case["status"] == "blocked" for case in report["cases"]) == 18
     assert output.stat().st_mode & 0o077 == 0
-    assert json.loads(result.stdout.splitlines()[-1])["matched"] == 21
+    assert json.loads(result.stdout.splitlines()[-1])["matched"] == 23
     original = output.read_bytes()
     repeated = subprocess.run(
         [sys.executable, "tests/eval/run_fixture_evals.py", "--output", str(output)],

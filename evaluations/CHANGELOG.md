@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #908: the metrics of the Market Analyst also recalculate how far the operator's price is from the published regional average.
+
 - #906: the Market Analyst's removed tool `market_analyst_backend_status` is no longer allowed.
 
 - #905: the metrics of the Market Analyst recalculate a published regional average and a conversion with a published heat content, and accept files of published series next to the three JSON documents. Its two removed tools are no longer allowed.

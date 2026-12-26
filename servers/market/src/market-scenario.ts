@@ -281,24 +281,34 @@ function meanOf(values: readonly (number | null)[]): number | null {
 	return Number.isFinite(mean) ? mean : null;
 }
 
-/** What producers of a region were paid on average, against the same benchmark. It explains, and decides nothing. */
+const difference = (left: number | null, right: number | null) =>
+	left === null || right === null ? null : left - right;
+
+/** What producers of a region were paid on average, against the benchmark and against the operator's price. Each
+ * difference says in its name what it compares, because a reader mixes them up. It explains, and decides nothing. */
 function regionalComparison(
 	item: Series,
-	benchmark: readonly { period: string; benchmarkValue: number | null }[],
+	prices: readonly { period: string; benchmarkValue: number | null; realizedValue: number | null }[],
 	mandate: Mandate,
 	heat: Series | undefined,
 ) {
-	const rows = benchmark.map(({ period, benchmarkValue }) => {
+	const rows = prices.map(({ period, benchmarkValue, realizedValue }) => {
 		const { native, value } = priceAt(item, period, mandate, heat);
-		const differential = value === null || benchmarkValue === null ? null : value - benchmarkValue;
-		return { period, nativeValue: native, value, differential };
+		return {
+			period,
+			nativeValue: native,
+			value,
+			regionMinusBenchmark: difference(value, benchmarkValue),
+			operatorMinusRegion: difference(realizedValue, value),
+		};
 	});
 	return {
 		seriesId: item.id,
 		location: item.location,
 		rows,
 		missing: rows.filter((row) => row.value === null).map((row) => row.period),
-		meanDifferential: meanOf(rows.map((row) => row.differential)),
+		meanRegionMinusBenchmark: meanOf(rows.map((row) => row.regionMinusBenchmark)),
+		meanOperatorMinusRegion: meanOf(rows.map((row) => row.operatorMinusRegion)),
 	};
 }
 
