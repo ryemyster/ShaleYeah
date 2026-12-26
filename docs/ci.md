@@ -22,6 +22,9 @@ another role without a sign until the weekly run or that role's next change.
 by hand: `gh workflow run ci.yml --ref develop`. The weekly run is in `weekly.yml`. GitHub starts
 it from the copy on `main`, so a change to that file counts after the next merge there.
 
+**A release** starts once, from its `v*` tag. It runs every role job of `reference-qualification.yml` end to end, then
+only the suites that none of them ran: the shared packages, all of Geowiz, and the QA server.
+
 **Known vulnerabilities:** the weekly run also checks every locked library of `develop`, npm and Python,
 development tools included. Run the same check with `bash scripts/audit-libraries.sh`. To update a
 Python library everywhere, change its version where a `pyproject.toml` names it, then run
@@ -84,6 +87,9 @@ you call a change faster.
 
 **Tools and caches.** npm packages come from a cache that `develop` fills. uv has no cache: a pull request could only
 fill one for itself, and the packages download in seconds.
+
+**Time limits.** Every job has one, well above its longest run. The first job may take 70 minutes, because it waits up to
+an hour for an earlier run of the same files. The tests fail if a job has no limit.
 
 ## Maintainability gate
 

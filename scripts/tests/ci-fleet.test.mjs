@@ -177,3 +177,25 @@ test('uv neither searches the repository for a cache key nor stores a cache', ()
   // Every workflow uses this one action, so the setting holds everywhere.
   for (const file of readdirSync(path.join(root, '.github/workflows'))) assert.doesNotMatch(workflow(file), /astral-sh\/setup-uv@/, file);
 });
+
+test('one release starts once, and runs only the suites that no role job in it has run', () => {
+  const release = workflow('release.yml');
+  const triggers = /\non:\n([\s\S]*?)\n(?=\S)/.exec(release)[1];
+  // Publishing a release creates its tag. A second trigger would test the same commit again.
+  assert.match(triggers, /  push:\n    tags:\n      - 'v\*'\n/);
+  assert.doesNotMatch(triggers, /^  release:/m);
+  const { 'reference-qualification': roles, release: job } = jobs(release);
+  assert.match(roles, /uses: \.\/\.github\/workflows\/reference-qualification\.yml/);
+  assert.match(job, /\n    needs: reference-qualification\n/);
+  assert.doesNotMatch(job, /turbo test/);
+  assert.match(job, /\n\s+node scripts\/ci-workspace-tests\.mjs\n/, 'the shared packages and Geowiz');
+  const elsewhere = EMPLOYEE_UNITS.filter((unit) => !unit.workflow.endsWith('/reference-qualification.yml'));
+  assert.deepEqual(elsewhere.map(({ unit }) => unit), ['qa']);
+  for (const { serverDir } of elsewhere) assert.ok(job.includes(`pnpm --dir ${serverDir} test\n`), `no role job of a release runs ${serverDir}`);
+});
+
+test('CodeQL reads the source without installing packages', () => {
+  const analyze = jobs(workflow('codeql.yml')).analyze;
+  assert.match(analyze, /codeql-action\/analyze@/);
+  assert.doesNotMatch(analyze, /pnpm|setup-node/);
+});

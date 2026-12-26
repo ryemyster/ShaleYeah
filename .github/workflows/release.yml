@@ -1,8 +1,7 @@
 name: Release
 
+# Publishing a release creates its tag, so the tag alone starts this once.
 on:
-  release:
-    types: [published]
   push:
     tags:
       - 'v*'
@@ -39,12 +38,14 @@ jobs:
     - name: Setup uv for protected reference tests
       uses: ./.github/actions/install-uv
 
+    # The role jobs above ran their own suites. These are the ones that no role job of a release runs.
     - name: Run release checks
       run: |
         pnpm turbo type-check
         pnpm turbo lint
         pnpm turbo build
-        pnpm turbo test
+        node scripts/ci-workspace-tests.mjs
+        pnpm --dir servers/qa-server test
 
     - name: Create release package
       run: |
