@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #911: propose a lesson when the commercial owner gives the same correction on two tasks. It counts only after the owner approves it. It uses the settings of the memory, and is off without them.
+
 - #910: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
 
 - #909: remember approved packets across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.

@@ -37,7 +37,8 @@ export const written = ({
 	summary,
 	limitations,
 });
-export function employeeFixture() {
+export function employeeFixture({ taskId = scope.taskId } = {}) {
+	const taskScope = { ...scope, taskId };
 	const frozen = JSON.parse(fs.readFileSync(new URL("./market-scenario-oracles.json", import.meta.url), "utf8"));
 	const input = structuredClone(frozen.input);
 	const texts = new Map<string, string>(
@@ -50,9 +51,9 @@ export function employeeFixture() {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: scope.taskId,
+		id: taskId,
 		revision: "r1",
-		scope,
+		scope: taskScope,
 		outcome: "Prepare dated market scenarios for the enrolled commercial owner",
 		requiredCapabilities: ["market.scenario"],
 		inputs: [],
@@ -88,7 +89,7 @@ export function employeeFixture() {
 			artifact: {
 				contractVersion: "0.2.0",
 				kind: "source-artifact",
-				scope,
+				scope: taskScope,
 				taskRevision: task.revision,
 				artifact,
 				evidence: {
