@@ -22,7 +22,7 @@ Between steps 10 and 11 comes [getting ready for the trial](#get-ready-for-the-t
 | 10. Approval policies | The rules, the limits and the stop switch | Which of its actions may be approved by a policy. All are off at first | [Policies](../servers/geowiz/docs/AUTONOMY.md) |
 | 11. Trial | – | A real task, judged by a named expert in the field | The milestone's last issue |
 
-Before step 1, add the agent to `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. From then on, each change
+Before step 1, set `endToEnd` to `true` in the agent's row of `scripts/ci-agents.json`. From then on, each change
 to it is also tested end to end ([CI guide](ci.md)).
 
 ## Get ready for the trial

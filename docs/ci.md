@@ -11,7 +11,8 @@ walks through a whole task with a review.
 | Shared code: `sdk`, `contracts`, `connectors`, `evaluations`, and the build settings | The Geologist, end to end. Only tests changed: its quick checks |
 | `scripts/`, other workflows, the root `package.json` | Nothing: the workspace job tests them |
 | Library versions: `pnpm-lock.yaml`, `pnpm-workspace.yaml` or a shared `uv.lock` | Quick checks of every role, and those of started milestones end to end |
-| `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, `.nvmrc`, unknown files | The same |
+| One agent's own row in `scripts/ci-agents.json` | That agent, end to end |
+| `ci.yml`, `reference-qualification.yml`, `scripts/ci-*.mjs`, any other change to the list, `.nvmrc`, unknown files | Quick checks of every role, and those of started milestones end to end |
 
 A change to one employee never runs another. The Geologist stands for the others when shared code
 changes, because it uses all of it. The workspace job also builds and type-checks every TypeScript
@@ -31,13 +32,13 @@ Python library everywhere, change its version where a `pyproject.toml` names it,
 `git ls-files '*uv.lock' | xargs -n 1 dirname | xargs -n 1 uv lock --upgrade-package <name> --directory`.
 The shared employee runtime is locked in all fourteen employees, so they must be updated together.
 
-**The roles that run end to end** are in `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. Add a
-role when its milestone starts. Until then a fault that only an end-to-end run
+**The roles that run end to end** have `"endToEnd": true` in `scripts/ci-agents.json`. Change it when a
+role's milestone starts: that checks only this role. Until then a fault that only an end-to-end run
 finds can stay unnoticed for up to a week.
 
 **The same files are never tested twice.** If an earlier run tested exactly these files for the same
-roles, no other job starts. This covers a merge, an edited description, and a pull request
-after a run by hand. If the earlier run is still going, the new one waits for its result. `main`
+roles, no other job starts. This covers a merge, an edited description, a pull request
+after a run by hand, and the same files under a new commit if that run included every role. If the earlier run is still going, the new one waits for its result. `main`
 accepts only a run that included every role. If GitHub gives no clear answer, the checks run.
 
 `scripts/ci-impact.mjs` holds these rules, and its run page says what was selected and why.
@@ -180,9 +181,21 @@ pnpm test:ci
 pnpm test:sdlc
 ```
 
-`actionlint` also checks the workflow files. For a new employee, add its row to `scripts/ci-units.mjs`
-and its job to `reference-qualification.yml`. The tests fail if a role has no job, if its job leaves out
-tests, or if an end-to-end step does not wait for its role.
+`actionlint` also checks the workflow files. **For a new employee, add one row** to `scripts/ci-agents.json`. The shared `agent` job in
+`reference-qualification.yml` then runs it:
+
+| Field | Meaning |
+| --- | --- |
+| `unit` | Short name in the CI |
+| `name` | Name on the Actions page |
+| `agent`, `server` | Its folders in `agents/` and `servers/` |
+| `prefix` | Start of the settings of its server tests, such as `MARKET` in `MARKET_TEST_PYTHON` |
+| `containers` | Whether it has an image to test |
+| `endToEnd` | Whether a change also runs it end to end |
+| `job` | Only for the Geologist, the Reporter and Quality Assurance, which have a job of their own |
+
+The tests fail if an agent in the repository has no row, if its job leaves out tests, or if an end-to-end step does not
+wait for its role.
 
 Passing CI shows that the software does what its tests describe. It does not show that a geologist
 or an economist agrees with an answer. See [technical qualification](mvp/technical-qualification.md) for

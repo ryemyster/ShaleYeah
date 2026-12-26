@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { UNIT_NAMES, roleList } from '../ci-impact.mjs';
-import { EMPLOYEE_UNITS, loadUnitInventory, planWorkspaceTests } from '../ci-units.mjs';
+import { END_TO_END_ON_CHANGE, UNIT_NAMES, sharedJobs } from '../ci-impact.mjs';
+import { EMPLOYEE_UNITS, jobOf, loadUnitInventory, parseAgents, planWorkspaceTests } from '../ci-units.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const workflow = (file) => readFileSync(path.join(root, '.github/workflows', file), 'utf8');
@@ -25,10 +25,13 @@ function fixture() {
   return { directory, close: () => rmSync(directory, { recursive: true, force: true }) };
 }
 
-for (const { unit, serverDir, agentDir, job: name, ownerScript, ownsFullSuite } of EMPLOYEE_UNITS) {
+for (const row of EMPLOYEE_UNITS) {
+  const { unit, serverDir, agentDir, ownerScript, ownsFullSuite, shared } = row;
   test(`${unit} has one job that runs all its tests, and its end-to-end steps only when asked`, () => {
-    const [job, inputs] = unit === 'qa' ? [jobs(main)[name], 'needs.impact.outputs'] : [jobs(reference)[name], 'inputs'];
-    assert.ok(job.includes(`\n    if: contains(${inputs}.checks, ',${unit},')\n`), 'the job waits for its own role');
+    const [job, inputs] = unit === 'qa' ? [`\n${jobOf(main, row)}`, 'needs.impact.outputs'] : [`\n${jobOf(reference, row)}`, 'inputs'];
+    assert.ok(job.includes(shared ? "\n    if: inputs.agents != '[]'\n" : `\n    if: contains(${inputs}.checks, ',${unit},')\n`), 'the job waits for its own role');
+    // Only the list of selected agents decides what a placeholder means.
+    assert.deepEqual([...job.matchAll(/\$\{\{ matrix\.(\w+)/g)].map(([, key]) => key), []);
     assert.match(job, /\bpytest\s+tests(?:\s|$)/);
     assert.match(job, /--cov-fail-under=9\d/);
     if (ownsFullSuite) assert.match(job, new RegExp(`pnpm (?:--dir ${serverDir} )?${ownerScript}(?:\\s|$)`));
@@ -36,8 +39,14 @@ for (const { unit, serverDir, agentDir, job: name, ownerScript, ownsFullSuite } 
 
     const endToEnd = steps(job).filter((step) => /scripts\/check-(?:extraction|containers|employee-containers)\.|qualify-compositions/.test(step));
     assert.ok(endToEnd.some((step) => step.includes(serverDir) && step.includes('scripts/check-extraction.mjs')));
-    assert.equal(endToEnd.some((step) => /check-(?:employee-)?containers/.test(step)), existsSync(path.join(root, agentDir, 'Dockerfile')));
-    for (const step of endToEnd) assert.ok(step.includes(`contains(${inputs}.e2e, ',${unit},')`), step.slice(0, 90));
+    const containers = endToEnd.filter((step) => /check-(?:employee-)?containers/.test(step));
+    const hasImage = existsSync(path.join(root, agentDir, 'Dockerfile'));
+    if (shared) assert.deepEqual([shared.containers, containers.length], [hasImage, 1], 'the list says whether there is an image to test');
+    else assert.equal(containers.length > 0, hasImage);
+    for (const step of endToEnd) {
+      const condition = shared ? `if: matrix.e2e${containers.includes(step) ? ' && matrix.containers' : ''}\n` : `contains(${inputs}.e2e, ',${unit},')`;
+      assert.ok(step.includes(condition), step.slice(0, 90));
+    }
   });
 }
 
@@ -48,8 +57,45 @@ test('the branch protection of develop finds the checks that it requires', () =>
   assert.doesNotMatch(jobs(main)['reference-qualification'], /\n    if:/);
 });
 
-test('without a list, as in a release, every role runs end to end', () => {
-  for (const input of ['checks', 'e2e']) assert.match(reference, new RegExp(`\\n      ${input}:\\n        type: string\\n        default: '${roleList(UNIT_NAMES)}'\\n`));
+test('every caller names the roles, and a release names all of them', (t) => {
+  for (const input of ['checks', 'e2e', 'agents']) {
+    assert.match(reference, new RegExp(`\\n      ${input}:\\n        type: string\\n        required: true\\n`));
+    assert.ok(`${jobs(main)['reference-qualification']}\n`.includes(`\n      ${input}: \${{ needs.impact.outputs.${input} }}\n`));
+    assert.ok(`${jobs(workflow('release.yml'))['reference-qualification']}\n`.includes(`\n      ${input}: \${{ needs.roles.outputs.${input} }}\n`));
+  }
+  assert.match(jobs(workflow('release.yml')).roles, /run: node scripts\/ci-impact\.mjs --every-role/);
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'ci-release-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const output = path.join(directory, 'output');
+  // The event of a real tag. Without the option, an earlier run of the same files would be reused.
+  execFileSync(process.execPath, [path.join(root, 'scripts/ci-impact.mjs'), '--every-role'], { cwd: root, stdio: 'pipe',
+    env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: 'v1.0.0', GITHUB_OUTPUT: output } });
+  const values = Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+  assert.equal(values.checks, `,${UNIT_NAMES.join(',')},`);
+  assert.equal(values.e2e, values.checks);
+  assert.equal(JSON.parse(values.agents).filter((row) => row.e2e).length, 11);
+});
+
+test('the shared job starts once for each selected agent, and one failure stops no other', () => {
+  const { agent } = jobs(reference);
+  assert.match(agent, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.agents\) \}\}\n/);
+  assert.doesNotMatch(agent, /continue-on-error/);
+  assert.deepEqual(sharedJobs({ checks: ['geologist', 'qa'], e2e: ['geologist'] }), [], 'they have their own jobs');
+  assert.deepEqual(sharedJobs({ checks: ['market', 'drilling'], e2e: ['market'] }).map(({ unit, e2e }) => [unit, e2e]), [['market', true], ['drilling', false]]);
+  // Every value that the job uses is in every row.
+  const used = new Set([...agent.matchAll(/matrix\.(\w+)/g)].map(([, key]) => key));
+  for (const row of sharedJobs({ checks: UNIT_NAMES, e2e: [] })) for (const key of used) assert.ok(row[key] !== undefined, `${row.unit}: ${key}`);
+});
+
+test('a mistake in the list of agents stops the CI', () => {
+  const text = readFileSync(path.join(root, 'scripts/ci-agents.json'), 'utf8');
+  const rows = JSON.parse(text);
+  assert.equal(parseAgents(text).length, 14);
+  assert.deepEqual(END_TO_END_ON_CHANGE, rows.filter((row) => row.endToEnd).map((row) => row.unit));
+  const market = rows.find((row) => row.unit === 'market');
+  for (const bad of [{}, [], [null], [market, market], ...[{ agent: '../x' }, { server: undefined }, { prefix: 'a b' }, { containers: undefined },
+    { endToEnd: 'yes' }, { name: '$(id)' }, { job: 'agent' }].map((change) => [{ ...market, ...change }])])
+    assert.throws(() => parseAgents(JSON.stringify(bad)), JSON.stringify(bad));
 });
 
 test('the final check accepts success and skipped jobs, and nothing else', () => {
@@ -164,7 +210,7 @@ test('every job has a time limit, and only the one that waits for another run ma
     // A job that calls another workflow has no runner of its own.
     .filter(([, job]) => job.includes('\n    runs-on:'))
     .map(([name, job]) => ({ job: `${file}:${name}`, minutes: Number(/\n    timeout-minutes: (\d+)\n/.exec(job)?.[1]) })));
-  assert.ok(limits.length > 20);
+  assert.ok(limits.length > 10);
   assert.deepEqual(limits.filter(({ minutes }) => !(minutes > 0)), [], 'jobs without a limit');
   // `findTestedRun` waits up to an hour for a run that tests the same files.
   assert.deepEqual(limits.filter(({ minutes }) => minutes > 60).map(({ job }) => job), ['ci.yml:impact', 'weekly.yml:full-run']);
