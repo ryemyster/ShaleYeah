@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1085: `tests/eval/run_fixture_evals.py` decides all cases and makes the qualification evidence; `run_qualification.py` and `fixture_cases.py` are gone, and it needs `--code-revision`. Remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
+
 - #912: with `MARKET_ANALYST_POLICY_SAVES=enabled`, a packet that the owner's policy approved is recorded without a pause in the chat. Off by default. A new evaluation case covers an employee that tries to widen its own policy.
 
 - #911: propose a lesson when the commercial owner gives the same correction on two tasks. It counts only after the owner approves it. It uses the settings of the memory, and is off without them.

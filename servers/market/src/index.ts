@@ -4,7 +4,6 @@ import { runMCPServer } from "@shaleyeah/sdk";
 import { loadMarketBinding } from "./configuration.js";
 import { MarketServer } from "./server.js";
 
-export { loadMarketBinding } from "./configuration.js";
 export { buildMarketScenario } from "./market-scenario.js";
 export { MarketScenarioService } from "./market-service.js";
 export { MarketReviewWorkflow } from "./review-workflow.js";

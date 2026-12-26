@@ -7,7 +7,7 @@ uv sync --locked
 uv run --locked ruff check app tests
 uv run --locked pytest -q --cov=app --cov-fail-under=90
 agents-cli info
-uv run --locked python tests/eval/run_fixture_evals.py --output /private/tmp/NEW-market-fixtures.json
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/market.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
 Tests use fictional source data and offline provider transports. They check MCP

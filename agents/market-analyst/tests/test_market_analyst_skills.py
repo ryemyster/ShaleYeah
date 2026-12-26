@@ -14,10 +14,10 @@ from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configura
 from shaleyeah_employee.service import launcher
 from shaleyeah_employee.service.rehearsal import Rehearsal
 from shaleyeah_employee.skills import load_employee_skills
+from test_service import OWNER, SCOPE, assignment
 
 from app.agent import INSTRUCTION, root_agent
 from app.context_runtime import MarketAnalystRuntime
-from tests.test_service import OWNER, SCOPE, assignment
 
 SKILLS = load_employee_skills("app").installed
 TASK = {"task_id": SCOPE["taskId"], "task_revision": "r1"}

@@ -103,19 +103,12 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 		if (retrieved.some((time) => Date.parse(time) > this.now())) deny("invalid_source_time");
 		return { ...packet, mandate, series, assumptions };
 	}
-	/** What every result says about where it comes from. `sourceArtifact` is the price series. */
-	private origin(packet: Packet) {
-		return {
-			...this.sources.provenance(packet),
-			sourceArtifact: this.sources.named(packet, "seriesSourceRef").source,
-		};
-	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		return this.sources.deliver(
 			packet,
 			{
-				...this.origin(packet),
+				...this.sources.provenance(packet),
 				mandate: packet.mandate,
 				series: packet.series.series.map(({ observations, ...metadata }) => ({
 					...metadata,
@@ -141,7 +134,7 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 			assumptions: packet.assumptions,
 			proposal: proposalFor(packet.mandate, calculationWords),
 		});
-		return this.sources.deliver(packet, { ...this.origin(packet), market }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), market }, signal);
 	}
 	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
@@ -207,6 +200,6 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 				"Source metadata and heat content are operator-attested. Scenario values require the commercial owner's exact human review; this packet grants no trade, contract, bid or capital authority.",
 			blockers: market.blockers.map((code) => ({ code: "missing_input", message: code, references: [] })),
 		});
-		return this.sources.deliver(packet, { ...this.origin(packet), work, market }, signal);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, market }, signal);
 	}
 }

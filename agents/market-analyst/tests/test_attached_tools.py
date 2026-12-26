@@ -12,9 +12,9 @@ from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configura
 from shaleyeah_employee.service import launcher
 from shaleyeah_employee.service.rehearsal import OwnerServer, Rehearsal, attachments
 from shaleyeah_employee.tool_bindings import ToolBindingError, load_employee_tool_bindings
+from test_service import OWNER, SCOPE, assignment
 
 from app.context_runtime import MarketAnalystRuntime
-from tests.test_service import OWNER, SCOPE, assignment
 
 TASK = {"task_id": SCOPE["taskId"], "task_revision": "r1"}
 SAVE = {"review_id": "review-1", "packet_digest": "a" * 64, "grant_id": "invented"}

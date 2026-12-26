@@ -280,8 +280,7 @@ jobs:
         run: |
           uv run --locked ruff check app tests
           uv run --locked pytest tests -q --cov=app --cov-fail-under=90
-          mkdir -p artifacts/evals
-          uv run --locked python tests/eval/run_qualification.py --output artifacts/evals/market.json --code-revision "$QUALIFICATION_CODE_REVISION"
+          uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/market.json --code-revision "$QUALIFICATION_CODE_REVISION"
       - run: pnpm turbo build --filter=@shaleyeah/server-market...
       - run: pnpm --dir servers/market type-check
       - run: pnpm --dir servers/market lint
@@ -303,9 +302,6 @@ jobs:
       - name: Source, wheel and production archive isolation
         if: contains(inputs.e2e, ',market,')
         run: node servers/market/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/market-bundle" --report "$RUNNER_TEMP/market-extraction.json"
-      - name: Container denial controls
-        if: contains(inputs.e2e, ',market,')
-        run: pnpm --dir servers/market exec node --test tests/extraction/container-report.test.mjs
       - name: Separate non-root employee and tool containers
         if: contains(inputs.e2e, ',market,')
         run: python3 servers/market/scripts/check-containers.py --bundle "$RUNNER_TEMP/market-bundle" --report "$RUNNER_TEMP/market-containers.json"

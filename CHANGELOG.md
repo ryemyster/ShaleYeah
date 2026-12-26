@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Market Analyst cleaned up (#1085):** its own copies of the package, container and evaluation scripts are gone, with a second copy of a source record and settings that did nothing. A checklist for the first real use is written.
+
 - **Approval policies for the Market Analyst (#912):** the owner can let routine private packets be recorded without a person, with limits, a daily maximum, a stop switch and an undo. Off by default. A price deck, a trade, a contract and a bid always need a person.
 
 - **The Market Analyst learns from corrections (#911):** the same correction on two tasks becomes a proposed lesson. The commercial owner approves, changes or withdraws it. A lesson never gives authority and never holds a price.
