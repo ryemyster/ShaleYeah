@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = 'ryemyster/ShaleYeah';
 const MERGE_WORKFLOWS = ['ci', 'codeql', 'gitleaks'].map((name) => `.github/workflows/${name}.yml`);
-const HELP = `Sequential issue delivery (Git, gh and Node >=18 required)
+/** Issues that may be active, and implementation PRs that may be open, at the same time. */
+const MAX_ACTIVE = 2;
+const HELP = `Issue delivery (Git, gh and Node >=18 required)
   pnpm sdlc install                  install shared Git hooks and local skills
-  pnpm sdlc status                   show the active issue and last completion
+  pnpm sdlc status                   show the active issues and last completion
   pnpm sdlc start <issue> <slug>      fetch develop and start one issue
   pnpm sdlc start <issue> <slug> --adopt
                                     register an existing branch before its first commit
+  pnpm sdlc sync                     merge a newer develop into the current issue branch
   pnpm sdlc complete <merged-pr>     verify merge/CI, close issue and sync develop
-  pnpm sdlc ci <pr>                  validate PR sequence and recorded base
+  pnpm sdlc ci <pr>                  validate open PRs and recorded base
 See docs/sdlc.md for review, recovery and merge steps.`;
 
 function run(cwd, command, args, options = {}) {
@@ -44,9 +47,12 @@ export function validatePullRequest(pr, pulls, developSha) {
   }
   const linked = [...(pr.body ?? '').matchAll(/(?:Fixes|Closes|Resolves) #(\d+)/gi)];
   if (linked.some((match) => match[1] !== issue)) throw new Error('One implementation PR must rectify one issue.');
-  const active = pulls.filter(implementation);
-  if (active.length !== 1 || active[0].number !== pr.number) {
-    throw new Error('Only one implementation PR into develop may be open.');
+  const open = pulls.filter(implementation);
+  if (!open.some(({ number }) => number === pr.number) || open.length > MAX_ACTIVE) {
+    throw new Error(`At most ${MAX_ACTIVE} implementation PRs into develop may be open.`);
+  }
+  if (open.some((other) => other.number !== pr.number && other.head.ref.startsWith(`issue-${issue}-`))) {
+    throw new Error(`Issue #${issue} already has an open PR.`);
   }
 }
 
@@ -86,21 +92,25 @@ function green(checks, context) {
   }));
   if (!normalized.some((check) => check.name === 'PR checks' && check.done && check.result === 'success') ||
       normalized.some((check) => !check.done || !PASSING.includes(check.result))) {
-    throw new Error(`${context} checks are missing, pending or failed. Wait for green CI; active issue stays locked.`);
+    throw new Error(`${context} checks are missing, pending or failed. Wait for green CI; the issue stays active.`);
   }
 }
 
 export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
   const git = (...args) => run(cwd, 'git', args);
   const root = git('rev-parse', '--show-toplevel');
-  const common = resolve(cwd, git('rev-parse', '--git-common-dir'));
+  const common = realpathSync(resolve(cwd, git('rev-parse', '--git-common-dir')));
   const stateDir = join(common, 'sdlc');
   const stateFile = join(stateDir, 'state.json');
   const gh = github ?? ((args) => {
     const output = run(root, 'gh', args);
     return args.includes('--json') || args[0] === 'api' ? JSON.parse(output) : output;
   });
-  const status = () => existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : { active: null, lastComplete: null };
+  const status = () => {
+    const { active, lastComplete = null } = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
+    // Before #1149 the file held one active issue, or null.
+    return { active: [active ?? []].flat(), lastComplete };
+  };
   const save = (state) => {
     const temporary = `${stateFile}.${process.pid}.tmp`;
     writeFileSync(temporary, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
@@ -128,42 +138,51 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
       throw error;
     }
   };
+  const currentBranch = () => git('branch', '--show-current');
+  // Git allows a branch in one worktree only. Where another worktree has develop, use its commit without the branch.
+  const developElsewhere = () => git('worktree', 'list', '--porcelain').split('\n\n')
+    .some((entry) => /^branch refs\/heads\/develop$/m.test(entry)) && currentBranch() !== 'develop';
   const syncDevelop = (sha) => {
     if (!ancestor('develop', sha)) throw new Error('Local develop has unmerged commits; resolve without resetting work.');
+    if (developElsewhere()) { git('switch', '--detach', sha); return; }
     git('switch', 'develop');
     git('merge', '--ff-only', 'origin/develop');
     if (git('rev-parse', 'HEAD') !== sha) throw new Error('Develop changed during synchronization; retry.');
   };
   const pulls = () => gh(['api', `repos/${REPO}/pulls?state=open&base=develop&per_page=100`, '--paginate', '--slurp']).flat();
-  const noOtherPr = (branch) => {
-    const others = pulls().filter((pr) => implementation(pr) && pr.head.ref !== branch);
-    if (others.length) throw new Error(`Finish the open develop PR(s) first: ${others.map((pr) => `PR #${pr.number}`).join(', ')}.`);
+  // A slot is an active issue of this clone, or an open PR from anywhere.
+  const freeSlot = (state, branch) => {
+    const taken = new Map(state.active.map((record) => [record.branch, `#${record.issue}`]));
+    for (const pr of pulls().filter(implementation)) taken.set(pr.head.ref, `PR #${pr.number}`);
+    taken.delete(branch);
+    if (taken.size >= MAX_ACTIVE) throw new Error(`Finish one of these first: ${[...taken.values()].join(', ')}.`);
   };
   const active = () => {
-    const record = status().active;
-    if (!record) throw new Error('No active issue. Run pnpm sdlc start <issue> <slug> first.');
-    if (record.repo !== REPO || git('branch', '--show-current') !== record.branch) {
-      throw new Error(`Current branch must match active issue #${record.issue}: ${record.branch}.`);
-    }
+    const { active: records } = status();
+    if (!records.length) throw new Error('No active issue. Run pnpm sdlc start <issue> <slug> first.');
+    const branch = currentBranch();
+    const record = records.find((item) => item.repo === REPO && item.branch === branch);
+    if (!record) throw new Error(`Current branch must match an active issue: ${records.map((item) => item.branch).join(', ')}.`);
     return record;
   };
   const currentBase = (record) => {
-    if (fetchDevelop() !== record.baseSha) {
-      throw new Error('Develop changed since this issue started. Stop; inspect docs/sdlc.md recovery before continuing.');
-    }
+    if (fetchDevelop() !== record.baseSha) throw new Error('Develop changed since this issue started. Run pnpm sdlc sync.');
     if (!ancestor(record.baseSha, 'HEAD')) throw new Error('Issue branch does not contain its recorded develop base.');
   };
   const start = (issue, slug, { adopt = false } = {}) => locked(() => {
     issue = positive(issue);
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug ?? '')) throw new Error('Use a lowercase hyphenated branch slug.');
     const state = status();
-    if (state.active) throw new Error(`Finish active issue #${state.active.issue} before starting another.`);
+    if (state.active.some((record) => record.issue === issue)) throw new Error(`Issue #${issue} is an active issue already.`);
+    if (!adopt && state.active.some((record) => record.branch === currentBranch())) {
+      throw new Error('This worktree has an active issue. Start another one in its own worktree; see docs/sdlc.md.');
+    }
     clean();
     if (gh(['issue', 'view', String(issue), '--repo', REPO, '--json', 'state']).state !== 'OPEN') {
       throw new Error('An open issue must exist before work starts.');
     }
     const branch = `issue-${issue}-${slug}`;
-    noOtherPr();
+    freeSlot(state, branch);
     const baseSha = fetchDevelop();
     if (adopt) {
       if (git('branch', '--show-current') !== branch || git('rev-parse', 'HEAD') !== baseSha) {
@@ -176,20 +195,41 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
       syncDevelop(baseSha);
       git('switch', '--no-track', '-c', branch, 'origin/develop');
     }
-    state.active = { repo: REPO, issue, branch, baseSha, startedAt: new Date().toISOString() };
+    const record = { repo: REPO, issue, branch, baseSha, startedAt: new Date().toISOString() };
+    state.active.push(record);
     save(state);
-    return state.active;
+    return record;
+  });
+  const sync = () => locked(() => {
+    const { branch } = active();
+    clean();
+    const state = status();
+    const record = state.active.find((item) => item.branch === branch);
+    const baseSha = fetchDevelop();
+    if (!ancestor(baseSha, 'HEAD')) {
+      try { git('merge', '--no-edit', baseSha); } catch (error) {
+        const conflicts = git('diff', '--name-only', '--diff-filter=U');
+        if (!conflicts) throw error;
+        throw new Error(`Resolve these files, commit the merge, then run pnpm sdlc sync again:\n${conflicts}`);
+      }
+    }
+    record.baseSha = baseSha;
+    save(state);
+    return record;
   });
   const complete = (number) => locked(() => {
     number = positive(number);
     const state = status();
-    const record = state.active;
-    if (!record || record.repo !== REPO) throw new Error('No active issue to complete.');
     clean();
     const pr = gh(['pr', 'view', String(number), '--repo', REPO, '--json',
       'number,state,baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit,statusCheckRollup']);
+    const record = state.active.find((item) => item.repo === REPO && item.branch === pr.headRefName);
+    if (!record) throw new Error('This PR belongs to no active issue.');
+    if (state.active.some((item) => item !== record && item.branch === currentBranch())) {
+      throw new Error(`This worktree works on another issue. Complete #${record.issue} from its own worktree.`);
+    }
     if (pr.state !== 'MERGED' || !pr.mergeCommit?.oid) throw new Error('PR must be merged before completing this issue.');
-    if (pr.baseRefName !== 'develop' || pr.headRefName !== record.branch || pr.isCrossRepository ||
+    if (pr.baseRefName !== 'develop' || pr.isCrossRepository ||
         pr.headRefOid !== git('rev-parse', record.branch)) throw new Error('PR base/head must match the active issue branch and its exact committed result.');
     green(pr.statusCheckRollup, 'PR head');
     const developSha = fetchDevelop();
@@ -198,22 +238,27 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
       .flatMap((page) => page.workflow_runs);
     if (MERGE_WORKFLOWS.some((path) => !runs.some((run) => run.path === path)) ||
         runs.some((run) => run.status !== 'completed' || run.conclusion !== 'success' || !run.check_suite_id)) {
-      throw new Error('Merge push workflows are missing, pending or failed. Active issue stays locked.');
+      throw new Error('Merge push workflows are missing, pending or failed. The issue stays active.');
     }
     const suites = new Set(runs.map((run) => run.check_suite_id));
     const checks = gh(['api', `repos/${REPO}/commits/${pr.mergeCommit.oid}/check-runs?per_page=100`, '--paginate', '--slurp']);
     // A commit can also be the head of an unrelated release PR or background job.
     green(checks.flatMap((page) => page.check_runs).filter((check) => suites.has(check.check_suite?.id)), 'Merge push');
-    noOtherPr();
     syncDevelop(developSha);
     gh(['issue', 'close', String(record.issue), '--repo', REPO, '--comment',
-      `Acceptance verified. PR #${number} merged into develop at ${pr.mergeCommit.oid}; PR and merge CI passed. Sequential delivery slot released.`]);
+      `Acceptance verified. PR #${number} merged into develop at ${pr.mergeCommit.oid}; PR and merge CI passed.`]);
     state.lastComplete = { ...record, pr: number, mergeSha: pr.mergeCommit.oid, completedAt: new Date().toISOString() };
-    state.active = null;
+    state.active = state.active.filter((item) => item !== record);
     save(state);
     return state.lastComplete;
   });
-  const guardCommit = () => { const record = active(); currentBase(record); };
+  const guardCommit = () => {
+    const record = active();
+    // The commit that ends a sync with conflicts: its second parent is the new develop.
+    if (existsSync(resolve(cwd, git('rev-parse', '--git-path', 'MERGE_HEAD'))) &&
+        git('rev-parse', 'MERGE_HEAD') === fetchDevelop()) return;
+    currentBase(record);
+  };
   const guardPush = (input) => {
     const record = active();
     const updates = input.trim().split('\n').filter(Boolean);
@@ -224,7 +269,7 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
           localSha !== git('rev-parse', 'HEAD')) throw new Error('Push only the active issue branch to its matching remote ref; protected refs, tags and deletions are blocked.');
     }
     currentBase(record);
-    noOtherPr(record.branch);
+    freeSlot(status(), record.branch);
   };
   const install = () => {
     const hooks = 'scripts/git-hooks';
@@ -259,7 +304,9 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
     if (!['pre-commit', 'pre-push'].includes(name)) throw new Error('Unsupported hook.');
     let previous;
     try { previous = git('config', '--get', 'sdlc.previousHooksPath'); } catch (error) { if (error.status === 1) return; throw error; }
-    const path = join(isAbsolute(previous) ? previous : join(root, previous), name);
+    // Local tooling is not tracked, so an additional worktree has none and uses that of the main one.
+    const base = existsSync(join(root, previous)) ? root : dirname(common);
+    const path = join(isAbsolute(previous) ? previous : join(base, previous), name);
     if (resolve(path) === resolve(root, 'scripts', 'git-hooks', name)) throw new Error('Recursive hook configuration; inspect core.hooksPath.');
     if (existsSync(path)) run(root, path, args, { input, timeout: 0, stdio: ['pipe', 'inherit', 'inherit'] });
   };
@@ -277,9 +324,9 @@ export function createSdlc({ cwd = process.cwd(), gh: github } = {}) {
     const compare = gh(['api', `repos/${REPO}/compare/${developSha}...${pr.head.sha}`,
       '--jq', '{merge_base_commit: {sha: .merge_base_commit.sha}}']);
     if (compare.merge_base_commit.sha !== developSha) throw new Error('PR head was not based on current develop.');
-    return 'Sequential PR gate passed.';
+    return 'Delivery gate passed.';
   };
-  return { start, complete, status, guardCommit, guardPush, install, previousHook, ci };
+  return { start, sync, complete, status, guardCommit, guardPush, install, previousHook, ci };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -292,6 +339,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       if (command === 'install') result = api.install();
       else if (command === 'status') result = api.status();
       else if (command === 'start') result = api.start(first, second, { adopt: rest.includes('--adopt') });
+      else if (command === 'sync') result = api.sync();
       else if (command === 'complete') result = api.complete(first);
       else if (command === 'ci') result = api.ci(first);
       else if (command === 'hook') {

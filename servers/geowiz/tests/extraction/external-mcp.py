@@ -18,11 +18,11 @@ def build_server(config_file):
 
     @server.tool(structured_output=True)
     def assess_quality(
-        filePath: str, dataType: str, thresholds: dict, ctx: Context
+        filePath: str, ctx: Context, thresholds: dict | None = None
     ) -> QualityResult:
         assert ctx.headers.get("authorization") == "Bearer " + token
         current = json.loads(config_file.read_text())
-        return quality_result(current, filePath, dataType)
+        return quality_result(current, filePath)
 
     return server
 

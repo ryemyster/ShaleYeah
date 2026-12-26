@@ -31,8 +31,8 @@ and concurrent users.
 
 The installed Geologist client passes protected connection controls. Run
 [employee Python checks](../../../agents/geologist/docs/LOCAL_TESTING.md)
-independently. Actual professional/source/provider behavior remains
-#674. The initial LAS input/review checks are documented [here](LAS_REVIEW.md).
+independently. Real models and professional quality are open in the
+[trial](https://github.com/ryemyster/ShaleYeah/issues/853). The initial LAS input/review checks are documented [here](LAS_REVIEW.md).
 Run `pnpm test:review` after building Geowiz to exercise the real generic MCP
 client, enrolled human CLI and protected save/restart controls at 90% coverage.
 Agent confirmation alone does not authorize persistence.
@@ -61,7 +61,7 @@ See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).
 ## Correlated reference trace
 
 Run `pnpm test:las` from this package for the numeric LAS reference, real
-CLI/MCP source controls and a 90 percent line-coverage gate on the LAS,
+MCP source controls and a 90 percent line-coverage gate on the LAS,
 annotation and source-boundary modules. `pnpm test` runs every suite, including
 `tests/tool-surface.test.ts`, which checks that only working tools are listed and
 that a non-LAS source gets `unsupported_capability` rather than demo data.

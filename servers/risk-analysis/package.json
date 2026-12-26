@@ -9,10 +9,8 @@
 		"build": "tsc",
 		"start": "node dist/index.js",
 		"test": "node --import tsx --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-lines=90 tests/*.test.ts",
-		"test:coverage": "pnpm test",
 		"lint": "biome check .",
-		"type-check": "tsc --noEmit",
-		"test:extraction": "node --test tests/extraction/control.test.mjs tests/extraction/container-report.test.mjs"
+		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@shaleyeah/contracts": "workspace:*",

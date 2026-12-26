@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "risk-analyst-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-risk-analyst-1",
+      "employeeId": "risk-analyst"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "risk",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/risk-analyst-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

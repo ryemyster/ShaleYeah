@@ -6,9 +6,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createConnectorRuntime, operatorFileTransport, standardFormats } from "@shaleyeah/connectors";
 import type { MCPHttpAccessConfig, ModelRuntime } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
+import { geologyService } from "./fixtures/geology-service.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const sample = fileURLToPath(new URL("sample-files/sample.las", import.meta.url));
@@ -85,12 +85,6 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 	const input = path.join(directory, "approved.las");
 	await fs.copyFile(sample, input);
 	const config = await sourceConfig(input, principal);
-	const sources = createConnectorRuntime(config, {
-		audit: async () => {},
-		transports: [operatorFileTransport],
-		formats: standardFormats,
-		currentGrant: async () => config.grant,
-	});
 	const runtime = {
 		publicProfile: () => ({ owner: { customerId: principal.customerId, employeeId: principal.employeeId } }),
 		generate: async () => {
@@ -131,7 +125,7 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 	const server = new GeowizServer({
 		dataPath: path.join(directory, "data"),
 		modelRuntime: runtime,
-		sourceRuntime: sources,
+		service: geologyService(config),
 		http: { access },
 	});
 	if (prior === undefined) delete process.env.PORT;
@@ -150,7 +144,7 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 		for (const name of ["analyze_formation", "process_well_logs", "assess_quality"]) {
 			const result = await client.callTool({
 				name,
-				arguments: { filePath: input, ...(name === "assess_quality" ? { dataType: "las" } : {}) },
+				arguments: { filePath: input },
 			});
 			assert.equal(result.isError, false, JSON.stringify(result.structuredContent));
 			const artifact = (result.structuredContent?.analysis as Record<string, unknown> | undefined)

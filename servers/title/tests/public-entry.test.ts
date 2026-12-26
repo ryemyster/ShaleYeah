@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as api from "../src/index.js";
-import { titleFixture, who } from "./fixtures/title.js";
+import { titleFixture, who, written } from "./fixtures/title.js";
 
 test("the public Title entry cannot expose source-less clear-title or county/default ownership helpers", () => {
 	for (const name of [
@@ -34,7 +34,7 @@ test("the configured public Title entry exposes 13 source-backed tools and rejec
 	assert.throws(() =>
 		draft.inputSchema.parse({
 			taskRef: { id: "task.title", revision: "r1" },
-			proposal: f.proposal,
+			...written(f.proposal),
 			revision: "r1",
 			outputPath: "/tmp/model-chosen",
 		}),

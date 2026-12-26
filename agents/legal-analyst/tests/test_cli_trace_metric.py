@@ -27,7 +27,7 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
                                     for name in (
                                         "read_legal_inputs",
                                         "read_legal_source",
-                                        "cite_legal_source",
+                                        "read_legal_provision",
                                         "draft_legal_memo",
                                         "prepare_legal_review",
                                     )

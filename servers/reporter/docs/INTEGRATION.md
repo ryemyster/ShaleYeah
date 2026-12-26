@@ -5,7 +5,7 @@ source IDs and the configured requirements to `draft_report`. The result include
 canonical private work, Markdown, source revisions and disclosure requirements.
 No tool accepts filesystem output paths or caller-supplied authority receipts.
 
-Pin MCP 2026-07-28 for the shared SDK 0.3.0 transport. Every HTTP request is
+Pin MCP 2026-07-28 for the shared SDK's transport. Every HTTP request is
 self-contained and authenticated; initialization and transport session IDs are
 rejected. Private work and human-review handles persist independently of the
 connection. Discover the current tool schemas before calling them.

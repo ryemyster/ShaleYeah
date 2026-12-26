@@ -1,1 +1,0 @@
-"""Market fixture evaluation support."""

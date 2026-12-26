@@ -12,6 +12,13 @@ from shaleyeah_mcp import FileBearerCredential, MCPClientConfig, MCPClientError
 from app.market_mcp import MarketAnalystTools
 
 
+def authored_words():
+    """What the employee writes, and what its server gets."""
+    oracles = Path(__file__).parent / "eval/fixtures/source-oracles.json"
+    proposal = json.loads(oracles.read_text())["input"]["proposal"]
+    return {key: proposal[key] for key in ("title", "summary", "limitations")}
+
+
 @pytest.mark.asyncio
 async def test_market_uses_an_independent_compatible_external_scenario_service(tmp_path):
     with socket.socket() as probe:
@@ -22,14 +29,14 @@ async def test_market_uses_an_independent_compatible_external_scenario_service(t
     token_file.write_text(token)
     token_file.chmod(0o600)
     settings = tmp_path / "peer.json"
-    packet = json.loads((Path(__file__).parent / "eval/fixtures/observed-scenario.json").read_text())
-    proposal = json.loads(
-        (Path(__file__).parent / "eval/fixtures/source-oracles.json").read_text()
-    )["input"]["proposal"]
+    packet = json.loads(
+        (Path(__file__).parent / "eval/fixtures/observed-scenario.json").read_text()
+    )
+    written = authored_words()
     analysis = {key: packet[key] for key in ("work", "market", "sourceArtifacts")}
     settings.write_text(
         json.dumps(
-            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "proposal": proposal}
+            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "written": written}
         )
     )
     settings.chmod(0o600)
@@ -64,7 +71,7 @@ async def test_market_uses_an_independent_compatible_external_scenario_service(t
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.draft_market_scenario("task.market", "r1", json.dumps(proposal), "r1")
+            result = await tools.draft_market_scenario("task.market", "r1", written, "r1")
             assert result["isError"] is False
             actual = result["structuredContent"]["analysis"]
             assert actual["fixture"] == "compatible-external-market"
@@ -76,13 +83,13 @@ async def test_market_uses_an_independent_compatible_external_scenario_service(t
             assert token not in json.dumps(result)
             token_file.unlink()
             with pytest.raises(MCPClientError) as missing:
-                await tools.draft_market_scenario("task.market", "r1", json.dumps(proposal), "r1")
+                await tools.draft_market_scenario("task.market", "r1", written, "r1")
             assert missing.value.code == "authentication_required"
             assert missing.value.effect_unknown is False
             token_file.write_text(token_urlsafe(32))
             token_file.chmod(0o600)
             with pytest.raises(MCPClientError) as denied:
-                await tools.draft_market_scenario("task.market", "r1", json.dumps(proposal), "r1")
+                await tools.draft_market_scenario("task.market", "r1", written, "r1")
             assert denied.value.code == "authentication_required"
             assert denied.value.effect_unknown is False
             assert str(token_file) not in str(denied.value)

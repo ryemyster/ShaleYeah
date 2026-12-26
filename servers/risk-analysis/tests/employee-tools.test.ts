@@ -22,30 +22,26 @@ test("risk tools discover exact inputs, compare declared states and record only 
 		const metadata = await run("get_context_source_metadata", { sourceRef: f.current.scenariosSourceRef });
 		assert.deepEqual(metadata.analysis.sourceArtifact, source.analysis.sourceArtifact);
 		assert.ok(!Object.hasOwn(metadata.analysis, "text"));
-		const modelRef = { id: "joint.fixture", revision: "r1" };
-		assert.equal((await run("calculate_risk", { taskRef: ref, modelRef })).analysis.risk.summary.expectedLoss, 80);
+		const modelId = "joint.fixture";
+		assert.equal((await run("calculate_risk", { taskRef: ref, modelId })).analysis.risk.summary.expectedLoss, 80);
 		const compared = await run("compare_risk_scenarios", {
 			taskRef: ref,
-			modelRefs: [modelRef, { id: "joint.stress", revision: "r1" }],
+			modelIds: ["joint.fixture", "joint.stress"],
 		});
 		assert.deepEqual(
 			compared.analysis.analyses.map((item) => item.summary.expectedLoss),
 			[80, 160],
 		);
-		const drafted = await run("draft_risk", { taskRef: ref, modelRef, revision: "r2" });
+		const drafted = await run("draft_risk", { taskRef: ref, modelId, revision: "r2" });
 		assert.equal(drafted.analysis.work.artifact.revision, "r2");
 		assert.equal(drafted.analysis.risk.riskAccepted, false);
-		const prepared = (await run("prepare_risk_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal((await run("risk_review_status", { reviewId: prepared.reviewId })).analysis.state, "awaiting-review");
-		await assert.rejects(
-			run("record_risk_assessment", {
-				reviewId: prepared.reviewId,
-				packetDigest: prepared.packetDigest,
-				grantId: "forged",
-			}),
-			/approval_required/,
-		);
+		const prepared = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: prepared.reviewId })).analysis.state, "awaiting-review");
+		const { reviewId, packetDigest } = prepared;
+		const forged = await run("record_risk_assessment", { reviewId, packetDigest, grantId: "forged" });
+		assert.deepEqual([forged.success, forged.blocker], [false, { code: "approval_required" }]);
+		const missing = await run("compare_risk_scenarios", { taskRef: ref, modelIds: ["joint.invented"] });
+		assert.deepEqual([missing.success, missing.blocker], [false, { code: "model_unavailable" }]);
 		const approved = await f.workflow.decide(
 			prepared.reviewId,
 			prepared.packetDigest,
@@ -66,14 +62,18 @@ test("risk tool identity comes from the host and current request, never tool arg
 	const f = riskFixture();
 	const tool = riskEmployeeTools({ service: f.service }).find((item) => item.name === "read_risk_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+	const refused = async (...rest: unknown[]) => {
+		const { success, blocker, error_type } = await tool.handler({ taskRef: ref }, ...(rest as []));
+		return [success, blocker?.code, error_type];
+	};
+	assert.deepEqual(await refused(), [false, "access_denied", "auth_required"]);
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, principal: who }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.risk" };
 	const controller = new AbortController();
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: ref }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: ref }, context));
+	assert.deepEqual(await refused(context), [false, "verification_unavailable", "retryable"]);
 });
 
 test("a stalled source fetch observes the bounded tool deadline", async () => {
@@ -90,6 +90,6 @@ test("a stalled source fetch observes the bounded tool deadline", async () => {
 		(item) => item.name === "read_risk_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /timeout/);
+	assert.deepEqual((await tool.handler({ taskRef: ref })).blocker, { code: "timeout" });
 	assert.equal(observed?.aborted, true);
 });

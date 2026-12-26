@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { END_TO_END_ON_CHANGE, UNIT_NAMES, changedFiles, findTestedRun, roleList, rolesIn, runImpact, selectImpact } from '../ci-impact.mjs';
+import { END_TO_END_ON_CHANGE, UNIT_NAMES, changedAgent, changedFiles, findTestedRun, roleList, rolesIn, runImpact, selectImpact, sharedJobs } from '../ci-impact.mjs';
 import { EMPLOYEE_UNITS } from '../ci-units.mjs';
 
 const base = '1'.repeat(40);
@@ -30,6 +30,10 @@ for (const [file, checks, e2e] of [
   ['servers/geowiz/Dockerfile', ['geologist'], ['geologist']],
   ['servers/curve-smith/src/configuration.ts', ['reservoir'], ['reservoir']],
   ['servers/econobot/src/configuration.ts', ['economist'], ['economist']],
+  ['servers/risk-analysis/src/configuration.ts', ['risk'], ['risk']],
+  ['servers/title/src/configuration.ts', ['title'], ['title']],
+  ['servers/legal/src/configuration.ts', ['legal'], ['legal']],
+  ['servers/market/src/configuration.ts', ['market'], ['market']],
   // Shared code: the Geologist uses all of it, and stands for the others. They follow in the weekly run.
   ['sdk/employee/shaleyeah_employee/context.py', ['geologist'], ['geologist']],
   ['sdk/python/shaleyeah_mcp/client.py', ['geologist'], ['geologist']],
@@ -61,7 +65,7 @@ for (const [file, checks, e2e] of [
   ['docs/topology.md', [], []],
   ['SECURITY.md', [], []],
   // The pipeline itself, and anything unknown: every role's checks.
-  ...['.github/actions/install-uv/action.yml', '.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs',
+  ...['.github/actions/install-uv/action.yml', '.github/workflows/ci.yml', '.github/workflows/reference-qualification.yml', 'scripts/ci-impact.mjs', 'scripts/ci-agents.json',
     '.nvmrc', 'data/samples/production.csv', 'future-unit/README.md', 'agents/new-employee/app/agent.py', 'agents/legal-analyst',
     'docs/../sdk/README.md', 'servers/constructor/src/tool.ts', 'agents/toString/app/agent.py', 'servers/__proto__/src/tool.ts',
   ].map((name) => [name, everyone, END_TO_END_ON_CHANGE]),
@@ -76,6 +80,35 @@ test('several files add up, in any order', () => {
   assert.deepEqual([plan(files).checks, plan(files).e2e], [['geologist', 'economist', 'research'], ['geologist', 'economist']]);
   assert.deepEqual(plan(files), plan([...files].reverse()));
   assert.deepEqual(plan(['CHANGELOG.md', 'mystery.bin']).checks, everyone);
+});
+
+const list = readFileSync(new URL('../ci-agents.json', import.meta.url), 'utf8');
+/** The list with changed rows. A change of null removes the row. */
+const listWith = (changes) => JSON.stringify(JSON.parse(list).flatMap((row) => changes[row.unit] === null ? [] : [{ ...row, ...changes[row.unit] }]));
+
+test("a change to one agent's own row checks that agent end to end, and anything else checks everyone", () => {
+  assert.equal(changedAgent(list, listWith({ drilling: { endToEnd: true } })), 'drilling');
+  assert.equal(changedAgent(listWith({ drilling: null }), list), 'drilling', 'a new agent');
+  for (const [before, after] of [[list, list], [list, listWith({ drilling: { endToEnd: true }, research: { endToEnd: true } })], [list, listWith({ drilling: null })],
+    [listWith({ drilling: null }), listWith({ research: null })], [undefined, list], ['{}', list], [list, 'invalid'], [list, listWith({ drilling: { prefix: '' } })]])
+    assert.equal(changedAgent(before, after), null);
+  const files = ['scripts/ci-agents.json', 'CHANGELOG.md'];
+  assert.deepEqual([plan(files, { listedAgent: 'drilling' }).checks, plan(files, { listedAgent: 'drilling' }).reasons], [['drilling'], ['documentation', 'listed:drilling']]);
+  for (const listedAgent of [null, undefined, 'nobody', 'constructor']) assert.deepEqual(plan(files, { listedAgent }).checks, everyone);
+});
+
+// The first change of a milestone, as it was merged: its files, with the list where it is today.
+for (const [pull, unit, others, files] of [
+  [1135, 'risk', ['geologist', 'economist', 'reservoir'], ['sdk/src/local-binding.ts', 'servers/curve-smith/src/configuration.ts', 'servers/econobot/src/configuration.ts', 'servers/risk-analysis/src/risk-service.ts']],
+  [1151, 'title', ['geologist'], ['sdk/src/quote.ts', 'servers/title/src/title-service.ts']],
+  [1152, 'legal', ['geologist'], ['sdk/src/local-binding.ts', 'agents/legal-analyst/.agents-cli-spec.md', 'servers/legal/src/legal-service.ts']],
+  [1199, 'market', [], ['agents/market-analyst/tests/eval/run_qualification.py', 'servers/market/src/market-service.ts', 'docs/mvp-release-plan.md']],
+]) test(`#${pull} would check ${[unit, ...others].join(', ')} today, and not all fourteen`, () => {
+  const listedAgent = changedAgent(listWith({ [unit]: { endToEnd: false } }), list);
+  assert.deepEqual(plan(['scripts/ci-agents.json'], { listedAgent }).checks, [unit], 'the change to the list alone');
+  const whole = plan(['scripts/ci-agents.json', 'scripts/tests/ci-impact.test.mjs', 'CHANGELOG.md', 'docs/ci.md', ...files], { listedAgent });
+  assert.deepEqual([...whole.checks].sort(), [unit, ...others].sort());
+  assert.deepEqual(whole.e2e, whole.checks);
 });
 
 test('a release, a run by hand and anything unclear about the event run every role end to end', () => {
@@ -100,7 +133,7 @@ test('role lists survive the trip through a workflow', () => {
 const tree = 'a'.repeat(40);
 const own = 100;
 /** Looks for an earlier run, with a stand-in for `gh`, `git` and `sleep`. `runs` may be one list per question. */
-function find({ eventName = 'push', branch = 'develop', runs = [], headTree = tree, pulls, action, fail = false }) {
+function find({ eventName = 'push', branch = 'develop', runs = [], pulls, action, fail = false }) {
   const answers = Array.isArray(runs[0]) ? [...runs] : [runs];
   const waits = [];
   const execute = (command, args) => {
@@ -108,14 +141,14 @@ function find({ eventName = 'push', branch = 'develop', runs = [], headTree = tr
     if (command === 'sleep') { waits.push(args[0]); return ''; }
     if (fail) throw new Error('API unavailable');
     if (args.at(-1).includes('/pulls')) return JSON.stringify(pulls ?? [{ merge_commit_sha: revision, merged_at: '2026-12-22T00:00:00Z', head: { sha: head } }]);
-    if (args.at(-1).includes('/git/commits/')) return JSON.stringify({ tree: { sha: headTree } });
     return JSON.stringify({ workflow_runs: answers.length > 1 ? answers.shift() : answers[0] });
   };
   const env = { GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: revision, GITHUB_EVENT_NAME: eventName, GITHUB_REF_NAME: branch, GITHUB_RUN_ID: String(own) };
   const event = { action, pull_request: { base: { sha: base, ref: branch }, head: { sha: head } } };
   return { run: findTestedRun({ repoRoot: '.', env, event, execute }), waits: waits.length };
 }
-const passed = { id: 7, event: 'pull_request', status: 'completed', conclusion: 'success', head_branch: 'issue-1-x', head_repository: { full_name: 'owner/repo' } };
+const passed = { id: 7, event: 'pull_request', status: 'completed', conclusion: 'success', head_branch: 'issue-1-x', head_sha: head,
+  head_commit: { tree_id: tree }, head_repository: { full_name: 'owner/repo' } };
 
 test('files that an earlier run tested are not tested again', () => {
   assert.deepEqual(find({ runs: [passed] }), { run: 7, waits: 0 });
@@ -133,6 +166,16 @@ test('a merge before the checks have finished waits for them, and does not repea
   assert.deepEqual(find({ runs: [{ ...running, id: own + 1 }] }), { run: null, waits: 0 }, 'two runs never wait for each other');
 });
 
+test('the same files under another commit count only if every role was tested', () => {
+  const elsewhere = { ...passed, head_sha: 'c'.repeat(40) };
+  for (const branch of ['develop', 'main']) {
+    assert.equal(find({ branch, runs: [{ ...elsewhere, event: 'workflow_dispatch' }] }).run, 7, 'a run by hand');
+    assert.equal(find({ branch, runs: [{ ...elsewhere, head_branch: 'develop' }] }).run, 7, 'the pull request from develop to main');
+    // That run may have tested fewer roles than this change needs.
+    assert.equal(find({ branch, runs: [elsewhere] }).run, null, 'a pull request to develop');
+  }
+});
+
 test('main needs a run of every role; a lighter one does not count', () => {
   const main = (run) => find({ branch: 'main', runs: [run] }).run;
   assert.equal(main({ ...passed, head_branch: 'develop' }), 7, 'the pull request from develop to main');
@@ -144,7 +187,7 @@ test('main needs a run of every role; a lighter one does not count', () => {
 
 test('any doubt means test', () => {
   const failed = { ...passed, id: 8, conclusion: 'failure' };
-  assert.equal(find({ runs: [passed], headTree: 'b'.repeat(40) }).run, null, 'other files');
+  for (const head_commit of [{ tree_id: 'b'.repeat(40) }, {}, null]) assert.equal(find({ runs: [{ ...passed, head_commit }] }).run, null, 'other files');
   assert.equal(find({ runs: [failed, passed] }).run, null, 'a newer run failed');
   assert.equal(find({ runs: [{ ...failed, conclusion: 'cancelled' }, passed] }).run, 7, 'a cancelled run says nothing');
   assert.equal(find({ runs: [] }).run, null);
@@ -192,8 +235,17 @@ test('the command gives the workflow its lists and says why, without any text of
     return readFileSync(output, 'utf8');
   };
   const sha = { base: { sha: initial, ref: 'develop' }, head: { sha: git('rev-parse', 'HEAD') } };
-  assert.equal(run(sha), 'checks=,,\ne2e=,,\ntested=false\n');
+  assert.equal(run(sha), 'checks=,,\ne2e=,,\nagents=[]\nend-to-end=[]\ntested=false\n');
   assert.equal(readFileSync(summary, 'utf8'), 'Checks: none. End to end: none. Why: documentation.\n');
-  assert.equal(run({ ...sha, base: { ...sha.base, ref: 'main' } }), `checks=${roleList(everyone)}\ne2e=${roleList(everyone)}\ntested=false\n`);
-  assert.equal(run(null), `checks=${roleList(everyone)}\ne2e=${roleList(everyone)}\ntested=false\n`, 'an unreadable event runs everything');
+  const all = `checks=${roleList(everyone)}\ne2e=${roleList(everyone)}\nagents=${JSON.stringify(sharedJobs(everyone))}\nend-to-end=${JSON.stringify(sharedJobs(everyone))}\ntested=false\n`;
+  assert.equal(run({ ...sha, base: { ...sha.base, ref: 'main' } }), all);
+  assert.equal(run(null), all, 'an unreadable event runs everything');
+
+  // One new row in the list, read from both commits.
+  mkdirSync(path.join(root, 'scripts'));
+  const agentList = path.join(root, 'scripts/ci-agents.json');
+  const commit = (text) => { writeFileSync(agentList, text); git('add', 'scripts'); git('commit', '--quiet', '-m', 'fixture list'); return git('rev-parse', 'HEAD'); };
+  const before = commit(listWith({ drilling: { endToEnd: false } })), after = commit(listWith({ drilling: { endToEnd: true } }));
+  assert.match(run({ base: { sha: before, ref: 'develop' }, head: { sha: after } }), /^checks=,drilling,\n/);
+  assert.equal(run({ base: { sha: initial, ref: 'develop' }, head: { sha: before } }).split('\n')[0], `checks=${roleList(everyone)}`, 'the list is new');
 });

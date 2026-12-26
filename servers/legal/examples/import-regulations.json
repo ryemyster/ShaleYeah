@@ -1,0 +1,162 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "regulations.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [],
+	"outputId": "evidence.regulations",
+	"outputFile": "/absolute/private/exports/regulations.json",
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.federal-rules",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "legal-analyst"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"cfr",
+				"json"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://www.govinfo.gov/content/pkg/",
+					"https://www.ecfr.gov/api/versioner/v1/versions/"
+				],
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": null,
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "legal-analyst"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "legal-analyst"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.federal-rules",
+			"sourceIds": [
+				"cfr.text",
+				"cfr.versions"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "cfr",
+				"locator": "https://www.govinfo.gov/content/pkg/CFR-2025-title43-vol2/xml/CFR-2025-title43-vol2-sec3162-7-1.xml",
+				"jurisdiction": "US",
+				"units": [],
+				"accessNotes": "Public download from the US Government Publishing Office",
+				"licenseNotes": "US government work; no copyright in the United States (17 USC 105)",
+				"evidence": {
+					"id": "cfr.text",
+					"uri": "https://www.govinfo.gov/content/pkg/CFR-2025-title43-vol2/xml/CFR-2025-title43-vol2-sec3162-7-1.xml",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-24T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			},
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://www.ecfr.gov/api/versioner/v1/versions/title-43.json?part=3160&section=3162.7-1",
+				"jurisdiction": "US",
+				"units": [],
+				"accessNotes": "Public service of the Electronic Code of Federal Regulations",
+				"licenseNotes": "US government work; no copyright in the United States (17 USC 105)",
+				"evidence": {
+					"id": "cfr.versions",
+					"uri": "https://www.ecfr.gov/api/versioner/v1/versions/title-43.json",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-24T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	},
+	"regulations": [
+		{
+			"textSource": "cfr.text",
+			"versionsSource": "cfr.versions",
+			"jurisdictionIds": [
+				"your-jurisdiction"
+			],
+			"territoryIds": [
+				"your-territory"
+			],
+			"activityIds": [
+				"your-activity"
+			],
+			"sourceStatus": "unverified"
+		}
+	]
+}

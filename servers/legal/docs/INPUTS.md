@@ -1,6 +1,6 @@
 # Legal input contract
 
-The version 0.1.0 source payloads are exact JSON exports. A separate version 0.2.0 source-artifact envelope binds each file's SHA-256, byte length, source identity/revision, customer/asset/task/employee scope, retrieval observation, usage policy and read/export rights. Native PDF parsing and paid vendor mappings need separate qualification.
+The version 0.1.0 source payloads are exact JSON exports. A separate connector configuration binds each file's SHA-256, source identity/revision, customer/asset/task/employee scope, usage policy and read rights. Native PDF parsing and paid vendor mappings need separate qualification.
 
 ## Three source payloads
 
@@ -12,14 +12,42 @@ IDs and revisions are exact canonical identifiers; two revisions of one document
 
 ## Proposal and result
 
-A proposal contains `version: "0.1.0"`, `title` and `issues`. Each issue has exact `issueRef`, `questionRef`, `kind` (`requirement`, `exception`, `question`, `conflict`), proposed `statement` and `citations`. Use quote lookup to obtain each citation's exact document/section, UTF-8 `startByte`/`endByte`, literal `quote` and `sha256`. Paging counts Unicode code points rather than bytes.
+The employee gives `draft_legal_memo` a `title` and `issues`. Each issue has a `questionId`, a `kind` (`requirement`, `exception`, `question`, `conflict`), a `statement` and `citations`: a document, a section and the quoted words. Legal finds the words, computes their UTF-8 span and SHA-256, and gives each issue its identity. If words are missing or appear more than once, the refusal says which issue and citation is meant. A refused tool returns `success: false` with a `blocker`.
 
 The backend derives canonical `work` and `legal`, including all applicability reasons, missing required questions/documents/eligible anchors and missing declared conflicts. Readiness means complete source-backed proposed work for review. It does not establish legal entailment, professional acceptance or clearance.
 
 ## Local private binding
 
-`LEGAL_CONFIG_FILE` names a version 0.1.0 binding with `sourceAuthority: "operator-attested-export"`, `qualification`, private `directory`/`auditFile`, event `correlation`, a closed task-assignment contract, `matterSourceRef`/`corpusSourceRef`/`policySourceRef`, and exactly three `sources` entries (`file`, source-artifact `artifact`). Task inputs and all exact source references must agree.
+`LEGAL_CONFIG_FILE` names a version 0.2.0 binding with `sourceAuthority: "operator-attested-export"`, `qualification`, private `directory`/`auditFile`, event `correlation`, a closed task-assignment contract, `matterSourceRef`/`corpusSourceRef`/`policySourceRef`, and `connectorConfiguration` with the [three files](#name-the-three-files). Task inputs and all exact source references must agree.
 
-The binding includes a current `sourceGrant` (`subjectId`, allowed `sourceIds`, `expiresAt`, `revoked`), `sourceOperations` (`read`, `export`), `localOperator` (`uid`, `subjectId`), `sensitiveFiles` and `maxSourceAgeSeconds`. Paths are absolute. Files are owner-only and symlinks are denied. The state directory and audit path are private; the audit file belongs directly inside that directory. Changing source bytes without a matching revision fails closed even if the binding file stays unchanged.
+`sourceOperations` says what a source may be used for: `read` lets the employee look at it, `export` lets it use the source in a memo and a review. The binding also has `localOperator` (`uid`, `subjectId`), `sensitiveFiles` and `maxSourceAgeSeconds`. Paths are absolute. Files are owner-only and symlinks are denied. The state directory and audit path are private; the audit file belongs directly inside that directory. A file that no longer has its declared hash is refused at its next read.
 
-Optional `review` supplies the closed review `policy`, separately enrolled `localReviewer` (`uid`, `subjectId`) and an optional installed `qualificationConfigFile`. The policy binds the task/requester, reviewer IDs, `record_legal_memo`, `private-legal-memos`, expiry, grant lifetime, bounds, usage/context/retention policies and mandatory `no-blockers`, `evidence-present`, `eval-present` gates. Employee scopes are `legal:review`/`legal:record`; source work also needs `legal:read`/`source:read`. Human review needs `legal:human-review` and independent enrollment. See `src/configuration.ts` and [integration](INTEGRATION.md).
+## Name the three files
+
+Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
+
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "corpus.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.corpus", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+Documents may come in more than one file. Up to 13 further `json` sources in the form of the corpus are joined with it, each with its own hash and date, for example [federal regulations](PUBLIC_DATA.md). Every document may appear only once.
+
+## Review
+
+Optional `review` supplies the closed review `policy`, separately enrolled `localReviewer` (`uid`, `subjectId`) and an optional installed `qualificationConfigFile`. It can also hold [approval policies](AUTONOMY.md), which are off by default. The policy binds the task/requester, reviewer IDs, `record_legal_memo`, `private-legal-memos`, expiry, grant lifetime, bounds, usage/context/retention policies and mandatory `no-blockers`, `evidence-present`, `eval-present` gates. Employee scopes are `legal:review`/`legal:record`; source work also needs `legal:read`/`source:read`. Human review needs `legal:human-review` and independent enrollment. See `src/configuration.ts` and [integration](INTEGRATION.md).

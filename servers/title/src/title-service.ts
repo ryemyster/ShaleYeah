@@ -1,217 +1,86 @@
 import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
-	type ArtifactRef,
-	type PluggableSourceArtifact,
-	validateContract,
-	validateSourceContract,
-} from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+	draftedWork,
+	exactRefSchema,
+	locateQuote,
+	quoteFields,
+	reviewJson,
+	sameRef,
+	type TaskSourceOptions,
+	TaskSourceService,
+	workIdentity,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
-import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleRefSchema } from "./title-packet.js";
+import { describePublicRecords } from "./public-records.js";
+import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleDraftSchema } from "./title-packet.js";
 
-const selectionSchema = z.object({ instrumentRef: titleRefSchema, sectionId: titleRefSchema.shape.id }).strict();
-const configSchema = z
-	.object({
-		task: z.unknown(),
-		authorityRevision: z.string().regex(/^[a-f0-9]{64}$/),
-		examinationSourceRef: titleRefSchema,
-		corpusSourceRef: titleRefSchema,
-		policySourceRef: titleRefSchema,
-	})
-	.strict();
-export interface TitleSource {
-	bytes: Uint8Array;
-	artifact: PluggableSourceArtifact;
-}
-export interface TitleServiceOptions {
-	current: () => Promise<unknown>;
-	fetchSource: (
-		reference: { id: string; revision: string },
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) => Promise<TitleSource>;
-	contentGuard: (text: string) => Promise<boolean>;
-	maxSourceAgeSeconds: number;
-	clock?: () => Date;
-}
+const selectionSchema = z.object({ instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id }).strict();
+const quotationSchema = selectionSchema.extend(quoteFields);
+type Quotation = z.infer<typeof quotationSchema>;
+
+/** The settings that name the examination, the policy and the instruments. */
+export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
+/** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
+const CHAIN_MEANING =
+	"Whether the chain of title is complete is not known. These are the instruments that the operator supplied, in the operator's order. Nobody searched the public records for others.";
+/** The examination, the policy and the instruments, and up to 13 tables of public records. */
+const MAX_SOURCES = 16;
 export class TitleServiceError extends Error {
-	constructor(public readonly code: string) {
-		super(`Title source work blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which part is meant. Only numbers that the caller gave, never a value or a path. */
+		where = "",
+	) {
+		super(`Title source work blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
 	throw new TitleServiceError(code);
 }
-const sameRef = (a: { id: string; revision: string }, b: { id: string; revision: string }) =>
-	a.id === b.id && a.revision === b.revision;
-const same = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
-function json(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return deny("invalid_content");
-	}
-}
-function pageBounds(offset: number, maxChars: number) {
-	if (
-		!Number.isSafeInteger(offset) ||
-		offset < 0 ||
-		!Number.isSafeInteger(maxChars) ||
-		maxChars < 1 ||
-		maxChars > 32000
-	)
-		deny("invalid_pagination");
-}
-function page(text: string, offset: number, maxChars: number) {
-	pageBounds(offset, maxChars);
-	const points = Array.from(text);
-	return {
-		text: points.slice(offset, offset + maxChars).join(""),
-		offset,
-		offsetUnit: "unicode-code-points" as const,
-		nextOffset: offset + maxChars < points.length ? offset + maxChars : null,
-	};
-}
+
+type Packet = Awaited<ReturnType<TitlePacketService["load"]>>;
 
 /** Current source bytes and read/export rights precede every useful Title result. */
-export class TitlePacketService {
-	constructor(private readonly options: TitleServiceOptions) {
-		if (
-			!Number.isSafeInteger(options.maxSourceAgeSeconds) ||
-			options.maxSourceAgeSeconds < 1 ||
-			options.maxSourceAgeSeconds > 31536000 ||
-			[options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function")
-		)
-			deny("configuration");
-	}
-	private fresh(asOf: string) {
-		const age = (this.options.clock?.() ?? new Date()).getTime() - Date.parse(asOf);
-		if (!Number.isFinite(age) || age < 0 || age > this.options.maxSourceAgeSeconds * 1000) deny("stale_source");
-	}
-	private async configuration() {
-		const config = configSchema.parse(structuredClone(await this.options.current()));
-		const task = validateContract(config.task);
-		if (task.kind !== "task-assignment" || ["completed", "cancelled", "failed"].includes(task.status))
-			deny("task_unavailable");
-		const refs = [config.examinationSourceRef, config.corpusSourceRef, config.policySourceRef];
-		if (
-			task.inputs.length !== 3 ||
-			new Set(task.inputs.map((r) => r.id)).size !== 3 ||
-			new Set(refs.map((r) => r.id)).size !== 3 ||
-			refs.some((r) => !task.inputs.some((i) => sameRef(i, r)))
-		)
-			deny("source_binding_mismatch");
-		return { ...config, task };
-	}
-	private async assertCurrent(config: Awaited<ReturnType<TitlePacketService["configuration"]>>, signal?: AbortSignal) {
-		if (!same(config, await this.configuration())) deny("revision_mismatch");
-		if (signal?.aborted) deny("cancelled");
-	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<TitlePacketService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (
-			who.customerId !== config.task.scope.customerId ||
-			who.employeeId !== config.task.scope.employeeId ||
-			!who.scopes.includes("title:read") ||
-			!who.scopes.includes("source:read")
-		)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(structuredClone(fetched.artifact), {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
+export class TitlePacketService extends TaskSourceService<(typeof references)[number]> {
+	constructor(options: TaskSourceOptions) {
+		super(options, {
+			references,
+			maxSources: MAX_SOURCES,
+			formats: ["json", "csv"],
+			scopes: ["title:read", "source:read"],
+			refuse: (code) => new TitleServiceError(code),
 		});
-		if (
-			source.kind !== "source-artifact" ||
-			source.format !== "json" ||
-			!same(source.artifact, reference) ||
-			!(fetched.bytes instanceof Uint8Array)
-		)
-			deny("source_binding_mismatch");
-		const bytes = Uint8Array.from(fetched.bytes);
-		if (
-			bytes.byteLength > 8_000_000 ||
-			bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(bytes).digest("hex") !== source.evidence.hash.value
-		)
-			deny("source_binding_mismatch");
-		let text: string;
-		try {
-			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-		} catch {
-			return deny("invalid_content");
-		}
-		if (
-			(await this.options.contentGuard(text)) !== true ||
-			(await this.options.contentGuard(reviewJson(source))) !== true
-		)
-			deny("unsafe_content");
-		this.fresh(source.evidence.asOf);
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes, text };
 	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
-		if (signal?.aborted) deny("cancelled");
-		const ref = titleRefSchema.parse(reference),
-			config = await this.configuration();
-		if (!sameRef(ref, config.task)) deny("revision_mismatch");
-		const snapshots: Awaited<ReturnType<TitlePacketService["fetchBound"]>>[] = [];
-		let size = 0;
-		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
-			if ((size += snapshot.bytes.byteLength) > 8_000_000) deny("source_limit");
-			snapshots.push(snapshot);
-		}
-		const text = (ref: { id: string; revision: string }) =>
-			snapshots.find((s) => sameRef(s.source.artifact, ref))!.text;
+		const packet = await this.sources.load(reference, who, operation, signal);
+		const content = (name: (typeof references)[number]) => this.sources.json(this.sources.named(packet, name));
 		const inputs = parseTitleInputs(
-			json(text(config.examinationSourceRef)),
-			json(text(config.corpusSourceRef)),
-			json(text(config.policySourceRef)),
+			content("examinationSourceRef"),
+			content("corpusSourceRef"),
+			content("policySourceRef"),
 		);
-		await this.assertCurrent(config, signal);
-		return { config, snapshots, ...inputs };
+		const { config, snapshots } = packet;
+		const publicRecords = snapshots.filter(
+			({ source }) => !references.some((name) => sameRef(source.artifact, config[name])),
+		);
+		if (publicRecords.some(({ source }) => source.format !== "csv")) deny("source_binding_mismatch");
+		return { ...packet, ...inputs, publicRecords };
 	}
-	private publicPacket(packet: Awaited<ReturnType<TitlePacketService["load"]>>) {
-		return {
-			taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
-			sourceArtifact: packet.snapshots.find((s) => sameRef(s.source.artifact, packet.config.corpusSourceRef))!.source,
-			sourceArtifacts: packet.snapshots.map((s) => s.source),
-		};
-	}
-	private async deliver<T>(packet: Awaited<ReturnType<TitlePacketService["load"]>>, value: T, signal?: AbortSignal) {
-		if ((await this.options.contentGuard(reviewJson(value))) !== true) deny("unsafe_content");
-		await this.assertCurrent(packet.config, signal);
-		for (const snapshot of packet.snapshots) this.fresh(snapshot.source.evidence.asOf);
-		return value;
-	}
-	private instrument(packet: Awaited<ReturnType<TitlePacketService["load"]>>, input: unknown) {
+	private instrument(packet: Packet, input: unknown, refuse = (code: string) => new TitleServiceError(code)) {
 		const ref = selectionSchema.parse(input);
 		const documents = packet.corpus.documents.filter((d) => sameRef(d.instrumentRef, ref.instrumentRef));
 		const section =
 			documents.length === 1 ? documents[0].sections.find((s) => s.sectionId === ref.sectionId) : undefined;
-		if (!section) deny("instrument_unavailable");
+		if (!section) throw refuse("instrument_unavailable");
 		return { document: documents[0], section };
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		return this.deliver(
+		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.sources.provenance(packet),
 				examination: packet.examination,
 				policy: packet.policy,
 				instruments: packet.corpus.documents.map((d) => ({
@@ -225,6 +94,7 @@ export class TitlePacketService {
 					sourceStatus: d.sourceStatus,
 					sections: d.sections.map((s) => ({ sectionId: s.sectionId, byteLength: Buffer.byteLength(s.text, "utf8") })),
 				})),
+				publicRecords: packet.publicRecords.map(describePublicRecords),
 				reviewStatus: "unreviewed" as const,
 				titleClearance: false as const,
 			},
@@ -241,6 +111,9 @@ export class TitlePacketService {
 			tractRef: title.tractRef,
 			jurisdictionId: title.jurisdictionId,
 			asOfDate: title.asOfDate,
+			// The results use identities. People need the name and the depth that belong to them.
+			parties: packet.examination.parties,
+			depthBands: packet.examination.depthBands,
 			basis: title.basis,
 			status: title.status,
 			reviewStatus: title.reviewStatus,
@@ -248,12 +121,17 @@ export class TitlePacketService {
 			professionalAcceptance: title.professionalAcceptance,
 			coverage: title.coverage,
 			exceptions: title.exceptions,
+			/** Published tables of this task. They are read with the inputs, and no share comes from them. */
+			publicRecordRefs: packet.publicRecords.map(({ source: { artifact } }) => ({
+				id: artifact.id,
+				revision: artifact.revision,
+			})),
 		};
 		const fields =
 			selected === "ownership"
 				? { holdings: title.holdings, netRevenue: title.netRevenue }
 				: selected === "chain"
-					? { chain: title.chain }
+					? { chainIsComplete: "unknown", chainMeaning: CHAIN_MEANING, chain: title.chain }
 					: selected === "burdens"
 						? {
 								netRevenue: title.netRevenue,
@@ -262,9 +140,9 @@ export class TitlePacketService {
 									.flatMap((doc) => doc.burdens.map((value) => ({ ...value, instrumentRef: doc.instrumentRef }))),
 							}
 						: { leaseTerms: title.leaseTerms };
-		return this.deliver(
+		return this.sources.deliver(
 			packet,
-			{ ...this.publicPacket(packet), view: selected, title: { ...common, ...fields } },
+			{ ...this.sources.provenance(packet), view: selected, title: { ...common, ...fields } },
 			signal,
 		);
 	}
@@ -276,71 +154,70 @@ export class TitlePacketService {
 		maxChars = 16000,
 		signal?: AbortSignal,
 	) {
-		pageBounds(offset, maxChars);
+		this.sources.checkPage(offset, maxChars);
 		const selected = selectionSchema.parse(selection),
 			packet = await this.load(reference, who, "read", signal);
 		const { document, section } = this.instrument(packet, selected);
-		return this.deliver(
+		return this.sources.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
+				// One section comes from one source. The others would only fill the context of the employee.
+				sourceArtifact: this.sources.named(packet, "corpusSourceRef").source,
 				instrumentRef: document.instrumentRef,
 				tractRef: document.tractRef,
 				jurisdictionId: document.jurisdictionId,
 				recordingId: document.recordingId,
 				sectionId: section.sectionId,
 				sourceStatus: document.sourceStatus,
-				...page(section.text, offset, maxChars),
+				...this.sources.page(section.text, offset, maxChars),
 			},
 			signal,
 		);
+	}
+	private locate(packet: Packet, selected: Quotation, where = "") {
+		const { instrumentRef, sectionId } = selected;
+		const refuse = (code: string) => new TitleServiceError(code, where);
+		const { section } = this.instrument(packet, { instrumentRef, sectionId }, refuse);
+		return { instrumentRef, sectionId, ...locateQuote(section.text, selected, refuse) };
 	}
 	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = selectionSchema
-			.extend({
-				quote: z.string().min(1).max(8192),
-				occurrence: z.number().int().min(0).max(4096).optional(),
-			})
-			.strict()
-			.parse(selection);
+		const selected = quotationSchema.parse(selection);
 		const packet = await this.load(reference, who, "read", signal);
-		const { section } = this.instrument(packet, {
-			instrumentRef: selected.instrumentRef,
-			sectionId: selected.sectionId,
-		});
-		const bytes = Buffer.from(section.text, "utf8"),
-			quote = Buffer.from(selected.quote, "utf8");
-		if (quote.toString("utf8") !== selected.quote) deny("invalid_quote");
-		let start = bytes.indexOf(quote);
-		if (start < 0) deny("quote_unavailable");
-		if (selected.occurrence === undefined && bytes.indexOf(quote, start + 1) >= 0) deny("ambiguous_quote");
-		for (let index = 0; index < (selected.occurrence ?? 0); index++) {
-			start = bytes.indexOf(quote, start + 1);
-			if (start < 0) deny("quote_unavailable");
-		}
-		return this.deliver(
-			packet,
-			{
-				...this.publicPacket(packet),
-				citation: {
-					instrumentRef: selected.instrumentRef,
-					sectionId: selected.sectionId,
-					startByte: start,
-					endByte: start + quote.byteLength,
-					quote: selected.quote,
-					sha256: createHash("sha256").update(quote).digest("hex"),
-				},
-			},
-			signal,
-		);
+		const citation = this.locate(packet, selected);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), citation }, signal);
 	}
-	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = titleRefSchema.shape.revision.parse(revision);
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
+	async draft(reference: unknown, proposal: unknown, revision: string, who: SourcePrincipal, signal?: AbortSignal) {
+		return this.drafted(await this.load(reference, who, "export", signal), proposal, revision, signal);
+	}
+	/** Draft from what the employee wrote. */
+	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const { title, observations } = titleDraftSchema.parse(written);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
+		const proposal = {
+			version: "0.1.0",
+			title,
+			observations: observations.map((item, index) => ({
+				observationRef: { id: `observation.${index + 1}`, revision: workRevision },
+				questionId: item.questionId,
+				kind: item.kind,
+				statement: item.statement,
+				citations: item.citations.map((citation, quote) =>
+					this.locate(packet, citation, `observation ${index + 1}, citation ${quote + 1}`),
+				),
+			})),
+		};
+		return this.drafted(packet, proposal, workRevision, signal);
+	}
+	private drafted(packet: Packet, proposal: unknown, revision: string, signal?: AbortSignal) {
 		const title = buildTitlePacket(packet.examination, packet.corpus, packet.policy, proposal);
-		const evidenceIds = packet.snapshots.map((s) => s.source.evidence.id);
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const assumptionId = `assumption.title.${identity}`;
+		// The facts come from the three documents alone. A public record is shown beside them, and proves none.
+		const evidenceIds = packet.snapshots
+			.filter((s) => !packet.publicRecords.includes(s))
+			.map((s) => s.source.evidence.id);
+		const assumptionId = `assumption.title.${workIdentity(packet.config.task)}`;
 		const finding = (key: unknown, value: string, unit: string, reason: string) => ({
 			id: `finding.title.${createHash("sha256").update(reviewJson(key)).digest("hex")}`,
 			basis: "assumed",
@@ -350,18 +227,10 @@ export class TitlePacketService {
 			assumptionIds: [assumptionId],
 			reason,
 		});
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.title.${identity}`,
-				revision: workRevision,
-				uri: `urn:shaleyeah:title:${identity}:${encodeURIComponent(workRevision)}`,
-			},
-			status: title.status === "ready-for-review" ? "ready_for_review" : "blocked",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "title",
+			task: packet.config.task,
+			revision,
 			evidence: packet.snapshots.map((s) => s.source.evidence),
 			findings: [
 				...title.holdings.map((row) =>
@@ -406,42 +275,7 @@ export class TitlePacketService {
 				message: `Title input or proposed coverage requires fresh review: ${exception.code}`,
 				references: [],
 			})),
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
-		return this.deliver(packet, { ...this.publicPacket(packet), work, title }, signal);
-	}
-	private async source(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		const ref = titleRefSchema.parse(reference),
-			config = await this.configuration();
-		const input = config.task.inputs.find((r) => sameRef(r, ref));
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
-		await this.assertCurrent(config, signal);
-		this.fresh(snapshot.source.evidence.asOf);
-		return snapshot;
-	}
-	async readSource(reference: unknown, who: SourcePrincipal, offset = 0, maxChars = 16000, signal?: AbortSignal) {
-		pageBounds(offset, maxChars);
-		const snapshot = await this.source(reference, "read", who, signal);
-		return { sourceArtifact: snapshot.source, ...page(snapshot.text, offset, maxChars) };
-	}
-	async sourceMetadata(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		z.enum(["read", "export"]).parse(operation);
-		return { sourceArtifact: (await this.source(reference, operation, who, signal)).source, operation };
-	}
-	async reviewSource(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		const config = await this.configuration(),
-			input = config.task.inputs.find((r) => r.id === id);
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.source({ id: input.id, revision: input.revision }, "export", who, signal);
-		return {
-			artifact: {
-				artifact: snapshot.source.artifact,
-				evidence: snapshot.source.evidence,
-				retrievedAt: snapshot.source.retrievedAt,
-			},
-			bytes: snapshot.bytes,
-		};
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, title }, signal);
 	}
 }

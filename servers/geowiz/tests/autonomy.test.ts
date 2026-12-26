@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import type { AutonomySettings, AutonomyStop } from "@shaleyeah/contracts/autonomy";
-import { EmployeeReviewWorkflow } from "@shaleyeah/sdk";
-import { loadReviewBinding } from "../src/review-config.js";
-import { geowizReviewAdapter, type ReviewError, type ReviewWorkflow } from "../src/review-workflow.js";
+import { EmployeeReviewWorkflow, type ReviewError } from "@shaleyeah/sdk";
+import { loadGeologyBinding } from "../src/configuration.js";
+import { geowizReviewAdapter, type ReviewWorkflow } from "../src/review-workflow.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 
 const passed = { status: "passed", policy: { id: "policy.scorecard", revision: "r1" } };
@@ -56,9 +56,7 @@ async function autonomous(change: (settings: AutonomySettings["policies"][0]) =>
 	f.advance(1);
 	let head: string | null = null;
 	const submit = async (revision = "r1", workflow = f.workflow) => {
-		const candidate = structuredClone(f.candidate);
-		candidate.work.artifact = { ...candidate.work.artifact, revision };
-		const receipt = await workflow.prepare(candidate, f.requester, head);
+		const receipt = await workflow.prepare(await f.candidateFor(revision), f.requester, head);
 		head = receipt.packetDigest;
 		return receipt as typeof receipt & {
 			waitsForPerson?: string[];
@@ -243,11 +241,19 @@ test("nobody but the owner can change a policy, and every attempt is on record",
 
 test("an action with a binding effect cannot be given to a policy", async () => {
 	const f = await autonomous();
-	const binding = new (class extends EmployeeReviewWorkflow {})(f.directory, f.options, {
+	const { service } = f.options;
+	const options = {
+		...f.options,
+		sources: {
+			request: (id: string) => id,
+			fetch: (id: unknown, who: typeof f.requester) => service.reviewSource(String(id), who),
+		},
+	};
+	const binding = new (class extends EmployeeReviewWorkflow {})(f.directory, options, {
 		...geowizReviewAdapter,
 		consequence: "capital-commitment",
 	});
-	const undeclared = new (class extends EmployeeReviewWorkflow {})(f.directory, f.options, {
+	const undeclared = new (class extends EmployeeReviewWorkflow {})(f.directory, options, {
 		...geowizReviewAdapter,
 		consequence: undefined,
 	});
@@ -345,11 +351,12 @@ test("without autonomy settings nothing changes", async () => {
 
 test("the owner works with private files and commands, and the scorecard answer comes from another process", async () => {
 	const f = await reviewFixture();
-	const file = (name: string, value: unknown, mode = 0o600) => {
-		const target = path.join(f.directory, name);
-		writeFileSync(target, typeof value === "string" ? value : JSON.stringify(value), { mode });
-		return target;
+	const review: Record<string, unknown> = {
+		policy: f.policy,
+		localReviewer: { uid: process.getuid?.(), subjectId: f.reviewer.subjectId },
 	};
+	const local = localBindingFixture(f.config, review);
+	const file = local.privateFile;
 	const stop = (stopAll: boolean) =>
 		file("stop.json", { version: "0.1.0", kind: "autonomy-stop", stopAll, stoppedEmployees: [] });
 	// Stands in for the installed Python gate: it answers only if it was asked the way that one expects.
@@ -364,31 +371,24 @@ echo '{"status":"passed","policy":{"id":"policy.scorecard","revision":"r1"},"rea
 `,
 		0o700,
 	);
-	const configFile = file("review.json", {
-		directory: f.directory,
-		sourceConfigFile: file("sources.json", f.config),
-		sourceAuditFile: path.join(f.directory, "source-audit.jsonl"),
-		policy: f.policy,
-		localReviewer: { uid: process.getuid?.(), subjectId: f.reviewer.subjectId },
-		sensitiveFiles: [file("secret", "fixture-secret-value")],
-		autonomy: {
-			ownerIds: [f.reviewer.subjectId],
-			stopFile: stop(false),
-			notifyFile: path.join(f.directory, "told.jsonl"),
-			scorecardConfigFile: file("scorecards.json", {
-				version: "0.1.0",
-				pythonExecutable: gate,
-				storeDirectory: f.directory,
-				customerId: "operator-demo",
-				runsFile: file("runs.jsonl", ""),
-				policyFile: file("scorecard-policy.json", {}),
-			}),
-		},
-	});
+	review.autonomy = {
+		ownerIds: [f.reviewer.subjectId],
+		stopFile: stop(false),
+		notifyFile: local.inside("told.jsonl"),
+		scorecardConfigFile: file("scorecards.json", {
+			version: "0.1.0",
+			pythonExecutable: gate,
+			storeDirectory: local.root,
+			customerId: "operator-demo",
+			runsFile: file("runs.jsonl", ""),
+			policyFile: file("scorecard-policy.json", {}),
+		}),
+	};
+	local.write();
 	const cli = async (...args: string[]) => {
 		const script = new URL("../examples/review.mjs", import.meta.url).pathname;
 		const { stdout } = await promisify(execFile)(process.execPath, [script, ...args], {
-			env: { ...process.env, GEOWIZ_REVIEW_CONFIG_FILE: configFile },
+			env: { ...process.env, GEOWIZ_CONFIG_FILE: local.file },
 		});
 		return JSON.parse(stdout);
 	};
@@ -410,7 +410,8 @@ echo '{"status":"passed","policy":{"id":"policy.scorecard","revision":"r1"},"rea
 			expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
 		},
 	];
-	const { workflow } = await loadReviewBinding(configFile);
+	const { reviewWorkflow: workflow, close } = await loadGeologyBinding(local.file);
+	assert.ok(workflow);
 	try {
 		assert.deepEqual(
 			await cli("autonomy", file("policy.json", { version: "0.1.0", kind: "autonomy-settings", policies })),
@@ -426,7 +427,7 @@ echo '{"status":"passed","policy":{"id":"policy.scorecard","revision":"r1"},"rea
 		});
 		const now = await workflow.status(first.reviewId, f.requester);
 		assert.equal(now.state, "approved");
-		assert.match(readFileSync(path.join(f.directory, "told.jsonl"), "utf8"), /"policy":\{"id":"routine"/);
+		assert.match(readFileSync(local.inside("told.jsonl"), "utf8"), /"policy":\{"id":"routine"/);
 		assert.deepEqual(
 			(await cli("later")).map(({ reviewId }: { reviewId: string }) => reviewId),
 			[first.reviewId],
@@ -441,7 +442,8 @@ echo '{"status":"passed","policy":{"id":"policy.scorecard","revision":"r1"},"rea
 		);
 		assert.deepEqual(await cli("later"), []);
 	} finally {
-		workflow.close();
+		close();
+		local.close();
 		f.close();
 	}
 });

@@ -1,8 +1,14 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import type { ArtifactRef, TaskAssignment } from "@shaleyeah/contracts";
-import { MarketScenarioService, type MarketServiceOptions, type MarketSource } from "../../src/market-service.js";
+import type { ArtifactRef, PluggableSourceArtifact, TaskAssignment } from "@shaleyeah/contracts";
+import type { TaskSourceOptions } from "@shaleyeah/sdk";
+import { MarketScenarioService } from "../../src/market-service.js";
+
+interface MarketSource {
+	bytes: Uint8Array;
+	artifact: PluggableSourceArtifact;
+}
 
 export const now = new Date("2026-11-13T12:00:00.000Z");
 export const scope = {
@@ -17,7 +23,22 @@ export const who: SourcePrincipal = {
 	employeeId: scope.employeeId,
 	scopes: ["market:read", "market:review", "market:record", "source:read"],
 };
-export function employeeFixture() {
+/** What the employee writes of a proposal. Market takes the series and the scenarios from the mandate. */
+export const written = ({
+	title,
+	summary,
+	limitations,
+}: {
+	title: string;
+	summary: string;
+	limitations: string[];
+}) => ({
+	title,
+	summary,
+	limitations,
+});
+export function employeeFixture({ taskId = scope.taskId } = {}) {
+	const taskScope = { ...scope, taskId };
 	const frozen = JSON.parse(fs.readFileSync(new URL("./market-scenario-oracles.json", import.meta.url), "utf8"));
 	const input = structuredClone(frozen.input);
 	const texts = new Map<string, string>(
@@ -30,9 +51,9 @@ export function employeeFixture() {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: scope.taskId,
+		id: taskId,
 		revision: "r1",
-		scope,
+		scope: taskScope,
 		outcome: "Prepare dated market scenarios for the enrolled commercial owner",
 		requiredCapabilities: ["market.scenario"],
 		inputs: [],
@@ -68,7 +89,7 @@ export function employeeFixture() {
 			artifact: {
 				contractVersion: "0.2.0",
 				kind: "source-artifact",
-				scope,
+				scope: taskScope,
 				taskRevision: task.revision,
 				artifact,
 				evidence: {
@@ -95,12 +116,12 @@ export function employeeFixture() {
 			},
 		};
 	}
-	let fetcher: MarketServiceOptions["fetchSource"] = async (ref, principal, operation) => {
+	let fetcher: TaskSourceOptions["fetchSource"] = async (ref, principal, operation) => {
 		if (principal.subjectId !== who.subjectId || revoked.has(ref.id) || !operations.includes(operation))
 			throw new Error("fixture private source access detail");
 		return fetched(ref.id);
 	};
-	const options: MarketServiceOptions = {
+	const options: TaskSourceOptions = {
 		current: async () => ({
 			...current,
 			authorityRevision: createHash("sha256")

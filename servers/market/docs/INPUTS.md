@@ -1,50 +1,22 @@
-# Host market source records
+# Inputs of a market task
 
-The operator selects an absolute `MARKET_SOURCE_FILE` path. The file must be owned by the process user and private (`0600`). A model/MCP caller cannot select this path, a source URL or a reviewer. Source records are data only; no arbitrary fetch or executable rule is accepted.
+All inputs are JSON files in one private folder. The [binding](EMPLOYEE_WORKFLOW.md#name-the-three-files) names them with their hash. The exact shapes are in [`market-scenario.ts`](../src/market-scenario.ts), and the [test fixture](../tests/fixtures/market-scenario-oracles.json) is a complete example with fictional prices.
 
-A valid empty configuration is:
-
-```json
-{"version":"0.1.0","rights":"operator-attested-permitted","records":[]}
-```
-
-An empty file supplies no company facts. `rights: "denied"` withdraws host-record use. This declaration and any review identity are operator attestations, not automated license, professional or identity certification. The operator is responsible for actual permission and suitability. The backend rereads the snapshot after interpretation; changed/denied data invalidates the prior narrative.
-
-## Each record
-
-| Field | Required form |
+| File | Holds |
 | --- | --- |
-| `id` | Unique bounded record ID |
-| `subject` | `{"kind":"competitor","name":"exact company","market":"market spelling"}` or `{"kind":"commodity","name":"WTI"}` / `HenryHub` |
-| `metric`, `unit` | One of the matching pairs below |
-| `value` | Finite JSON number; zero is preserved |
-| `basis` | `observed` or `assumed` |
-| `observedAt` | For an observation, an actual ISO calendar date or UTC timestamp; for an assumption, `null` |
-| `retrievedAt` | UTC timestamp when the host obtained this record |
-| `source` | For an observation, `{"id":"source ID","uri":"stable source URI"}`; for an assumption, `null` |
-| `review` | For an observation, `null`; for an assumption, `{"reviewerId":"operator ID","reviewedAt":"UTC timestamp","reason":"actual review rationale"}` |
+| Mandate | Commodity, region, time of the analysis, required periods, target unit, age limits, and which series and scenarios count |
+| Series | The operator's realized prices, and the benchmark if it is not imported |
+| Assumptions | For each scenario: period, region, unit, benchmark price, differential and the reason |
+| Published series, up to 13 | What the [import](PUBLIC_DATA.md) wrote. A price with the basis `realized` or `forward` is refused here |
 
-Source URIs are provenance identifiers. Use a stable HTTP(S) URI without credentials, query or fragment, or a bounded `urn:` identifier. The server does not fetch these URIs. Source metadata must contain no secrets. Unknown fields, duplicate record IDs, inconsistent units or missing assumption reviews make the bundle invalid.
+## A series
 
-| Subject / metric | Unit and value rules |
+| Field | Meaning |
 | --- | --- |
-| WTI / `price` | `USD/bbl`; finite values, including zero/negative observations |
-| HenryHub / `price` | `USD/MMBtu`; finite values, including zero/negative observations |
-| Company / `market_share` | `fraction`, from 0 to 1 |
-| Company / `production` | `boe/day` (barrels of oil equivalent per day), nonnegative |
-| Company / `costs` | `USD/boe` (US dollars per barrel of oil equivalent), nonnegative |
+| `basis` | `spot-benchmark`, `realized`, `forward`, `regional-average` or `heat-content` |
+| `unit` | `USD/bbl`, `USD/MMBtu`, `USD/Mcf`, or `BTU/CF` for heat content |
+| `retrievedAt`, `vintage` | When it was fetched, and when it was published. Without a publication time, only the time of fetching proves that a value was known |
+| `heatContent` | For prices in USD/Mcf: the operator's own factor with its place and dates. It comes before a published one |
+| `observations` | A value for each day or month. Zero and negative prices are kept |
 
-Provide one selected observed record per company/market/metric or commodity price. Multiple matching observed records are ambiguous and do not silently select a winner. An explicit host benchmark observation takes precedence over EIA; an assumption never fills an observed field. Assumptions can inform a separately labeled hypothetical narrative.
-
-The default analysis window is seven days. Observation age uses `observedAt`; assumption age uses its actual review time. A date-only period is assessed at UTC midnight. Future or inconsistent times are unavailable. A stale value and its original date remain visible in the detailed metric, while its current factual field is `null`. Fresh retrieval and cache timestamps do not renew source age.
-
-The [synthetic test packet](../tests/fixtures/evidence.ts) shows the complete shape for offline tests. Its companies, numbers and review identities are fictional and must not be presented as operating evidence. Enter real permitted source records and actual operator review assertions for a live task.
-
-## Assigned employee sources
-
-The records above serve advisory queries. A task's scenario work uses a separate
-private binding with exact mandate, series and assumption JSON exports. It retains
-observation periods and vintage separately from retrieval time, requires applicable
-heat content for gas conversion, and binds source byte hashes and current rights.
-See [employee workflow](EMPLOYEE_WORKFLOW.md); advisory records cannot silently
-replace these assigned inputs.
+No two series may have the same ID, in all files together.

@@ -65,8 +65,7 @@ To use approved findings from the Geologist's own earlier tasks, give the catalo
 checked again at each use and is never copied into the task's catalog; see
 [let an employee remember approved work](../../../sdk/employee/docs/MEMORY.md).
 
-Authenticated review submission and protected continuation belong to the next
-review implementation; this interface does not create approvals.
+This interface does not create approvals. [Review and saving](../../../servers/geowiz/docs/HUMAN_REVIEW.md) belong to Geowiz.
 
 An optional host `content_guard` can reject additional known secrets or restricted
 content. Before native event writes and token-count dispatch, the runtime checks
@@ -81,8 +80,8 @@ import json
 from pathlib import Path
 
 from app.context_runtime import GeologistRuntime
-from app.model_provider import read_private_config
-from app.working_context import ContextCatalog
+from shaleyeah_employee.context import ContextCatalog
+from shaleyeah_employee.models import read_private_config
 
 policy = json.loads(Path("examples/context-policy.json").read_text())
 # principal, scope, task, source, draft and the callbacks come from your

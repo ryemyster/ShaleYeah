@@ -144,11 +144,11 @@ Existing approved grants without a qualification receipt cannot continue after
 upgrade. Reject/request-changes and inspection remain available. Removing review
 `requiredGates` cannot disable this mandatory check.
 
-Portable hosts can instead inject `ReviewWorkflowOptions.qualificationGuard`
+Portable hosts can instead inject `EmployeeReviewOptions.qualificationGuard`
 with the same trusted receipt contract. This is an operator boundary, not an MCP
 tool. Remote IAM, hostile same-user processes, replicas, old-store rollback and
-external-write transactions require their own qualification. The independent
-package/container journey is the next reference issue.
+external-write transactions require their own qualification. The
+[reference packages](../../docs/reference-packages.md) check the installed pair.
 
 Infrastructure qualification requires all five common gates and eleven installed
 role gates, including original-source fidelity, exact stream/unit and quote

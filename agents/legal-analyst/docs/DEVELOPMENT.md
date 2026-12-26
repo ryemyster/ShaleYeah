@@ -6,4 +6,4 @@ Write failing behavioral cases before changing prompts/tools. Keep independent l
 
 Agent reasoning and context integration live here. Deterministic source/projection/review behavior belongs in the matching Legal MCP package. Keep the Stand-alone Agent with Progressive Disclosure (Skills) mode and human legal-review boundary explicit. Any change to that design needs its owning issue and evidence.
 
-Update affected package docs, changelogs and registered evaluation assets with behavior changes. The repository's sequential issue/branch/PR checks apply before shipping.
+Update affected package docs, changelogs and registered evaluation assets with behavior changes. The repository's [delivery contract](../../../docs/sdlc.md) applies before shipping.

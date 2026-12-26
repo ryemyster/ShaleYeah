@@ -11,7 +11,8 @@ geology. Those checks stay in the tool server.
 This guide covers the Geologist (reasoning, built on Google's Agent Development
 Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
 (optional written synthesis). It is the same for the Reservoir Engineer with
-Curve-smith, and for the Economist with Econobot. The other eleven employees still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
+Curve-smith and the Economist with Econobot. The Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst have the same choice for their reasoning;
+their servers use no model. The employees whose milestone has not started still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
 own milestones add the newer one.
 
 ## Where to start
@@ -64,7 +65,8 @@ Current limits:
 - Proxy settings in the environment, such as `HTTPS_PROXY`, are ignored. The server
   must reach the address in the profile directly.
 - There is no automatic switch to another model. If a model fails, the request
-  stops with `model_unavailable`.
+  stops with `model_unavailable`. A reply that reaches `maxOutputTokens` stops with
+  `reply_incomplete`, because half an answer reads like a whole one: raise the limit, or ask for less.
 
 ## Configure a model (version 0.2.0)
 
@@ -202,7 +204,7 @@ Without it, reads are denied even with a valid model key.
 ## Create a 0.1.0 configuration
 
 Version 0.1.0 covers the direct Gemini and Claude APIs. It keeps working, needs no
-qualification file, and is the only version the other thirteen employees accept today.
+qualification file, and is the only version that the employees whose milestone has not started accept today.
 
 1. Create an agent key file, synthesis key file and `models.json` outside the
    repository. Make them owned private regular files with permissions `0600`;
@@ -258,16 +260,11 @@ credentials/references before emission.
 
 ## Start the two processes
 
-Complete [MCP access setup](../servers/geowiz/docs/HTTP_ACCESS.md) first. For
-formation synthesis, the operator must add `get_model_profile` and
-`analyze_formation` to the tool policy and grant their explicit scopes. Match
-the policy customer/employee with the synthesis profile. The sample quality
-policy grants neither operation. Model setup does not grant save permission.
+Complete [MCP access setup](../servers/geowiz/docs/HTTP_ACCESS.md) first. The customer and employee of the synthesis
+profile have to be the ones of Geowiz's task. Model setup does not grant save permission.
 
-Add `modelConfigFile` with the absolute `models.json` path to Geowiz's private
-HTTP access JSON, then use its `pnpm start:http` launcher. For a stdio child,
-set `GEOWIZ_MODEL_CONFIG_FILE` to that file and use `pnpm start`. Startup and
-deterministic tools work without a model key; synthesis requires one.
+Set `GEOWIZ_MODEL_CONFIG_FILE` to the absolute `models.json` path, for `pnpm start:http` and for a stdio child with
+`pnpm start`. Startup and deterministic tools work without a model key; synthesis requires one.
 
 From `agents/geologist`:
 
@@ -314,4 +311,4 @@ source rights, durable review or investment decisions. The portable profile is n
 ADK trace adapter grades frozen work and supports the separately configured
 BYO judge. It records the judge/model revision and treats missing or failed
 judges as infrastructure errors. See [grading steps](../agents/geologist/docs/LOCAL_TESTING.md#run-adk-evals).
-Promotion rules remain #577; these fixtures make no paid request.
+The [qualification gate](../evaluations/docs/qualification.md) has the promotion rules. These fixtures make no paid request.

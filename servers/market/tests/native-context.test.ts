@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadMarketBinding } from "../src/configuration.js";
 import { MarketServer } from "../src/index.js";
+import { written } from "./fixtures/employee.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 test("native Market employees return graded work and resume exact human-approved private scenario recording across restart and revocation", async () => {
@@ -40,8 +41,8 @@ test("native Market employees return graded work and resume exact human-approved
 		"get_context_source_metadata",
 		"calculate_market_scenarios",
 		"draft_market_scenario",
-		"prepare_market_review",
-		"market_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_market_scenarios",
 	];
 	const server = new MarketServer({
@@ -90,7 +91,12 @@ test("native Market employees return graded work and resume exact human-approved
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(f.ref(), f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(
+				f.ref(),
+				written(f.proposal),
+				`${provider}-r1`,
+				binding.localPrincipal,
+			);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
@@ -201,7 +207,7 @@ test("native Market employees return graded work and resume exact human-approved
 				[
 					"-I",
 					process.env.MARKET_QUALIFICATION_SCRIPT ??
-						path.resolve("../../agents/market-analyst/tests/eval/run_qualification.py"),
+						path.resolve("../../agents/market-analyst/tests/eval/run_fixture_evals.py"),
 					"--packet",
 					packet,
 					"--observed",
@@ -253,13 +259,13 @@ test("native Market employees return graded work and resume exact human-approved
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}

@@ -1,0 +1,154 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "earthquakes.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [],
+	"outputId": "evidence.seismicity",
+	"outputFile": "/absolute/private/exports/seismicity.csv",
+	"selection": {
+		"kind": "csv-table",
+		"rows": {
+			"status": [
+				"reviewed"
+			]
+		},
+		"columns": [
+			"time",
+			"latitude",
+			"longitude",
+			"depth",
+			"mag",
+			"magType",
+			"id",
+			"place",
+			"type",
+			"status"
+		],
+		"units": {
+			"mag": "magnitude",
+			"depth": "km"
+		}
+	},
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.usgs",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "risk-analyst"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"csv"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://earthquake.usgs.gov/fdsnws/event/1/"
+				],
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": null,
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "risk-analyst"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "risk-analyst"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.usgs",
+			"sourceIds": [
+				"usgs.earthquakes"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "csv",
+				"locator": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2014-01-01&endtime=2026-12-01&latitude=40.4&longitude=-104.6&maxradiuskm=100&minmagnitude=2&orderby=time-asc",
+				"jurisdiction": "US",
+				"units": [
+					{
+						"field": "mag",
+						"unit": "magnitude",
+						"origin": "operator-declared"
+					},
+					{
+						"field": "depth",
+						"unit": "km",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "Public download from the U.S. Geological Survey",
+				"licenseNotes": "US public domain, except third-party material",
+				"evidence": {
+					"id": "usgs.earthquakes",
+					"uri": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-24T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

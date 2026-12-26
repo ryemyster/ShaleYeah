@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "tasks": [
+    {
+      "assignment": {
+        "contractVersion": "0.1.0",
+        "kind": "task-assignment",
+        "id": "task-market-analyst-1",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "assetId": "asset-demo-1",
+          "taskId": "task-market-analyst-1",
+          "employeeId": "market-analyst"
+        },
+        "outcome": "Prepare dated market scenarios for the commercial owner",
+        "requiredCapabilities": [
+          "market.scenario"
+        ],
+        "inputs": [],
+        "constraints": [
+          "No trades, contracts, bids or capital authority"
+        ],
+        "status": "assigned",
+        "workProductRefs": [],
+        "reviewDecisionRefs": []
+      },
+      "people": [
+        "market-analyst.jane"
+      ],
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "revoked": false,
+      "sources": {
+        "usagePolicies": [
+          {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        ],
+        "accessClassifications": [
+          "restricted"
+        ],
+        "retentionExpiresAt": "2030-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

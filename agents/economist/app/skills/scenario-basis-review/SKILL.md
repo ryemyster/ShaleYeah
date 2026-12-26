@@ -2,7 +2,7 @@
 name: scenario-basis-review
 description: Check what a scenario assumes and rests on. Use for questions about cash flows, price decks, published prices, costs, ownership, taxes, royalties, dates, currency, or why an input is blocked.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Review what a scenario rests on

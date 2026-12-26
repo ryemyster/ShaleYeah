@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type SourceUnit, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { type ForecastSource, ProductionForecastService } from "../../src/forecast-service.js";
+import { ProductionForecastService } from "../../src/forecast-service.js";
 
 export const now = new Date("2026-01-02T12:00:00Z");
 export const scope = {
@@ -112,7 +112,7 @@ export function forecastFixture() {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): ForecastSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");

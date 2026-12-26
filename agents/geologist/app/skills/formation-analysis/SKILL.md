@@ -2,7 +2,7 @@
 name: formation-analysis
 description: Review the measurements of a LAS well log for a named formation or interval. Use when asked to analyze a formation, interpret a log, or give porosity, pay, permeability, TOC or maturity.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Review a log for a formation
@@ -26,7 +26,7 @@ metadata:
   Say so for each one the user asked about. Read the `missing-evidence.md` reference to say what
   would establish it.
 - `synthesis` is an unreviewed note from a model. If you use it, say that. If its status is
-  `unavailable`, `invalid_output` or `not_configured`, say that the note is missing.
+  `unavailable`, `invalid_output`, `too_slow` or `not_configured`, say that the note is missing.
 
 ## Finish
 

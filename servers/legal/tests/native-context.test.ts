@@ -8,12 +8,12 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadLegalBinding } from "../src/configuration.js";
 import { LegalServer } from "../src/server.js";
-import { ref } from "./fixtures/legal.js";
+import { REGULATIONS, ref, written } from "./fixtures/legal.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 import { runNativeChild } from "./fixtures/native-child.js";
 
 test("native Legal employees return graded work and resume exact human-approved private memo storage across restart and revocation", async () => {
-	const f = await localBindingFixture({ liveClock: true });
+	const f = await localBindingFixture({ liveClock: true, regulations: true });
 	const transport = process.env.LEGAL_TEST_TRANSPORT ?? "baseline";
 	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
 	let httpPeer:
@@ -41,11 +41,10 @@ test("native Legal employees return graded work and resume exact human-approved 
 		"read_legal_source",
 		"get_context_source_metadata",
 		"read_legal_provision",
-		"cite_legal_source",
 		"compare_legal_sources",
 		"draft_legal_memo",
-		"prepare_legal_review",
-		"legal_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_legal_memo",
 	];
 	const server = new LegalServer({
@@ -94,7 +93,7 @@ test("native Legal employees return graded work and resume exact human-approved 
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(ref, f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
@@ -103,7 +102,7 @@ test("native Legal employees return graded work and resume exact human-approved 
 				task: f.current.task,
 				draft,
 				matter: f.matter,
-				corpus: f.corpus,
+				corpus: { ...f.corpus, documents: [...f.corpus.documents, ...REGULATIONS.documents] },
 				policy: f.scopePolicy,
 				subjectId: binding.localPrincipal.subjectId,
 				contextDirectory: path.join(f.root, `${provider}-context`),
@@ -134,7 +133,7 @@ test("native Legal employees return graded work and resume exact human-approved 
 			assert.ok(!result.stdout.includes(token) && !result.stderr.includes(token));
 			const actual = JSON.parse(await fs.readFile(output, "utf8"));
 			assert.deepEqual(actual.work, draft.work);
-			assert.equal(actual.context.selectedEvidence.length, 3);
+			assert.equal(actual.context.selectedEvidence.length, 4);
 			assert.equal(actual.pending.state, "awaiting-review");
 			assert.equal(actual.grade.status, "passed");
 			assert.equal(actual.grade.candidate.model.provider, provider);
@@ -164,7 +163,7 @@ test("native Legal employees return graded work and resume exact human-approved 
 			);
 			const restored = JSON.parse(await fs.readFile(restoredFile, "utf8"));
 			assert.equal(restored.status, "ready");
-			assert.equal(restored.context.selectedEvidence.length, 3);
+			assert.equal(restored.context.selectedEvidence.length, 4);
 			assert.deepEqual(restored.pendingReviewRefs, [{ id: actual.pending.reviewId, revision: "r1" }]);
 			{
 				const directory = process.env.LEGAL_TEST_TRACE_DIRECTORY ?? path.resolve("artifacts/native-traces");
@@ -264,13 +263,13 @@ test("native Legal employees return graded work and resume exact human-approved 
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}

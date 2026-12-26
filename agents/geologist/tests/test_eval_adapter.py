@@ -144,10 +144,10 @@ def test_cli_grades_frozen_operator_inputs_and_reports_missing_judge(tmp_path, c
 def test_invalid_judge_response_is_value_free(text):
     from google.adk.models.llm_response import LlmResponse
     from google.genai import types
+    from shaleyeah_employee.models import parse_reference_config
     from test_model_provider import profile
 
     from app.eval_adapter import configured_judge
-    from app.model_provider import parse_reference_config
 
     class Adapter:
         async def generate_content_async(self, request, stream=False):
@@ -276,7 +276,7 @@ def test_reference_qualification_uses_frozen_baseline_and_blocks_missing_inputs(
     assert result.returncode == 0, result.stderr
     decision = json.loads((tmp_path / "result.json").read_text())
     assert decision["status"] == "passed" and decision["qualification"] == "fixture"
-    assert decision["codeRevision"] == "a" * 40 and len(decision["cases"]) == 8
+    assert decision["codeRevision"] == "a" * 40 and len(decision["cases"]) == 9
     assert not decision["professionalAcceptance"] and not decision["promotionAllowed"]
     assert "runtime" not in decision and "trace" not in decision
     command[command.index("--baseline") + 1] = str(tmp_path / "missing.json")
@@ -348,10 +348,10 @@ def test_pinned_sdk_executes_installed_metric_with_its_native_callback_shape():
 
 
 def test_byo_judge_requires_independent_purpose_and_honest_revision(tmp_path):
+    from shaleyeah_employee.models import ModelProviderError, parse_reference_config
     from test_model_provider import profile
 
     from app.eval_adapter import configured_judge
-    from app.model_provider import ModelProviderError, parse_reference_config
 
     config = {
         "version": "0.1.0",
@@ -374,10 +374,10 @@ def test_byo_judge_requires_independent_purpose_and_honest_revision(tmp_path):
 def test_configured_qualitative_judge_uses_existing_native_model_boundary(provider):
     from google.adk.models.llm_response import LlmResponse
     from google.genai import types
+    from shaleyeah_employee.models import parse_reference_config
     from test_model_provider import profile
 
     from app.eval_adapter import configured_judge
-    from app.model_provider import parse_reference_config
 
     requests = []
 

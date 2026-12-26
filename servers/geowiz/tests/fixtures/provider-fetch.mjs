@@ -2,8 +2,7 @@
 import fs from "node:fs/promises";
 import { parseReferenceModelConfig } from "@shaleyeah/sdk";
 
-const config = JSON.parse(await fs.readFile(process.env.GEOWIZ_HTTP_CONFIG_FILE, "utf8"));
-const profile = parseReferenceModelConfig(JSON.parse(await fs.readFile(config.modelConfigFile, "utf8"))).synthesis;
+const profile = parseReferenceModelConfig(JSON.parse(await fs.readFile(process.env.GEOWIZ_MODEL_CONFIG_FILE, "utf8"))).synthesis;
 const key = (await fs.readFile(profile.credentialRef.slice(5), "utf8")).trim();
 const output = { note: "Controlled offline input coverage requires human geological review", evidenceIds: ["curve:RHOB"] };
 const text = JSON.stringify(output);

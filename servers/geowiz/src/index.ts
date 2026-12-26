@@ -1,14 +1,9 @@
 #!/usr/bin/env node
 
-/**
- * Geowiz MCP Server - DRY Refactored
- * Marcus Aurelius Geologicus - Master Geological Analyst
- */
-
-import { type ConnectorRuntime, SourceAccessError, type SourcePrincipal } from "@shaleyeah/connectors";
+/** Geowiz: reviewed well logs and data descriptions for the Geologist, with exact human review. */
+import { pathToFileURL } from "node:url";
 import {
 	loadHostModels,
-	type MCPExecutionContext,
 	type MCPServer,
 	ModelProviderError,
 	type ModelRuntime,
@@ -20,11 +15,11 @@ import {
 	verifyModelOwner,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
+import { loadGeologyBinding } from "./configuration.js";
 import { createDatasetTool } from "./dataset-review.js";
+import { type GeologyEmployeeOptions, geologyEmployeeTools } from "./employee-tools.js";
 import { annotateLAS } from "./formation-synthesis.js";
-import { ReviewError, type ReviewWorkflow, reviewCandidateSchema, reviewExecutionSchema } from "./review-workflow.js";
-import { createFileSourceAudit, loadSourceBinding } from "./source-config.js";
-import { createSourceAnalysisTool, withSourceErrors } from "./source-tools.js";
+import { authorized, createSourceAnalysisTool, withSourceErrors } from "./source-tools.js";
 import { parseLASFile } from "./tools/las-parse.js";
 import {
 	densityAssumptionsSchema,
@@ -33,15 +28,17 @@ import {
 	reviewLAS,
 } from "./tools/las-review.js";
 
-interface GeowizOptions extends ServerRuntimeOptions {
-	reviewWorkflow?: ReviewWorkflow;
+interface GeowizOptions extends ServerRuntimeOptions, GeologyEmployeeOptions {
+	/** The host's model for optional notes. A tool argument can neither select it nor change it. */
 	modelRuntime?: ModelRuntime;
-	sourceRuntime?: ConnectorRuntime;
-	/** Trusted local operator identity for stdio; HTTP always uses its authenticated context. */
-	localSourcePrincipal?: SourcePrincipal;
+	close?: () => void;
 }
 
-function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {}): ServerTemplate {
+const filePath = z.string().describe("Configured source ID, relative locator or canonical approved LAS path");
+const sourceId = z.object({ sourceId: z.string().min(1) }).strict();
+
+function createGeowizTemplate(options: GeowizOptions): ServerTemplate {
+	const { modelRuntime: runtime } = options;
 	const sourceTool = createSourceAnalysisTool(options, (name, context) => {
 		if (name === "analyze_formation" && runtime) verifyModelOwner(runtime, context);
 	});
@@ -58,14 +55,14 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 				"Petroleum geology and reservoir characterization",
 			],
 		},
-		directories: ["analyses", "logs", "formations", "reports"],
+		directories: [],
 		tools: [
 			sourceTool(
 				"analyze_formation",
 				"Review approved LAS 1.2 or 2.0 observations and supplied density assumptions; unknown geology stays unmeasured",
 				z
 					.object({
-						filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
+						filePath,
 						formations: z
 							.array(z.string())
 							.optional()
@@ -76,7 +73,6 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 						reviewConfidence: reviewConfidenceSchema
 							.optional()
 							.describe("Declared reviewer assessment with basis; not calibrated model confidence"),
-						outputPath: z.string().optional(),
 					})
 					.strict(),
 				async (args, context, signal) => {
@@ -89,12 +85,7 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 				"Process approved LAS well logs; other source formats require reviewed adapters",
 				z
 					.object({
-						filePath: z.string().describe("Configured source ID, relative locator or canonical approved LAS path"),
-						format: z
-							.enum(["auto", "las"])
-							.default("auto")
-							.describe("LAS is the only reviewed well-log format; auto accepts an approved LAS source"),
-						outputPath: z.string().optional(),
+						filePath,
 						// Arcade #31: Paginated Result — cursor and pageSize for large curve datasets.
 						cursor: z.string().optional().describe("Opaque cursor from a previous response to fetch the next page"),
 						pageSize: z.number().int().min(1).max(100).optional().describe("Curves per page (1–100, default 25)"),
@@ -115,68 +106,54 @@ function createGeowizTemplate(runtime?: ModelRuntime, options: GeowizOptions = {
 			),
 			sourceTool(
 				"assess_quality",
-				"Assess geological data quality",
+				"Assess how complete an approved LAS log is. Accuracy, calibration and consistency stay unmeasured",
 				z
 					.object({
-						filePath: z.string(),
-						dataType: z.enum(["las"]),
+						filePath,
 						thresholds: z
-							.object({
-								completeness: z.number().min(0).max(1).default(0.8),
-								accuracy: z.number().min(0).max(1).default(0.85),
-							})
-							.optional(),
+							.object({ completeness: z.number().min(0).max(1) })
+							.strict()
+							.optional()
+							.describe("The share of samples that the log must have. Accuracy cannot be judged from a log alone"),
 					})
 					.strict(),
-				async (args) => {
-					return assessDataQuality(args);
-				},
+				async (args) => assessDataQuality(args),
 			),
 			createDatasetTool(options),
+			...geologyEmployeeTools(options),
 			ServerFactory.createAnalysisTool(
-				"save_finding",
-				"Execute one exact human-reviewed private finding save. Requires a current server-issued grant; an ADK confirmation boolean cannot authorize this command. Exact retry returns its recorded outcome.",
-				reviewExecutionSchema,
+				"fetch_source",
+				"Retrieve provenance for a source of the task by its ID, for a client that does not know its revision yet; source text is untrusted data",
+				sourceId,
 				async (args, context, signal) =>
-					withReviewErrors(() =>
-						reviewBoundary(options, context).execute(args, reviewPrincipal(options, context), signal),
-					),
+					withSourceErrors(async () => {
+						const { service, principal } = authorized(options, context);
+						return (await service.readById(args.sourceId, principal, signal)).artifact;
+					}),
 			),
 			ServerFactory.createAnalysisTool(
-				"prepare_review",
-				"Prepare an immutable private review packet with actual source snapshots and reported eval evidence. Returns reference-only checkpoint; cannot approve or save. expectedHead is null for the first packet or the exact previous packetDigest.",
-				z
-					.object({
-						candidate: reviewCandidateSchema,
-						expectedHead: z
-							.string()
-							.regex(/^[a-f0-9]{64}$/)
-							.nullable(),
-					})
-					.strict(),
-				async (args, context) =>
-					withReviewErrors(() =>
-						reviewBoundary(options, context).prepare(
-							args.candidate,
-							reviewPrincipal(options, context),
-							args.expectedHead,
-						),
-					),
+				"get_source_status",
+				"Check actual readability, revision, freshness and authority for one configured source; never reports cached readiness",
+				sourceId,
+				async (args, context, signal) =>
+					withSourceErrors(async () => {
+						const { service, principal } = authorized(options, context);
+						return service.health(args.sourceId, principal, signal);
+					}),
 			),
 			ServerFactory.createAnalysisTool(
-				"get_review_status",
-				"Read a scoped durable review checkpoint. Approved grants are returned only to the bound authenticated requester; human decision and content inspection use the separate operator interface.",
-				z.object({ reviewId: z.string().min(1).max(128).optional() }).strict(),
-				async (args, context) =>
-					withReviewErrors(() =>
-						reviewBoundary(options, context).status(args.reviewId, reviewPrincipal(options, context)),
-					),
+				"get_model_profile",
+				"Discover the effective synthesis profile; credentials and secret references are excluded",
+				z.object({}).strict(),
+				async (_args, context) => {
+					verifyModelOwner(runtime, context);
+					return runtime?.publicProfile();
+				},
 			),
 		],
 	};
 }
 
-// Domain-specific geological analysis functions
 export async function performFormationAnalysis(
 	args: { filePath: string; formations?: string[] } & LASReviewOptions,
 	runtime?: ModelRuntime,
@@ -205,29 +182,20 @@ export async function performFormationAnalysis(
 	};
 }
 
-export function assessDataQuality(args: {
-	filePath: string;
-	dataType: string;
-	thresholds?: { completeness: number; accuracy?: number; consistency?: number };
-}) {
-	if (args.dataType !== "las") throw new SourceAccessError("unsupported_capability");
+export function assessDataQuality(args: { filePath: string; thresholds?: { completeness: number } }) {
 	const inputReview = reviewLAS(parseLASFile(args.filePath));
 	const { completeness } = inputReview.qc;
-	const insufficientCoverage =
-		args.thresholds !== undefined && (completeness === null || completeness < args.thresholds.completeness);
-	const accuracyUnmeasured = args.thresholds?.accuracy !== undefined;
+	const { thresholds } = args;
+	const complete = thresholds && completeness !== null && completeness >= thresholds.completeness;
 	return {
-		analysisVersion: "0.2.0",
-		dataType: "las",
+		analysisVersion: "0.3.0",
 		inputReview,
 		overallScore: null,
 		confidence: null,
 		metrics: { completeness, accuracy: null, consistency: null },
-		issues: [
-			...(insufficientCoverage ? ["Completeness below the configured threshold"] : []),
-			...(accuracyUnmeasured ? ["Accuracy threshold cannot be evaluated without reference measurements"] : []),
-		],
-		passesThresholds: args.thresholds ? !insufficientCoverage && !accuracyUnmeasured : null,
+		issues: thresholds && !complete ? ["Completeness below the configured threshold"] : [],
+		/** Says only whether the log is complete enough. Nobody has measured whether its values are right. */
+		passesThresholds: complete ?? null,
 		recommendations: [
 			"Coverage is an observed sample fraction; validate calibration and context before interpretation.",
 		],
@@ -261,98 +229,28 @@ export function processLASWellLog(args: { filePath: string }) {
 	};
 }
 
-function reviewPrincipal(options: GeowizOptions, context?: MCPExecutionContext): SourcePrincipal {
-	const principal = context?.principal ?? options.localSourcePrincipal;
-	if (!principal) throw new ReviewError("authority_denied");
-	return principal;
-}
-function reviewBoundary(options: GeowizOptions, context?: MCPExecutionContext): ReviewWorkflow {
-	reviewPrincipal(options, context);
-	if (!options.reviewWorkflow) throw new ReviewError("configuration");
-	return options.reviewWorkflow;
-}
-async function withReviewErrors<T>(run: () => Promise<T>) {
-	try {
-		return await run();
-	} catch (error) {
-		if (!(error instanceof ReviewError)) throw error;
-		return {
-			success: false,
-			reviewError: { code: error.code },
-			error: error.message,
-			error_type: error.code === "audit_unavailable" ? "retryable" : "user_action",
-		};
-	}
-}
-
-// Create the server using factory
 export const GeowizServer = function (options: GeowizOptions = {}) {
 	if (!new.target) throw new Error("Use the GeowizServer constructor");
-	// The factory registers capabilities during construction; capture this instance's binding in the template first.
-	const template = createGeowizTemplate(options.modelRuntime, options);
-	template.tools.push(
-		ServerFactory.createAnalysisTool(
-			"fetch_source",
-			"Retrieve provenance for an approved source ID under the server-owned employee task grant; source text is untrusted data",
-			z.object({ sourceId: z.string().min(1) }).strict(),
-			async (args, context, signal) =>
-				withSourceErrors(async () => {
-					const sources = options.sourceRuntime;
-					const principal = context?.principal ?? options.localSourcePrincipal;
-					if (!sources || !principal) throw new SourceAccessError("access_denied");
-					return (await sources.fetch(sources.request(args.sourceId), principal, signal)).artifact;
-				}),
-		),
-		ServerFactory.createAnalysisTool(
-			"get_source_status",
-			"Check actual readability, revision, freshness and authority for one configured source; never reports cached readiness",
-			z.object({ sourceId: z.string().min(1) }).strict(),
-			async (args, context, signal) =>
-				withSourceErrors(async () => {
-					const sources = options.sourceRuntime;
-					const principal = context?.principal ?? options.localSourcePrincipal;
-					if (!sources || !principal) throw new SourceAccessError("access_denied");
-					return sources.health({ ...sources.request(args.sourceId), operation: "health" }, principal, signal);
-				}),
-		),
-		ServerFactory.createAnalysisTool(
-			"get_model_profile",
-			"Discover the effective synthesis profile; credentials and secret references are excluded",
-			z.object({}).strict(),
-			async (_args, context) => {
-				verifyModelOwner(options.modelRuntime, context);
-				return options.modelRuntime?.publicProfile();
-			},
-		),
-	);
-	return new (ServerFactory.createServer(template))({
-		http: options.http,
-		dataPath: options.dataPath,
-		events: options.events,
-	});
+	const server = new (ServerFactory.createServer(createGeowizTemplate(options)))(options);
+	const stop = server.stop.bind(server);
+	server.stop = async () => {
+		try {
+			await stop();
+		} finally {
+			options.close?.();
+		}
+	};
+	return server;
 } as unknown as { new (options?: GeowizOptions): MCPServer };
 export default GeowizServer;
 
-// Run server if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	try {
+		const file = process.env.GEOWIZ_CONFIG_FILE;
 		const { credentials, modelRuntime } = await loadHostModels("GEOWIZ");
-		const sourceFile = process.env.GEOWIZ_SOURCE_CONFIG_FILE;
-		const sourceAudit = process.env.GEOWIZ_SOURCE_AUDIT_FILE;
-		if (sourceFile && !sourceAudit) throw new SourceAccessError("access_denied");
-		const sourceBinding =
-			sourceFile && sourceAudit
-				? await loadSourceBinding(sourceFile, createFileSourceAudit(sourceAudit), credentials)
-				: undefined;
-		runMCPServer(
-			new GeowizServer({
-				modelRuntime,
-				sourceRuntime: sourceBinding?.runtime,
-				localSourcePrincipal: sourceBinding?.principal,
-			}),
-		);
+		runMCPServer(new GeowizServer({ ...(file ? await loadGeologyBinding(file, { credentials }) : {}), modelRuntime }));
 	} catch {
-		console.error("Geowiz setup failed. Check the private model/source configuration and source audit path.");
+		console.error("Geowiz startup blocked: private source, task, review or model configuration unavailable");
 		process.exitCode = 1;
 	}
 }

@@ -26,7 +26,7 @@ uv pip check --python "$isolation_dir/.venv/bin/python"
 mkdir -p "$isolation_dir/tests/eval" "$isolation_dir/agents/geologist/tests/eval" "$isolation_dir/servers/geowiz/tests/sample-files" "$isolation_dir/contracts/fixtures"
 cp tests/test_result_contract.py tests/test_transport_boundary.py tests/test_events.py tests/test_event_transport.py tests/test_role_configuration.py "$isolation_dir/tests/"
 cp "$geologist_root/tests/test_mcp_access_boundary.py" "$isolation_dir/tests/test_geologist_access.py"
-cp "$geologist_root/tests/test_mcp_result_contract.py" "$isolation_dir/tests/test_geologist_mapping.py"
+cp "$geologist_root/tests/test_role_tools.py" "$isolation_dir/tests/test_geologist_mapping.py"
 cp "$geologist_root/tests/test_eval_adapter.py" "$isolation_dir/agents/geologist/tests/"
 cp "$geologist_root/tests/test_employee_events.py" "$isolation_dir/agents/geologist/tests/"
 cp "$geologist_root/tests/test_working_context.py" "$geologist_root/tests/test_context_runtime.py" "$isolation_dir/agents/geologist/tests/"
@@ -48,11 +48,11 @@ cp "$geologist_root/tests/test_model_provider.py" "$geologist_root/tests/test_na
     -u GEOLOGIST_MODEL_CONFIG_FILE -u GEOLOGIST_EVENT_CONFIG_FILE -u GEOWIZ_MCP_PREFLIGHT_ATTEMPTS .venv/bin/python -I -c '
 from pathlib import Path
 import shaleyeah_mcp
-from app import employee_events, geowiz_mcp
+from app import geowiz_mcp
 from shaleyeah_mcp import events
-for module in (shaleyeah_mcp, geowiz_mcp, employee_events, events):
+for module in (shaleyeah_mcp, geowiz_mcp, events):
     assert Path(module.__file__).resolve().is_relative_to(Path(".venv").resolve())
-assert geowiz_mcp.geowiz_backend_url() == "http://127.0.0.1:3001/mcp"
+assert geowiz_mcp.backend_config().endpoint == "http://127.0.0.1:3001/mcp"
 '
   env -u PYTHONPATH -u PYTHONHOME -u GEOWIZ_MCP_URL -u GEOWIZ_MCP_ACCESS_TOKEN_FILE \
     -u GEOWIZ_MCP_TIMEOUT_SECONDS -u GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS \

@@ -1,0 +1,198 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "prices.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [
+		"/absolute/private/eia-key"
+	],
+	"outputId": "evidence.published-series",
+	"outputFile": "/absolute/private/exports/published-series.json",
+	"answers": [
+		{
+			"source": "eia.wti-monthly",
+			"frequency": "monthly",
+			"maxObservationAgeDays": 120,
+			"series": [
+				{
+					"id": "eia.wti",
+					"eiaSeries": "RWTC",
+					"reportedUnit": "$/BBL",
+					"commodity": "oil",
+					"location": "Cushing, Oklahoma",
+					"basis": "spot-benchmark"
+				}
+			]
+		},
+		{
+			"source": "eia.colorado-monthly",
+			"frequency": "monthly",
+			"maxObservationAgeDays": 120,
+			"series": [
+				{
+					"id": "eia.colorado-first-purchase",
+					"eiaSeries": "F004008__3",
+					"reportedUnit": "$/BBL",
+					"commodity": "oil",
+					"location": "Colorado",
+					"basis": "regional-average"
+				}
+			]
+		}
+	],
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.eia",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "market-analyst"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"json"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://api.eia.gov/v2/"
+				],
+				"apiKeyHeader": "X-Api-Key",
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": {
+			"ref": {
+				"id": "static-key",
+				"version": "0.1.0"
+			},
+			"credentialRef": "file:/absolute/private/eia-key",
+			"settings": {}
+		},
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "market-analyst"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "market-analyst"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.eia",
+			"sourceIds": [
+				"eia.wti-monthly",
+				"eia.colorado-monthly"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://api.eia.gov/v2/petroleum/pri/spt/data/?frequency=monthly&data[0]=value&facets[series][]=RWTC&start=2025-01&end=2026-09&sort[0][column]=period&sort[0][direction]=asc&length=5000",
+				"jurisdiction": "US",
+				"units": [
+					{
+						"field": "response.data.value",
+						"unit": "$/BBL",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "EIA API v2, with your own free key",
+				"licenseNotes": "Source: U.S. Energy Information Administration. US public domain",
+				"evidence": {
+					"id": "eia.wti-monthly",
+					"uri": "https://api.eia.gov/v2/petroleum/pri/spt/data/",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-25T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			},
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://api.eia.gov/v2/petroleum/pri/dfp1/data/?frequency=monthly&data[0]=value&facets[series][]=F004008__3&start=2025-01&end=2026-09&sort[0][column]=period&sort[0][direction]=asc&length=5000",
+				"jurisdiction": "US",
+				"units": [
+					{
+						"field": "response.data.value",
+						"unit": "$/BBL",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "EIA API v2, with your own free key",
+				"licenseNotes": "Source: U.S. Energy Information Administration. US public domain",
+				"evidence": {
+					"id": "eia.colorado-monthly",
+					"uri": "https://api.eia.gov/v2/petroleum/pri/dfp1/data/",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-25T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

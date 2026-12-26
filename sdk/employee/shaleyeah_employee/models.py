@@ -24,7 +24,7 @@ from google.adk.models.llm_response import LlmResponse
 from pydantic import PrivateAttr
 from shaleyeah_mcp import FileBearerCredential
 
-from .model_adapters import family, native_adapter
+from .model_adapters import family, native_adapter, refuse_cut_off
 from .model_profiles import (
     ModelProviderError,
     ReferenceConfig,
@@ -238,6 +238,7 @@ class ConfiguredModel(BaseLlm):
             if total > self._profile["limits"]["maxOutputTokens"] * 64:
                 raise ModelProviderError("Invalid model output or secret reflection")
             _reject_reflection(content, secrets)
+            refuse_cut_off(response.finish_reason)
             if response.error_code or response.error_message:
                 raise ModelProviderError("Model provider unavailable", "model_unavailable")
             response.custom_metadata = self._binding(response)

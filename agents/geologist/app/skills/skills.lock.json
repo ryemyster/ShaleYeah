@@ -6,16 +6,16 @@
       "sha256": "942f5af9f4aaa3e1b7a7c89f9e14881e4cd9e978509df68bcb2cb6d1006115a2"
     },
     "formation-analysis": {
-      "version": "1.0.1",
-      "sha256": "26b4beac7eb49b7adf3c7905c4b8e6f37e8793747f49389a4222ef06ae68e4ea"
+      "version": "1.0.2",
+      "sha256": "326e80540e67417395c40f0f03362ecf19648f7486fd7fcd46d28e0f3cf39db3"
     },
     "las-quality-review": {
-      "version": "1.1.0",
-      "sha256": "bfd2e75cf9e3f7eca44efa327c04b1f491c607f630de33ae70640652fbfeeb50"
+      "version": "1.2.0",
+      "sha256": "e0380232b30ea19d75ac91d2c8b6e77dfde2cd3701291d95afcbc88e6294943c"
     },
     "review-preparation": {
-      "version": "1.1.0",
-      "sha256": "693a204da8570703c54c3e83f0f11b072eaa878a99abff5e557450d40965f2ce"
+      "version": "2.1.0",
+      "sha256": "f88db53c0bd442e50d2cc9d825fae6ba3550a37e6714c10fb2e8528a28cc8d1a"
     }
   }
 }

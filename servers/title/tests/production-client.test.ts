@@ -18,10 +18,9 @@ test("exported production inputs survive fixture cleanup and the plain JavaScrip
 		const settingsFile = path.join(production, "stdio-client.json");
 		const settings = JSON.parse(await fs.readFile(settingsFile, "utf8"));
 		const config = JSON.parse(await fs.readFile(settings.configurationFile, "utf8"));
-		for (const source of config.sources) {
-			const relative = path.relative(production, await fs.realpath(source.file));
-			assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative));
-		}
+		const { transport, sources } = config.connectorConfiguration;
+		assert.equal(transport.settings.workspaceRoot, path.join(production, "inputs"));
+		for (const { locator } of sources) await fs.access(path.join(transport.settings.workspaceRoot, locator));
 		const secret = await fs.readFile(path.join(production, "access-key"), "utf8");
 		const run = () =>
 			promisify(execFile)(
@@ -32,7 +31,7 @@ test("exported production inputs survive fixture cleanup and the plain JavaScrip
 		const result = await run();
 		assert.deepEqual(JSON.parse(result.stdout), { tools: 13, sources: 3, nri: "5/16", titleClearance: false });
 		assert.ok(!`${result.stdout}${result.stderr}`.includes(secret));
-		config.sourceGrant.revoked = true;
+		config.connectorConfiguration.grant.revoked = true;
 		await fs.writeFile(settings.configurationFile, JSON.stringify(config));
 		await assert.rejects(run(), (error: Error & { stderr?: string; code?: number }) => {
 			assert.equal(error.code, 1);

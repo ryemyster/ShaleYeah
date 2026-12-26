@@ -2,9 +2,8 @@
 
 from typing import Any
 
-from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import draft_submitter
-from shaleyeah_mcp import call_tool, load_mcp_config
+from shaleyeah_employee.role_tools import RoleTools
+from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.reservoir-engineer"
 
@@ -18,19 +17,9 @@ def _draft(task_id: str, task_revision: str, forecast_ids: list[str], revision: 
     return {"taskRef": task, "forecastIds": forecast_ids, "revision": revision}
 
 
-class ReservoirEngineerTools:
-    def __init__(self, backend, *, events=None, context_hooks=None):
-        self.backend, self.events = backend, events
-        self._submit = draft_submitter(
-            self._call,
-            ("draft_forecast", ("work", "forecast")),
-            evaluation=EVALUATION,
-            context_hooks=context_hooks,
-        )
-
-    async def _call(self, name, arguments):
-        options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+class ReservoirEngineerTools(RoleTools):
+    evaluation = EVALUATION
+    draft_tool = ("draft_forecast", ("work", "forecast"))
 
     async def read_forecast_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Read permitted forecast inputs and operating and method assumptions for this exact task revision.
@@ -112,13 +101,13 @@ class ReservoirEngineerTools:
 
     async def forecast_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read this scoped checkpoint after a human revision, rejection, approval or restart."""
-        return await self._call("get_review_status", {"reviewId": review_id} if review_id else {})
+        return await self._status(review_id)
 
     async def record_forecast(
         self, review_id: str, packet_digest: str, grant_id: str
     ) -> dict[str, Any]:
-        """Record only the exact human-approved private forecast; never certify reserves, operate field controls or commit capital."""
-        return await self._call(
-            "record_forecast",
-            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
-        )
+        """Record only the exact human-approved private forecast; never certify reserves, operate field controls or commit capital.
+
+        Take all three values from forecast_review_status once it says approved. Never take or ask them from a person.
+        """
+        return await self._save("record_forecast", review_id, packet_digest, grant_id)

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- #1197: add `RoleTools`, the base of a role's tools. `without_text_copy` moved there from `agent`.
+  - A reply that a model broke off at its length limit fails with `reply_incomplete`. Before, all seven model families showed it as a complete answer.
+  - The model gets the full record of a source once, in its context. In earlier tool results of the turn the source is named by ID and revision. The stored turn keeps the whole result.
+  - A waiting review and a second submission say what to do next (`whatNow`).
+
+- #1166: `read_argument` also reads an object that a model wrote as JSON text, as a small model did in a rehearsal. The checks are the same.
+
+- #1166: the context of a submitted draft lists the skills that the model could read, and `observed()` names that context. Before, a review by reference showed no skill, and a scorecard could not find the version behind its decision.
+
+- #886, #896: add `read_argument`, which reads a structured tool argument and tells the model which fields do not fit.
+
 - #1081: add `draft_submitter`, `submit_draft` bound to one role. The Economist and the Reservoir Engineer had their own copies.
 
 - #867: a scripted model can call several tools in one step, as real models do.
@@ -68,6 +79,7 @@
   hooks and native session/runner adapters from the Geologist into an installable
   shared helper. Keep role factories and executing authority separate; preserve
   existing stored namespaces and interfaces through thin Geologist facades.
+
 - #541: reject native factories that reintroduce old conversation contents or omit
   context selection, tool capture or sealed dispatch; direct independent role,
   credentials, restart, retention and configuration controls.

@@ -9,11 +9,11 @@ pnpm lint
 pnpm test
 ```
 
-Tests are offline and require no real EIA, model or MCP credential. Synthetic rows deliberately preserve dates, source IDs, units, zero and negative commodity prices. Company records and review identities are fictional fixture data, not current commercial facts.
+Tests are offline and need no key. The prices in them are fictional.
 
-The suite covers source-backed controls, absent/failed access, partial HTTP success, malformed/ambiguous/wrong-series or wrong-unit rows, stale/future observations, cache expiry and credential changes. Concurrent requests cannot repopulate a cleared cache or overwrite a newer credential's data. It also exercises the actual private operator file, explicit assumptions, denied/changed rights, unknown-company evidence, malformed/failed model output and public MCP handlers. Advisory exports must be new private files and cannot follow links or overwrite sources; the test inspects the same open file handle after denied overwrite/link attempts.
+They cover normal, negative, missing, late and future prices, gas conversion with the operator's own and with a published heat content, regional averages, withdrawn rights, changed files and the whole review. The import is tested against a local copy of EIA's answers over HTTPS.
 
-A real-key smoke test is a separate operator action: configure the host credentials and source rights, query through a generic client, and inspect the returned series, actual observation date, unit and status. The offline pass does not prove live-feed availability or professional commercial quality.
+**A live test needs your own key** and is up to you: follow [import published prices](PUBLIC_DATA.md) and compare the file with EIA's page. Passing offline does not show that EIA is reachable or that a price is suitable.
 
 For HTTP, use an explicitly configured private identity/scope and audit binding from the [SDK access guide](../../../sdk/docs/http-access.md). A refused connection or missing access policy is not market evidence. Setting `PORT` alone does not create that binding.
 
@@ -35,10 +35,10 @@ python3 servers/market/scripts/check-containers.py --bundle /private/tmp/NEW-mar
 
 Extraction installs declared npm archives and Python wheels outside the checkout,
 builds the server from its own source, runs employee/external/native/review checks
-and verifies the production-only generic client. Container checks require a working
+and verifies the production-only generic client. Both scripts are shared by the finished servers. Container checks require a working
 Linux Docker runtime and repeat the two installed images' qualified human review,
 restart/replay and revocation journey. Reports remain blocked when prerequisites
-or controls fail; a denial-control pass is not container qualification.
+or controls fail.
 
 ## Installed HTTP qualification
 

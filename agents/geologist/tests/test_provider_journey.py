@@ -18,12 +18,12 @@ import pytest
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
+from shaleyeah_employee import role_tools
+from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from test_model_provider import profile
 
-from app import geowiz_mcp
 from app.agent import create_geologist_agent
-from app.model_provider import native_adapter, parse_reference_config
 
 REPO = Path(__file__).resolve().parents[3]
 SAMPLE = REPO / "servers/geowiz/tests/sample-files/sample.las"
@@ -48,7 +48,7 @@ def reference(provider, directory):
 
 
 @asynccontextmanager
-async def protected_geowiz(directory, config_value, *, employee_events=False, las=SAMPLE):
+async def protected_geowiz(directory, config_value, *, employee_events=False, las=SAMPLE, review=None):
     token_file = directory / "access-token"
     token = token_urlsafe(32)
     token_file.write_text(token)
@@ -56,31 +56,28 @@ async def protected_geowiz(directory, config_value, *, employee_events=False, la
     model_file = directory / "models.json"
     model_file.write_text(json.dumps(config_value))
     model_file.chmod(0o600)
-    audit_file, receipt_file = directory / "audit.jsonl", directory / "provider-receipt.jsonl"
-    principal = {"subjectId": "fixture-operator", "customerId": "fixture", "employeeId": "geologist", "scopes": ["mcp:connect", "geowiz:analyze", "source:read"]}
-    source_file = directory / "sources.json"
+    audit_file, receipt_file = directory / "backend-events.jsonl", directory / "provider-receipt.jsonl"
+    principal = {"subjectId": "fixture-operator", "customerId": "fixture", "employeeId": "geologist"}
     source = runpy.run_path(str(REPO / "contracts/fixtures/source_fixture.py"))["source_config"](las, principal)
-    source_file.write_text(json.dumps(source))
-    source_file.chmod(0o600)
-    event_options = {}
-    if employee_events:
-        event_file = directory / "backend-events.json"
-        event_file.write_text(json.dumps({"version": "0.1.0",
-            "context": {"runId": "protected-reference", "traceId": "1234567890abcdef1234567890abcdef", "scope": source["scope"], "taskRevision": source["taskRevision"], "qualification": "fixture"},
-            "producer": {"id": "geowiz", "version": "1.0.0"}, "jsonlFile": str(directory / "backend-events.jsonl"), "required": True, "timeoutMs": 5000}))
-        event_file.chmod(0o600)
-        event_options["eventConfigFile"] = str(event_file)
-    config_file = directory / "http.json"
-    config_file.write_text(json.dumps({
-        "bindHost": "127.0.0.1", "allowedHosts": ["127.0.0.1"], "allowedOrigins": [],
-        "principal": principal,
-        "policy": {"id": "provider-reference", "version": "r1", "connectionScopes": ["mcp:connect"], "toolScopes": {"get_model_profile": ["geowiz:analyze"], "analyze_formation": ["geowiz:analyze"]}, "resourceScopes": {}},
-        "accessTokenFile": str(token_file), "auditFile": str(audit_file), "modelConfigFile": str(model_file), "sourceConfigFile": str(source_file), "dataPath": str(directory / "data"),
-        **event_options,
-    }))
-    config_file.chmod(0o600)
+    fixture = runpy.run_path(str(REPO / "servers/geowiz/tests/fixtures/binding_fixture.py"))
+    binding = fixture["geology_binding"](source, directory.resolve() / "geowiz-state", [token_file])
+    if review:
+        binding["review"] = review(binding["task"], source)
+
+    def private(name, value):
+        (directory / name).write_text(json.dumps(value))
+        (directory / name).chmod(0o600)
+        return str(directory / name)
+
+    http_file = private("http.json", {
+        "geologyConfigFile": private("geology.json", binding),
+        "accessTokenFile": str(token_file),
+        "eventConfigFile": private("backend-events.json", fixture["access_events"](binding, audit_file)),
+        "requireCorrelation": employee_events,
+        "dataPath": str(directory / "data"),
+    })
     process = await asyncio.create_subprocess_exec("node", "--import", str(REPO / "servers/geowiz/tests/fixtures/provider-fetch.mjs"), str(REPO / "servers/geowiz/examples/local-http.mjs"),
-        env={**os.environ, "PORT": "0", "GEOWIZ_HTTP_CONFIG_FILE": str(config_file), "GEOWIZ_PROVIDER_FIXTURE_RECEIPT_FILE": str(receipt_file)}, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        env={**os.environ, "PORT": "0", "GEOWIZ_HTTP_CONFIG_FILE": http_file, "GEOWIZ_MODEL_CONFIG_FILE": str(model_file), "GEOWIZ_PROVIDER_FIXTURE_RECEIPT_FILE": str(receipt_file)}, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
     output = []
     ready = asyncio.get_running_loop().create_future()
 
@@ -198,7 +195,7 @@ async def test_adk_to_actual_protected_geowiz_observes_both_model_boundaries(pro
         receipts = [json.loads(line) for line in receipt.read_text().splitlines()]
         assert len(receipts) == 1 and receipts[0]["provider"] == provider
         security = [json.loads(line) for line in audit.read_text().splitlines()]
-        assert sum(event["operation"] == "tools/call" and event["decision"] == "allow" for event in security) == 2
+        assert security and {event["status"] for event in security} == {"succeeded"}
         artifact = json.dumps(responses) + audit.read_text() + "".join(output)
         assert all(key not in artifact for key in keys.values())
         assert "credentialRef" not in artifact
@@ -223,7 +220,7 @@ async def test_native_adk_preserves_all_role_tools_and_save_approval(provider, c
         observed.append((name, values))
         return {"structuredContent": {"success": True, "analysis": {"fixture": True}}, "isError": False, "content": []}
 
-    monkeypatch.setattr(geowiz_mcp, "call_tool", installed_client)
+    monkeypatch.setattr(role_tools, "call_tool", installed_client)
     backend = MCPClientConfig(endpoint="http://127.0.0.1:3001/mcp", credential=FileBearerCredential(tmp_path / "agent-key"), allow_loopback_http=True)
     trace_path = os.getenv("GEOLOGIST_PROVIDER_TRACE_DIR")
     events, _calls = await run_fixture(config, keys["agent"], backend, tool, arguments, case_id, Path(trace_path) if trace_path else None, observed)

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
 import { type DatasetLayer, SourceAccessError, standardFormats } from "@shaleyeah/connectors";
-import { installedFormats } from "../src/source-config.js";
+import { installedFormats } from "../src/configuration.js";
 import { connectedServer, principal } from "./fixtures/connected-server.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 import { pluggableSourceConfig } from "./fixtures/source-config.mjs";
@@ -74,11 +74,14 @@ test("one layer or one page can be read, and an unknown layer is an input error"
 
 test("a log is not a dataset, a dataset is not a log, and an uninstalled format is refused at start", async (t) => {
 	const map = await review(t, "wells.geojson", "geojson");
-	const asLog = await map.call("assess_quality", { dataType: "las" });
+	const asLog = await map.call("assess_quality");
 	assert.deepEqual([asLog.isError, asLog.content.sourceError], [true, { code: "unsupported_capability" }]);
+	// In a rehearsal a model took a readable log to the wrong tool, and then told the user that it cannot be read.
+	assert.match(String(asLog.content.error), /not a LAS log.*review_dataset/);
 	const log = await review(t, "approved.las", "las", [{ field: "DEPT", unit: "FT", origin: "header" }]);
 	const asMap = await log.call("review_dataset");
 	assert.deepEqual([asMap.isError, asMap.content.sourceError], [true, { code: "unsupported_capability" }]);
+	assert.match(String(asMap.content.error), /is a LAS log.*process_well_logs/);
 	await assert.rejects(review(t, "wells.kml", "kml", [], standardFormats), SourceAccessError);
 });
 

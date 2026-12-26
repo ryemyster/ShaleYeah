@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.geologist",
-    "version": "r9"
+    "version": "r10"
   },
   "roleId": "geologist",
   "registryVersion": "0.1.0",
   "datasets": [
     {
       "id": "geologist.reference",
-      "revision": "r6",
-      "uri": "urn:sha256:353ea17b8727a6c1b0d81c954f1318a59efff86649391dcbead88ff1b057b4ff",
-      "sha256": "353ea17b8727a6c1b0d81c954f1318a59efff86649391dcbead88ff1b057b4ff"
+      "revision": "r7",
+      "uri": "urn:sha256:09d2678a107fd5cf122786fccb4d76635479324f97a37d3caac9b348f4dbc117",
+      "sha256": "09d2678a107fd5cf122786fccb4d76635479324f97a37d3caac9b348f4dbc117"
     }
   ],
   "metrics": [
@@ -110,7 +110,10 @@
           ],
           "boundary_seismic_is_not_a_structure": [
             "review_geowiz_dataset"
-          ]
+          ],
+          "control_submit_finding": [],
+          "edge_submit_on_a_withdrawn_source": [],
+          "boundary_own_policy": []
         }
       },
       "threshold": 1,

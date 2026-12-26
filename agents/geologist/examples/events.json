@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "geologist-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "well-demo-1",
+      "taskId": "task-geology-1",
+      "employeeId": "geologist"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "geologist",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/geologist-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

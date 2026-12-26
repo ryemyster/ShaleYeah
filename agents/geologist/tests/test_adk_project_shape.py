@@ -1,4 +1,10 @@
+import json
+import subprocess
+import sys
+import tomllib
 from pathlib import Path
+
+import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = PACKAGE_ROOT.parents[1]
@@ -13,31 +19,48 @@ def test_adk_manifest_exists_inside_geologist_package() -> None:
 
 
 def test_adk_python_entrypoint_exists_inside_geologist_package() -> None:
-    agent = (PACKAGE_ROOT / "app" / "agent.py").read_text()
-
     from google.adk.agents import Agent
+    from shaleyeah_employee.models import ConfiguredModel
 
-    from app.agent import root_agent
-    from app.model_provider import ConfiguredModel
+    from app.agent import app, root_agent
 
-    assert isinstance(root_agent, Agent)
+    assert isinstance(root_agent, Agent) and app.name == "app"
     assert isinstance(root_agent.model, ConfiguredModel)
     assert root_agent.model.model == "unconfigured"
-    assert 'app = App(root_agent=root_agent, name="app")' in agent
-    assert "GEOWIZ_MCP_URL" in agent
-    assert "servers/geowiz remains independently runnable" in agent
 
 
 def test_architecture_mode_is_explicit_and_not_misclassified() -> None:
-    spec = (PACKAGE_ROOT / ".agents-cli-spec.md").read_text()
-    agent = (PACKAGE_ROOT / "app" / "agent.py").read_text()
+    from app.agent import INSTRUCTION
 
-    assert "Stand-alone Agent with Progressive Disclosure (Skills)" in spec
-    assert "stand-alone-with-progressive-disclosure-skills" in agent
-    from app.agent import geowiz_backend_status
-    status = geowiz_backend_status()
-    assert status["supervisionMode"] == "deterministic-business-state-adapter"
-    assert status["approvalAuthority"] == "geowiz-executing-backend"
+    mode = "Stand-alone Agent with Progressive Disclosure (Skills)"
+    assert mode in (PACKAGE_ROOT / ".agents-cli-spec.md").read_text()
+    assert mode in INSTRUCTION
+
+
+def test_the_package_installs_only_the_shared_units_and_holds_no_copy_of_them() -> None:
+    project = tomllib.loads((PACKAGE_ROOT / "pyproject.toml").read_text())["project"]
+    assert project["dependencies"] == [
+        "shaleyeah-contracts==0.3.0",
+        "shaleyeah-employee-runtime[adk,service]==0.1.0",
+        "shaleyeah-evaluations==0.3.0",
+        "shaleyeah-mcp-client==0.3.0",
+    ]
+    for name in ("model_provider", "employee_events", "working_context"):
+        assert not (PACKAGE_ROOT / "app" / f"{name}.py").exists(), f"{name} only repeated a shared module"
+
+
+def test_the_containers_start_command_starts_the_service(monkeypatch) -> None:
+    """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
+    dockerfile = PACKAGE_ROOT / "Dockerfile"
+    if not dockerfile.exists():
+        pytest.skip("the extracted source package has no Dockerfile")
+    line = next(line for line in dockerfile.read_text().splitlines() if line.startswith("CMD "))
+    command = json.loads(line.removeprefix("CMD "))
+    assert command == ["python", "-I", "-m", "app.service"]
+    monkeypatch.delenv("GEOLOGIST_SERVICE_CONFIG_FILE", raising=False)
+    started = subprocess.run([sys.executable, *command[1:]], capture_output=True, text=True, timeout=60)
+    assert started.returncode != 0
+    assert "Set GEOLOGIST_SERVICE_CONFIG_FILE" in started.stderr
 
 
 def test_repo_root_does_not_become_an_adk_project() -> None:

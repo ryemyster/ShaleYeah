@@ -9,6 +9,10 @@ export interface XmlEvent {
 	/** Text directly inside the element, on `close`. */
 	text: string;
 }
+export interface XmlText {
+	type: "text";
+	text: string;
+}
 const MAX_DEPTH = 64;
 const MAX_TEXT = 134_217_728;
 const PIECE = 65_536;
@@ -18,8 +22,11 @@ const PIECE = 65_536;
  * as millions of objects. A document type is refused, so nothing in a file can
  * define an entity, name another file or make the parser fetch something.
  */
-export function* xmlEvents(bytes: Uint8Array): Generator<XmlEvent> {
-	let events: XmlEvent[] = [];
+export function xmlEvents(bytes: Uint8Array): Generator<XmlEvent>;
+/** The same, with every piece of text in its place between the elements, for a document that people read. */
+export function xmlEvents(bytes: Uint8Array, withText: true): Generator<XmlEvent | XmlText>;
+export function* xmlEvents(bytes: Uint8Array, withText = false): Generator<XmlEvent | XmlText> {
+	let events: (XmlEvent | XmlText)[] = [];
 	const open: { name: string; attributes: Record<string, string>; text: string }[] = [];
 	const parser = new SaxesParser({ position: false });
 	let size = 0;
@@ -39,6 +46,7 @@ export function* xmlEvents(bytes: Uint8Array): Generator<XmlEvent> {
 		if (size > MAX_TEXT) invalid("the XML holds too much text");
 		const element = open.at(-1);
 		if (element) element.text += text;
+		if (withText) events.push({ type: "text", text });
 	};
 	parser.on("text", add);
 	parser.on("cdata", add);

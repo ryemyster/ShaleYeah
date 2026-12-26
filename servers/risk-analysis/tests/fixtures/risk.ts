@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { RiskAssessmentService, type RiskSource } from "../../src/risk-service.js";
+import { RiskAssessmentService } from "../../src/risk-service.js";
 import { jointRiskFixture } from "./joint-risk.js";
 
 export const now = new Date("2026-01-02T12:00:00Z");
@@ -19,6 +19,16 @@ export const who: SourcePrincipal = {
 	scopes: ["risk:read", "risk:review", "risk:assess", "source:read"],
 };
 export const ref = { id: scope.taskId, revision: "r1" };
+/** Earthquakes in the layout of the USGS catalog. The events are synthetic. */
+export const EVENTS = `time,latitude,longitude,depth,mag,magType,id,place,type,status
+2021-07-05T08:07:46.167Z,40.4401,-104.655,5.87,2.3,ml,us1,"4 km ENE of Greeley, Colorado",earthquake,reviewed
+2025-06-13T12:08:20.700Z,40.0059,-104.9794,8.937,2.7,ml,us2,"7 km SE of Erie, Colorado",earthquake,reviewed
+`;
+const eventUnits = [
+	{ field: "mag", unit: "magnitude", origin: "operator-declared" as const },
+	{ field: "depth", unit: "km", origin: "operator-declared" as const },
+];
+
 export function riskFixture(name = "dependent") {
 	const { register, policy, model } = jointRiskFixture(name);
 	const alternative = structuredClone(model);
@@ -58,14 +68,15 @@ export function riskFixture(name = "dependent") {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): RiskSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
 		const bytes = Buffer.from(text),
 			artifact = reference(key);
+		const events = text === EVENTS;
 		const source = validateSourceContract({
-			contractVersion: "0.2.0",
+			contractVersion: events ? "0.1.0" : "0.2.0",
 			kind: "source-artifact",
 			scope,
 			taskRevision: task.revision,
@@ -83,18 +94,29 @@ export function riskFixture(name = "dependent") {
 			adapterRef: { id: "operator-file", version: "0.1.0" },
 			sourceKind: "operator-file",
 			retrievedAt: now.toISOString(),
-			format: "json",
-			parserRef: { id: "json", version: "1" },
+			format: events ? "csv" : "json",
+			parserRef: { id: events ? "csv-parse" : "json", version: "1" },
 			jurisdiction: "US-TX",
-			units:
-				key === "scenarios" ? [{ field: "residualLoss", unit: register.currency, origin: "operator-declared" }] : [],
+			units: events
+				? eventUnits
+				: key === "scenarios"
+					? [{ field: "models.states.residualLoss", unit: register.currency, origin: "operator-declared" }]
+					: [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator-only",
 			licenseNotes: "Synthetic fixture",
 			revisionOrigin: "operator-declared",
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json") throw new Error("invalid_fixture");
+		if (source.kind !== "source-artifact") throw new Error("invalid_fixture");
 		return { bytes, artifact: source };
+	}
+	/** Adds a table of past events that the first risk of the register names as its evidence. */
+	function observe(revision?: string) {
+		texts.set("seismicity", EVENTS);
+		const { id, revision: current } = reference("seismicity");
+		register.entries[0].evidenceRefs = [{ id, revision: revision ?? current }];
+		texts.set("register", JSON.stringify(register));
+		bind();
 	}
 	const fetchSource = async (
 		reference: { id: string; revision: string },
@@ -129,6 +151,7 @@ export function riskFixture(name = "dependent") {
 		texts,
 		bind,
 		fetched,
+		observe,
 		fetchSource,
 		revoke: (id = "evidence.register") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

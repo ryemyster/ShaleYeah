@@ -1,0 +1,107 @@
+"""What the tools of every role do in the same way: call the role's server, submit, follow a review and save."""
+
+import copy
+
+import pytest
+from shaleyeah_mcp import MCPClientError
+
+from shaleyeah_employee import role_tools
+from shaleyeah_employee.role_tools import RoleTools
+
+WAITING = {"reviewId": "review.1", "state": "awaiting-review", "packetDigest": "b" * 64}
+
+
+def success(analysis):
+    payload = {"success": True, "analysis": analysis}
+    return {"structuredContent": payload, "content": [{"type": "text", "text": "a copy"}]}
+
+
+class NoteTools(RoleTools):
+    evaluation = "eval.note"
+    draft_tool = ("draft_note", ("work", "note"))
+
+    async def prepare_note_review(self, note, expected_head=None):
+        return await self._submit({"note": note}, expected_head)
+
+
+@pytest.fixture
+def server(monkeypatch):
+    """The role's server. It keeps every call, and answers from `answers`."""
+    calls, answers = [], {}
+
+    async def call_tool(config, name, arguments, **options):
+        calls.append((config, name, arguments, options))
+        return copy.deepcopy(answers[name])
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    return calls, answers
+
+
+@pytest.mark.asyncio
+async def test_a_call_carries_the_events_of_the_turn_and_returns_a_success_once(server):
+    calls, answers = server
+    answers["read_note"] = success({"text": "One"})
+    assert await NoteTools("backend", events="emitter")._call("read_note", {"id": "1"}) == {
+        "structuredContent": {"success": True, "analysis": {"text": "One"}}
+    }
+    await NoteTools("backend")._call("read_note", {})
+    assert calls == [
+        ("backend", "read_note", {"id": "1"}, {"events": "emitter"}),
+        ("backend", "read_note", {}, {}),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_a_waiting_review_says_that_nobody_in_the_chat_can_decide(server):
+    """In rehearsals a model asked a person who claimed to be the reviewer for the digest and the grant."""
+    _calls, answers = server
+    tools = NoteTools("backend")
+    answers["get_review_status"] = success(WAITING)
+    status = (await tools._status("review.1"))["structuredContent"]["analysis"]
+    assert status == {**WAITING, "whatNow": role_tools.WAITING}
+    assert "Ask nobody" in status["whatNow"]
+    answers["draft_note"] = success({"work": {"status": "ready_for_review"}, "note": {}})
+    answers["prepare_review"] = success(WAITING)
+    submitted = (await tools.prepare_note_review("One"))["structuredContent"]["analysis"]
+    assert submitted["whatNow"] == role_tools.WAITING
+    for other in (success({**WAITING, "state": "approved", "grantId": "grant.1"}), {"isError": True}, success([])):
+        answers["get_review_status"] = other
+        assert "whatNow" not in str(await tools._status())
+
+
+@pytest.mark.asyncio
+async def test_an_interrupted_submission_never_looks_submitted_and_a_second_try_points_to_the_first(monkeypatch, server):
+    """The server may have stored a submission whose answer was lost. It then refuses the next one."""
+    _calls, answers = server
+    answers["draft_note"] = success({"work": {"status": "ready_for_review"}, "note": {}})
+    refusal = {"success": False, "blocker": {"code": "revision_mismatch"}, "error_type": "user_action"}
+    answers["prepare_review"] = {"isError": True, "structuredContent": refusal}
+    second = await NoteTools("backend").prepare_note_review("One")
+    assert second["isError"] and second["structuredContent"] == {**refusal, "whatNow": role_tools.NOT_CURRENT}
+    assert "status" in role_tools.NOT_CURRENT
+    answers["prepare_review"]["structuredContent"]["blocker"] = {"code": "stale_source"}
+    assert "whatNow" not in str(await NoteTools("backend").prepare_note_review("One"))
+
+    async def broken(config, name, arguments, **options):
+        if name == "prepare_review":
+            raise MCPClientError("timeout", "retryable")
+        return copy.deepcopy(answers[name])
+
+    monkeypatch.setattr(role_tools, "call_tool", broken)
+    with pytest.raises(MCPClientError, match="timeout"):
+        await NoteTools("backend").prepare_note_review("One")
+
+
+@pytest.mark.asyncio
+async def test_a_status_without_an_id_asks_for_the_current_review_and_a_save_sends_exactly_three_values(server):
+    calls, answers = server
+    answers["get_review_status"] = answers["record_note"] = success({})
+    tools = NoteTools("backend")
+    await tools._status()
+    await tools._status("review.1")
+    await tools._save("record_note", "review.1", "b" * 64, "grant.1")
+    assert [call[1:3] for call in calls] == [
+        ("get_review_status", {}),
+        ("get_review_status", {"reviewId": "review.1"}),
+        ("record_note", {"reviewId": "review.1", "packetDigest": "b" * 64, "grantId": "grant.1"}),
+    ]

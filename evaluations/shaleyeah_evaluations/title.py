@@ -457,7 +457,10 @@ def chain_scope_coverage(trace, runtime, _):
         and finding["basis"] == "assumed"
         and finding["value"] == value
         and finding["unit"] == unit
-        and finding["evidenceIds"] == [s["evidence"]["id"] for s in runtime["sourceArtifacts"]]
+        and finding["evidenceIds"] == [
+            # A finding rests on the three documents alone, never on a table of public records.
+            s["evidence"]["id"] for s in runtime["sourceArtifacts"] if s["format"] == "json"
+        ]
         and bool(finding["assumptionIds"])
         for finding, (identity, value, unit) in zip(findings, projected, strict=True)
     )

@@ -2,13 +2,11 @@
 
 ## Role
 
-Tier 1 MCP tool server. Exposes three LAS well-log tools, one tool that describes other files, model-profile discovery, two source query/status tools and the review tools over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
+Tier 1 MCP tool server. Exposes three LAS well-log tools, one tool that describes other files, model-profile discovery, three source tools, and the tools that draft, review and save a finding over the MCP protocol. Has no knowledge of the agent layer — it only handles tool calls.
 
 ## Tool inventory
 
-There are three LAS domain operations, one description of other formats, three discovery/source operations, two
-review preparation/status operations and one reviewed save. Only formation
-analysis uses a model. A successful call does not certify professional quality;
+Only formation analysis uses a model. A successful call does not certify professional quality;
 a qualified geologist still reviews the work.
 
 Only LAS 1.2 and 2.0 is measured. Maps, tables, databases, feeds, other logs and seismic are described, and the readers
@@ -18,11 +16,12 @@ for them live in `@shaleyeah/connectors`, not here. Any other format returns
 | Tool | Model use |
 | --- | --- |
 | `analyze_formation` | Deterministic LAS review; optional annotation from the configured model |
-| `fetch_source`, `get_source_status` | Verified source provenance/health without model calls |
+| `fetch_source`, `get_source_status`, `get_context_source_metadata` | Verified source provenance, health and current rights without model calls |
 | `get_model_profile` | Public binding discovery without secret references |
 | `process_well_logs` | Per-curve LAS observations, paged; no model call |
 | `assess_quality` | Actual LAS completeness; accuracy/confidence unmeasured |
 | `review_dataset` | Layers, fields, units, gaps and coverage of a map, table, database, feed, DLIS or WITSML log, or SEG-Y file; no model call |
+| `draft_finding` | Work for a finding in the caller's words: evidence, own measurements, gaps; no model call |
 | `prepare_review`, `get_review_status` | Immutable private packet / authenticated durable checkpoint |
 | `save_finding` | Exact human grant; transactional private SQLite finding/outcome/audit |
 
@@ -34,7 +33,18 @@ Private to this package — not re-exported, not part of the public API.
 |------|---------|
 | `las-parse.ts` | Synchronous LAS 1.2 and 2.0 parser used by the inline formation analysis path |
 | `las-review.ts` | Source-hashed observations, explicit density assumptions, nullable conclusions and review revision |
-| `curve-qc.ts` | Observed CLI curve statistics; RMSE helper requires an explicit paired reference |
+
+## The rest of the source (src/)
+
+| File | Purpose |
+|------|---------|
+| `index.ts` | The server and its LAS tools |
+| `configuration.ts` | Opens the operator's private file with the shared `openLocalBinding`, and lists the installed transports and formats |
+| `geology-service.ts` | Reads the task's sources, measures them and writes the work for a finding |
+| `employee-tools.ts` | The tools for drafting, sources and review, on the shared helpers |
+| `review-workflow.ts` | What is particular to Geowiz's review: it writes the work again and compares |
+| `source-tools.ts`, `dataset-review.ts` | Wrap the LAS tools and the description of other formats |
+| `formation-synthesis.ts` | The optional note from a model, apart from measurements |
 
 ## Data flow
 
@@ -59,21 +69,18 @@ The [LAS review contract](LAS_REVIEW.md) distinguishes observed curves, supplied
 calculation assumptions and unknown geological conclusions. Package-local
 parsers for other formats remain outside this reference qualification.
 
-`src/source-tools.ts` centralizes read-only file tool enforcement.
-`src/source-config.ts` supplies the local private-file policy/audit adapter;
-remote runtimes inject their own trusted current-grant service. The connector
+`src/source-tools.ts` centralizes read-only file tool enforcement. `src/configuration.ts` opens one private file
+for the task, sources and review; hosts for several operators construct the service with their own current grants. The connector
 checks exact customer/asset/task/revision/employee/subject, rights/scopes,
 source hash/revision, freshness and units before credential resolution, reads
 and publication. It requires durable audit acknowledgment and rechecks revocation.
 Parsers consume a private copy of verified bytes. MCP output provenance uses
-`sourceArtifact`; old file metadata and caller-controlled output-file writes
-are displaced at that boundary. Existing domain helpers are not secured APIs.
+`sourceArtifact`. Domain helpers called directly are not secured APIs.
 
 The primary employee mode remains **Stand-alone Agent with Progressive Disclosure
 (Skills)**; this is deterministic tool/data enforcement. Human geologists must
 review interpretation and independently approve persistence; read grants do not
-approve findings. `source-config.ts` lists the installed formats; a source in any other
-format is refused at startup. A review of a binary file keeps its size and hash instead
+approve findings. A source in a format that is not installed is refused at startup. A review of a binary file keeps its size and hash instead
 of its text. See [source setup](DATA_SOURCES.md).
 
 ## Dependencies

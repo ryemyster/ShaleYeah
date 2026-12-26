@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createConnectorRuntime, operatorFileTransport } from "@shaleyeah/connectors";
-import type { AutonomyOptions } from "@shaleyeah/sdk";
-import { type QualificationInput, ReviewWorkflow, reviewJson } from "../../src/review-workflow.js";
-import { installedFormats } from "../../src/source-config.js";
+import type { AnyConnectorConfiguration } from "@shaleyeah/contracts";
+import { type AutonomyOptions, type QualificationInput, reviewJson } from "@shaleyeah/sdk";
+import { ReviewWorkflow } from "../../src/review-workflow.js";
+import { geologyService, taskFor } from "./geology-service.js";
 import { sourceConfig } from "./source-config.mjs";
 
 const sampleLog = (requester: Parameters<typeof sourceConfig>[1]) =>
@@ -21,15 +21,25 @@ export async function reviewFixture(autonomy?: AutonomyOptions, configure = samp
 		scopes: ["source:read", "geowiz:review", "geowiz:save"],
 	};
 	const reviewer = { ...requester, subjectId: "human-owner", scopes: ["geowiz:human-review"] };
-	const config = await configure(requester);
-	const sources = createConnectorRuntime(config, {
-		transports: [operatorFileTransport],
-		formats: installedFormats,
-		audit: async () => {},
-		currentGrant: async () => config.grant,
-	});
-	const fetched = await sources.fetch(sources.request(config.sources[0].evidence.id), requester);
-	const task = { ...records.task, scope: config.scope, inputs: [fetched.artifact.artifact] };
+	const config: AnyConnectorConfiguration = await configure(requester);
+	const task = taskFor(config);
+	const contentGuard = async (text: string) => !text.includes("fixture-secret-value");
+	const service = geologyService(config, { task, contentGuard });
+	const [{ evidence }] = config.sources;
+	/** What the Geologist submits: its own words, and the work that Geowiz wrote for them. */
+	const draft = async (revision: string, words: object = {}) => {
+		const finding = {
+			findingType: "formation",
+			title: "Observed LAS",
+			summary: "Review actual inputs and stated assumptions",
+			confidence: 0.1,
+			dataSource: evidence.id,
+			assumptions: [],
+			uncertainty: "Nobody has reviewed the log yet",
+			...words,
+		};
+		return service.draft({ id: task.id, revision: task.revision }, finding, revision, requester);
+	};
 	const policy = {
 		version: "0.1.0",
 		id: "review.geologist",
@@ -44,41 +54,32 @@ export async function reviewFixture(autonomy?: AutonomyOptions, configure = samp
 		maxPacketBytes: 2_000_000,
 		maxRecords: 20,
 		requiredGates: ["no-blockers", "evidence-present", "eval-present"],
-		allowedUsagePolicies: [fetched.artifact.evidence.usagePolicy],
+		allowedUsagePolicies: [evidence.usagePolicy],
 		contextPolicy: records.context.contextPolicy,
 		retentionPolicy: records.context.retention.policy,
 		revoked: false,
 	};
-	const candidate = {
-		work: {
-			...records.work,
-			scope: config.scope,
-			inputs: task.inputs,
-			evidence: [fetched.artifact.evidence],
-			blockers: [],
-			review: { status: "unreviewed", decisionRefs: [] },
-		},
-		context: {
-			...records.context,
-			scope: config.scope,
-			selectedEvidence: [fetched.artifact.evidence],
-			workingArtifactRefs: [],
-			sharedKnowledge: [],
-			assembledAt: new Date().toISOString(),
-			retention: { ...records.context.retention, expiresAt: config.grant.expiresAt },
-			blockers: [],
-		},
-		evaluations: [
-			{ id: "eval.geologist", revision: "r1", failures: ["domain accuracy is not qualified"], result: "reported" },
-		],
-		finding: {
-			findingType: "formation",
-			title: "Observed LAS",
-			summary: "Review actual inputs and stated assumptions",
-			confidence: 0.1,
-			dataSource: fetched.artifact.evidence.id,
-		},
+	const candidateFor = async (revision: string, words: object = {}) => {
+		const { work, finding } = await draft(revision, words);
+		return {
+			work,
+			context: {
+				...records.context,
+				scope: config.scope,
+				selectedEvidence: work.evidence,
+				workingArtifactRefs: [work.artifact],
+				sharedKnowledge: [],
+				assembledAt: new Date().toISOString(),
+				retention: { ...records.context.retention, expiresAt: config.grant.expiresAt },
+				blockers: [],
+			},
+			evaluations: [
+				{ id: "eval.geologist", revision: "r1", failures: ["domain accuracy is not qualified"], result: "reported" },
+			],
+			finding,
+		};
 	};
+	const candidate = await candidateFor("r1");
 	let now = Date.now();
 	let fail: string | undefined;
 	const options = {
@@ -102,9 +103,9 @@ export async function reviewFixture(autonomy?: AutonomyOptions, configure = samp
 				reportHash: "d".repeat(64),
 			},
 		}),
-		sources,
+		service,
 		currentPolicy: async () => structuredClone(policy),
-		contentGuard: async (text: string) => !text.includes("fixture-secret-value"),
+		contentGuard,
 		clock: () => new Date(now),
 		beforeCommit: (stage: string) => {
 			if (fail === stage) throw new Error("simulated interruption");
@@ -119,6 +120,7 @@ export async function reviewFixture(autonomy?: AutonomyOptions, configure = samp
 		config,
 		policy,
 		candidate,
+		candidateFor,
 		options,
 		workflow,
 		advance: (seconds: number) => {

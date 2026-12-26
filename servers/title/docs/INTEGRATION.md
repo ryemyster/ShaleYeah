@@ -10,12 +10,12 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 | `cite_title_instrument` | Same selection, literal `quote`, optional occurrence; backend-computed UTF-8 span/hash |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
 | `examine_ownership`, `trace_chain_of_title`, `check_burdens`, `analyze_lease` | Exact `taskRef`; selected source-derived view and exceptions |
-| `draft_title_packet` | `taskRef`, work `revision`, proposal `{version,title,observations}`; canonical `work`/`title` |
-| `prepare_title_review` | Exact candidate `work,title,context,evaluations`, expected previous digest or null |
-| `title_review_status` | Optional scoped `reviewId`; durable current checkpoint |
+| `draft_title_packet` | `taskRef`, work `revision`, `title` and `observations`; canonical `work`/`title` |
+| `prepare_review` | Exact candidate `work,title,context,evaluations`, expected previous digest or null |
+| `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
 | `record_title_packet` | Exact `reviewId`, `packetDigest`, `grantId`; qualified private recording receipt |
 
-Each proposed observation names `observationRef`, `questionId`, `kind` (observation/exception/question), a statement and exact instrument citations. All requested questions and required instruments need citation coverage. Syntax/byte validity does not establish semantic legal entailment; proposed interpretation remains for the human reviewer.
+Each observation has a `questionId`, a `kind` (observation/exception/question), a statement and citations: an instrument, a section and the quoted words. Title finds the words, computes their UTF-8 span and SHA-256, and gives each observation its identity. If words are missing or appear more than once, the refusal says which observation and citation is meant. A refused tool returns `success: false` with a `blocker`. All requested questions and required instruments need citation coverage. Syntax/byte validity does not establish semantic legal entailment; proposed interpretation remains for the human reviewer.
 
 ## Separate human workflow
 
@@ -23,10 +23,10 @@ From the backend package, with `TITLE_CONFIG_FILE` selecting current operator/re
 
 ```sh
 node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
 ```
 
-Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, calculation assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason JSON contains `reason` and optional measured `humanReviewSeconds`/`corrections`. Choose `reject` or `approve` in the same command when appropriate.
+Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, calculation assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. Choose `reject` or `approve` in the same command when appropriate.
 
 A change request does not edit sources. Revise the actual operator exports/assumptions, issue current artifact/task revisions, redraft and prepare with the expected head. Approval is tied to the exact digest and current qualification/source/reviewer authority. A changed revision or revoked grant requires fresh review. The model tool list has no human approve/decide command.
 

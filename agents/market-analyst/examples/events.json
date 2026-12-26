@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "market-analyst-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-market-analyst-1",
+      "employeeId": "market-analyst"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "market",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/market-analyst-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

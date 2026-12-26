@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "owner": {
+    "customerId": "operator-demo",
+    "employeeId": "risk-analyst"
+  },
+  "directory": "/absolute/private/risk-analyst-memory",
+  "auditFile": "/absolute/private/risk-analyst-memory/audit.jsonl",
+  "localReviewer": {
+    "uid": 501,
+    "subjectId": "reviewer.jane"
+  },
+  "reviewerIds": [
+    "reviewer.jane"
+  ],
+  "sources": [
+    {
+      "usagePolicy": {
+        "id": "policy.operator-data",
+        "version": "r1"
+      },
+      "export": false
+    }
+  ],
+  "policy": {
+    "id": "policy.employee-memory",
+    "version": "r1"
+  },
+  "retention": {
+    "policy": {
+      "id": "policy.memory-retention",
+      "version": "r1"
+    },
+    "seconds": 31536000
+  },
+  "maxEntries": 1000,
+  "maxRecalled": 8
+}

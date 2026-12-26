@@ -9,9 +9,8 @@ import httpx
 import httpx2
 import pytest
 from google.genai import types
+from shaleyeah_employee.models import ConfiguredModel, ModelProviderError, native_adapter
 from test_model_provider import configuration, request
-
-from app.model_provider import ConfiguredModel, ModelProviderError, native_adapter
 
 
 @pytest.mark.asyncio

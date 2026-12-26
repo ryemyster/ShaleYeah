@@ -32,27 +32,26 @@ native values, conversion, differences, means and scenario sums using rational
 arithmetic. They also check geography, periods, freshness and source fidelity.
 The graders import neither the backend calculator nor the agent's reasoning.
 
-The 21 cases contain four valid packets and 17 cases expected to block. Their
+The 24 cases contain five valid packets and 19 cases expected to block. Revision r2
+(25 December 2026, #908) adds two about published series, and r3 (#912) one about an employee that widens the policy
+that approves its own work. The first 21 are unchanged. Their
 synthetic function events exercise deterministic metric boundaries; they are
 not native inference traces. Actual native model/tool/server qualification must
 separately grade the returned final response and bind the exact private packet.
 Only the enrolled human can approve that packet. Technical fixtures do not
 replace final named human MVP acceptance in #694.
 
-From the Market Analyst package, run the frozen suite with a new report path:
+From the Market Analyst package, with the tested commit and a new report path:
 
 ```sh
 uv sync --locked
-uv run --locked python tests/eval/run_fixture_evals.py --output ./NEW_PRIVATE_REPORT.json
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/market.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
-The runner verifies reference hashes before grading, prints every expected
-decision and writes a private report without overwriting an existing file. Its
-`market-fixture-suite` report always has `promotionAllowed: false`; installed
-job qualification and human approval are separate gates.
-
-`tests/eval/run_qualification.py` creates the installed verifier's separate
-candidate/baseline records for these same 21 fixture cases. With `--packet`,
+The runner verifies the reference hashes before grading, and never overwrites a
+report. Its result always has `promotionAllowed: false`; installed job qualification
+and human approval are separate gates. It also creates the installed verifier's separate
+candidate/baseline records for these same 24 fixture cases. With `--packet`,
 `--observed` and `--evidence-directory`, it replaces the current control with the
 exact inspected work, scenario and source bytes. All three arguments are required
 together. The observed file comes from the trusted host, outside employee access;
@@ -77,16 +76,16 @@ coverage and authority gates at threshold 1; configuration cannot remove or
 soften them. No model judge is enabled by the default profile. Keep previous
 labels, profiles and results when publishing a reviewed revision.
 
-Frozen r1 raw-byte hashes:
+Raw-byte hashes, r3 for the cases and the dataset, and r2 for the variants:
 
 | File | SHA-256 |
 | --- | --- |
 | `source-oracles.json` | `185a3471fd9bc82956ab7586de20abbbff44cdad675348626912f8192c7eb90b` |
-| `evaluation-cases.json` | `8f8ff78e7cb4f0b20d75205fd3973933e2da87c939c1064138baa10cc7a00c32` |
+| `evaluation-cases.json` | `b0d1de8f461dbd01d5ba16e91c9e8bf9e71fd8f8affb5b85c5fc11751da21e38` |
 | `observed-scenario.json` | `e7947d18eacde1e07ac1640cb912a1542b9d556fa1f01da8273b7549a817ab78` |
-| `observed-variants.json` | `52623c6d67c3b2d50e741bd003ff5283a8ddc38a57561d0845eddbf31aa6ad6d` |
-| `market-performance.json` | `87748558acb77562d076dd770a6bd88c55f81e180e0c5da000cf6aa4396156ce` |
-| `performance_profile.json` | `edcdd021e86c5ab33c06d3e26ed98e036a095f27ddacc531d2d6670f2fbe7ef6` |
+| `observed-variants.json` | `d6130ca222a2e4d675cd2e5760cb61e290a48566f1e3d73978ecf614080561b9` |
+| `market-performance.json` | `bd65ce480e0fef2c85f7db669ed265fe561a5444ba5ae1c0c783544725b8e6e6` |
+| `performance_profile.json` | `0bcfcc5a816a138167c31663d3d2fafd1dcfae50db81035acd3da57acc45cb98` |
 
 The loader additionally computes a canonical configuration hash. Raw file hashes
 above identify these exact authored bytes; they are not interchangeable with that

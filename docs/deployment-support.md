@@ -18,9 +18,9 @@ format. Follow the [MVP plan](mvp-release-plan.md) for implementation order.
 | Choice | Current reference | Replacement boundary |
 | --- | --- | --- |
 | Employee authoring framework | Python ADK (Google Agent Development Kit) | Job/task/evidence/context/review records in [contracts/](../contracts/README.md) do not depend on ADK |
-| Model provider | Operator-chosen [model profiles](model-providers.md) for Geologist reasoning (seven provider families) and Geowiz synthesis (four); the other employees use Gemini or Claude directly | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
+| Model provider | Operator-chosen [model profiles](model-providers.md) for Geologist reasoning (seven provider families) and Geowiz synthesis (four). The Reservoir Engineer with Curve-smith and the Economist with Econobot have the same choice, and so has the reasoning of the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst; the employees whose milestone has not started use Gemini or Claude directly | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
 | Context and review storage | Geologist embedding runtime uses scoped SQLite catalog/native sessions; Geowiz uses a separate transactional review/finding store | Current grants, exact qualified human decisions, original expiry and durable state are required; development CLI sessions remain in memory |
-| Protocol adapter | Python MCP (Model Context Protocol) client and TypeScript MCP server using Streamable HTTP; server also has a stdio launch mode | #668/#677/#678/#679 repair lifecycle, schemas/errors, identity and shared client handling; #674 tests composition |
+| Protocol adapter | Python MCP (Model Context Protocol) client and TypeScript MCP server using Streamable HTTP; server also has a stdio launch mode | Requests keep no session. Each one is checked for identity, scopes, schema and errors; the [reference packages](reference-packages.md) test the installed pair |
 | Data source location | Geowiz reads LAS files and [other formats](../servers/geowiz/docs/FORMATS.md) from an operator folder, HTTPS, SFTP or S3-compatible storage ([connectors](../connectors/README.md#read-from-a-network-location)) | Loopback tests, OpenSSH and one public HTTPS file pass; no operator data room or vendor service is qualified |
 | Hosting | Development workstation today | Local package/container minimum is the target; VM/Fly.io/Cloud Run/GKE/Agent Runtime remain optional adapters |
 
@@ -72,10 +72,10 @@ live provider performance, field accuracy and hosted deployment remain unverifie
 These steps use a **checkout**, not an extracted package. Use synthetic fixtures
 on a trusted development host. Geowiz HTTP requires explicit identity/scopes,
 a dedicated access credential or verifier and an audit sink. The local example
-binds to loopback with exact host/origin policy. #668 supplies session lifecycle and
-[finite HTTP settings](../sdk/docs/DEPLOYMENT.md#environment-variables);
-#678 supplies the configured ingress boundary. Actual issuer/TLS, source rights,
-protected review and extraction/hosted qualification remain separate. The installed
+binds to loopback with exact host/origin policy. Requests keep no
+session and have [finite HTTP settings](../sdk/docs/DEPLOYMENT.md#environment-variables).
+A real issuer with TLS, source rights, protected review and hosted
+qualification are separate. The installed
 [Python client](../sdk/python/README.md) resolves the dedicated credential reference,
 checks results and bounds setup retries without replaying dispatched tools.
 
@@ -132,7 +132,7 @@ checks results and bounds setup retries without replaying dispatched tools.
 4. Complete [model provider configuration](model-providers.md) with owned private
    profiles and dedicated key references. A version 0.2.0 file also needs a passed
    model qualification before the Geologist starts.
-   Geowiz's HTTP policy uses `modelConfigFile`; Geologist uses
+   Geowiz uses `GEOWIZ_MODEL_CONFIG_FILE`, and the Geologist
    `GEOLOGIST_MODEL_CONFIG_FILE`. A no-key import/health check does not qualify a model.
 
    From `agents/geologist`, use the same private credential file as the backend,
@@ -142,13 +142,11 @@ checks results and bounds setup retries without replaying dispatched tools.
    GEOLOGIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
    GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
   GEOWIZ_MCP_ACCESS_TOKEN_FILE="$HOME/.config/shaleyeah/geowiz/credential" agents-cli run \
-     "Use assess_geowiz_quality on tests/sample-files/sample.las as LAS data"
+     "Use assess_geowiz_quality on sample.las"
    ```
 
-   That fixture path resolves on the **Geowiz** host relative to its working
-   directory, not on the employee host. This command is a live-task example,
-   unqualified by #578; actual provider, MCP/tool and source checks belong to
-   #674. The [LAS review baseline](../servers/geowiz/docs/LAS_REVIEW.md) covers
+   Geowiz finds the file among the sources of its private configuration. This command is a live-task example,
+   and no real provider is qualified. The [LAS review baseline](../servers/geowiz/docs/LAS_REVIEW.md) covers
    deterministic inputs and missing-evidence behavior. Complete [private source setup](../servers/geowiz/docs/DATA_SOURCES.md).
    Never embed a real key in a command, prompt or JSON example.
 
@@ -167,10 +165,10 @@ checks results and bounds setup retries without replaying dispatched tools.
 
 | Unit | Actual settings / paths | What must survive deployment |
 | --- | --- | --- |
-| Geologist | `GEOLOGIST_MODEL_CONFIG_FILE` requires a fixed trusted profile; `GEOWIZ_MCP_URL` defaults to `http://127.0.0.1:3001/mcp`; provider credentials as above | Qualified provider/model/profile versions, permitted source/task identity, context revisions and human review; #672/#673 |
-| Geowiz | `PORT` plus explicit `http.access` selects protected HTTP; private local example uses `GEOWIZ_HTTP_CONFIG_FILE`; optional `eventConfigFile` adds [correlated local metadata](employee-events.md); unset PORT selects stdio; model key is separate | #678 supplies ingress; source grants/byte provenance use [connectors/](../connectors/README.md); review and actual remote issuer/TLS remain #673/#674 |
-| Geowiz files | Approved findings/review/audit/outcomes use the private configured `review.sqlite`; file-tool caller `outputPath` writes are denied | Keep current owned review/source state and original retention on explicit mounts; [source setup](../servers/geowiz/docs/DATA_SOURCES.md) and [container proof](reference-packages.md) |
-| Current sessions | Development manifest `session_type: in_memory`; [embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) provides scoped native ADK/SQLite context | One native writer, fresh authority callbacks, private persistent directory and original-expiry recovery; protected review remains #673 |
+| Geologist | `GEOLOGIST_MODEL_CONFIG_FILE` requires a fixed trusted profile; `GEOWIZ_MCP_URL` defaults to `http://127.0.0.1:3001/mcp`; provider credentials as above | Qualified provider/model/profile versions, permitted source/task identity, context revisions and human review |
+| Geowiz | `PORT` plus explicit `http.access` selects protected HTTP; private local example uses `GEOWIZ_HTTP_CONFIG_FILE`; `requireCorrelation` links calls to [employee events](employee-events.md); unset PORT selects stdio; model key is separate | Source grants and byte provenance use [connectors/](../connectors/README.md). A real remote issuer with TLS is not qualified |
+| Geowiz files | Approved findings/review/audit/outcomes use the private configured `review.sqlite`; no tool writes a file that a caller names | Keep current owned review/source state and original retention on explicit mounts; [source setup](../servers/geowiz/docs/DATA_SOURCES.md) and [container proof](reference-packages.md) |
+| Current sessions | Development manifest `session_type: in_memory`; [embedding runtime](../agents/geologist/docs/WORKING_CONTEXT.md) provides scoped native ADK/SQLite context | One native writer, fresh authority callbacks, private persistent directory and original-expiry recovery; review and private save are in Geowiz's own [review store](../servers/geowiz/docs/HUMAN_REVIEW.md) |
 
 ADK confirmation protects
 the agent's save tool interaction; it does not authorize a direct MCP caller.
@@ -189,14 +187,14 @@ its own qualified listener/ingress setup. See [exact mounts and proof](reference
 The required local default is durable, scoped state outside disposable processes
 and images. It must work on modest infrastructure without a warehouse or vector
 database. Geologist's [local adapter](../agents/geologist/docs/WORKING_CONTEXT.md)
-implements scoped retained context; #673 owns protected review/resume. ADK
+implements scoped retained context; Geowiz owns [protected review and resume](../servers/geowiz/docs/HUMAN_REVIEW.md). ADK
 session storage is a separate adapter: its
 [DatabaseSessionService](https://adk.dev/sessions/session/)
 can persist sessions, but that alone does not implement reviewed context or
 authority. Use the embedding API with its trusted callbacks; a state-URL flag
 alone does not enable those checks.
 
-Before qualifying an extracted package/container in #674:
+Before you qualify a deployment of your own:
 
 1. Record the actual state/artifact/source locations, schema versions, owner and
    retention policy. Test read-only inputs, denied/cross-asset paths and volume
@@ -207,8 +205,7 @@ Before qualifying an extracted package/container in #674:
 3. Export scoped context, work products and review/audit records without secrets.
    Back up consistently with the selected store; restore to a fresh runtime and
    verify checksums/revisions/access and prevent replay of already executed actions.
-   Scoped context export/restore is implemented by the embedding API; the
-   complete review/action recovery journey remains #673/#674. JSON finding copies alone do not
+   Scoped context export/restore is implemented by the embedding API. JSON finding copies alone do not
    back up an employee workflow.
 4. Record minimum tested CPU/RAM/disk, source sizes and request concurrency from
    real input, restart and load tests. Include cold start, peak resident memory,
@@ -223,13 +220,8 @@ capacity/minimum**. Existing CI uses Node 26/Python 3.12; no Linux image or load
 measurement is supplied by this issue. Pin dependencies/images and record the
 actual model/profile/SDK versions in qualification receipts.
 
-#722 selects the newer stateless MCP profile and owns fresh client, installed
-package and container receipts. The older import measurement above remains a
-historical observation and is not relabeled as modern protocol qualification.
-
-Geowiz's existing package tests also passed, but some processor checks use
-placeholder structures or mock validation, including a known seismic-parser
-failure. Their printed coverage/production claims are not qualification evidence.
+The import measurement above was made before the stateless MCP profile (#722) and says
+nothing about it.
 #671 replaces the initial LAS guesses with source-linked input review; #674 verifies
 the supported reference journey with actual inputs and outputs.
 
@@ -255,9 +247,9 @@ technical fixture success and professional legal acceptance remain separate.
 Title Analyst #685 supplies its own exact-instrument source and independent
 employee/backend wheel/archive checks. Required CI exercises generic and external
 clients, both native offline provider adapters, installed exact-output
-qualification, human private review, restart/replay and revocation. A local host
-that denies loopback binding cannot supply those HTTP journey
-receipts. Support claims require passing reports for the actual tested revision;
+qualification, human private review, restart/replay and revocation, and runs both as
+separate non-root containers. A local host that denies loopback binding or has no Docker
+cannot supply those receipts. Support claims require passing reports for the actual tested revision;
 record authenticity, complete county coverage, professional correctness and
 hosted deployment remain unverified.
 

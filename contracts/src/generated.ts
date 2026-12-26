@@ -190,7 +190,8 @@ export type PluggableSourceFormat =
 	| "feed"
 	| "dlis"
 	| "witsml"
-	| "segy";
+	| "segy"
+	| "cfr";
 /**
  * This interface was referenced by `ContractBindings`'s JSON-Schema
  * via the `definition` "PluggableSourceOperation".
@@ -563,7 +564,8 @@ export interface PluggableSourceArtifact {
 		| "feed"
 		| "dlis"
 		| "witsml"
-		| "segy";
+		| "segy"
+		| "cfr";
 	parserRef: VersionedRef;
 	jurisdiction: Text;
 	/**
@@ -714,7 +716,7 @@ export interface PluggableConnectorManifest {
 	sourceKinds: SourceKind[];
 	/**
 	 * @minItems 1
-	 * @maxItems 14
+	 * @maxItems 15
 	 */
 	formats: PluggableSourceFormat[];
 	/**

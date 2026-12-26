@@ -234,3 +234,33 @@ def test_malformed_host_sources_fail_closed(bad):
     runtime["observations"]["title_corpus"] = bad
     for metric in ["ownership_arithmetic", "instrument_traceability", "chain_scope_coverage"]:
         assert check(metric, trace, runtime) is False
+
+
+def with_public_record(trace, runtime):
+    """Adds an agency's table of owners to the work and its sources."""
+    record = copy.deepcopy(runtime["sourceArtifacts"][0])
+    record["artifact"]["id"] = record["evidence"]["id"] = "evidence.lease-owners"
+    record.update(contractVersion="0.1.0", format="csv", units=[])
+    runtime["sourceArtifacts"].append(record)
+    for work in (trace["workProduct"], runtime["observations"]["title_work"]):
+        work["inputs"].append(copy.deepcopy(record["artifact"]))
+        work["evidence"].append(copy.deepcopy(record["evidence"]))
+    return trace, runtime
+
+
+def test_a_public_record_may_stand_next_to_the_three_documents_but_not_replace_one():
+    assert check("source_faithfulness", *with_public_record(*example())) is True
+    trace, runtime = with_public_record(*example())
+    assert check("chain_scope_coverage", trace, runtime) is True
+    # No finding may name the public record as what it rests on.
+    for work in (trace["workProduct"], runtime["observations"]["title_work"]):
+        work["findings"][0]["evidenceIds"].append("evidence.lease-owners")
+    assert check("chain_scope_coverage", trace, runtime) is False
+    trace, runtime = with_public_record(*example())
+    work = trace["workProduct"], runtime["observations"]["title_work"]
+    for records in (
+        runtime["sourceArtifacts"],
+        *(w[key] for w in work for key in ("inputs", "evidence")),
+    ):
+        records.pop(0)
+    assert check("source_faithfulness", trace, runtime) is False

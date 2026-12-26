@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as market from "../src/index.js";
-import { marketEmployeeTools as employeeTools } from "../src/index.js";
-import { MarketScenarioService } from "../src/market-service.js";
-import { employeeFixture, who } from "./fixtures/employee.js";
+import { SourceAccessError } from "@shaleyeah/connectors";
+import { marketEmployeeTools as employeeTools } from "../src/employee-tools.js";
+import { MarketScenarioService, MarketServiceError } from "../src/market-service.js";
+import { employeeFixture, who, written } from "./fixtures/employee.js";
 import { reviewFixture } from "./fixtures/review.js";
 
 test("Market tools expose actual comparisons and require exact enrolled human approval before private recording", async () => {
@@ -26,21 +26,14 @@ test("Market tools expose actual comparisons and require exact enrolled human ap
 		const calculated = (await run("calculate_market_scenarios", { taskRef: f.ref() })).analysis;
 		assert.ok(Math.abs(calculated.market.comparison.meanDifferential + 0.2) < 1e-12);
 		assert.ok(!Object.hasOwn(calculated, "work"));
-		const draft = (await run("draft_market_scenario", { taskRef: f.ref(), proposal: f.proposal, revision: "r2" }))
+		const draft = (await run("draft_market_scenario", { taskRef: f.ref(), ...written(f.proposal), revision: "r2" }))
 			.analysis;
 		assert.equal(draft.work.artifact.revision, "r2");
 		assert.equal(draft.market.commercialAuthority, false);
-		const pending = (await run("prepare_market_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal((await run("market_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
-		await assert.rejects(
-			run("record_market_scenarios", {
-				reviewId: pending.reviewId,
-				packetDigest: pending.packetDigest,
-				grantId: "forged",
-			}),
-			/approval_required/,
-		);
+		const pending = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
+		const forged = { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" };
+		assert.equal((await run("record_market_scenarios", forged)).blocker.code, "approval_required");
 		const approved = await f.workflow.decide(
 			pending.reviewId,
 			pending.packetDigest,
@@ -61,7 +54,7 @@ test("Market tool identity comes from the host and cannot be supplied through mo
 	const f = employeeFixture(),
 		tool = employeeTools({ service: f.service }).find((item) => item.name === "read_market_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: f.ref() }), /access_denied/);
+	assert.equal((await tool.handler({ taskRef: f.ref() })).blocker.code, "access_denied");
 	assert.throws(() => tool.inputSchema.parse({ taskRef: f.ref(), principal: who }));
 	assert.throws(() => tool.inputSchema.parse({ taskRef: f.ref(), credential: "model-selected" }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.market" },
@@ -69,7 +62,45 @@ test("Market tool identity comes from the host and cannot be supplied through mo
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: f.ref() }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: f.ref() }, context));
+	assert.equal((await tool.handler({ taskRef: f.ref() }, context)).success, false);
+});
+
+test("a refusal keeps its safe code, and any other failure shows nothing of what went wrong", async () => {
+	const f = employeeFixture();
+	const run = (name: string, args: object) => {
+		const tool = employeeTools({ service: f.service, localPrincipal: who }).find((item) => item.name === name);
+		assert.ok(tool);
+		return tool.handler(tool.inputSchema.parse(args));
+	};
+	const fails = (error: Error) =>
+		f.setFetcher(async () => {
+			throw error;
+		});
+	for (const error of [new MarketServiceError("source_use_denied"), new SourceAccessError("access_denied")]) {
+		fails(error);
+		assert.equal((await run("read_market_inputs", { taskRef: f.ref() })).blocker.code, error.code);
+	}
+	fails(new Error("private-secret-token-and-path"));
+	const hidden = await run("read_market_inputs", { taskRef: f.ref() });
+	assert.equal(hidden.blocker.code, "verification_unavailable");
+	assert.ok(!JSON.stringify(hidden).includes("private-secret"));
+});
+
+test("the employee writes words, and Market takes the series and the scenarios from the mandate", async () => {
+	const f = employeeFixture();
+	const draft = employeeTools({ service: f.service, localPrincipal: who }).find(
+		(item) => item.name === "draft_market_scenario",
+	);
+	assert.ok(draft);
+	const run = (args: object) => draft.handler(draft.inputSchema.parse({ taskRef: f.ref(), revision: "r3", ...args }));
+	const composed = (await run(written(f.proposal))).analysis;
+	const canonical = await f.service.draft(f.ref(), f.proposal, "r3", who);
+	assert.deepEqual(composed.market, canonical.market);
+	assert.deepEqual(composed.work, canonical.work);
+	assert.equal(composed.work.status, "ready_for_review");
+	// A price, a chosen series or an approval in the answer would look as if Market had taken it over.
+	for (const extra of [{ version: "0.1.0" }, { scenarioIds: [] }, { price: 3.8 }, { commercialAuthority: true }])
+		assert.throws(() => run({ ...written(f.proposal), ...extra }));
 });
 
 test("Market tool deadlines cancel stalled source I/O without returning success", async () => {
@@ -86,7 +117,7 @@ test("Market tool deadlines cancel stalled source I/O without returning success"
 		(item) => item.name === "read_market_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: f.ref() }), /timeout/);
+	assert.equal((await tool.handler({ taskRef: f.ref() })).blocker.code, "timeout");
 	assert.equal(observed?.aborted, true);
 });
 
@@ -99,26 +130,13 @@ test("missing review runtime and invented approval arguments cannot prepare a Ma
 	const f = await reviewFixture();
 	try {
 		const tool = employeeTools({ service: f.service, localPrincipal: who }).find(
-			(item) => item.name === "prepare_market_review",
+			(item) => item.name === "prepare_review",
 		);
 		assert.ok(tool);
-		await assert.rejects(tool.handler({ candidate: await f.candidate(), expectedHead: null }), /review_unavailable/);
-		await assert.rejects(tool.handler({ candidate: {}, expectedHead: null, approve: true }), /invalid_arguments/);
+		const refused = await tool.handler({ candidate: await f.candidate(), expectedHead: null });
+		assert.equal(refused.blocker.code, "review_unavailable");
+		assert.throws(() => tool.inputSchema.parse({ candidate: {}, expectedHead: null, approve: true }));
 	} finally {
 		f.close();
 	}
-});
-
-test("the configured public Market template advertises the same source-bound employee tools", () => {
-	const f = employeeFixture();
-	const expected = employeeTools({ service: f.service, localPrincipal: who });
-	const template = market.createMarketTemplate({ service: f.service, localPrincipal: who } as Parameters<
-		typeof market.createMarketTemplate
-	>[0]);
-	for (const tool of expected)
-		assert.ok(
-			template.tools.some((item) => item.name === tool.name),
-			`Missing public tool ${tool.name}`,
-		);
-	assert.equal(template.tools.length, expected.length + 2);
 });

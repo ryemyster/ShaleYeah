@@ -77,7 +77,7 @@ Chief of Staff. Its four case families per role feed #666/#667 and each adoption
 issue. Professional thresholds and actual operator workflow acceptance remain
 explicit validation work; documented sources do not certify live connectors.
 
-## Deliver one issue at a time
+## Deliver each issue
 
 Follow [sdlc.md](sdlc.md) and [CONTRIBUTING.md](../CONTRIBUTING.md). These commands
 run from the repository root and apply to Codex, Antigravity and Claude Code:
@@ -96,8 +96,8 @@ run from the repository root and apply to Codex, Antigravity and Claude Code:
 4. Wait for the merged commit's required CI (continuous integration) checks.
    Verify the issue's acceptance criteria, record evidence and run
    `pnpm sdlc complete <pr-number>`. This updates develop and releases the slot.
-5. Start the next issue from that updated develop commit. Independent items still
-   go through this sequence; they do not use parallel implementation branches.
+5. Start the next issue from that updated develop commit. Two independent issues may
+   be active at once, each with its own branch, worktree and PR.
 
 Every accepted row needs its merged PR URL, merge SHA, verification commands and
 results, relevant evaluation report, known limitations and deletion outcome.
@@ -285,6 +285,7 @@ needs and proves it on the Geologist. Other employees adopt each piece in their 
 | [#1021](https://github.com/ryemyster/ShaleYeah/issues/1021) | Well logs older than a year | [Data sources](../servers/geowiz/docs/DATA_SOURCES.md) |
 | [#852](https://github.com/ryemyster/ShaleYeah/issues/852) | Maps, tables, databases and feeds | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
 | [#1034](https://github.com/ryemyster/ShaleYeah/issues/1034) | Older LAS versions, DLIS, WITSML and SEG-Y | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
+| [#1166](https://github.com/ryemyster/ShaleYeah/issues/1166) | The structure of the later employees, and submission in the model's own words | [Human review](../servers/geowiz/docs/HUMAN_REVIEW.md) |
 
 Tests here use offline stand-ins for models and invented or public data. A live run and a named
 geologist or petrophysicist's sign-off are still open in [#853](https://github.com/ryemyster/ShaleYeah/issues/853); passing tests are not
@@ -311,6 +312,100 @@ Still open: a live run with a real model and a named reservoir engineer's judgme
 ([#863](https://github.com/ryemyster/ShaleYeah/issues/863), with this [checklist](../agents/reservoir-engineer/docs/TRIAL.md)), and
 a scorecard baseline, which needs real decisions. Canada and the other US basins follow in
 [#1069](https://github.com/ryemyster/ShaleYeah/issues/1069).
+
+### Economist (milestone 10)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#864](https://github.com/ryemyster/ShaleYeah/issues/864) | Sources through the shared connector runtime | [Financial inputs](../servers/econobot/docs/EMPLOYEE_INPUTS.md) |
+| [#865](https://github.com/ryemyster/ShaleYeah/issues/865) | Published prices, federal sales and royalties | [Public data](../servers/econobot/docs/PUBLIC_DATA.md) |
+| [#866](https://github.com/ryemyster/ShaleYeah/issues/866) | Any qualified model, with managed keys | [Choose your model](../agents/economist/README.md#choose-your-model) |
+| [#867](https://github.com/ryemyster/ShaleYeah/issues/867) | Its own service for chat clients and applications | [Talk to it](../agents/economist/README.md#talk-to-it) |
+| [#998](https://github.com/ryemyster/ShaleYeah/issues/998) | The owner's own MCP servers | [Give it more tools](../agents/economist/README.md#give-it-more-tools) |
+| [#868](https://github.com/ryemyster/ShaleYeah/issues/868) | Procedures as skills | [Economist](../agents/economist/README.md) |
+| [#869](https://github.com/ryemyster/ShaleYeah/issues/869) | Memory of approved scenarios, with [#870](https://github.com/ryemyster/ShaleYeah/issues/870) scorecards and [#871](https://github.com/ryemyster/ShaleYeah/issues/871) lessons | [Remember](../agents/economist/README.md#let-it-remember-approved-scenarios) |
+| [#872](https://github.com/ryemyster/ShaleYeah/issues/872) | Owner's policies for private scenarios | [Autonomy](../servers/econobot/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named economist's judgment
+([#873](https://github.com/ryemyster/ShaleYeah/issues/873), with this [checklist](../agents/economist/docs/TRIAL.md)),
+a first fetch from EIA by the importer itself ([#1112](https://github.com/ryemyster/ShaleYeah/issues/1112)), and a
+scorecard baseline, which needs real decisions.
+
+### Risk Analyst (milestone 11)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#874](https://github.com/ryemyster/ShaleYeah/issues/874) | Sources through the shared connector runtime | [Inputs](../servers/risk-analysis/docs/INPUTS.md) |
+| [#875](https://github.com/ryemyster/ShaleYeah/issues/875) | Published tables of past events, such as USGS earthquakes | [Past events](../servers/risk-analysis/docs/PUBLIC_DATA.md) |
+| [#876](https://github.com/ryemyster/ShaleYeah/issues/876) | Any qualified model, with managed keys | [Choose your model](../agents/risk-analyst/README.md#choose-your-model) |
+| [#877](https://github.com/ryemyster/ShaleYeah/issues/877) | Its own service for chat clients and applications | [Talk to it](../agents/risk-analyst/README.md#talk-to-it) |
+| [#999](https://github.com/ryemyster/ShaleYeah/issues/999) | The owner's own MCP servers | [Give it more tools](../agents/risk-analyst/README.md#give-it-more-tools) |
+| [#878](https://github.com/ryemyster/ShaleYeah/issues/878) | Procedures as skills | [What it knows how to do](../agents/risk-analyst/README.md#what-it-knows-how-to-do) |
+| [#879](https://github.com/ryemyster/ShaleYeah/issues/879) | Memory of approved appraisals, with [#880](https://github.com/ryemyster/ShaleYeah/issues/880) scorecards and [#881](https://github.com/ryemyster/ShaleYeah/issues/881) lessons | [Remember](../agents/risk-analyst/README.md#let-it-remember-approved-appraisals) |
+| [#882](https://github.com/ryemyster/ShaleYeah/issues/882) | Owner's policies for private appraisals | [Autonomy](../servers/risk-analysis/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named risk owner's judgment
+([#883](https://github.com/ryemyster/ShaleYeah/issues/883), with this [checklist](../agents/risk-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#hazards-and-incidents), and a scorecard baseline, which
+needs real decisions.
+
+### Title Analyst (milestone 12)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#884](https://github.com/ryemyster/ShaleYeah/issues/884) | Sources through the shared connector runtime | [Inputs](../servers/title/docs/INPUTS.md) |
+| [#885](https://github.com/ryemyster/ShaleYeah/issues/885) | Published ownership records, such as BOEM's lease owners | [Ownership records](../servers/title/docs/PUBLIC_DATA.md) |
+| [#886](https://github.com/ryemyster/ShaleYeah/issues/886) | Any qualified model, with managed keys. The server finds every quote | [Choose your model](../agents/title-analyst/README.md#choose-your-model) |
+| [#887](https://github.com/ryemyster/ShaleYeah/issues/887) | Its own service for chat clients and applications | [Talk to it](../agents/title-analyst/README.md#talk-to-it) |
+| [#1000](https://github.com/ryemyster/ShaleYeah/issues/1000) | The owner's own MCP servers | [Give it more tools](../agents/title-analyst/README.md#give-it-more-tools) |
+| [#888](https://github.com/ryemyster/ShaleYeah/issues/888) | Procedures as skills | [What it knows how to do](../agents/title-analyst/README.md#what-it-knows-how-to-do) |
+| [#889](https://github.com/ryemyster/ShaleYeah/issues/889) | Memory of approved packets, with [#890](https://github.com/ryemyster/ShaleYeah/issues/890) scorecards and [#891](https://github.com/ryemyster/ShaleYeah/issues/891) lessons | [Remember](../agents/title-analyst/README.md#let-it-remember-approved-packets) |
+| [#892](https://github.com/ryemyster/ShaleYeah/issues/892) | Owner's policies for private packets | [Autonomy](../servers/title/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named land professional's judgment
+([#893](https://github.com/ryemyster/ShaleYeah/issues/893), with this [checklist](../agents/title-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#leases-and-ownership), and a scorecard baseline, which
+needs real decisions.
+
+### Legal Analyst (milestone 13)
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#894](https://github.com/ryemyster/ShaleYeah/issues/894) | Sources through the shared connector runtime | [Inputs](../servers/legal/docs/INPUTS.md) |
+| [#895](https://github.com/ryemyster/ShaleYeah/issues/895) | Sections of the Code of Federal Regulations, with their dates | [Regulations](../servers/legal/docs/PUBLIC_DATA.md) |
+| [#896](https://github.com/ryemyster/ShaleYeah/issues/896) | Any qualified model, with managed keys. The server finds every quote | [Choose your model](../agents/legal-analyst/README.md#choose-your-model) |
+| [#897](https://github.com/ryemyster/ShaleYeah/issues/897) | Its own service for chat clients and applications | [Talk to it](../agents/legal-analyst/README.md#talk-to-it) |
+| [#1001](https://github.com/ryemyster/ShaleYeah/issues/1001) | The owner's own MCP servers | [Give it more tools](../agents/legal-analyst/README.md#give-it-more-tools) |
+| [#898](https://github.com/ryemyster/ShaleYeah/issues/898) | Procedures as skills | [What it knows how to do](../agents/legal-analyst/README.md#what-it-knows-how-to-do) |
+| [#899](https://github.com/ryemyster/ShaleYeah/issues/899) | Memory of approved memos, with [#900](https://github.com/ryemyster/ShaleYeah/issues/900) scorecards and [#901](https://github.com/ryemyster/ShaleYeah/issues/901) lessons | [Remember](../agents/legal-analyst/README.md#let-it-remember-approved-memos) |
+| [#902](https://github.com/ryemyster/ShaleYeah/issues/902) | Owner's policies for private memos | [Autonomy](../servers/legal/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named lawyer's judgment
+([#903](https://github.com/ryemyster/ShaleYeah/issues/903), with this [checklist](../agents/legal-analyst/docs/TRIAL.md)),
+the maintainer's view on the [list of sources](public-data.md#laws-and-rules), and a scorecard baseline, which
+needs real decisions.
+
+### Market Analyst (milestone 14)
+
+Started on 25 December 2026.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#904](https://github.com/ryemyster/ShaleYeah/issues/904) | Sources through the shared connector runtime | [Sources](../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files) |
+| [#905](https://github.com/ryemyster/ShaleYeah/issues/905) | Published prices and heat contents from EIA. The two older tools that read past the shared checks are gone | [Import published prices](../servers/market/docs/PUBLIC_DATA.md) |
+| [#906](https://github.com/ryemyster/ShaleYeah/issues/906) | Any qualified model, with managed keys. The employee writes words, and the server calculates every price | [Choose your model](../agents/market-analyst/README.md#choose-your-model) |
+| [#907](https://github.com/ryemyster/ShaleYeah/issues/907) | A service for chat clients and applications | [Talk to it](../agents/market-analyst/README.md#talk-to-it) |
+| [#1002](https://github.com/ryemyster/ShaleYeah/issues/1002) | MCP servers that the owner attaches | [Give it more tools](../agents/market-analyst/README.md#give-it-more-tools) |
+| [#908](https://github.com/ryemyster/ShaleYeah/issues/908) | Three skills, and answers in plain language | [What it knows how to do](../agents/market-analyst/README.md#what-it-knows-how-to-do) |
+| [#909](https://github.com/ryemyster/ShaleYeah/issues/909) | Memory of approved packets, off by default | [Let it remember](../agents/market-analyst/README.md#let-it-remember-approved-packets) |
+| [#910](https://github.com/ryemyster/ShaleYeah/issues/910) | Scorecards of real decisions | [See how it does](../agents/market-analyst/README.md#see-how-it-does) |
+| [#911](https://github.com/ryemyster/ShaleYeah/issues/911) | Lessons from repeated corrections | [Let it learn](../agents/market-analyst/README.md#let-it-learn-from-corrections) |
+| [#912](https://github.com/ryemyster/ShaleYeah/issues/912) | Owner's policies for private packets | [Autonomy](../servers/market/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named commercial owner's judgment
+([#913](https://github.com/ryemyster/ShaleYeah/issues/913), with this [checklist](../agents/market-analyst/docs/TRIAL.md)),
+the quality issue ([#1182](https://github.com/ryemyster/ShaleYeah/issues/1182)), an import from EIA with a real key
+([#1201](https://github.com/ryemyster/ShaleYeah/issues/1201)), and a scorecard baseline, which needs real decisions.
 
 ### Later MVP work
 
@@ -452,7 +547,7 @@ before qualification in #693.
 
 ### Entry to implementation
 
-This plan, the shared sequential workflow and an approved issue scope permit
+This plan, the shared delivery workflow and an approved issue scope permit
 work on the next row. Runtime implementation starts only after its prerequisite
 contracts, trust and composition decisions have acceptance evidence. A missing
 role, missing required behavior or issue containing unrelated outputs blocks

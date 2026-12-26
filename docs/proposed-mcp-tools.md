@@ -1,7 +1,7 @@
 # Proposed additional MCP tools for every employee
 
-Status: **the shared mechanism is implemented (#995), and the Geologist uses it (#996)**. The other
-employees adopt it one by one. See [attach your own MCP servers](../sdk/employee/docs/TOOLS.md) for
+Status: **the shared mechanism is implemented (#995). The Geologist (#996), the Reservoir Engineer (#997) and
+the Economist (#998) use it**. The other employees adopt it one by one. See [attach your own MCP servers](../sdk/employee/docs/TOOLS.md) for
 what works today: reading only, one HTTP profile, and tools approved by digest. The rest of this
 page is the original proposal. An owner should be
 able to bring existing Model Context Protocol (MCP) servers, attach more than one
@@ -21,7 +21,7 @@ owns its allowed capabilities, domain interpretation, evals and human review.
 | [`load_mcp_config`](../sdk/python/shaleyeah_mcp/configuration.py) and [`MCPClientConfig`](../sdk/python/shaleyeah_mcp/client.py) | A configured independent endpoint, credential and bounded tool call | A versioned set of multiple server bindings, per-tool policy and configuration-only enrollment |
 | [`create_geologist_agent`](../agents/geologist/app/agent.py) and the other thirteen factories | Native role reasoning with fixed registered tools | Add selected tools from additional servers without editing every agent for each compatible server |
 | [ADR 0004 C2](../contracts/docs/0004-composition-conformance.md) | A compatible third-party backend can satisfy explicitly mapped role capabilities | Replacing a backend is different from attaching extra servers and newly qualified tools alongside it |
-| #815 / #821 | Planned shared credentials and conversational host | Reuse these foundations; do not build a second secret resolver or reasoning runtime |
+| [Credentials](credentials.md) (#815) and [service host](../sdk/employee/docs/SERVICE.md) (#821) | Shared credentials and a conversational host exist | Reuse these foundations; do not build a second secret resolver or reasoning runtime |
 | #830 | Planned discovery of employees and their effective capabilities | Keep employee discovery distinct from each principal's private MCP attachment configuration |
 
 ## Owner experience and configuration boundary

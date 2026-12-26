@@ -14,4 +14,5 @@ COPY --from=build /opt/legal/employee/.venv /opt/legal/employee/.venv
 ENV PATH="/opt/legal/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/legal
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import legal_analyst_backend_status; print(legal_analyst_backend_status())"]
+# Without the settings that the README lists, it says which are missing and stops.
+CMD ["python", "-I", "-m", "app.service"]

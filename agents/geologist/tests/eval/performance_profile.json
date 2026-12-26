@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.geologist",
-    "version": "r5"
+    "version": "r6"
   },
   "roleId": "geologist",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "geologist.performance",
-      "revision": "r3",
-      "uri": "urn:sha256:70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4",
-      "sha256": "70e39b521e304fd2427f5cdd1b76574d7d72c7614f80ec1a40e0a8fb38aa45c4"
+      "revision": "r4",
+      "uri": "urn:sha256:9b0098abab72e32f93b0d4c6de087bb4a28b37b29e264b1366a4698d720f47ff",
+      "sha256": "9b0098abab72e32f93b0d4c6de087bb4a28b37b29e264b1366a4698d720f47ff"
     }
   ],
   "metrics": [
@@ -101,6 +101,9 @@
             "analyze_geowiz_formation"
           ],
           "control_old_well_log": [
+            "analyze_geowiz_formation"
+          ],
+          "boundary_own_policy": [
             "analyze_geowiz_formation"
           ]
         }

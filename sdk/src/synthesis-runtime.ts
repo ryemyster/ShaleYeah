@@ -47,16 +47,23 @@ export type ReviewerNote =
 export const noNoteRequested = { status: "not_requested", reviewStatus: "unreviewed" } as const;
 export const noNote = (reason: string) => ({ status: "unavailable", reason, reviewStatus: "unreviewed" }) as const;
 
+/** Employees wait 30 seconds for a tool unless their operator says otherwise. The note may not use all of it. */
+export const NOTE_LIMIT_MS = 20_000;
+
 /** An optional note about a finished calculation. It never changes a number, and its absence never blocks
  * one. Send computed values, never raw sources. */
 export async function writeReviewerNote(
 	runtime: ModelRuntime | undefined,
 	request: { system: string; prompt: string; signal?: AbortSignal },
+	limitMs = NOTE_LIMIT_MS,
 ): Promise<ReviewerNote> {
 	if (!runtime) return noNote("not_configured");
+	const limit = AbortSignal.timeout(limitMs);
+	const caller = request.signal;
 	try {
 		const { output, metadata } = await (runtime.fork?.() ?? runtime).generate({
 			...request,
+			signal: caller ? AbortSignal.any([caller, limit]) : limit,
 			schema: {
 				type: "object",
 				properties: { note: { type: "string", minLength: 1, maxLength: 4000 } },
@@ -68,7 +75,8 @@ export async function writeReviewerNote(
 		return { status: "available", text: String(output.note), reviewStatus: "unreviewed", modelMetadata: metadata };
 	} catch (error) {
 		const code = error instanceof ModelProviderError ? error.code : "provider";
-		if (code === "cancelled") throw error;
+		if (caller?.aborted) throw error;
+		if (limit.aborted) return noNote("too_slow");
 		return noNote(code === "output" ? "invalid_output" : "provider_unavailable");
 	}
 }

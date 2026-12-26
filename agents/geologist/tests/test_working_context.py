@@ -10,8 +10,7 @@ import pytest
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 from shaleyeah_contracts import ContractValidationError
-
-from app.working_context import ContextCatalog, ContextError
+from shaleyeah_employee.context import ContextCatalog, ContextError
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 10, 12, 17, 0, tzinfo=UTC)

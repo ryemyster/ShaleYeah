@@ -37,7 +37,7 @@ pnpm turbo test --filter=@shaleyeah/server-geowiz
 
 [Provider qualification](../../../docs/model-providers.md) covers native SDK fixtures,
 real protected transport controls and ADK role/HITL regressions. These fixtures
-are not evidence of professional geological quality. Domain repairs stay in #671.
+are not evidence of professional geological quality.
 
 ## Constraints
 
@@ -58,20 +58,22 @@ are not evidence of professional geological quality. Domain repairs stay in #671
 servers/geowiz/
   src/
     index.ts             ← server template and all tool definitions
+    configuration.ts     ← opens the operator's private file; lists the installed transports and formats
+    geology-service.ts   ← reads the task's sources, measures them and writes the work for a finding
+    employee-tools.ts    ← drafting, source and review tools
     source-tools.ts      ← wraps LAS tools: source grant, verified snapshot, LAS-only gate
-    source-config.ts     ← loads the operator's source declaration and audit sink; lists the installed formats
     dataset-review.ts    ← describes maps, tables, databases and feeds
     formation-synthesis.ts ← optional model note, kept separate from measurements
-    review-*.ts          ← exact-revision human review and private finding save
+    review-workflow.ts   ← what is particular to Geowiz in the shared human review
     tools/
       las-parse.ts       ← strict LAS 1.2 and 2.0 parser
       las-review.ts      ← per-curve observations and supplied assumptions
-      curve-qc.ts        ← curve statistics
   tests/
     tool-surface.test.ts ← only working tools are listed; non-LAS gets unsupported_capability
     dataset-review.test.ts ← each other format through the real server, and a review that rests on a map
     las-*.test.ts        ← LAS parsing, review and reference checks
-    source-*.test.ts     ← grants, revisions, revocation and source diagnostics
+    configuration.test.ts, source-*.test.ts ← private file, grants, revisions, revocation and diagnostics
+    finding-draft.test.ts ← what Geowiz writes for a finding, and what it refuses
     review-workflow.test.ts, http-access.test.ts, model-provider-boundary.test.ts
     sample-files/        ← the shared LAS fixture, and invented maps and tables in geology/
   docs/                  ← this directory

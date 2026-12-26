@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8093
+  },
+  "allowedHosts": [
+    "127.0.0.1:8093",
+    "localhost:8093"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/risk-analyst",
+  "auditFile": "/absolute/private/risk-analyst-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "risk-analyst.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

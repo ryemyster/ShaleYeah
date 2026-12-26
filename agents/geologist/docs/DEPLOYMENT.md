@@ -42,12 +42,11 @@ resolved from the private [model profile](../../../docs/model-providers.md):
 GEOLOGIST_MODEL_CONFIG_FILE=/absolute/private/models.json \
 GEOWIZ_MCP_URL=http://127.0.0.1:3001/mcp \
   GEOWIZ_MCP_ACCESS_TOKEN_FILE="$HOME/.config/shaleyeah/geowiz/credential" agents-cli run \
-  "Use assess_geowiz_quality on tests/sample-files/sample.las as LAS data"
+  "Use assess_geowiz_quality on sample.las"
 ```
 
-The file path is read by Geowiz, relative to the Geowiz working directory. A
-different host needs an approved file/connector path there. Provider/task
-qualification remains #671/#674. Complete [private source setup](../../../servers/geowiz/docs/DATA_SOURCES.md)
+The file is read by Geowiz, from the sources that its private configuration names. No real provider is
+qualified yet. Complete [private source setup](../../../servers/geowiz/docs/DATA_SOURCES.md)
 before file-based tool calls; the backend enforces source grants independently.
 
 ## Configuration and ports
@@ -59,7 +58,7 @@ before file-based tool calls; the backend enforces source grants independently.
 | `GEOLOGIST_CREDENTIAL_CONFIG_FILE` / `GEOWIZ_MCP_ACCESS_TOKEN_REF` | Optional [credential resolver](../../../docs/credentials.md) and bearer reference; the reference replaces the token file |
 | Transport limits | `GEOWIZ_MCP_TIMEOUT_SECONDS=30`, `GEOWIZ_MCP_REQUEST_TIMEOUT_SECONDS=10`, `GEOWIZ_MCP_PREFLIGHT_ATTEMPTS=2`; see [client bounds](../../../sdk/python/README.md) |
 | `GEOLOGIST_MODEL_CONFIG_FILE` | Required for model execution; owned private production profiles and optional separate judge; version 0.2.0 also needs a [model qualification](../../../docs/model-providers.md#prove-the-model-before-you-use-it) |
-| Geowiz synthesis profile | Same file and owner; version 0.1.0 also needs the same provider; Geowiz HTTP `modelConfigFile` references that profile |
+| Geowiz synthesis profile | Same file and owner; version 0.1.0 also needs the same provider; set it for Geowiz as `GEOWIZ_MODEL_CONFIG_FILE` |
 | Employee port | Set by `bind` in the [service settings](../../../sdk/employee/docs/SERVICE.md); `agents-cli run` manages its own local server |
 | `GEOLOGIST_SERVICE_CONFIG_FILE` | Private settings for `python -m app.service` |
 | `GEOLOGIST_TOOLS_CONFIG_FILE` | Optional private [list of attached MCP servers](../../../sdk/employee/docs/TOOLS.md) for the service |
@@ -103,8 +102,7 @@ Python image, with actor-specific mounts and required fixture receipts. Hosted
 deployment is separate. VM, Fly.io, Cloud Run, GKE and Agent Runtime are optional,
 untested targets until their own receipts pass.
 
-Scaling needs verified shared state, review/audit behavior and MCP session
-isolation. Do not infer stateless operation or replica safety from a separate
+Scaling needs verified shared state and review/audit behavior. Do not infer stateless operation or replica safety from a separate
 tool process. Geologist requires no warehouse, vector database or coordinator.
 
 ## Verification before changing support
@@ -129,13 +127,15 @@ CI's offline qualification does not prove a live deployment.
 
 ## Private event export
 
-Install client 0.2.0, contracts 0.3.0 and evaluations 0.3.0 with the agent wheel.
+Install the MCP client, contracts and evaluations wheels, in the versions that `pyproject.toml` names, with the agent wheel.
 Set optional `GEOLOGIST_EVENT_CONFIG_FILE` to the owned private settings file
 matching the approved assignment and backend binding. Keep separate producer
 logs, protected parent directories and operator retention.
 [Event setup](../../../docs/employee-events.md#configure-private-local-files)
 explains required/optional sink behavior and uncertain effects. Logging a review
 attestation does not supply reviewer authentication or a persistence grant.
+
+The container starts the service. Without its settings it names the missing one and stops.
 
 The extracted employee also installs the declared shared employee-helper wheel.
 The helper contains neutral context/provider/native/review adapters; the

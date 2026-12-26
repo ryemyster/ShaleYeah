@@ -55,7 +55,7 @@ config = MCPClientConfig(
     credential=FileBearerCredential(Path("/absolute/private/geowiz-mcp-token")),
     allow_loopback_http=True,
 )
-result = await call_tool(config, "assess_quality", {"filePath": "approved.las", "dataType": "las"})
+result = await call_tool(config, "assess_quality", {"filePath": "approved.las"})
 if result["isError"]:
     # Preserve the failure for the employee/human to assess.
     ...

@@ -10,6 +10,13 @@ from importlib.metadata import version
 from google.adk.agents import LlmAgent
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
+from shaleyeah_employee.events import EmployeeEvents
+from shaleyeah_employee.models import (
+    ConfiguredModel,
+    ModelProviderError,
+    parse_reference_config,
+    read_private_config,
+)
 from shaleyeah_evaluations import (
     EvaluationContext,
     EvaluationError,
@@ -19,14 +26,6 @@ from shaleyeah_evaluations import (
 )
 from shaleyeah_evaluations.runner import JudgeBackend, run_case
 from shaleyeah_mcp.events import EventExportError, load_jsonl_emitter
-
-from app.employee_events import GeologistEvents
-from app.model_provider import (
-    ConfiguredModel,
-    ModelProviderError,
-    parse_reference_config,
-    read_private_config,
-)
 
 ADK_VERSION = "2.17.1"
 AGENTS_CLI_VERSION = "1.3.1"
@@ -141,7 +140,7 @@ async def grade_dataset(
     if seen != set(profile.case_ids):
         raise EvaluationError("incomplete_dataset")
     if events is not None:
-        observer = GeologistEvents(events)
+        observer = EmployeeEvents(events)
         for report in reports:
             await observer.record_evaluation(report, product=work_products[report["caseId"]])
     return reports

@@ -131,6 +131,7 @@ const formats = [...standardFormats, ...geologyFormats, accessFormat];
 | | `feed` | Atom and RSS 2.0, with GeoRSS positions |
 | | `dlis`, `witsml` | Well logs: DLIS (RP 66 version 1) and WITSML 1.4 |
 | | `segy` | SEG-Y headers; the recorded samples are counted only |
+| `cfrFormat`, from the main import | `cfr` | One section of the US Code of Federal Regulations, word for word. `readCfrSection` returns its text and edition |
 | `accessFormat` | `access` | `.mdb` and `.accdb`. Install `mdb-reader` 3.2.2 with it |
 
 `await sources.describe(fetched, principal)` returns what a fetched file holds: its layers, fields,

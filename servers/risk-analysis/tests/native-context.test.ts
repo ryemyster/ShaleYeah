@@ -12,7 +12,7 @@ import { localBindingFixture } from "./fixtures/local-binding.js";
 import { ref } from "./fixtures/risk.js";
 
 test("native risk employees return graded work and resume exact human-approved private storage across restart and revocation", async () => {
-	const f = await localBindingFixture({ liveClock: true });
+	const f = await localBindingFixture({ liveClock: true, observed: true });
 	const transport = process.env.RISK_TEST_TRANSPORT ?? "baseline";
 	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
 	let httpPeer:
@@ -42,8 +42,8 @@ test("native risk employees return graded work and resume exact human-approved p
 		"calculate_risk",
 		"compare_risk_scenarios",
 		"draft_risk",
-		"prepare_risk_review",
-		"risk_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_risk_assessment",
 	];
 	const server = new RiskAnalysisServer({
@@ -92,12 +92,7 @@ test("native risk employees return graded work and resume exact human-approved p
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(
-				ref,
-				{ id: "joint.fixture", revision: "r1" },
-				`${provider}-r1`,
-				binding.localPrincipal,
-			);
+			const draft = await binding.service.draft(ref, "joint.fixture", `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
@@ -132,7 +127,7 @@ test("native risk employees return graded work and resume exact human-approved p
 			assert.ok(!result.stdout.includes(token) && !result.stderr.includes(token));
 			const actual = JSON.parse(await fs.readFile(output, "utf8"));
 			assert.deepEqual(actual.work, draft.work);
-			assert.equal(actual.context.selectedEvidence.length, 3);
+			assert.equal(actual.context.selectedEvidence.length, 4);
 			assert.equal(actual.pending.state, "awaiting-review");
 			assert.equal(actual.grade.status, "passed");
 			assert.equal(actual.grade.candidate.model.provider, provider);
@@ -157,7 +152,7 @@ test("native risk employees return graded work and resume exact human-approved p
 			await execute(restoredFile);
 			const restored = JSON.parse(await fs.readFile(restoredFile, "utf8"));
 			assert.equal(restored.status, "ready");
-			assert.equal(restored.context.selectedEvidence.length, 3);
+			assert.equal(restored.context.selectedEvidence.length, 4);
 			assert.deepEqual(restored.pendingReviewRefs, [{ id: actual.pending.reviewId, revision: "r1" }]);
 			{
 				const directory = process.env.RISK_TEST_TRACE_DIRECTORY ?? path.resolve("artifacts/native-traces");
@@ -257,13 +252,13 @@ test("native risk employees return graded work and resume exact human-approved p
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}

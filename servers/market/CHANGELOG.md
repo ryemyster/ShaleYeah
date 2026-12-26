@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- #1122: the pages link the approval policies and describe the shared review and checks.
+
+- #1085, breaking: a result lists its sources once, in `sourceArtifacts`; the second copy of the price series in `sourceArtifact` is gone. The package no longer exports `loadMarketBinding` from its entry or the types that nothing used. The package and container checks are the shared ones, and the scripts `test:coverage`, which measured nothing, and `test:extraction` are gone.
+
+- #912: an owner's policy can approve routine private packets, with limits on prices and differentials. It is off by default, and it approves no price deck. [How to set it up](docs/AUTONOMY.md).
+
+- #909: `examples/review.mjs` is the SDK's shared review command, with `outcomes` and plain-text reasons.
+
+- #908: a packet can be submitted from any question of a conversation, also after a skill was loaded. The review uses the SDK's shared workflow. A context may name the employee's own remembered findings; those of another employee are refused.
+
+- #908: the comparison with a regional average says how far the region is from the benchmark (`regionMinusBenchmark`) and how far the operator is from the region (`operatorMinusRegion`). Before, it had one number called `differential`, and a model in a rehearsal took it for the other one.
+
+- #906, breaking: `draft_market_scenario` takes a `title`, a `summary` and `limitations` instead of a complete proposal. Market takes the series and the scenarios from the mandate. `prepare_market_review` is now `prepare_review` and `market_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing. The tools and the HTTP launcher use the SDK's shared code.
+
+- #905: `import-public-data` fetches EIA price series live through the shared connector runtime and writes one private file. [How to use it](docs/PUBLIC_DATA.md).
+  - A task takes up to 13 such files next to its three own. They cannot hold the operator's realized price, which stays required.
+  - The mandate can name `regionalSeriesId`, the average that producers of a region were paid. Its differential stands beside the operator's.
+  - The mandate can name `heatContentSeriesId`, a published heat content for gas prices that have none of their own. The packet says when it was used.
+  - Breaking: removed `analyze_market_conditions` and `competitive_analysis`, with `EIA_API_KEY`, `MARKET_SOURCE_FILE`, `MARKET_MAX_OBSERVATION_AGE_SECONDS` and `modelConfigFile`. They read their sources past the grant and the audit. The server calls no model any more.
+
+- #904, breaking: the task's sources are read through the shared connector runtime, and the private binding is opened by `openLocalBinding` of the SDK. The binding has version `0.2.0`: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to move](docs/EMPLOYEE_WORKFLOW.md#name-the-three-files). A file of version 0.1.0 is refused.
+  - The SDK's `TaskSourceService` checks the task, the exact revision, the age and the rights. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`.
+  - The three source references may change while the server runs, as in the other servers.
+  - Removed: `createMarketSnapshotHook`, which no launcher used, and the server's own copies of the grant, hash and audit checks.
+
 - #866: the injected `llm` option has its own type, `MarketModelRequest`, because the SDK no longer has `LLMCallOptions`. Nothing changes for callers.
 
 - #1039: the README and `.env.example` no longer list `DATA_PATH`, which nothing reads.

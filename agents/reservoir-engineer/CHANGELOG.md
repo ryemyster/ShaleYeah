@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
+  - The skill `forecast-review-preparation` is 2.1.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. It submits without drafting first, and says that nothing was submitted when there is no review ID.
+
 - #1080: the container starts the service instead of printing a fixed text. Remove `reservoir_engineer_backend_status`, a tool that returned fixed text, and the runtime dependency on `httpx`. The specification holds the decisions and no longer November's progress notes.
 
 - #1076, breaking: `prepare_forecast_review` takes the task, the forecast IDs and a work revision instead of a JSON copy of the work. After a submission the employee answers in plain language. It says that another b has to be declared first, and names the decline types. The `forecast-review-preparation` skill is 2.0.0 and `forecast-comparison` 1.1.0. The profile and dataset are `r5`.

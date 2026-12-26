@@ -80,6 +80,7 @@ A role package holds what is about its role. `agent` and `service.launcher` do t
 | `build_agent(config, runtime, name=, instruction=, tools=)` | An ADK agent on its configured model, with the limit, context and event hooks in place. The limit is checked first. A role can add hooks, and cannot remove or replace these |
 | `EmployeeRole` | One declaration: names, evaluation, tool server, review client and the rule for attached tools |
 | `EmployeeRole.configured_agent()` | The `root_agent` that `agents-cli` loads |
+| `RoleTools` | The base of a role's tools: calls to its server, submission of the server's own draft, the state of a review and a save. The role adds its tools and the words that a model reads |
 | `RoleRuntime` | `EmployeeRuntime` for that role, with optional memory and attached tools |
 | `launch(runtime)` | The [service](docs/SERVICE.md) |
 

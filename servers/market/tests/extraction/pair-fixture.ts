@@ -2,6 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { loadMarketBinding } from "../node_modules/@shaleyeah/server-market/dist/configuration.js";
+import { written } from "./fixtures/employee.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 const destination = path.resolve(process.argv[2]);
@@ -13,7 +14,12 @@ try {
 	const binding = await loadMarketBinding(f.file);
 	try {
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(f.ref(), f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(
+				f.ref(),
+				written(f.proposal),
+				`${provider}-r1`,
+				binding.localPrincipal,
+			);
 			const config = JSON.parse(JSON.stringify(f.config).replaceAll(f.root, "/run/operator"));
 			config.directory = `/run/operator/state-${provider}`;
 			config.auditFile = `${config.directory}/events.jsonl`;

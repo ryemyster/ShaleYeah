@@ -1,22 +1,9 @@
 /** Reconcile supplied instrument claims; arithmetic and citations do not establish legal title. */
 import { createHash } from "node:crypto";
+import { exactRefSchema, quoteFields } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-export const titleRefSchema = z
-	.object({
-		id: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-		revision: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-	})
-	.strict();
-const id = titleRefSchema.shape.id;
+const id = exactRefSchema.shape.id;
 const text = z.string().min(1).max(8192);
 const ratio = z.string().regex(/^(0|[1-9][0-9]{0,8})[/][1-9][0-9]{0,8}$/);
 const depthFields = {
@@ -34,11 +21,11 @@ const bandSchema = z
 	.refine((d) => d.bottom > d.top);
 const interestKind = z.enum(["record-title", "operating-rights"]);
 const factFields = { sectionId: id, depth: depthSchema };
-export const titleExaminationSchema = z
+const titleExaminationSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		examinationRef: titleRefSchema,
-		tractRef: titleRefSchema,
+		examinationRef: exactRefSchema,
+		tractRef: exactRefSchema,
 		jurisdictionId: id,
 		asOfDate: z.iso.date(),
 		parties: z
@@ -46,29 +33,29 @@ export const titleExaminationSchema = z
 			.min(1)
 			.max(128),
 		depthBands: z.array(bandSchema).min(1).max(16),
-		requiredInstrumentRefs: z.array(titleRefSchema).min(1).max(64),
+		requiredInstrumentRefs: z.array(exactRefSchema).min(1).max(64),
 		questions: z
 			.array(z.object({ id, prompt: text }).strict())
 			.min(1)
 			.max(32),
 	})
 	.strict();
-export const titleCorpusSchema = z
+const titleCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		corpusRef: titleRefSchema,
+		corpusRef: exactRefSchema,
 		documents: z
 			.array(
 				z
 					.object({
-						instrumentRef: titleRefSchema,
+						instrumentRef: exactRefSchema,
 						recordingId: id,
-						tractRef: titleRefSchema,
+						tractRef: exactRefSchema,
 						jurisdictionId: id,
 						effectiveDate: z.iso.date(),
 						recordedDate: z.iso.date(),
 						sequence: z.number().int().min(0).max(1000000),
-						predecessorRefs: z.array(titleRefSchema).max(64),
+						predecessorRefs: z.array(exactRefSchema).max(64),
 						sourceStatus: z.enum(["operator-attested", "unverified"]),
 						sections: z
 							.array(z.object({ sectionId: id, text }).strict())
@@ -107,7 +94,7 @@ export const titleCorpusSchema = z
 								z
 									.object({
 										...factFields,
-										burdenRef: titleRefSchema,
+										burdenRef: exactRefSchema,
 										partyId: id,
 										kind: z.enum(["royalty", "overriding-royalty"]),
 										share: ratio,
@@ -120,7 +107,7 @@ export const titleCorpusSchema = z
 							.array(
 								z
 									.object({
-										leaseRef: titleRefSchema,
+										leaseRef: exactRefSchema,
 										primaryTermEnd: z.iso.date(),
 										holdingStatus: z.enum(["unknown", "operator-reports-holding", "operator-reports-no-holding"]),
 										sectionId: id,
@@ -135,29 +122,29 @@ export const titleCorpusSchema = z
 			.max(64),
 	})
 	.strict();
-export const titlePolicySchema = z
+const titlePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: titleRefSchema,
+		policyRef: exactRefSchema,
 		nriRequests: z
 			.array(
 				z
 					.object({
 						partyId: id,
 						bandId: id,
-						requiredBurdenRefs: z.array(titleRefSchema).max(128),
+						requiredBurdenRefs: z.array(exactRefSchema).max(128),
 						coverage: z.enum(["operator-attested-supplied-schedule", "unknown"]),
 					})
 					.strict(),
 			)
 			.max(128),
-		requiredLeaseRefs: z.array(titleRefSchema).max(64),
+		requiredLeaseRefs: z.array(exactRefSchema).max(64),
 		declaredConflicts: z
 			.array(
 				z
 					.object({
-						conflictRef: titleRefSchema,
-						instrumentRefs: z.array(titleRefSchema).min(1).max(64),
+						conflictRef: exactRefSchema,
+						instrumentRefs: z.array(exactRefSchema).min(1).max(64),
 						statement: text,
 					})
 					.strict(),
@@ -168,7 +155,7 @@ export const titlePolicySchema = z
 export type TitleExamination = z.infer<typeof titleExaminationSchema>;
 export type TitleCorpus = z.infer<typeof titleCorpusSchema>;
 export type TitlePolicy = z.infer<typeof titlePolicySchema>;
-type Ref = z.infer<typeof titleRefSchema>;
+type Ref = z.infer<typeof exactRefSchema>;
 type Instrument = TitleCorpus["documents"][number];
 type Interest = z.infer<typeof interestKind>;
 
@@ -512,9 +499,9 @@ function reconcileParsed({ examination: e, corpus: c, policy: p }: ReturnType<ty
 	};
 }
 
-export const titleCitationSchema = z
+const titleCitationSchema = z
 	.object({
-		instrumentRef: titleRefSchema,
+		instrumentRef: exactRefSchema,
 		sectionId: id,
 		startByte: z.number().int().min(0).max(512000),
 		endByte: z.number().int().min(1).max(512000),
@@ -522,7 +509,7 @@ export const titleCitationSchema = z
 		sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	})
 	.strict();
-export const titleProposalSchema = z
+const titleProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: text,
@@ -530,7 +517,7 @@ export const titleProposalSchema = z
 			.array(
 				z
 					.object({
-						observationRef: titleRefSchema,
+						observationRef: exactRefSchema,
 						questionId: id,
 						kind: z.enum(["observation", "exception", "question"]),
 						statement: text,
@@ -542,10 +529,32 @@ export const titleProposalSchema = z
 			.max(128),
 	})
 	.strict();
+/** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
+ * a model never counts or copies them. */
+export const titleDraftSchema = z
+	.object({
+		title: text,
+		observations: z
+			.array(
+				z
+					.object({
+						questionId: id,
+						kind: z.enum(["observation", "exception", "question"]),
+						statement: text,
+						citations: z
+							.array(z.object({ instrumentRef: exactRefSchema, sectionId: id, ...quoteFields }).strict())
+							.max(16),
+					})
+					.strict(),
+			)
+			.min(1)
+			.max(128),
+	})
+	.strict();
 export type TitleProposal = z.infer<typeof titleProposalSchema>;
 
 /** Check original bytes, not model assertions about a quotation or its character count. */
-export function validateTitleCitation(corpus: TitleCorpus, input: unknown) {
+function validateTitleCitation(corpus: TitleCorpus, input: unknown) {
 	let citation: z.infer<typeof titleCitationSchema>;
 	try {
 		citation = titleCitationSchema.parse(structuredClone(input));

@@ -132,8 +132,9 @@ test("only logs, maps and well records may be older than a year (#1021, #852)", 
 	assert.throws(aged(["json"], year + 1), ContractValidationError);
 	const maps = ["delimited", "xlsx", "access", "geojson", "shapefile", "geopackage", "kml", "dlis", "witsml", "segy"];
 	assert.doesNotThrow(aged([...maps, "las"], 100 * year));
-	assert.doesNotThrow(aged([...maps, "las", "csv", "json", "feed"], year), "every format in one connector");
+	assert.doesNotThrow(aged([...maps, "las", "csv", "json", "feed", "cfr"], year), "every format in one connector");
 	assert.throws(aged(["feed"], year + 1), ContractValidationError);
+	assert.throws(aged(["cfr"], year + 1), ContractValidationError, "Regulations have a new edition every year");
 	assert.throws(aged(["las", "csv"], year + 1), ContractValidationError, "Prices and forecasts do go out of date");
 	const old = structuredClone(records.configuration);
 	old.manifest.limits.maxAgeSeconds = year + 1;

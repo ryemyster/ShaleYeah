@@ -75,6 +75,27 @@ def _needs_review(events):
     )
 
 
+def _name_sources(request):
+    """Shorten what the model gets again: the context of the same request holds the full record of each source,
+    so a tool result only has to name them. The stored turn keeps the whole result, as proof."""
+
+    def reference(source):
+        return {name: source["artifact"][name] for name in ("id", "revision")}
+
+    for content in request.contents:
+        for part in content.parts or []:
+            result = (part.function_response and part.function_response.response) or {}
+            # The same results that `after_tool` keeps as evidence, whose sources were all checked there.
+            payload = None if result.get("isError") else result.get("structuredContent")
+            analysis = payload.get("analysis") if type(payload) is dict and payload.get("success") is True else None
+            if type(analysis) is not dict:
+                continue
+            if analysis.get("sourceArtifact"):
+                analysis["sourceArtifact"] = reference(analysis["sourceArtifact"])
+            if "sourceArtifacts" in analysis:
+                analysis["sourceArtifacts"] = [reference(source) for source in analysis["sourceArtifacts"]]
+
+
 def _distinct_sources(sources):
     """A result may name several sources, each once. All are checked before any is kept."""
     if type(sources) is not list or len(sources) > _MAX_SOURCES:
@@ -224,7 +245,7 @@ class EmployeeRuntime:
             EmployeeEvents(events, config.agent) if events else None,
         )
         self._running, self._packet, self._count_calls = False, None, 0
-        self._sealed_request, self._manifests = None, []
+        self._sealed_request, self._manifests, self._skills = None, [], []
         if any(
             profile["owner"] != {key: catalog.scope[key] for key in ("customerId", "employeeId")}
             for profile in (config.agent, config.synthesis)
@@ -326,13 +347,15 @@ class EmployeeRuntime:
 
     async def before_model(self, callback_context, llm_request):
         prepared = self.model.prepare_request(llm_request)
-        skills = [
+        _name_sources(prepared)
+        # Kept for a review that the model asks for next: the reviewer sees what the model could read.
+        self._skills = [
             skill
             for tool in self.agent.tools
             if isinstance(tool, EmployeeSkills)
             for skill in tool.loaded(callback_context.invocation_id)
         ]
-        packet = await self.catalog.assemble(prepared, self._count, skills)
+        packet = await self.catalog.assemble(prepared, self._count, self._skills)
         self._packet = packet
         self._manifests.append(packet["manifest"])
         await self.catalog.record_selection(packet)
@@ -441,7 +464,7 @@ class EmployeeRuntime:
             raise ContextError("writer_unavailable")
         self._running = True
         self._packet, self._count_calls = None, 0
-        self._sealed_request, self._manifests = None, []
+        self._sealed_request, self._manifests, self._skills = None, [], []
         try:
             await self.catalog._authorize("assemble")
             if not isinstance(text, str) or not text.strip():

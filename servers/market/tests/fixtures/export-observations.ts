@@ -1,11 +1,14 @@
 /** Actual synthetic backend records; expected arithmetic and decisions are authored independently. */
 import { employeeFixture, who } from "./employee.js";
 
-async function capture(change?: (input: ReturnType<typeof employeeFixture>["input"]) => void) {
+type Series = Record<string, unknown>;
+/** `change` may return series that a government published. They come in a file of their own. */
+async function capture(change?: (input: ReturnType<typeof employeeFixture>["input"]) => Series[] | void) {
 	const fixture = employeeFixture();
-	change?.(fixture.input);
+	const published = change?.(fixture.input) ?? [];
 	for (const key of ["mandate", "series", "assumptions"] as const)
 		fixture.texts.set(key, JSON.stringify(fixture.input[key]));
+	if (published.length) fixture.texts.set("published", JSON.stringify({ version: "0.1.0", series: published }));
 	fixture.bind();
 	const draft = await fixture.service.draft(fixture.ref(), fixture.proposal, "r1", who);
 	return {
@@ -13,7 +16,7 @@ async function capture(change?: (input: ReturnType<typeof employeeFixture>["inpu
 		market: draft.market,
 		sourceArtifacts: draft.sourceArtifacts,
 		mandate: fixture.input.mandate,
-		series: fixture.input.series,
+		series: { ...fixture.input.series, series: [...fixture.input.series.series, ...published] },
 		assumptions: fixture.input.assumptions,
 	};
 }
@@ -105,6 +108,30 @@ const variants = {
 	}),
 	"missing-scenario": await capture((input) => {
 		input.assumptions.scenarios.pop();
+	}),
+	"published-average": await capture((input) => {
+		const months = (first: number, second: number) => [
+			{ period: "2026-09", value: first },
+			{ period: "2026-10", value: second },
+		];
+		const age = 90 * 86400;
+		Object.assign(input.mandate, { frequency: "monthly", requiredPeriods: ["2026-09", "2026-10"] });
+		Object.assign(input.mandate, { maxObservationAgeSeconds: age, maxConversionAgeSeconds: age });
+		Object.assign(input.mandate, { regionalSeriesId: "eia.appalachia", heatContentSeriesId: "eia.heat" });
+		const [benchmark, realized] = input.series.series;
+		Object.assign(benchmark, { frequency: "monthly", observations: months(3, 3.5) });
+		Object.assign(realized, { frequency: "monthly", heatContent: null, observations: months(2.94, 3.465) });
+		input.proposal.evidenceSeriesIds.push("eia.appalachia", "eia.heat");
+		const publication = {
+			...realized,
+			location: "Appalachia",
+			vintage: null,
+			sourceUri: "https://www.eia.gov/opendata/",
+		};
+		return [
+			{ ...publication, id: "eia.appalachia", basis: "regional-average", observations: months(3.15, 3.85) },
+			{ ...publication, id: "eia.heat", basis: "heat-content", unit: "BTU/CF", observations: months(1050, 1100) },
+		];
 	}),
 };
 process.stdout.write(`${JSON.stringify(process.argv.includes("--variants") ? variants : await capture(), null, 2)}\n`);

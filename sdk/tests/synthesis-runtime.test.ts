@@ -3,7 +3,14 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { type TestContext, test } from "node:test";
-import { loadHostModels, verifyModelOwner } from "../src/synthesis-runtime.js";
+import { ModelProviderError, type ModelRuntime } from "../src/model-provider.js";
+import {
+	loadHostModels,
+	NOTE_LIMIT_MS,
+	noNote,
+	verifyModelOwner,
+	writeReviewerNote,
+} from "../src/synthesis-runtime.js";
 
 const parity = JSON.parse(
 	readFileSync(new URL("../../contracts/fixtures/model-profile-parity.json", import.meta.url), "utf8"),
@@ -54,4 +61,21 @@ test("the host's credential resolver serves the model, and an unsafe file stops 
 	const loaded = await loadHostModels("FIXTURE", env);
 	assert.ok(loaded.credentials && loaded.modelRuntime);
 	await assert.rejects(loadHostModels("FIXTURE", { FIXTURE_MODEL_CONFIG_FILE: write("open.json", models, 0o644) }));
+});
+
+test("a slow note is left out, so that the calculation still arrives in time", async () => {
+	// An employee waits 30 seconds for a tool. Without a limit of its own, a slow note cost the whole answer.
+	assert.ok(NOTE_LIMIT_MS <= 20_000);
+	const slow = {
+		generate: ({ signal }: { signal?: AbortSignal }) =>
+			new Promise((_resolve, reject) => {
+				signal?.addEventListener("abort", () => reject(new ModelProviderError("cancelled")), { once: true });
+			}),
+	} as unknown as ModelRuntime;
+	const request = { system: "Explain", prompt: "NPV 1" };
+	assert.deepEqual(await writeReviewerNote(slow, request, 5), noNote("too_slow"));
+	const caller = new AbortController();
+	const cancelled = writeReviewerNote(slow, { ...request, signal: caller.signal }, 5_000);
+	caller.abort();
+	await assert.rejects(cancelled, { code: "cancelled" });
 });

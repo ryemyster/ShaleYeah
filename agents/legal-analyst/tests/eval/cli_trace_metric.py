@@ -35,7 +35,7 @@ def evaluate(instance):
             and {
                 "read_legal_inputs",
                 "read_legal_source",
-                "cite_legal_source",
+                "read_legal_provision",
                 "draft_legal_memo",
                 "prepare_legal_review",
             }

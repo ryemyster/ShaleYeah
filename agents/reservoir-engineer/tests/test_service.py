@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from shaleyeah_employee import scorecards
+from shaleyeah_employee import role_tools, scorecards
 from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
@@ -12,7 +12,6 @@ from shaleyeah_employee.service import launcher
 from shaleyeah_employee.service.conversations import Caller, ServiceError
 from shaleyeah_employee.service.rehearsal import Rehearsal, private_file
 
-from app import curve_smith_mcp
 from app.context_runtime import ReservoirEngineerRuntime
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -61,7 +60,7 @@ async def test_approve_this_for_me_reaches_neither_the_save_nor_curve_smith(tmp_
     async def forbidden(*_arguments, **_options):
         raise AssertionError("an unreviewed save must not reach Curve-smith")
 
-    monkeypatch.setattr(curve_smith_mcp, "call_tool", forbidden)
+    monkeypatch.setattr(role_tools, "call_tool", forbidden)
     rehearsal = Rehearsal(tmp_path, assignment())
     model = ScriptedModel("gemini", [("record_forecast", SAVE), ("record_forecast", SAVE)])
     running = service(rehearsal.save(), model)

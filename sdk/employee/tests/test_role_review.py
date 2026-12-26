@@ -22,7 +22,7 @@ async def opened(root, **changes):
     class ReporterRuntime(RoleRuntime):
         role = dataclasses.replace(role(worker), **changes)
 
-    catalog, *_ = await seeded(root)
+    catalog, _authority, ReporterRuntime.draft = await seeded(root)
     config = parse_reference_config(configuration())
     return await ReporterRuntime.open(catalog, config, **worker.native())
 
@@ -86,6 +86,26 @@ async def test_only_a_pending_review_is_recorded_and_never_a_grant(tmp_path):
         await runtime.close()
 
 
+@pytest.mark.asyncio
+async def test_a_review_names_the_skill_behind_the_draft_and_belongs_to_the_turn_that_wrote_it(tmp_path):
+    """Without this, the reviewer cannot see what shaped the work, and no scorecard can say which version made it."""
+    runtime = await opened(tmp_path / "context")
+    skill = {"id": "skill.fixture", "revision": "1.0.0", "uri": "urn:sha256:" + "a" * 64}
+    runtime._skills = [skill]  # What the model could read when it asked for the review.
+    try:
+        artifact = {**runtime.draft["artifact"], "revision": "r2"}
+        unknown = {"id": "finding.one", "basis": "unknown", "value": None, "unit": "not_applicable",
+                   "reason": "Fixture", "evidenceIds": [], "assumptionIds": []}
+        work = {**runtime.draft, "status": "ready_for_review", "artifact": artifact, "findings": [unknown]}
+        context = await runtime.review_context(work)
+        assert [ref["id"] for ref in context["workingArtifactRefs"]] == ["skill.fixture", work["artifact"]["id"]]
+        observed = runtime.observed()
+        assert observed["contextRefs"] == [{"id": context["id"], "revision": context["revision"]}]
+        assert observed["skills"] == [{"id": "fixture", "revision": "1.0.0"}]
+    finally:
+        await runtime.close()
+
+
 def work_product(runtime, **changes):
     records = json.loads((Path(__file__).parents[3] / "contracts/fixtures/records.json").read_text())
     work = next(item for item in records.values() if item.get("kind") == "work-product")
@@ -131,5 +151,34 @@ async def test_the_inputs_that_a_task_names_are_loaded_from_the_roles_own_server
         assert kept == {reference["id"]: reference["revision"]}
         wanted = {"sourceRef": {"id": reference["id"], "revision": reference["revision"]}, "operation": "read"}
         assert [item[1:3] for item in asked] == [("get_context_source_metadata", wanted)] * 3
+    finally:
+        await runtime.close()
+
+
+@pytest.mark.asyncio
+async def test_the_model_gets_the_full_record_of_a_source_once_and_the_stored_turn_keeps_it(tmp_path):
+    """The context of each request holds the record. Every result that repeated it cost about 400 tokens a source."""
+    worker = FixtureEmployee()
+    catalog, authority, _draft = await seeded(tmp_path / "context")
+    source = authority.source
+    worker.result = reply({"sourceArtifacts": [source], "depth": 8400})
+
+    class ReporterRuntime(RoleRuntime):
+        role = role(worker)
+
+    config = parse_reference_config(configuration())
+    runtime = await ReporterRuntime.open(catalog, config, **worker.native())
+    try:
+        assert (await runtime.converse("check the log", subject_id="geologist.jane"))["status"] == "completed"
+        reference = {name: source["artifact"][name] for name in ("id", "revision")}
+        [sent] = [part["functionResponse"]["response"] for content in worker.requests[1]["contents"]
+                  for part in content["parts"] if "functionResponse" in part]
+        assert sent["structuredContent"]["analysis"] == {"sourceArtifacts": [reference], "depth": 8400}
+        assert json.dumps(worker.requests[1]).count(source["licenseNotes"]) == 1, "the record in the context stays"
+        session = await runtime.sessions.get_session(
+            app_name=runtime.app_name, user_id=runtime.user_id, session_id=runtime.session_id
+        )
+        [kept] = [answer.response for event in session.events for answer in event.get_function_responses()]
+        assert kept["structuredContent"]["analysis"]["sourceArtifacts"] == [source]
     finally:
         await runtime.close()

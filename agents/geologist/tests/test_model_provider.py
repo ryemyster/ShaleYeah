@@ -7,8 +7,7 @@ import pytest
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
-
-from app.model_provider import ConfiguredModel, ModelProviderError, parse_reference_config
+from shaleyeah_employee.models import ConfiguredModel, ModelProviderError, parse_reference_config
 
 
 def profile(provider="gemini", purpose="agent"):

@@ -27,6 +27,7 @@ class FixtureEmployee:
         self.bindings = None  # Extra MCP tools, as a role package would pass them on.
         self.skills = None  # Procedures, as a role package would install them.
         self.before_reply, self.repeat = None, 1
+        self.result = None  # What reading the log returns, instead of the usual answer.
 
     async def _respond(self, request):
         assert request.headers["x-goog-api-key"] == self.key
@@ -71,7 +72,7 @@ class FixtureEmployee:
 
         async def read_log(source: str) -> dict:
             """Read the approved log."""
-            return {"structuredContent": {"first": 0, "path": "/private/data-room/" + source}}
+            return self.result or {"structuredContent": {"first": 0, "path": "/private/data-room/" + source}}
 
         async def save_finding(review: str) -> dict:
             """Save a reviewed finding."""

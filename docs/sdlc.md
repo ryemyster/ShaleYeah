@@ -1,9 +1,9 @@
-# Sequential issue delivery
+# Issue delivery
 
-One issue moves through implementation, verification, review and a PR into
-`develop`. After that PR merges and its checks pass, synchronize `develop` and
-start the next issue from the updated commit. Issue dependencies determine the
-order. Do not create a batch of issue branches from an earlier develop snapshot.
+Each issue moves through implementation, verification, review and its own PR into
+`develop`. At most **two issues** are active at the same time, for example one for
+each of two agents. Issue dependencies determine the order: an issue starts after
+everything it depends on is merged and complete.
 
 ## Setup for Codex, Antigravity and Claude Code
 
@@ -44,7 +44,7 @@ tracked `CONTRIBUTING.md`, this document and `scripts/`.
    pnpm sdlc start 664 mvp-delivery-plan
    ```
 
-   Start checks for an active issue and other open implementation PRs, fetches
+   Start checks that fewer than two issues and implementation PRs are open, fetches
    `origin/develop`, safely fast-forwards local `develop`, and creates
    `issue-664-mvp-delivery-plan` at that exact SHA. It requires clean tracked
    files; untracked files are retained and Git refuses any checkout that would
@@ -58,7 +58,7 @@ tracked `CONTRIBUTING.md`, this document and `scripts/`.
    ordering.
 
 3. Commit and push the active issue branch. Open one PR with base `develop`,
-   `Fixes #664`, and this standalone line using `active.baseSha` from status:
+   `Fixes #664`, and this standalone line using the issue's `baseSha` from status:
 
    ```text
    SDLC-Base: <40-character develop SHA recorded at start>
@@ -93,13 +93,35 @@ tracked `CONTRIBUTING.md`, this document and `scripts/`.
    workflow file paths are defined in `MERGE_WORKFLOWS` in `scripts/sdlc.mjs`;
    update that list when renaming or replacing a required merge workflow.
    Completion fast-forwards develop, closes the issue
-   with merge evidence, records completion and releases the active slot. Missing,
-   failed or pending checks keep it locked. The next `start` fetches develop
+   with merge evidence, records completion and releases its slot. Missing,
+   failed or pending checks keep it active. The next `start` fetches develop
    again and branches from its current SHA. The tool does not merge PRs or
    release to `main` automatically.
 
-A reopened issue follows the same sequence with a new branch slug. Each
-implementation attempt still completes before the next issue starts.
+A reopened issue follows the same sequence with a new branch slug.
+
+## Work on two issues at once
+
+Each issue has its own worktree, because one worktree holds one branch:
+
+```sh
+git worktree add --detach ../ShaleYeah-second origin/develop
+cd ../ShaleYeah-second && pnpm install --frozen-lockfile
+pnpm sdlc start 665 another-issue
+```
+
+When one PR merges, the other is based on an old `develop`. Branch protection and
+the delivery gate then refuse it, so that nothing merges that was not tested
+together. In the worktree of the other issue:
+
+1. Run `pnpm sdlc sync`. It merges the new `develop` into the branch and records the
+   new base. If files conflict, resolve them, commit the merge and run it again.
+2. Repeat the package checks that the merged change can affect.
+3. If the PR is open, put the new `baseSha` in its `SDLC-Base` line, then push. The
+   push starts CI again.
+
+Changelogs do not conflict: Git keeps the entries of both. Run `complete` in the worktree of the issue that merged. Two issues that change the
+same files cost a conflict at each merge, so choose issues from different packages.
 
 ## Enforcement and limits
 
@@ -107,24 +129,25 @@ The GitHub account used for completion needs repository issue write access and
 Actions read access. CI's PR-order check uses only its existing read permissions.
 
 The common Git directory holds `sdlc/state.json` and an atomic operation lock.
-Worktrees of this clone share one active issue. A stopped process may leave a
+Worktrees of this clone share it, and `MAX_ACTIVE` in `scripts/sdlc.mjs` is the
+limit. A stopped process may leave a
 lock; inspect the owning operation before clearing an abandoned empty lock
 directory. Completion history and active receipts contain issue numbers,
 branches and commit IDs, with no credentials or employee memory.
 
-Pre-commit rejects work outside the registered issue branch or after develop
-changes. Pre-push additionally rejects other implementation PRs and pushes to
+Pre-commit rejects work outside a registered issue branch or after develop
+changes. Pre-push additionally rejects a third implementation PR and pushes to
 protected refs, different branch names, tags or deleted refs. Both fetch develop
 and fail if the network cannot verify it. Existing quality hooks receive their
 original arguments and, for pre-push, the original ref updates on standard input.
 Git hooks run for ordinary Git operations from any coding tool.
 
 The first CI job validates develop PRs, and nothing else starts if this fails:
-one open implementation PR, a matching issue reference, a recorded current base,
+at most two open implementation PRs, a matching issue reference, a recorded current base,
 and ancestry containing current develop. PR body edits rerun the gate. Existing
 Dependabot proposals are excluded from the active implementation PR count;
-schedule their merges between issues because any develop merge invalidates an
-active issue's base. Dependabot PRs still need a current develop ancestor.
+any develop merge invalidates the base of the active issues, which then need
+`pnpm sdlc sync`. Dependabot PRs still need a current develop ancestor.
 
 The final protected `PR checks` job passes when every selected job passed. The
 [CI guide](ci.md) says what is selected.
@@ -139,22 +162,19 @@ understood the issue, verified acceptance correctly or performed useful review.
 
 ## Resume and recovery
 
-- Use `pnpm sdlc status` to resume the active issue. Do not start another branch
-  while its receipt is active.
+- Use `pnpm sdlc status` to find the active issues and their branches.
 - For pending merge CI or temporary network errors, fix the underlying condition
   and retry the same command. A failed completion retains the receipt even if
   develop was already synchronized; issue closure is safe to retry.
-- If develop advances during implementation, stop and reconcile with the
-  maintainer. Preserve the branch, commits, receipt and any PR. Review the
-  intervening merge, update the current issue's code/tests and base deliberately,
-  and rerun verification. Receipt repair is a maintainer recovery operation,
-  never a way to skip an unfinished issue or silently start another one.
+- If develop advances during implementation, review what was merged, run
+  `pnpm sdlc sync`, update the issue's code and tests where needed, and rerun
+  verification. Never edit the receipt by hand to skip an unfinished issue.
 - If local develop contains unmerged commits or another worktree has it checked
   out, resolve that explicitly. The command will not discard work or displace
   another worktree.
 - For initial installation only, `start <issue> <slug> --adopt` registers an
   existing matching issue branch at current develop before its first commit.
-  It still verifies the open issue and absence of other implementation PRs.
+  It still verifies the open issue and the limit of two.
 - Keep installed hooks synchronized with tracked scripts. To intentionally
   uninstall, restore `core.hooksPath` to `sdlc.previousHooksPath`; preserve any
   active receipt until the issue has been reconciled.

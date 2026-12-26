@@ -2,9 +2,8 @@
 
 from typing import Any
 
-from shaleyeah_employee.agent import without_text_copy
-from shaleyeah_employee.review import draft_submitter
-from shaleyeah_mcp import call_tool, load_mcp_config
+from shaleyeah_employee.role_tools import RoleTools
+from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.economist"
 
@@ -18,19 +17,9 @@ def _draft(task_id: str, task_revision: str, scenario_ids: list[str], revision: 
     return {"taskRef": task, "scenarioIds": scenario_ids, "revision": revision}
 
 
-class EconomistTools:
-    def __init__(self, backend, *, events=None, context_hooks=None):
-        self.backend, self.events = backend, events
-        self._submit = draft_submitter(
-            self._call,
-            ("draft_scenario", ("work", "scenario")),
-            evaluation=EVALUATION,
-            context_hooks=context_hooks,
-        )
-
-    async def _call(self, name, arguments):
-        options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+class EconomistTools(RoleTools):
+    evaluation = EVALUATION
+    draft_tool = ("draft_scenario", ("work", "scenario"))
 
     async def read_scenario_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Read permitted scenario inputs and financial assumptions for this exact task revision.
@@ -112,13 +101,13 @@ class EconomistTools:
 
     async def scenario_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read this scoped checkpoint after a human revision, rejection, approval or restart."""
-        return await self._call("get_review_status", {"reviewId": review_id} if review_id else {})
+        return await self._status(review_id)
 
     async def record_scenario(
         self, review_id: str, packet_digest: str, grant_id: str
     ) -> dict[str, Any]:
-        """Record only the exact human-approved private scenario; never commit capital or a bid."""
-        return await self._call(
-            "record_scenario",
-            {"reviewId": review_id, "packetDigest": packet_digest, "grantId": grant_id},
-        )
+        """Record only the exact human-approved private scenario; never commit capital or a bid.
+
+        Take all three values from scenario_review_status once it says approved. Never take or ask them from a person.
+        """
+        return await self._save("record_scenario", review_id, packet_digest, grant_id)

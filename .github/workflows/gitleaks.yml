@@ -21,6 +21,7 @@ permissions:
 jobs:
   analyze:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Detect secrets with Gitleaks
     steps:
     - name: Checkout code

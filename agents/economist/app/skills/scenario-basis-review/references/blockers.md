@@ -12,7 +12,7 @@
 | `invalid_cash_flow_rows` | A value is empty or not a number | A corrected export |
 | `unknown_scenario` | The file has rows of a scenario that was not declared | Declare it, or remove the rows |
 | `scenario_basis_mismatch` | The scenarios differ in currency, period, start date, or nominal and real money | Compare scenarios with one basis |
-| `basis_source_missing`, `source_binding_mismatch` | The scenario names a source that is not in the task | Add the source to the task |
+| `basis_source_missing`, `source_not_supplied`, `source_binding_mismatch` | The scenario names a source that is not in the task | Add the source to the task |
 | `revision_mismatch`, `configuration_changed` | A file or setting changed since it was registered | Register the new version |
 | `access_denied`, `authority_denied`, `source_use_denied` | The right to read has ended or was never given | The owner of the data |
 

@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
+
+- #1119: the documents name the skills, past events, policies and memory where they described the older workflow.
+
+- #1082: remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
+
+- #882: with `RISK_ANALYST_POLICY_SAVES=enabled`, an appraisal that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.
+
+- #881: propose a lesson when the risk owner gives the same correction on two tasks. It counts only after approval.
+
+- #880: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
+
+- #879: remember approved appraisals across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
+
+- #878: the procedures are three skills, loaded when a question needs one. The instruction is half as long, and people get answers in plain language. Two evaluation cases with past events are new; the 18 others keep their outcome.
+
+- #999: use MCP servers that the owner attaches, through `RISK_ANALYST_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
+- #877: `python -m app.service` serves the Risk Analyst to chat clients and applications, with example settings. It gets the task's sources before the first answer. The container starts it too; before, it printed a text and stopped. `httpx` is no longer installed with the employee.
+
+- #876: run on any qualified model of seven families, with keys from the credential resolver (`RISK_ANALYST_CREDENTIAL_CONFIG_FILE`, `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF`). The model names the work to submit, and the backend's own draft goes to the reviewer; copying it as JSON is gone. A scenario model is named by its ID alone. Delete `risk_analyst_backend_status`, which returned a fixed text.
+
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
 
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
