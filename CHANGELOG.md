@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Market Analyst learns from corrections (#911):** the same correction on two tasks becomes a proposed lesson. The commercial owner approves, changes or withdraws it. A lesson never gives authority and never holds a price.
+
 - **Scorecards for the Market Analyst (#910):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
 
 - **The Market Analyst remembers (#909):** packets that the commercial owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.

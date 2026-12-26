@@ -3,8 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { employeeFixture, now, who } from "./employee.js";
 
-export async function localBindingFixture(options: { unsafeSource?: boolean; liveClock?: boolean } = {}) {
-	const f = employeeFixture(),
+export async function localBindingFixture(
+	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+) {
+	const f = employeeFixture({ taskId: options.taskId }),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "market-binding-")));
 	const inputs = path.join(root, "inputs"),
 		state = path.join(root, "state"),

@@ -91,6 +91,12 @@ node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
 
 A remembered packet helps with a question in a later task of the same asset. It never replaces the mandate, the prices or the scenarios of the current task, and the reviewer sees which ones were used.
 
+### Let it learn from corrections
+
+A correction that your commercial owner gave on two tasks can become a lesson. The Market Analyst only proposes it. The owner reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Name the months that a mean differential covers". It cannot give authority, hold a price, or replace a source.
+
 ### See how it does
 
 [Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Market, and the runs from the service:

@@ -399,6 +399,7 @@ Started on 25 December 2026.
 | [#908](https://github.com/ryemyster/ShaleYeah/issues/908) | Three skills, and answers in plain language | [What it knows how to do](../agents/market-analyst/README.md#what-it-knows-how-to-do) |
 | [#909](https://github.com/ryemyster/ShaleYeah/issues/909) | Memory of approved packets, off by default | [Let it remember](../agents/market-analyst/README.md#let-it-remember-approved-packets) |
 | [#910](https://github.com/ryemyster/ShaleYeah/issues/910) | Scorecards of real decisions | [See how it does](../agents/market-analyst/README.md#see-how-it-does) |
+| [#911](https://github.com/ryemyster/ShaleYeah/issues/911) | Lessons from repeated corrections | [Let it learn](../agents/market-analyst/README.md#let-it-learn-from-corrections) |
 
 ### Later MVP work
 
