@@ -23,10 +23,10 @@ it cannot waive installed floors. No model judge is enabled by default.
 `app/evaluation.py` parses the actual final work/market response and records
 separate host observations. The installed verifier reparses it and recomputes
 scores, so changed final text cannot inherit old extracted work even after its
-hashes are updated. The frozen fixture runner's report always denies promotion.
+hashes are updated.
 
-`tests/eval/run_qualification.py` creates private candidate/baseline records for
-the installed verifier. Current-control mode requires `--packet`, `--observed`
+`tests/eval/run_fixture_evals.py` decides all cases and creates private candidate/baseline records for
+the installed verifier. Its result never allows promotion. Current-control mode requires `--packet`, `--observed`
 and `--evidence-directory` together, with `--output` and `--code-revision`.
 It compares exact work/scenario and full source metadata, validates source byte
 lengths/hashes and derives inputs from inspected bytes. Evidence remains fixture

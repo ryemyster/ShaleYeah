@@ -7,24 +7,6 @@
 			"score": 11
 		},
 		{
-			"file": "tests/eval/fixture_cases.py",
-			"rule": "C901",
-			"symbol": "fixture",
-			"score": 14
-		},
-		{
-			"file": "tests/eval/fixture_cases.py",
-			"rule": "PLR0912",
-			"symbol": "fixture",
-			"score": 13
-		},
-		{
-			"file": "tests/eval/run_qualification.py",
-			"rule": "C901",
-			"symbol": "inspected_current",
-			"score": 11
-		},
-		{
 			"file": "tests/fixtures/context-step.py",
 			"rule": "C901",
 			"symbol": "tool_analyses",

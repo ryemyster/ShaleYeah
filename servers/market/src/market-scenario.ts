@@ -115,7 +115,7 @@ export const marketAssumptionsSchema = z
 			.max(32),
 	})
 	.strict();
-export const marketProposalSchema = z
+const marketProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: z.string().min(1).max(512),
@@ -136,7 +136,7 @@ const inputSchema = z
 		proposal: marketProposalSchema,
 	})
 	.strict();
-export type MarketScenarioInput = z.infer<typeof inputSchema>;
+type MarketScenarioInput = z.infer<typeof inputSchema>;
 type Mandate = MarketScenarioInput["mandate"];
 export type Series = z.infer<typeof marketSeriesSchema>["series"][number];
 export class MarketScenarioError extends Error {
@@ -439,4 +439,3 @@ export function buildMarketScenario(value: unknown) {
 		blockers: [...blockers],
 	};
 }
-export type MarketScenario = ReturnType<typeof buildMarketScenario>;

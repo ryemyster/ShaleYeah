@@ -207,7 +207,7 @@ test("native Market employees return graded work and resume exact human-approved
 				[
 					"-I",
 					process.env.MARKET_QUALIFICATION_SCRIPT ??
-						path.resolve("../../agents/market-analyst/tests/eval/run_qualification.py"),
+						path.resolve("../../agents/market-analyst/tests/eval/run_fixture_evals.py"),
 					"--packet",
 					packet,
 					"--observed",

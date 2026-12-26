@@ -41,19 +41,16 @@ separately grade the returned final response and bind the exact private packet.
 Only the enrolled human can approve that packet. Technical fixtures do not
 replace final named human MVP acceptance in #694.
 
-From the Market Analyst package, run the frozen suite with a new report path:
+From the Market Analyst package, with the tested commit and a new report path:
 
 ```sh
 uv sync --locked
-uv run --locked python tests/eval/run_fixture_evals.py --output ./NEW_PRIVATE_REPORT.json
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/market.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
-The runner verifies reference hashes before grading, prints every expected
-decision and writes a private report without overwriting an existing file. Its
-`market-fixture-suite` report always has `promotionAllowed: false`; installed
-job qualification and human approval are separate gates.
-
-`tests/eval/run_qualification.py` creates the installed verifier's separate
+The runner verifies the reference hashes before grading, and never overwrites a
+report. Its result always has `promotionAllowed: false`; installed job qualification
+and human approval are separate gates. It also creates the installed verifier's separate
 candidate/baseline records for these same 24 fixture cases. With `--packet`,
 `--observed` and `--evidence-directory`, it replaces the current control with the
 exact inspected work, scenario and source bytes. All three arguments are required

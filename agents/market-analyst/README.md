@@ -107,7 +107,7 @@ node examples/review.mjs outcomes /absolute/private/reviews.json
 
 `show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
 
-Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your commercial owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the trial ([#913](https://github.com/ryemyster/ShaleYeah/issues/913)). Until then the gate answers `insufficient_evidence`, which is never a pass.
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your commercial owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the [trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
 
 ### Let a policy approve routine packets
 
@@ -147,7 +147,7 @@ permission or reviewed assumption invalidates earlier continuation.
 ```sh
 uv run --locked ruff check app tests
 uv run --locked pytest -q --cov=app --cov-fail-under=90
-uv run --locked python tests/eval/run_fixture_evals.py --output /private/tmp/NEW-market-fixtures.json
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/market.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
 The [evaluation guide](docs/EVALUATIONS.md) explains the configurable scorecard,

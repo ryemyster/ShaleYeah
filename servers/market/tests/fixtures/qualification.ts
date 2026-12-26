@@ -7,7 +7,7 @@ import type { MarketScenarioService } from "../../src/market-service.js";
 export const python = process.env.MARKET_TEST_PYTHON ?? path.resolve("../../agents/market-analyst/.venv/bin/python");
 const script =
 	process.env.MARKET_QUALIFICATION_SCRIPT ??
-	path.resolve("../../agents/market-analyst/tests/eval/run_qualification.py");
+	path.resolve("../../agents/market-analyst/tests/eval/run_fixture_evals.py");
 const codeRevision = process.env.MARKET_TEST_CODE_REVISION ?? "a".repeat(40);
 
 type Draft = Awaited<ReturnType<MarketScenarioService["draft"]>>;
