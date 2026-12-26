@@ -3,7 +3,7 @@
 ## Open-source agent OS for oil and gas investment diligence
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Node.js](https://img.shields.io/badge/node.js-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node.js-%3E%3D26.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-purple.svg)](https://modelcontextprotocol.io/)
 
@@ -99,12 +99,16 @@ dispositions for an authenticated human owner. An exception retains the original
 
 ## Project Status
 
-Geologist, Reporter, QA, Economist, Reservoir Engineer, Risk Analyst, Legal Analyst, Market Analyst, Title Analyst, Drilling Engineer and Development Planner have implemented employee workflows with
-configured evaluations, persistent context, protected review and independent
-package checks. All fourteen roles now have ADK definitions. Three roles still
-need their full employee workflows and qualification.
-The optional coordinator is a stub. Fixture qualification is separate from
-professional validation and real operator acceptance.
+All fourteen employees have a workflow with configured evaluations, persistent context,
+protected review and independent package checks.
+
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst go further. They run as a service that
+you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
+skills, memory, scorecards, lessons from corrections and optional approval policies. The other
+seven get this [one at a time](docs/mvp-release-plan.md).
+
+**No professional has judged any employee's work yet**, and no real model is qualified. All tests use
+made-up model answers. The optional coordinator is a stub.
 
 Curve-smith's [versioned type-curve tools](servers/curve-smith/README.md) use
 supplied rate histories or explicit scenarios and report finite modeled volumes.
@@ -114,32 +118,37 @@ private context and human review. No engineer has judged its forecasts yet, and 
 never certifies reserves.
 
 The [Risk Analyst](agents/risk-analyst/README.md) binds exact register, policy and
-joint-scenario exports to assumed loss/dependence calculations, policy blockers,
-private context and qualified human review. Its deterministic fixtures do not
-establish field probabilities or professional risk acceptance.
+joint-scenario exports, and past events such as recorded earthquakes, to assumed
+loss/dependence calculations, policy blockers, private context and qualified human
+review. Its deterministic fixtures do not establish field probabilities or
+professional risk acceptance.
 
 The [Legal Analyst](agents/legal-analyst/README.md) reads exact matter, document
 and checklist exports and proposes a cited requirement/exception memo. The
 backend computes quote identity, preserves declared applicability and conflicts,
-and requires qualified exact human review before private recording. Citation
+and requires qualified exact human review, or a policy that the owner wrote, before
+private recording. A command fetches sections of the Code of Federal Regulations. Citation
 validity and fixture qualification do not establish legal clearance or
 professional acceptance.
 
-The [Market backend](servers/market/README.md) preserves dated benchmark and
-operator-source observations, separates reviewed scenario assumptions, and
-returns unavailable fields when evidence is missing. Its model narrative is
-unreviewed and cannot supply company metrics or commercial approval. The
+The [Market backend](servers/market/README.md) compares dated benchmark prices with
+the operator's realized prices, keeps price scenarios apart from observations, and
+leaves missing values missing. A command fetches prices that EIA publishes, such as
+what producers of a state were paid on average. The
 [Market Analyst](agents/market-analyst/README.md) binds exact mandate, dated series
-and commercial assumptions to private context, independent evaluation and separate
-human review before recording. Initial fixtures establish no commercial accuracy
-or licensed-feed entitlement; qualification evidence belongs to #684.
+and commercial assumptions to private context, independent evaluation and a review by
+the commercial owner, or a policy that the owner wrote, before private recording. It
+predicts no price and approves no price deck. Fixtures establish no commercial accuracy
+or licensed-feed entitlement.
 
 The [Title Analyst](agents/title-analyst/README.md) reads exact examination,
 instrument and policy exports, preserves distinct record/operating/depth claims,
 and proposes a cited ownership/exception packet. Exact supplied arithmetic and
 byte citations do not verify complete public records, legal validity or
 professional title truth. Installed qualification and separate exact human
-review are required before private recording; no title clearance follows.
+review, or a policy that the owner wrote, are required before private recording; no title
+clearance follows. Published ownership records, such as BOEM's lease owners, can be shown
+beside the instruments. They prove no share.
 
 The [Drilling Engineer](agents/drilling-engineer/README.md) checks exact supplied
 well/design options, MD/TVD/datums, quoted costs and sequential phases, hazards
@@ -155,13 +164,13 @@ safety and quality. Independent checks, private context and separate exact
 asset-owner review gate recording. Adopted plans, capital and field authority
 remain with the operator.
 
-All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. Technical closeout removes the obsolete runtime and qualifies the complete installed candidate. TypeScript SDK consumers should read the [SDK 0.4 migration](sdk/MIGRATION.md) before upgrading its public API.
+All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. The old TypeScript employee runtime is gone. TypeScript SDK consumers should read the [migration guide](sdk/MIGRATION.md) before upgrading; the current version is 0.5.0.
 
 Current root commands are workspace conveniences, not permanent architecture constraints. Package-local READMEs and docs are the source of truth for each independently buildable unit.
 
 TypeScript workspace checks do not run every Python employee's tests or live
 evaluations. Contributor setup uses the owning package's commands and the
-[shared sequential delivery flow](docs/sdlc.md) for Codex, Antigravity and Claude
+[shared delivery flow](docs/sdlc.md) for Codex, Antigravity and Claude
 Code. [Deployment support](docs/deployment-support.md) records which local checks
 ran and what still needs qualification.
 

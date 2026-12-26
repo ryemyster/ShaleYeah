@@ -2,7 +2,7 @@
 import type { Dataset } from "@shaleyeah/connectors";
 import { paginateArray, ServerFactory } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { fetchApproved, type SourceBinding, withSourceErrors } from "./source-tools.js";
+import { authorized, OtherToolError, type SourceBinding, withSourceErrors } from "./source-tools.js";
 
 const LAYERS_PER_PAGE = 5;
 
@@ -25,8 +25,13 @@ export function createDatasetTool(binding: SourceBinding) {
 			.strict(),
 		async (args, context, signal) =>
 			withSourceErrors(async () => {
-				const { sources, principal, result } = await fetchApproved(binding, args.filePath, context, signal);
-				const dataset = await sources.describe(result, principal, signal);
+				const { service, principal } = authorized(binding, context);
+				const result = await service.readPath(args.filePath, principal, signal);
+				if (result.artifact.format === "las")
+					throw new OtherToolError(
+						"This source is readable. It is a LAS log: use process_well_logs, assess_quality or analyze_formation for it.",
+					);
+				const dataset = await service.describe(result, principal, signal);
 				if (args.layer !== undefined && !dataset.layers.some(({ name }) => name === args.layer))
 					return {
 						success: false,

@@ -2,7 +2,7 @@
 
 Geowiz is a separate MCP tool backend. The Geologist is an ADK/Python employee;
 a generic compatible MCP client can also call granted tools. The reference
-profile is MCP 2026-07-28, explicitly selected through the shared SDK 0.3.0
+profile is MCP 2026-07-28, explicitly selected through the shared SDK's
 stateless adapter. Clients pin that revision and authenticate every request;
 older initialization/session clients are rejected.
 
@@ -27,7 +27,7 @@ const client = new Client(
 await client.connect(transport);
 try {
   const result = await client.callTool({
-    name: "assess_quality", arguments: { filePath: permittedPath, dataType: "las" },
+    name: "assess_quality", arguments: { filePath: permittedPath },
   });
   consumeValidatedResult(result);
 } finally {
@@ -60,9 +60,9 @@ Optional formation annotation uses the configured model runtime; see
 [provider setup](../../../docs/model-providers.md). Outages yield a marked
 partial result; they do not fabricate geological measurements.
 
-The default local access example leaves `save_finding` ungranted. Add the
-[private human review configuration](HUMAN_REVIEW.md) for exact packet/grant
-saves and restart-safe continuation. Agent confirmation or approval prose cannot
+Without a [review](HUMAN_REVIEW.md) in the private configuration, nothing can be submitted or saved. To submit, call
+`draft_finding` with your finding and send the returned `work` and `finding` to `prepare_review` with your context.
+Geowiz refuses work that it did not write. Agent confirmation or approval prose cannot
 replace the executing backend gate.
 
 STDIO is managed by a trusted local launcher. Remote deployments inject identity

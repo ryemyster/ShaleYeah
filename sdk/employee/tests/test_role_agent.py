@@ -9,11 +9,12 @@ from shaleyeah_mcp import MCPClientConfig, MCPClientError
 from test_models import configuration
 from test_restore import seeded
 
-from shaleyeah_employee.agent import EmployeeRole, RoleRuntime, build_agent, without_text_copy
+from shaleyeah_employee.agent import EmployeeRole, RoleRuntime, build_agent
 from shaleyeah_employee.context import ContextError
 from shaleyeah_employee.credentials import CredentialError
 from shaleyeah_employee.models import ModelProviderError, parse_reference_config
 from shaleyeah_employee.review import EmployeeReviewSupervisor
+from shaleyeah_employee.role_tools import without_text_copy
 
 MODEL_KEY = "model-key-fixture-value"
 BEARER = "backend-bearer-fixture-value"
@@ -83,7 +84,7 @@ async def test_a_role_adds_its_own_hooks_after_the_safety_hooks():
     agent, recorder, config = built(before_model_callback=own, after_tool_callback=[own])
     assert await before_model(agent, turn()) == "stopped by the role"
     assert recorder.seen == ["context"], "a call that the role stopped is not announced"
-    assert agent.after_tool_callback[-1] is own and recorder.after_tool in agent.after_tool_callback
+    assert agent.after_tool_callback.index(own) > agent.after_tool_callback.index(recorder.after_tool)
     with pytest.raises(ModelProviderError, match="budget"):
         await before_model(agent, turn(requests=config.agent["limits"]["maxRequests"]))
     assert seen == ["own"]

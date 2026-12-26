@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "tasks": [
+    {
+      "assignment": {
+        "contractVersion": "0.1.0",
+        "kind": "task-assignment",
+        "id": "task-risk-analyst-1",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "assetId": "asset-demo-1",
+          "taskId": "task-risk-analyst-1",
+          "employeeId": "risk-analyst"
+        },
+        "outcome": "Appraise the declared risk scenarios of this asset and prepare them for review",
+        "requiredCapabilities": [
+          "risk.assess"
+        ],
+        "inputs": [],
+        "constraints": [
+          "No accepted residual risk, changed risk policy or capital commitment"
+        ],
+        "status": "assigned",
+        "workProductRefs": [],
+        "reviewDecisionRefs": []
+      },
+      "people": [
+        "risk-analyst.jane"
+      ],
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "revoked": false,
+      "sources": {
+        "usagePolicies": [
+          {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        ],
+        "accessClassifications": [
+          "restricted"
+        ],
+        "retentionExpiresAt": "2030-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

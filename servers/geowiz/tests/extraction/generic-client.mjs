@@ -50,10 +50,10 @@ try {
 	assert.ok(!tools.some((tool) => /approve|decide/.test(tool.name)));
 	const result = await client.callTool({
 		name: "assess_quality",
-		arguments: { filePath: settings.sourceFile, dataType: "las" },
+		arguments: { filePath: settings.sourceFile },
 	});
 	assert.equal(result.isError, false, JSON.stringify(result));
-	assert.equal(result.structuredContent.analysis.dataType, "las");
+	assert.equal(result.structuredContent.analysis.metrics.accuracy, null);
 	const denied = await client.callTool({
 		name: "save_finding",
 		arguments: { reviewId: "review.forged", packetDigest: "a".repeat(64), grantId: "grant.forged" },

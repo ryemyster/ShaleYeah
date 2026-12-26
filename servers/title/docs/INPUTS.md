@@ -14,18 +14,44 @@ The current method requires complete supplied opening balances for each interest
 
 ## Operator configuration
 
-`loadTitleBinding` reads `TITLE_CONFIG_FILE` and the three source files as owner-only regular files (0600). It rejects symlinks, changed bytes, wrong UID/enrollment, expired/revoked grants and configured credential content. State directories must be private. Keep sources, credentials, state and audit files outside a shared checkout.
+`loadTitleBinding` reads `TITLE_CONFIG_FILE` as an owner-only file (0600). It rejects symlinks, changed bytes, wrong UID/enrollment, expired/revoked grants and configured credential content. State directories must be private. Keep sources, credentials, state and audit files outside a shared checkout.
 
 The binding contains:
 
-- `version`, `qualification` and `sourceAuthority: "operator-attested-export"`.
+- `version: "0.2.0"`, `qualification` and `sourceAuthority: "operator-attested-export"`.
 - A private `directory`, required `auditFile`, and run/trace `correlation`.
 - A shared `task` assignment with customer/asset/task/employee scope and exact input artifacts; `examinationSourceRef`, `corpusSourceRef` and `policySourceRef` select those revisions.
-- Three `sources` entries with an absolute `file` and validated source-artifact metadata: SHA-256, byte length, retrieval/evidence times, usage policy, scope and task revision.
-- `sourceGrant` with subject, source IDs, expiry and revocation, plus explicit `sourceOperations` (`read`, `export`) and `maxSourceAgeSeconds`.
+- `connectorConfiguration`: the [three files](#name-the-three-files), and who may read them until when.
+- `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a packet and a review. `maxSourceAgeSeconds` is the oldest source that counts.
 - `localOperator` UID/subject enrollment and private `sensitiveFiles` for secret scanning.
-- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`.
+- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`. It can also hold [approval policies](AUTONOMY.md), which are off by default.
 
-The review policy uses operation `record_title_packet`, destination `private-title-packets`, Title read/review/record scopes and all three mandatory gates: no blockers, evidence present, evaluation present. Approval without an installed current verifier fails. Current bytes and authority are checked across asynchronous work; unchanged metadata does not authorize changed file content.
+The review policy uses operation `record_title_packet`, destination `private-title-packets`, Title read/review/record scopes and all three mandatory gates: no blockers, evidence present, evaluation present. Approval without an installed current verifier fails. A file that no longer has its declared hash is refused at its next read.
 
-The normalized public-download/internal-API snapshot hook accepts this same explicit JSON contract with current scopes, credential resolution, freshness and audit. No vendor-native or paid-source mapping is verified. Retrieval time is distinct from the examination and instrument dates.
+## Name the three files
+
+Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
+
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "corpus.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.corpus", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+A task can also have up to 13 `csv` tables of [public ownership records](PUBLIC_DATA.md). They are shown to the employee and the reviewer. No share, chain or exception is taken from them.
+
+No vendor-native or paid-source mapping is verified. Retrieval time is distinct from the examination and instrument dates.

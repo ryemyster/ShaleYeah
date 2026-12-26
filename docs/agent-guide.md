@@ -4,6 +4,7 @@ The Geologist and its server, Geowiz, are the reference for all fourteen agents.
 about geology is shared code, so another agent mostly adds settings, its own knowledge and tests.
 
 Work through one agent at a time, in the order below. Each agent's milestone has one issue for each step.
+Between steps 10 and 11 comes [getting ready for the trial](#get-ready-for-the-trial).
 
 ## What is shared, and what an agent adds
 
@@ -24,6 +25,38 @@ Work through one agent at a time, in the order below. Each agent's milestone has
 Before step 1, add the agent to `END_TO_END_ON_CHANGE` in `scripts/ci-impact.mjs`. From then on, each change
 to it is also tested end to end ([CI guide](ci.md)).
 
+## Get ready for the trial
+
+After step 10, three issues of the milestone come in this order. They make sure that the expert's time is not spent on
+known mistakes.
+
+| Order | What to do | Issues |
+| --- | --- | --- |
+| Quality | Test every responsibility of the role and what it **says** to people, make the service cope with slow and failing work, and strengthen the guardrails | [#1176](https://github.com/ryemyster/ShaleYeah/issues/1176) to [#1189](https://github.com/ryemyster/ShaleYeah/issues/1189) |
+| Clean-up | Remove dead code and code that does nothing, and write the checklist of the trial in `docs/TRIAL.md` | One in each milestone |
+| Documents | Compare each page with the finished code | One in each milestone |
+
+For the quality issue:
+
+1. **Start from the job.** List what the role is responsible for in the [role matrix](employee-role-matrix.md). Each point
+   gets a normal case, an unusual case and one that it must refuse or pass to a person. Write down what cannot be
+   tested yet, and why.
+2. **Ask a real model through the real service** before you change any wording. Scripted answers do not show how a
+   model misreads a result. Use realistic made-up data: a model that sees the word "fixture" talks about a test.
+3. **Correct a mistake where it starts:** first the tool result, then the tool description, then the skill, and only
+   then the instruction. A result that carries the name, the unit and what it does **not** show helps more than
+   another rule.
+4. **Do not make the test easier.** Keep some questions apart that you never use while you change the wording. Lower no
+   threshold so that a model passes.
+
+**Not built yet:** today the evaluation grades the recorded work, and not the words of an answer. The shared checks for
+that, with a command that asks a model the questions, are [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192) and
+[#1078](https://github.com/ryemyster/ShaleYeah/issues/1078). They come before the first quality issue, so do not build
+them for one role. One shared model judge for wording is [#1193](https://github.com/ryemyster/ShaleYeah/issues/1193).
+
+The roles of milestones 08 to 13 had their clean-up and documents before the quality issues existed. For them, the
+quality issue comes right before the trial.
+
 ## Research the data first
 
 Search broadly for open-source and government data before you choose a source: agencies, regulators,
@@ -35,10 +68,11 @@ geological surveys, universities, open-data portals.
 3. **Decide:** now, later or not, with the reason. A maintainer approves the list.
 4. **Build the connection** for each one that is chosen, with a small real sample as a test.
 5. **Add it to one shared list,** [public data](public-data.md), so that nobody researches a source twice. It has the
-   sources of the Geologist, the Reservoir Engineer and the Economist.
+   sources of every agent whose milestone has started.
 
 To keep a part of published files as one private source, use `openSourceImport` of the SDK. Curve-smith's
-`import-production.ts` and Econobot's `import-public-data.ts` add only what they select.
+`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published CSV table, `collectTable`
+and `importTable` do that too: Risk Analysis's `import-public-data.ts` is about 30 lines.
 
 `connectors` reads text tables, Excel, Access, JSON, GeoJSON, shapefiles, GeoPackage, KML, feeds, well logs and
 seismic. There is no PDF reader yet: [#1055](https://github.com/ryemyster/ShaleYeah/issues/1055) builds one for
@@ -48,14 +82,18 @@ everyone.
 
 | To do this | Read this |
 | --- | --- |
-| Connect the sources | `servers/geowiz/src/source-config.ts` |
+| Connect the sources | `servers/geowiz/src/configuration.ts`, on the shared `openLocalBinding` |
+| Write the work that a reviewer sees | `draft` in `servers/geowiz/src/geology-service.ts` |
 | Say who the agent is and what always applies | `INSTRUCTION` in `agents/geologist/app/agent.py`. It is short, because procedures are skills |
-| Offer the server's tools | `agents/geologist/app/geowiz_mcp.py` |
+| Offer the server's tools | `agents/geologist/app/geowiz_mcp.py`, on the shared `RoleTools` |
+| Read a task's sources in the server | `servers/title/src/title-service.ts`, on the shared `TaskSourceService` |
+| Let a person review what the server drafted | `servers/geowiz/src/review-workflow.ts`, on the shared `draftedReview` |
+| Start the server for one employee | `servers/title/examples/local-http.mjs`, on the shared `serveLocalHttp` |
 | Build the agent with its limits, events and context | `create_geologist_agent` in `agents/geologist/app/agent.py`. It calls the shared `build_agent` |
 | Turn on keys, memory, attached tools and the service | `GEOLOGIST` in the same file. It is an `EmployeeRole`, and the shared `launch` starts it |
 | Write a skill | `agents/geologist/app/skills/las-quality-review/SKILL.md` |
-| Allow a policy for private records | `consequence` in `servers/geowiz/src/review-workflow.ts`, `autonomyConfigSchema` in its configuration, and `person_confirms_unless_policy` in the agent |
-| Test all of it as installed packages | `servers/geowiz/scripts/check-extraction.mjs` |
+| Allow a policy for private records | `consequence` in `servers/geowiz/src/review-workflow.ts`, and `person_confirms_unless_policy` in the agent |
+| Test all of it as installed packages, and as two containers | `check-extraction.mjs` and `check-containers.py` in `servers/title/scripts`. They only name the parts; the checks are shared |
 
 Copy the shape, not the geology. If you are about to copy code that has nothing to do with the role, move it to
 `sdk/employee` first and let both agents use it. The wiring of an agent is already there: use
@@ -77,7 +115,9 @@ still has its own copy deletes it in its milestone.
 - [ ] Its server has no code of its own for reading sources
 - [ ] It runs as a service, survives a restart and works with a second model family
 - [ ] Each shared piece is on, or its specification says why not
-- [ ] Its evaluation has normal, unusual and must-refuse cases, and none got worse
+- [ ] Its evaluation has normal, unusual and must-refuse cases for every responsibility in the role matrix, or says which
+      one is not tested and why. None got worse
+- [ ] What it says to people is tested too, and a real model has submitted work through its service
 - [ ] It passes end to end with installed packages
 - [ ] A named expert has judged a real task
-- [ ] Code that the shared pieces replaced is deleted
+- [ ] Code that the shared pieces replaced is deleted, and its documents describe the finished code

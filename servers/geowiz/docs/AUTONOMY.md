@@ -63,14 +63,13 @@ You need a working [human review](HUMAN_REVIEW.md) with qualification first.
    }
    ```
 
-   `limits` checks numbers in the finding itself: `confidence`, or your own values such as
-   `metadata.netFeet`. A finding without that number goes to a person. In a list, the limit has to hold
-   for every entry.
+   `limits` checks numbers in the finding itself, and the only one that it has is `confidence`. A limit
+   on a value that a finding does not have sends it to a person.
 
 4. **Set it:**
 
    ```bash
-   GEOWIZ_REVIEW_CONFIG_FILE=/absolute/private/review.json \
+   GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
      node examples/review.mjs autonomy /absolute/private/policy.json
    ```
 
@@ -111,6 +110,7 @@ The review status gives the reasons in `waitsForPerson`.
 | `policy_expired`, `submitted_before_policy` | The policy ended, or is newer than the finding |
 | `switched_off` | The stop switch is on |
 | `open_blockers`, `stale_evidence`, `outside_limits`, `daily_limit` | A condition does not hold |
+| `open_questions` | The work asks its reviewer to decide something. Title packets and legal memos can |
 | `qualification_…` | The evidence for this packet is missing, not enough or did not pass |
 | `scorecard_…` | The record is too small, got worse or could not be read |
 | `human_only_action` | This action always needs a person |

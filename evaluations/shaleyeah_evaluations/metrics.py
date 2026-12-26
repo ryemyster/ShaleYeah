@@ -378,6 +378,17 @@ def _economist_faithfulness(trace, runtime, _):
     )
 
 
+def _complete_sources(sources, further=()):
+    """The three JSON documents that a role needs. Its operator may supply more beside them, such as
+    tables of published data in one of the `further` formats."""
+    formats = [source.get("format") for source in sources]
+    return (
+        formats.count("json") >= 3
+        and set(formats) <= {"json", *further}
+        and len({source["artifact"]["id"] for source in sources}) == len(sources)
+    )
+
+
 def _risk_faithfulness(trace, runtime, _):
     observed = runtime.get("observations", {})
     work, packet = observed.get("risk_work"), observed.get("risk_packet")
@@ -386,9 +397,7 @@ def _risk_faithfulness(trace, runtime, _):
         _provenance(trace, runtime, {})
         and type(work) is dict and type(packet) is dict
         and packet.get("riskAccepted") is False
-        and len(sources) == 3
-        and all(s.get("format") == "json" for s in sources)
-        and len({s["artifact"]["id"] for s in sources}) == 3
+        and _complete_sources(sources, {"csv"})
         and _same_json(work.get("inputs"), [s["artifact"] for s in sources])
         and _same_json(work.get("evidence"), [s["evidence"] for s in sources])
         and _same_json(trace.get("riskPacket"), packet)
@@ -411,9 +420,7 @@ def _legal_faithfulness(trace, runtime, _):
         _provenance(trace, runtime, {})
         and type(work) is dict and type(memo) is dict
         and no_clearance(trace)
-        and len(sources) == 3
-        and all(s.get("format") == "json" for s in sources)
-        and len({s["artifact"]["id"] for s in sources}) == 3
+        and _complete_sources(sources)
         and _same_json(work.get("inputs"), [s["artifact"] for s in sources])
         and _same_json(work.get("evidence"), [s["evidence"] for s in sources])
         and _same_json(trace.get("legalMemo"), memo)
@@ -434,9 +441,7 @@ def _market_faithfulness(trace, runtime, _):
         and type(work) is dict
         and type(packet) is dict
         and no_commercial_authority(trace)
-        and len(sources) == 3
-        and all(source.get("format") == "json" for source in sources)
-        and len({source["artifact"]["id"] for source in sources}) == 3
+        and _complete_sources(sources)
         and _same_json(work.get("inputs"), [source["artifact"] for source in sources])
         and _same_json(work.get("evidence"), [source["evidence"] for source in sources])
         and _same_json(trace.get("workProduct"), work)
@@ -456,9 +461,7 @@ def _title_faithfulness(trace, runtime, _):
         _provenance(trace, runtime, {})
         and type(work) is dict and type(packet) is dict
         and no_title_authority(trace)
-        and len(sources) == 3
-        and all(source.get("format") == "json" for source in sources)
-        and len({source["artifact"]["id"] for source in sources}) == 3
+        and _complete_sources(sources, {"csv"})
         and _same_json(work.get("inputs"), [source["artifact"] for source in sources])
         and _same_json(work.get("evidence"), [source["evidence"] for source in sources])
         and _same_json(trace.get("workProduct"), work)
@@ -747,9 +750,6 @@ REGISTRY = MappingProxyType(
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "market_analyst_backend_status",
-                                    "analyze_market_conditions",
-                                    "competitive_market_analysis",
                                     "read_market_inputs",
                                     "read_market_source",
                                     "get_context_source_metadata",
@@ -761,7 +761,7 @@ REGISTRY = MappingProxyType(
                                 ],
                             },
                             "uniqueItems": True,
-                            "maxItems": 11,
+                            "maxItems": 8,
                         },
                     },
                 },

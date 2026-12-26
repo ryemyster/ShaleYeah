@@ -59,7 +59,9 @@ function secondTransfer(basis: "fraction-of-grantor" | "fraction-of-whole") {
 let output: unknown;
 if (process.argv.includes("--variants")) {
 	const wi = titleFixture(),
-		zero = titleFixture();
+		zero = titleFixture(),
+		recorded = titleFixture();
+	recorded.addPublicRecord();
 	wi.corpus.documents[2].burdens[1].basis = "working-interest";
 	wi.corpus.documents[2].sections[1].text =
 		"Fictional supplied ORRI: 1/16 of Cobalt Example LLC's working interest in the shallow band, explicitly not 1/16 of the whole.";
@@ -71,6 +73,7 @@ if (process.argv.includes("--variants")) {
 		"second-grantor-transfer": await capture(secondTransfer("fraction-of-grantor")),
 		"second-whole-transfer": await capture(secondTransfer("fraction-of-whole")),
 		"zero-orri": await capture(zero),
+		"public-record": await capture(recorded),
 	};
 } else {
 	output = await capture(titleFixture());

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- #1197: use the shared parts of the later servers.
+  - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A caller needs the scopes `reservoir:read` and `source:read` for every use. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
+  - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. Breaking: a review policy has to name all three `requiredGates`.
+  - The packaging and container checks are shared scripts of the repository. `test:extraction`, which ran the same check again, is gone.
+
+- #875: the check that an input is exactly the named source comes from the SDK. Nothing changes for operators.
+
+- #874: the private binding is opened by `openLocalBinding` of the SDK. Nothing changes for operators. The type `ForecastSource` is gone; it was the same as `FetchedSource` of the connectors.
+
+- #1117: the architecture page describes the decline fit, monthly volumes and the import of published production. No behavior changes.
+
 - #872: the settings of the approval policies come from the SDK's shared binding. Nothing changes for operators.
 
 - #868: work can be submitted in any question of a conversation. Before, only the first one worked, and later ones failed with `context_binding_mismatch`.

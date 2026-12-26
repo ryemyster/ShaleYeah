@@ -6,9 +6,8 @@ from pathlib import Path
 import pytest
 import rfc8785
 from shaleyeah_contracts.events import EventValidationError
+from shaleyeah_employee.events import EmployeeEvents, VerifiedReview
 from shaleyeah_mcp.events import EventEmitter
-
-from app.employee_events import GeologistEvents, VerifiedReview
 
 RECORDS = json.loads((Path(__file__).parents[3] / "contracts/fixtures/records.json").read_text())
 
@@ -22,7 +21,7 @@ def observer():
     task = RECORDS["task"]
     context = {"runId": "run-fixture", "traceId": "1234567890abcdef1234567890abcdef", "scope": task["scope"], "taskRevision": task["revision"], "qualification": "fixture"}
     emitter = EventEmitter(context, {"id": "geologist", "version": "0.1.0"}, sink)
-    return GeologistEvents(emitter), records
+    return EmployeeEvents(emitter), records
 
 
 @pytest.mark.asyncio
@@ -69,7 +68,7 @@ def test_model_owner_cannot_bind_another_employee_event_stream(field):
     owner = {key: scope[key] for key in ("customerId", "employeeId")}
     owner[field] = "another-owner"
     with pytest.raises(EventValidationError, match="event_scope_mismatch"):
-        GeologistEvents(observer_api.emitter, {"owner": owner})
+        EmployeeEvents(observer_api.emitter, {"owner": owner})
     assert not records
 
 
@@ -153,7 +152,7 @@ async def test_portable_evaluation_outcome_keeps_profile_hash_and_observed_revie
     records = []
     async def sink(record):
         records.append(record)
-    observer_api = GeologistEvents(EventEmitter({"runId": "eval-run", "traceId": "1234567890abcdef1234567890abcdef",
+    observer_api = EmployeeEvents(EventEmitter({"runId": "eval-run", "traceId": "1234567890abcdef1234567890abcdef",
         "scope": report["scope"], "taskRevision": report["taskRevision"], "qualification": "fixture"}, {"id": "geologist", "version": "0.1.0"}, sink))
     await observer_api.record_evaluation(report)
     record = records[-1]

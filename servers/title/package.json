@@ -6,13 +6,11 @@
 	"type": "module",
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "node scripts/build.mjs",
+		"build": "tsc",
 		"start": "node dist/index.js",
 		"test": "node --import tsx --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-lines=90 tests/*.test.ts",
 		"lint": "biome check .",
-		"type-check": "tsc --noEmit",
-		"test:coverage": "pnpm test",
-		"test:extraction": "node --test tests/extraction/control.test.mjs"
+		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@shaleyeah/connectors": "workspace:*",

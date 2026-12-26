@@ -8,9 +8,9 @@ from pathlib import Path
 import httpx
 import httpx2
 from app.context_runtime import GeologistRuntime
-from app.model_provider import native_adapter, parse_reference_config
 from app.review_supervision import ReviewSupervisor
-from app.working_context import ContextCatalog
+from shaleyeah_employee.context import ContextCatalog
+from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig, call_tool
 
 
@@ -79,11 +79,20 @@ async def run(job, phase):
                     json={"totalTokens": 400} if provider == "gemini" else {"input_tokens": 400},
                 )
             calls.append(json.loads(request.content))
-            args = {"file_path": job["sourceFile"]}
+            submission = {
+                "task_id": job["task"]["id"],
+                "task_revision": job["task"]["revision"],
+                "finding": job["finding"],
+            }
+            steps = [
+                ("analyze_geowiz_formation", {"file_path": job["sourceFile"]}),
+                ("prepare_geowiz_review", submission),
+            ]
+            tool = steps[len(calls) - 1] if len(calls) <= len(steps) else None
             if provider == "gemini":
                 part = (
-                    {"functionCall": {"name": "analyze_geowiz_formation", "args": args}}
-                    if len(calls) == 1
+                    {"functionCall": {"name": tool[0], "args": tool[1]}}
+                    if tool
                     else {"text": "Source-backed fixture draft; human review required"}
                 )
                 data = {
@@ -96,11 +105,11 @@ async def run(job, phase):
                 part = (
                     {
                         "type": "tool_use",
-                        "id": "fixture-call",
-                        "name": "analyze_geowiz_formation",
-                        "input": args,
+                        "id": f"fixture-call-{len(calls)}",
+                        "name": tool[0],
+                        "input": tool[1],
                     }
-                    if len(calls) == 1
+                    if tool
                     else {
                         "type": "text",
                         "text": "Source-backed fixture draft; human review required",
@@ -112,7 +121,7 @@ async def run(job, phase):
                     "role": "assistant",
                     "model": "fixture-native-001",
                     "content": [part],
-                    "stop_reason": "tool_use" if len(calls) == 1 else "end_turn",
+                    "stop_reason": "tool_use" if tool else "end_turn",
                     "usage": {"input_tokens": 400, "output_tokens": 16},
                 }
             return package.Response(200, json=data)
@@ -128,77 +137,15 @@ async def run(job, phase):
         result = await runtime.run(
             "Analyze only the permitted LAS; defer interpretation and save to exact human review"
         )
-        assert result["status"] == "ready" and len(calls) == 2, {
+        assert result["status"] == "ready" and len(calls) == 3, {
             "status": result.get("status"),
             "code": result.get("code"),
             "nativeCalls": len(calls),
             "provider": provider,
         }
-        analysis = (await call_tool(backend, "analyze_formation", {"filePath": job["sourceFile"]}))[
-            "structuredContent"
-        ]["analysis"]
-        work = {
-            **job["workTemplate"],
-            "scope": scope,
-            "taskRevision": job["task"]["revision"],
-            "artifact": {
-                "id": "product.container",
-                "revision": "r1",
-                "uri": "urn:example:container:work:1",
-            },
-            "inputs": job["task"]["inputs"],
-            "evidence": [current["evidence"]],
-            "blockers": [],
-            "findings": [
-                {
-                    "id": "finding.depth",
-                    "basis": "measured",
-                    "value": analysis["inputReview"]["input"]["index"]["start"],
-                    "unit": analysis["inputReview"]["input"]["index"]["unit"],
-                    "evidenceIds": [job["sourceId"]],
-                    "assumptionIds": [],
-                }
-            ],
-            "review": {"status": "unreviewed", "decisionRefs": []},
-        }
-        candidate = {
-            "work": work,
-            "context": result["context"]["manifest"],
-            "evaluations": [
-                {
-                    "id": "eval.fixture",
-                    "revision": "r1",
-                    "result": "reported",
-                    "failures": ["Live/domain quality is not qualified"],
-                }
-            ],
-            "finding": {
-                "findingType": "formation",
-                "title": "Observed container LAS",
-                "summary": "Literal measurement; interpretation unreviewed",
-                "confidence": 0,
-                "dataSource": job["sourceId"],
-            },
-        }
-        pending = await supervisor.prepare(candidate, expected_head=None)
-        assert (await supervisor.resume(pending["reviewId"]))["state"] == "awaiting-review"
         await runtime.close()
-        catalog = await ContextCatalog.open(
-            Path(job["stateDirectory"]),
-            scope,
-            principal,
-            policy,
-            grant_provider=grant,
-            source_authority=authority,
-        )
-        await catalog.put_work(work)
-        await catalog.checkpoint(
-            work_refs=[work["artifact"]],
-            pending_review_refs=[{"id": pending["reviewId"], "revision": pending["packetDigest"]}],
-            questions=["Awaiting operator review"],
-            conflicts=[],
-        )
-        await catalog.close()
+        pending = await supervisor.checkpoint()
+        assert (await supervisor.resume(pending["reviewId"]))["state"] == "awaiting-review"
         result_file = Path(job["checkpointFile"])
         result_file.write_text(json.dumps(pending))
         result_file.chmod(0o600)
@@ -216,7 +163,7 @@ async def run(job, phase):
         assert result["state"] == "completed"
         assert (await supervisor.resume(pending["reviewId"]))["outcome"] == result["outcome"]
         # Neither operator config nor the synthesis key is mounted in this container.
-        assert not Path("/run/operator/review.json").exists()
+        assert not Path("/run/operator/geology.json").exists()
         assert not Path("/run/operator/synthesis-key").exists()
     else:
         denied = await call_tool(backend, "fetch_source", {"sourceId": job["sourceId"]})

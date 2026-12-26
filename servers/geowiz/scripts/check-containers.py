@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import sqlite3
 import subprocess
@@ -42,11 +43,11 @@ def owned(file, value):
 def refusals(operator):
     """The refusal codes Geowiz recorded. The employee is only told that its request was blocked."""
     found = []
-    audit = operator / "source-audit.jsonl"
+    audit = operator / "geowiz-state" / "events.jsonl"
     if audit.exists():
         events = map(json.loads, audit.read_text().splitlines())
-        found += [f"source: {event['errorCode']}" for event in events if event["errorCode"]]
-    store = operator / "review-state" / "review.sqlite"
+        found += [f"source: {event['errorCode']}" for event in events if event.get("errorCode")]
+    store = operator / "geowiz-state" / "review" / "review.sqlite"
     if store.exists():
         with closing(sqlite3.connect(store)) as database:
             events = [json.loads(row[0]) for row in database.execute("SELECT body FROM audit")]
@@ -190,11 +191,9 @@ def main():
                 "customerId": scope["customerId"],
                 "employeeId": scope["employeeId"],
                 "scopes": [
-                    "mcp:connect",
                     "source:read",
                     "geowiz:review",
                     "geowiz:save",
-                    "geowiz:analyze",
                 ],
             }
             source["workspaceRoot"] = "/run/operator"
@@ -213,7 +212,6 @@ def main():
                 .replace("+00:00", "Z")
             )
             source["grant"].update(subjectId=requester["subjectId"], scope=scope, expiresAt=expiry)
-            owned(operator / "sources.json", source)
             uid = f"{os.getuid()}:{os.getgid()}"
             common = [
                 "--user",
@@ -249,6 +247,8 @@ def main():
                     "PORT=0",
                     "-e",
                     "GEOWIZ_HTTP_CONFIG_FILE=/run/operator/http.json",
+                    "-e",
+                    "GEOWIZ_MODEL_CONFIG_FILE=/run/operator/models.json",
                     "-e",
                     "GEOWIZ_PROVIDER_FIXTURE_RECEIPT_FILE=/run/operator/receipts.jsonl",
                     name + "-geowiz",
@@ -303,7 +303,7 @@ def main():
                 except RuntimeError as error:
                     raise RuntimeError(f"{error}\nRecorded by Geowiz: {refusals(operator)}") from None
 
-            records = json.loads((checks / "employee-records.json").read_text())
+            fixture = runpy.run_path(str(checks / "binding_fixture.py"))
             context_policy = {
                 "version": "0.1.0",
                 "contextPolicy": {"id": "policy.context.geologist", "version": "r1"},
@@ -321,9 +321,9 @@ def main():
             }
             for provider in ("gemini", "anthropic"):
                 # New bounded fixture task/store for each provider; state stays durable within its restart journey.
-                if (operator / "review.json").exists():
-                    (operator / "review.json").unlink()
-                    shutil.rmtree(operator / "review-state")
+                if (operator / "geology.json").exists():
+                    (operator / "geology.json").unlink()
+                    shutil.rmtree(operator / "geowiz-state")
                     shutil.rmtree(state / "context")
                 models = {
                     "version": "0.1.0",
@@ -332,37 +332,61 @@ def main():
                     "judge": None,
                 }
                 owned(operator / "models.json", models)
-                http = {
-                    "bindHost": "127.0.0.1",
-                    "allowedHosts": ["127.0.0.1"],
-                    "allowedOrigins": [],
-                    "principal": requester,
+                binding = fixture["geology_binding"](
+                    source,
+                    "/run/operator/geowiz-state",
+                    ["/run/client/access-token", "/run/client/agent-key", "/run/operator/synthesis-key"],
+                )
+                task, evidence = binding["task"], source["sources"][0]["evidence"]
+                binding["review"] = {
                     "policy": {
-                        "id": "container.reference",
-                        "version": "r1",
-                        "connectionScopes": ["mcp:connect"],
-                        "toolScopes": {
-                            key: ["geowiz:analyze"]
-                            for key in (
-                                "assess_quality",
-                                "analyze_formation",
-                                "get_model_profile",
-                                "fetch_source",
-                                "get_source_status",
-                                "prepare_review",
-                                "get_review_status",
-                                "save_finding",
-                            )
-                        },
-                        "resourceScopes": {},
+                        "version": "0.1.0",
+                        "id": "review.geologist",
+                        "revision": "r1",
+                        "task": task,
+                        "requester": requester,
+                        "reviewerIds": ["human-fixture"],
+                        "operation": "save_finding",
+                        "destination": "private-reviewed-findings",
+                        "expiresAt": expiry,
+                        "grantTtlSeconds": 600,
+                        "maxPacketBytes": 2_000_000,
+                        "maxRecords": 20,
+                        "requiredGates": ["no-blockers", "evidence-present", "eval-present"],
+                        "allowedUsagePolicies": [evidence["usagePolicy"]],
+                        "contextPolicy": context_policy["contextPolicy"],
+                        "retentionPolicy": context_policy["retention"]["policy"],
+                        "revoked": False,
                     },
-                    "accessTokenFile": "/run/client/access-token",
-                    "auditFile": "/run/operator/audit.jsonl",
-                    "sourceConfigFile": "/run/operator/sources.json",
-                    "modelConfigFile": "/run/operator/models.json",
-                    "dataPath": "/run/operator/tools",
+                    "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
+                    "qualificationConfigFile": "/run/operator/qualification.json",
                 }
-                owned(operator / "http.json", http)
+                owned(operator / "geology.json", binding)
+                events = fixture["access_events"](binding, "/run/operator/access-events.jsonl")
+                owned(operator / "events.json", events)
+                owned(
+                    operator / "http.json",
+                    {
+                        "geologyConfigFile": "/run/operator/geology.json",
+                        "accessTokenFile": "/run/client/access-token",
+                        "eventConfigFile": "/run/operator/events.json",
+                        # The generic client knows nothing about our events.
+                        "requireCorrelation": False,
+                        "dataPath": "/run/operator/tools",
+                    },
+                )
+                (operator / "qualification").mkdir(mode=0o700, exist_ok=True)
+                owned(
+                    operator / "qualification.json",
+                    {
+                        "schemaVersion": "0.1.0",
+                        "pythonExecutable": "/opt/reference/tool/.venv/bin/python",
+                        "evidenceDirectory": "/run/operator/qualification",
+                        "policyFile": "/run/operator/qualification/policy.json",
+                        "codeRevision": "a" * 40,
+                        "caseId": "control",
+                    },
+                )
                 port = start()
                 probe = {
                     "tokenFile": "/run/client/access-token",
@@ -378,58 +402,7 @@ def main():
                     f"http://127.0.0.1:{port}/mcp",
                 )
                 artifact = json.loads((operator / "source-artifact.json").read_text())
-                task = {**records["task"], "scope": scope, "inputs": [artifact["artifact"]]}
-                policy = {
-                    "version": "0.1.0",
-                    "id": "review.geologist",
-                    "revision": "r1",
-                    "task": task,
-                    "requester": requester,
-                    "reviewerIds": ["human-fixture"],
-                    "operation": "save_finding",
-                    "destination": "private-reviewed-findings",
-                    "expiresAt": expiry,
-                    "grantTtlSeconds": 600,
-                    "maxPacketBytes": 2_000_000,
-                    "maxRecords": 20,
-                    "requiredGates": ["no-blockers", "evidence-present", "eval-present"],
-                    "allowedUsagePolicies": [artifact["evidence"]["usagePolicy"]],
-                    "contextPolicy": context_policy["contextPolicy"],
-                    "retentionPolicy": context_policy["retention"]["policy"],
-                    "revoked": False,
-                }
-                (operator / "qualification").mkdir(mode=0o700, exist_ok=True)
-                owned(
-                    operator / "qualification.json",
-                    {
-                        "schemaVersion": "0.1.0",
-                        "pythonExecutable": "/opt/reference/tool/.venv/bin/python",
-                        "evidenceDirectory": "/run/operator/qualification",
-                        "policyFile": "/run/operator/qualification/policy.json",
-                        "codeRevision": "a" * 40,
-                        "caseId": "control",
-                    },
-                )
-                owned(
-                    operator / "review.json",
-                    {
-                        "directory": "/run/operator/review-state",
-                        "sourceConfigFile": "/run/operator/sources.json",
-                        "sourceAuditFile": "/run/operator/source-audit.jsonl",
-                        "policy": policy,
-                        "qualificationConfigFile": "/run/operator/qualification.json",
-                        "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
-                        "sensitiveFiles": [
-                            "/run/client/access-token",
-                            "/run/client/agent-key",
-                            "/run/operator/synthesis-key",
-                        ],
-                    },
-                )
-                http["reviewConfigFile"] = "/run/operator/review.json"
-                owned(operator / "http.json", http)
-                stop()
-                port = start()
+                assert artifact["artifact"] == task["inputs"][0]
                 job = {
                     "endpoint": f"http://127.0.0.1:{port}/mcp",
                     "credentialFile": "/run/client/access-token",
@@ -444,7 +417,15 @@ def main():
                     "sourceId": source["sources"][0]["evidence"]["id"],
                     "sourceFile": "/run/operator/sample.las",
                     "task": task,
-                    "workTemplate": records["work"],
+                    "finding": {
+                        "finding_type": "formation",
+                        "title": "Observed container LAS",
+                        "summary": "Literal measurement; interpretation unreviewed",
+                        "confidence": 0,
+                        "data_source": evidence["id"],
+                        "assumptions": [],
+                        "uncertainty": "Nobody has interpreted the log",
+                    },
                     "stateDirectory": "/run/state/context",
                     "checkpointFile": "/run/state/checkpoint.json",
                 }
@@ -468,7 +449,7 @@ def main():
                         "--user",
                         uid,
                         "-e",
-                        "GEOWIZ_REVIEW_CONFIG_FILE=/run/operator/review.json",
+                        "GEOWIZ_CONFIG_FILE=/run/operator/geology.json",
                         name,
                         *cli,
                         *cmd,
@@ -506,10 +487,10 @@ def main():
                 owned(client / "job.json", job)
                 employee("resume")
                 source["grant"]["revoked"] = True
-                owned(operator / "sources.json", source)
+                owned(operator / "geology.json", binding)
                 employee("revoked")
                 source["grant"]["revoked"] = False
-                owned(operator / "sources.json", source)
+                owned(operator / "geology.json", binding)
                 stop()
                 decision["controls"].append(
                     {

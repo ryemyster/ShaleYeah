@@ -4,58 +4,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -209,7 +157,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -590,58 +538,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -795,7 +691,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -1149,58 +1045,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -1354,7 +1198,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -1707,58 +1551,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:sha256:9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "9ee0a1209464ca928ed44ec87c0bad036427952709421360a8f6ac9c9840dcc5"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1022,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -1912,7 +1704,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -2276,58 +2068,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046",
-        "uri": "urn:sha256:f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "f4272d9415b4f2075c0a6746c1ab1e969d459887a6872958025347d54f35b046"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 572,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -2481,7 +2221,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -2784,58 +2524,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03",
-        "uri": "urn:sha256:ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "ee3e35e5b601f2e894310d188e4841a1822177abb51619c8ac13266a958bfb03"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 983,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -2989,7 +2677,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -3373,58 +3061,6 @@
       "id": "task.risk",
       "revision": "r1"
     },
-    "sourceArtifact": {
-      "contractVersion": "0.2.0",
-      "kind": "source-artifact",
-      "scope": {
-        "customerId": "operator-fixture",
-        "assetId": "asset-fixture",
-        "taskId": "task.risk",
-        "employeeId": "employee.risk-analyst"
-      },
-      "taskRevision": "r1",
-      "artifact": {
-        "id": "evidence.register",
-        "revision": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3",
-        "uri": "urn:sha256:faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3"
-      },
-      "evidence": {
-        "id": "evidence.register",
-        "revision": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3",
-        "uri": "urn:operator:register",
-        "hash": {
-          "algorithm": "sha256",
-          "value": "faa72e4de3c3417babb85e649e555f88b0dcba26965c78eb05bd5393836191b3"
-        },
-        "asOf": "2026-01-02T00:00:00Z",
-        "accessClassification": "restricted",
-        "usagePolicy": {
-          "id": "policy.operator-data",
-          "version": "r1"
-        }
-      },
-      "connectorRef": {
-        "id": "connector.operator",
-        "revision": "r1"
-      },
-      "adapterRef": {
-        "id": "operator-file",
-        "version": "0.1.0"
-      },
-      "sourceKind": "operator-file",
-      "retrievedAt": "2026-01-02T12:00:00.000Z",
-      "format": "json",
-      "parserRef": {
-        "id": "json",
-        "version": "1"
-      },
-      "jurisdiction": "US-TX",
-      "units": [],
-      "byteLength": 1024,
-      "accessNotes": "Operator-only",
-      "licenseNotes": "Synthetic fixture",
-      "revisionOrigin": "operator-declared"
-    },
     "sourceArtifacts": [
       {
         "contractVersion": "0.2.0",
@@ -3578,7 +3214,7 @@
         "jurisdiction": "US-TX",
         "units": [
           {
-            "field": "residualLoss",
+            "field": "models.states.residualLoss",
             "unit": "USD",
             "origin": "operator-declared"
           }
@@ -3944,5 +3580,622 @@
       ]
     },
     "referenceName": "zero-variance"
+  },
+  "past-events": {
+    "taskRef": {
+      "id": "task.risk",
+      "revision": "r1"
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.risk",
+          "employeeId": "employee.risk-analyst"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.register",
+          "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
+          "uri": "urn:sha256:c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
+        },
+        "evidence": {
+          "id": "evidence.register",
+          "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
+          "uri": "urn:operator:register",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 1091,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.risk",
+          "employeeId": "employee.risk-analyst"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9",
+          "uri": "urn:sha256:2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [],
+        "byteLength": 358,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.risk",
+          "employeeId": "employee.risk-analyst"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.scenarios",
+          "revision": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511",
+          "uri": "urn:sha256:3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511"
+        },
+        "evidence": {
+          "id": "evidence.scenarios",
+          "revision": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511",
+          "uri": "urn:operator:scenarios",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [
+          {
+            "field": "models.states.residualLoss",
+            "unit": "USD",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 1896,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "asset-fixture",
+          "taskId": "task.risk",
+          "employeeId": "employee.risk-analyst"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.seismicity",
+          "revision": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2",
+          "uri": "urn:sha256:05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2"
+        },
+        "evidence": {
+          "id": "evidence.seismicity",
+          "revision": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2",
+          "uri": "urn:operator:seismicity",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-01-02T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "1"
+        },
+        "jurisdiction": "US-TX",
+        "units": [
+          {
+            "field": "mag",
+            "unit": "magnitude",
+            "origin": "operator-declared"
+          },
+          {
+            "field": "depth",
+            "unit": "km",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 281,
+        "accessNotes": "Operator-only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "asset-fixture",
+        "taskId": "task.risk",
+        "employeeId": "employee.risk-analyst"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.risk.a27ac6528d24313f60b38ba16d5e51d6fb57cb1934b6759c99f8d40cc5aaf43d",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:risk:a27ac6528d24313f60b38ba16d5e51d6fb57cb1934b6759c99f8d40cc5aaf43d:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.register",
+          "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
+          "uri": "urn:sha256:c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9",
+          "uri": "urn:sha256:2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9"
+        },
+        {
+          "id": "evidence.scenarios",
+          "revision": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511",
+          "uri": "urn:sha256:3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511"
+        },
+        {
+          "id": "evidence.seismicity",
+          "revision": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2",
+          "uri": "urn:sha256:05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.register",
+          "revision": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32",
+          "uri": "urn:operator:register",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c0b5ac3cafa0c583679a7ba5cc1722c24e668413941ffc07e878a4880be42c32"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "2552b621f8634fc04518c6cceded07070a1d37eba53930d3cb64726c11263cd9"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.scenarios",
+          "revision": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511",
+          "uri": "urn:operator:scenarios",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "3055c9341325bfe7b2c873b293c9b396c96015938ed98323d9687dfe9e84e511"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.seismicity",
+          "revision": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2",
+          "uri": "urn:operator:seismicity",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2"
+          },
+          "asOf": "2026-01-02T00:00:00Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "joint.fixture.expected-loss",
+          "basis": "assumed",
+          "value": 80,
+          "unit": "USD",
+          "evidenceIds": [
+            "evidence.register",
+            "evidence.policy",
+            "evidence.scenarios"
+          ],
+          "assumptionIds": [
+            "joint.fixture.basis"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "joint.fixture.basis",
+          "statement": "Complete declared joint scenarios; weighted-inverted-cdf. Probabilities and losses are assumptions; no field calibration. Full dependence basis and 1 limitations remain in the risk packet and exact source inputs.",
+          "evidenceIds": [
+            "evidence.register",
+            "evidence.policy",
+            "evidence.scenarios"
+          ]
+        }
+      ],
+      "uncertainty": "Conditional scenario appraisal, not calibrated field probabilities, NPV/IRR, compliance certification or investment approval. A separate enrolled human owns residual risk acceptance.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "risk": {
+      "version": "0.1.0",
+      "definition": {
+        "modelRef": {
+          "id": "joint.fixture",
+          "revision": "r1"
+        },
+        "method": "complete-joint-scenarios-v1",
+        "currency": "USD",
+        "horizon": {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2027-01-01T00:00:00Z"
+        },
+        "amountBasis": "undiscounted-residual-loss",
+        "probabilityBasis": "assumed-joint-scenarios",
+        "quantileConvention": "weighted-inverted-cdf",
+        "totalWeight": 10,
+        "lossThreshold": 200
+      },
+      "policyRef": {
+        "id": "risk-policy.fixture",
+        "revision": "r1"
+      },
+      "dependenceBasis": "Operator-authored complete synthetic joint states; no independence inference",
+      "limitations": [
+        "Provisional hypothetical fixture; no field probability calibration or human risk acceptance"
+      ],
+      "riskRefs": [
+        {
+          "id": "risk.a",
+          "revision": "r1"
+        },
+        {
+          "id": "risk.b",
+          "revision": "r1"
+        }
+      ],
+      "summary": {
+        "expectedLoss": 80,
+        "standardDeviation": 153.62291495737216,
+        "lossQuantiles": {
+          "p10": 0,
+          "p50": 0,
+          "p90": 200
+        },
+        "probabilityLossAtOrAbove": 0.2,
+        "scenarioCount": 4,
+        "positiveWeightScenarioCount": 4
+      },
+      "occurrence": [
+        {
+          "riskId": "risk.a",
+          "probability": 0.2
+        },
+        {
+          "riskId": "risk.b",
+          "probability": 0.2
+        }
+      ],
+      "correlations": [
+        {
+          "riskIds": [
+            "risk.a",
+            "risk.b"
+          ],
+          "basis": "assumed-joint-scenarios",
+          "correlation": {
+            "status": "available",
+            "value": 0.375
+          }
+        }
+      ],
+      "coverage": {
+        "coveredCategories": [
+          "economic",
+          "geological"
+        ],
+        "missingCategories": [],
+        "unsupportedRiskIds": [],
+        "conflictingRiskIds": [],
+        "unknownSeverityRiskIds": [],
+        "unmitigatedSevereRiskIds": [],
+        "expectedLossWithinLimit": true,
+        "tailProbabilityWithinLimit": true,
+        "status": "passed"
+      },
+      "reviewStatus": "unreviewed",
+      "riskAccepted": false,
+      "professionalAcceptance": false
+    },
+    "evaluatedAt": "2026-01-02T12:00:00.000Z",
+    "register": {
+      "version": "0.1.0",
+      "currency": "USD",
+      "horizon": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      },
+      "entries": [
+        {
+          "riskRef": {
+            "id": "risk.a",
+            "revision": "r1"
+          },
+          "category": "geological",
+          "statement": "Synthetic risk.a",
+          "consequence": "Declared hypothetical downside; not a measured field event",
+          "severity": "medium",
+          "severityBasis": "Operator-assumed synthetic medium severity; no field calibration",
+          "evidenceState": "supported",
+          "evidenceRefs": [
+            {
+              "id": "evidence.seismicity",
+              "revision": "05f157204353cef6d8a7d54d8ed2c116f9fd0c7f9a87722ad29386892cc415f2"
+            }
+          ],
+          "conflicts": [],
+          "mitigation": {
+            "state": "proposed",
+            "ownerId": "owner.0",
+            "verificationRef": null
+          }
+        },
+        {
+          "riskRef": {
+            "id": "risk.b",
+            "revision": "r1"
+          },
+          "category": "economic",
+          "statement": "Synthetic risk.b",
+          "consequence": "Declared hypothetical downside; not a measured field event",
+          "severity": "medium",
+          "severityBasis": "Operator-assumed synthetic medium severity; no field calibration",
+          "evidenceState": "supported",
+          "evidenceRefs": [
+            {
+              "id": "specialist.1",
+              "revision": "r1"
+            }
+          ],
+          "conflicts": [],
+          "mitigation": {
+            "state": "proposed",
+            "ownerId": "owner.1",
+            "verificationRef": null
+          }
+        }
+      ]
+    },
+    "policy": {
+      "version": "0.1.0",
+      "currency": "USD",
+      "horizon": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      },
+      "policyRef": {
+        "id": "risk-policy.fixture",
+        "revision": "r1"
+      },
+      "requiredCategories": [
+        "geological",
+        "economic"
+      ],
+      "escalateSeverities": [
+        "high",
+        "critical"
+      ],
+      "maxUnmitigatedSevereRisks": 0,
+      "maxExpectedLoss": 2000000000000,
+      "maxTailProbability": 1,
+      "lossThreshold": 200
+    },
+    "model": {
+      "version": "0.1.0",
+      "currency": "USD",
+      "horizon": {
+        "start": "2026-01-01T00:00:00Z",
+        "end": "2027-01-01T00:00:00Z"
+      },
+      "modelRef": {
+        "id": "joint.fixture",
+        "revision": "r1"
+      },
+      "method": "complete-joint-scenarios-v1",
+      "totalWeight": 10,
+      "exhaustiveWithinDeclaredModel": true,
+      "dependenceBasis": "Operator-authored complete synthetic joint states; no independence inference",
+      "limitations": [
+        "Provisional hypothetical fixture; no field probability calibration or human risk acceptance"
+      ],
+      "states": [
+        {
+          "stateRef": {
+            "id": "none",
+            "revision": "r1"
+          },
+          "weight": 7,
+          "riskRefs": [],
+          "residualLoss": 0
+        },
+        {
+          "stateRef": {
+            "id": "a",
+            "revision": "r1"
+          },
+          "weight": 1,
+          "riskRefs": [
+            {
+              "id": "risk.a",
+              "revision": "r1"
+            }
+          ],
+          "residualLoss": 100
+        },
+        {
+          "stateRef": {
+            "id": "b",
+            "revision": "r1"
+          },
+          "weight": 1,
+          "riskRefs": [
+            {
+              "id": "risk.b",
+              "revision": "r1"
+            }
+          ],
+          "residualLoss": 200
+        },
+        {
+          "stateRef": {
+            "id": "ab",
+            "revision": "r1"
+          },
+          "weight": 1,
+          "riskRefs": [
+            {
+              "id": "risk.a",
+              "revision": "r1"
+            },
+            {
+              "id": "risk.b",
+              "revision": "r1"
+            }
+          ],
+          "residualLoss": 500
+        }
+      ]
+    },
+    "referenceName": "dependent"
   }
 }

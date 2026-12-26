@@ -82,6 +82,17 @@ Point each process at a file:
 | Economist | `ECONOMIST_CREDENTIAL_CONFIG_FILE` |
 | Econobot's notes and public data import | `ECONOBOT_CREDENTIAL_CONFIG_FILE` |
 | Economist's Econobot bearer token | `ECONOBOT_MCP_ACCESS_TOKEN_REF` (a reference; replaces `ECONOBOT_MCP_ACCESS_TOKEN_FILE`) |
+| Risk Analyst | `RISK_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Risk Analysis's public data import | `RISK_ANALYSIS_CREDENTIAL_CONFIG_FILE` |
+| Risk Analyst's Risk Analysis bearer token | `RISK_ANALYSIS_MCP_ACCESS_TOKEN_REF` (a reference; replaces `RISK_ANALYSIS_MCP_ACCESS_TOKEN_FILE`) |
+| Title Analyst | `TITLE_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Title's public data import | `TITLE_CREDENTIAL_CONFIG_FILE` |
+| Title Analyst's Title bearer token | `TITLE_MCP_ACCESS_TOKEN_REF` (a reference; replaces `TITLE_MCP_ACCESS_TOKEN_FILE`) |
+| Legal Analyst | `LEGAL_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Legal Analyst's Legal bearer token | `LEGAL_MCP_ACCESS_TOKEN_REF` (a reference; replaces `LEGAL_MCP_ACCESS_TOKEN_FILE`) |
+| Market Analyst | `MARKET_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Market's public data import | `MARKET_CREDENTIAL_CONFIG_FILE` |
+| Market Analyst's Market bearer token | `MARKET_MCP_ACCESS_TOKEN_REF` (a reference; replaces `MARKET_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |

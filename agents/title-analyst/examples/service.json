@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8094
+  },
+  "allowedHosts": [
+    "127.0.0.1:8094",
+    "localhost:8094"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/title-analyst",
+  "auditFile": "/absolute/private/title-analyst-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "title-analyst.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

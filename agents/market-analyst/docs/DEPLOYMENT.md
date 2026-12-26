@@ -8,12 +8,13 @@ The operator supplies a pinned model configuration, private credential reference
 MCP endpoint/token, task and source-authority integration, context storage,
 retention, and required event sink. Configure `MARKET_ANALYST_MODEL_CONFIG_FILE`
 and optional `MARKET_ANALYST_EVENT_CONFIG_FILE` for the root app. MCP settings are
-`MARKET_MCP_URL`, `MARKET_MCP_ACCESS_TOKEN_FILE`, and optional bounded
+`MARKET_MCP_URL`, `MARKET_MCP_ACCESS_TOKEN_FILE` (or a [reference](../README.md#manage-your-keys)), and optional bounded
 `MARKET_MCP_TIMEOUT_SECONDS` / `MARKET_MCP_REQUEST_TIMEOUT_SECONDS` (30/10 seconds
 by default, at most 120). Remote MCP requires HTTPS.
 
-Durable operation uses the trusted host's `MarketAnalystRuntime` integration;
-ordinary ADK chat does not configure that storage or authority for the operator.
+`python -m app.service` runs the employee as a [service](../README.md#talk-to-it), and the
+container starts it too. `MARKET_ANALYST_SERVICE_CONFIG_FILE` names the people, the tasks
+and the address. A host with its own identity service opens `MarketAnalystRuntime` instead.
 Mount only the employee's permitted context and credential files. The employee
 must not have the human review settings, qualification-policy write access or the
 backend's private review store.

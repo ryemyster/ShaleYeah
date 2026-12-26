@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "tasks": [
+    {
+      "assignment": {
+        "contractVersion": "0.1.0",
+        "kind": "task-assignment",
+        "id": "task-legal-analyst-1",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "assetId": "asset-demo-1",
+          "taskId": "task-legal-analyst-1",
+          "employeeId": "legal-analyst"
+        },
+        "outcome": "Prepare a source-cited memo of requirements, exceptions and open questions for counsel",
+        "requiredCapabilities": [
+          "legal.memo"
+        ],
+        "inputs": [],
+        "constraints": [
+          "No legal clearance, signature or filing"
+        ],
+        "status": "assigned",
+        "workProductRefs": [],
+        "reviewDecisionRefs": []
+      },
+      "people": [
+        "legal-analyst.jane"
+      ],
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "revoked": false,
+      "sources": {
+        "usagePolicies": [
+          {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        ],
+        "accessClassifications": [
+          "restricted"
+        ],
+        "retentionExpiresAt": "2030-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

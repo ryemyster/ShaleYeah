@@ -14,4 +14,5 @@ COPY --from=build /opt/reference/employee/.venv /opt/reference/employee/.venv
 ENV PATH="/opt/reference/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/reference
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import geowiz_backend_status; print(geowiz_backend_status())"]
+# Without the settings that the README lists, it says which are missing and stops.
+CMD ["python", "-I", "-m", "app.service"]

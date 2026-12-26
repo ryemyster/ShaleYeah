@@ -18,23 +18,10 @@ def fixture_module():
     return module
 
 
-def test_scripted_proposal_requires_current_inventory_and_calculation():
-    module = fixture_module()
-    with pytest.raises(ValueError, match="market_inputs_required"):
-        module.proposed_scenario([])
-    observed = json.loads((ROOT / "eval/fixtures/observed-scenario.json").read_text())
-    analyses = [
-        {
-            "mandate": observed["mandate"],
-            "series": observed["series"]["series"],
-            "scenarios": observed["assumptions"]["scenarios"],
-        },
-        {"market": observed["market"]},
-    ]
-    assert module.proposed_scenario(analyses) == observed["market"]["proposal"]
-    analyses[0]["series"] = []
-    with pytest.raises(ValueError, match="market_inputs_required"):
-        module.proposed_scenario(analyses)
+def test_the_scripted_model_writes_words_only_and_no_series_or_price():
+    written = fixture_module().written_proposal()
+    assert set(written) == {"title", "summary", "limitations"}
+    assert all(written.values())
 
 
 def test_scripted_final_response_requires_actual_successful_backend_work():

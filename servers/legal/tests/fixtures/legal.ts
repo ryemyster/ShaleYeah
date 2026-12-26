@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { LegalMemoService, type LegalSource } from "../../src/legal-service.js";
+import { LegalMemoService } from "../../src/legal-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-12T12:00:00Z");
@@ -21,7 +21,51 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
-export function legalFixture() {
+/** One regulation in the form that `import-regulations` writes. The text is synthetic. */
+export const REGULATIONS = {
+	version: "0.1.0",
+	documents: [
+		{
+			documentRef: { id: "cfr.43.9999.1-1", revision: "2025-10-01" },
+			title: "43 CFR 9999.1-1: Synthetic rule.",
+			sourceKind: "primary-law",
+			sourceUri: "https://example.invalid/cfr/9999.1-1.xml",
+			sections: [
+				{
+					sectionId: "9999.1-1",
+					text: "(a) A synthetic operator shall keep a synthetic record.",
+					jurisdictionIds: ["jurisdiction.elsewhere"],
+					territoryIds: ["territory.elsewhere"],
+					activityIds: ["activity.elsewhere"],
+					effectiveFrom: "2017-01-18",
+					effectiveUntilExclusive: null,
+					sourceStatus: "operator-reviewed",
+				},
+			],
+		},
+	],
+};
+
+type Proposed = { questionRef: { id: string } } & {
+	kind: string;
+	statement: string;
+	citations: { documentRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: no identities, no bytes and no hashes. */
+export function written({ title, issues }: { title: string; issues: Proposed[] }) {
+	return {
+		title,
+		issues: issues.map((item) => ({
+			questionId: item.questionRef.id,
+			kind: item.kind,
+			statement: item.statement,
+			citations: item.citations.map(({ documentRef, sectionId, quote }) => ({ documentRef, sectionId, quote })),
+		})),
+	};
+}
+
+export function legalFixture({ taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { matter, corpus, policy: scopePolicy, proposal, quotes } = structuredClone(frozen);
 	const texts = new Map<string, string>([
 		["matter", JSON.stringify(matter)],
@@ -35,9 +79,9 @@ export function legalFixture() {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare a source-cited requirement/exception memo for an enrolled human legal reviewer",
 		requiredCapabilities: ["legal.memo"],
 		inputs: [],
@@ -57,7 +101,7 @@ export function legalFixture() {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): LegalSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
@@ -66,7 +110,7 @@ export function legalFixture() {
 		const source = validateSourceContract({
 			contractVersion: "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
@@ -83,7 +127,7 @@ export function legalFixture() {
 			sourceKind: "operator-file",
 			retrievedAt: now.toISOString(),
 			format: "json",
-			parserRef: { id: "json", version: "1" },
+			parserRef: { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "US-MI",
 			units: [],
 			byteLength: bytes.byteLength,
@@ -127,6 +171,11 @@ export function legalFixture() {
 		quotes,
 		texts,
 		bind,
+		/** The operator also supplies a second file of documents, with federal regulations. */
+		addRegulations(value: unknown = REGULATIONS) {
+			texts.set("regulations", JSON.stringify(value));
+			bind();
+		},
 		fetched,
 		fetchSource,
 		revoke: (id = "evidence.corpus") => revoked.add(id),

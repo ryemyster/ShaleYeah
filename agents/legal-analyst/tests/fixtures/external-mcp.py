@@ -19,11 +19,11 @@ server = MCPServer("independent-legal-fixture")
 
 @server.tool(structured_output=True)
 def draft_legal_memo(
-    taskRef: dict[str, Any], proposal: dict[str, Any], revision: str, ctx: Context
+    taskRef: dict[str, Any], title: str, issues: list[dict[str, Any]], revision: str, ctx: Context
 ) -> dict[str, Any]:
     assert ctx.headers.get("authorization") == "Bearer " + token
     assert taskRef == {"id": "task.legal", "revision": "r1"}
-    assert proposal == settings["proposal"] and revision == "r1"
+    assert {"title": title, "issues": issues} == settings["written"] and revision == "r1"
     return {
         "success": True,
         "analysis": {

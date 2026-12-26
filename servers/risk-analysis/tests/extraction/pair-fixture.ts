@@ -14,12 +14,7 @@ try {
 	const binding = await loadRiskBinding(f.file);
 	try {
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(
-				ref,
-				{ id: "joint.fixture", revision: "r1" },
-				`${provider}-r1`,
-				binding.localPrincipal,
-			);
+			const draft = await binding.service.draft(ref, "joint.fixture", `${provider}-r1`, binding.localPrincipal);
 			const config = JSON.parse(JSON.stringify(f.config).replaceAll(f.root, "/run/operator"));
 			config.directory = `/run/operator/state-${provider}`;
 			config.auditFile = `${config.directory}/events.jsonl`;

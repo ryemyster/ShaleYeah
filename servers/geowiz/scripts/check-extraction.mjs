@@ -216,6 +216,7 @@ try {
 	])
 		await fs.copyFile(path.join(serverRoot, "tests/extraction", name), path.join(checksDirectory, name));
 	for (const name of [
+		"binding_fixture.py",
 		"provider-fetch.mjs",
 		"qualification_fixture.py",
 		"employee-records.json",

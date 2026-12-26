@@ -67,8 +67,8 @@ uv run --frozen python -c 'from app.agent import app, root_agent; print(app.name
 agents-cli info
 ```
 
-`info` must identify this package, not the repository root. The current eleven
-tests inspect project/tool/eval **shape**, not professional geological behavior.
+`info` must identify this package, not the repository root. The tests check the
+package, its tools, limits and records, not professional geological behavior.
 The manifest currently has deployment target `none` and in-memory sessions.
 
 Its eval cases live in
@@ -81,8 +81,8 @@ deterministic policy checks, model-based scores and human professional review
 distinct. Portable profiles/trusted metrics are delivered in [evaluations/](../evaluations/README.md);
 the Geologist adapter emits portable reports from native frozen traces. Its
 [source-linked fixture profile](../agents/geologist/tests/eval/performance_profile.json)
-uses runtime-observed boundaries and literal LAS measurements. Promotion gates
-remain #577; a file's presence does not prove the employee passes it.
+uses runtime-observed boundaries and literal LAS measurements. The
+[qualification gate](../evaluations/docs/qualification.md) decides what passes; a file's presence does not prove it.
 
 ## Check an MCP tool
 
@@ -140,7 +140,7 @@ pnpm sdlc status
 the documentation/research evidence checklist **before implementation**. Finish
 that outcome, delete displaced code, update affected docs/changelogs and verify
 the owning packages. Commit/push that branch and open one PR with base `develop`,
-`Fixes #<issue-number>` and `SDLC-Base: <active.baseSha>` from status.
+`Fixes #<issue-number>` and `SDLC-Base: <baseSha>` from status.
 
 After review and green PR checks, merge through GitHub. Wait for successful push
 checks on the exact merged develop commit and verify issue acceptance, then run:
@@ -149,8 +149,8 @@ checks on the exact merged develop commit and verify issue acceptance, then run:
 pnpm sdlc complete <merged-pr-number>
 ```
 
-Completion closes the issue, synchronizes develop and releases the slot. Only
-then start the next issue. An open PR is pending work. Main promotion is a
+Completion closes the issue, synchronizes develop and releases its slot. At most two
+issues are active at once. An open PR is pending work. Main promotion is a
 separate release after candidate qualification and named human MVP acceptance
 (#693/#694/#695); [PR #703](https://github.com/ryemyster/ShaleYeah/pull/703) monitors
 develop and is not permission to release.

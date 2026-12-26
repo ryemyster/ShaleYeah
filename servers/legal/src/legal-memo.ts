@@ -1,35 +1,22 @@
 /** Source-backed draft issues. Declared scope metadata is not a legal opinion or clearance. */
 import { createHash } from "node:crypto";
+import { exactRefSchema, quoteFields } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-export const legalRefSchema = z
-	.object({
-		id: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-		revision: z
-			.string()
-			.min(1)
-			.max(128)
-			.regex(/^[A-Za-z0-9_.:/-]+$/),
-	})
-	.strict();
-const identifier = legalRefSchema.shape.id;
+const identifier = exactRefSchema.shape.id;
 const description = z.string().min(1).max(2048);
 const date = z.iso.date();
-const provision = z.object({ documentRef: legalRefSchema, sectionId: identifier }).strict();
-export const legalMatterSchema = z
+const provision = z.object({ documentRef: exactRefSchema, sectionId: identifier }).strict();
+const legalMatterSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		matterRef: legalRefSchema,
+		matterRef: exactRefSchema,
 		jurisdictionId: identifier,
 		territoryId: identifier,
 		activityId: identifier,
 		asOfDate: date,
 		questions: z
-			.array(z.object({ questionRef: legalRefSchema, prompt: description }).strict())
+			.array(z.object({ questionRef: exactRefSchema, prompt: description }).strict())
 			.min(1)
 			.max(32),
 	})
@@ -41,7 +28,7 @@ export const legalCorpusSchema = z
 			.array(
 				z
 					.object({
-						documentRef: legalRefSchema,
+						documentRef: exactRefSchema,
 						title: description,
 						sourceKind: z.enum(["contract", "primary-law", "guidance", "counsel-note"]),
 						sourceUri: z.string().min(1).max(4096),
@@ -69,16 +56,16 @@ export const legalCorpusSchema = z
 			.max(64),
 	})
 	.strict();
-export const legalScopePolicySchema = z
+const legalScopePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: legalRefSchema,
+		policyRef: exactRefSchema,
 		questions: z
 			.array(
 				z
 					.object({
-						questionRef: legalRefSchema,
-						requiredDocumentRefs: z.array(legalRefSchema).min(1).max(16),
+						questionRef: exactRefSchema,
+						requiredDocumentRefs: z.array(exactRefSchema).min(1).max(16),
 					})
 					.strict(),
 			)
@@ -88,8 +75,8 @@ export const legalScopePolicySchema = z
 			.array(
 				z
 					.object({
-						conflictRef: legalRefSchema,
-						questionRef: legalRefSchema,
+						conflictRef: exactRefSchema,
+						questionRef: exactRefSchema,
 						provisions: z.array(provision).min(2).max(16),
 					})
 					.strict(),
@@ -97,7 +84,7 @@ export const legalScopePolicySchema = z
 			.max(64),
 	})
 	.strict();
-export const legalCitationSchema = provision
+const legalCitationSchema = provision
 	.extend({
 		startByte: z.number().int().min(0).max(512000),
 		endByte: z.number().int().min(1).max(512000),
@@ -105,7 +92,7 @@ export const legalCitationSchema = provision
 		sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	})
 	.strict();
-export const legalProposalSchema = z
+const legalProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: description,
@@ -113,8 +100,8 @@ export const legalProposalSchema = z
 			.array(
 				z
 					.object({
-						issueRef: legalRefSchema,
-						questionRef: legalRefSchema,
+						issueRef: exactRefSchema,
+						questionRef: exactRefSchema,
 						kind: z.enum(["requirement", "exception", "question", "conflict"]),
 						statement: description,
 						citations: z.array(legalCitationSchema).max(16),
@@ -124,11 +111,29 @@ export const legalProposalSchema = z
 			.max(128),
 	})
 	.strict();
+/** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
+ * a model never counts or copies them. */
+export const legalDraftSchema = z
+	.object({
+		title: description,
+		issues: z
+			.array(
+				z
+					.object({
+						questionId: identifier,
+						kind: z.enum(["requirement", "exception", "question", "conflict"]),
+						statement: description,
+						citations: z.array(provision.extend(quoteFields)).max(16),
+					})
+					.strict(),
+			)
+			.min(1)
+			.max(128),
+	})
+	.strict();
 export type LegalMatter = z.infer<typeof legalMatterSchema>;
 export type LegalCorpus = z.infer<typeof legalCorpusSchema>;
-export type LegalScopePolicy = z.infer<typeof legalScopePolicySchema>;
-export type LegalProposal = z.infer<typeof legalProposalSchema>;
-type Ref = z.infer<typeof legalRefSchema>;
+type Ref = z.infer<typeof exactRefSchema>;
 
 export class LegalMemoError extends Error {
 	constructor(public readonly code: string) {
@@ -152,6 +157,14 @@ function parsed<T>(schema: z.ZodType<T>, value: unknown, code: string): T {
 	} catch {
 		return deny(code);
 	}
+}
+
+const corpusFileSchema = z.object({ version: z.literal("0.1.0"), documents: z.array(z.unknown()) }).strict();
+/** Documents may come in several files, each with its own hash and date, such as contracts in one and regulations in
+ * another. For the memo they are one corpus. */
+export function joinCorpora(files: unknown[]) {
+	const [first, ...further] = files.map((file) => parsed(corpusFileSchema, file, "invalid_inputs"));
+	return { ...first, documents: [...first.documents, ...further.flatMap(({ documents }) => documents)] };
 }
 
 /** Verify finite, versioned source assertions; never infer a jurisdiction hierarchy or a missing date. */

@@ -1,21 +1,20 @@
-import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { PluggableSourceArtifact } from "@shaleyeah/contracts";
 import {
-	type ArtifactRef,
-	type PluggableSourceArtifact,
-	validateContract,
-	validateSourceContract,
-} from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+	draftedWork,
+	exactRefSchema,
+	reviewJson,
+	type SourceUse,
+	sameRef,
+	type TaskSourceOptions,
+	TaskSourceService,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 import { calculateForecast, forecastContextSchema, type NumericMetric, rateAt } from "./arps.js";
 import { periodBasisSchema, periodHistorySchema, ratesFromPeriods } from "./period-history.js";
-import { deny } from "./production-error.js";
+import { deny, ProductionForecastError } from "./production-error.js";
 import { generateTypeCurve } from "./type-curve.js";
 
-export const forecastRefSchema = z
-	.object({ id: z.string().min(1).max(128), revision: z.string().min(1).max(128) })
-	.strict();
 const label = z.string().min(1).max(2048);
 const identity = z
 	.string()
@@ -53,7 +52,7 @@ const productionHistorySchema = z
 			.array(
 				z
 					.object({
-						wellRef: forecastRefSchema,
+						wellRef: exactRefSchema,
 						evidenceKind: z.enum(["observed", "synthetic"]),
 						origin: z.iso.datetime(),
 						observations: z.array(observationSchema).min(1).max(1200),
@@ -67,7 +66,7 @@ const productionHistorySchema = z
 const operatingBasisSchema = z
 	.object({
 		...sourceBasis,
-		wells: z.array(forecastRefSchema).min(1).max(64),
+		wells: z.array(exactRefSchema).min(1).max(64),
 		operatingBasis: label,
 		/** Required for monthly volumes, and only for them. */
 		periodBasis: periodBasisSchema.optional(),
@@ -77,7 +76,7 @@ const operatingBasisSchema = z
 const forecastDefinitionSchema = z
 	.object({
 		id: identity,
-		revision: forecastRefSchema.shape.revision,
+		revision: exactRefSchema.shape.revision,
 		bFactor: z.number().finite().min(0).max(2),
 		horizon: forecastContextSchema.shape.horizon,
 		economicLimitRate: forecastContextSchema.shape.economicLimitRate,
@@ -105,37 +104,12 @@ function datedRates(
 	return ratesFromPeriods(reported, periodBasis ?? deny("period_basis_missing"));
 }
 
-const configurationSchema = z
-	.object({
-		task: z.unknown(),
-		authorityRevision: z.string().regex(/^[a-f0-9]{64}$/),
-		historySourceRef: forecastRefSchema,
-		basisSourceRef: forecastRefSchema,
-		assumptionsSourceRef: forecastRefSchema,
-	})
-	.strict();
-export interface ForecastSource {
-	bytes: Uint8Array;
-	artifact: PluggableSourceArtifact;
-}
-export interface ProductionForecastOptions {
-	/** Host-owned current task and grant revision. A model cannot supply authority. */
-	current: () => Promise<unknown>;
-	/** Installed connector enforces read/export rights on every source access. */
-	fetchSource: (
-		reference: { id: string; revision: string },
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) => Promise<ForecastSource>;
-	contentGuard: (text: string) => Promise<boolean>;
-	maxSourceAgeSeconds: number;
+/** The settings that name the production histories, the operating basis and the declared forecasts. */
+export const references = ["historySourceRef", "basisSourceRef", "assumptionsSourceRef"] as const;
+export interface ProductionForecastOptions extends TaskSourceOptions {
 	maxObservationAgeSeconds: number;
-	clock?: () => Date;
 }
 const same = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
-const sameRef = (a: { id: string; revision: string }, b: { id: string; revision: string }) =>
-	a.id === b.id && a.revision === b.revision;
 const available = (value: number): NumericMetric =>
 	Number.isFinite(value)
 		? { status: "available", value }
@@ -274,126 +248,56 @@ function judgeWell(
 	};
 }
 
-/** Normalized source mapping and observed diagnostics. Numerical fitting/integration stays in #712's kernel. */
-export class ProductionForecastService {
-	constructor(private readonly options: ProductionForecastOptions) {
-		const limits = [
-			[options.maxSourceAgeSeconds, 31_536_000],
-			[options.maxObservationAgeSeconds, MAX_OBSERVATION_AGE_SECONDS],
-		];
-		for (const [seconds, most] of limits)
-			if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > most) deny("configuration");
-		if ([options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function"))
-			deny("configuration");
-	}
-	private now() {
-		const now = (this.options.clock?.() ?? new Date()).getTime();
-		if (!Number.isFinite(now)) deny("configuration");
-		return now;
-	}
-	private fresh(date: string, maximum: number) {
-		const age = this.now() - Date.parse(date);
-		if (!Number.isFinite(age) || age < 0 || age > maximum * 1000) deny("stale_source");
-	}
-	private async configuration() {
-		// Keep an immutable comparison snapshot even if a host returns mutable records.
-		const config = configurationSchema.parse(structuredClone(await this.options.current()));
-		const task = validateContract(config.task);
-		if (task.kind !== "task-assignment" || ["completed", "cancelled", "failed"].includes(task.status))
-			deny("task_unavailable");
-		if (task.inputs.length !== 3 || new Set(task.inputs.map((item) => item.id)).size !== 3) deny("invalid_sources");
-		const refs = [config.historySourceRef, config.basisSourceRef, config.assumptionsSourceRef];
-		if (
-			new Set(refs.map((ref) => ref.id)).size !== 3 ||
-			refs.some((ref) => !task.inputs.some((item) => sameRef(item, ref)))
-		)
-			deny("source_binding_mismatch");
-		return { ...config, task };
-	}
-	private async assertCurrent(
-		config: Awaited<ReturnType<ProductionForecastService["configuration"]>>,
-		signal?: AbortSignal,
-	) {
-		if (!same(config, await this.configuration())) deny("revision_mismatch");
-		if (signal?.aborted) deny("cancelled");
-	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<ProductionForecastService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (who.customerId !== config.task.scope.customerId || who.employeeId !== config.task.scope.employeeId)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(fetched.artifact, {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
+type Packet = Awaited<ReturnType<ProductionForecastService["load"]>>;
+
+/** Turns the engineer's declared histories, basis and assumptions into forecasts. `arps.ts` does the arithmetic. */
+export class ProductionForecastService extends TaskSourceService<(typeof references)[number]> {
+	private readonly now: () => number;
+	private readonly maxObservationAgeSeconds: number;
+	constructor(options: ProductionForecastOptions) {
+		super(options, {
+			references,
+			formats: ["json"],
+			scopes: ["reservoir:read", "source:read"],
+			refuse: (code) => new ProductionForecastError(code),
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json" || !same(source.artifact, reference))
-			deny("source_binding_mismatch");
+		const { clock = () => new Date(), maxObservationAgeSeconds } = options;
 		if (
-			!(fetched.bytes instanceof Uint8Array) ||
-			fetched.bytes.byteLength > 8_000_000 ||
-			fetched.bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(fetched.bytes).digest("hex") !== source.evidence.hash.value
+			!Number.isSafeInteger(maxObservationAgeSeconds) ||
+			maxObservationAgeSeconds < 1 ||
+			maxObservationAgeSeconds > MAX_OBSERVATION_AGE_SECONDS
 		)
-			deny("source_binding_mismatch");
-		// Copy before awaiting host guards: the connector's buffer may be reused.
-		const bytes = Uint8Array.from(fetched.bytes),
-			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-		if (!(await this.options.contentGuard(text)) || !(await this.options.contentGuard(reviewJson(source))))
-			deny("unsafe_content");
-		this.fresh(source.evidence.asOf, this.options.maxSourceAgeSeconds);
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes, text };
+			deny("configuration");
+		this.now = () => clock().getTime();
+		this.maxObservationAgeSeconds = maxObservationAgeSeconds;
 	}
-	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
-		const ref = forecastRefSchema.parse(reference),
-			config = await this.configuration();
-		if (!sameRef(ref, config.task)) deny("revision_mismatch");
-		const snapshots: Awaited<ReturnType<ProductionForecastService["fetchBound"]>>[] = [];
-		let size = 0;
-		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
-			size += snapshot.bytes.byteLength;
-			if (size > 8_000_000) deny("source_limit");
-			snapshots.push(snapshot);
+	/** The last measurement of a well may be older than its file. */
+	private assertRecent({ wells }: History) {
+		for (const { observations } of wells) {
+			const age = this.now() - Date.parse(observations.at(-1)!.observedAt);
+			if (!(age >= 0 && age <= this.maxObservationAgeSeconds * 1000)) deny("stale_source");
 		}
-		const snapshot = (reference: { id: string; revision: string }) =>
-			snapshots.find((item) => sameRef(item.source.artifact, reference))!;
-		const reported = historySchema.parse(JSON.parse(snapshot(config.historySourceRef).text));
-		const basis = operatingBasisSchema.parse(JSON.parse(snapshot(config.basisSourceRef).text));
+	}
+	private async load(reference: unknown, who: SourcePrincipal, operation: SourceUse, signal?: AbortSignal) {
+		const packet = await this.sources.load(reference, who, operation, signal);
+		const { config } = packet;
+		const content = (name: (typeof references)[number]) => this.sources.json(this.sources.named(packet, name));
+		const reported = historySchema.parse(content("historySourceRef"));
+		const basis = operatingBasisSchema.parse(content("basisSourceRef"));
 		const { history, periods } = datedRates(reported, basis);
-		const assumptions = assumptionsSchema.parse(JSON.parse(snapshot(config.assumptionsSourceRef).text));
-		checkUnits(reported, snapshot(config.historySourceRef).source.units);
+		const { forecasts } = assumptionsSchema.parse(content("assumptionsSourceRef"));
+		checkUnits(reported, this.sources.named(packet, "historySourceRef").source.units);
 		checkSameBasis(history, basis);
-		if (new Set(assumptions.forecasts.map((forecast) => forecast.id)).size !== assumptions.forecasts.length)
-			deny("duplicate_forecast");
-		for (const well of history.wells) {
-			checkObservationTimes(well, history.timeBasis.daysPerUnit, this.now());
-			this.fresh(well.observations.at(-1)!.observedAt, this.options.maxObservationAgeSeconds);
-		}
-		for (const forecast of assumptions.forecasts) {
+		if (new Set(forecasts.map(({ id }) => id)).size !== forecasts.length) deny("duplicate_forecast");
+		for (const well of history.wells) checkObservationTimes(well, history.timeBasis.daysPerUnit, this.now());
+		this.assertRecent(history);
+		for (const forecast of forecasts) {
 			forecastContextSchema.parse(this.context(config, history, forecast));
 			checkHorizon(forecast, history);
 		}
-		if (!(await this.options.contentGuard(reviewJson(config)))) deny("unsafe_content");
-		await this.assertCurrent(config, signal);
-		return { config, snapshots, history, periods, basis, assumptions };
+		return { ...packet, history, periods, basis, definitions: forecasts };
 	}
-	private context(
-		config: Awaited<ReturnType<ProductionForecastService["configuration"]>>,
-		history: History,
-		definition: Definition,
-	): ForecastContext {
+	private context(config: Packet["config"], history: History, definition: Definition): ForecastContext {
 		return {
 			contractVersion: "0.1.0",
 			product: history.product,
@@ -406,7 +310,7 @@ export class ProductionForecastService {
 			assumptionRefs: [config.basisSourceRef, config.assumptionsSourceRef],
 		};
 	}
-	private calculateBound(packet: Awaited<ReturnType<ProductionForecastService["load"]>>, definition: Definition) {
+	private calculateBound(packet: Packet, definition: Definition) {
 		const context = this.context(packet.config, packet.history, definition);
 		const modeled = generateTypeCurve({
 			...context,
@@ -448,34 +352,23 @@ export class ProductionForecastService {
 			authorizesReserves: false,
 		};
 	}
-	private selected(packet: Awaited<ReturnType<ProductionForecastService["load"]>>, ids: unknown) {
+	private selected(packet: Packet, ids: unknown) {
 		const parsed = z.array(identity).min(1).max(100).parse(ids);
 		if (new Set(parsed).size !== parsed.length) deny("duplicate_forecast");
 		return parsed.map((id) => {
-			const definition = packet.assumptions.forecasts.find((definition) => definition.id === id);
+			const definition = packet.definitions.find((definition) => definition.id === id);
 			if (!definition) deny("forecast_missing");
 			return this.calculateBound(packet, definition);
 		});
 	}
-	private publicPacket(packet: Awaited<ReturnType<ProductionForecastService["load"]>>) {
-		return {
-			taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
-			sourceArtifacts: packet.snapshots.map((snapshot) => snapshot.source),
-			...(packet.periods ? { periods: packet.periods } : {}),
-		};
+	/** What every result says about where it comes from, and the months that gave no rate. */
+	private origin(packet: Packet) {
+		return { ...this.sources.provenance(packet), ...(packet.periods ? { periods: packet.periods } : {}) };
 	}
-	private async deliver<T>(
-		packet: Awaited<ReturnType<ProductionForecastService["load"]>>,
-		result: T,
-		signal?: AbortSignal,
-	): Promise<T> {
-		if (!(await this.options.contentGuard(reviewJson(result)))) deny("unsafe_content");
-		await this.assertCurrent(packet.config, signal);
-		for (const snapshot of packet.snapshots)
-			this.fresh(snapshot.source.evidence.asOf, this.options.maxSourceAgeSeconds);
-		for (const well of packet.history.wells)
-			this.fresh(well.observations.at(-1)!.observedAt, this.options.maxObservationAgeSeconds);
-		return result;
+	private async deliver<T>(packet: Packet, result: T, signal?: AbortSignal): Promise<T> {
+		const checked = await this.sources.deliver(packet, result, signal);
+		this.assertRecent(packet.history);
+		return checked;
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
@@ -484,7 +377,7 @@ export class ProductionForecastService {
 		return this.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.origin(packet),
 				history: {
 					...history,
 					wells: wells.map(({ observations, ...well }) => ({
@@ -495,7 +388,7 @@ export class ProductionForecastService {
 					})),
 				},
 				basis: { ...basis, limitationCount: limitations.length },
-				forecasts: packet.assumptions.forecasts.map(({ forecastTimes, ...definition }) => ({
+				forecasts: packet.definitions.map(({ forecastTimes, ...definition }) => ({
 					...definition,
 					forecastPointCount: forecastTimes.length,
 				})),
@@ -506,13 +399,13 @@ export class ProductionForecastService {
 		);
 	}
 	async calculate(reference: unknown, selected: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const ref = forecastRefSchema.parse(selected),
+		const ref = exactRefSchema.parse(selected),
 			packet = await this.load(reference, who, "read", signal);
-		const definition = packet.assumptions.forecasts.find((item) => sameRef(item, ref));
+		const definition = packet.definitions.find((item) => sameRef(item, ref));
 		if (!definition) deny("revision_mismatch");
 		return this.deliver(
 			packet,
-			{ ...this.publicPacket(packet), calculation: this.calculateBound(packet, definition) },
+			{ ...this.origin(packet), calculation: this.calculateBound(packet, definition) },
 			signal,
 		);
 	}
@@ -521,7 +414,7 @@ export class ProductionForecastService {
 		return this.deliver(
 			packet,
 			{
-				...this.publicPacket(packet),
+				...this.origin(packet),
 				forecasts: this.selected(packet, ids),
 				reviewStatus: "unreviewed",
 				authorizesReserves: false,
@@ -530,7 +423,7 @@ export class ProductionForecastService {
 		);
 	}
 	async draft(reference: unknown, ids: unknown, revision: string, who: SourcePrincipal, signal?: AbortSignal) {
-		forecastRefSchema.shape.revision.parse(revision);
+		exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal),
 			forecasts = this.selected(packet, ids);
 		const evidenceIds = packet.snapshots.map((item) => item.source.evidence.id);
@@ -546,19 +439,10 @@ export class ProductionForecastService {
 				message: `Forecast ${item.reference.id} failed configured history/validation requirements`,
 				references: [item.reference],
 			}));
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.reservoir.${identity}`,
-				revision,
-				uri: `urn:shaleyeah:reservoir:${identity}:${encodeURIComponent(revision)}`,
-			},
-			status: blockers.length ? "blocked" : "ready_for_review",
-			inputs: packet.config.task.inputs,
+		const work = draftedWork({
+			subject: "reservoir",
+			task: packet.config.task,
+			revision,
 			evidence: packet.snapshots.map((item) => item.source.evidence),
 			findings: forecasts.map((item) => {
 				const metric = item.modeled.cumulativeProduction;
@@ -585,12 +469,10 @@ export class ProductionForecastService {
 			uncertainty:
 				"Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority.",
 			blockers,
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
 		const forecast = {
 			version: "0.1.0",
-			taskRef: this.publicPacket(packet).taskRef,
+			taskRef: this.sources.provenance(packet).taskRef,
 			forecastIds: forecasts.map((item) => item.reference.id),
 			forecasts,
 			basis: packet.basis,
@@ -598,50 +480,6 @@ export class ProductionForecastService {
 			reviewStatus: "unreviewed",
 			authorizesReserves: false,
 		};
-		return this.deliver(packet, { ...this.publicPacket(packet), work, forecast }, signal);
-	}
-	private async source(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		const ref = forecastRefSchema.parse(reference),
-			config = await this.configuration();
-		const input = config.task.inputs.find((item) => sameRef(item, ref));
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
-		await this.assertCurrent(config, signal);
-		this.fresh(snapshot.source.evidence.asOf, this.options.maxSourceAgeSeconds);
-		return snapshot;
-	}
-	async readSource(reference: unknown, who: SourcePrincipal, offset = 0, maxChars = 16000, signal?: AbortSignal) {
-		if (
-			!Number.isSafeInteger(offset) ||
-			offset < 0 ||
-			!Number.isSafeInteger(maxChars) ||
-			maxChars < 1 ||
-			maxChars > 32000
-		)
-			deny("invalid_pagination");
-		const snapshot = await this.source(reference, "read", who, signal);
-		return {
-			sourceArtifact: snapshot.source,
-			text: snapshot.text.slice(offset, offset + maxChars),
-			offset,
-			nextOffset: offset + maxChars < snapshot.text.length ? offset + maxChars : null,
-		};
-	}
-	async sourceMetadata(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		return { sourceArtifact: (await this.source(reference, operation, who, signal)).source, operation };
-	}
-	async reviewSource(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		const config = await this.configuration(),
-			input = config.task.inputs.find((item) => item.id === id);
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.source({ id: input.id, revision: input.revision }, "export", who, signal);
-		return {
-			artifact: {
-				artifact: snapshot.source.artifact,
-				evidence: snapshot.source.evidence,
-				retrievedAt: snapshot.source.retrievedAt,
-			},
-			bytes: snapshot.bytes,
-		};
+		return this.deliver(packet, { ...this.origin(packet), work, forecast }, signal);
 	}
 }

@@ -27,7 +27,7 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
                                     for name in (
                                         "read_title_inputs",
                                         "read_title_source",
-                                        "cite_title_instrument",
+                                        "read_title_instrument",
                                         "draft_title_packet",
                                         "prepare_title_review",
                                     )

@@ -242,3 +242,24 @@ def test_tool_boundary_uses_actual_native_events_instead_of_claims_in_the_respon
         ]
     }
     assert metric.evaluate(trace, runtime, parameters) is True
+
+
+def with_regulations(trace, runtime):
+    """Adds a second file of documents to the work and its sources."""
+    law = copy.deepcopy(runtime["sourceArtifacts"][0])
+    law["artifact"]["id"] = law["evidence"]["id"] = "evidence.regulations"
+    runtime["sourceArtifacts"].append(law)
+    for work in (trace["workProduct"], runtime["observations"]["legal_work"]):
+        work["inputs"].append(copy.deepcopy(law["artifact"]))
+        work["evidence"].append(copy.deepcopy(law["evidence"]))
+    return trace, runtime
+
+
+def test_a_further_file_of_documents_must_match_the_work_like_the_other_three():
+    assert check("source_faithfulness", *with_regulations(*example())) is True
+    trace, runtime = with_regulations(*example())
+    trace["workProduct"]["evidence"].pop()
+    assert check("source_faithfulness", trace, runtime) is False
+    trace, runtime = with_regulations(*example())
+    runtime["sourceArtifacts"][3]["format"] = "csv"
+    assert check("source_faithfulness", trace, runtime) is False

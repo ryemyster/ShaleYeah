@@ -6,6 +6,120 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Documents of the Market Analyst match its code (#1122):** the role's pages and the shared ones describe its service, skills, published prices, memory and policies.
+
+- **Market Analyst cleaned up (#1085):** its own copies of the package, container and evaluation scripts are gone, with a second copy of a source record and settings that did nothing. A checklist for the first real use is written.
+
+- **Approval policies for the Market Analyst (#912):** the owner can let routine private packets be recorded without a person, with limits, a daily maximum, a stop switch and an undo. Off by default. A price deck, a trade, a contract and a bid always need a person.
+
+- **The Market Analyst learns from corrections (#911):** the same correction on two tasks becomes a proposed lesson. The commercial owner approves, changes or withdraws it. A lesson never gives authority and never holds a price.
+
+- **Scorecards for the Market Analyst (#910):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
+
+- **The Market Analyst remembers (#909):** packets that the commercial owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.
+
+- **The Market Analyst answers in plain language (#908):** its procedures are skills that load when a question needs one. It keeps a benchmark, a published average and your own price apart, and never predicts one.
+
+- **Your own tools for the Market Analyst (#1002):** attach an MCP server that you already run, such as your sales contracts. Its tools can only read, and never supply a price or a scenario.
+
+- **Talk to the Market Analyst (#907):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
+- **Market Analyst on your own model (#906):** it runs on any qualified model of seven families, with keys from a secret manager. It writes a title, a summary and limitations; the `market` server calculates every price. **Breaking for other clients of Market:** two review tools have the names that all servers use, and a draft takes words only.
+
+- **The Market Analyst reads published prices (#905):** a command imports EIA's benchmark prices, what producers of a state were paid on average, and heat contents for gas. **Breaking:** `analyze_market_conditions` and `competitive_analysis` are gone, and with them the last key that was read from the environment (`EIA_API_KEY`).
+
+- **The Market Analyst starts its milestone (#904):** Market reads the sources of a task through the shared connector runtime, like the finished servers, and is tested end to end with every change. **Breaking for operators of Market:** the private binding has version `0.2.0`.
+
+- **The agent guide has every step (#1195):** quality, clean-up and documents come between the approval policies and the trial.
+
+- **The six finished agents share one structure (#1197):** the Geologist, Reservoir Engineer, Economist, Risk Analyst, Title Analyst and Legal Analyst, with their servers, read sources, take work to review, start and offer tools with the same shared code. About 2,500 lines of copies are gone. The Title Analyst has a container now, like the others. **Breaking for operators of Geowiz, Curve-smith and Econobot:** a review policy has to name all three checks in `requiredGates`.
+
+- **A reply that a model broke off is no longer shown as an answer (#1197):** a reply that reached its length limit looked complete, on every model. The turn now fails with `reply_incomplete`.
+
+- **The Geologist catches up with the later agents (#1166):** it submits a finding in its own words, and Geowiz writes the evidence, the measurements and the gaps. Before, the model had to copy a whole packet, including evaluation results. Geowiz now has one private configuration file instead of three. A log that is complete enough can pass a quality check; an accuracy limit that no log could meet had failed every one. The container starts the service. **Breaking for operators of Geowiz:** see [how to move your configuration](servers/geowiz/docs/DATA_SOURCES.md#prepare-the-operator-configuration).
+
+- **Scorecards find the version behind a decision (#1166):** when an agent submitted its server's own draft, the review did not name the skill that was used, and its decision could not be matched to a model and skill version. This affected every agent that submits by reference.
+
+- **Documents of the Legal Analyst match its code (#1121):** the role's pages and the shared ones describe its service, skills, regulations, memory and policies. The release plan has a section for milestone 13.
+
+- **Legal Analyst cleaned up (#1084):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
+- **Documents of the Title Analyst match its code (#1120):** the role's pages and the shared ones describe its service, skills, published owners, memory and policies. The release plan has a section for milestone 12.
+
+- **Approval policies for legal memos (#902):** the owner can let a policy approve routine private memos of the Legal Analyst, with a daily maximum and a stop switch. It is off by default. A memo that asks the reviewer something always waits for a person. Legal clearance, signing, filing, waiving, settling and approving a contract always stay with people.
+
+- **The Legal Analyst learns from corrections (#901):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the legal reviewer approves it, and it can never give authority.
+
+- **Scorecards for the Legal Analyst (#900):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
+
+- **Title Analyst cleaned up (#1083):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
+- **Approval policies for title packets (#892):** the owner can let a policy approve routine private packets of the Title Analyst, with a daily maximum and a stop switch. It is off by default. A packet that asks the reviewer something always waits for a person. Clearing a title, a legal opinion, filing, transferring and accepting a lease always stay with people.
+
+- **The Title Analyst learns from corrections (#891):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the title reviewer approves it, and it can never give authority.
+
+- **Scorecards for the Title Analyst (#890):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
+
+- **The Legal Analyst remembers (#899):** memos that the legal reviewer approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the reviewer forgets them. It is off until you set it up.
+
+- **The Title Analyst remembers (#889):** packets that the title reviewer approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the reviewer forgets them. It is off until you set it up.
+
+- **The Legal Analyst answers in plain language (#898):** its procedures are skills that load when a question needs one. It quotes exact words, and never answers from what a model remembers of the law.
+
+- **Your own tools for the Legal Analyst (#1001):** attach an MCP server that you already run, such as your list of matters. Its tools can only read, and never supply a source to cite or an effective date.
+
+- **Talk to the Legal Analyst (#897):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
+- **The Title Analyst answers in plain language (#888):** its procedures are skills that load when a question needs one. Shares stay exact fractions, and a public record never becomes one.
+
+- **Your own tools for the Title Analyst (#1000):** attach an MCP server that you already run, such as a recording index. Its tools can only read, and never supply an instrument, a share or a party.
+
+- **Legal Analyst on your own model (#896):** it runs on any qualified model of seven families, with keys from a secret manager. It writes statements and quoted words; the `legal` server finds each quote and computes everything else.
+
+- **Talk to the Title Analyst (#887):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
+- **Title Analyst on your own model (#886):** it runs on any qualified model of seven families, with keys from a secret manager. It writes statements and quoted words; the `title` server finds each quote and computes everything else.
+
+- **Federal regulations for the Legal Analyst (#895):** a command fetches sections of the Code of Federal Regulations live, word for word from the official edition, with the dates on which they changed. A section supports a requirement only after somebody has checked that it applies.
+
+- **Public ownership records for the Title Analyst (#885):** a command fetches an agency's list of owners live, for example of an offshore lease from the Bureau of Ocean Energy Management. It is shown next to the instruments, and never changes a share or clears a title.
+
+- **Two issues at once (#1149):** two issues, each with its own worktree and pull request, can be in progress together. `pnpm sdlc sync` brings the second one up to date after the first one merges, and CI tests it again.
+
+- **Legal Analyst reads sources the shared way (#894):** the `legal` server has no source reading of its own left, and changes to this role are now also tested end to end.
+
+- **Title Analyst reads sources the shared way (#884):** the `title` server has no source reading of its own left, and changes to this role are now also tested end to end.
+
+- **Documents of the Risk Analyst match its code (#1119):** the role's pages and the shared ones describe its service, skills, past events, memory and policies. The release plan has a section for milestone 11.
+
+- **Risk Analyst cleaned up (#1082):** unused exports, a second copy of a source record and a script that measured nothing are gone. A checklist for the first real use is written.
+
+- **Approval policies for risk appraisals (#882):** the owner can let a policy approve routine private appraisals of the Risk Analyst, with limits, a daily maximum and a stop switch. It is off by default. Accepting a risk and changing the risk policy always stay with people.
+
+- **The Risk Analyst learns from corrections (#881):** the same correction on two tasks becomes a proposed lesson, in the reviewer's own words. It counts only after the risk owner approves it, and it can never give authority.
+
+- **Scorecards for the Risk Analyst (#880):** approvals, rework, review time and cost of real decisions, for each model and skill version. Too few decisions never count as a pass.
+
+- **The Risk Analyst remembers (#879):** appraisals that the risk owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.
+
+- **The Risk Analyst answers in plain language (#878):** its procedures are skills that load when a question needs one. A comparison holds the differences, so that a model does not calculate them.
+
+- **Your own tools for the Risk Analyst (#999):** attach an MCP server that you already run, such as an incident log. Its tools can only read, and never supply a probability, loss or limit.
+
+- **Talk to the Risk Analyst (#877):** it runs as its own service for chat clients and applications, keeps the conversation across a restart and shows review requests. It cannot approve or save.
+
+- **Risk Analyst on your own model (#876):** it runs on any qualified model of seven families, with keys from a secret manager, and submits its work by naming it instead of copying it.
+
+- **Real past events for the Risk Analyst (#875):** a command fetches a published table live, for example the earthquakes near an asset from the US Geological Survey. A risk can name it as evidence. It never becomes a probability.
+
+- **Risk Analyst reads sources the shared way (#874):** `risk-analysis` has no source reading of its own left, and changes to this role are now also tested end to end. Three servers open their private configuration with one shared function.
+
+- **Econobot's architecture page is complete (#1118):** it describes the files that came with published prices and royalties.
+
+- **Curve-smith's architecture page is complete (#1117):** it describes the files that came with published production.
+
+- **Documents match the code again (#1116):** the README, the pages about shared code and those of the Geologist and Geowiz no longer describe removed code, old versions or finished work as open.
+
 - **Economist cleaned up (#1081):** a tool that did nothing, unused exports, a second copy of each source record and notes from October are gone.
 
 - **Approval policies for scenarios (#872):** the owner can let a policy approve routine private scenarios of the Economist, with limits, a daily maximum and a stop switch. It is off by default. Capital, offers and bids always stay with people.
@@ -162,6 +276,7 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   evidence, context and review contracts; role charters; separate BYO model-key
   and external-agent requirements; ordered issue-to-develop delivery commands
   and Git guards. (#567, #568, #571–#573, #664, #665, #675, #696, #698)
+
 - **Configurable evaluations:** versioned profiles and frozen datasets, independent
   financial checks, observed QA results, and required reference qualification.
   Technical fixture results and professional acceptance are recorded separately.
@@ -236,6 +351,7 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   the monorepo, ADK/Python agent authoring, and package-local setup, source/wheel/
   archive exports and container verification. Orchestration remains optional.
   (#385, #498, #527–#543, #578, #597, #674, #679)
+
 - **Reviewed employee workflows:** Geologist, Reporter, QA, Economist and Reservoir Engineer now have
   source-bound private context, configurable scorecards, human review and
   restart/resume paths. Displaced TypeScript agent paths were removed for these
@@ -243,10 +359,12 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   finite forecasts, independent synthetic numerical checks and qualified human
   private-save review. Required CI includes its native, package and container
   journeys. (#541, #542, #669, #671–#674, #680, #681)
+
 - **MCP interoperability and trust:** stateless MCP 2026-07-28 clients, explicit
   identities/scopes, schema and error validation, bounded discovery/preflight retries,
   cancellation, current source grants and redacted correlated events.
   (#574, #668, #670, #677–#679, #722)
+
 - **Contributor and CI workflow:** package-local verification, isolated reference
   checks, required native trace grading, affected-unit PR qualification, early
   workspace feedback and full merge/manual checks with serialized workspace
@@ -260,15 +378,18 @@ MVP acceptance work are tracked in the [delivery plan](docs/mvp-release-plan.md)
   for Legal's small current-configuration files. Native qualification reports
   safe phase, elapsed/deadline and actual request counts for bounded failures.
   Existing source checks, evaluation labels and approval gates remain in force. (#788)
+
 - **Employee context:** shared dependencies are checked once per authorization
   phase, with fresh checks across delivery boundaries. Exports validate captured
   task/checkpoint/record metadata after the final authority await and reject
   expired, changed, corrupt or rebound content. (#755, #757)
+
 - **Source and numerical fidelity:** replace geological guesses, invented
   confidence, estimated QA passes, fabricated economic results and type-curve
   percentiles with observations, unavailable states and independently checked
   calculations.
   (#671, #710–#712, #716)
+
 - **SDK and runtime safety:** bounded fenced-JSON parsing, explicit protocol/tool
   failures, current checkpoint lineage and removal of the anonymous job poller.
   (#571, #677, #680, #722)

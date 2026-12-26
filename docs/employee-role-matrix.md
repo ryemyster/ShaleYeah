@@ -59,7 +59,7 @@ Versioned capability IDs will be published in #568.
 | Economist | [economist](../agents/economist/README.md) | [econobot](../servers/econobot/src/index.ts): explicit cash-flow calculation, source-linked scenarios and exact private human review | #680 |
 | Risk Analyst | [risk-analyst](../agents/risk-analyst/README.md) | [risk-analysis](../servers/risk-analysis/src/index.ts): source-bound joint-scenario appraisal and exact human review | #682 |
 | Legal Analyst | [legal-analyst](../agents/legal-analyst/README.md) | [legal](../servers/legal/src/index.ts): exact source/citation/applicability/coverage and qualified human private-memo review | #683 |
-| Market Analyst | [market-analyst](../agents/market-analyst/README.md) | [market](../servers/market/src/index.ts): `analyze_market_conditions`, `competitive_analysis` | #684 |
+| Market Analyst | [market-analyst](../agents/market-analyst/README.md) | [market](../servers/market/src/index.ts): `calculate_market_scenarios`, `draft_market_scenario` | #684 |
 | Title Analyst | [title-analyst](../agents/title-analyst/README.md) | [title](../servers/title/src/index.ts): `examine_ownership`, `analyze_lease`, `check_burdens`, `trace_chain_of_title` | #685 |
 | Drilling Engineer | [drilling-engineer](../agents/drilling-engineer/README.md) | [drilling](../servers/drilling/src/index.ts): `design_drilling_program`, `estimate_well_costs`, `assess_drilling_risks` | #686 |
 | Development Planner | [development-planner](../agents/development-planner/README.md) | [development](../servers/development/src/index.ts): `create_development_plan`, `estimate_project_timeline`, `monitor_development_progress` | #687 |
@@ -110,7 +110,7 @@ are separate composition choices governed by #568, #572 and #573.
 - **Own context:** Well/formation identifiers, curve dictionary, depth corrections, coordinate reference system, raw-versus-corrected revisions, interpretation rationale and reviewer decisions. Do not mix an offset's assumptions into the subject well without labeling them.
 - **Sources and hooks:** Operator LAS files and metadata first, and [public maps, tables and feeds](../servers/geowiz/docs/FORMATS.md#public-sources); [S01](#s01-open-well-log-parsers), optional [S02](#s02-volve-study-data) and [S10](#s10-proprietary-geoscience). Energistics formats [S08](#s08-energistics-interchange) are optional version-specific inputs. The three deeper candidates below define the file, study-data and internal-system paths.
 - **Configurable evaluation:** Unit/null fidelity, well/interval matching, source-supported assertions, missing-data disclosure, reviewer agreement and required-tool behavior. Deterministic parser checks complement a geologist's rubric; factual accuracy cannot be replaced by confident prose.
-- **Policy approval:** Saving a private finding may be approved by an [owner's policy](../servers/geowiz/docs/AUTONOMY.md) (#831). The Reservoir Engineer's (#862) and the Economist's (#872) may as well. Every other role's save still needs a person until its own issue declares it.
+- **Policy approval:** Saving a private finding may be approved by an [owner's policy](../servers/geowiz/docs/AUTONOMY.md) (#831). The Reservoir Engineer's (#862), the Economist's (#872), the Risk Analyst's (#882), the Title Analyst's (#892), the Legal Analyst's (#902) and the Market Analyst's (#912) may as well. Every other role's save still needs a person until its own issue declares it.
 - **Human decisions:** Approve source corrections, geological assumptions, interpretation and any promotion to reusable knowledge. Design, reserves and capital approvals remain with their owners. A correction creates a new revision and invalidates approval of the old one.
 - **Unresolved validation:** Geologist/petrophysicist supplies labeled intervals, acceptable interpretations, curve/unit tolerances and permitted examples. Seismic scope and cross-basin applicability require separate evidence. Owner #671–#674.
 
@@ -152,9 +152,10 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Asset/task scope, versioned specialist evidence, declared distributions/ranges or qualitative uncertainty, material exposure and risk policy. **Optional:** Operator incidents, cost overruns, environmental liabilities and permitted analog outcomes.
 - **Output and handoffs:** Evidence-linked risk register, scenario results, mitigation owners and unresolved dependencies to Investment Chair and Development; challenges back to the originating specialist.
 - **Own context:** Register revisions, scenario/distribution provenance, correlation assumptions, random seed when sampling, mitigation status and approved risk limits.
-- **Sources and hooks:** #682 accepts normalized register/policy/joint-state JSON exports and a controlled public/internal snapshot seam. Upstream CSV/vendor records require authorized normalization; direct vendor mappings are not qualified. Optional Volve study records [S02](#s02-volve-study-data) are not a calibrated universal probability model.
+- **Sources and hooks:** #682 accepts normalized register/policy/joint-state JSON exports, read through the shared connector runtime (#874), and tables of past events, such as [USGS earthquakes](public-data.md#hazards-and-incidents), as evidence for the register (#875). Upstream CSV/vendor records require authorized normalization; direct vendor mappings are not qualified. Optional Volve study records [S02](#s02-volve-study-data) are not a calibrated universal probability model.
 - **Configurable evaluation:** Exact joint-state reproducibility, independent weighted moments/quantiles/dependence, severe-risk and source coverage, mitigation traceability and no unapproved acceptance. The initial deterministic method needs no seed; future sampling requires its own qualification.
 - **Human decisions:** Risk owner sets acceptance limits and approves residual risk/waivers. The agent cannot relax policy or treat independent-looking samples as proof that uncertainties are independent.
+- **Policy approval:** Recording a private appraisal may be approved by an [owner's policy](../servers/risk-analysis/docs/AUTONOMY.md) (#882), off by default. Accepting a residual risk, changing the risk policy, certifying compliance and committing capital always need a person.
 - **Unresolved validation:** Risk professional calibrates scenarios, severity and correlations using representative operator evidence; financial/professional correctness needs expert review. Owner #682.
 
 ### Legal Analyst
@@ -163,9 +164,10 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Jurisdiction, asset/activity, relevant dates, specific question and source documents. **Optional:** Counsel-approved interpretations, regulator correspondence and contract history.
 - **Output and handoffs:** Requirement/exception matrix, document citations, unanswered legal questions and remediation options to Title, Infrastructure, Development and Investment Chair.
 - **Own context:** Jurisdiction/effective-date map, document versions, clause references, access restrictions and counsel-reviewed guidance. Privileged material remains scoped; summaries inherit its restrictions.
-- **Sources and hooks:** Customer PDFs/text via a controlled file hook; regulator pages and permitted document downloads. FERC [S06](#s06-ferc-regulatory-and-market-context) and EPA [S07](#s07-epa-injection-context) illustrate source families, not universal rules for every asset.
+- **Sources and hooks:** Normalized matter, corpus and checklist JSON exports, read through the shared connector runtime (#894), and sections of the Code of Federal Regulations (#895). Later: customer PDFs/text; regulator pages and permitted document downloads. FERC [S06](#s06-ferc-regulatory-and-market-context) and EPA [S07](#s07-epa-injection-context) illustrate source families, not universal rules for every asset.
 - **Configurable evaluation:** Citation location, jurisdiction/effective-date correctness, issue/exception coverage, contradiction retention and appropriate deferral. Retrieval is deterministic where possible; counsel judges legal interpretation.
 - **Human decisions:** Counsel provides legal advice, clearance and filing/signature authority. The agent requests review when applicability or source authority is uncertain.
+- **Policy approval:** Recording a private memo may be approved by an [owner's policy](../servers/legal/docs/AUTONOMY.md) (#902), off by default. One that asks the reviewer something always waits for a person. Legal clearance, signing, filing, waiving, settling and approving a contract always need a person.
 - **Unresolved validation:** Counsel selects jurisdictions, approved sources, privilege handling and labeled contract/regulatory cases. Owner #683.
 
 ### Market Analyst
@@ -174,9 +176,10 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Commodity/region, period/as-of date, requested decision and sourced price/market series. **Optional:** Customer realized prices, transport differentials, contracts and licensed forward curves.
 - **Output and handoffs:** Dated market outlook, series transformations, differential/constraint assumptions and scenarios to Economist, Risk and Investment Chair; research requests to Research Analyst.
 - **Own context:** Series IDs, update frequency, vintages, price basis, location, conversions, prior forecasts and approved scenario changes.
-- **Sources and hooks:** EIA JSON [S03](#s03-eia-public-energy-series), FERC's source inventory [S06](#s06-ferc-regulatory-and-market-context), and permitted internal or licensed feed exports. A public aggregate or source inventory does not supply a free forward curve.
+- **Sources and hooks:** Mandate, price series and assumptions as JSON exports, read through the shared connector runtime (#904), and EIA prices and heat contents [S03](#s03-eia-public-energy-series) through an import (#905). Later: FERC's source inventory [S06](#s06-ferc-regulatory-and-market-context), and permitted internal or licensed feed exports. A public aggregate or source inventory does not supply a free forward curve.
 - **Configurable evaluation:** Freshness against series frequency, commodity/location relevance, aligned transformations, supported scenario claims and revisions. Compare forecasts against dated outcomes where adequate history exists.
 - **Human decisions:** Commercial owner approves price decks and contracting/trading assumptions; no agent-executed transaction follows from an outlook.
+- **Policy approval:** Recording a private packet may be approved by an [owner's policy](../servers/market/docs/AUTONOMY.md) (#912), off by default. That approves no price deck. Approving prices for use, trading, signing and bidding always need a person.
 - **Unresolved validation:** Market professional selects regional benchmarks, material basis risks, lag allowances and useful comparison windows. Owner #684.
 
 ### Title Analyst
@@ -185,9 +188,10 @@ and reserves treatment remain unverified. See the [current input contract](../se
 - **Required inputs:** Tract/legal description, jurisdiction, dated source instruments and requested review scope. **Optional:** Division orders, prior opinions, lease amendments and land-system history. Missing records prevent a complete-chain conclusion.
 - **Output and handoffs:** Instrument-indexed ownership/burden schedule, calculation basis, chain gaps and curative packet to Legal, Economist and Investment Chair.
 - **Own context:** Tract/party aliases, recording IDs, conveyance dates, fractional interests, source gaps, instrument revisions and reviewer-approved reconciliations.
-- **Sources and hooks:** Operator instrument PDF/CSV exports and permitted county records; optional Quorum land-system export [S12](#s12-proprietary-planning-and-land). County access, fees and automation permissions require county-specific confirmation.
+- **Sources and hooks:** Normalized examination, corpus and policy JSON exports, read through the shared connector runtime (#884), and published ownership records such as BOEM's lease owners (#885). Later: operator instrument PDF/CSV exports and permitted county records; optional Quorum land-system export [S12](#s12-proprietary-planning-and-land). County access, fees and automation permissions require county-specific confirmation.
 - **Configurable evaluation:** Instrument traceability, arithmetic under supplied terms, identity matching, missing-chain detection and conflicting-interest disclosure. Never infer ownership from basin norms or a property description alone.
 - **Human decisions:** Qualified land/title reviewer resolves evidence and curative work; counsel gives legal title opinions. Recording instruments or accepting title requires separate authorized action.
+- **Policy approval:** Recording a private packet may be approved by an [owner's policy](../servers/title/docs/AUTONOMY.md) (#892), off by default. One that asks the reviewer something always waits for a person. Clearing a title, a legal opinion, filing, transferring and accepting a lease always need a person.
 - **Unresolved validation:** Land professional/counsel supplies real permitted chains, jurisdiction-specific conventions, exceptions and authoritative record sources. Owner #685.
 
 ### Drilling Engineer
@@ -363,7 +367,8 @@ pagination and throttling. JSON series are documented candidates for Market,
 Economist and Research; choose the exact series, units, frequency and vintage.
 EIA aggregate series cannot replace subject-well/operator records. #865 added an
 [import for the Economist](../servers/econobot/docs/PUBLIC_DATA.md) with the terms in
-[public data](public-data.md#prices-royalties-and-rates). Check any third-party
+[public data](public-data.md#prices-royalties-and-rates). #905 added an
+[import for the Market Analyst](../servers/market/docs/PUBLIC_DATA.md). Check any third-party
 series restrictions for the selected dataset.
 
 ### S04 Texas RRC

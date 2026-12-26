@@ -7,6 +7,7 @@ import importlib.resources
 import json
 import os
 import re
+import runpy
 import shutil
 import socket
 import sys
@@ -18,13 +19,13 @@ from tempfile import TemporaryDirectory
 import httpx
 import httpx2
 from app.context_runtime import GeologistRuntime
-from app.geowiz_mcp import assess_geowiz_quality, bind_backend
-from app.model_provider import native_adapter, parse_reference_config
+from app.geowiz_mcp import GeologistTools, backend_config
 from app.review_supervision import ReviewSupervisor
-from app.working_context import ContextCatalog
 from google.adk.models.llm_request import LlmRequest
 from shaleyeah_contracts import ContractValidationError
+from shaleyeah_employee.context import ContextCatalog
 from shaleyeah_employee.memory import load_employee_memory
+from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_employee.scorecards import ScorecardStore
 from shaleyeah_evaluations.production import gate, scorecards
 from shaleyeah_mcp import (
@@ -36,6 +37,7 @@ from shaleyeah_mcp import (
 
 ROOT = Path(sys.argv[1]).resolve()
 CHECKS = ROOT / "tool/checks"
+FIXTURE = runpy.run_path(str(CHECKS / "binding_fixture.py"))
 INSTALLED = ROOT / "tool/node_modules/@shaleyeah/server-geowiz"
 
 
@@ -82,6 +84,19 @@ def profile(provider, purpose, scope, credential):
             "maxRequests": 4,
             "maxInputChars": 262144,
         },
+    }
+
+
+def words(source_id):
+    """What the Geologist writes. Everything else in the packet comes from Geowiz."""
+    return {
+        "finding_type": "formation",
+        "title": "Source-backed LAS",
+        "summary": "Literal measurements; interpretation unreviewed",
+        "confidence": 0,
+        "data_source": source_id,
+        "assumptions": [],
+        "uncertainty": "Nobody has interpreted the log",
     }
 
 
@@ -144,7 +159,9 @@ def scored_by_version(private, reviews_file, observed):
     }
     later = now + timedelta(minutes=5)
     [card] = scorecards(store.records(), policy=policy, now=later)
-    assert card["approvalRate"] == 1 and card["skills"] == ["formation-analysis@1.0.1"], card
+    installed = json.loads((importlib.resources.files("app") / "skills/skills.lock.json").read_text())["skills"]
+    expected = [f"formation-analysis@{installed['formation-analysis']['version']}"]
+    assert card["approvalRate"] == 1 and card["skills"] == expected, card
     assert gate(store.records(), card, policy=policy, now=later)["status"] == "insufficient_evidence"
     store.close()
 
@@ -173,10 +190,10 @@ def autonomy_files(private, scope):
     }
 
 
-async def saved_by_the_owners_policy(private, candidate, backend, head, qualification_dir, cli_env):
+async def saved_by_the_owners_policy(private, packet, backend, head, qualification_dir, cli_env):
     """The owner lets a policy approve private findings. Every check runs in its real process."""
     review = INSTALLED / "examples/review.mjs"
-    scope = candidate["work"]["scope"]
+    scope, task = packet["work"]["scope"], packet["task"]
 
     async def set_policy(revision, scorecard):
         settings = {"version": "0.1.0", "kind": "autonomy-settings", "policies": [{
@@ -194,14 +211,25 @@ async def saved_by_the_owners_policy(private, candidate, backend, head, qualific
         await command("node", review, "autonomy", owned(private / "policy.json", settings), env=cli_env)
 
     async def submit(revision, expected_head):
-        changed = copy.deepcopy(candidate)
-        changed["work"]["artifact"]["revision"] = revision
+        asked = {
+            "taskRef": {"id": task["id"], "revision": task["revision"]},
+            "finding": packet["finding"],
+            "revision": revision,
+        }
+        answer = await call_tool(backend, "draft_finding", asked)
+        drafted = answer["structuredContent"]["analysis"]
+        changed = {
+            "work": drafted["work"],
+            "finding": drafted["finding"],
+            "context": {**packet["context"], "workingArtifactRefs": [drafted["work"]["artifact"]]},
+            "evaluations": packet["evaluations"],
+        }
         receipt = await ReviewSupervisor(backend).prepare(changed, expected_head=expected_head)
-        packet = private / f"packet-{revision}.json"
-        await command("node", review, "inspect", receipt["reviewId"], packet, env=cli_env)
+        preview = private / f"packet-{revision}.json"
+        await command("node", review, "inspect", receipt["reviewId"], preview, env=cli_env)
         await command(
             ROOT / "tool/.venv/bin/python", "-I", CHECKS / "qualification_fixture.py",
-            packet, qualification_dir, CHECKS / "performance-profile.json",
+            preview, qualification_dir, CHECKS / "performance-profile.json",
         )
         return receipt, await ReviewSupervisor(backend).checkpoint(receipt["reviewId"])
 
@@ -340,11 +368,9 @@ async def main():
             "customerId": scope["customerId"],
             "employeeId": scope["employeeId"],
             "scopes": [
-                "mcp:connect",
                 "source:read",
                 "geowiz:review",
                 "geowiz:save",
-                "geowiz:analyze",
             ],
         }
         source_config["manifest"]["owner"] = {
@@ -368,7 +394,6 @@ async def main():
         source_config["grant"].update(
             subjectId=requester["subjectId"], scope=scope, expiresAt=expiry
         )
-        sources_path = owned(private / "sources.json", source_config)
         credential = owned(private / "access-token", token_urlsafe(32))
         external_credential = owned(private / "external-access-token", token_urlsafe(32))
         agent_key = owned(private / "agent-key", token_urlsafe(32))
@@ -401,7 +426,7 @@ async def main():
             )
             for attempt in range(40):
                 try:
-                    response = await bind_backend(assess_geowiz_quality, external_backend, None)(
+                    response = await GeologistTools(external_backend).assess_geowiz_quality(
                         str(source_file)
                     )
                     break
@@ -440,8 +465,7 @@ async def main():
             model_file = owned(private / "models.json", models)
             # Reviewer settings are separate operator inputs, never employee tools.
             records = json.loads((CHECKS / "employee-records.json").read_text())
-            task = {**records["task"], "scope": scope}
-            review_file = private / "review.json"
+            geology_file = private / "geology.json"
             qualification_dir = private / "qualification"
             qualification_dir.mkdir(mode=0o700, exist_ok=True)
             qualification_file = owned(
@@ -455,41 +479,52 @@ async def main():
                     "caseId": "control",
                 },
             )
+            declared = source_config["sources"][0]["evidence"]
+            source_id = declared["id"]
+            binding = FIXTURE["geology_binding"](
+                source_config, private / "geowiz-state", [credential, agent_key, synthesis_key]
+            )
+            task = binding["task"]
+            binding["review"] = {
+                "policy": {
+                    "version": "0.1.0",
+                    "id": "review.geologist",
+                    "revision": "r1",
+                    "task": task,
+                    "requester": requester,
+                    "reviewerIds": ["human-fixture"],
+                    "operation": "save_finding",
+                    "destination": "private-reviewed-findings",
+                    "expiresAt": expiry,
+                    "grantTtlSeconds": 600,
+                    "maxPacketBytes": 2_000_000,
+                    "maxRecords": 20,
+                    "requiredGates": ["no-blockers", "evidence-present", "eval-present"],
+                    "allowedUsagePolicies": [declared["usagePolicy"]],
+                    "contextPolicy": context_policy["contextPolicy"],
+                    "retentionPolicy": context_policy["retention"]["policy"],
+                    "revoked": False,
+                },
+                "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
+                "qualificationConfigFile": qualification_file,
+                "autonomy": autonomy_files(private, scope),
+            }
+            access_file = private / "access-events.jsonl"
             http_file = owned(
                 private / "http.json",
                 {
-                    "bindHost": "127.0.0.1",
-                    "allowedHosts": ["127.0.0.1"],
-                    "allowedOrigins": [],
-                    "principal": requester,
-                    "policy": {
-                        "id": "isolated.reference",
-                        "version": "r1",
-                        "connectionScopes": ["mcp:connect"],
-                        "toolScopes": {
-                            name: ["geowiz:analyze"]
-                            for name in (
-                                "assess_quality",
-                                "analyze_formation",
-                                "get_model_profile",
-                                "fetch_source",
-                                "get_source_status",
-                                "prepare_review",
-                                "get_review_status",
-                                "save_finding",
-                            )
-                        },
-                        "resourceScopes": {},
-                    },
+                    "geologyConfigFile": owned(geology_file, binding),
                     "accessTokenFile": credential,
-                    "auditFile": str(private / "access-audit.jsonl"),
-                    "sourceConfigFile": sources_path,
-                    "modelConfigFile": model_file,
+                    "eventConfigFile": owned(
+                        private / "events.json", FIXTURE["access_events"](binding, access_file)
+                    ),
+                    # The generic and the external client know nothing about our events.
+                    "requireCorrelation": False,
                     "dataPath": str(private / "tools"),
                 },
             )
 
-            async def start_server(http_file=http_file):
+            async def start_server(http_file=http_file, model_file=model_file):
                 nonlocal server_starts
                 process = await asyncio.create_subprocess_exec(
                     "node",
@@ -500,6 +535,7 @@ async def main():
                         "PATH": os.environ["PATH"],
                         "PORT": "0",
                         "GEOWIZ_HTTP_CONFIG_FILE": http_file,
+                        "GEOWIZ_MODEL_CONFIG_FILE": model_file,
                         "GEOWIZ_PROVIDER_FIXTURE_RECEIPT_FILE": str(private / "receipts.jsonl"),
                     },
                     stdout=asyncio.subprocess.PIPE,
@@ -512,7 +548,10 @@ async def main():
                     if match:
                         server_starts += 1
                         return process, int(match.group(1))
-                diagnosis = await command("node", CHECKS / "diagnostic-config.mjs", http_file)
+                diagnosis = await command(
+                    "node", CHECKS / "diagnostic-config.mjs", http_file,
+                    env={"PATH": os.environ["PATH"], "GEOWIZ_MODEL_CONFIG_FILE": model_file},
+                )
                 raise AssertionError(
                     "Installed tool did not start: " + "".join(startup)[-8000:] + diagnosis
                 )
@@ -528,7 +567,6 @@ async def main():
                 allow_loopback_http=True,
             )
             try:
-                source_id = source_config["sources"][0]["evidence"]["id"]
                 backend_ref = [backend]
 
                 async def fetched(backend_ref=backend_ref, source_id=source_id):
@@ -539,50 +577,7 @@ async def main():
                     return result["structuredContent"]["analysis"]
 
                 source = await fetched()
-                task["inputs"] = [source["artifact"]]
-                policy = {
-                    "version": "0.1.0",
-                    "id": "review.geologist",
-                    "revision": "r1",
-                    "task": task,
-                    "requester": requester,
-                    "reviewerIds": ["human-fixture"],
-                    "operation": "save_finding",
-                    "destination": "private-reviewed-findings",
-                    "expiresAt": expiry,
-                    "grantTtlSeconds": 600,
-                    "maxPacketBytes": 2_000_000,
-                    "maxRecords": 20,
-                    "requiredGates": ["no-blockers", "evidence-present", "eval-present"],
-                    "allowedUsagePolicies": [source["evidence"]["usagePolicy"]],
-                    "contextPolicy": context_policy["contextPolicy"],
-                    "retentionPolicy": context_policy["retention"]["policy"],
-                    "revoked": False,
-                }
-                owned(
-                    review_file,
-                    {
-                        "directory": str(private / "review-state"),
-                        "sourceConfigFile": sources_path,
-                        "sourceAuditFile": str(private / "source-audit.jsonl"),
-                        "policy": policy,
-                        "qualificationConfigFile": qualification_file,
-                        "localReviewer": {"uid": os.getuid(), "subjectId": "human-fixture"},
-                        "sensitiveFiles": [credential, agent_key, synthesis_key],
-                        "autonomy": autonomy_files(private, scope),
-                    },
-                )
-                http_config = json.loads(Path(http_file).read_text())
-                http_config["reviewConfigFile"] = str(review_file)
-                owned(Path(http_file), http_config)
-                await stop_server(process)
-                process, port = await start_server()
-                backend = MCPClientConfig(
-                    endpoint=f"http://127.0.0.1:{port}/mcp",
-                    credential=FileBearerCredential(credential),
-                    allow_loopback_http=True,
-                )
-                backend_ref[0] = backend
+                assert source["artifact"] == task["inputs"][0]
                 probe = owned(
                     private / "generic.json",
                     {
@@ -594,8 +589,8 @@ async def main():
                 await command("node", CHECKS / "generic-client.mjs", probe, backend.endpoint)
                 if provider == "gemini":
                     wire_probe_successes = sum(
-                        json.loads(line).get("decision") == "allow"
-                        for line in (private / "access-audit.jsonl").read_text().splitlines()
+                        json.loads(line)["status"] == "succeeded"
+                        for line in access_file.read_text().splitlines()
                     )
 
                 async def grant(principal, expected_scope, operation):
@@ -645,8 +640,18 @@ async def main():
                 await catalog.put_source(source)
                 package = httpx if provider == "gemini" else httpx2
                 calls = []
+                current = await call_tool(backend, "get_review_status", {})
+                expected_head = (
+                    None
+                    if current.get("isError")
+                    else current["structuredContent"]["analysis"]["packetDigest"]
+                )
+                work_revision = f"r-{provider}"
 
-                async def respond(request, provider=provider, package=package, calls=calls):
+                async def respond(
+                    request, provider=provider, package=package, calls=calls, task=task,
+                    source_id=source_id, work_revision=work_revision, expected_head=expected_head,
+                ):
                     body = json.loads(request.content)
                     assert (
                         request.headers["x-goog-api-key" if provider == "gemini" else "x-api-key"]
@@ -662,10 +667,18 @@ async def main():
                     calls.append(body)
                     args = {"file_path": str(source_file)}
                     skill = {"skill_name": "formation-analysis"}
+                    submission = {
+                        "task_id": task["id"],
+                        "task_revision": task["revision"],
+                        "finding": words(source_id),
+                        "work_revision": work_revision,
+                        "expected_head": expected_head,
+                    }
                     if provider == "gemini":
                         steps = {
                             1: {"functionCall": {"name": "load_skill", "args": skill}},
                             2: {"functionCall": {"name": "analyze_geowiz_formation", "args": args}},
+                            3: {"functionCall": {"name": "prepare_geowiz_review", "args": submission}},
                         }
                         part = steps.get(
                             len(calls),
@@ -684,6 +697,7 @@ async def main():
                         tool = {
                             1: ("load_skill", skill),
                             2: ("analyze_geowiz_formation", args),
+                            3: ("prepare_geowiz_review", submission),
                         }.get(len(calls))
                         part = (
                             {
@@ -720,85 +734,20 @@ async def main():
                 result = await runtime.run(
                     "Inspect the authorized LAS and defer interpretation/save to review"
                 )
-                assert result["status"] == "ready" and len(calls) == 3, result
+                assert result["status"] == "ready" and len(calls) == 4, result
                 manifest = result["context"]["manifest"]
                 observed = runtime.observed()
-                # The review below accepts a draft that was made with a skill, and lists the skill.
-                assert [ref["id"] for ref in manifest["workingArtifactRefs"]] == [
-                    "skill.formation-analysis"
-                ]
+                assert "skill.formation-analysis" in {
+                    ref["id"] for ref in manifest["workingArtifactRefs"]
+                }
                 await runtime.close()
-                analysis = (
-                    await call_tool(backend, "analyze_formation", {"filePath": str(source_file)})
-                )["structuredContent"]["analysis"]
-                work = {
-                    **records["work"],
-                    "scope": scope,
-                    "taskRevision": task["revision"],
-                    "artifact": {
-                        "id": f"product.{provider}",
-                        "revision": "r1",
-                        "uri": f"urn:example:product:{provider}:1",
-                    },
-                    "inputs": task["inputs"],
-                    "evidence": [source["evidence"]],
-                    "blockers": [],
-                    "findings": [
-                        {
-                            "id": "finding.depth",
-                            "basis": "measured",
-                            "value": analysis["inputReview"]["input"]["index"]["start"],
-                            "unit": analysis["inputReview"]["input"]["index"]["unit"],
-                            "evidenceIds": [source_id],
-                            "assumptionIds": [],
-                        }
-                    ],
-                    "review": {"status": "unreviewed", "decisionRefs": []},
-                }
-                candidate = {
-                    "work": work,
-                    "context": manifest,
-                    "evaluations": [
-                        {
-                            "id": "eval.fixture",
-                            "revision": "r1",
-                            "result": "reported",
-                            "failures": ["Live/domain quality is not qualified"],
-                        }
-                    ],
-                    "finding": {
-                        "findingType": "formation",
-                        "title": "Source-backed LAS",
-                        "summary": "Literal measurements; interpretation unreviewed",
-                        "confidence": 0,
-                        "dataSource": source_id,
-                    },
-                }
-
-                async def checked_client(settings, name, arguments):
-                    response = await call_tool(settings, name, arguments)
-                    assert not response.get("isError"), json.dumps(response)
-                    return response
-
-                supervisor = ReviewSupervisor(backend, client=checked_client)
-                current = await call_tool(backend, "get_review_status", {})
-                expected_head = (
-                    None
-                    if current.get("isError")
-                    else current["structuredContent"]["analysis"]["packetDigest"]
-                )
-                pending = await supervisor.prepare(candidate, expected_head=expected_head)
+                supervisor = ReviewSupervisor(backend)
+                pending = await supervisor.checkpoint()
+                assert pending["packetDigest"] != expected_head
                 assert (await supervisor.resume(pending["reviewId"]))["state"] == "awaiting-review"
                 catalog = await open_context()
-                await catalog.put_work(work)
-                parked = await catalog.checkpoint(
-                    work_refs=[work["artifact"]],
-                    pending_review_refs=[
-                        {"id": pending["reviewId"], "revision": pending["packetDigest"]}
-                    ],
-                    questions=["Awaiting exact operator review"],
-                    conflicts=[],
-                )
+                parked = await catalog.current_checkpoint()
+                assert [ref["id"] for ref in parked["pendingReviewRefs"]] == [pending["reviewId"]]
                 await catalog.close()
                 reason = owned(
                     private / "reason.txt",
@@ -806,7 +755,7 @@ async def main():
                 )
                 cli_env = {
                     "PATH": os.environ["PATH"],
-                    "GEOWIZ_REVIEW_CONFIG_FILE": str(review_file),
+                    "GEOWIZ_CONFIG_FILE": str(geology_file),
                 }
                 packet_file = private / f"packet-{provider}.json"
                 await command(
@@ -817,6 +766,14 @@ async def main():
                     packet_file,
                     env=cli_env,
                 )
+                packet = json.loads(packet_file.read_text())["packet"]
+                work = packet["work"]
+                measured = [item["value"] for item in work["findings"] if item["basis"] == "measured"]
+                assert measured == [8400, 8410], "Geowiz measured the log; the model gave only words"
+                assert packet["finding"]["title"] == words(source_id)["title"]
+                # The reviewer sees the draft, the skill it was made with and the conversation behind it.
+                shown = {ref["id"] for ref in packet["context"]["workingArtifactRefs"]}
+                assert {work["artifact"]["id"], "skill.formation-analysis"} <= shown, shown
                 await command(
                     "node",
                     INSTALLED / "examples/review.mjs",
@@ -876,7 +833,7 @@ async def main():
                 ] == completed["outcome"]
                 if provider == "anthropic":
                     await saved_by_the_owners_policy(
-                        private, candidate, backend, pending["packetDigest"], qualification_dir, cli_env
+                        private, packet, backend, pending["packetDigest"], qualification_dir, cli_env
                     )
                 if provider == "gemini":
                     approved_file = private / "approved.json"
@@ -889,7 +846,7 @@ async def main():
                         env=cli_env,
                     )
 
-                    async def open_task(later):
+                    async def open_task(later, task=task):
                         async def allow(principal, wanted, operation):
                             return {**await grant(principal, scope, operation), "scope": wanted}
 
@@ -933,7 +890,6 @@ async def main():
                                 "capabilities": charter["capabilities"],
                             },
                         },
-                        "workTemplate": records["work"],
                         "contextTemplate": records["context"],
                         "taskStateFile": str(private / "external-task.json"),
                         "contextPolicy": context_policy["contextPolicy"],
@@ -944,11 +900,7 @@ async def main():
                         "sourceId": source_id,
                         "sourceFile": str(source_file),
                         "expectedHead": pending["packetDigest"],
-                        "productRef": {
-                            "id": "product.external-geologist",
-                            "revision": "r1",
-                            "uri": "urn:example:external-geologist:r1",
-                        },
+                        "workRevision": "r-external",
                     }
                     external_input = owned(private / "external-employee.json", external_settings)
                     external_state = private / "external-state.json"
@@ -964,10 +916,8 @@ async def main():
                     assert external_draft["state"] == "awaiting-review"
                     assert external_draft["adkInstalled"] is False
                     assert external_draft["sourceSha256"] == source["evidence"]["hash"]["value"]
-                    assert (
-                        external_draft["work"]["findings"][0]["value"]
-                        == work["findings"][0]["value"]
-                    )
+                    # Two employees, one source: Geowiz measures the same.
+                    assert external_draft["work"]["findings"][1:] == work["findings"][1:]
                     assert external_draft["work"]["review"]["status"] == "unreviewed"
                     external_settings.update(mode="resume", stateFile=str(external_state))
                     owned(Path(external_input), external_settings)
@@ -1092,9 +1042,9 @@ async def main():
                     try:
                         for attempt in range(40):
                             try:
-                                await bind_backend(
-                                    assess_geowiz_quality, replacement_backend, None
-                                )(str(source_file))
+                                await GeologistTools(replacement_backend).assess_geowiz_quality(
+                                    str(source_file)
+                                )
                                 break
                             except MCPClientError:
                                 if attempt == 39 or replacement.returncode is not None:
@@ -1151,9 +1101,10 @@ async def main():
                     await stop_server(process)
 
                     async def local_source(
-                        evidence, principal, expected_scope, operation, source=source
+                        evidence, principal, expected_scope, operation, source=source,
+                        geology_file=geology_file,
                     ):
-                        current = json.loads(Path(sources_path).read_text())
+                        current = json.loads(geology_file.read_text())["connectorConfiguration"]
                         allowed = (
                             not current["grant"].get("revoked", False)
                             and hashlib.sha256(source_file.read_bytes()).hexdigest()
@@ -1188,7 +1139,7 @@ async def main():
                         source["evidence"]["hash"]["value"],
                     )
                     try:
-                        await assess_geowiz_quality(str(source_file))
+                        await GeologistTools(backend_config()).assess_geowiz_quality(str(source_file))
                     except MCPClientError as failure:
                         assert failure.code == "authentication_required"
                     else:
@@ -1212,18 +1163,18 @@ async def main():
                     )
                     backend_ref[0] = backend
                 source_config["grant"]["revoked"] = True
-                owned(Path(sources_path), source_config)
+                owned(geology_file, binding)
                 try:
                     await call_tool(backend, "analyze_formation", {"filePath": str(source_file)})
                 except MCPClientError:
                     pass
                 else:
                     denied = await call_tool(
-                        backend, "assess_quality", {"filePath": str(source_file), "dataType": "las"}
+                        backend, "assess_quality", {"filePath": str(source_file)}
                     )
                     assert denied.get("isError")
                 source_config["grant"]["revoked"] = False
-                owned(Path(sources_path), source_config)
+                owned(geology_file, binding)
             finally:
                 if process.returncode is None:
                     await stop_server(process)
@@ -1239,8 +1190,8 @@ async def main():
                     "status": "passed",
                     "serverStarts": server_starts,
                     "wireAdditionalSuccesses": sum(
-                        json.loads(line).get("decision") == "allow"
-                        for line in (private / "access-audit.jsonl").read_text().splitlines()
+                        json.loads(line)["status"] == "succeeded"
+                        for line in access_file.read_text().splitlines()
                     )
                     - wire_probe_successes,
                     "transport": {"mode": "http", "protocol": "2026-07-28", "mocked": False},

@@ -1,0 +1,43 @@
+"""Structured tool arguments that a model writes, such as the findings of a draft."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, TypeAdapter, ValidationError
+
+_MAX_REASONS = 5
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, BaseModel):
+        return value.model_dump()
+    return [_plain(item) for item in value] if isinstance(value, list) else value
+
+
+def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
+    """The argument as `kind`, a model or a list of models. Or an answer for the model that says which fields are
+    wrong, so that it can correct them.
+
+    ADK converts such an argument too, but hands it over unchecked when something in it does not fit. A small model
+    may write the whole object as JSON text; that is read too, and checked in the same way.
+    """
+    try:
+        wanted = TypeAdapter(kind)
+        if isinstance(value, str):
+            return wanted.validate_json(value), None
+        return wanted.validate_python(_plain(value)), None
+    except ValidationError as error:
+        # Names of fields and what they may hold. The value itself is not repeated.
+        problems = error.errors(include_url=False, include_context=False, include_input=False)
+        reasons = [
+            f"{'.'.join(str(part) for part in problem['loc'])}: {problem['msg']}"
+            for problem in problems[:_MAX_REASONS]
+        ]
+        refusal = {
+            "success": False,
+            "error": "Some entries do not fit. " + "; ".join(reasons),
+            "blocker": {"code": "invalid_arguments"},
+            "error_type": "user_action",
+        }
+        return None, {"isError": True, "structuredContent": refusal}

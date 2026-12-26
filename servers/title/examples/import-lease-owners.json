@@ -1,0 +1,146 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "lease-owners.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [],
+	"outputId": "evidence.lease-owners",
+	"outputFile": "/absolute/private/exports/lease-owners.csv",
+	"selection": {
+		"kind": "csv-table",
+		"rows": {
+			"LEASE_NUMBER": [
+				"G13964"
+			]
+		},
+		"columns": [
+			"LEASE_NUMBER",
+			"BUS_ASC_NAME",
+			"MMS_COMPANY_NUM",
+			"OWNER_ALIQUOT_CD",
+			"ASSIGNMENT_PCT",
+			"ASGN_STATUS_CODE",
+			"ASSGN_EFF_DATE",
+			"ASSGN_APRV_DATE"
+		],
+		"units": {
+			"ASSIGNMENT_PCT": "percent"
+		}
+	},
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.boem",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "title-analyst"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"delimited"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://www.data.boem.gov/Leasing/Files/"
+				],
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": null,
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "title-analyst"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "title-analyst"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.boem",
+			"sourceIds": [
+				"boem.lease-owners"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "delimited",
+				"locator": "https://www.data.boem.gov/Leasing/Files/LeaseOwnerRawData.zip",
+				"jurisdiction": "US",
+				"units": [
+					{
+						"field": "ASSIGNMENT_PCT",
+						"unit": "percent",
+						"origin": "operator-declared"
+					}
+				],
+				"accessNotes": "Public download from the Bureau of Ocean Energy Management",
+				"licenseNotes": "Read the publisher's current terms",
+				"evidence": {
+					"id": "boem.lease-owners",
+					"uri": "https://www.data.boem.gov/Leasing/Files/LeaseOwnerRawData.zip",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-24T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

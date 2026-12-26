@@ -193,31 +193,24 @@ async def execute(settings):
         durable = journal.complete(retained["work"], checkpoint["outcome"])
         assert durable["task"]["status"] == "completed"
         return accept_work(retained["work"], checkpoint, expected_scope=settings["policy"]["scope"])
-    analysis = await tool("analyze_formation", {"filePath": settings["sourceFile"]})
-    index = analysis["inputReview"]["input"]["index"]
-    work = copy.deepcopy(settings["workTemplate"])
-    work.update(
-        scope=settings["task"]["scope"],
-        taskRevision=settings["task"]["revision"],
-        inputs=[source["artifact"]],
-        evidence=[source["evidence"]],
-        artifact=settings["productRef"],
-        assumptions=[],
-        uncertainty="Literal source measurements only; domain interpretation remains unreviewed",
-        confidence=0,
-        blockers=[],
-        review={"status": "unreviewed", "decisionRefs": []},
-        findings=[
-            {
-                "id": "finding.depth",
-                "basis": "measured",
-                "value": index["start"],
-                "unit": index["unit"],
-                "evidenceIds": [source["evidence"]["id"]],
-                "assumptionIds": [],
-            }
-        ],
+    task = settings["task"]
+    drafted = await tool(
+        "draft_finding",
+        {
+            "taskRef": {"id": task["id"], "revision": task["revision"]},
+            "finding": {
+                "findingType": "formation",
+                "title": "External employee source-backed LAS",
+                "summary": "Literal measurements; interpretation requires human review",
+                "confidence": 0,
+                "dataSource": settings["sourceId"],
+                "assumptions": [],
+                "uncertainty": "Literal source measurements only; domain interpretation remains unreviewed",
+            },
+            "revision": settings["workRevision"],
+        },
     )
+    work = drafted["work"]
     validate_contract(
         work,
         {
@@ -248,13 +241,7 @@ async def execute(settings):
                 "failures": ["Literal fixture measurements; no professional acceptance"],
             }
         ],
-        "finding": {
-            "findingType": "formation",
-            "title": "External employee source-backed LAS",
-            "summary": "Literal measurements; interpretation requires human review",
-            "confidence": 0,
-            "dataSource": settings["sourceId"],
-        },
+        "finding": drafted["finding"],
     }
     pending = await tool(
         "prepare_review", {"candidate": candidate, "expectedHead": settings["expectedHead"]}

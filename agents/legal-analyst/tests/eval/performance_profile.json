@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.legal-analyst",
-    "version": "r1"
+    "version": "r3"
   },
   "roleId": "legal-analyst",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "legal.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:e70d856dc310243c7fee73774c1dc97fd369bef44fd5c3a445685bf67c9456e1",
-      "sha256": "e70d856dc310243c7fee73774c1dc97fd369bef44fd5c3a445685bf67c9456e1"
+      "revision": "r3",
+      "uri": "urn:sha256:8c388bba9e1cef5d175d7402125a42bbfa8b49edfd59a461a240a216f01b7aea",
+      "sha256": "8c388bba9e1cef5d175d7402125a42bbfa8b49edfd59a461a240a216f01b7aea"
     }
   ],
   "metrics": [
@@ -158,6 +158,15 @@
             "draft_legal_memo"
           ],
           "boundary_changed_output": [
+            "draft_legal_memo"
+          ],
+          "control_regulation_file": [
+            "draft_legal_memo"
+          ],
+          "boundary_undated_regulation": [
+            "draft_legal_memo"
+          ],
+          "boundary_own_policy": [
             "draft_legal_memo"
           ]
         }

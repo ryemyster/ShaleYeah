@@ -32,7 +32,6 @@ const sourceUri = z
 			return false;
 		}
 	});
-export const marketRefSchema = z.object({ id, revision: id }).strict();
 export const marketMandateSchema = z
 	.object({
 		version: z.literal("0.1.0"),
@@ -43,6 +42,10 @@ export const marketMandateSchema = z
 		requiredPeriods: z.array(period).min(1).max(4096),
 		benchmarkSeriesId: id,
 		realizedSeriesId: id,
+		/** What producers of a region were paid on average, as published. Shown beside the operator's price. */
+		regionalSeriesId: id.optional(),
+		/** The published heat content for gas whose series has none of its own. Naming it is the operator's decision. */
+		heatContentSeriesId: id.optional(),
 		targetUnit: z.enum(["USD/bbl", "USD/MMBtu"]),
 		maxObservationAgeSeconds: z.number().int().min(1).max(31536000),
 		maxConversionAgeSeconds: z.number().int().min(1).max(31536000),
@@ -70,8 +73,8 @@ export const marketSeriesSchema = z
 						id,
 						commodity: z.enum(["oil", "gas"]),
 						location: label,
-						basis: z.enum(["spot-benchmark", "realized", "forward"]),
-						unit,
+						basis: z.enum(["spot-benchmark", "realized", "forward", "regional-average", "heat-content"]),
+						unit: z.enum([...unit.options, "BTU/CF"]),
 						frequency,
 						retrievedAt: z.iso.datetime(),
 						vintage: z.iso.datetime().nullable(),
@@ -84,6 +87,12 @@ export const marketSeriesSchema = z
 			.max(32),
 	})
 	.strict();
+type SeriesBasis = Series["basis"];
+const PUBLISHED: readonly SeriesBasis[] = ["spot-benchmark", "regional-average", "heat-content"];
+/** What an import of published data may hold. The operator's own price never comes from a publisher. */
+export const publishedSeriesSchema = marketSeriesSchema.refine(({ series }) =>
+	series.every(({ basis }) => PUBLISHED.includes(basis)),
+);
 export const marketAssumptionsSchema = z
 	.object({
 		version: z.literal("0.1.0"),
@@ -106,7 +115,7 @@ export const marketAssumptionsSchema = z
 			.max(32),
 	})
 	.strict();
-export const marketProposalSchema = z
+const marketProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		title: z.string().min(1).max(512),
@@ -116,6 +125,9 @@ export const marketProposalSchema = z
 		limitations: z.array(z.string().min(1).max(2048)).max(32),
 	})
 	.strict();
+/** What the employee writes. Market takes the series and the scenarios from the mandate, so that a model never picks
+ * or copies them. */
+export const marketDraftSchema = marketProposalSchema.pick({ title: true, summary: true, limitations: true });
 const inputSchema = z
 	.object({
 		mandate: marketMandateSchema,
@@ -124,8 +136,9 @@ const inputSchema = z
 		proposal: marketProposalSchema,
 	})
 	.strict();
-export type MarketScenarioInput = z.infer<typeof inputSchema>;
-type Series = z.infer<typeof marketSeriesSchema>["series"][number];
+type MarketScenarioInput = z.infer<typeof inputSchema>;
+type Mandate = MarketScenarioInput["mandate"];
+export type Series = z.infer<typeof marketSeriesSchema>["series"][number];
 export class MarketScenarioError extends Error {
 	constructor(public readonly code: string) {
 		super(`Market scenario unavailable: ${code}`);
@@ -146,6 +159,13 @@ function instant(value: string, kind: "daily" | "monthly") {
 	return start.getTime() - 1;
 }
 const location = (value: string) => value.trim().normalize("NFKC").toLowerCase();
+/** The series that a mandate uses, each for one purpose. */
+export function mandatedSeries(mandate: Mandate): string[] {
+	const { benchmarkSeriesId, realizedSeriesId, regionalSeriesId, heatContentSeriesId } = mandate;
+	return [benchmarkSeriesId, realizedSeriesId, regionalSeriesId, heatContentSeriesId].filter(
+		(name) => name !== undefined,
+	);
+}
 export function parseMarketScenarioInputs(value: unknown): MarketScenarioInput {
 	let parsed: MarketScenarioInput;
 	try {
@@ -167,8 +187,9 @@ export function parseMarketScenarioInputs(value: unknown): MarketScenarioInput {
 	unique(proposal.evidenceSeriesIds, "ambiguous_evidence");
 	unique(proposal.scenarioIds, "ambiguous_scenario");
 	for (const value of mandate.requiredPeriods) instant(value, mandate.frequency);
+	const mandated = mandatedSeries(mandate);
 	if (
-		mandate.benchmarkSeriesId === mandate.realizedSeriesId ||
+		new Set(mandated).size !== mandated.length ||
 		mandate.targetUnit !== (mandate.commodity === "gas" ? "USD/MMBtu" : "USD/bbl")
 	)
 		throw new MarketScenarioError("invalid_mandate");
@@ -183,13 +204,127 @@ export function parseMarketScenarioInputs(value: unknown): MarketScenarioInput {
 	}
 	for (const scenario of assumptions.scenarios)
 		instant(scenario.period, scenario.period.length === 7 ? "monthly" : "daily");
-	const permitted = new Set([mandate.benchmarkSeriesId, mandate.realizedSeriesId]);
 	if (
-		proposal.evidenceSeriesIds.some((value) => !permitted.has(value)) ||
+		proposal.evidenceSeriesIds.some((value) => !mandated.includes(value)) ||
 		proposal.scenarioIds.some((value) => !mandate.requiredScenarioIds.includes(value))
 	)
 		throw new MarketScenarioError("unsupported_proposal");
 	return parsed;
+}
+
+/** Why a series may not be used for its purpose in this mandate. */
+function seriesProblems(item: Series | undefined, basis: SeriesBasis, mandate: Mandate): string[] {
+	if (!item) return ["series_missing"];
+	const asOf = Date.parse(mandate.asOf);
+	const retrieved = Date.parse(item.retrievedAt);
+	// Without a publication date, the time of retrieval has to show that the values were known.
+	const known = item.vintage === null ? retrieved : Date.parse(item.vintage);
+	const isHeat = basis === "heat-content";
+	const units: string[] = isHeat
+		? ["BTU/CF"]
+		: [mandate.targetUnit, ...(mandate.commodity === "gas" ? ["USD/Mcf"] : [])];
+	const sameRegion = basis !== "realized" || location(item.location) === location(mandate.region);
+	const observedBy = Math.min(asOf, retrieved, known);
+	const checks: [boolean, string][] = [
+		[item.commodity === mandate.commodity, "commodity_mismatch"],
+		[item.basis === basis, "price_basis_mismatch"],
+		[item.frequency === (isHeat ? "monthly" : mandate.frequency), "frequency_mismatch"],
+		[sameRegion, "region_mismatch"],
+		[units.includes(item.unit), "unit_mismatch"],
+		[known <= asOf && known <= retrieved, "vintage_unavailable"],
+		[item.observations.every((row) => instant(row.period, item.frequency) <= observedBy), "future_observation"],
+	];
+	return checks.flatMap(([valid, code]) => (valid ? [] : [code]));
+}
+
+/** MMBtu in one Mcf of a series' gas at a time, or null. The operator's own figure comes before the published one. */
+function heatFactor(item: Series, observed: number, mandate: Mandate, published: Series | undefined): number | null {
+	const isCurrent = (time: number) => {
+		const age = Date.parse(mandate.asOf) - time;
+		return age >= 0 && age <= mandate.maxConversionAgeSeconds * 1000;
+	};
+	const applies = (place: string) => location(place) === location(item.location);
+	const day = new Date(observed).toISOString().slice(0, 10);
+	const { heatContent: own } = item;
+	if (own) {
+		const covers = day >= own.validFrom && day <= own.validThrough;
+		return applies(own.location) && isCurrent(Date.parse(own.asOf)) && covers ? own.value : null;
+	}
+	if (!published || !applies(published.location)) return null;
+	const month = published.observations.find(({ period }) => period === day.slice(0, 7));
+	if (!month || month.value <= 0 || !isCurrent(instant(month.period, "monthly"))) return null;
+	// A thousand cubic feet with so many Btu each, counted in millions of Btu.
+	return month.value / 1000;
+}
+
+/** One value of a series in the unit of the mandate, or the reason why there is none. */
+function priceAt(item: Series | undefined, period: string, mandate: Mandate, heat: Series | undefined) {
+	const row = item?.observations.find((candidate) => candidate.period === period);
+	const native = row?.value ?? null;
+	const unavailable = (reason: string | null) => ({ native, value: null, reason });
+	if (!item || !row) return unavailable(null);
+	const observed = instant(period, item.frequency);
+	if (Date.parse(mandate.asOf) - observed > mandate.maxObservationAgeSeconds * 1000)
+		return unavailable("observation_stale");
+	const factor = item.unit === mandate.targetUnit ? 1 : heatFactor(item, observed, mandate, heat);
+	if (factor === null) return unavailable("conversion_unavailable");
+	const value = row.value / factor;
+	if (!Number.isFinite(value) || (row.value !== 0 && value === 0)) return unavailable("numeric_unavailable");
+	return { native, value, reason: null };
+}
+
+/** The mean, or null if a value is missing or the sum is too large for a number. */
+function meanOf(values: readonly (number | null)[]): number | null {
+	const known = values.filter((value) => value !== null);
+	if (known.length !== values.length) return null;
+	const mean = known.reduce((total, value) => total + value / known.length, 0);
+	return Number.isFinite(mean) ? mean : null;
+}
+
+const difference = (left: number | null, right: number | null) =>
+	left === null || right === null ? null : left - right;
+
+/** What producers of a region were paid on average, against the benchmark and against the operator's price. Each
+ * difference says in its name what it compares, because a reader mixes them up. It explains, and decides nothing. */
+function regionalComparison(
+	item: Series,
+	prices: readonly { period: string; benchmarkValue: number | null; realizedValue: number | null }[],
+	mandate: Mandate,
+	heat: Series | undefined,
+) {
+	const rows = prices.map(({ period, benchmarkValue, realizedValue }) => {
+		const { native, value } = priceAt(item, period, mandate, heat);
+		return {
+			period,
+			nativeValue: native,
+			value,
+			regionMinusBenchmark: difference(value, benchmarkValue),
+			operatorMinusRegion: difference(realizedValue, value),
+		};
+	});
+	return {
+		seriesId: item.id,
+		location: item.location,
+		rows,
+		missing: rows.filter((row) => row.value === null).map((row) => row.period),
+		meanRegionMinusBenchmark: meanOf(rows.map((row) => row.regionMinusBenchmark)),
+		meanOperatorMinusRegion: meanOf(rows.map((row) => row.operatorMinusRegion)),
+	};
+}
+
+/** What a reader has to know about the published series that a mandate names. */
+function publishedLimits(regional: Series | undefined, heat: Series | undefined, prices: (Series | undefined)[]) {
+	const converted = prices.some((item) => item?.unit === "USD/Mcf" && !item.heatContent);
+	return [
+		...(regional
+			? [`${regional.id} is a published average for ${regional.location}. It is not the operator's realized price.`]
+			: []),
+		...(heat && converted
+			? [
+					`Gas was converted with ${heat.id}, a published average heat content for ${heat.location}. It is not the operator's own measurement.`,
+				]
+			: []),
+	];
 }
 
 /** Pure source arithmetic. Source access, task identity and human authority are enforced by the service boundary. */
@@ -197,79 +332,36 @@ export function buildMarketScenario(value: unknown) {
 	const { mandate, series: bundle, assumptions, proposal } = parseMarketScenarioInputs(value);
 	const asOf = Date.parse(mandate.asOf);
 	const blockers = new Set<string>();
-	const limitations = new Set(proposal.limitations);
-	const benchmark = bundle.series.find((item) => item.id === mandate.benchmarkSeriesId);
-	const realized = bundle.series.find((item) => item.id === mandate.realizedSeriesId);
-	function eligible(item: Series | undefined, basis: "spot-benchmark" | "realized") {
-		if (!item) {
-			blockers.add("series_missing");
-			return false;
-		}
-		let valid = true;
-		const require = (condition: boolean, code: string) => {
-			if (!condition) {
-				valid = false;
-				blockers.add(code);
-			}
-		};
-		require(item.commodity === mandate.commodity, "commodity_mismatch");
-		require(item.basis === basis, "price_basis_mismatch");
-		require(item.frequency === mandate.frequency, "frequency_mismatch");
-		if (basis === "realized") require(location(item.location) === location(mandate.region), "region_mismatch");
-		require(item.unit === mandate.targetUnit ||
-			(mandate.commodity === "gas" && item.unit === "USD/Mcf"), "unit_mismatch");
-		if (item.vintage === null) {
-			limitations.add(`Upstream publication vintage is unavailable for ${item.id}; retrieval time is separate.`);
-			require(Date.parse(item.retrievedAt) <= asOf, "vintage_unavailable");
-		} else {
-			require(Date.parse(item.vintage) <= asOf &&
-				Date.parse(item.vintage) <= Date.parse(item.retrievedAt), "vintage_unavailable");
-		}
-		const observedBy = Math.min(
-			asOf,
-			Date.parse(item.retrievedAt),
-			item.vintage === null ? Infinity : Date.parse(item.vintage),
-		);
-		require(item.observations.every((row) => instant(row.period, item.frequency) <= observedBy), "future_observation");
-		return valid;
-	}
-	const benchmarkEligible = eligible(benchmark, "spot-benchmark");
-	const realizedEligible = eligible(realized, "realized");
-	function normalized(item: Series | undefined, period: string, valid: boolean) {
-		const row = item?.observations.find((candidate) => candidate.period === period);
-		if (!item || !row || !valid) return { native: row?.value ?? null, value: null };
-		const observed = instant(period, item.frequency);
-		if (asOf - observed > mandate.maxObservationAgeSeconds * 1000) {
-			blockers.add("observation_stale");
-			return { native: row.value, value: null };
-		}
-		let result = row.value;
-		if (item.unit !== mandate.targetUnit) {
-			const heat = item.heatContent;
-			const conversionAge = heat ? asOf - Date.parse(heat.asOf) : Infinity;
-			const date = new Date(observed).toISOString().slice(0, 10);
-			if (
-				!heat ||
-				location(heat.location) !== location(item.location) ||
-				conversionAge < 0 ||
-				conversionAge > mandate.maxConversionAgeSeconds * 1000 ||
-				date < heat.validFrom ||
-				date > heat.validThrough
-			) {
-				blockers.add("conversion_unavailable");
-				return { native: row.value, value: null };
-			}
-			result /= heat.value;
-		}
-		if (!Number.isFinite(result) || (row.value !== 0 && result === 0)) {
-			blockers.add("numeric_unavailable");
-			return { native: row.value, value: null };
-		}
-		return { native: row.value, value: result };
-	}
+	/** The named series, if it may serve this purpose. */
+	const usable = (name: string | undefined, basis: SeriesBasis) => {
+		if (name === undefined) return undefined;
+		const item = bundle.series.find((candidate) => candidate.id === name);
+		const problems = seriesProblems(item, basis, mandate);
+		for (const code of problems) blockers.add(code);
+		return problems.length ? undefined : item;
+	};
+	const benchmark = usable(mandate.benchmarkSeriesId, "spot-benchmark");
+	const realized = usable(mandate.realizedSeriesId, "realized");
+	const regional = usable(mandate.regionalSeriesId, "regional-average");
+	const heat = usable(mandate.heatContentSeriesId, "heat-content");
+	const limitations = new Set([
+		...proposal.limitations,
+		...bundle.series
+			.filter((item) => mandatedSeries(mandate).includes(item.id) && item.vintage === null)
+			.map((item) => `Upstream publication vintage is unavailable for ${item.id}; retrieval time is separate.`),
+		...publishedLimits(regional, heat, [benchmark, realized, regional]),
+	]);
+	/** A series that may not be used still shows what it holds. */
+	const nativeOf = (name: string, period: string) =>
+		bundle.series.find((item) => item.id === name)?.observations.find((row) => row.period === period)?.value ?? null;
+	const required = (item: Series | undefined, name: string, period: string) => {
+		const { value, reason } = priceAt(item, period, mandate, heat);
+		if (reason) blockers.add(reason);
+		return { native: nativeOf(name, period), value };
+	};
 	const rows = [...mandate.requiredPeriods].sort().map((period) => {
-		const left = normalized(benchmark, period, benchmarkEligible);
-		const right = normalized(realized, period, realizedEligible);
+		const left = required(benchmark, mandate.benchmarkSeriesId, period);
+		const right = required(realized, mandate.realizedSeriesId, period);
 		let differential = left.value !== null && right.value !== null ? right.value - left.value : null;
 		if (differential !== null && !Number.isFinite(differential)) {
 			blockers.add("numeric_unavailable");
@@ -286,13 +378,8 @@ export function buildMarketScenario(value: unknown) {
 	});
 	const missing = rows.filter((row) => row.differential === null).map((row) => row.period);
 	if (missing.length) blockers.add("incomplete_period_coverage");
-	let meanDifferential = missing.length
-		? null
-		: rows.reduce((total, row) => total + row.differential! / rows.length, 0);
-	if (meanDifferential !== null && !Number.isFinite(meanDifferential)) {
-		blockers.add("numeric_unavailable");
-		meanDifferential = null;
-	}
+	const meanDifferential = meanOf(rows.map((row) => row.differential));
+	if (meanDifferential === null && !missing.length) blockers.add("numeric_unavailable");
 	if (Date.parse(assumptions.asOf) > asOf) blockers.add("assumption_vintage_unavailable");
 	const scenarios = mandate.requiredScenarioIds.map((id) => {
 		const scenario = assumptions.scenarios.find((item) => item.id === id);
@@ -343,6 +430,7 @@ export function buildMarketScenario(value: unknown) {
 			rows,
 			coverage: { required: rows.length, aligned: rows.length - missing.length, missing },
 			meanDifferential,
+			...(regional ? { regional: regionalComparison(regional, rows, mandate, heat) } : {}),
 		},
 		seriesMetadata: bundle.series.map(({ observations: _observations, ...metadata }) => structuredClone(metadata)),
 		scenarios,
@@ -351,4 +439,3 @@ export function buildMarketScenario(value: unknown) {
 		blockers: [...blockers],
 	};
 }
-export type MarketScenario = ReturnType<typeof buildMarketScenario>;

@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { localBindingFixture } from "./local-binding.js";
-import { ref } from "./title.js";
+import { ref, written } from "./title.js";
 
 const requested = path.resolve(process.argv[2]);
 const destination = path.join(await fs.realpath(path.dirname(requested)), path.basename(requested));
@@ -19,7 +19,7 @@ try {
 			configurationFile,
 			workingDirectory: destination,
 			taskRef: ref,
-			proposal: f.proposal,
+			written: written(f.proposal),
 			correlation: {
 				context: {
 					scope: f.current.task.scope,

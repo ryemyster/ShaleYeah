@@ -4,10 +4,10 @@ Brief description of the changes.
 
 Fixes #(issue number)
 
-SDLC-Base: (active.baseSha from `pnpm sdlc status`)
+SDLC-Base: (the issue's baseSha from `pnpm sdlc status`)
 
-- [ ] Previous issue was merged, green and completed before this branch started
-- [ ] This is the only open implementation PR into `develop`
+- [ ] Every issue that this one depends on is merged, green and complete
+- [ ] At most two implementation PRs into `develop` are open, this one included
 
 ## Issue Spec
 

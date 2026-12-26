@@ -1,7 +1,7 @@
 # How Risk Analyst works
 A risk owner supplies three exports: what could go wrong, the owner's limits, and the complete set of assumed joint outcomes. Each outcome states its probability weight, which hazards occur together and its total residual loss. This avoids silently adding overlapping consequences.
 
-The employee discovers the task and loads exact source detail when needed. Risk Analysis checks source rights, bytes, revisions, units and horizon before calculating expected loss, loss quantiles and downside probability. It derives correlations from the declared joint states and keeps zero-variance correlation unavailable.
+The employee discovers the task, loads the procedure that the question needs, and reads exact source detail when needed. It answers in plain language. Risk Analysis checks source rights, bytes, revisions, units and horizon before calculating expected loss, loss quantiles and downside probability. It derives correlations from the declared joint states and keeps zero-variance correlation unavailable.
 
 Missing evidence, conflicts, unknown severity, unmitigated severe hazards and exceeded limits remain explicit blockers. Even an assumed probability of zero cannot erase a severe register entry.
 

@@ -65,14 +65,14 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		);
 		const calculation = await call("calculate_risk", {
 			taskRef: ref,
-			modelRef: { id: "joint.fixture", revision: "r1" },
+			modelId: "joint.fixture",
 		});
 		assert.equal(calculation.isError, false, JSON.stringify(calculation));
 		const actual = calculation.structuredContent as { analysis: { risk: { summary: { expectedLoss: number } } } };
 		assert.equal(actual.analysis.risk.summary.expectedLoss, 80);
 		const draft = await call("draft_risk", {
 			taskRef: ref,
-			modelRef: { id: "joint.fixture", revision: "r1" },
+			modelId: "joint.fixture",
 			revision: "r1",
 		});
 		const product = (draft.structuredContent as { analysis: { work: Record<string, unknown>; risk: unknown } })
@@ -98,7 +98,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			},
 			evaluations: [{ id: "eval.risk-analyst", revision: "r1", result: "fixture", failures: [] }],
 		};
-		const prepared = await call("prepare_risk_review", { candidate, expectedHead: null });
+		const prepared = await call("prepare_review", { candidate, expectedHead: null });
 		assert.equal(prepared.isError, false);
 		const receipt = (prepared.structuredContent as { analysis: { reviewId: string; packetDigest: string } }).analysis;
 		const previewFile = path.join(f.root, "human-preview.json");
@@ -113,11 +113,11 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		assert.equal(changed.status, 0, changed.stderr);
 		await client.close();
 		client = await connected();
-		const restored = await call("risk_review_status", { reviewId: receipt.reviewId });
+		const restored = await call("get_review_status", { reviewId: receipt.reviewId });
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_risk_assessment", { ...receipt, grantId: "forged" });
 		assert.equal(forged.isError, true);
-		f.config.sourceGrant.revoked = true;
+		f.config.connectorConfiguration.grant.revoked = true;
 		await f.write();
 		const denied = await call("read_risk_inputs", { taskRef: ref });
 		assert.equal(denied.isError, true);

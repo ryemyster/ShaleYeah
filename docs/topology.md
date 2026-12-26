@@ -22,8 +22,8 @@ working context, configurable job evaluations and human review. Roman names are
 display identities; role/capability identifiers stay explicit.
 
 The current [HTTP access adapter](../sdk/docs/http-access.md) implements explicit
-local/remote ingress identity, scopes, safe audit and session ownership beneath
-the independent tool units. It does not replace source rights, employee context
+local/remote ingress identity, scopes and safe audit beneath the independent tool units. It keeps no
+sessions. It does not replace source rights, employee context
 or exact-revision review. Framework/client/provider/hosting adapters remain
 replaceable and must preserve those boundaries.
 
@@ -276,7 +276,7 @@ If any unit cannot be extracted into a separate repo without breaking the rest o
 [ADR 0004](../contracts/docs/0004-composition-conformance.md) specifies replacement
 employees, third-party tools, standalone units and optional coordination. MCP is
 the tool interface; task/artifact/review adapters are a separate employee boundary.
-The pinned MCP 2026-07-28 reference profiles require qualification in #722; A2A and other
+The pinned MCP 2026-07-28 profiles were adopted in #722; A2A and other
 protocol/platform variants remain optional and unqualified. Executed record cases
 and future adapter scenarios are labeled separately so structural validation
 cannot be mistaken for protected execution or professional job acceptance.
@@ -359,9 +359,9 @@ Small shared business contracts define:
 Contract artifacts/bindings do not import ADK, provider, protocol, storage or cloud
 SDKs. Parsers and adapter helpers may be installed, versioned packages with
 explicit dependencies; they must not become hidden runtime coupling. The
-current [Python MCP helper](../sdk/python/README.md) is installed by Geologist
+current [Python MCP helper](../sdk/python/README.md) is installed by all fourteen employees
 through a declared dependency. It has no ADK/domain or root source import;
-role mappings remain employee-local. Other role migrations replace their copies.
+role mappings remain employee-local.
 The [ADR dependency matrix](adr/0001-durable-employee-contracts.md#package-dependency-direction)
 defines permitted directions and extraction requirements.
 
@@ -383,8 +383,8 @@ The current build philosophy is:
 6. Verify the unit in isolation.
 7. Only then consider orchestration or cross-unit integration.
 
-Deliver each issue through one PR into `develop`. Merge and verify that result,
-synchronize develop, then start the next issue from the updated commit. The shared
+Deliver each issue through one PR into `develop`. Merge and verify that result before
+starting an issue that depends on it. At most two issues are active at once. The shared
 command and Git-hook contract is documented in [sdlc.md](sdlc.md); it applies to
 Codex, Antigravity and Claude Code.
 
@@ -394,13 +394,12 @@ refine that ledger through their own PRs; it does not certify untested behavior.
 
 The [legacy migration ledger](legacy-migration-ledger.md) maps current callers,
 retained behavior, temporary adapters and deletion owners. Each replacement PR
-removes its displaced paths and commands after acceptance; #692 verifies final
-shared cleanup. Inventory completion does not mean those runtime cuts shipped.
+removed its displaced paths and commands, and #692 checked the shared cleanup.
 
 The [deployment support matrix](deployment-support.md) separates current local
 checks from planned isolated packages/containers and untested optional hosts.
-Portable hosting is a target boundary; #674 and role PRs supply actual receipts
-before a target is described as verified.
+Portable hosting is a target boundary. A target is described as verified only with
+actual receipts.
 
 ## Current Interpretation
 
@@ -426,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-Geologist and Geowiz run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -434,7 +433,7 @@ configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
 Missing/unsupported configuration and synthesis failures are explicit errors.
 See [configuration and offline qualification](model-providers.md).
 
-The Geologist, Reporter, QA, Economist, Reservoir Engineer, Risk Analyst and Legal Analyst factories use installable `sdk/employee` helpers for
+All fourteen employee factories use installable `sdk/employee` helpers for
 scoped state, providers/events, optional native ADK and protected continuation.
 Role code owns persona and tool mappings; the helper imports no employee. The
 TypeScript SDK review core accepts trusted role-owned source/action/schema
@@ -466,24 +465,34 @@ retain their own receipts. Synthetic numerical conformance does not establish
 field accuracy, reserves classification or professional acceptance.
 
 Risk Analyst uses the same JSON source profile for exact register, operator-policy
-and complete joint-scenario exports. It retains private context through installed
+and complete joint-scenario exports, and CSV tables of past events as evidence. It retains private context through installed
 helpers; Risk Analysis owns assumed-loss/dependence calculations, severe-risk
-coverage and exact human review. Six mandatory Risk metrics grade the actual
+coverage and the exact review, by the risk owner or a policy that the owner wrote. Six mandatory Risk metrics grade the actual
 returned work, and installed qualification is required before private recording.
 The initial deterministic method needs no seed and grants no field probability,
 financial NPV/IRR, compliance or capital authority. Source/package/container
 receipts and named human acceptance remain distinct evidence.
 
 Legal Analyst uses JSON source profile 0.2.0 for exact matter/questions, versioned
-document provisions and a scope/checklist with declared conflicts. The native
+document provisions and a scope/checklist with declared conflicts. Federal regulations
+can come in a file of their own. The native
 employee proposes cited issues; Legal computes exact UTF-8 citations, validates
 declared jurisdiction/territory/activity/effective dates and coverage, and binds
-human review to the current sources, work, context and qualification. Seven
+the approval, by the legal reviewer or a policy that the owner wrote, to the current sources, work, context and qualification. Seven
 mandatory Legal metrics grade actual output. Source metadata and reviewer
 enrollment are operator-attested; citation identity is not legal entailment or
 license verification. Private recording grants no legal clearance, signature,
 filing, waiver, settlement or capital authority. Source/archive/container receipts
 and named human professional acceptance remain separate evidence.
+
+Market Analyst uses JSON source profile 0.2.0 for an exact mandate, dated price series and
+operator assumptions. Series that EIA publishes can come in files of their own. The native
+employee writes an interpretation; Market aligns periods, converts gas with an applicable heat
+content, compares with the benchmark and a published regional average, and binds the approval, by
+the commercial owner or a policy that the owner wrote, to the current sources, work, context and
+qualification. Seven mandatory Market metrics grade actual output with their own arithmetic.
+Future prices stay operator assumptions. Private recording grants no trading, contract, bid or
+capital authority.
 
 ### Research employee source and review boundary
 

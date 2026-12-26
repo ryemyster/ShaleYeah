@@ -1,6 +1,8 @@
 # @shaleyeah/server-market
 
-Market is a Model Context Protocol (MCP) tool backend for dated commodity benchmarks and competitor observations. It returns supplied source values, explicit scenario assumptions, or unavailable fields. A model can explain the evidence in a separately labeled, unreviewed narrative.
+Market is a Model Context Protocol (MCP) tool backend. It compares dated commodity prices for one assigned task: a benchmark, the operator's realized price and, if wanted, what a government published as the average of a region. It adds the operator's own price scenarios and prepares a private packet for human review. Missing or stale values stay unavailable.
+
+The [Market Analyst](../../agents/market-analyst/README.md) is the employee that uses it. Any MCP client can.
 
 ## Start locally
 
@@ -11,50 +13,40 @@ pnpm build
 pnpm start
 ```
 
-The default transport is standard input/output (stdio), which a generic MCP client can launch as a child process. To use the compiled entry, run `node dist/index.js` with installed package dependencies. `pnpm start` uses that compiled entry.
+The default transport is standard input/output (stdio). Without `MARKET_CONFIG_FILE` the server starts and offers no tools, because it has no task.
 
 ## Tools
 
-| Tool | Query | Source result |
-| --- | --- | --- |
-| `analyze_market_conditions` | `commodity`, `region`, optional `timeframe` | WTI/Henry Hub benchmark observations, source dates and explicit assumptions |
-| `competitive_analysis` | `competitors`, `market`, optional `metrics` | Source-backed market share, production and costs for the requested companies/market |
+| Tool | What it does |
+| --- | --- |
+| `read_market_inputs` | Shows the mandate, the exact sources, the series without their values, and the scenarios |
+| `read_market_source` | Reads a page of one exact source |
+| `get_context_source_metadata` | Checks again who may read or export a source |
+| `calculate_market_scenarios` | Compares the prices by period, converts gas units and calculates the scenarios |
+| `draft_market_scenario` | Adds the employee's interpretation, and returns the canonical unreviewed work |
+| `prepare_review` | Stores one exact revision for the human reviewer |
+| `get_review_status` | Shows where a review stands |
+| `record_market_scenarios` | Records the exact approved packet, once |
 
-A missing value is `null`. Read its detailed observation/metric `status`, `reason`, `observedAt`, `retrievedAt`, `source` and `review`. Assumptions keep their own values and review metadata; they never populate observed current-price or company-metric fields. Numerical zero remains zero. Model summaries live under `interpretation`, with `reviewStatus: "unreviewed"` and `commercialAuthority: false`.
+No tool can approve. The commercial owner decides with a command, or writes a [policy](docs/AUTONOMY.md) for routine packets. Recording gives no authority to trade, sign, bid or commit capital.
 
 ## Host configuration
 
-The process reads environment variables; it does not automatically load an `.env` file. Set them through a private process environment or an owner-private environment file, for example `node --env-file=/absolute/private/market.env dist/index.js` after building. Keep real credentials out of version control.
+The process reads environment variables. It does not load an `.env` file by itself.
 
 | Variable | Purpose |
 | --- | --- |
-| `EIA_API_KEY` | Optional Energy Information Administration (EIA) access for the two daily benchmarks; absent/failed access leaves unavailable fields |
-| `MARKET_SOURCE_FILE` | Optional absolute path to an owned private JSON file containing permitted observations and reviewed scenario assumptions |
-| `MARKET_MAX_OBSERVATION_AGE_SECONDS` | Analysis freshness policy; defaults to 604800 seconds (seven days), accepts integers from 1 to 31536000 |
-| `MARKET_CONFIG_FILE` | Optional absolute private employee binding: task, exact source files, current grants, storage, audit, review and optional `modelConfigFile` |
+| `MARKET_CONFIG_FILE` | Absolute path of the [private binding](docs/EMPLOYEE_WORKFLOW.md): task, sources, grant, storage, audit and review |
+| `MARKET_HTTP_CONFIG_FILE` | For the protected [HTTP launcher](docs/DEPLOYMENT.md#protected-http) |
+| `MARKET_IMPORT_FILE`, `MARKET_CREDENTIAL_CONFIG_FILE` | For the [import of published prices](docs/PUBLIC_DATA.md) |
 
-See [input records](docs/INPUTS.md), [EIA setup](docs/EIA_API_SETUP.md), [integration](docs/INTEGRATION.md), and [local tests](docs/LOCAL_TESTING.md). HTTP requires explicit identity/scope and required audit configuration from the [shared SDK](../../sdk/docs/http-access.md); setting `PORT` alone does not provide access policy.
+HTTP needs explicit identity, scope and audit configuration from the [shared SDK](../../sdk/docs/http-access.md). Setting `PORT` alone gives nobody access.
 
-## Employee scenarios and review
+## Read more
 
-With `MARKET_CONFIG_FILE`, the backend also exposes `read_market_inputs`,
-`read_market_source`, `get_context_source_metadata`, `calculate_market_scenarios`,
-`draft_market_scenario`, `prepare_market_review`, `market_review_status` and
-`record_market_scenarios`. These bind the assigned mandate, dated series and
-commercial assumptions to an exact private scenario packet. Applicable gas
-conversion, period alignment and scenario arithmetic run in code. Missing or
-stale inputs block a complete packet.
+- [Task, sources and review](docs/EMPLOYEE_WORKFLOW.md)
+- [Import published prices](docs/PUBLIC_DATA.md)
+- [Let a policy approve routine packets](docs/AUTONOMY.md)
+- [Architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md), [local tests](docs/LOCAL_TESTING.md) and [development](docs/DEVELOPMENT.md)
 
-The separate human review CLI requires installed qualification before approval.
-Source rights and exact revision are rechecked before recording, including after
-restart. No model tool can approve, and recording supplies no trading, contract,
-bid or capital authority. See [employee configuration and review](docs/EMPLOYEE_WORKFLOW.md).
-
-Optional model interpretation uses a pinned, owner-bound shared synthesis
-profile, configured by `modelConfigFile` or host-injected `modelRuntime`.
-Unconfigured interpretation stays unavailable; ambient `ANTHROPIC_API_KEY` does
-not select an implicit model. Source values remain available independently.
-
-Human reviewers own source rights and commercial suitability. Initial price and
-approval fixtures are fictional technical references, without professional
-acceptance or a production deployment claim.
+Human reviewers own source rights and commercial suitability. The price and approval fixtures are fictional. They are no professional acceptance and no claim of a production deployment.

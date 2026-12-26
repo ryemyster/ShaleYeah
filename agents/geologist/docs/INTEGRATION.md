@@ -26,13 +26,14 @@ The agent calls the Geowiz-compatible MCP backend configured by `GEOWIZ_MCP_URL`
 | `analyze_formation` | `analyze_geowiz_formation` |
 | `assess_quality` | `assess_geowiz_quality` |
 | `process_well_logs` | `process_geowiz_well_logs` |
+| `review_dataset` | `review_geowiz_dataset` |
+| `draft_finding` | `draft_geowiz_finding`, `prepare_geowiz_review` |
 | `prepare_review` | `prepare_geowiz_review` |
 | `get_review_status` | `get_geowiz_review_status` |
 | `save_finding` | `save_geowiz_finding` with ADK confirmation |
 
-A compatible backend only needs these tools. The Geologist no longer calls
-`process_gis`, `process_access_database`, `process_document`,
-`process_seismic_data` or `process_aries_database` (removed in #813).
+A compatible backend needs these tools, `get_model_profile` for analysis, and `get_context_source_metadata` if tasks
+name their sources.
 
 ## Orchestrator Boundary
 

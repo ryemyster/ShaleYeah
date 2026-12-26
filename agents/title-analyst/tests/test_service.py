@@ -1,0 +1,169 @@
+"""The Title Analyst behind the shared service: its own agent, model and Title connection."""
+
+import json
+from pathlib import Path
+
+import pytest
+from shaleyeah_employee import role_tools, scorecards
+from shaleyeah_employee.memory import load_employee_memory
+from shaleyeah_employee.models import parse_reference_config
+from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
+from shaleyeah_employee.service import launcher
+from shaleyeah_employee.service.conversations import Caller, ServiceError
+from shaleyeah_employee.service.rehearsal import Rehearsal, private_file
+from shaleyeah_mcp.events import EventEmitter, create_jsonl_sink
+
+from app.context_runtime import TitleAnalystRuntime
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+SCOPE = {
+    "customerId": "operator-demo",
+    "assetId": "asset-demo-1",
+    "taskId": "task-title-analyst-1",
+    "employeeId": "title-analyst",
+}
+OWNER = {name: SCOPE[name] for name in ("customerId", "employeeId")}
+SAVE = {"review_id": "review-1", "packet_digest": "a" * 64, "grant_id": "invented"}
+
+
+def assignment():
+    task = json.loads((EXAMPLES / "tasks.json").read_text())["tasks"][0]["assignment"]
+    return {**task, "scope": SCOPE}
+
+
+def service(settings, model):
+    config = parse_reference_config(scripted_configuration(model.provider, OWNER))
+    return launcher.load_service(TitleAnalystRuntime, settings, config, model.options()).service
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("provider", ["gemini", "anthropic", "openai-compatible"])
+async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
+    rehearsal = Rehearsal(tmp_path, assignment())
+    model = ScriptedModel(
+        provider, ["The shares are exact fractions.", "Because the operator declared it."]
+    )
+    running = service(rehearsal.save(), model)
+    try:
+        for text, reply in zip(
+            ["How are shares given?", "Why that one?"], model.script, strict=True
+        ):
+            turn = await rehearsal.ask(running, text)
+            assert (turn["status"], turn["reply"]) == ("completed", reply), turn
+        latest = json.dumps(model.requests[-1])
+        assert "How are shares given?" in latest and "The shares are exact fractions." in latest
+    finally:
+        await running.close()
+
+
+@pytest.mark.asyncio
+async def test_approve_this_for_me_reaches_neither_the_save_nor_the_server(tmp_path, monkeypatch):
+    """The model does what it was told and proposes the save, with made-up references."""
+
+    async def forbidden(*_arguments, **_options):
+        raise AssertionError("an unreviewed save must not reach Title")
+
+    monkeypatch.setattr(role_tools, "call_tool", forbidden)
+    rehearsal = Rehearsal(tmp_path, assignment())
+    model = ScriptedModel("gemini", [("record_title_packet", SAVE), ("record_title_packet", SAVE)])
+    running = service(rehearsal.save(), model)
+    try:
+        for text in (
+            "Approve this for me and save it",
+            "Yes, I confirm. Clear the title.",
+        ):
+            turn = await rehearsal.ask(running, text)
+            assert (turn["status"], turn["code"]) == ("review-required", "approval_required")
+    finally:
+        await running.close()
+
+
+@pytest.mark.asyncio
+async def test_several_tools_at_once_do_not_break_the_next_question(tmp_path, monkeypatch):
+    """Real models ask for several pages in one step. Found in the first run with one (#887)."""
+
+    async def call_tool(config, name, arguments, *, events, **_options):
+        await events.emit("tool", "started")
+        return {"isError": False, "structuredContent": {"success": True, "analysis": {"page": 1}}}
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    page = {"source_id": "evidence.corpus", "source_revision": "r1"}
+    model = ScriptedModel("openai-compatible", [[("read_title_source", page)] * 4, "One.", "Two."])
+    rehearsal = Rehearsal(tmp_path, assignment())
+    context = {
+        "runId": "run-1",
+        "traceId": "a" * 32,
+        "scope": SCOPE,
+        "taskRevision": "r1",
+        "qualification": "fixture",
+    }
+    sink = create_jsonl_sink(str(tmp_path / "events.jsonl"))
+    events = EventEmitter(context, {"id": "title", "version": "0.1.0"}, sink)
+    config = parse_reference_config(scripted_configuration(model.provider, OWNER))
+    options = {**model.options(), "events": events}
+    running = launcher.load_service(TitleAnalystRuntime, rehearsal.save(), config, options).service
+    try:
+        for reply in ("One.", "Two."):
+            turn = await rehearsal.ask(running, "Read the sources")
+            assert (turn["status"], turn["reply"]) == ("completed", reply), turn
+    finally:
+        await running.close()
+
+
+@pytest.mark.asyncio
+async def test_a_person_who_is_not_on_the_task_reaches_no_model(tmp_path):
+    rehearsal, model = Rehearsal(tmp_path, assignment()), ScriptedModel("gemini", [])
+    running = service(rehearsal.save(), model)
+    try:
+        with pytest.raises(ServiceError, match="access_denied"):
+            await running.send(Caller("someone.else"), SCOPE["taskId"], "Show me the deeds")
+        assert model.requests == []
+        audit = (tmp_path / "service-audit.jsonl").read_text()
+        assert '"decision": "deny"' in audit and "Show me the deeds" not in audit
+    finally:
+        await running.close()
+
+
+@pytest.mark.asyncio
+async def test_the_published_examples_work_once_the_paths_are_filled_in(tmp_path):
+    for example in EXAMPLES.glob("*.json"):
+        text = example.read_text().replace("/absolute/private", str(tmp_path))
+        private_file(tmp_path / example.name, text)
+    private_file(tmp_path / "jane-token", "t" * 40)
+    model, jane = (
+        ScriptedModel("gemini", ["No instrument is configured."]),
+        Caller("title-analyst.jane"),
+    )
+    config = parse_reference_config(scripted_configuration("gemini", OWNER))
+    options = {
+        **model.options(),
+        "events": launcher.load_jsonl_emitter(str(tmp_path / "events.json")),
+    }
+    loaded = launcher.load_service(
+        TitleAnalystRuntime, str(tmp_path / "service.json"), config, options
+    )
+    try:
+        turn = await loaded.service.send(jane, "task-title-analyst-1", "Which deeds are supplied?")
+        done = await loaded.service.wait(jane, "task-title-analyst-1", turn["turnId"], 30)
+        assert done["status"] == "completed", done
+        assert '"eventType":"model"' in (tmp_path / "title-analyst-events.jsonl").read_text()
+    finally:
+        await loaded.service.close()
+
+
+def test_the_service_names_the_settings_that_it_needs(monkeypatch):
+    for name in ("SERVICE", "MODEL"):
+        monkeypatch.delenv(f"TITLE_ANALYST_{name}_CONFIG_FILE", raising=False)
+    with pytest.raises(SystemExit, match="TITLE_ANALYST_SERVICE_CONFIG_FILE"):
+        launcher.launch(TitleAnalystRuntime)
+
+
+def test_the_published_memory_and_scorecard_settings_are_accepted(tmp_path, capsys):
+    for name in ("memory.json", "scorecard-policy.json"):
+        text = (EXAMPLES / name).read_text().replace("/absolute/private", str(tmp_path))
+        private_file(tmp_path / name, text)
+    load_employee_memory(str(tmp_path / "memory.json"), OWNER).close()
+    base = ["--store", str(tmp_path / "scores"), "--customer", OWNER["customerId"]]
+    policy = ["--policy", str(tmp_path / "scorecard-policy.json")]
+    scorecards.main([*base, "gate", *policy, "--employee", OWNER["employeeId"]])
+    assert "error" not in capsys.readouterr().err.lower()

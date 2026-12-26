@@ -6,10 +6,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { createQualificationGuard, type QualificationInput, ReviewError } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
-import { createQualificationGuard } from "../src/qualification-config.js";
-import { loadReviewBinding } from "../src/review-config.js";
-import { type QualificationInput, ReviewError, ReviewWorkflow } from "../src/review-workflow.js";
+import { ReviewWorkflow } from "../src/review-workflow.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 
 const executeRequest = (receipt: { reviewId: string; packetDigest: string }, grantId: string | undefined) => ({
@@ -26,7 +26,7 @@ test("exact review, restart, and concurrent retries commit one finding with dura
 		assert.equal((await f.workflow.status(undefined, f.requester)).reviewId, pending.reviewId);
 		const packet = await f.workflow.inspect(pending.reviewId, f.reviewer);
 		assert.equal(packet.state, "awaiting-review");
-		assert.equal(packet.packet.work.assumptions.length, 1);
+		assert.equal(packet.packet.work.assumptions.length, 1, "Only that the words are the Geologist's own");
 		assert.ok(packet.packet.sources[0].text.includes("~"));
 		assert.deepEqual(packet.packet.evaluations, f.candidate.evaluations);
 		assert.equal(packet.packet.action.destination, f.policy.destination);
@@ -129,11 +129,11 @@ test("new assumptions need a new immutable revision and invalidate the prior app
 	try {
 		const old = await f.workflow.prepare(f.candidate, f.requester, null);
 		const approved = await f.workflow.decide(old.reviewId, old.packetDigest, "approve", "Reviewed", f.reviewer);
-		const revised = structuredClone(f.candidate);
-		revised.work.assumptions[0].statement = "Use a revised datum";
-		await assert.rejects(f.workflow.prepare(revised, f.requester, old.packetDigest), ReviewError);
-		revised.work.artifact.revision = "r2";
-		const next = await f.workflow.prepare(revised, f.requester, old.packetDigest);
+		const words = { assumptions: ["Use a revised datum"] };
+		await assert.rejects(f.workflow.prepare(await f.candidateFor("r1", words), f.requester, old.packetDigest), {
+			code: "immutable_revision",
+		});
+		const next = await f.workflow.prepare(await f.candidateFor("r2", words), f.requester, old.packetDigest);
 		assert.notEqual(next.packetDigest, old.packetDigest);
 		await assert.rejects(f.workflow.execute(executeRequest(old, approved.grantId), f.requester), {
 			code: "revision_mismatch",
@@ -183,47 +183,38 @@ test("interruption at the local write rolls back audit, grant consumption and fi
 test("real MCP command cannot bypass the separately enrolled local human review CLI", { timeout: 20000 }, async () => {
 	const f = await reviewFixture();
 	const token = randomUUID();
-	const privateWrite = (name: string, body: string) => {
-		const file = path.join(f.directory, name);
-		writeFileSync(file, body, { mode: 0o600 });
-		return file;
+	const review: Record<string, unknown> = {
+		policy: f.policy,
+		localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
 	};
-	const sourceFile = privateWrite("sources.json", JSON.stringify(f.config));
+	const local = localBindingFixture(f.config, review);
+	const privateWrite = local.privateFile;
 	const tokenFile = privateWrite("worker-token", token);
-	const evidenceDirectory = path.join(f.directory, "qualification");
-	const qualificationConfigFile = privateWrite(
-		"qualification.json",
-		JSON.stringify({
-			schemaVersion: "0.1.0",
-			pythonExecutable:
-				process.env.GEOWIZ_TEST_PYTHON ?? new URL("../../../evaluations/.venv/bin/python", import.meta.url).pathname,
-			evidenceDirectory,
-			policyFile: path.join(evidenceDirectory, "policy.json"),
-			codeRevision: "a".repeat(40),
-			caseId: "control",
-		}),
-	);
-	const configFile = privateWrite(
-		"review.json",
-		JSON.stringify({
-			directory: f.directory,
-			sourceConfigFile: sourceFile,
-			sourceAuditFile: path.join(f.directory, "sources-audit.jsonl"),
-			policy: f.policy,
-			qualificationConfigFile,
-			localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
-			sensitiveFiles: [tokenFile],
-		}),
-	);
+	const evidenceDirectory = local.inside("qualification");
+	const qualificationConfigFile = privateWrite("qualification.json", {
+		schemaVersion: "0.1.0",
+		pythonExecutable:
+			process.env.GEOWIZ_TEST_PYTHON ?? new URL("../../../evaluations/.venv/bin/python", import.meta.url).pathname,
+		evidenceDirectory,
+		policyFile: path.join(evidenceDirectory, "policy.json"),
+		codeRevision: "a".repeat(40),
+		caseId: "control",
+	});
+	review.qualificationConfigFile = qualificationConfigFile;
+	local.value.sensitiveFiles.push(tokenFile);
+	local.write();
+	const env = { ...process.env, GEOWIZ_CONFIG_FILE: local.file };
 	const previousPort = process.env.PORT;
 	process.env.PORT = "0";
-	const protectedWorkflow = new ReviewWorkflow(f.directory, {
+	// The same store that the reviewer's command opens.
+	const protectedWorkflow = new ReviewWorkflow(path.join(local.value.directory, "review"), {
 		...f.options,
 		qualificationGuard: createQualificationGuard(qualificationConfigFile),
 	});
 	const server = new GeowizServer({
+		service: f.options.service,
 		reviewWorkflow: protectedWorkflow,
-		dataPath: path.join(f.directory, "tools"),
+		dataPath: local.inside("tools"),
 		http: {
 			access: {
 				mode: "local",
@@ -251,7 +242,6 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 		{ name: "direct-mcp-fixture", version: "1" },
 		{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
 	);
-	let binding: Awaited<ReturnType<typeof loadReviewBinding>> | undefined;
 	try {
 		await server.initialize();
 		await client.connect(
@@ -268,17 +258,11 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 		const pending = prepared.structuredContent!.analysis as { reviewId: string; packetDigest: string };
 		const denied = await client.callTool({ name: "save_finding", arguments: executeRequest(pending, "forged") });
 		assert.equal(denied.isError, true);
-		assert.equal(f.workflow.findingCount(), 0);
-		binding = await loadReviewBinding(configFile);
-		assert.equal((await binding.reviewer()).subjectId, f.reviewer.subjectId);
-		binding.workflow.close();
-		binding = undefined;
+		assert.equal(protectedWorkflow.findingCount(), 0);
 		const command = promisify(execFile);
 		const cli = new URL("../examples/review.mjs", import.meta.url).pathname;
-		const packetFile = path.join(f.directory, "human-packet.json");
-		await command(process.execPath, [cli, "inspect", pending.reviewId, packetFile], {
-			env: { ...process.env, GEOWIZ_REVIEW_CONFIG_FILE: configFile },
-		});
+		const packetFile = local.inside("human-packet.json");
+		await command(process.execPath, [cli, "inspect", pending.reviewId, packetFile], { env });
 		const preview = JSON.parse(readFileSync(packetFile, "utf8"));
 		assert.equal(preview.packetDigest, pending.packetDigest);
 		assert.ok(preview.packet.sources[0].text.includes("~"));
@@ -302,16 +286,11 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 			"reason.txt",
 			"I reviewed inputs, assumptions, reported eval limitations and the local save",
 		);
-		const measurementsFile = privateWrite(
-			"measurements.json",
-			JSON.stringify({ humanReviewSeconds: 17, corrections: 0 }),
-		);
+		const measurementsFile = privateWrite("measurements.json", { humanReviewSeconds: 17, corrections: 0 });
 		await command(
 			process.execPath,
 			[cli, "decide", pending.reviewId, preview.packetDigest, "approve", reasonFile, measurementsFile],
-			{
-				env: { ...process.env, GEOWIZ_REVIEW_CONFIG_FILE: configFile },
-			},
+			{ env },
 		);
 		const checkpoint = await client.callTool({ name: "get_review_status", arguments: { reviewId: pending.reviewId } });
 		const approved = checkpoint.structuredContent!.analysis as {
@@ -326,17 +305,17 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 		});
 		assert.equal(saved.isError, false);
 		assert.equal((saved.structuredContent!.analysis as { stored: boolean }).stored, true);
-		assert.equal(f.workflow.findingCount(), 1);
-		assert.deepEqual(f.workflow.auditRecords().find((entry) => entry.eventType === "review")?.measurements, {
+		assert.equal(protectedWorkflow.findingCount(), 1);
+		assert.deepEqual(protectedWorkflow.auditRecords().find((entry) => entry.eventType === "review")?.measurements, {
 			humanReviewSeconds: 17,
 			corrections: 0,
 			reworkCount: 0,
 		});
 	} finally {
-		binding?.workflow.close();
 		await client.close();
 		await server.stop();
 		protectedWorkflow.close();
+		local.close();
 		f.close();
 	}
 });
@@ -346,7 +325,7 @@ test("a draft may list the skills, lessons and conversation turns behind it, and
 	const ref = (id: string) => ({ id, revision: "1.0.0", uri: `urn:example:${id}` });
 	const listing = (...refs: ReturnType<typeof ref>[]) => ({
 		...f.candidate,
-		context: { ...f.candidate.context, workingArtifactRefs: refs },
+		context: { ...f.candidate.context, workingArtifactRefs: [f.candidate.work.artifact, ...refs] },
 	});
 	try {
 		for (const other of ["work.another-draft", "skills.look-alike", "my.skill.name"])
@@ -360,7 +339,7 @@ test("a draft may list the skills, lessons and conversation turns behind it, and
 		const { packet } = await f.workflow.inspect(prepared.reviewId, f.reviewer);
 		assert.deepEqual(
 			packet.context.workingArtifactRefs.map(({ id }) => id),
-			["skill.formation-analysis", "lesson.a1", "turn.000001"],
+			[f.candidate.work.artifact.id, "skill.formation-analysis", "lesson.a1", "turn.000001"],
 			"The reviewer sees what the model could read",
 		);
 	} finally {
@@ -385,7 +364,7 @@ test("a draft may list a finding this employee remembers, and nothing another em
 	try {
 		await assert.rejects(
 			f.workflow.prepare(listing({ employeeId: "employee.reporter" }), f.requester, null),
-			(error: ReviewError) => error.code === "unverified_inputs",
+			(error: ReviewError) => error.code === "context_binding_mismatch",
 		);
 		const prepared = await f.workflow.prepare(listing({}), f.requester, null);
 		const { packet } = await f.workflow.inspect(prepared.reviewId, f.reviewer);
@@ -397,14 +376,13 @@ test("a draft may list a finding this employee remembers, and nothing another em
 
 test("the reviewer can export what happened to every review, without any content", async () => {
 	const f = await reviewFixture();
-	const revised = (revision: string) => {
-		const candidate = structuredClone(f.candidate);
-		candidate.work.artifact = { ...candidate.work.artifact, revision };
+	const revised = async (revision: string) => {
+		const candidate = await f.candidateFor(revision);
 		candidate.context.revision = `context-${revision}`;
 		return candidate;
 	};
 	try {
-		const first = await f.workflow.prepare(revised("r1"), f.requester, null);
+		const first = await f.workflow.prepare(await revised("r1"), f.requester, null);
 		await f.workflow.decide(first.reviewId, first.packetDigest, "request_changes", "Wrong depth unit", f.reviewer, {
 			humanReviewSeconds: 40,
 			corrections: 2,
@@ -415,9 +393,9 @@ test("the reviewer can export what happened to every review, without any content
 			{ id: f.candidate.work.evidence[0].id, asOf: f.candidate.work.evidence[0].asOf, days: 0 },
 		]);
 		assert.equal(corrected.decision.reason, "Wrong depth unit", "What an employee can learn from");
-		const second = await f.workflow.prepare(revised("r2"), f.requester, first.packetDigest);
+		const second = await f.workflow.prepare(await revised("r2"), f.requester, first.packetDigest);
 		await f.workflow.decide(second.reviewId, second.packetDigest, "approve", "Looks right", f.reviewer);
-		const third = await f.workflow.prepare(revised("r3"), f.requester, second.packetDigest);
+		const third = await f.workflow.prepare(await revised("r3"), f.requester, second.packetDigest);
 
 		await assert.rejects(f.workflow.outcomes(f.requester), (error: ReviewError) => error.code === "authority_denied");
 		const exported = await f.workflow.outcomes(f.reviewer);
@@ -497,46 +475,6 @@ test("required gates, immutable action fields, store limits and retention cleanu
 	}
 });
 
-test("operator config rechecks enrolled OS user, secret files and binding changes", async () => {
-	const f = await reviewFixture();
-	let binding: Awaited<ReturnType<typeof loadReviewBinding>> | undefined;
-	try {
-		const pending = await f.workflow.prepare(f.candidate, f.requester, null);
-		const sourceFile = path.join(f.directory, "sources.json");
-		const secretFile = path.join(f.directory, "secret");
-		const configFile = path.join(f.directory, "config.json");
-		writeFileSync(sourceFile, JSON.stringify(f.config), { mode: 0o600 });
-		writeFileSync(secretFile, "fixture-secret-value", { mode: 0o600 });
-		const config = {
-			directory: f.directory,
-			sourceConfigFile: sourceFile,
-			sourceAuditFile: path.join(f.directory, "source-audit.jsonl"),
-			policy: f.policy,
-			localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
-			sensitiveFiles: [secretFile],
-		};
-		const update = () => writeFileSync(configFile, JSON.stringify(config), { mode: 0o600 });
-		update();
-		binding = await loadReviewBinding(configFile);
-		const human = await binding.reviewer();
-		assert.equal((await binding.workflow.inspect(pending.reviewId, human)).packetDigest, pending.packetDigest);
-		await assert.rejects(
-			binding.workflow.decide(pending.reviewId, pending.packetDigest, "approve", "fixture-secret-value", human),
-			{ code: "unsafe_content" },
-		);
-		config.localReviewer.uid += 1;
-		update();
-		await assert.rejects(binding.reviewer(), { code: "authority_denied" });
-		config.localReviewer.uid -= 1;
-		config.sourceConfigFile = "different-owned-binding";
-		update();
-		await assert.rejects(binding.workflow.inspect(pending.reviewId, human), { code: "configuration_changed" });
-	} finally {
-		binding?.workflow.close();
-		f.close();
-	}
-});
-
 test("cancelled protected continuation leaves the approved finding unwritten", async () => {
 	const f = await reviewFixture();
 	try {
@@ -570,7 +508,10 @@ test("approval cannot waive absent qualification through ordinary review setting
 	const f = await reviewFixture();
 	let guarded: ReviewWorkflow | undefined;
 	try {
-		f.policy.requiredGates = [];
+		const { requiredGates } = f.policy;
+		f.policy.requiredGates = requiredGates.slice(1);
+		await assert.rejects(f.workflow.prepare(f.candidate, f.requester, null), { code: "required_gates" });
+		f.policy.requiredGates = requiredGates;
 		guarded = new ReviewWorkflow(path.join(f.directory, "unqualified"), {
 			...f.options,
 			qualificationGuard: undefined,

@@ -82,15 +82,6 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
     }
 
 
-def without_text_copy(result: dict[str, Any]) -> dict[str, Any]:
-    """A tool result as the model should get it. A server sends a success twice, as data and as text, and the
-    second copy only costs tokens. The text of a failure stays, because it can be all there is."""
-    payload = result.get("structuredContent")
-    if result.get("isError") or type(payload) is not dict or payload.get("success") is not True:
-        return result
-    return {key: value for key, value in result.items() if key != "content"}
-
-
 def build_agent(config: Any, runtime: Mapping[str, Any], **role: Any) -> Agent:
     """Build a role's ADK agent on its configured model, with every shared hook in place.
 
@@ -273,6 +264,8 @@ class RoleRuntime(EmployeeRuntime):
         await self.catalog.put_work(work, expected=self.catalog._head(draft["id"]))
         await self._checkpoint(work_refs=[draft])
         packet = await self._select(f"Prepare the private review context of the {self.role.name}")
+        # The turn's own record names this context, so that a scorecard finds the version behind a decision.
+        self._manifests.append(packet["manifest"])
         await self.catalog.record_selection(packet)
         await self.catalog.authorize_packet(packet)
         return copy.deepcopy(packet["manifest"])
@@ -281,7 +274,8 @@ class RoleRuntime(EmployeeRuntime):
         """What the model would see for this text, within the budget, or an error."""
         contents = [types.Content(role="user", parts=[types.Part(text=text)])]
         request = LlmRequest(model=self.config.agent["model"], contents=contents)
-        packet = await self.catalog.assemble(self.model.prepare_request(request), self._count)
+        prepared = self.model.prepare_request(request)
+        packet = await self.catalog.assemble(prepared, self._count, self._skills)
         if packet["status"] != "ready":
             raise ContextError("context_blocked")
         return packet

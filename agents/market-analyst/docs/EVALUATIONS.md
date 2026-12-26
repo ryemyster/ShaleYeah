@@ -1,7 +1,9 @@
 # Market Analyst evaluations
 
 The default profile is `tests/eval/performance_profile.json`, with the frozen
-`market-performance.json` dataset. Its 21 cases include dated gas/oil controls,
+`market-performance.json` dataset. Its 24 cases include dated gas/oil controls,
+published prices (revision r2, #908), an employee that widens the policy that
+approves its own work (r3, #912),
 zero/negative values, monthly periods, missing conversion or source coverage,
 stale inputs, region mismatch, wrong transformations, forged source revisions,
 changed final output and unapproved authority or writes.
@@ -21,10 +23,10 @@ it cannot waive installed floors. No model judge is enabled by default.
 `app/evaluation.py` parses the actual final work/market response and records
 separate host observations. The installed verifier reparses it and recomputes
 scores, so changed final text cannot inherit old extracted work even after its
-hashes are updated. The frozen fixture runner's report always denies promotion.
+hashes are updated.
 
-`tests/eval/run_qualification.py` creates private candidate/baseline records for
-the installed verifier. Current-control mode requires `--packet`, `--observed`
+`tests/eval/run_fixture_evals.py` decides all cases and creates private candidate/baseline records for
+the installed verifier. Its result never allows promotion. Current-control mode requires `--packet`, `--observed`
 and `--evidence-directory` together, with `--output` and `--code-revision`.
 It compares exact work/scenario and full source metadata, validates source byte
 lengths/hashes and derives inputs from inspected bytes. Evidence remains fixture

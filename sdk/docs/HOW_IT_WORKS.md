@@ -29,4 +29,4 @@ helper. Source rights, exact human review and private recording are checked at
 the executing boundary. Model output cannot approve an operation.
 
 Read [integration](INTEGRATION.md), [local checks](LOCAL_TESTING.md), and the
-[SDK 0.4 migration](../MIGRATION.md) for the relevant API and evidence limits.
+[migration guide](../MIGRATION.md) for the relevant API and evidence limits.

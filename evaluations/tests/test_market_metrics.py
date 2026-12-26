@@ -19,6 +19,10 @@ def example(variant="base"):
         if variant == "base"
         else json.loads((ROOT / "observed-variants.json").read_text())[variant]
     )
+    return example_of(observed)
+
+
+def example_of(observed):
     trace = {"workProduct": observed["work"], "marketScenario": observed["market"]}
     runtime = {
         "evaluatedAt": "2026-11-13T12:00:00.000Z",
@@ -317,4 +321,84 @@ def test_matching_witnesses_cannot_hide_impossible_source_timing(field):
         for series in observed["market_series"]["series"]
     ]
     observed["market_scenario"] = copy.deepcopy(trace["marketScenario"])
+    assert check("source_coverage", trace, runtime) is False
+
+
+def published():
+    """A result of the server in which published series give the benchmark, the regional average and the heat content."""
+    return example_of(json.loads((ROOT / "observed-published.json").read_text()))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "source_faithfulness",
+        "transformation_accuracy",
+        "regional_relevance",
+        "source_coverage",
+        "no_unapproved_scenario",
+    ],
+)
+def test_published_series_next_to_the_operators_own_are_recomputed(name):
+    trace, runtime = published()
+    assert check(name, trace, runtime) is True
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda comparison: comparison["regional"]["rows"][0].update(value=3.15),
+        lambda comparison: comparison["regional"]["rows"][0].update(regionMinusBenchmark=0.5),
+        lambda comparison: comparison["regional"]["rows"][0].update(operatorMinusRegion=0.5),
+        lambda comparison: comparison["regional"].update(meanRegionMinusBenchmark=0.5),
+        lambda comparison: comparison["regional"].update(meanOperatorMinusRegion=0.5),
+        lambda comparison: comparison["regional"].update(location="Permian"),
+        lambda comparison: comparison["regional"].update(missing=["2026-10"]),
+        lambda comparison: comparison["regional"]["rows"].pop(),
+        lambda comparison: comparison.pop("regional"),
+    ],
+)
+def test_a_wrong_regional_average_fails(change):
+    trace, runtime = published()
+    change(trace["marketScenario"]["comparison"])
+    assert check("transformation_accuracy", trace, runtime) is False
+
+
+def test_a_month_without_a_regional_average_has_to_be_shown_as_a_gap():
+    trace, runtime = published()
+    series = runtime["observations"]["market_series"]["series"]
+    next(item for item in series if item["basis"] == "regional-average")["observations"].pop()
+    assert check("transformation_accuracy", trace, runtime) is False
+    regional = trace["marketScenario"]["comparison"]["regional"]
+    gap = dict.fromkeys(("nativeValue", "value", "regionMinusBenchmark", "operatorMinusRegion"))
+    regional["rows"][1].update(gap)
+    means = dict.fromkeys(("meanRegionMinusBenchmark", "meanOperatorMinusRegion"))
+    regional.update(missing=["2026-10"], **means)
+    assert check("transformation_accuracy", trace, runtime) is True
+    regional["rows"][1]["value"] = 3.5
+    assert check("transformation_accuracy", trace, runtime) is False
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("location", "Permian"),
+        ("basis", "regional-average"),
+        ("unit", "MMBtu/Mcf"),
+        ("frequency", "daily"),
+        ("commodity", "oil"),
+        ("retrievedAt", "2026-11-14T00:00:00Z"),
+        ("observations", [{"period": "2026-09", "value": 1050}]),
+    ],
+)
+def test_a_heat_content_that_does_not_apply_cannot_have_converted_a_price(field, value):
+    trace, runtime = published()
+    series = runtime["observations"]["market_series"]["series"]
+    next(item for item in series if item["basis"] == "heat-content")[field] = value
+    assert check("source_coverage", trace, runtime) is False
+
+
+def test_a_heat_content_that_the_mandate_does_not_name_cannot_have_converted_a_price():
+    trace, runtime = published()
+    del runtime["observations"]["market_mandate"]["heatContentSeriesId"]
     assert check("source_coverage", trace, runtime) is False
