@@ -79,6 +79,18 @@ You can attach MCP servers that you already run, for example one with your sales
 
 Attached tools can only read. The Market Analyst names the server as the origin of what it returns. It never uses it as a price, a differential, a heat content or a scenario, or in place of Market's calculation. To use such data as evidence, [add it to the task as a source](../../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files).
 
+### Let it remember approved packets
+
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled commercial owner**: a reviewer in the review configuration of Market and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `MARKET_ANALYST_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Market, with `MARKET_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered packet helps with a question in a later task of the same asset. It never replaces the mandate, the prices or the scenarios of the current task, and the reviewer sees which ones were used.
+
 ## What it knows how to do
 
 Its instruction holds what always applies, in about 1,300 bytes. The steps are three skills, and one is read only when a question needs it:

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #909: remember approved packets across tasks of an asset, with example settings. It is off until it is set up. Behavior is unchanged without it.
+
 - #908: the procedures are three skills, loaded when a question needs one. The instruction is less than half as long, and people get answers in plain language. Two evaluation cases with published prices are new; the 21 others keep their outcome.
 
 - #1002: owners can attach their own MCP servers (`MARKET_ANALYST_TOOLS_CONFIG_FILE`). Their tools can only read, and never supply a price, a differential, a heat content or a scenario.
