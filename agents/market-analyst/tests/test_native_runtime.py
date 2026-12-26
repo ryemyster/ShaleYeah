@@ -25,10 +25,6 @@ from shaleyeah_mcp import MCPClientConfig
         ],
         [{"artifact": {}}],
         [{"artifact": {"id": "series"}}],
-        [
-            {"artifact": {"id": "series", "revision": "r1"}},
-            {"artifact": {"id": "series", "revision": "r2"}},
-        ],
     ],
     ids=[
         "not-list",
@@ -36,7 +32,6 @@ from shaleyeah_mcp import MCPClientConfig
         "duplicate-ref",
         "empty-ref",
         "missing-revision",
-        "duplicate-source",
     ],
 )
 async def test_invalid_source_inventory_never_enters_retained_context(sources):

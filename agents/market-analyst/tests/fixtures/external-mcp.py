@@ -11,7 +11,6 @@ from typing import Any
 
 import uvicorn
 from mcp.server import MCPServer
-from mcp.server.mcpserver import Context
 from starlette.responses import JSONResponse
 
 settings = json.loads(Path(sys.argv[1]).read_text())
@@ -26,9 +25,10 @@ class FixtureBearerGate:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and dict(scope["headers"]).get(b"authorization") != (
-            "Bearer " + token
-        ).encode():
+        if (
+            scope["type"] == "http"
+            and dict(scope["headers"]).get(b"authorization") != ("Bearer " + token).encode()
+        ):
             await JSONResponse({"error": "authentication_required"}, status_code=401)(
                 scope, receive, send
             )
@@ -38,11 +38,15 @@ class FixtureBearerGate:
 
 @server.tool(structured_output=True)
 def draft_market_scenario(
-    taskRef: dict[str, Any], proposal: dict[str, Any], revision: str, ctx: Context
+    taskRef: dict[str, Any],
+    title: str,
+    summary: str,
+    limitations: list[str],
+    revision: str,
 ) -> dict[str, Any]:
-    assert ctx.headers.get("authorization") == "Bearer " + token
     assert taskRef == {"id": "task.market", "revision": "r1"}
-    assert proposal == settings["proposal"] and revision == "r1"
+    written = {"title": title, "summary": summary, "limitations": limitations}
+    assert written == settings["written"] and revision == "r1"
     return {
         "success": True,
         "analysis": {

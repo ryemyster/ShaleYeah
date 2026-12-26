@@ -8,7 +8,7 @@ The operator supplies a pinned model configuration, private credential reference
 MCP endpoint/token, task and source-authority integration, context storage,
 retention, and required event sink. Configure `MARKET_ANALYST_MODEL_CONFIG_FILE`
 and optional `MARKET_ANALYST_EVENT_CONFIG_FILE` for the root app. MCP settings are
-`MARKET_MCP_URL`, `MARKET_MCP_ACCESS_TOKEN_FILE`, and optional bounded
+`MARKET_MCP_URL`, `MARKET_MCP_ACCESS_TOKEN_FILE` (or a [reference](../README.md#manage-your-keys)), and optional bounded
 `MARKET_MCP_TIMEOUT_SECONDS` / `MARKET_MCP_REQUEST_TIMEOUT_SECONDS` (30/10 seconds
 by default, at most 120). Remote MCP requires HTTPS.
 

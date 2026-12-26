@@ -16,6 +16,7 @@ import {
 	buildMarketScenario,
 	mandatedSeries,
 	marketAssumptionsSchema,
+	marketDraftSchema,
 	marketMandateSchema,
 	marketSeriesSchema,
 	parseMarketScenarioInputs,
@@ -38,17 +39,22 @@ function deny(code: string): never {
 	throw new MarketServiceError(code);
 }
 const hash = (value: unknown) => createHash("sha256").update(reviewJson(value)).digest("hex");
-function calculationProposal(mandate: z.infer<typeof marketMandateSchema>) {
+/** A proposal of these words, about exactly the series and the scenarios that the mandate names. */
+function proposalFor(mandate: z.infer<typeof marketMandateSchema>, words: z.infer<typeof marketDraftSchema>) {
 	return {
 		version: "0.1.0",
-		title: "Supplied market comparison and scenarios",
-		summary:
-			"Arithmetic over the supplied dated observations and explicit operator scenarios. Commercial use requires human review.",
+		...words,
 		evidenceSeriesIds: mandatedSeries(mandate),
 		scenarioIds: mandate.requiredScenarioIds,
-		limitations: [],
 	};
 }
+/** For a calculation, about which nobody has written anything yet. */
+const calculationWords = {
+	title: "Supplied market comparison and scenarios",
+	summary:
+		"Arithmetic over the supplied dated observations and explicit operator scenarios. Commercial use requires human review.",
+	limitations: [],
+};
 
 type Packet = Awaited<ReturnType<MarketScenarioService["load"]>>;
 
@@ -84,7 +90,7 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 		const series = { ...own, series: [...own.series, ...published] };
 		const assumptions = content("assumptionsSourceRef", marketAssumptionsSchema);
 		try {
-			parseMarketScenarioInputs({ mandate, series, assumptions, proposal: calculationProposal(mandate) });
+			parseMarketScenarioInputs({ mandate, series, assumptions, proposal: proposalFor(mandate, calculationWords) });
 		} catch {
 			return deny("invalid_content");
 		}
@@ -133,13 +139,23 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 			mandate: packet.mandate,
 			series: packet.series,
 			assumptions: packet.assumptions,
-			proposal: calculationProposal(packet.mandate),
+			proposal: proposalFor(packet.mandate, calculationWords),
 		});
 		return this.sources.deliver(packet, { ...this.origin(packet), market }, signal);
 	}
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = exactRefSchema.shape.revision.parse(revision),
-			packet = await this.load(reference, who, "export", signal);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
+		return this.drafted(await this.load(reference, who, "export", signal), proposal, workRevision, signal);
+	}
+	/** Draft from what the employee wrote. */
+	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const words = marketDraftSchema.parse(written);
+		const workRevision = exactRefSchema.shape.revision.parse(revision);
+		const packet = await this.load(reference, who, "export", signal);
+		return this.drafted(packet, proposalFor(packet.mandate, words), workRevision, signal);
+	}
+	private drafted(packet: Packet, proposal: unknown, revision: string, signal?: AbortSignal) {
 		const market = buildMarketScenario({
 			mandate: packet.mandate,
 			series: packet.series,
@@ -173,7 +189,7 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 		const work = draftedWork({
 			subject: "market",
 			task: packet.config.task,
-			revision: workRevision,
+			revision,
 			evidence: packet.snapshots.map((item) => item.source.evidence),
 			findings: [
 				finding("mean-differential", market.comparison.meanDifferential, null),

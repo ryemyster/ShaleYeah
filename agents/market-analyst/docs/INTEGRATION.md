@@ -14,7 +14,8 @@ accept the model's source or permission assertions. Retain only validated common
 contracts under the current employee/customer/asset/task namespace.
 
 `review_context` captures the exact work reference and permitted evidence.
-`prepare_market_review` re-drafts from current backend sources before binding this
+For a review the employee sends its title, summary and limitations with a new
+revision. The backend drafts again, and its own draft is submitted with this
 context. `record_review` retains an awaiting-review reference without an approval
 grant. `ReviewSupervisor` reads the durable backend checkpoint and resumes only an
 approved exact `record_market_scenarios` operation. The human uses the separate

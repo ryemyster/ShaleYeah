@@ -8,11 +8,11 @@ current authority, exact review state and protected recording.
 
 | Component | Responsibility |
 | --- | --- |
-| `app/agent.py` | Configured native agent, role instructions, callbacks and tool declarations |
-| `app/market_mcp.py` | Installed MCP client wrappers; canonical draft and context binding before review |
-| `app/context_runtime.py` | Retain authorized source/work references, assemble context and preserve pending review across restart |
+| `app/agent.py` | The role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context |
+| `app/market_mcp.py` | What the employee sends to each tool of Market. It writes words, and never a price |
+| `app/context_runtime.py` | The role on the shared runtime, which keeps permitted sources, the draft and the pending review across a restart |
 | `app/evaluation.py` | Parse the actual final response and grade it against trusted host observations |
-| `app/review_supervision.py` | Map Market operations to the shared review supervisor |
+| `app/review_supervision.py` | The one operation that the shared supervisor resumes after approval |
 
 The host supplies task, scope, source authority, retention and model profiles.
 `MarketAnalystRuntime.open` assembles permitted context before model dispatch and

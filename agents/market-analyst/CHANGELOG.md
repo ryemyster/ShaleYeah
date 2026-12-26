@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- #906: run on any qualified model of seven families, with keys from the credential resolver (`MARKET_ANALYST_CREDENTIAL_CONFIG_FILE`, `MARKET_MCP_ACCESS_TOKEN_REF`). The agent, its context and its tools use the shared builder and runtime.
+  - The model writes a title, a summary and limitations only. Market takes the series and the scenarios from the mandate. For a review Market's own draft is submitted; copying it as JSON is gone.
+  - Removed `market_analyst_backend_status`, which returned a fixed text, and the tool that looked up a source's metadata. The runtime still checks every source.
+  - The default address of Market is `http://127.0.0.1:3007/mcp`.
+
 - #905: the employee can use published prices of EIA that its operator supplies. It explains the operator's differential with a regional average, and says when a published heat content converted a price.
   - Breaking: removed the tools `analyze_market_conditions` and `competitive_market_analysis`.
   - The check of a finished packet accepts files of published series next to the three own.

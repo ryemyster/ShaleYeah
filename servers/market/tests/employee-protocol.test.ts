@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import type { WorkProduct } from "@shaleyeah/contracts";
+import { written } from "./fixtures/employee.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 test("generic MCP client and separate commercial CLI inspect, request changes and recover the exact scenario review", async () => {
@@ -73,10 +74,10 @@ test("generic MCP client and separate commercial CLI inspect, request changes an
 			calculated.structuredContent as { analysis: { market: { comparison: { meanDifferential: number } } } }
 		).analysis.market.comparison;
 		assert.ok(Math.abs(comparison.meanDifferential + 0.2) < 1e-12);
-		const drafted = await call("draft_market_scenario", { taskRef: f.ref(), proposal: f.proposal, revision: "r1" });
+		const drafted = await call("draft_market_scenario", { taskRef: f.ref(), ...written(f.proposal), revision: "r1" });
 		assert.equal(drafted.isError, false, JSON.stringify(drafted));
 		const product = (drafted.structuredContent as { analysis: { work: WorkProduct; market: unknown } }).analysis;
-		const prepared = await call("prepare_market_review", { candidate: f.candidate(product), expectedHead: null });
+		const prepared = await call("prepare_review", { candidate: f.candidate(product), expectedHead: null });
 		assert.equal(prepared.isError, false, JSON.stringify(prepared));
 		const receipt = (prepared.structuredContent as { analysis: { reviewId: string; packetDigest: string } }).analysis;
 		const previewFile = path.join(f.root, "human-preview.json"),
@@ -92,7 +93,7 @@ test("generic MCP client and separate commercial CLI inspect, request changes an
 		assert.equal(changed.status, 0, changed.stderr);
 		await client.close();
 		client = await connected();
-		const restored = await call("market_review_status", { reviewId: receipt.reviewId });
+		const restored = await call("get_review_status", { reviewId: receipt.reviewId });
 		assert.equal(restored.isError, false, JSON.stringify(restored));
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_market_scenarios", { ...receipt, grantId: "forged" });

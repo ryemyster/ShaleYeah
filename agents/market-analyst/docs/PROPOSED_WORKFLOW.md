@@ -206,7 +206,7 @@ sequenceDiagram
         alt Required check or selected required judge fails or is unavailable
             A-->>O: Nonpassing work, explicit repair or review blocker
         else Required quality checks satisfied
-            A->>M: prepare_market_review with exact candidate and evaluation refs
+            A->>M: prepare_market_review with the same words and a new revision
             H-->>O: Review-needed signal, exact packet ref and allowed next action
             opt Chief of Staff subscription is configured and authorized
                 H-->>C: Review-needed signal with run/task/revision and reviewer-policy refs

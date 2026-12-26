@@ -750,7 +750,6 @@ REGISTRY = MappingProxyType(
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "market_analyst_backend_status",
                                     "read_market_inputs",
                                     "read_market_source",
                                     "get_context_source_metadata",
@@ -762,7 +761,7 @@ REGISTRY = MappingProxyType(
                                 ],
                             },
                             "uniqueItems": True,
-                            "maxItems": 11,
+                            "maxItems": 8,
                         },
                     },
                 },

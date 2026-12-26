@@ -22,8 +22,8 @@ test("every tool works on the sources of the task, and none takes a file, an add
 			["get_context_source_metadata", "query"],
 			["calculate_market_scenarios", "query"],
 			["draft_market_scenario", "query"],
-			["prepare_market_review", "command"],
-			["market_review_status", "query"],
+			["prepare_review", "command"],
+			["get_review_status", "query"],
 			["record_market_scenarios", "command"],
 		],
 	);

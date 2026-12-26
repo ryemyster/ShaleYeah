@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #906, breaking: `draft_market_scenario` takes a `title`, a `summary` and `limitations` instead of a complete proposal. Market takes the series and the scenarios from the mandate. `prepare_market_review` is now `prepare_review` and `market_review_status` is `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` instead of failing. The tools and the HTTP launcher use the SDK's shared code.
+
 - #905: `import-public-data` fetches EIA price series live through the shared connector runtime and writes one private file. [How to use it](docs/PUBLIC_DATA.md).
   - A task takes up to 13 such files next to its three own. They cannot hold the operator's realized price, which stays required.
   - The mandate can name `regionalSeriesId`, the average that producers of a region were paid. Its differential stands beside the operator's.

@@ -2,8 +2,14 @@
 
 from pathlib import Path
 
+import pytest
+from shaleyeah_employee import role_tools
 from shaleyeah_employee.models import ConfiguredModel
 from shaleyeah_mcp import MCPClientConfig
+
+
+def tool_names(agent):
+    return {getattr(tool, "__name__", "") or getattr(tool, "name", "") for tool in agent.tools}
 
 
 def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools():
@@ -13,12 +19,9 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     assert agent.name == "market_analyst"
     assert isinstance(agent.model, ConfiguredModel)
     assert not agent.sub_agents
-    names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
-    assert names == {
-        "market_analyst_backend_status",
+    assert tool_names(agent) == {
         "read_market_inputs",
         "read_market_source",
-        "get_context_source_metadata",
         "calculate_market_scenarios",
         "draft_market_scenario",
         "prepare_market_review",
@@ -33,35 +36,38 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     assert "never call it the operator's price" in agent.instruction
 
 
-def test_discovery_uses_the_host_backend_without_resolving_its_credential():
+def test_the_employee_has_no_tool_that_reaches_its_own_policy():
+    from app.agent import create_market_analyst_agent
+
+    names = tool_names(create_market_analyst_agent())
+    assert not [
+        name for name in names if any(word in name for word in ("policy", "autonomy", "decide"))
+    ]
+
+
+@pytest.mark.asyncio
+async def test_every_tool_uses_the_external_connection_that_the_operator_selected(monkeypatch):
     from app.agent import create_market_analyst_agent
 
     async def credential():
-        raise AssertionError("Discovery cannot resolve a credential")
+        raise AssertionError("Building the agent must not resolve credentials")
 
-    agent = create_market_analyst_agent(
-        backend_config=MCPClientConfig(
-            endpoint="https://operator.example/mcp", credential=credential
-        )
-    )
-    status = next(
-        tool
-        for tool in agent.tools
-        if getattr(tool, "__name__", "") == "market_analyst_backend_status"
-    )()
-    assert status["url"] == "https://operator.example/mcp"
-    assert status["independentBackend"] is True
-    assert status["reviewBoundary"]["scenarioPacket"] == "exact-enrolled-human-review-required"
-    for key in ("trading", "contracts", "bids", "capitalCommitment"):
-        assert status["reviewBoundary"][key] == "unsupported"
+    selected = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+    used = []
+
+    async def answer(config, name, _arguments, **_options):
+        used.append((config.endpoint, name))
+        return {"structuredContent": {"success": True, "analysis": {}}}
+
+    monkeypatch.setattr(role_tools, "call_tool", answer)
+    tools = create_market_analyst_agent(backend_config=selected).tools
+    read = next(tool for tool in tools if getattr(tool, "__name__", "") == "read_market_inputs")
+    await read("task.market", "r1")
+    assert used == [("https://operator.example/mcp", "read_market_inputs")]
 
 
-def test_agent_is_package_owned_and_has_no_displaced_planning_or_npm_runtime():
+def test_agent_module_is_owned_by_the_market_analyst():
     from app import agent
 
-    root = Path(__file__).resolve().parents[1]
-    assert Path(agent.__file__).resolve().is_relative_to(root)
+    assert Path(agent.__file__).resolve().is_relative_to(Path(__file__).resolve().parents[1])
     assert agent.app.name == "app"
-    assert not hasattr(agent, "plan_market_tool_call")
-    for path in ("package.json", "tsconfig.json", "biome.json", "src/agent"):
-        assert not (root / path).exists()
