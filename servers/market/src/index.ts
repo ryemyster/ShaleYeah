@@ -1,3 +1,4 @@
+/** Measures the CI of one agent. This line does not stay (#1210). */
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import { runMCPServer } from "@shaleyeah/sdk";
