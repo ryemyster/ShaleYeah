@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from shaleyeah_employee import role_tools
+from shaleyeah_employee import role_tools, scorecards
 from shaleyeah_employee.memory import load_employee_memory
 from shaleyeah_employee.models import parse_reference_config
 from shaleyeah_employee.scripted_models import ScriptedModel, scripted_configuration
@@ -158,7 +158,12 @@ def test_the_service_names_the_settings_that_it_needs(monkeypatch):
         launcher.launch(MarketAnalystRuntime)
 
 
-def test_the_published_memory_settings_are_accepted(tmp_path):
-    text = (EXAMPLES / "memory.json").read_text().replace("/absolute/private", str(tmp_path))
-    file = private_file(tmp_path / "memory.json", text)
-    load_employee_memory(file, OWNER).close()
+def test_the_published_memory_and_scorecard_settings_are_accepted(tmp_path, capsys):
+    for name in ("memory.json", "scorecard-policy.json"):
+        text = (EXAMPLES / name).read_text().replace("/absolute/private", str(tmp_path))
+        private_file(tmp_path / name, text)
+    load_employee_memory(str(tmp_path / "memory.json"), OWNER).close()
+    base = ["--store", str(tmp_path / "scores"), "--customer", OWNER["customerId"]]
+    policy = ["--policy", str(tmp_path / "scorecard-policy.json")]
+    scorecards.main([*base, "gate", *policy, "--employee", OWNER["employeeId"]])
+    assert "error" not in capsys.readouterr().err.lower()

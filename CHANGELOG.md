@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Scorecards for the Market Analyst (#910):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.
+
 - **The Market Analyst remembers (#909):** packets that the commercial owner approved and kept can help in later tasks of the same asset. They disappear when the right to a source ends or the owner forgets them. It is off until you set it up.
 
 - **The Market Analyst answers in plain language (#908):** its procedures are skills that load when a question needs one. It keeps a benchmark, a published average and your own price apart, and never predicts one.
