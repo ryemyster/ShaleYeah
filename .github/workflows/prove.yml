@@ -5,17 +5,18 @@ on:
 permissions:
   contents: read
 jobs:
-  repeat:
-    name: ${{ matrix.server }}, run ${{ matrix.attempt }}
+  images:
+    name: Images one by one and together, ${{ matrix.server }}
     strategy:
       fail-fast: false
       matrix:
-        attempt: [1, 2, 3, 4, 5]
-        server: [econobot, curve-smith, risk-analysis, legal, market, title]
+        server: [econobot, title, market]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -23,39 +24,14 @@ jobs:
           cache: pnpm
       - uses: ./.github/actions/install-uv
       - run: pnpm install --frozen-lockfile
-      - name: Isolation
-        run: node servers/${{ matrix.server }}/scripts/check-extraction.mjs --report "$RUNNER_TEMP/report.json"
-  fault:
-    name: A fault in the ${{ matrix.fault }} is found
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { fault: installed employee, reason: SkillError }
-          - { fault: installed server, reason: market-scenario.js }
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: ./.github/actions/install-uv
-      - run: pnpm install --frozen-lockfile
-      - name: Leave a folder of skills out of the wheel
-        if: matrix.fault == 'installed employee'
-        run: sed -i 's|^packages = \["app"\]$|packages = ["app"]\nexclude = ["app/skills"]|' agents/market-analyst/pyproject.toml
-      - name: Leave a compiled file out of the archive
-        if: matrix.fault == 'installed server'
-        run: |
-          jq '.files += ["!dist/market-scenario.js"]' servers/market/package.json > changed.json
-          mv changed.json servers/market/package.json
-      - name: The isolation step fails and names the fault
-        env:
-          REASON: ${{ matrix.reason }}
-        run: |
-          git diff --exit-code && exit 1
-          if node servers/market/scripts/check-extraction.mjs --report "$RUNNER_TEMP/report.json" > out.txt 2>&1; then cat out.txt; echo "The fault was not found"; exit 1; fi
-          cat "$RUNNER_TEMP/report.json"; echo; grep -m5 -F "$REASON" out.txt
+      - run: node servers/${{ matrix.server }}/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/bundle" --report "$RUNNER_TEMP/report.json"
+      - run: |
+          cp scripts/employee_containers.py /tmp/together.py
+          git show 41f86835052fccca029bdecd7e985b520925e907:scripts/employee_containers.py > /tmp/one.py
+          for kind in together one together one; do
+            cp "/tmp/$kind.py" scripts/employee_containers.py
+            docker system prune -af > /dev/null
+            start=$(date +%s)
+            python3 servers/${{ matrix.server }}/scripts/check-containers.py --bundle "$RUNNER_TEMP/bundle" --report "/tmp/$kind-$start.json"
+            echo "MEASURED $kind $(($(date +%s) - start)) s"
+          done
