@@ -1,6 +1,8 @@
 name: Install uv
 description: The one version of uv and Python for every workflow
 # The upstream action gives up on its download after five seconds, and one slow answer would fail a whole run.
+# No cache: the packages download in seconds, and a cache of one pull request cannot be read by another.
+# Making its key also read every file in node_modules. See docs/ci.md.
 runs:
   using: composite
   steps:
@@ -10,8 +12,10 @@ runs:
       with:
         version: '0.12.21'
         python-version: '3.12'
+        enable-cache: false
     - if: steps.first.outcome == 'failure'
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         version: '0.12.21'
         python-version: '3.12'
+        enable-cache: false

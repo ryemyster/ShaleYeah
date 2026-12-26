@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -157,4 +157,23 @@ test('Dependabot does not start its pull requests again after every merge', () =
   const ecosystems = readFileSync(path.join(root, '.github/dependabot.yml'), 'utf8').split('- package-ecosystem:').slice(1);
   assert.equal(ecosystems.length, 2);
   for (const ecosystem of ecosystems) assert.match(ecosystem, /\n    rebase-strategy: "disabled"\n/);
+});
+
+test('every job has a time limit, and only the one that waits for another run may take over an hour', () => {
+  const limits = readdirSync(path.join(root, '.github/workflows')).flatMap((file) => Object.entries(jobs(workflow(file)))
+    // A job that calls another workflow has no runner of its own.
+    .filter(([, job]) => job.includes('\n    runs-on:'))
+    .map(([name, job]) => ({ job: `${file}:${name}`, minutes: Number(/\n    timeout-minutes: (\d+)\n/.exec(job)?.[1]) })));
+  assert.ok(limits.length > 20);
+  assert.deepEqual(limits.filter(({ minutes }) => !(minutes > 0)), [], 'jobs without a limit');
+  // `findTestedRun` waits up to an hour for a run that tests the same files.
+  assert.deepEqual(limits.filter(({ minutes }) => minutes > 60).map(({ job }) => job), ['ci.yml:impact', 'weekly.yml:full-run']);
+});
+
+test('uv neither searches the repository for a cache key nor stores a cache', () => {
+  const attempts = readFileSync(path.join(root, '.github/actions/install-uv/action.yml'), 'utf8').split('uses: astral-sh/setup-uv@').slice(1);
+  assert.equal(attempts.length, 2);
+  for (const attempt of attempts) assert.match(attempt, /\n\s+enable-cache: false\n/);
+  // Every workflow uses this one action, so the setting holds everywhere.
+  for (const file of readdirSync(path.join(root, '.github/workflows'))) assert.doesNotMatch(workflow(file), /astral-sh\/setup-uv@/, file);
 });

@@ -22,7 +22,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -77,13 +76,6 @@ jobs:
             agents/economist/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-economist
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   reservoir:
     name: Reservoir Engineer employee and Curve-smith qualification
     if: contains(inputs.checks, ',reservoir,')
@@ -91,7 +83,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -146,13 +137,6 @@ jobs:
             agents/reservoir-engineer/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-reservoir
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   risk:
     name: Risk Analyst employee and Risk Analysis qualification
     if: contains(inputs.checks, ',risk,')
@@ -160,7 +144,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -215,13 +198,6 @@ jobs:
             agents/risk-analyst/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-risk
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   legal:
     name: Legal Analyst employee and Legal MCP qualification
     if: contains(inputs.checks, ',legal,')
@@ -229,7 +205,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -284,13 +259,6 @@ jobs:
             agents/legal-analyst/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-legal
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   market:
     name: Market Analyst employee and Market MCP qualification
     if: contains(inputs.checks, ',market,')
@@ -298,7 +266,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -353,13 +320,6 @@ jobs:
             agents/market-analyst/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-market
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   title:
     name: Title Analyst employee and Title MCP qualification
     if: contains(inputs.checks, ',title,')
@@ -367,7 +327,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -422,13 +381,6 @@ jobs:
             agents/title-analyst/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-title
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   drilling:
     name: Drilling Engineer employee and Drilling MCP qualification
     if: contains(inputs.checks, ',drilling,')
@@ -436,7 +388,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -487,13 +438,6 @@ jobs:
             agents/drilling-engineer/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-drilling
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   development:
     name: Development Planner employee and Development MCP qualification
     if: contains(inputs.checks, ',development,')
@@ -501,7 +445,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -552,13 +495,6 @@ jobs:
             agents/development-planner/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-development
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   research:
     name: Research Analyst employee and Research MCP qualification
     if: contains(inputs.checks, ',research,')
@@ -566,7 +502,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -617,13 +552,6 @@ jobs:
             agents/research-analyst/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-research
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   infrastructure:
     name: Infrastructure Planner employee and Infrastructure MCP qualification
     if: contains(inputs.checks, ',infrastructure,')
@@ -631,7 +559,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -682,13 +609,6 @@ jobs:
             agents/infrastructure-planner/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-infrastructure
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   investment:
     name: Investment Chair employee and Decision MCP qualification
     if: contains(inputs.checks, ',investment,')
@@ -696,7 +616,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -747,13 +666,6 @@ jobs:
             agents/investment-chair/artifacts/grade_results
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-investment
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   reference:
     name: Geologist and Geowiz qualification
     if: contains(inputs.checks, ',geologist,')
@@ -763,7 +675,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -863,13 +774,6 @@ jobs:
           path: agents/geologist/artifacts/evals/reference-qualification.json
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-reference
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
   reporter:
     name: Reporter employee and tool qualification
     if: contains(inputs.checks, ',reporter,')
@@ -877,7 +781,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash .github/measure.sh
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -930,10 +833,3 @@ jobs:
             agents/reporter-agent/artifacts/evals/reference-qualification.json
           if-no-files-found: error
           retention-days: 14
-      - name: Upload measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: measure-reporter
-          path: ${{ runner.temp }}/measure.csv
-          overwrite: true
