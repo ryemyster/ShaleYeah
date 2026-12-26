@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #905: the employee can use published prices of EIA that its operator supplies. It explains the operator's differential with a regional average, and says when a published heat content converted a price.
+  - Breaking: removed the tools `analyze_market_conditions` and `competitive_market_analysis`.
+  - The check of a finished packet accepts files of published series next to the three own.
+
 - #904: the check of a finished packet compares the exact source and its evidence, and no longer the time of reading, which the shared runtime sets at every read. The evaluation results are unchanged.
 
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.

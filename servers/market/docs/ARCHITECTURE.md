@@ -1,27 +1,20 @@
 # Market backend architecture
 
-This TypeScript MCP (Model Context Protocol) package exposes source-bound scenario/review tools and two retained advisory queries. The [Market Analyst](../../../agents/market-analyst/README.md) is a separate ADK/Python employee. ADK owns the employee reasoning loop; this backend owns source arithmetic and executing review gates.
+This TypeScript MCP (Model Context Protocol) package compares prices and scenarios of one assigned task and guards their review. The [Market Analyst](../../../agents/market-analyst/README.md) is a separate ADK/Python employee. ADK owns the employee's reasoning. This backend owns the arithmetic and the review gates.
 
 | Module | Responsibility |
 | --- | --- |
 | `src/configuration.ts` | What is particular to this role: its three source references, scopes and format. `openLocalBinding` of the SDK reads the private file, and the shared connector runtime reads the sources |
-| `src/market-service.ts`, `src/market-scenario.ts` | The task's price comparison and scenarios, on the SDK's `TaskSourceService` |
-| `src/prices.ts` | Fixed EIA series selection, bounded HTTP retrieval, per-host cache and separate observation/retrieval metadata |
-| `src/evidence.ts` | Strict host source/assumption records, declared permissions, units, dates, freshness and private-file loading |
-| `src/analysis.ts` | Canonical source projections and separately validated advisory configured-provider interpretation |
-| `src/index.ts` | Public MCP schemas, host dependency binding and explicit private advisory exports |
+| `src/market-service.ts` | The task's work on the SDK's `TaskSourceService`. It joins published series to the operator's own |
+| `src/market-scenario.ts` | The shapes of the inputs and all arithmetic. It reads no file and no clock |
+| `src/import-public-data.ts` | The [import of published prices](PUBLIC_DATA.md), a separate command. The SDK's `eia-series.ts` reads EIA's answers |
+| `src/employee-tools.ts`, `src/server.ts` | The tools, and the server around them |
+| `src/review-workflow.ts` | The review of one exact packet |
 
-The host chooses the source reader and model dependency. The default reader uses the private file named by `MARKET_SOURCE_FILE`; MCP arguments cannot select a source file, URL, credential or reviewer. This reader and the EIA client serve only the two advisory queries. They belong to no task, and do not use the connector runtime yet. Host source rights and review records are operator-attested, not independently certified.
+## Published series
 
-`analyze_market_conditions` uses explicit host benchmark observations when supplied; otherwise it reads the intended EIA benchmark. Source-file assumptions stay separate. `competitive_analysis` reads exact company/market/metric records; missing or ambiguous records remain unavailable. A region query supplies interpretation context, not a measurement of every regional price.
+- **The server never fetches from a publisher.** The import is a command that the operator runs. It reads live through the connector runtime with an allowlist, a grant, a registered hash and an audit, and writes a private file. A task reads that file like any other source.
+- **What a published file may hold is limited:** a benchmark, a regional average or a heat content. A file that claims to hold the operator's realized price is refused.
+- **Supplied is not chosen.** Only a series that the mandate names is used. The packet then says in its limitations that an average or a published heat content was used.
 
-Canonical metric values are assembled before model output. Strict JSON response schemas allow narrative text and known evidence IDs, not new metric fields. Unknown/cross-company references, malformed responses and provider failures leave interpretation unavailable. The source snapshot/rights and observation age are rechecked after asynchronous interpretation.
-
-EIA observations are cached for one hour, with original retrieval time and observation period preserved. Cache use compares private, in-memory credential handles; no credential digest is persisted. Changing/removing the key or clearing the cache invalidates older in-flight work, even when the same key is configured again. Caller mutation cannot change cached data. Observation age is assessed on every use.
-
-An explicit `outputPath` creates a new owner-private advisory file. Existing paths and links are rejected. Recording an unreviewed report supplies no commercial, bid, acquisition or capital approval.
-
-The runtime depends on the installed `@shaleyeah/sdk` and Zod packages, not another employee's implementation. Stdio works as a local child process. HTTP uses the SDK's explicit access/audit configuration; see [deployment](DEPLOYMENT.md).
-
-The [employee workflow guide](EMPLOYEE_WORKFLOW.md) covers exact task/source bindings,
-scenario calculations, current context, installed qualification and human review.
+The runtime depends on the installed `@shaleyeah/sdk`, `@shaleyeah/connectors` and Zod packages, not on another employee's code. See [deployment](DEPLOYMENT.md) for HTTP and [the employee workflow](EMPLOYEE_WORKFLOW.md) for the binding, the installed qualification and the review.

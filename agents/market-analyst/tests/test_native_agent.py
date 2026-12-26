@@ -15,8 +15,6 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
     assert names == {
-        "analyze_market_conditions",
-        "competitive_market_analysis",
         "market_analyst_backend_status",
         "read_market_inputs",
         "read_market_source",
@@ -32,6 +30,7 @@ def test_native_market_agent_uses_installed_model_and_exact_source_bound_tools()
     )
     assert write._require_confirmation is True
     assert "Stand-alone Agent with Progressive Disclosure (Skills)" in agent.instruction
+    assert "never call it the operator's price" in agent.instruction
 
 
 def test_discovery_uses_the_host_backend_without_resolving_its_credential():

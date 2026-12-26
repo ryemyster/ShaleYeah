@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #905: add `collectEiaSeries`, the reader of EIA's price and gas series that the Economist had. The Market Analyst uses it too.
+
 - #1197: add `draftedReview` and `DraftedReviewWorkflow`, the review of work that a server drafts itself, `draftedWork`, the frame around such work, `serveLocalHttp`, the start of a server for one enrolled employee, and `tableImportFields`. Six servers had their own copies.
   - `TaskSourceService` takes settings of the role's own, and checks the settings of a task for secrets.
   - `writeReviewerNote` gives up after 20 seconds with `too_slow`, because an employee waits 30 seconds for the whole answer.

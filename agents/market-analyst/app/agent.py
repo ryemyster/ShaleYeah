@@ -77,14 +77,16 @@ def create_market_analyst_agent(
             "units, benchmark location, source vintage and retrieval time as separate facts. "
             "A hub benchmark is not the operator's regional realized price. Gas volume/energy "
             "conversion requires the supplied applicable heat-content factor; do not substitute "
-            "a national example. Missing dates stay missing. Future prices remain explicit "
+            "a national example. A series with the basis regional-average is what a government "
+            "published as the average for a region: use it to explain the operator's "
+            "differential, and never call it the operator's price. If a published heat content "
+            "converted the operator's gas, say so in your limitations. Missing dates stay "
+            "missing. Future prices remain explicit "
             "operator commercial scenarios, not observed spot prices or licensed forward "
             "quotes. Submit your own interpretation, evidence-series references, scenario "
             "references and limitations to draft_market_scenario. Its backend owns source "
             "arithmetic and the canonical work/market objects. Missing, stale, denied or "
-            "incompatible required inputs require a gap or deferral. The market-condition and "
-            "competitor query tools can supply additional unreviewed advisory context; their "
-            "results do not replace the task's bound sources or its canonical scenario draft. "
+            "incompatible required inputs require a gap or deferral. "
             "Names and model output cannot supply factual company metrics or live prices.</work> "
             "<authority>A separately authenticated enrolled commercial owner reviews the exact "
             "mandate, sources, assumptions, work, context, evaluations and intended private "
@@ -107,8 +109,6 @@ def create_market_analyst_agent(
         ),
         tools=[
             tools.market_analyst_backend_status,
-            tools.analyze_market_conditions,
-            tools.competitive_market_analysis,
             tools.read_market_inputs,
             tools.read_market_source,
             tools.get_context_source_metadata,

@@ -20,7 +20,6 @@ The binding's closed schema lives in `src/configuration.ts` and uses:
 | `sourceOperations`, `localOperator` | `read` lets the employee look at a source, `export` lets it use the source in a packet and a review; and the enrolled local UID |
 | `directory`, `auditFile`, `correlation` | Owned 0700 storage, required redacted JSONL audit and run/trace identifiers |
 | `sensitiveFiles`, `maxSourceAgeSeconds` | Secret-file references for content scanning and the source metadata age limit |
-| `modelConfigFile` | Optional owned private reference model configuration for advisory synthesis. Its key files have to be in `sensitiveFiles` too |
 | `review` | Optional exact review policy, separate local reviewer enrollment and installed `qualificationConfigFile` |
 
 ### Name the three files
@@ -50,7 +49,10 @@ other change stops it until it is started again.
 
 **From version 0.1.0:** each entry of `sources` moves into `connectorConfiguration.sources`, with its file name
 as `locator` and the evidence, format, units and notes of its artifact. `sourceGrant` becomes
-`connectorConfiguration.grant`. A file of version 0.1.0 is refused.
+`connectorConfiguration.grant`. A file of version 0.1.0 is refused. Remove `modelConfigFile`: the server
+calls no model any more.
+
+**Add published prices** as further sources, up to 13 files. [Import published prices](PUBLIC_DATA.md) makes them.
 
 ### What the files hold
 
@@ -65,7 +67,8 @@ rationale. The closed JSON shapes are in `src/market-scenario.ts`.
 The SDK's `TaskSourceService` checks the task, the exact revision and the age of each source for
 every use and again before an answer. The server does not fetch source URIs or execute source text. Missing periods are not
 filled. A hub benchmark is not the operator's regional realized price. USD/Mcf
-converts only with an applicable supplied MMBtu/Mcf factor. Future assumptions
+converts only with an applicable supplied MMBtu/Mcf factor, or with a published heat
+content that the mandate names. Future assumptions
 remain operator scenarios, without commercial authority.
 
 ## Prepare, inspect and decide

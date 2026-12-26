@@ -2,12 +2,16 @@
 
 ## [Unreleased]
 
+- #905: `import-public-data` fetches EIA price series live through the shared connector runtime and writes one private file. [How to use it](docs/PUBLIC_DATA.md).
+  - A task takes up to 13 such files next to its three own. They cannot hold the operator's realized price, which stays required.
+  - The mandate can name `regionalSeriesId`, the average that producers of a region were paid. Its differential stands beside the operator's.
+  - The mandate can name `heatContentSeriesId`, a published heat content for gas prices that have none of their own. The packet says when it was used.
+  - Breaking: removed `analyze_market_conditions` and `competitive_analysis`, with `EIA_API_KEY`, `MARKET_SOURCE_FILE`, `MARKET_MAX_OBSERVATION_AGE_SECONDS` and `modelConfigFile`. They read their sources past the grant and the audit. The server calls no model any more.
+
 - #904, breaking: the task's sources are read through the shared connector runtime, and the private binding is opened by `openLocalBinding` of the SDK. The binding has version `0.2.0`: `connectorConfiguration` replaces `sources` and `sourceGrant`. [How to move](docs/EMPLOYEE_WORKFLOW.md#name-the-three-files). A file of version 0.1.0 is refused.
   - The SDK's `TaskSourceService` checks the task, the exact revision, the age and the rights. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`.
-  - The key files of `modelConfigFile` have to be in `sensitiveFiles`. Before, they were added without a word.
   - The three source references may change while the server runs, as in the other servers.
   - Removed: `createMarketSnapshotHook`, which no launcher used, and the server's own copies of the grant, hash and audit checks.
-  - The two advisory queries still read their own file and EIA directly. #905 decides about them.
 
 - #866: the injected `llm` option has its own type, `MarketModelRequest`, because the SDK no longer has `LLMCallOptions`. Nothing changes for callers.
 

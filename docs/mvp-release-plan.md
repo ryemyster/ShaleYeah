@@ -392,6 +392,7 @@ Started on 25 December 2026.
 | Issue | What it adds | Read more |
 | --- | --- | --- |
 | [#904](https://github.com/ryemyster/ShaleYeah/issues/904) | Sources through the shared connector runtime | [Sources](../servers/market/docs/EMPLOYEE_WORKFLOW.md#name-the-three-files) |
+| [#905](https://github.com/ryemyster/ShaleYeah/issues/905) | Published prices and heat contents from EIA. The two older tools that read past the shared checks are gone | [Import published prices](../servers/market/docs/PUBLIC_DATA.md) |
 
 ### Later MVP work
 

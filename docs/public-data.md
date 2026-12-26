@@ -41,12 +41,20 @@ To use one of these, see [import published production](../servers/curve-smith/do
 
 ## Prices, royalties and rates
 
-Used by the Economist. The Market Analyst, Risk Analyst and Research Analyst can use them later. Read on
-23 December 2026.
+Used by the Economist and the Market Analyst. The Risk Analyst and Research Analyst can use them later. Read on
+23 December 2026, and the rows marked #905 on 25 December 2026.
 
 | Source | What it has | How it is published | Terms, as the page states them | Decision |
 | --- | --- | --- | --- | --- |
 | [EIA API](https://www.eia.gov/opendata/), version 2 | Spot prices of WTI, Brent and Henry Hub: daily, monthly and yearly, WTI since 1986 | JSON, with a free key. At most 5,000 rows in one answer | [Public domain](https://www.eia.gov/about/copyrights_reuse.php). Name EIA and the date. The [API terms](https://www.eia.gov/opendata/terms-of-service.php) forbid changing content and still naming EIA as its source | **Now** |
+| EIA API, first purchase prices (#905) | What was paid for crude oil at the lease on average, by month, for 25 states, federal offshore areas, regions and the US. About three months late | As EIA above, `petroleum/pri/dfp1` | As EIA above | **Now**, for the Market Analyst |
+| EIA API, heat content (#905) | Btu in a cubic foot of the gas that consumers receive, by month and state | As EIA above, `natural-gas/cons/heat` | As EIA above | **Now**, for the Market Analyst. It is not the heat content at a wellhead |
+| EIA API, gas storage (#905) | Working gas in storage each week, for the lower 48 states and their regions | As EIA above, `natural-gas/stor/wkly` | As EIA above | Next, as context for gas prices |
+| EIA API, citygate prices (#905) | Gas price at the delivery to a local utility, by month and state | As EIA above, `natural-gas/pri/sum` | As EIA above | Later. It includes transport, so it is not what a producer is paid |
+| [CFTC trader positions](https://publicreporting.cftc.gov/) (#905) | How producers, dealers and funds are positioned in oil and gas futures, each week | JSON or CSV, no key | [Public domain](https://www.cftc.gov/WebPolicy/index.htm). It asks to be named | Next. It is no price |
+| [NOAA degree days](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/cdus/degree_days/) (#905) | Heating and cooling degree days by state and region, weighted by population, as measured and as forecast for a week | Text tables, no key. Daily files since 1981 separate their columns with a bar | [Public domain](https://www.weather.gov/disclaimer) unless noted otherwise | Next, as context for gas demand |
+| [FERC Form 552](https://data.ferc.gov/form-no.-552-download-data) (#905) | Volumes of wholesale gas trades by company and year | Tables on its data site. No file was tried | [No warranty](https://data.ferc.gov/disclaimer/). No licence is stated there | Not now: yearly, and no prices |
+| Daily prices at regional gas hubs, such as Waha (#905) | – | No free source was found | – | Not now: the operator supplies a licensed export |
 | [ONRR federal sales](https://revenuedata.onrr.gov/downloads/federal-sales/) | Yearly sales volume and value, royalty, allowances and effective royalty rate of federal leases, by state or offshore region, since 2013 | One CSV of 0.1 MB, no key | CC0, says the [data.gov catalog](https://catalog.data.gov/dataset/calendar-year-federal-sales-of-u-s-natural-resources) | **Now** |
 | [US Treasury yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve) | Daily yields from one month to 30 years, to compare a discount rate with | One CSV for each year, no key | Not confirmed: no terms found on its policy page | Works today as a `csv-table`. Read the terms first |
 | [Bank of Canada](https://www.bankofcanada.ca/valet/docs) | Exchange rates, such as US to Canadian dollars by month | JSON or CSV, no key | [May be copied and distributed](https://www.bankofcanada.ca/terms/) if the Bank is named. A paid service must say that it is free there | Next, with Canada. Its CSV has several tables in one file |
@@ -59,12 +67,20 @@ Used by the Economist. The Market Analyst, Risk Analyst and Research Analyst can
 had no missing month, no blank and one price below zero, WTI on 20 April 2020. ONRR's file has 940 rows for 2013 to
 2025, and 4 of them belong to no commodity.
 
+On 25 December 2026 (#905): 708 first purchase prices since January 2025 had 44 blanks, all in New York, offshore California,
+South Dakota and Michigan. 1,092 heat contents had none. 468 citygate prices of 2026 had 46. The trader positions for WTI and Henry Hub had 104 reports each since
+January 2025, not always a week apart.
+
 **Live check on 23 December 2026:** `econobot` fetched ONRR's file twice, for Colorado oil and for Wyoming and New
 Mexico gas, and the Treasury yields of 2025. It kept 13, 26 and 249 rows, the same as a second program. The
 EIA prices above were downloaded with `curl` and then read by the same code. EIA's public demo key allows ten
 requests a day, so **the importer itself has not fetched from EIA yet.** No economist has judged the data.
 
-To use one of these, see [import published data](../servers/econobot/docs/PUBLIC_DATA.md).
+**Not checked live yet (#905):** Market's import has run only against a local copy of EIA's answers. On 25 December 2026
+the demo key's ten requests were used up by the measurements above.
+
+To use one of these, see [import published data](../servers/econobot/docs/PUBLIC_DATA.md) for the Economist, or
+[import published prices](../servers/market/docs/PUBLIC_DATA.md) for the Market Analyst.
 
 ## Laws and rules
 

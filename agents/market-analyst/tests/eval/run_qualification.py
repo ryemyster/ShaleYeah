@@ -99,6 +99,34 @@ async def frozen_run(code_revision, current=None):
     return decision, bundle, policy
 
 
+def _market_inputs(documents):
+    """The three files of the operator. Published series join the operator's own, as they do in the server."""
+    found = {
+        key: [item for item in documents if type(item) is dict and marker in item]
+        for key, marker in (
+            ("mandate", "requiredPeriods"),
+            ("series", "series"),
+            ("assumptions", "scenarios"),
+        )
+    }
+    if len(found["mandate"]) != 1 or len(found["assumptions"]) != 1 or not found["series"]:
+        raise ValueError
+    own, *published = sorted(found["series"], key=_is_published)
+    if any(not _is_published(item) for item in published):
+        raise ValueError
+    series = [entry for item in (own, *published) for entry in item["series"]]
+    return {
+        "mandate": found["mandate"][0],
+        "series": {**own, "series": series},
+        "assumptions": found["assumptions"][0],
+    }
+
+
+def _is_published(document):
+    bases = {"spot-benchmark", "regional-average", "heat-content"}
+    return all(entry["basis"] in bases for entry in document["series"])
+
+
 def inspected_current(preview, observed):
     """Bind the current control to inspected bytes; observed input assertions cannot replace them."""
     try:
@@ -111,10 +139,10 @@ def inspected_current(preview, observed):
         if any(_canonical(observed[key]) != _canonical(packet[key]) for key in ("work", "market")):
             raise ValueError
         sources = observed["sourceArtifacts"]
-        if type(sources) is not list or len(sources) != 3 or len(packet["sources"]) != 3:
+        if type(sources) is not list or not 3 <= len(sources) == len(packet["sources"]) <= 16:
             raise ValueError
         indexed = {source["evidence"]["id"]: source for source in sources}
-        if len(indexed) != 3:
+        if len(indexed) != len(sources):
             raise ValueError
         documents, inspected_sources = [], []
         for item in packet["sources"]:
@@ -138,18 +166,7 @@ def inspected_current(preview, observed):
                 raise ValueError
             documents.append(json.loads(item["text"]))
             inspected_sources.append(copy.deepcopy(source))
-        inputs = {}
-        for key, marker in (
-            ("mandate", "requiredPeriods"),
-            ("series", "series"),
-            ("assumptions", "scenarios"),
-        ):
-            matching = [
-                document for document in documents if type(document) is dict and marker in document
-            ]
-            if len(matching) != 1:
-                raise ValueError
-            inputs[key] = matching[0]
+        inputs = _market_inputs(documents)
         if "native" in observed:
             responses = observed["native"]["responses"]
             if len(responses) != 1:

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #905: the metrics of the Market Analyst recalculate a published regional average and a conversion with a published heat content, and accept files of published series next to the three JSON documents. Its two removed tools are no longer allowed.
+
 - #885, #895: `title.source_faithfulness` accepts tables of public records next to the three JSON documents, and `legal.source_faithfulness` accepts further documents. Every source still has to match the work exactly.
 
 - #875: `risk.source_faithfulness` accepts CSV tables of past events next to the three JSON documents. Every source still has to match the work exactly, and a table cannot replace a document.

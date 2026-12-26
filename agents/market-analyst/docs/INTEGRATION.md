@@ -26,11 +26,6 @@ parses final text; a backend witness cannot substitute for changed employee
 output. The private qualification runner derives current source inputs from the
 inspected packet's bytes and compares the exact returned work/scenario.
 
-The optional advisory tools retain null/unavailable fields, observation periods,
-source identities, explicit assumptions and unreviewed interpretations. Use the
-backend's configured synthesis profile for model-assisted queries. They do not
-replace the employee task's bound scenario sources.
-
 A compatible external MCP service may implement these tool schemas. Transport
 compatibility does not attest that service's source rights, human authority or
 professional correctness. An orchestrator consumes the employee's declared task,

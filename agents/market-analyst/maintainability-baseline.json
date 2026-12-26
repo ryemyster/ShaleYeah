@@ -34,7 +34,7 @@
 			"file": "tests/eval/run_qualification.py",
 			"rule": "C901",
 			"symbol": "inspected_current",
-			"score": 13
+			"score": 11
 		},
 		{
 			"file": "tests/fixtures/context-step.py",

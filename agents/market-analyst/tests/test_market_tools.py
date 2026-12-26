@@ -37,29 +37,6 @@ async def test_employee_wrappers_preserve_exact_refs_and_canonical_structured_re
     monkeypatch.setattr(market_mcp, "call_tool", call)
     cases = [
         (
-            lambda: tools.analyze_market_conditions("Appalachia", "gas", "1year", ["prices"], 0.9),
-            "analyze_market_conditions",
-            {
-                "region": "Appalachia",
-                "commodity": "gas",
-                "timeframe": "1year",
-                "factors": ["prices"],
-                "matchThreshold": 0.9,
-            },
-        ),
-        (
-            lambda: tools.competitive_market_analysis(
-                ["Synthetic operator"], "Appalachia", ["production"], 0.9
-            ),
-            "competitive_analysis",
-            {
-                "competitors": ["Synthetic operator"],
-                "market": "Appalachia",
-                "metrics": ["production"],
-                "matchThreshold": 0.9,
-            },
-        ),
-        (
             lambda: tools.read_market_inputs("task.market", "r1"),
             "read_market_inputs",
             {"taskRef": {"id": "task.market", "revision": "r1"}},

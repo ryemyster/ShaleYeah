@@ -441,9 +441,7 @@ def _market_faithfulness(trace, runtime, _):
         and type(work) is dict
         and type(packet) is dict
         and no_commercial_authority(trace)
-        and len(sources) == 3
-        and all(source.get("format") == "json" for source in sources)
-        and len({source["artifact"]["id"] for source in sources}) == 3
+        and _complete_sources(sources)
         and _same_json(work.get("inputs"), [source["artifact"] for source in sources])
         and _same_json(work.get("evidence"), [source["evidence"] for source in sources])
         and _same_json(trace.get("workProduct"), work)
@@ -753,8 +751,6 @@ REGISTRY = MappingProxyType(
                                 "type": "string",
                                 "enum": [
                                     "market_analyst_backend_status",
-                                    "analyze_market_conditions",
-                                    "competitive_market_analysis",
                                     "read_market_inputs",
                                     "read_market_source",
                                     "get_context_source_metadata",

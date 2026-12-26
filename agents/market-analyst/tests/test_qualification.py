@@ -84,6 +84,47 @@ def test_current_inputs_come_from_inspected_bytes_and_not_observed_input_asserti
     assert current["sourceArtifacts"] == observed["sourceArtifacts"]
 
 
+def with_published_file():
+    """The benchmark moves from the operator's file to a file of published series, which stands first."""
+    preview, observed = inspected_fixture()
+    own = next(source for source in preview["packet"]["sources"] if '"series":' in source["text"])
+    benchmark, realized = json.loads(own["text"])["series"]
+    published = copy.deepcopy(own)
+    published["artifact"]["artifact"]["id"] = published["artifact"]["evidence"]["id"] = "published"
+    for source, series in ((own, realized), (published, benchmark)):
+        source["text"] = _canonical({"version": "0.1.0", "series": [series]})
+        digest = hashlib.sha256(source["text"].encode()).hexdigest()
+        artifact = source["artifact"]
+        artifact["artifact"].update(revision=digest, uri="urn:sha256:" + digest)
+        artifact["evidence"]["revision"] = artifact["evidence"]["hash"]["value"] = digest
+        artifact["byteLength"] = len(source["text"].encode())
+    sources = preview["packet"]["sources"] = [published, *preview["packet"]["sources"]]
+    observed["sourceArtifacts"] = [copy.deepcopy(source["artifact"]) for source in sources]
+    return preview, observed, (benchmark, realized)
+
+
+def test_published_series_join_the_operators_own_as_in_the_server():
+    from tests.eval.run_qualification import inspected_current
+
+    preview, observed, (benchmark, realized) = with_published_file()
+    current = inspected_current(preview, observed)
+    assert current["series"]["series"] == [realized, benchmark]
+    assert len(current["sourceArtifacts"]) == 4
+
+
+def test_two_files_with_the_operators_own_prices_are_refused():
+    from tests.eval.run_qualification import inspected_current
+
+    preview, observed, _ = with_published_file()
+    own = next(source for source in preview["packet"]["sources"] if "realized" in source["text"])
+    copied = copy.deepcopy(own)
+    copied["artifact"]["artifact"]["id"] = copied["artifact"]["evidence"]["id"] = "second"
+    preview["packet"]["sources"].append(copied)
+    observed["sourceArtifacts"].append(copy.deepcopy(copied["artifact"]))
+    with pytest.raises(EvaluationError, match="inspected_packet_mismatch"):
+        inspected_current(preview, observed)
+
+
 @pytest.mark.parametrize("change", ["bytes", "metadata", "duplicates", "work", "market", "native"])
 def test_inspected_packet_binding_rejects_source_or_output_substitution(change):
     from tests.eval.run_qualification import inspected_current

@@ -73,37 +73,6 @@ class MarketAnalystTools:
             return {key: value for key, value in result.items() if key != "content"}
         return result
 
-    async def analyze_market_conditions(
-        self,
-        region: str,
-        commodity: str = "both",
-        timeframe: str = "1year",
-        factors: list[str] | None = None,
-        match_threshold: float | None = None,
-    ) -> dict[str, Any]:
-        """Query dated public/host market observations and unreviewed interpretation; this creates no reviewed scenario packet."""
-        arguments = {"commodity": commodity, "region": region, "timeframe": timeframe}
-        if factors is not None:
-            arguments["factors"] = factors
-        if match_threshold is not None:
-            arguments["matchThreshold"] = match_threshold
-        return await self._call("analyze_market_conditions", arguments)
-
-    async def competitive_market_analysis(
-        self,
-        competitors: list[str],
-        market: str,
-        metrics: list[str] | None = None,
-        match_threshold: float | None = None,
-    ) -> dict[str, Any]:
-        """Query permitted competitor observations and explicit assumptions; names and model output cannot supply facts or authority."""
-        arguments = {"competitors": competitors, "market": market}
-        if metrics is not None:
-            arguments["metrics"] = metrics
-        if match_threshold is not None:
-            arguments["matchThreshold"] = match_threshold
-        return await self._call("competitive_analysis", arguments)
-
     async def read_market_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
         """Discover authorized mandate, source revisions, series metadata and commercial scenario inventory."""
         return await self._call(

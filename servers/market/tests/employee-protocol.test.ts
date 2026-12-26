@@ -55,7 +55,7 @@ test("generic MCP client and separate commercial CLI inspect, request changes an
 	try {
 		client = await connected();
 		const names = (await client.listTools()).tools.map((tool) => tool.name);
-		assert.equal(names.length, 10);
+		assert.equal(names.length, 8);
 		assert.ok(names.includes("record_market_scenarios") && names.includes("calculate_market_scenarios"));
 		assert.ok(!names.some((name) => /decide|approve/.test(name)));
 		const read = await call("read_market_inputs", { taskRef: f.ref() });

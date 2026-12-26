@@ -15,7 +15,7 @@ try {
 	const toolScopes = Object.fromEntries([
 		["read_market_inputs", "market:read"], ["read_market_source", "market:read"],
 		["get_context_source_metadata", "market:read"], ["calculate_market_scenarios", "market:read"],
-		["analyze_market_conditions", "market:read"], ["competitive_analysis", "market:read"], ["draft_market_scenario", "market:read"],
+		["draft_market_scenario", "market:read"],
 		["prepare_market_review", "market:review"], ["market_review_status", "market:review"],
 		["record_market_scenarios", "market:record"],
 	].map(([name, scope]) => [name, [scope]]));
