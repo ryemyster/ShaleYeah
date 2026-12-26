@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- #1122: the pages link the approval policies and describe the shared review and checks.
-
 - #1085, breaking: a result lists its sources once, in `sourceArtifacts`; the second copy of the price series in `sourceArtifact` is gone. The package no longer exports `loadMarketBinding` from its entry or the types that nothing used. The package and container checks are the shared ones, and the scripts `test:coverage`, which measured nothing, and `test:extraction` are gone.
 
 - #912: an owner's policy can approve routine private packets, with limits on prices and differentials. It is off by default, and it approves no price deck. [How to set it up](docs/AUTONOMY.md).

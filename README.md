@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst and the Legal Analyst go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-seven get this [one at a time](docs/mvp-release-plan.md).
+eight get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -136,10 +136,9 @@ the operator's realized prices, keeps price scenarios apart from observations, a
 leaves missing values missing. A command fetches prices that EIA publishes, such as
 what producers of a state were paid on average. The
 [Market Analyst](agents/market-analyst/README.md) binds exact mandate, dated series
-and commercial assumptions to private context, independent evaluation and a review by
-the commercial owner, or a policy that the owner wrote, before private recording. It
-predicts no price and approves no price deck. Fixtures establish no commercial accuracy
-or licensed-feed entitlement.
+and commercial assumptions to private context, independent evaluation and separate
+human review before recording. Initial fixtures establish no commercial accuracy
+or licensed-feed entitlement; qualification evidence belongs to #684.
 
 The [Title Analyst](agents/title-analyst/README.md) reads exact examination,
 instrument and policy exports, preserves distinct record/operating/depth claims,

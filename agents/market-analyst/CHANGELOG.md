@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- #1122: the pages describe the service, skills, memory, lessons, scorecards and policies as they are.
-
 - #1085: `tests/eval/run_fixture_evals.py` decides all cases and makes the qualification evidence; `run_qualification.py` and `fixture_cases.py` are gone, and it needs `--code-revision`. Remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.
 
 - #912: with `MARKET_ANALYST_POLICY_SAVES=enabled`, a packet that the owner's policy approved is recorded without a pause in the chat. Off by default. A new evaluation case covers an employee that tries to widen its own policy.

@@ -11,10 +11,6 @@ agents-cli info
 ```
 
 Add a failing contract test or frozen evaluation before changing behavior.
-The steps of a task belong in `app/skills`. Give a changed skill a new version and run
-`uv run python -m shaleyeah_employee.skills lock app/skills`. The instruction in `app/agent.py`
-keeps only what always applies.
-
 For a tool, preserve the executing backend schema, map arguments in
 `app/market_mcp.py`, register it in the native agent and cover structured failures,
 source scope and human authority. Keep model/provider and MCP credentials with

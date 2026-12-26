@@ -35,10 +35,10 @@ python3 servers/market/scripts/check-containers.py --bundle /private/tmp/NEW-mar
 
 Extraction installs declared npm archives and Python wheels outside the checkout,
 builds the server from its own source, runs employee/external/native/review checks
-and verifies the production-only generic client. Both scripts are shared by the finished servers. Container checks require a working
+and verifies the production-only generic client. Container checks require a working
 Linux Docker runtime and repeat the two installed images' qualified human review,
 restart/replay and revocation journey. Reports remain blocked when prerequisites
-or controls fail.
+or controls fail; a denial-control pass is not container qualification.
 
 ## Installed HTTP qualification
 

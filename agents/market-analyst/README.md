@@ -13,8 +13,8 @@ own price and never replace it.
 
 The agent uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one
 native ADK agent requests bounded source detail and backend tools as needed.
-The enrolled commercial owner reviews the exact sources, assumptions and scenario packet
-before it can be recorded privately, or lets a [policy](#let-a-policy-approve-routine-packets) approve routine ones. Recording supplies no trading, contract,
+The enrolled human reviews the exact sources, assumptions and scenario packet
+before it can be recorded privately. Recording supplies no trading, contract,
 bid or capital authority.
 
 ## Install and configure
@@ -135,7 +135,7 @@ They are in [`app/skills`](app/skills), with a version and a hash for each. See 
 | `draft_market_scenario` | Turn a title, a summary and limitations into a packet. Market adds the prices of the mandate and lists the gaps |
 | `prepare_market_review` | Submit the same words for review. Market drafts again, and its own draft goes to the reviewer |
 | `market_review_status` | Read current review state after revision or restart |
-| `record_market_scenarios` | Record only the exact approved and currently qualified private packet |
+| `record_market_scenarios` | Record only the exact currently qualified, human-approved private packet |
 
 The employee answers in plain language, and says which input is missing. Only an evaluation
 asks for the work as JSON, with exactly `work` and `market` from the latest draft.
@@ -155,7 +155,7 @@ frozen references, actual-output grading and installed qualification. The full
 native HTTP journey and independent package/container checks are required by the
 owning CI job. Fictional prices and scripted provider responses establish
 technical boundaries; they do not establish live-model quality, commercial
-accuracy or vendor entitlement. The [trial](docs/TRIAL.md) with a commercial owner is still open.
+accuracy, vendor entitlement or final human MVP acceptance.
 
 See [architecture](docs/ARCHITECTURE.md), [local testing](docs/LOCAL_TESTING.md),
 [development](docs/DEVELOPMENT.md) and [deployment](docs/DEPLOYMENT.md).

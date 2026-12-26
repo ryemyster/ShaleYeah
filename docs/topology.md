@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst and the Legal Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -484,15 +484,6 @@ enrollment are operator-attested; citation identity is not legal entailment or
 license verification. Private recording grants no legal clearance, signature,
 filing, waiver, settlement or capital authority. Source/archive/container receipts
 and named human professional acceptance remain separate evidence.
-
-Market Analyst uses JSON source profile 0.2.0 for an exact mandate, dated price series and
-operator assumptions. Series that EIA publishes can come in files of their own. The native
-employee writes an interpretation; Market aligns periods, converts gas with an applicable heat
-content, compares with the benchmark and a published regional average, and binds the approval, by
-the commercial owner or a policy that the owner wrote, to the current sources, work, context and
-qualification. Seven mandatory Market metrics grade actual output with their own arithmetic.
-Future prices stay operator assumptions. Private recording grants no trading, contract, bid or
-capital authority.
 
 ### Research employee source and review boundary
 

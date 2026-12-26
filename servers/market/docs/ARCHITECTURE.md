@@ -9,7 +9,7 @@ This TypeScript MCP (Model Context Protocol) package compares prices and scenari
 | `src/market-scenario.ts` | The shapes of the inputs and all arithmetic. It reads no file and no clock |
 | `src/import-public-data.ts` | The [import of published prices](PUBLIC_DATA.md), a separate command. The SDK's `eia-series.ts` reads EIA's answers |
 | `src/employee-tools.ts`, `src/server.ts` | The tools, and the server around them |
-| `src/review-workflow.ts` | The review of one exact packet, on the SDK's shared workflow. Market drafts it again and refuses any other |
+| `src/review-workflow.ts` | The review of one exact packet |
 
 ## Published series
 
