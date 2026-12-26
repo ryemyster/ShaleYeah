@@ -19,7 +19,7 @@ async def test_frozen_qualification_keeps_all_expected_failures_and_cannot_claim
     assert decision["status"] == "passed", decision["failures"]
     assert decision["professionalAcceptance"] is False
     assert decision["promotionAllowed"] is False
-    assert len(decision["cases"]) == len(bundle["evidence"]) == len(bundle["baseline"]) == 23
+    assert len(decision["cases"]) == len(bundle["evidence"]) == len(bundle["baseline"]) == 24
     assert policy["roleId"] == "market-analyst"
 
 

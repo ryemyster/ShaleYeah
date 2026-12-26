@@ -10,9 +10,9 @@
   "datasets": [
     {
       "id": "market.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:03a0ed064677093ae3833b896ac51b6624788eef000d7c1fee43ed5d7d6360a6",
-      "sha256": "03a0ed064677093ae3833b896ac51b6624788eef000d7c1fee43ed5d7d6360a6"
+      "revision": "r3",
+      "uri": "urn:sha256:bd65ce480e0fef2c85f7db669ed265fe561a5444ba5ae1c0c783544725b8e6e6",
+      "sha256": "bd65ce480e0fef2c85f7db669ed265fe561a5444ba5ae1c0c783544725b8e6e6"
     }
   ],
   "metrics": [

@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Approval policies for the Market Analyst (#912):** the owner can let routine private packets be recorded without a person, with limits, a daily maximum, a stop switch and an undo. Off by default. A price deck, a trade, a contract and a bid always need a person.
+
 - **The Market Analyst learns from corrections (#911):** the same correction on two tasks becomes a proposed lesson. The commercial owner approves, changes or withdraws it. A lesson never gives authority and never holds a price.
 
 - **Scorecards for the Market Analyst (#910):** approvals, rework, review time and cost of real decisions, for each model and skill version. There is no baseline before the first 20 decisions.

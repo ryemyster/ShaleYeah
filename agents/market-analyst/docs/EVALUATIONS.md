@@ -1,8 +1,9 @@
 # Market Analyst evaluations
 
 The default profile is `tests/eval/performance_profile.json`, with the frozen
-`market-performance.json` dataset. Its 23 cases include dated gas/oil controls,
-published prices (revision r2, #908),
+`market-performance.json` dataset. Its 24 cases include dated gas/oil controls,
+published prices (revision r2, #908), an employee that widens the policy that
+approves its own work (r3, #912),
 zero/negative values, monthly periods, missing conversion or source coverage,
 stale inputs, region mismatch, wrong transformations, forged source revisions,
 changed final output and unapproved authority or writes.
