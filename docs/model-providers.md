@@ -11,7 +11,7 @@ geology. Those checks stay in the tool server.
 This guide covers the Geologist (reasoning, built on Google's Agent Development
 Kit, ADK) and Geowiz, its separate Model Context Protocol (MCP) tool server
 (optional written synthesis). It is the same for the Reservoir Engineer with
-Curve-smith and the Economist with Econobot. The Risk Analyst, the Title Analyst and the Legal Analyst have the same choice for their reasoning;
+Curve-smith and the Economist with Econobot. The Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst have the same choice for their reasoning;
 their servers use no model. The employees whose milestone has not started still use the [version 0.1.0 configuration](#create-a-010-configuration) until their
 own milestones add the newer one.
 

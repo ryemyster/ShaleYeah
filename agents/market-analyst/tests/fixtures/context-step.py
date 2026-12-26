@@ -66,32 +66,12 @@ def tool_analyses(body):
     return results
 
 
-def proposed_scenario(analyses):
-    """Authored interpretation uses the actual source inventory and calculation, never expected prices."""
-    proposal = json.loads(
+def written_proposal():
+    """What a model writes for the authored proposal: the words, and never a series, a scenario or a price."""
+    authored = json.loads(
         (Path(__file__).parents[1] / "eval/fixtures/source-oracles.json").read_text()
     )["input"]["proposal"]
-    inventory = next(
-        (
-            item
-            for item in analyses
-            if "mandate" in item and "series" in item and "scenarios" in item
-        ),
-        None,
-    )
-    calculation = next(
-        (item["market"] for item in analyses if "market" in item and "work" not in item), None
-    )
-    if (
-        inventory is None
-        or calculation is None
-        or not set(proposal["evidenceSeriesIds"]) <= {item["id"] for item in inventory["series"]}
-        or not set(proposal["scenarioIds"]) <= {item["id"] for item in inventory["scenarios"]}
-        or calculation.get("status") != "ready-for-review"
-        or calculation.get("commercialAuthority") is not False
-    ):
-        raise ValueError("market_inputs_required")
-    return proposal
+    return {key: authored[key] for key in ("title", "summary", "limitations")}
 
 
 def actual_scenario(analyses):
@@ -239,6 +219,11 @@ async def main():
         if source["evidence"]["id"] == "evidence.series"
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
+    proposal = {
+        **arguments,
+        "packet": written_proposal(),
+        "work_revision": work["artifact"]["revision"],
+    }
     sequence = [
         ("read_market_inputs", arguments),
         (
@@ -249,8 +234,8 @@ async def main():
             },
         ),
         ("calculate_market_scenarios", arguments),
-        ("draft_market_scenario", None),
-        ("prepare_market_review", None),
+        ("draft_market_scenario", proposal),
+        ("prepare_market_review", {**proposal, "expected_head": settings.get("expectedHead")}),
     ]
     observed_analyses = []
 
@@ -265,26 +250,6 @@ async def main():
         else:
             tool = generations < len(sequence)
             name, args = sequence[generations] if tool else (None, None)
-            if name == "draft_market_scenario":
-                args = {
-                    **arguments,
-                    "proposal_json": json.dumps(proposed_scenario(observed_analyses)),
-                    "work_revision": work["artifact"]["revision"],
-                }
-            elif name == "prepare_market_review":
-                candidate = actual_scenario(observed_analyses)
-                candidate["evaluations"] = [
-                    {
-                        "id": "eval.market",
-                        "revision": "r1",
-                        "result": "fixture-pending",
-                        "failures": [],
-                    }
-                ]
-                args = {
-                    "candidate_json": json.dumps(candidate),
-                    "expected_head": settings.get("expectedHead"),
-                }
             generations += 1
             final = (
                 {"deferred": "Pending exact human commercial review"}

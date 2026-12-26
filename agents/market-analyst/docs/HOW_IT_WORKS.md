@@ -5,8 +5,8 @@ market mandate, dated price series and explicit commercial scenario assumptions.
 The agent first discovers the current source revisions and reads detail as needed.
 The backend aligns the requested periods and applies supplied unit conversions.
 
-The agent proposes an interpretation, evidence-series IDs, scenario IDs and
-limitations. The backend creates the canonical work product and market packet.
+The agent writes a title, a summary and limitations. The backend takes the series
+and the scenarios from the mandate, and creates the canonical work product and market packet.
 Missing, stale, foreign-region or incompatible required inputs produce blockers;
 no default price, forward fill or national conversion factor repairs the gap.
 

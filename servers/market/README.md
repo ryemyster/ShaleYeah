@@ -24,8 +24,8 @@ The default transport is standard input/output (stdio). Without `MARKET_CONFIG_F
 | `get_context_source_metadata` | Checks again who may read or export a source |
 | `calculate_market_scenarios` | Compares the prices by period, converts gas units and calculates the scenarios |
 | `draft_market_scenario` | Adds the employee's interpretation, and returns the canonical unreviewed work |
-| `prepare_market_review` | Stores one exact revision for the human reviewer |
-| `market_review_status` | Shows where a review stands |
+| `prepare_review` | Stores one exact revision for the human reviewer |
+| `get_review_status` | Shows where a review stands |
 | `record_market_scenarios` | Records the exact packet that a human approved, once |
 
 No tool can approve. Recording gives no authority to trade, sign, bid or commit capital.

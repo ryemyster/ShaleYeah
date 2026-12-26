@@ -26,21 +26,29 @@ uv sync --locked
 agents-cli info
 ```
 
-Set `MARKET_ANALYST_MODEL_CONFIG_FILE` to an owned private model-profile JSON
-file using the [shared provider contract](../../sdk/employee/README.md).
-Agent, synthesis and optional judge profiles declare their owner, pinned provider
-model/revision, credential-file references and request limits. Model keys stay
-outside prompts and retained context. There is no implicit latest-model fallback.
+### Choose your model
 
-Start the backend using its [deployment guide](../../servers/market/docs/DEPLOYMENT.md).
-Set `MARKET_MCP_URL` and `MARKET_MCP_ACCESS_TOKEN_FILE` to its protected HTTP
-endpoint and an owned 0600 token file. Remote endpoints require HTTPS; local HTTP
-is limited to loopback. The Python client uses MCP 2026-07-28 with fresh discovery,
-schema validation and bounded requests.
+Set `MARKET_ANALYST_MODEL_CONFIG_FILE` to a private file that selects the provider, the model and its limits. Seven provider families work, among them your own gateway or a local server (`openai-compatible`). Start from the [example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.market-analyst`. Without it the employee does not start: follow the [three steps](../../docs/model-providers.md) from `agents/market-analyst`. The tests run this role's cases on all seven families with made-up answers. That proves the connection and the limits, not that a real model is good at the work.
+
+### Manage your keys
+
+The model's key and the key for the tools are separate. Without a credential configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or a cloud identity:
+
+| Setting | Meaning |
+| --- | --- |
+| `MARKET_ANALYST_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `MARKET_MCP_ACCESS_TOKEN_REF` | A reference for the Market bearer. It replaces `MARKET_MCP_ACCESS_TOKEN_FILE` |
+
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
+
+### Run it
+
+Start the backend with its [deployment guide](../../servers/market/docs/DEPLOYMENT.md). `MARKET_MCP_URL` is its address, `http://127.0.0.1:3007/mcp` unless you set another. A remote address needs HTTPS.
 
 ```sh
 MARKET_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
-MARKET_MCP_URL=http://localhost:3007/mcp \
 MARKET_MCP_ACCESS_TOKEN_FILE=/absolute/private/mcp-token \
 agents-cli run "Inspect the assigned market task and prepare its dated scenarios for human review"
 ```
@@ -56,10 +64,9 @@ A chat history or model-supplied context is insufficient for protected review.
 | --- | --- |
 | `read_market_inputs` | Discover the authorized mandate, source revisions, series metadata and scenario inventory |
 | `read_market_source` | Read bounded exact source pages |
-| `get_context_source_metadata` | Recheck current source read/export authority |
 | `calculate_market_scenarios` | Inspect period alignment, applicable gas conversion and scenario arithmetic |
-| `draft_market_scenario` | Submit an interpretation and references; receive canonical unreviewed work and market objects |
-| `prepare_market_review` | Bind exact work to current retained context and a separate human review packet |
+| `draft_market_scenario` | Turn a title, a summary and limitations into a packet. Market adds the prices of the mandate and lists the gaps |
+| `prepare_market_review` | Submit the same words for review. Market drafts again, and its own draft goes to the reviewer |
 | `market_review_status` | Read current review state after revision or restart |
 | `record_market_scenarios` | Record only the exact currently qualified, human-approved private packet |
 

@@ -23,6 +23,20 @@ export const who: SourcePrincipal = {
 	employeeId: scope.employeeId,
 	scopes: ["market:read", "market:review", "market:record", "source:read"],
 };
+/** What the employee writes of a proposal. Market takes the series and the scenarios from the mandate. */
+export const written = ({
+	title,
+	summary,
+	limitations,
+}: {
+	title: string;
+	summary: string;
+	limitations: string[];
+}) => ({
+	title,
+	summary,
+	limitations,
+});
 export function employeeFixture() {
 	const frozen = JSON.parse(fs.readFileSync(new URL("./market-scenario-oracles.json", import.meta.url), "utf8"));
 	const input = structuredClone(frozen.input);

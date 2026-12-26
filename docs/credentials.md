@@ -90,6 +90,9 @@ Point each process at a file:
 | Title Analyst's Title bearer token | `TITLE_MCP_ACCESS_TOKEN_REF` (a reference; replaces `TITLE_MCP_ACCESS_TOKEN_FILE`) |
 | Legal Analyst | `LEGAL_ANALYST_CREDENTIAL_CONFIG_FILE` |
 | Legal Analyst's Legal bearer token | `LEGAL_MCP_ACCESS_TOKEN_REF` (a reference; replaces `LEGAL_MCP_ACCESS_TOKEN_FILE`) |
+| Market Analyst | `MARKET_ANALYST_CREDENTIAL_CONFIG_FILE` |
+| Market's public data import | `MARKET_CREDENTIAL_CONFIG_FILE` |
+| Market Analyst's Market bearer token | `MARKET_MCP_ACCESS_TOKEN_REF` (a reference; replaces `MARKET_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |

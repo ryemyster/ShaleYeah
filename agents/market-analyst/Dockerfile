@@ -14,4 +14,4 @@ COPY --from=build /opt/market/employee/.venv /opt/market/employee/.venv
 ENV PATH="/opt/market/employee/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/market
 USER 10001:10001
-CMD ["python", "-I", "-c", "from app.agent import market_analyst_backend_status; print(market_analyst_backend_status())"]
+CMD ["python", "-I", "-c", "from app.agent import root_agent; print(root_agent.name)"]

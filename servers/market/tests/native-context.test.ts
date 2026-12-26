@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadMarketBinding } from "../src/configuration.js";
 import { MarketServer } from "../src/index.js";
+import { written } from "./fixtures/employee.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 
 test("native Market employees return graded work and resume exact human-approved private scenario recording across restart and revocation", async () => {
@@ -40,8 +41,8 @@ test("native Market employees return graded work and resume exact human-approved
 		"get_context_source_metadata",
 		"calculate_market_scenarios",
 		"draft_market_scenario",
-		"prepare_market_review",
-		"market_review_status",
+		"prepare_review",
+		"get_review_status",
 		"record_market_scenarios",
 	];
 	const server = new MarketServer({
@@ -90,7 +91,12 @@ test("native Market employees return graded work and resume exact human-approved
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(f.ref(), f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(
+				f.ref(),
+				written(f.proposal),
+				`${provider}-r1`,
+				binding.localPrincipal,
+			);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {

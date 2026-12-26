@@ -125,6 +125,9 @@ export const marketProposalSchema = z
 		limitations: z.array(z.string().min(1).max(2048)).max(32),
 	})
 	.strict();
+/** What the employee writes. Market takes the series and the scenarios from the mandate, so that a model never picks
+ * or copies them. */
+export const marketDraftSchema = marketProposalSchema.pick({ title: true, summary: true, limitations: true });
 const inputSchema = z
 	.object({
 		mandate: marketMandateSchema,
