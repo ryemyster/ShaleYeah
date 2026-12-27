@@ -336,7 +336,11 @@ async def test_native_infrastructure_planner_keeps_own_review_context_across_res
         )
         with pytest.raises(ContextError, match="invalid_review_checkpoint"):
             await runtime.record_review(
-                {"reviewId": "review.infrastructure.pending", "state": "approved", "grantId": "forged"}
+                {
+                    "reviewId": "review.infrastructure.pending",
+                    "state": "approved",
+                    "grantId": "forged",
+                }
             )
     finally:
         await runtime.close()

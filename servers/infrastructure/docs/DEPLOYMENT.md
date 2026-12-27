@@ -1,9 +1,11 @@
-# Host Infrastructure Planner
+# Deploy Infrastructure MCP
 
-Install the employee Python wheel and the backend's compiled Node archive with their declared dependencies. Use a local process host, VM, managed runtime or another host satisfying these contracts. Runtime configuration is independent of the hosting target.
+Install the declared TypeScript packages or their archives and run `pnpm build`. `node dist/index.js` is the compiled stdio entry. Set `INFRASTRUCTURE_CONFIG_FILE` to an owner-only binding described in [inputs](INPUTS.md); with no binding, no work tools are advertised.
 
-Keep source exports, model/backend credential references, context, reviewer enrollment, audit and qualification evidence in private owner-controlled storage. Remote MCP requires authenticated HTTPS and current principal/source grants. `examples/local-http.mjs` uses explicit local access/token/event configuration on hosts that permit a loopback listener. Stdio remains the direct compiled entry point.
+For the supplied protected HTTP example, set `PORT` and `INFRASTRUCTURE_HTTP_CONFIG_FILE`, then run `node examples/local-http.mjs`. The latter private JSON names `infrastructureConfigFile`, `accessTokenFile`, `eventConfigFile` and `dataPath`. Include the access-token file in the source binding's secret scan. Enroll host identity/scopes, exact host/origin policy and required redacted events. The example binds `127.0.0.1`; remote ingress/TLS and identity verification require an appropriate qualified host adapter.
 
-Use exact source/wheel/archive and dependency-lock receipts before claiming support for a host. The fixture suite establishes no production deployment or live-provider certification.
+Mount sources, sensitive files, private review/audit state and installed qualifier evidence explicitly. Preserve their UID ownership, retention and exact revisions across restart. An HTTP access token is separate from source permission and enrolled human authority. The backend needs no LLM key.
 
-Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.
+The [Dockerfile](../Dockerfile) builds from the bundle of the package check and starts the HTTP example as a user without rights. The image holds no source data and no secret.
+
+The [independent package check](../../../agents/infrastructure-planner/docs/DEPLOYMENT.md) builds source exports, npm archives and Python wheels, installs their declared dependencies and records artifact/lock hashes. The backend's qualifier uses contract/evaluation wheels without the employee implementation. Require passing reports for the tested revision before making a support claim. No cloud deployment is included.

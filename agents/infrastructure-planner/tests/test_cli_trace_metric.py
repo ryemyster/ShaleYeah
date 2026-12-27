@@ -27,7 +27,7 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
                                     for name in (
                                         "read_infrastructure_inputs",
                                         "read_infrastructure_source",
-                                        "cite_infrastructure_evidence",
+                                        "read_infrastructure_evidence",
                                         "draft_infrastructure_packet",
                                         "prepare_infrastructure_review",
                                     )
@@ -49,10 +49,14 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
     assert module.evaluate({})["score"] == 0.0
     false_match = copy.deepcopy(instance)
     false_match["response"]["parts"][0]["text"] = '{"work":{"value":true},"infrastructure":{}}'
-    false_match["reference"]["response"]["parts"][0]["text"] = '{"work":{"value":1},"infrastructure":{}}'
+    false_match["reference"]["response"]["parts"][0]["text"] = (
+        '{"work":{"value":1},"infrastructure":{}}'
+    )
     assert module.evaluate(false_match)["score"] == 0.0
     duplicate = copy.deepcopy(instance)
-    duplicate["response"]["parts"][0]["text"] = '{"work":{"forged":true},"work":{},"infrastructure":{}}'
+    duplicate["response"]["parts"][0]["text"] = (
+        '{"work":{"forged":true},"work":{},"infrastructure":{}}'
+    )
     assert module.evaluate(duplicate)["score"] == 0.0
 
 

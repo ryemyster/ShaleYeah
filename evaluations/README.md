@@ -289,7 +289,7 @@ The shared strict parser accepts exactly `work` and `infrastructure`, or an expl
 JSON deferral. Installed qualification reparses the actual response and recomputes
 all hard controls from host-observed original inputs and exact packet bindings.
 
-The [41 provisional cases](../agents/infrastructure-planner/docs/EVALUATIONS.md)
+The first 41 of [43 provisional cases](../agents/infrastructure-planner/docs/EVALUATIONS.md)
 were frozen before replacement implementation. Actual backend captures and native
 provider traces remain separate observations. The installed evaluator imports no
 employee or backend calculator; its wheel retains independent test fixtures.

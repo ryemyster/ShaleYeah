@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8099
+  },
+  "allowedHosts": [
+    "127.0.0.1:8099",
+    "localhost:8099"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/infrastructure-planner",
+  "auditFile": "/absolute/private/infrastructure-planner-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "infrastructure-planner.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

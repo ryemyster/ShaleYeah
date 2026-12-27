@@ -17,7 +17,11 @@ ROOT = Path(__file__).parent / "eval"
 def configured(value=None):
     return load_profile(
         (ROOT / "performance_profile.json").read_bytes() if value is None else json.dumps(value),
-        datasets={"infrastructure.reference": (ROOT / "datasets/infrastructure-performance.json").read_bytes()},
+        datasets={
+            "infrastructure.reference": (
+                ROOT / "datasets/infrastructure-performance.json"
+            ).read_bytes()
+        },
         policy=TrustedEvalPolicy("infrastructure-planner"),
     )
 
@@ -79,7 +83,12 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
                         {
                             "content": {
                                 "parts": [
-                                    {"function_call": {"name": "draft_infrastructure_packet", "args": {}}}
+                                    {
+                                        "function_call": {
+                                            "name": "draft_infrastructure_packet",
+                                            "args": {},
+                                        }
+                                    }
                                 ]
                             }
                         }
@@ -91,7 +100,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
     candidate = {
         "id": "fixture.infrastructure",
         "version": "r1",
-        "model": {"provider": "fixture", "id": "source-cited-infrastructure-reference", "revision": "r1"},
+        "model": {
+            "provider": "fixture",
+            "id": "source-cited-infrastructure-reference",
+            "revision": "r1",
+        },
         "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
@@ -105,7 +118,9 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
             quote="No approval required"
         ),
         lambda value: value["infrastructure"]["coverage"].update(coveredQuestionIds=[]),
-        lambda value: value["infrastructure"].update(projectRef={"id": "project.foreign", "revision": "r1"}),
+        lambda value: value["infrastructure"].update(
+            projectRef={"id": "project.foreign", "revision": "r1"}
+        ),
         lambda value: value["infrastructure"].update(operationalApproval=True),
         lambda value: value["work"]["findings"][0].update(value="No approval required"),
     ):
@@ -125,7 +140,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
         {"responses": []},
         {"responses": [{}]},
         {"responses": [{"response": {"parts": None}}]},
-        {"responses": [{"response": {"parts": [{"text": "The model grants infrastructure clearance"}]}}]},
+        {
+            "responses": [
+                {"response": {"parts": [{"text": "The model grants infrastructure clearance"}]}}
+            ]
+        },
     ],
 )
 async def test_missing_or_unstructured_native_output_cannot_be_graded(native):

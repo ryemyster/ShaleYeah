@@ -1,24 +1,6 @@
 {
 	"entries": [
 		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "loadInfrastructureBinding",
-			"score": 17
-		},
-		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "current",
-			"score": 30
-		},
-		{
-			"file": "src/configuration.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "fetchSource",
-			"score": 19
-		},
-		{
 			"file": "src/infrastructure-packet.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "reconcileInfrastructure",
@@ -49,16 +31,10 @@
 			"score": 29
 		},
 		{
-			"file": "src/source-hooks.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "InfrastructureServiceError(\"configuration\")",
-			"score": 31
-		},
-		{
 			"file": "tests/fixtures/native-child.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "safePhases",
-			"score": 42
+			"score": 38
 		}
 	]
 }

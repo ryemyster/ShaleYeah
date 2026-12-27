@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "tasks": [
+    {
+      "assignment": {
+        "contractVersion": "0.1.0",
+        "kind": "task-assignment",
+        "id": "task-infrastructure-planner-1",
+        "revision": "r1",
+        "scope": {
+          "customerId": "operator-demo",
+          "assetId": "asset-demo-1",
+          "taskId": "task-infrastructure-planner-1",
+          "employeeId": "infrastructure-planner"
+        },
+        "outcome": "Prepare source-bound infrastructure constraints and options for a separately enrolled planning owner",
+        "requiredCapabilities": [
+          "infrastructure.packet"
+        ],
+        "inputs": [],
+        "constraints": [
+          "No field execution, funding, vendor or regulatory authority"
+        ],
+        "status": "assigned",
+        "workProductRefs": [],
+        "reviewDecisionRefs": []
+      },
+      "people": [
+        "infrastructure-planner.jane"
+      ],
+      "expiresAt": "2030-01-01T00:00:00Z",
+      "revoked": false,
+      "sources": {
+        "usagePolicies": [
+          {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        ],
+        "accessClassifications": [
+          "restricted"
+        ],
+        "retentionExpiresAt": "2030-01-01T00:00:00Z"
+      }
+    }
+  ]
+}

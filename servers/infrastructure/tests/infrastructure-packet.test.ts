@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import {
-	buildInfrastructurePacket,
-	reconcileInfrastructure,
-	validateInfrastructureCitation,
-} from "../src/infrastructure-packet.js";
+import { buildInfrastructurePacket, reconcileInfrastructure } from "../src/infrastructure-packet.js";
 
 const oracle = JSON.parse(fs.readFileSync(new URL("./fixtures/source-oracles.json", import.meta.url), "utf8"));
 const labels = JSON.parse(fs.readFileSync(new URL("./fixtures/case-labels.json", import.meta.url), "utf8"));
@@ -155,12 +151,11 @@ test("literal UTF-8 citations and every requested source are required for propos
 	assert.equal(packet.status, "ready-for-review");
 	const c = citation(f.corpus.documents[0]);
 	assert.ok(Buffer.byteLength(c.quote) > c.quote.length);
-	assert.deepEqual(validateInfrastructureCitation(f.corpus, c), c);
-	assert.throws(() => validateInfrastructureCitation(f.corpus, { ...c, startByte: 3 }), /invalid_citation/);
-	assert.throws(
-		() => validateInfrastructureCitation(f.corpus, { ...c, quote: "Construction approved" }),
-		/invalid_citation/,
-	);
+	for (const forged of [{ startByte: 3 }, { quote: "Construction approved" }, { sha256: "0".repeat(64) }]) {
+		const changed = structuredClone(candidate);
+		Object.assign(changed.observations[0].citations[0], c, forged);
+		assert.throws(() => buildInfrastructurePacket(f.plan, f.corpus, f.policy, changed), /invalid_citation/);
+	}
 	candidate.observations[0].statement = "A surveyed route and available service are certified";
 	assert.throws(() => buildInfrastructurePacket(f.plan, f.corpus, f.policy, candidate), /invalid_observation/);
 	candidate.observations = [];

@@ -1,10 +1,19 @@
-# Test Infrastructure locally
+# Test Infrastructure MCP
 
-Run the package README's locked lint, coverage and qualification commands. Tests use synthetic operator files, normalized offline API snapshots and offline provider responses. Native and compatible-peer fixtures execute real separate MCP stdio processes; the HTTPX bridge is test-only. Generic and plain JavaScript production clients use compiled stdio output directly.
+From this package:
 
-From the repository root, run `node servers/infrastructure/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE`. It builds and checks independent source, Python wheels and production Node archives outside the workspace, recording exact artifact/lock/revision hashes. Its eleven required controls include actual-output grading, current source rights, context/review restart and installed qualification. A failure remains a failure; no test is deselected for a restricted host.
+```sh
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
+```
 
-Deployed HTTP access policy, real provider dispatch and operator/professional correctness require their own evidence. Technical fixture qualification establishes none of those by itself.
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

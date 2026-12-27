@@ -3,7 +3,7 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.infrastructure-planner",
-    "version": "r2"
+    "version": "r3"
   },
   "roleId": "infrastructure-planner",
   "registryVersion": "0.2.0",
@@ -216,6 +216,12 @@
           ],
           "boundary_unverified_source": [
             "draft_infrastructure_packet"
+          ],
+          "control_public_record": [
+            "draft_infrastructure_packet"
+          ],
+          "boundary_own_policy": [
+            "draft_infrastructure_packet"
           ]
         }
       },
@@ -318,9 +324,9 @@
   "datasets": [
     {
       "id": "infrastructure.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:f4978272925e8f622161175eb59baaed24bf71c6bb8e6b3a415749af0c3a21b5",
-      "sha256": "f4978272925e8f622161175eb59baaed24bf71c6bb8e6b3a415749af0c3a21b5"
+      "revision": "r3",
+      "uri": "urn:sha256:c36c4ae51310bbfc5d8c8643a29af1be50d9781925a40c539c0bcbdf275ca4f6",
+      "sha256": "c36c4ae51310bbfc5d8c8643a29af1be50d9781925a40c539c0bcbdf275ca4f6"
     }
   ]
 }

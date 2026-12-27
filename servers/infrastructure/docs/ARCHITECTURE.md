@@ -1,9 +1,17 @@
-# Architecture
+# Infrastructure backend architecture
 
-The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. A native ADK employee selects original sections and tools on demand. The independent TypeScript MCP backend owns deterministic source reconciliation and the executing private-review boundary. Shared installed model/provider, source, context, evaluation, event and EmployeeReviewSupervisor components provide the common contracts.
+Infrastructure is the deterministic source and review backend for a **Stand-alone Agent with Progressive Disclosure (Skills)**. It runs without the Python employee, with any MCP client. The shared SDK handles the protocol, identity, audit and execution boundary.
 
-`app/agent.py` owns the role instructions and configured model. `infrastructure_mcp.py` maps named tools to the installed MCP client. `context_runtime.py` binds durable employee-private context, and `evaluation.py` grades actual returned output against trusted host observations. The backend separates packet calculation, guarded source access, operator configuration, source hooks, tool schemas and exact human review.
+| File in `src` | What it holds |
+| --- | --- |
+| `infrastructure-packet.ts` | The rules of this role. Parses the three exports, and compares capacity, demand, map coverage, quotes and requirements. |
+| `infrastructure-service.ts` | The views and the drafted work. Reading, quoting and drafting from documents come from `EvidencePacketService` of the SDK |
+| `configuration.ts` | What is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
+| `employee-tools.ts` | 13 bounded tools. Without configuration none is offered |
+| `review-workflow.ts` | The names of the review and what always needs a person. `DraftedReviewWorkflow` of the SDK drafts the packet again and refuses any other |
+| `import-public-data.ts` | The command that fetches a [published table](PUBLIC_DATA.md) |
+| `server.ts`, `index.ts` | The server, and the entry that starts it |
 
-Human approval is enforced by the backend's persisted revision-bound workflow and installed qualification. Native tool confirmation or model prose cannot grant approval. The server exposes no human approve/decide tool to the model. Credentials remain separate from prompts, output, audit and retained context.
+The [shared connector runtime](../../../connectors/README.md) is the only way to read a source. Rights, bytes and age are checked again before a result leaves, and before a packet is recorded.
 
-Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.
+The enrolled planning owner, or a [policy](AUTONOMY.md) that the owner wrote, must approve the exact currently qualified packet. Model tools cannot approve work. Nothing here shows that a connection exists, that capacity is contracted, that land is free or that a permit was granted. A private record approves no route or layout, construction, purchase, right of way, contract, permit, safety or legal question.

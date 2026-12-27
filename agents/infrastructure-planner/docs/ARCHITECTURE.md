@@ -1,9 +1,13 @@
-# Architecture
+# Infrastructure Planner architecture
 
-The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. A native ADK employee selects original sections and tools on demand. The independent TypeScript MCP backend owns deterministic source reconciliation and the executing private-review boundary. Shared installed model/provider, source, context, evaluation, event and EmployeeReviewSupervisor components provide the common contracts.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and answers with exact quotes. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-`app/agent.py` owns the role instructions and configured model. `infrastructure_mcp.py` maps named tools to the installed MCP client. `context_runtime.py` binds durable employee-private context, and `evaluation.py` grades actual returned output against trusted host observations. The backend separates packet calculation, guarded source access, operator configuration, source hooks, tool schemas and exact human review.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/infrastructure_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/skills` holds the three procedures, each with a version and a hash. `app/service.py` starts the shared service host with this role.
 
-Human approval is enforced by the backend's persisted revision-bound workflow and installed qualification. Native tool confirmation or model prose cannot grant approval. The server exposes no human approve/decide tool to the model. Credentials remain separate from prompts, output, audit and retained context.
+The model writes a summary and quoted words. The backend finds the quotes, computes their positions and hashes, and does every calculation.
 
-Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.
+The independent Infrastructure backend owns exact arithmetic, original-text citations and durable consequential state. An enrolled planning owner inspects the exact packet before private recording, unless the owner wrote a [policy](../../../servers/infrastructure/docs/AUTONOMY.md) for routine ones. Installed qualification is needed either way. Model confirmation does not approve work. Changed/revoked sources invalidate continuation; retained context grants no authority.
+
+A [memory](../../../sdk/employee/docs/MEMORY.md) across tasks is off until the owner sets it up. Only the enrolled planning owner puts something into it, never model output.
+
+The simple ADK CLI app follows its host's session lifecycle. Durable guarantees require `InfrastructurePlannerRuntime.open` with an operator-owned catalog and current source callbacks. No warehouse, orchestrator, cloud host or vector service is required. See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).

@@ -1,7 +1,7 @@
 # Develop Infrastructure Planner
 
-Use package-local commands from the README. The employee uses `uv` and native ADK; the deterministic MCP backend uses TypeScript/pnpm. Shared contract changes also require the evaluation/contract suites and conservative CI selection controls.
+Follow the repository's [delivery contract](../../../docs/sdlc.md) from an open issue and a branch based on develop. Write failing behavior/evaluation controls before implementation, keep one role's output scoped, update affected docs/changelogs and delete displaced paths before review.
 
-Write a failing behavior or authority case before changing implementation. Freeze independently authored inputs and expected results before capturing actual backend or model output. Preserve prior labels/results when a reviewed configuration changes. Keep credentials and actual operator data out of fixtures.
+Keep role instructions, typed arguments, source fixtures and human decisions here. Reuse installed model, MCP, context, event, evaluation and review helpers. Protocol handling and a second reasoning/review state machine do not belong in this package. Tests must exercise actual output and authority failures, not merely inspect source text.
 
-Build the backend before native protocol tests. Its build removes generated `dist` before compiling so stale tools cannot enter an archive. Follow the repository SDLC for the owning issue, documentation, review, exact PR and actual merged qualification.
+Freeze independent expected behavior before changing the implementation or grader. Preserve source citations, authorship, hashes, previous labels/results and provisional status when a reviewed revision is necessary. Actual captured backend output is a test observation, never replacement expected truth. Run the package, backend, shared evaluation and CI-policy checks affected by a change. See [evaluation](EVALUATIONS.md).

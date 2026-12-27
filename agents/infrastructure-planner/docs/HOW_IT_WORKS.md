@@ -1,11 +1,7 @@
-# How Infrastructure work is prepared
+# How the Infrastructure Planner works
 
-The host binds the exact task and three source revisions. The backend checks principal/scope, current read/export rights, byte hashes, source age and private-file policy before and after asynchronous work. It exposes small capacity, facility, quote and requirement views without choosing a route or adopting an option.
+The operator supplies the plan, the documents and the policy. The employee finds out what the task permits, loads the procedure that the question needs, asks Infrastructure for capacity, map coverage, quoted costs or requirements, reads the sections that it wants to quote, and answers each question of the plan with exact quotes.
 
-Available capacity minus peak demand is calculated exactly for each compatible stream/unit. Layer comparisons retain declared CRS, extent, coverage and dates. Each supplied quote line is multiplied exactly, rounded half-up to cents, then summed and compared with the supplied budget. Missing inputs, revision mismatches and unresolved conflicts remain explicit exceptions.
+Infrastructure finds every quote, calculates headroom and totals, and lists what is missing or conflicts. It returns an unreviewed packet. See [how Infrastructure works](../../../servers/infrastructure/docs/HOW_IT_WORKS.md).
 
-The native agent reads original sections and asks the backend for exact UTF-8 quotation witnesses. It supplies a summary and source-reported observations covering each question's required evidence. Each observation repeats its cited quotation literally; the summary remains unverified. The backend returns canonical `work` and `infrastructure` objects in an unreviewed state.
-
-Employee-private context retains exact task, source and work identities under current rights and retention. A separate enrolled human inspects the bound sources, work, context and qualification, requests changes, rejects or approves. The executing backend rechecks the current revision and one-time grant before recording. Restart and retries preserve idempotency; changed or revoked inputs require fresh work and review.
-
-Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.
+The employee keeps permitted sources and work of this task, and asks the planning owner to inspect the exact revision. The owner may let a policy approve routine packets. A packet with a requirement that is under review, blocked or unknown always waits for a person. Installed qualification comes before approval. The shared supervisor then records the private packet once. A withdrawn source or a changed revision stops the work. Private recording approves no route or layout, construction, purchase, right of way, contract, permit, safety or legal question, and is no professional acceptance.

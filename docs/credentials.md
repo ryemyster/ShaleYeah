@@ -99,6 +99,9 @@ Point each process at a file:
 | Development Planner | `DEVELOPMENT_PLANNER_CREDENTIAL_CONFIG_FILE` |
 | Development's public data import | `DEVELOPMENT_CREDENTIAL_CONFIG_FILE` |
 | Development Planner's Development bearer token | `DEVELOPMENT_MCP_ACCESS_TOKEN_REF` (a reference; replaces `DEVELOPMENT_MCP_ACCESS_TOKEN_FILE`) |
+| Infrastructure Planner | `INFRASTRUCTURE_PLANNER_CREDENTIAL_CONFIG_FILE` |
+| Infrastructure's public data import | `INFRASTRUCTURE_CREDENTIAL_CONFIG_FILE` |
+| Infrastructure Planner's Infrastructure bearer token | `INFRASTRUCTURE_MCP_ACCESS_TOKEN_REF` (a reference; replaces `INFRASTRUCTURE_MCP_ACCESS_TOKEN_FILE`) |
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |

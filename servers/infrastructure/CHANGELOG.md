@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- #1088: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
+
+- #938: each result says what its values do not show, such as `contracted`: unknown, beside the available capacity. A rehearsal with a small model had taken one for the other.
+
+- #942: an owner's policy may approve routine private packets, with limits, a daily maximum, a stop switch and an undo. Off by default. A packet with an open requirement always waits for a person. See `docs/AUTONOMY.md`.
+
+- #936: **breaking for other clients of Infrastructure.** `draft_infrastructure_packet` takes `summary` and `observations` with quoted words, and no longer a finished proposal with byte positions and hashes. `prepare_infrastructure_review` and `infrastructure_review_status` are `prepare_review` and `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` and its code, and no longer throws. `read_infrastructure_evidence` names only the source that the section came from.
+
+- #935: import a published table live, with `node dist/import-public-data.js`: pipeline segments of BSEE, the federal agency for offshore safety. The table stands beside the documents and changes no value.
+
+- #934: read every source through the shared connector runtime. **Breaking for operators:** the private binding has version 0.2.0 with `connectorConfiguration` in place of `sources` and `sourceGrant`; see `docs/INPUTS.md`. Up to 13 tables of public records can be added. The server's own source reading and the unused snapshot hook are gone. A source outside the task is `source_not_supplied`.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #1210: the isolation check runs the employee's tests on its installed wheel, and no longer repeats the server tests in the clean source copy.
