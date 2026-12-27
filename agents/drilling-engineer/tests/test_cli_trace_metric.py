@@ -27,7 +27,7 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
                                     for name in (
                                         "read_drilling_inputs",
                                         "read_drilling_source",
-                                        "cite_drilling_evidence",
+                                        "read_drilling_evidence",
                                         "draft_drilling_packet",
                                         "prepare_drilling_review",
                                     )

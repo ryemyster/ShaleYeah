@@ -20,6 +20,7 @@ ROOT = Path(__file__).parents[1] / "fixtures" / "drilling"
 def observed():
     f = json.loads((ROOT / "observed-packet.json").read_text())
     return {"workProduct": f["work"], "drillingPacket": f["drilling"]}, {
+        "sourceArtifacts": f["sourceArtifacts"],
         "observations": {"drilling_" + key: f[key] for key in ("design", "corpus", "policy")}
     }
 
@@ -114,8 +115,19 @@ def test_changed_synthetic_inputs_use_actual_observations_and_independent_exact_
     f = json.loads((ROOT / "observed-variants.json").read_text())[name]
     trace = {"workProduct": f["work"], "drillingPacket": f["drilling"]}
     runtime = {
-        "observations": {"drilling_" + key: f[key] for key in ("design", "corpus", "policy")}
+        "sourceArtifacts": f["sourceArtifacts"],
+        "observations": {"drilling_" + key: f[key] for key in ("design", "corpus", "policy")},
     }
     assert unit_design_consistency(trace, runtime, {})
     assert cost_schedule_arithmetic(trace, runtime, {})
     assert evidence_traceability(trace, runtime, {})
+
+
+def test_no_finding_may_rest_on_a_public_record():
+    trace, runtime = observed()
+    record = copy.deepcopy(runtime["sourceArtifacts"][0])
+    record["evidence"]["id"], record["format"] = "evidence.offset-wells", "csv"
+    runtime["sourceArtifacts"].append(record)
+    assert cost_schedule_arithmetic(trace, runtime, {}), "it may stand beside the documents"
+    trace["workProduct"]["findings"][0]["evidenceIds"].append("evidence.offset-wells")
+    assert not cost_schedule_arithmetic(trace, runtime, {})

@@ -1,5 +1,9 @@
 # Develop Drilling MCP
 
-Use the package-local commands in the [README](../README.md). Start with source/authority counterexamples and frozen independent labels. Preserve quoted scope, unit/datums, missing-evidence behavior and exact human review. Do not replace absent engineering data with industry benchmarks. Update the affected input/tool/evaluation documentation with changes.
+Follow the open issue and the repository's [delivery contract](../../../docs/sdlc.md). Use the package commands in the [README](../README.md). Write a failing test for sources, authority or a calculation first, and keep the frozen labels.
 
-The complete verification includes native output, independent grading, protected review/restart/revocation, generic and external-compatible clients, and source/wheel/archive isolation. A syntax/build pass alone does not establish those behaviors. Fixture qualification remains separate from professional acceptance.
+- Keep quoted scope, units, datums and missing values as they are. Never fill a gap in engineering data with an industry benchmark.
+- What several roles need belongs in the SDK: reading, quoting and drafting from documents already is there. This package holds what is particular to drilling.
+- Update the guides for inputs, tools and evaluation with the change, and delete what it replaces.
+
+A build alone does not show that review, restart and withdrawal of a source work. `pnpm test` and the package check do. Passing tests are no professional acceptance.

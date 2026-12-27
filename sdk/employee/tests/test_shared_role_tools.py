@@ -70,6 +70,20 @@ async def test_a_waiting_review_says_that_nobody_in_the_chat_can_decide(server):
 
 
 @pytest.mark.asyncio
+async def test_a_task_without_a_submission_is_not_a_task_without_a_reviewer(server):
+    """In a rehearsal a model read this code as "no engineer has been assigned"."""
+    _calls, answers = server
+    refusal = {"success": False, "blocker": {"code": "review_unavailable"}}
+    answers["get_review_status"] = {"isError": True, "structuredContent": refusal}
+    status = await NoteTools("backend")._status()
+    assert status["isError"]
+    assert status["structuredContent"] == {**refusal, "whatNow": role_tools.NOTHING_SUBMITTED}
+    other = {"success": False, "blocker": {"code": "review_storage"}}
+    answers["get_review_status"] = {"isError": True, "structuredContent": other}
+    assert (await NoteTools("backend")._status())["structuredContent"] == other
+
+
+@pytest.mark.asyncio
 async def test_an_interrupted_submission_never_looks_submitted_and_a_second_try_points_to_the_first(monkeypatch, server):
     """The server may have stored a submission whose answer was lost. It then refuses the next one."""
     _calls, answers = server

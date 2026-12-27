@@ -122,6 +122,13 @@ published average and the operator's price apart, and leaves a missing price mis
 qualification and the approval of an enrolled commercial owner, or of a policy that the owner wrote,
 bind private recording to the exact current packet. This approves no price deck, trade, contract or bid.
 
+The [Drilling Engineer](../agents/drilling-engineer/README.md) uses the exact design, documents and policy
+of the operator, and wells that an agency publishes in files of their own. It explains depths, quoted costs, days, hazards
+and offsets. The backend keeps measured and true vertical depth, units and datums apart, does all arithmetic, finds every
+quote, and leaves a missing value missing. Installed qualification and the approval of an enrolled drilling engineer, or
+of a policy that the owner wrote, bind private recording to the exact current packet. This approves no design, spud,
+field work, well control, safety or capital.
+
 ## Packages and dependency boundaries
 
 The [Risk Analyst](../agents/risk-analyst/README.md) uses exact register, operator-policy
@@ -137,7 +144,7 @@ capital authority. Independent package/container results retain their own receip
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
 | `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; read by the servers of started milestones. The others still check their own files, and move here in their own milestones | Extractable source runtime independent of agent, model, warehouse and orchestration |
-| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP, source, review and event helpers, and the model runtime of a server | Small contract artifacts/bindings separated from installed utilities/adapters |
@@ -149,13 +156,6 @@ Analyst, Title Analyst, Drilling Engineer, Development Planner, Research Analyst
 Infrastructure Planner and Investment Chair. Each role now has its source-bound employee workflow and owning qualification job; exact merged acceptance is recorded in its issue.
 Fleet qualification is accepted through #691 (PR #807, merged `55218ea`). Runtime cleanup #692 is accepted through PR #808 (`c54567c`). Final integrated technical acceptance was #693; the [qualification runbook](mvp/technical-qualification.md) binds installed HTTP, composition, native and actual-job evidence without replacing the role evaluators.
 See the [complete role/server map](mvp-release-plan.md#complete-employee-coverage).
-
-[Drilling Engineer](../agents/drilling-engineer/README.md) uses exact supplied
-well/design/evidence/constraint exports, explicit depth/datums, quoted cost and
-sequential schedule arithmetic, hazards and offset applicability. Native context,
-original-byte citations, independent installed qualification and separate engineer
-review bind private recording. Engineering claims remain operator-attested; no
-field, well-control, safety or capital authority follows.
 
 All fourteen employees use their installed ADK/Python implementation. The
 TypeScript SDK's public surface supplies MCP, model, event, source and review
@@ -203,16 +203,16 @@ scope/source/review checks, source metadata revisions separate from byte identit
 transitive invalidation, original-expiry restore, deletion markers, native history
 purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
 [employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change. The
-same seven employees use it. Warehouses, vectors and
+same eight employees use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
 [Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
 faults per employee, model and skill version, from content-free local records. Too little evidence
-is never a pass. The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst supply them.
+is never a pass. The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
-approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [title packets](../servers/title/docs/AUTONOMY.md) (#892) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902) and [market packets](../servers/market/docs/AUTONOMY.md) (#912). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [title packets](../servers/title/docs/AUTONOMY.md) (#892) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902) and [market packets](../servers/market/docs/AUTONOMY.md) (#912) and [drilling packets](../servers/drilling/docs/AUTONOMY.md) (#922). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
 decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
@@ -262,7 +262,7 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure

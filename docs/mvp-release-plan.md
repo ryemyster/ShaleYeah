@@ -407,6 +407,28 @@ Still open: a live run with a real model and a named commercial owner's judgment
 the quality issue ([#1182](https://github.com/ryemyster/ShaleYeah/issues/1182)), an import from EIA with a real key
 ([#1201](https://github.com/ryemyster/ShaleYeah/issues/1201)), and a scorecard baseline, which needs real decisions.
 
+### Drilling Engineer (milestone 15)
+
+Built on 26 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#914](https://github.com/ryemyster/ShaleYeah/issues/914) | Sources through the shared connector runtime | [Sources](../servers/drilling/docs/INPUTS.md#name-the-three-files) |
+| [#915](https://github.com/ryemyster/ShaleYeah/issues/915) | Published offshore wells, beside the supplied offsets | [Import](../servers/drilling/docs/PUBLIC_DATA.md) |
+| [#916](https://github.com/ryemyster/ShaleYeah/issues/916) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and calculates every value | [Choose your model](../agents/drilling-engineer/README.md#choose-your-model) |
+| [#917](https://github.com/ryemyster/ShaleYeah/issues/917) | A service for chat clients and applications | [Talk to it](../agents/drilling-engineer/README.md#talk-to-it) |
+| [#1003](https://github.com/ryemyster/ShaleYeah/issues/1003) | MCP servers that the owner attaches | [Give it more tools](../agents/drilling-engineer/README.md#give-it-more-tools) |
+| [#918](https://github.com/ryemyster/ShaleYeah/issues/918) | Three skills, and answers in plain language | [What it knows how to do](../agents/drilling-engineer/README.md#what-it-knows-how-to-do) |
+| [#919](https://github.com/ryemyster/ShaleYeah/issues/919) | Memory of approved packets, off by default | [Let it remember](../agents/drilling-engineer/README.md#let-it-remember-approved-packets) |
+| [#920](https://github.com/ryemyster/ShaleYeah/issues/920) | Scorecards of real decisions | [See how it does](../agents/drilling-engineer/README.md#see-how-it-does) |
+| [#921](https://github.com/ryemyster/ShaleYeah/issues/921) | Lessons from repeated corrections | [Let it learn](../agents/drilling-engineer/README.md#let-it-learn-from-corrections) |
+| [#922](https://github.com/ryemyster/ShaleYeah/issues/922) | Owner's policies for private packets | [Autonomy](../servers/drilling/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named professional's judgment
+([#923](https://github.com/ryemyster/ShaleYeah/issues/923), with this [checklist](../agents/drilling-engineer/docs/TRIAL.md)), the quality issue
+([#1183](https://github.com/ryemyster/ShaleYeah/issues/1183), which waits for the shared part in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192)), the maintainer's
+view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

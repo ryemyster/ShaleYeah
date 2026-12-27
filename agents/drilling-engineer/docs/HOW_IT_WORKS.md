@@ -1,7 +1,7 @@
-# Prepare a drilling packet
+# How the Drilling Engineer works
 
-The employee discovers the exact task, well/design, supplied options and reviewed constraints. It reads relevant original evidence sections and obtains citations from `cite_drilling_evidence`; the backend calculates byte offsets and hashes. Program, quoted cost/schedule and hazard/offset views show canonical facts and unresolved exceptions.
+The operator supplies the design, the documents and the policy. The employee finds out what the task permits, loads the procedure that the question needs, asks Drilling for a program with its depths, quoted costs and days, or hazards and offsets, reads the sections that it wants to quote, and writes its own observations and questions.
 
-The employee proposes `version`, `summary` and observations. Each observation names its revision, required question, kind, statement and exact citations. The backend checks source/question coverage and returns canonical `work` and `drilling`, both unreviewed. Missing or mismatched inputs block readiness; unknown does not become zero or low risk.
+Drilling finds every quote, calculates depths, costs and days, and lists what is missing or conflicts. It returns an unreviewed packet. See [how Drilling works](../../../servers/drilling/docs/HOW_IT_WORKS.md).
 
-An enrolled engineer inspects exact sources, assumptions, proposed analysis, context and installed qualification, then requests changes, rejects or approves. Current exact approval permits one private record. It does not permit field operations, well-control, safety certification, AFE/capital commitment or professional engineering acceptance.
+The employee keeps permitted sources and work of this task, and asks the drilling engineer to inspect the exact revision. The owner may let a policy approve routine packets. A packet that asks the engineer something always waits for a person. Installed qualification comes before approval. The shared supervisor then records the private packet once. A withdrawn source or a changed revision stops the work. Private recording grants no spud, AFE or capital, field operations, well control, safety certification or professional acceptance.

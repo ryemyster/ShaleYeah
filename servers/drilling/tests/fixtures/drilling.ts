@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { DrillingPacketService, type DrillingSource } from "../../src/drilling-service.js";
+import { DrillingPacketService } from "../../src/drilling-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-23T12:00:00Z");
@@ -21,7 +21,37 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
-export function drillingFixture({ liveClock = false } = {}) {
+/** Two wells in the layout of BSEE's borehole table. The numbers and names are fictional. */
+export const WELLS = `API_WELL_NUMBER,WELL_NAME,WELL_SPUD_DATE,TOTAL_DEPTH_DATE,BH_TOTAL_MD,WELL_BORE_TVD
+999990000100,A001,1/30/2024,4/16/2024,16224,15389
+999990000200,A002,5/14/2024,6/8/2024,22645,21880
+`;
+const recordUnits = [
+	{ field: "BH_TOTAL_MD", unit: "ft", origin: "operator-declared" as const },
+	{ field: "WELL_BORE_TVD", unit: "ft", origin: "operator-declared" as const },
+];
+
+type Proposed = {
+	questionId: string;
+	kind: string;
+	statement: string;
+	citations: { evidenceRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: no identities, no bytes and no hashes. */
+export function written({ summary, observations }: { summary: string; observations: Proposed[] }) {
+	return {
+		summary,
+		observations: observations.map(({ questionId, kind, statement, citations }) => ({
+			questionId,
+			kind,
+			statement,
+			citations: citations.map(({ evidenceRef, sectionId, quote }) => ({ evidenceRef, sectionId, quote })),
+		})),
+	};
+}
+
+export function drillingFixture({ liveClock = false, taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { design, corpus, policy: calculationPolicy } = structuredClone(frozen);
 	let clock = () => (liveClock ? new Date() : now);
 	const observedAt = clock().toISOString();
@@ -65,9 +95,9 @@ export function drillingFixture({ liveClock = false } = {}) {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare supplied drilling options and evidence for a separately enrolled engineer",
 		requiredCapabilities: ["drilling.packet"],
 		inputs: [],
@@ -87,16 +117,17 @@ export function drillingFixture({ liveClock = false } = {}) {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): DrillingSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence[.]/, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
 		const bytes = Buffer.from(text),
 			artifact = reference(key);
+		const record = text === WELLS;
 		const source = validateSourceContract({
-			contractVersion: "0.2.0",
+			contractVersion: record ? "0.1.0" : "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
@@ -112,16 +143,16 @@ export function drillingFixture({ liveClock = false } = {}) {
 			adapterRef: { id: "operator-file", version: "0.1.0" },
 			sourceKind: "operator-file",
 			retrievedAt: observedAt,
-			format: "json",
-			parserRef: { id: "json", version: "1" },
+			format: record ? "csv" : "json",
+			parserRef: record ? { id: "csv-parse", version: "7.0.3" } : { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "fixture-only",
-			units: [],
+			units: record ? recordUnits : [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator and enrolled drilling reviewer only",
 			licenseNotes: "Synthetic fixture",
 			revisionOrigin: "operator-declared",
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json") throw new Error("invalid_fixture");
+		if (source.kind !== "source-artifact") throw new Error("invalid_fixture");
 		return { bytes, artifact: source };
 	}
 	const fetchSource = async (
@@ -158,6 +189,11 @@ export function drillingFixture({ liveClock = false } = {}) {
 		bind,
 		fetched,
 		fetchSource,
+		/** The operator also supplies an agency's table. */
+		addPublicRecord(text = WELLS) {
+			texts.set("offset-wells", text);
+			bind();
+		},
 		quotes: { design: designQuote, offset, cost, hazard, schedule },
 		revoke: (id = "evidence.corpus") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

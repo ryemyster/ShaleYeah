@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-seven get this [one at a time](docs/mvp-release-plan.md).
+six get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -150,12 +150,12 @@ review, or a policy that the owner wrote, are required before private recording;
 clearance follows. Published ownership records, such as BOEM's lease owners, can be shown
 beside the instruments. They prove no share.
 
-The [Drilling Engineer](agents/drilling-engineer/README.md) checks exact supplied
-well/design options, MD/TVD/datums, quoted costs and sequential phases, hazards
-and offset applicability. Original-byte citations, independent Fraction checks,
-retained context and installed qualification bind separate exact engineer review
-before private recording. No spud, field operations, well-control or capital
-authority follows. Starter labels are provisional technical fixtures.
+The [Drilling Engineer](agents/drilling-engineer/README.md) explains supplied well options:
+depths with unit and datum, exact totals of quoted lines, days, hazards and offset wells. It never
+uses measured depth for a missing true vertical depth, and the total of a quote is not the cost of a
+well. A command fetches wells that the federal offshore agency publishes, to compare the offsets with.
+Installed qualification and the review of a drilling engineer, or a policy that the owner wrote, come
+before private recording. No spud, field work, well control or capital authority follows.
 
 The [Development Planner](agents/development-planner/README.md) constructs
 supplied-priority options under dependency, resource-calendar and readiness

@@ -15,6 +15,7 @@ import {
 	geologyFormats,
 	geopackageFormat,
 	kmlFormat,
+	readPublishedTable,
 	readTableRows,
 	shapefileFormat,
 	xlsxFormat,
@@ -510,4 +511,16 @@ test("every row of a table can be read, alone or from an archive, exactly as it 
 	assert.deepEqual(rows, expected);
 	assert.throws(() => readTableRows(Buffer.from("A,B\n1,2,3\n"), () => {}));
 	assert.throws(() => readTableRows(zip({ name: "readme.pdf", content: "x" }), () => {}), /no table/);
+});
+
+test("one table of an archive with different tables can be chosen, and another name is refused", () => {
+	const archive = zip(
+		{ name: "Plans/plans.txt", content: "PLAN,DATE\nN1,1/2/2024\n" },
+		{ name: "Plans/sites.txt", content: "SITE\nA\n" },
+	);
+	assert.deepEqual(readPublishedTable(archive, "plans"), {
+		header: ["PLAN", "DATE"],
+		rows: [{ PLAN: "N1", DATE: "1/2/2024" }],
+	});
+	assert.throws(() => readPublishedTable(archive, "blocks"), /no such table/);
 });

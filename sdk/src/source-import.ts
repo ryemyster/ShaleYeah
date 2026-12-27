@@ -56,7 +56,7 @@ export interface SourceImportOptions {
 	clock?: () => Date;
 	credentials?: CredentialResolver;
 }
-interface ImportRole<S extends ImportSettings, Request, Fetched> extends SourceImportOptions {
+export interface ImportRole<S extends ImportSettings, Request, Fetched> extends SourceImportOptions {
 	producer: string;
 	schema: z.ZodType<S>;
 	/** Where the kept file goes, and its evidence ID. */
@@ -180,9 +180,13 @@ export interface ImportReader {
 	/** The units of the kept table. */
 	units: Unit[];
 }
+export interface PublishedFile {
+	bytes: Uint8Array;
+	artifact: { evidence: { asOf: string } };
+}
 interface OpenedImport<Entry> {
 	connector: Connector;
-	fetch: (sourceId: string) => Promise<{ bytes: Uint8Array; artifact: { evidence: { asOf: string } } }>;
+	fetch: (sourceId: string) => Promise<PublishedFile>;
 	save: (kept: { text: string; format: "csv"; units: Unit[] }) => Promise<Entry>;
 }
 

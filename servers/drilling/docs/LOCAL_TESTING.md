@@ -1,8 +1,19 @@
-# Test Drilling locally
+# Test Drilling MCP
 
-Run the README's locked package tests. Fixtures contain synthetic operator data and need no provider keys. Full native/external/protected HTTP tests require a host that permits loopback listeners. If the host forbids a listener, retain the failure as an environment limit and obtain required hosted evidence before merge; do not mark an unexecuted journey passed.
+From this package:
 
-The backend's `scripts/check-extraction.mjs` builds independent source, production npm archives and Python wheels, installs declared dependencies, and repeats current source/review/native/client controls outside the authoring workspace. It records artifact and dependency-lock hashes. Its destination must be an empty directory owned by the operator.
+```sh
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
+```
+
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

@@ -1,7 +1,17 @@
 /** Published tables: reads one, and keeps the chosen rows and columns without changing a value. */
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
-import { type ImportReader, sourceImportFields, stopImport } from "./source-import.js";
+import type { BoundSource } from "./bound-source.js";
+import {
+	type ImportReader,
+	type ImportRole,
+	importTable,
+	openSourceImport,
+	type PublishedFile,
+	type SourceImportOptions,
+	sourceImportFields,
+	stopImport,
+} from "./source-import.js";
 import { exactRefSchema } from "./task-sources.js";
 
 export const DECIMAL = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/;
@@ -9,6 +19,8 @@ const column = z.string().min(1).max(128);
 export const tableSelectionSchema = z
 	.object({
 		kind: z.literal("csv-table"),
+		/** The table's name without its ending, for an archive that holds several different ones. */
+		table: column.optional(),
 		/** For a column, the values that a row may have there. A row has to match every column named here. */
 		rows: z.record(column, z.array(z.string().max(256)).min(1).max(64)),
 		columns: z.array(column).min(1).max(32),
@@ -45,15 +57,15 @@ export function readTextTable(source: Uint8Array | string): { header: string[]; 
 interface TableFiles {
 	/** The connector format of the files. */
 	format: string;
-	read: (bytes: Uint8Array) => { header: string[]; rows: Row[] };
+	read: (bytes: Uint8Array, table?: string) => { header: string[]; rows: Row[] };
 	/** Some agencies publish a row several times. Without this, each copy would count. */
 	dropRepeatedRows?: boolean;
 }
 
 /** Collects one table from any number of published files that have the same columns. */
 export function collectTable(
-	{ rows: wanted, columns, units }: TableSelection,
-	files: TableFiles = { format: "csv", read: readTextTable },
+	{ table, rows: wanted, columns, units }: TableSelection,
+	files: TableFiles = { format: "csv", read: (bytes) => readTextTable(bytes) },
 ): ImportReader {
 	const amounts = Object.keys(units);
 	if (new Set(columns).size !== columns.length || !amounts.every((name) => columns.includes(name)))
@@ -80,7 +92,7 @@ export function collectTable(
 		units: declared,
 		declared,
 		read(bytes): void {
-			const { header, rows } = files.read(bytes);
+			const { header, rows } = files.read(bytes, table);
 			if (![...columns, ...Object.keys(wanted)].every((name) => header.includes(name))) stopImport("column_missing");
 			for (const row of rows) take(row);
 		},
@@ -88,5 +100,36 @@ export function collectTable(
 			if (!kept.length) stopImport("no_rows");
 			return `${[columns, ...kept].map((line) => line.map(cell).join(",")).join("\n")}\n`;
 		},
+	};
+}
+
+const tableImportSchema = z.object({ ...tableImportFields, selection: tableSelectionSchema }).strict();
+/** Who the audit names, such as `drilling-import`, and how to fetch the files. */
+type TableImport<Request> = Pick<
+	ImportRole<z.infer<typeof tableImportSchema>, Request, PublishedFile>,
+	"producer" | "createRuntime" | keyof SourceImportOptions
+> & { files?: TableFiles };
+
+/** The whole import of a published table. Returns the entry for `sources` in the connector configuration of a server. */
+export async function importPublishedTable<Request>(file: string, { files, ...role }: TableImport<Request>) {
+	const opened = await openSourceImport(file, { ...role, schema: tableImportSchema, output: tableOutput });
+	return importTable(opened, collectTable(opened.settings.selection, files));
+}
+
+const MAX_ROWS_SHOWN = 50;
+/** Records of an agency that the operator supplied beside the role's own files, as they were published. They are shown,
+ * and nothing is ever calculated from them. */
+export function describePublicRecords({ source, text }: BoundSource) {
+	const { id, revision } = source.artifact;
+	const { header, rows } = readTextTable(text);
+	return {
+		sourceRef: { id, revision },
+		asOf: source.evidence.asOf,
+		jurisdiction: source.jurisdiction,
+		columns: header,
+		units: source.units.map(({ field, unit }) => ({ field, unit })),
+		rowCount: rows.length,
+		rows: rows.slice(0, MAX_ROWS_SHOWN),
+		complete: rows.length <= MAX_ROWS_SHOWN,
 	};
 }

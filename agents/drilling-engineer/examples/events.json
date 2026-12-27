@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "drilling-engineer-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-drilling-engineer-1",
+      "employeeId": "drilling-engineer"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "drilling",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/drilling-engineer-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

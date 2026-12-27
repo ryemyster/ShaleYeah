@@ -58,6 +58,7 @@ sdk/src/
 ├── mcp-client-connection.ts  Connects a command to a server with a private credential
 ├── mcp-events.ts          Joins a request to the employee's events
 ├── events.ts              Value-free correlated event export
+├── evidence-packet.ts     Documents with sections: quotes, answers to questions and the draft
 └── errors.ts              RetryableToolError, PermanentToolError — error classification
 ```
 

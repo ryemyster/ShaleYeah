@@ -124,3 +124,48 @@ test("invalid pagination and cancelled requests fail before reading evidence", a
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
 });
+
+test("a public record is shown to the employee, and never becomes an offset, a cost or a hazard", async () => {
+	const f = drillingFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.offset-wells", 2, true]);
+	assert.deepEqual(record.units, [
+		{ field: "BH_TOTAL_MD", unit: "ft" },
+		{ field: "WELL_BORE_TVD", unit: "ft" },
+	]);
+	assert.equal(record.rows[0].WELL_NAME, "A001");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /A002/);
+	for (const view of ["program", "costs", "risks"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.drilling.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.drilling, before.drilling);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = drillingFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("the quoted total never stands alone: the result says that the cost of the well is not known", async () => {
+	const f = drillingFixture();
+	const { drilling } = await f.service.calculate(ref, "costs", who);
+	assert.ok("wellCost" in drilling);
+	assert.equal(drilling.wellCost, "unknown");
+	assert.match(drilling.wellCostMeaning, /adds only the lines/);
+	assert.ok(!("wellCost" in (await f.service.calculate(ref, "program", who)).drilling));
+});

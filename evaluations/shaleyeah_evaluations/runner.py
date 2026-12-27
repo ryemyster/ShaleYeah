@@ -104,6 +104,14 @@ def validate_report(value):
         raise EvaluationError("invalid_report")
 
 
+def _trace_text(trace):
+    """Written once for all metrics of a case, because the text of a long trace takes time."""
+    try:
+        return _canonical(trace)
+    except EvaluationError:
+        raise EvaluationError("invalid_runtime_evidence") from None
+
+
 async def run_case(
     *, profile, trace, context, candidate, measurements=None, judge=None, judge_timeout_seconds=30
 ):
@@ -137,12 +145,12 @@ async def run_case(
         raise EvaluationError("invalid_measurements")
     if type(trace) is not dict or trace.get("eval_case_id") not in profile.case_ids:
         raise EvaluationError("unreviewed_case")
-    config, runtime = profile.configuration(), context.data()
+    config, runtime, trace_json = profile.configuration(), context.data(), _trace_text(trace)
     receipts, results, hard = [], [], []
     # Deterministic gates run before any qualitative request, regardless of profile order.
     metrics = sorted(config["metrics"], key=lambda item: item["judgeRef"] is not None)
     for metric in metrics:
-        receipt = evaluate_metric(profile, metric["id"], trace, context)
+        receipt = evaluate_metric(profile, metric["id"], trace, context, trace_json=trace_json)
         reason, score, judge_info, judge_input_hash = receipt.reason, receipt.score, None, None
         if metric["judgeRef"] is not None:
             if hard:

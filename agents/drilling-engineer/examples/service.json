@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8097
+  },
+  "allowedHosts": [
+    "127.0.0.1:8097",
+    "localhost:8097"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/drilling-engineer",
+  "auditFile": "/absolute/private/drilling-engineer-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "drilling-engineer.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

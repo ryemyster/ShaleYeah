@@ -87,9 +87,11 @@ const list = readFileSync(new URL('../ci-agents.json', import.meta.url), 'utf8')
 const listWith = (changes) => JSON.stringify(JSON.parse(list).flatMap((row) => changes[row.unit] === null ? [] : [{ ...row, ...changes[row.unit] }]));
 
 test("a change to one agent's own row checks that agent end to end, and anything else checks everyone", () => {
-  assert.equal(changedAgent(list, listWith({ drilling: { endToEnd: true } })), 'drilling');
+  // The other value than today's, so that the test does not depend on which milestones have started.
+  const switched = (unit) => ({ endToEnd: !JSON.parse(list).find((row) => row.unit === unit).endToEnd });
+  assert.equal(changedAgent(list, listWith({ drilling: switched('drilling') })), 'drilling');
   assert.equal(changedAgent(listWith({ drilling: null }), list), 'drilling', 'a new agent');
-  for (const [before, after] of [[list, list], [list, listWith({ drilling: { endToEnd: true }, research: { endToEnd: true } })], [list, listWith({ drilling: null })],
+  for (const [before, after] of [[list, list], [list, listWith({ drilling: switched('drilling'), research: switched('research') })], [list, listWith({ drilling: null })],
     [listWith({ drilling: null }), listWith({ research: null })], [undefined, list], ['{}', list], [list, 'invalid'], [list, listWith({ drilling: { prefix: '' } })]])
     assert.equal(changedAgent(before, after), null);
   const files = ['scripts/ci-agents.json', 'CHANGELOG.md'];

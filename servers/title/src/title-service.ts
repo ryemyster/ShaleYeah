@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
 import {
+	describePublicRecords,
 	draftedWork,
 	exactRefSchema,
 	locateQuote,
@@ -12,7 +13,6 @@ import {
 	workIdentity,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { describePublicRecords } from "./public-records.js";
 import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleDraftSchema } from "./title-packet.js";
 
 const selectionSchema = z.object({ instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id }).strict();

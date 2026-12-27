@@ -2,7 +2,7 @@
 
 Measured depth (MD) follows the wellbore; true vertical depth (TVD) measures the vertical distance from a declared reference. A datum identifies that reference.
 
-Three operator exports use `version: "0.1.0"`. Preserve and hash their exact bytes separately. The exported schemas/parser in `src/drilling-packet.ts` define the contract; `tests/fixtures/source-oracles.json` illustrates every field with synthetic data.
+Three operator exports use `version: "0.1.0"`. Preserve and hash their exact bytes separately. The parser in `src/drilling-packet.ts` defines the contract; `tests/fixtures/source-oracles.json` illustrates every field with synthetic data.
 
 | Export | Required content |
 | --- | --- |
@@ -16,12 +16,46 @@ Costs name quantity, unit, rate, per-unit, currency and an original quote sectio
 
 Hazards and offsets name exact source sections. Required hazard rows apply to every supplied option; unknown status/severity, unreviewed mitigation, absent identified-hazard mitigation references, missing offsets and unknown applicability block readiness. Reported severity is operator data, never a calibrated probability. Document identity, original text and byte citations do not verify semantic engineering conclusions. A qualified engineer assesses those conclusions.
 
-## Private operator configuration
+## Operator configuration
 
-`loadDrillingBinding` reads `DRILLING_CONFIG_FILE` and source files as owner-only regular files (0600). It rejects symlinks, changed bytes, wrong enrollment, expired/revoked grants and configured credential content. State and audit directories must be private. Keep sources, credentials and state outside shared checkouts.
+`loadDrillingBinding` reads `DRILLING_CONFIG_FILE` as an owner-only file (0600). It rejects symlinks, changed bytes, wrong UID/enrollment, expired/revoked grants and configured credential content. State directories must be private. Keep sources, credentials, state and audit files outside a shared checkout.
 
-The binding contains `version`, `qualification`, `sourceAuthority: "operator-attested-export"`, a private absolute `directory`/`auditFile`, and run/trace `correlation`. Supply a shared task assignment with exact customer/asset/task/employee scope and three input artifacts; `designSourceRef`, `corpusSourceRef` and `policySourceRef` select their revisions. Each `sources` entry has an absolute file and validated source-artifact metadata including SHA-256, byte length, retrieval/evidence times, usage policy, scope and task revision.
+The binding contains:
 
-`sourceGrant` declares the subject, source IDs, expiry and revocation. `sourceOperations` declares read/export rights. `maxSourceAgeSeconds` bounds observation age. `localOperator` binds UID/subject enrollment, and `sensitiveFiles` supplies private values for secret scanning. Optional `review` supplies the shared review policy, separate local reviewer enrollment and installed qualification configuration file. The synthetic `tests/fixtures/local-binding.ts` builds a complete example; it is not a production authority provider.
+- `version: "0.2.0"`, `qualification` and `sourceAuthority: "operator-attested-export"`.
+- A private `directory`, required `auditFile`, and run/trace `correlation`.
+- A shared `task` assignment with customer/asset/task/employee scope and exact input artifacts; `designSourceRef`, `corpusSourceRef` and `policySourceRef` select those revisions.
+- `connectorConfiguration`: the [three files](#name-the-three-files), and who may read them until when.
+- `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a packet and a review. `maxSourceAgeSeconds` is the oldest source that counts.
+- `localOperator` UID/subject enrollment and private `sensitiveFiles` for secret scanning.
+- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`. It can also hold [approval policies](AUTONOMY.md), which are off by default.
 
-Review uses operation `record_drilling_packet`, destination `private-drilling-packets`, Drilling read/review/record scopes and all mandatory no-blockers/evidence/eval gates. Current bytes and authority are checked across asynchronous work. Normalized public-download/internal-API hooks accept the same explicit JSON with current credential/usage grants and audit. Native WITSML parsing and paid-vendor mappings are unsupported. Retrieval time differs from the source's engineering as-of date.
+The review policy uses operation `record_drilling_packet`, destination `private-drilling-packets`, Drilling read/review/record scopes and all three mandatory gates: no blockers, evidence present, evaluation present. Approval without an installed current verifier fails. A file that no longer has its declared hash is refused at its next read.
+
+## Name the three files
+
+Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
+
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "corpus.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.corpus", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+A task can also have up to 13 `csv` tables of [public records](PUBLIC_DATA.md). They are shown to the employee and the reviewer. No value and no exception is taken from them.
+
+No vendor-native or paid-source mapping is verified. Native WITSML and paid planning systems are not read: export them into the agreed format first. The time of retrieval is not the date of a document.

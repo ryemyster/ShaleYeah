@@ -71,8 +71,8 @@ geological surveys, universities, open-data portals.
    sources of every agent whose milestone has started.
 
 To keep a part of published files as one private source, use `openSourceImport` of the SDK. Curve-smith's
-`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published CSV table, `collectTable`
-and `importTable` do that too: Risk Analysis's `import-public-data.ts` is about 30 lines.
+`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published table, also one
+in a zip archive, `importPublishedTable` does all of it: Drilling's `import-public-data.ts` is about 25 lines.
 
 `connectors` reads text tables, Excel, Access, JSON, GeoJSON, shapefiles, GeoPackage, KML, feeds, well logs and
 seismic. There is no PDF reader yet: [#1055](https://github.com/ryemyster/ShaleYeah/issues/1055) builds one for
@@ -87,6 +87,7 @@ everyone.
 | Say who the agent is and what always applies | `INSTRUCTION` in `agents/geologist/app/agent.py`. It is short, because procedures are skills |
 | Offer the server's tools | `agents/geologist/app/geowiz_mcp.py`, on the shared `RoleTools` |
 | Read a task's sources in the server | `servers/title/src/title-service.ts`, on the shared `TaskSourceService` |
+| Read documents with sections, find quotes and draft from them | `servers/drilling/src/drilling-service.ts`, on the shared `EvidencePacketService`, and `agents/drilling-engineer/app/drilling_mcp.py`, on `EvidenceTools` |
 | Let a person review what the server drafted | `servers/geowiz/src/review-workflow.ts`, on the shared `draftedReview` |
 | Start the server for one employee | `servers/title/examples/local-http.mjs`, on the shared `serveLocalHttp` |
 | Build the agent with its limits, events and context | `create_geologist_agent` in `agents/geologist/app/agent.py`. It calls the shared `build_agent` |

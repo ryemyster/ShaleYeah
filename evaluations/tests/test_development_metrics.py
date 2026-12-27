@@ -172,3 +172,17 @@ def test_no_unknown_authority_fields_or_nested_adoption_claims_are_accepted():
         forged = copy.deepcopy(trace)
         forged["developmentPacket"][field] = True
         assert not no_development_authority(forged)
+
+
+def test_a_public_record_may_stand_beside_the_documents_but_proves_no_finding():
+    trace, runtime = observed()
+    work = trace["workProduct"]
+    record = copy.deepcopy(runtime["sourceArtifacts"][0])
+    record["artifact"]["id"] = record["evidence"]["id"] = "evidence.plan-approvals"
+    record["format"] = "csv"
+    runtime["sourceArtifacts"].append(record)
+    work["inputs"].append(copy.deepcopy(record["artifact"]))
+    work["evidence"].append(copy.deepcopy(record["evidence"]))
+    assert source_faithfulness(trace, runtime, {})
+    work["findings"][0]["evidenceIds"].append("evidence.plan-approvals")
+    assert not source_faithfulness(trace, runtime, {})

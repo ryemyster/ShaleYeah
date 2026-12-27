@@ -351,7 +351,7 @@ def _verify_record(profile, record):
             {key: value[key] for key in ("id", "revision", "sha256")}
             for value in config["datasets"]
         ]
-        or report["traceHash"] != _hash(_canonical(trace))
+        or report["traceHash"] != _hash(trace_json := _canonical(trace))
         or report["runtimeHash"] != _hash(_canonical(runtime))
         or report["scope"] != runtime.get("scope")
         or report["taskRevision"] != runtime.get("taskRevision")
@@ -377,7 +377,7 @@ def _verify_record(profile, record):
             for key in ("id", "version", "threshold", "hardGate", "onFailure")
         ):
             raise EvaluationError("report_profile_mismatch")
-        receipt = evaluate_metric(profile, metric["id"], trace, context)
+        receipt = evaluate_metric(profile, metric["id"], trace, context, trace_json=trace_json)
         if metric["judgeRef"] is None:
             if result["score"] != receipt.score:
                 raise EvaluationError("deterministic_score_mismatch")
