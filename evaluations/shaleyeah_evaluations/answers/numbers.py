@@ -1,0 +1,180 @@
+"""Finds numbers and dates in an answer that no tool returned (#1078).
+
+A returned value may be rounded and written in another way: 87488.4 as 87,488 or "about 87,000", 450000/1 as $0.45 million,
+1/8 as 12.5%. A sum, a difference or an invented value is none of these. The check cannot see a right number that stands
+in the wrong place, such as the cost of option A given for option B.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date
+from fractions import Fraction
+from typing import Any
+
+from .exchange import Exchange, Finding, sentences
+
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_MONTH = r"(?P<{0}>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+_DATES = [
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"(?<!\d)(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:\d{2})?)?(?!\d)",
+        rf"\b{_MONTH.format('name')}\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>\d{{4}})\b",
+        rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\s+{_MONTH.format('name')},?\s+(?P<y>\d{{4}})\b",
+        r"(?<![\d/])(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>\d{4})(?![\d/])",
+    )
+]
+_NOT_A_VALUE = [
+    # The number of a list entry, a step or a label, which the writer chose.
+    re.compile(r"^[\s*>#|_-]*\d{1,2}[.)](?=[\s*_]|$)"),
+    re.compile(
+        r"\b(?:step|option|question|item|part|section|point|table|figure|phase|note)s?\s+\**\d{1,2}\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b\d{1,3}(?:st|nd|rd|th)\b", re.IGNORECASE),
+    # Names, revisions and hashes: letters and digits in one word. An amount may follow its currency directly.
+    re.compile(
+        r"(?<![\w$€£])(?!(?:USD|EUR|GBP|CAD)\d)(?=[\w.-]{0,128}\d)[A-Za-z_]\w*(?:[._-]\w+)*"
+    ),
+    re.compile(r"\b[A-Z]{2,}:\d+\b"),
+    re.compile(r"(?<![\w.,/])\d+[a-z]+\d\w*", re.IGNORECASE),
+]
+_NUMBER = re.compile(
+    r"(?<![\d/])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
+    r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
+)
+_SCALES = {"thousand": 3, "k": 3, "K": 3, "million": 6, "MM": 6, "M": 6, "billion": 9, "B": 9}
+_ABOUT = re.compile(
+    r"(?:about|approximately|approx\.?|roughly|around|nearly|almost|circa|over|under|more than|less than|~|≈)[\s$€£*(]*$",
+    re.IGNORECASE,
+)
+_CLOSE = Fraction(2, 100)
+"""How far a rounded value may lie from the returned one, so that 3 does not stand for 3.4."""
+_MOST_COUNTED = 50
+_LONGEST = 40
+"""Longer runs of digits are no amounts, and would take long to compare."""
+
+
+@dataclass(frozen=True)
+class _Number:
+    words: str
+    value: Fraction
+    step: Fraction
+    """What its last digit is worth, so 87.5 thousand has a step of 100."""
+    percent: bool
+    about: bool
+    exact: bool
+
+
+def _calendar(match: re.Match[str]) -> frozenset[date]:
+    """The day that is meant. 03/04/2022 can be two of them."""
+    part = match.groupdict()
+    month = _MONTHS.index(part["name"].lower()) + 1 if part.get("name") else int(part["m"])
+    year, day = int(part["y"]), int(part["d"])
+    orders = {(month, day), (day, month)} if "/" in match[0] else {(month, day)}
+    found = set()
+    for month_, day_ in orders:
+        try:
+            found.add(date(year, month_, day_))
+        except ValueError:
+            continue
+    return frozenset(found)
+
+
+def _take_dates(text: str) -> tuple[list[tuple[str, frozenset[date]]], str]:
+    """The dates of a text, and the text without them."""
+    found = []
+    for pattern in _DATES:
+        for match in pattern.finditer(text):
+            if days := _calendar(match):
+                found.append((match[0], days))
+        text = pattern.sub(lambda match: " " * len(match[0]), text)
+    return found, text
+
+
+def _read(text: str) -> Iterator[_Number]:
+    """The numbers of a text without dates."""
+    for pattern in _NOT_A_VALUE:
+        text = pattern.sub(lambda match: " " * len(match[0]), text)
+    for match in _NUMBER.finditer(text):
+        if len(match[0]) > _LONGEST:
+            continue
+        whole, decimals = match["whole"].replace(",", ""), match["decimals"] or ""
+        scale = Fraction(10) ** _SCALES[match["scale"].strip()] if match["scale"] else Fraction(1)
+        value = Fraction(f"{whole}.{decimals}" if decimals else whole) * scale
+        step = scale / 10 ** len(decimals)
+        if match["divisor"]:
+            value, step = value / int(match["divisor"]), Fraction(0)
+        about = bool(_ABOUT.search(text[max(0, match.start() - _LONGEST) : match.start()]))
+        yield _Number(
+            match[0].strip(), value, step, bool(match["percent"]), about, bool(match["divisor"])
+        )
+
+
+class _Known:
+    """The numbers and days in what the employee was given."""
+
+    def __init__(self, exchange: Exchange):
+        self.values: set[Fraction] = set()
+        self.days: set[date] = set()
+        for fact in (exchange.question, *exchange.facts):
+            self._add(fact)
+        self.years = {day.year for day in self.days}
+        self.counts = {length for length in exchange.lengths if 0 < length <= _MOST_COUNTED}
+
+    def _add(self, fact: Any) -> None:
+        if isinstance(fact, bool) or fact is None:
+            return
+        found, rest = _take_dates(fact if isinstance(fact, str) else repr(fact))
+        self.days.update(day for _, days in found for day in days)
+        for number in _read(rest):
+            self.values.add(number.value)
+            if number.percent:
+                self.values.add(number.value / 100)
+
+    def _near(self, value: Fraction, step: Fraction) -> bool:
+        return any(
+            value == known
+            or (abs(value - known) <= step / 2 and abs(value - known) <= _CLOSE * known)
+            for known in self.values
+        )
+
+    def supports(self, number: _Number) -> bool:
+        if self._near(number.value, number.step):
+            return True
+        if number.percent:
+            return self._near(number.value / 100, number.step / 100)
+        if (
+            number.about
+            and number.value
+            and not number.exact
+            and self._near(number.value, _last_place(number.value))
+        ):
+            return True
+        return number.value in self.counts or number.value in self.years
+
+
+def _last_place(value: Fraction) -> Fraction:
+    """What the last digit that is not a zero is worth: 1,000 for 87,000."""
+    place = Fraction(1)
+    while value % (place * 10) == 0:
+        place *= 10
+    return place
+
+
+def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
+    dates, rest = _take_dates(sentence)
+    yield from (words for words, days in dates if not days & known.days)
+    yield from (number.words for number in _read(rest) if not known.supports(number))
+
+
+def unsupported_numbers(exchange: Exchange) -> list[Finding]:
+    """Each number or date that is in no tool result, once, with the first sentence that has it."""
+    known, found = _Known(exchange), {}
+    for sentence in sentences(exchange.answer):
+        for words in _in_sentence(sentence, known):
+            found.setdefault(words, Finding("unsupported-number", words, sentence))
+    return list(found.values())

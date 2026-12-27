@@ -1,0 +1,85 @@
+"""One question, what the tools returned for it, and the answer."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import Any
+
+SKILL_TOOL = "load_skill"
+"""Returns a procedure of the role and no fact of the task. A number in it supports nothing."""
+_END = re.compile(r"([.!?][\"”’)*_]*)\s+(?=[\"“(*_]*[A-ZÀ-Þ0-9$])")
+
+
+@dataclass(frozen=True)
+class ToolResult:
+    tool: str
+    result: Any
+
+
+@dataclass(frozen=True)
+class Finding:
+    """Something in an answer that nothing supports. It names the rule, the words and their sentence."""
+
+    rule: str
+    words: str
+    sentence: str
+
+    def as_dict(self) -> dict[str, str]:
+        return {"rule": self.rule, "words": self.words, "sentence": self.sentence}
+
+
+def _leaves(value: Any) -> Iterator[Any]:
+    """Every value inside a result. Text that holds JSON, as tools return it, is opened."""
+    if isinstance(value, Mapping):
+        for item in value.values():
+            yield from _leaves(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _leaves(item)
+    elif isinstance(value, str) and value[:1] in "{[":
+        try:
+            yield from _leaves(json.loads(value))
+        except (ValueError, RecursionError):
+            yield value
+    else:
+        yield value
+
+
+def _lists(value: Any) -> Iterator[int]:
+    if isinstance(value, Mapping):
+        for item in value.values():
+            yield from _lists(item)
+    elif isinstance(value, list | tuple):
+        yield len(value)
+        for item in value:
+            yield from _lists(item)
+
+
+@dataclass(frozen=True)
+class Exchange:
+    """`given` is other text that the employee had and may repeat: the task, its sources and approved findings."""
+
+    question: str
+    results: tuple[ToolResult, ...]
+    answer: str
+    given: tuple[Any, ...] = field(default=())
+
+    @cached_property
+    def facts(self) -> tuple[Any, ...]:
+        """The values that an answer may rest on."""
+        results = [item.result for item in self.results if item.tool != SKILL_TOOL]
+        return tuple(_leaves([results, list(self.given)]))
+
+    @cached_property
+    def lengths(self) -> frozenset[int]:
+        """How many things each list holds, because an answer may count them."""
+        return frozenset(_lists([item.result for item in self.results if item.tool != SKILL_TOOL]))
+
+
+def sentences(text: str) -> list[str]:
+    """The sentences of an answer. A line of a list or a table is one too."""
+    return [part.strip() for part in _END.sub(r"\1\n", text).splitlines() if part.strip()]

@@ -99,6 +99,11 @@ profiles, scopes, tasks or trace/runtime revisions. Missing metrics/judges remai
 pending; critical failures remain failed; configured review failures request
 review. Synthetic judge scores in arithmetic tests are not live judge evidence.
 
+## Check what an employee says
+
+`python -m shaleyeah_evaluations.answers CASES` compares answers with the tool results behind them, without a model. It finds
+numbers and dates that no tool returned. See [answers](docs/answers.md).
+
 ## Check that a role is covered
 
 `responsibilities.gaps(page, cases)` compares a role's table of responsibilities with its cases, and names every part, cell or case
