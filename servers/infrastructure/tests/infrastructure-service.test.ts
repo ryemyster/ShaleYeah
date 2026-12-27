@@ -124,3 +124,50 @@ test("invalid pagination, missing evidence and cancellation fail before protecte
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
 });
+
+test("a public record is shown to the employee, and never becomes a capacity, a layer or a requirement", async () => {
+	const f = infrastructureFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.pipeline-segments", 2, true]);
+	assert.deepEqual(record.units, [{ field: "SEG_LENGTH", unit: "ft" }]);
+	assert.equal(record.rows[0].SEGMENT_NUM, "99901");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /SSTI/);
+	for (const view of ["pipeline", "facilities", "costs", "compliance"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.infrastructure.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.infrastructure, before.infrastructure);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = infrastructureFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("each view says what its values do not show", async () => {
+	const f = infrastructureFixture();
+	for (const [view, name] of [
+		["pipeline", "routeIsClear"],
+		["pipeline", "contracted"],
+		["facilities", "contracted"],
+		["costs", "projectCost"],
+		["compliance", "permitsGranted"],
+	]) {
+		const { infrastructure } = await f.service.calculate(ref, view, who);
+		assert.equal(Reflect.get(infrastructure, name), "unknown", `${view}: ${name}`);
+	}
+});

@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "infrastructure-capacity-review": {
+      "version": "1.0.0",
+      "sha256": "5cc6966a4459ef3cb220731f70b7003769bafdf35d6bf90013766f13f13e8597"
+    },
+    "infrastructure-constraint-review": {
+      "version": "1.0.0",
+      "sha256": "a15b3793a66189574a8bc0fd9b33c9fb9924db1cfd21edcc75110e1b4dc39b72"
+    },
+    "infrastructure-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "804cd266303457d2d865267ef52d0a85808e060a6e7c1325ec65c601938a7527"
+    }
+  }
+}

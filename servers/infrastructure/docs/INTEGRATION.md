@@ -1,28 +1,35 @@
-# Integrate Infrastructure MCP
+# Infrastructure tool and human review integration
 
-Configure current task, plan/corpus/policy source references, private source files or snapshot hooks, current read/export rights and authenticated principal. `loadInfrastructureBinding` reads the operator-owned private configuration; sources are revalidated before and after asynchronous work. `createInfrastructureSnapshotHook` accepts authorized normalized public/internal/licensed snapshots with exact source/adapter identity. Offline fixtures verify the hook; paid access remains unverified.
+Configured MCP tools use host-derived identity. Callers cannot supply a principal, credential or output path in arguments. Source metadata and reads require current source/customer/asset/task/employee rights; drafting also requires export permission.
 
-| Tool | Purpose |
+| Tools | Arguments / result |
 | --- | --- |
-| `read_infrastructure_inputs` | Discover exact task/project/plan and required source/question coverage |
-| `read_infrastructure_source`, `read_infrastructure_evidence` | Read bounded Unicode-code-point pages of exact permitted source/section revisions |
-| `cite_infrastructure_evidence` | Return an exact quote with UTF-8 byte span and SHA-256; repeated matches need an occurrence |
-| `get_context_source_metadata` | Recheck current read/export rights without source text |
-| `plan_pipeline`, `size_facilities` | Compare supplied peak/available capacity and declared layer coverage |
-| `estimate_costs`, `assess_compliance` | Reconcile supplied quote lines and requirement/conflict states |
-| `draft_infrastructure_packet` | Validate the model's literal cited observations and return canonical unreviewed work/infrastructure |
-| `prepare_infrastructure_review`, `infrastructure_review_status` | Bind and recover exact private source/work/context/qualification review |
-| `record_infrastructure_packet` | Recheck installed qualification and the separately enrolled human grant; record once |
+| `read_infrastructure_inputs` | Exact `taskRef`; plan, demands, options, questions, documents, policy and public records |
+| `read_infrastructure_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the source |
+| `read_infrastructure_evidence` | `taskRef`, `evidenceRef`, `sectionId`, pagination; the original words, with the identity of the document |
+| `cite_infrastructure_evidence` | The same selection, a literal `quote`, optional occurrence; UTF-8 span and hash, computed by the backend |
+| `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
+| `plan_pipeline`, `size_facilities`, `estimate_costs`, `assess_compliance` | Exact `taskRef`; pipelines and map coverage, facilities, quoted costs, or requirements, with exceptions and conflicts |
+| `draft_infrastructure_packet` | `taskRef`, work `revision`, `summary` and `observations`; canonical `work`/`infrastructure` |
+| `prepare_review` | Exact candidate `work,infrastructure,context,evaluations`, expected previous digest or null |
+| `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
+| `record_infrastructure_packet` | Exact `reviewId`, `packetDigest`, `grantId`; receipt of the private record |
 
-The four planning views accept `{"taskRef":{"id":"TASK_ID","revision":"TASK_REVISION"}}`. The draft also requires `revision` and `proposal:{version,summary,observations}`. Each observation has `observationRef`, `questionId`, `kind:"source_reported"`, a statement equal to its one original quote, and `citations`. Cover every question's required evidence revisions.
+Each observation has a `questionId`, a document, a section and the quoted words. The quote is the whole observation: Infrastructure writes it as the statement. The `summary` is the only free text, and it is marked `unverified`. Infrastructure finds the words, computes their UTF-8 span and SHA-256, and gives each observation its identity. If words are missing or appear more than once, the refusal says which observation is meant. A refused tool returns `success: false` with a `blocker`. Every document that a question requires needs a quote. An exact quote does not show that a conclusion is right.
 
-The enrolled human CLI is separate from model tools:
+## Separate human workflow
+
+From the backend package, with `INFRASTRUCTURE_CONFIG_FILE` selecting current operator/reviewer enrollment:
 
 ```sh
-INFRASTRUCTURE_CONFIG_FILE=/private/binding.json node examples/review.mjs inspect REVIEW_ID NEW_PRIVATE_PREVIEW_FILE
-INFRASTRUCTURE_CONFIG_FILE=/private/binding.json node examples/review.mjs decide REVIEW_ID PACKET_DIGEST approve PRIVATE_REASON_JSON
+node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
 ```
 
-The decision can also be `request_changes` or `reject`. Changes require fresh source/policy revisions and drafting; old grants cannot approve new assumptions. Approval requires exact current installed qualification. The CLI creates previews exclusively with private permissions and never accepts reviewer identity from model arguments.
+Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. Choose `reject` or `approve` in the same command when appropriate.
 
-Private packet recording grants no final route or layout, construction or field execution, procurement or capital approval, ROW or commercial commitment, permit/safety/legal certification, publication, shared-memory promotion or professional authority. Those decisions remain with the qualified human owner.
+A change request does not edit sources. Revise the actual operator exports/assumptions, issue current artifact/task revisions, redraft and prepare with the expected head. Approval is tied to the exact digest and current qualification/source/reviewer authority. A changed revision or revoked grant requires fresh review. The model tool list has no human approve/decide command.
+
+Install qualification evidence with the role's `tests/eval/run_fixture_evals.py --packet ... --observed ... --evidence-directory ... --output ... --code-revision ...`, using the inspected packet and actual output. Configure the private verifier with Python executable, evidence directory, policy file, tested revision and `caseId: "control_base"`. See the employee [evaluation guide](../../../agents/infrastructure-planner/docs/EVALUATIONS.md). The installed verifier rebuilds reports and binds exact output; a claimed passing label is insufficient.
+
+`record_infrastructure_packet` records the approved private packet once. Restart/retry returns the same receipt; it is a private record only. It approves no route, buys nothing, contracts nothing and files nothing.

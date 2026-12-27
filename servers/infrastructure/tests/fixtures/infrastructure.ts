@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { InfrastructurePacketService, type InfrastructureSource } from "../../src/infrastructure-service.js";
+import { InfrastructurePacketService } from "../../src/infrastructure-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date(frozen.fixtureClock);
@@ -16,7 +16,32 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
-export function infrastructureFixture({ liveClock = false } = {}) {
+/** Two pipeline segments in the layout of BSEE's table. The numbers are fictional. */
+export const SEGMENTS = `SEGMENT_NUM,ORIG_ID_NAME,DEST_ID_NAME,STATUS_CODE,PPL_SIZE_CODE,PROD_CODE,SEG_LENGTH
+99901,A,B,ACT,12,OIL,15209
+99902,B,SSTI,OUT,08,GAS,250
+`;
+const recordUnits = [{ field: "SEG_LENGTH", unit: "ft", origin: "operator-declared" as const }];
+
+type Proposed = {
+	questionId: string;
+	citations: { evidenceRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: which words answer which question. */
+export function written({ summary, observations }: { summary: string; observations: Proposed[] }) {
+	return {
+		summary,
+		observations: observations.map(({ questionId, citations: [{ evidenceRef, sectionId, quote }] }) => ({
+			questionId,
+			evidenceRef,
+			sectionId,
+			quote,
+		})),
+	};
+}
+
+export function infrastructureFixture({ liveClock = false, taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { plan, corpus, policy: calculationPolicy } = structuredClone(frozen);
 	let clock = () => (liveClock ? new Date() : now);
 	const observedAt = clock().toISOString();
@@ -71,9 +96,9 @@ export function infrastructureFixture({ liveClock = false } = {}) {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare source-bound infrastructure constraints and options for a separately enrolled planning owner",
 		requiredCapabilities: ["infrastructure.packet"],
 		inputs: [],
@@ -93,16 +118,17 @@ export function infrastructureFixture({ liveClock = false } = {}) {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): InfrastructureSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence[.]/, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
 		const bytes = Buffer.from(text),
 			artifact = reference(key);
+		const record = text === SEGMENTS;
 		const source = validateSourceContract({
-			contractVersion: "0.2.0",
+			contractVersion: record ? "0.1.0" : "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
@@ -118,16 +144,16 @@ export function infrastructureFixture({ liveClock = false } = {}) {
 			adapterRef: { id: "operator-file", version: "0.1.0" },
 			sourceKind: "operator-file",
 			retrievedAt: observedAt,
-			format: "json",
-			parserRef: { id: "json", version: "1" },
+			format: record ? "csv" : "json",
+			parserRef: record ? { id: "csv-parse", version: "7.0.3" } : { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "fixture-only",
-			units: [],
+			units: record ? recordUnits : [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator and enrolled infrastructure reviewer only",
 			licenseNotes: "Synthetic fixture",
 			revisionOrigin: "operator-declared",
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json") throw new Error("invalid_fixture");
+		if (source.kind !== "source-artifact") throw new Error("invalid_fixture");
 		return { bytes, artifact: source };
 	}
 	const fetchSource = async (
@@ -164,6 +190,11 @@ export function infrastructureFixture({ liveClock = false } = {}) {
 		bind,
 		fetched,
 		fetchSource,
+		/** The operator also supplies an agency's table. */
+		addPublicRecord(text = SEGMENTS) {
+			texts.set("pipeline-segments", text);
+			bind();
+		},
 		quotes,
 		revoke: (id = "evidence.corpus") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

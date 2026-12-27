@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as api from "../src/index.js";
-import { infrastructureFixture, who } from "./fixtures/infrastructure.js";
+import { infrastructureFixture, who, written } from "./fixtures/infrastructure.js";
 
 test("an unconfigured Infrastructure entry advertises no work tools", () => {
 	const create = Reflect.get(api, "createInfrastructureTemplate");
@@ -21,7 +21,7 @@ test("the configured public Infrastructure entry exposes 13 source-backed tools 
 	assert.throws(() =>
 		draft.inputSchema.parse({
 			taskRef: { id: "task.infrastructure", revision: "r1" },
-			proposal: f.proposal,
+			...written(f.proposal),
 			revision: "r1",
 			outputPath: "/tmp/model-chosen",
 		}),

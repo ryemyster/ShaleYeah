@@ -7,12 +7,17 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadInfrastructureBinding } from "../src/configuration.js";
-import { ref } from "./fixtures/infrastructure.js";
+import { InfrastructureServer } from "../src/server.js";
+import { ref, written } from "./fixtures/infrastructure.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 import { runNativeChild } from "./fixtures/native-child.js";
 
+const python =
+	process.env.INFRASTRUCTURE_TEST_PYTHON ?? path.resolve("../../agents/infrastructure-planner/.venv/bin/python");
+const codeRevision = process.env.INFRASTRUCTURE_TEST_CODE_REVISION ?? "a".repeat(40);
+
 test("native Infrastructure employees return graded work and resume exact human-approved private packet storage across restart and revocation", async () => {
-	const f = await localBindingFixture({ liveClock: true });
+	const f = await localBindingFixture({ liveClock: true, publicRecord: true });
 	const transport = process.env.INFRASTRUCTURE_TEST_TRANSPORT ?? "baseline";
 	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
 	let httpPeer:
@@ -26,15 +31,53 @@ test("native Infrastructure employees return graded work and resume exact human-
 	Object.assign(f.config.review, { qualificationConfigFile: qualificationFile });
 	await f.write();
 	const binding = await loadInfrastructureBinding(f.file);
-	const python =
-		process.env.INFRASTRUCTURE_TEST_PYTHON ?? path.resolve("../../agents/infrastructure-planner/.venv/bin/python");
-	const codeRevision = process.env.INFRASTRUCTURE_TEST_CODE_REVISION ?? "a".repeat(40);
 	const human = (args: string[]) =>
 		promisify(execFile)(process.execPath, [path.resolve("examples/review.mjs"), ...args], {
 			env: { PATH: process.env.PATH ?? "", INFRASTRUCTURE_CONFIG_FILE: f.file },
 			timeout: 30000,
 		});
+	const previousPort = process.env.PORT;
+	process.env.PORT = "0";
+	const tools = [
+		"read_infrastructure_inputs",
+		"read_infrastructure_source",
+		"get_context_source_metadata",
+		"read_infrastructure_evidence",
+		"plan_pipeline",
+		"size_facilities",
+		"estimate_costs",
+		"assess_compliance",
+		"draft_infrastructure_packet",
+		"prepare_review",
+		"get_review_status",
+		"record_infrastructure_packet",
+	];
+	const server = new InfrastructureServer({
+		...binding,
+		http: {
+			access: {
+				mode: "local",
+				principal: binding.localPrincipal,
+				accessToken: token,
+				bindHost: "127.0.0.1",
+				allowedHosts: ["127.0.0.1"],
+				allowedOrigins: [],
+				policy: {
+					id: "access.infrastructure",
+					version: "r1",
+					connectionScopes: ["infrastructure:read"],
+					resourceScopes: {},
+					toolScopes: Object.fromEntries(tools.map((name) => [name, ["infrastructure:read"]])),
+				},
+				audit: async () => {},
+			},
+		},
+	});
+	if (previousPort === undefined) delete process.env.PORT;
+	else process.env.PORT = previousPort;
 	try {
+		if (transport === "baseline") await server.initialize();
+
 		if (transport === "http") {
 			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
 			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
@@ -55,15 +98,11 @@ test("native Infrastructure employees return graded work and resume exact human-
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(ref, f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
 				provider,
-				transport: transport === "http" ? "http" : "stdio",
-				stdioServer: path.resolve("dist/index.js"),
-				stdioBinding: f.file,
-				nodeExecutable: process.execPath,
 				tokenFile,
 				task: f.current.task,
 				draft,
@@ -88,7 +127,7 @@ test("native Infrastructure employees return graded work and resume exact human-
 							path.resolve("../../agents/infrastructure-planner/tests/fixtures/context-step.py"),
 						input,
 						destination,
-						httpPeer?.endpoint ?? "https://stdio-fixture.invalid/mcp",
+						httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`,
 					],
 					{ timeout: 60000 },
 				).then((result) => {
@@ -100,7 +139,7 @@ test("native Infrastructure employees return graded work and resume exact human-
 			assert.ok(!result.stdout.includes(token) && !result.stderr.includes(token));
 			const actual = JSON.parse(await fs.readFile(output, "utf8"));
 			assert.deepEqual(actual.work, draft.work);
-			assert.equal(actual.context.selectedEvidence.length, 3);
+			assert.equal(actual.context.selectedEvidence.length, 4);
 			assert.equal(actual.pending.state, "awaiting-review");
 			assert.equal(actual.grade.status, "passed");
 			assert.equal(actual.grade.candidate.model.provider, provider);
@@ -130,7 +169,7 @@ test("native Infrastructure employees return graded work and resume exact human-
 			);
 			const restored = JSON.parse(await fs.readFile(restoredFile, "utf8"));
 			assert.equal(restored.status, "ready");
-			assert.equal(restored.context.selectedEvidence.length, 3);
+			assert.equal(restored.context.selectedEvidence.length, 4);
 			assert.deepEqual(restored.pendingReviewRefs, [{ id: actual.pending.reviewId, revision: "r1" }]);
 			{
 				const directory = process.env.INFRASTRUCTURE_TEST_TRACE_DIRECTORY ?? path.resolve("artifacts/native-traces");
@@ -145,7 +184,7 @@ test("native Infrastructure employees return graded work and resume exact human-
 									role: "user",
 									parts: [
 										{
-											text: "Read exact evidence, draft the cited Infrastructure packet and prepare human review",
+											text: "Read exact documents, draft the cited Infrastructure packet and prepare human review",
 										},
 									],
 								},
@@ -230,19 +269,20 @@ test("native Infrastructure employees return graded work and resume exact human-
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}
 		await httpPeer?.finish();
 	} finally {
 		await httpPeer?.close();
+		await server.stop();
 		binding.close();
 		await f.close();
 	}

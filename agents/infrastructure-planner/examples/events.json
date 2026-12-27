@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "infrastructure-planner-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-infrastructure-planner-1",
+      "employeeId": "infrastructure-planner"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "infrastructure",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/infrastructure-planner-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

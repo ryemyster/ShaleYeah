@@ -30,7 +30,6 @@ function safePhases(stderr: string) {
 		phase: null as string | null,
 		lastWorkPhase: null as string | null,
 		failureType: null as string | null,
-		mcpCode: null as "timeout" | null,
 		fixtureLine: null as number | null,
 		contextLimitHit: null as boolean | null,
 		inputBytes: null as number | null,
@@ -50,8 +49,6 @@ function safePhases(stderr: string) {
 				line,
 			);
 		if (failure) result.failureType = failure[1];
-		if (/^shaleyeah_mcp\.errors\.MCPClientError(?::|$)/.test(line)) result.failureType = "MCPClientError";
-		if (line === "shaleyeah_mcp.errors.MCPClientError: MCP call exceeded its timeout") result.mcpCode = "timeout";
 		if (line.startsWith("AssertionError: {")) {
 			try {
 				const value = JSON.parse(line.slice("AssertionError: ".length));

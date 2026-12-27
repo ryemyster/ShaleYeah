@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer and the Development Planner run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -513,7 +513,13 @@ Research Analyst uses the installed native model/context/evaluation/review compo
 
 ### Infrastructure employee source and review boundary
 
-Infrastructure Planner uses the shared native model/context/source/evaluation/review contracts and an independent deterministic Infrastructure MCP. Supplied capacity/stream/unit, declared CRS/extent/layer coverage, quoted scope/currency/rounding and requirement/conflict evidence form a private unreviewed packet. Exact current source/work/context/qualification revisions and a separately enrolled human gate recording. That action supplies no route, construction, capital, commercial, permit or professional authority. See [the role specification](../agents/infrastructure-planner/.agents-cli-spec.md) and [input contract](../servers/infrastructure/docs/INPUTS.md).
+Infrastructure Planner uses the exact plan, documents and policy of the operator, and pipelines that an agency
+publishes in files of their own. The backend compares available capacity with peak demand for each stream and unit, checks
+which declared map layers cover the site, adds quoted costs and lists requirements and conflicts. It converts nothing, and
+rated capacity never replaces available capacity. The employee answers with exact quotes, and its summary stays marked as
+unverified. Installed qualification and the approval of an enrolled planning owner, or of a policy that the owner wrote,
+bind private recording to the exact current packet. This approves no route, construction, purchase, right of way, permit or
+legal question. See [the role specification](../agents/infrastructure-planner/.agents-cli-spec.md) and [input contract](../servers/infrastructure/docs/INPUTS.md).
 
 ### Investment employee source and review boundary
 

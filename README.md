@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer and the Development Planner go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-five get this [one at a time](docs/mvp-release-plan.md).
+four get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -164,6 +164,13 @@ what was not. A command fetches the dates of published offshore permits, to comp
 qualification and the review of the asset owner, or a policy that the owner wrote, come before private
 recording. Adopted plans, capital and field authority remain with the operator.
 
+The [Infrastructure Planner](agents/infrastructure-planner/README.md) compares supplied pipeline and
+facility capacity with the peak demand, checks which map layers cover the site, and lists quoted costs
+and open requirements. Rated capacity never stands for available capacity. A command fetches published
+offshore pipelines, as context. Installed qualification and the review of the planning owner, or a
+policy that the owner wrote, come before private recording. Routes, construction, permits and capital
+remain human decisions.
+
 All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. The old TypeScript employee runtime is gone. TypeScript SDK consumers should read the [migration guide](sdk/MIGRATION.md) before upgrading; the current version is 0.5.0.
 
 Current root commands are workspace conveniences, not permanent architecture constraints. Package-local READMEs and docs are the source of truth for each independently buildable unit.
@@ -179,7 +186,5 @@ ran and what still needs qualification.
 Apache License 2.0 - 2025 Ryan McDonald. See [LICENSE](LICENSE).
 
 [Research Analyst](agents/research-analyst/README.md) and [Research MCP](servers/research/README.md) prepare literal source-reported excerpts with exact citations, original dates, coverage gaps and known disagreements. Current source rights, private durable context, configured qualification and separately enrolled human review bind private recording; source reporting does not establish professional or investment approval.
-
-[Infrastructure Planner](agents/infrastructure-planner/README.md) and [Infrastructure MCP](servers/infrastructure/README.md) compare supplied capacity, declared geographic coverage, quoted costs and source-reported constraints. Current source rights, private durable context, configured qualification and separately enrolled exact human review bind private recording. Engineering, field, capital and regulatory decisions remain human owned.
 
 [Investment Chair](agents/investment-chair/README.md) and [Decision MCP](servers/decision/README.md) preserve exact specialist work/review revisions, mandate comparisons and dissent. Supplied price/cost/funding limits and comparable portfolio exposure remain conditional advisory information. Current source rights, private context, configured qualification and separately enrolled exact human review bind private recording; capital and transaction authority remain with the human owner.

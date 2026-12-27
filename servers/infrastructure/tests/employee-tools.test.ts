@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { infrastructureEmployeeTools } from "../src/employee-tools.js";
 import { InfrastructurePacketService } from "../src/infrastructure-service.js";
-import { infrastructureFixture, ref, who } from "./fixtures/infrastructure.js";
+import { infrastructureFixture, ref, who, written } from "./fixtures/infrastructure.js";
 import { reviewFixture } from "./fixtures/review.js";
 
-test("configured Infrastructure tools read actual evidence, compute source facts and record only exact reviewed private work", async () => {
+test("configured Infrastructure tools read actual documents, compute source facts and record only exact reviewed private work", async () => {
 	const f = await reviewFixture();
 	try {
 		const tools = infrastructureEmployeeTools({ service: f.service, reviewWorkflow: f.workflow, localPrincipal: who });
@@ -23,7 +23,7 @@ test("configured Infrastructure tools read actual evidence, compute source facts
 		const metadata = await run("get_context_source_metadata", { sourceRef: f.current.corpusSourceRef });
 		assert.deepEqual(metadata.analysis.sourceArtifact, source.analysis.sourceArtifact);
 		assert.ok(!Object.hasOwn(metadata.analysis, "text"));
-		const selected = { evidenceRef: f.quotes.project.evidenceRef, sectionId: "project" };
+		const selected = { evidenceRef: { id: "evidence.project", revision: "r1" }, sectionId: "project" };
 		assert.equal(
 			(await run("read_infrastructure_evidence", { taskRef: ref, ...selected, maxChars: 20 })).analysis.nextOffset,
 			20,
@@ -34,24 +34,14 @@ test("configured Infrastructure tools read actual evidence, compute source facts
 			"Préface",
 		);
 		for (const name of ["plan_pipeline", "size_facilities", "estimate_costs", "assess_compliance"])
-			assert.equal((await run(name, { taskRef: ref })).analysis.infrastructure.operationalApproval, false);
-		const draft = await run("draft_infrastructure_packet", { taskRef: ref, proposal: f.proposal, revision: "r2" });
+			assert.equal((await run(name, { taskRef: ref })).analysis.infrastructure.routeApproval, false);
+		const draft = await run("draft_infrastructure_packet", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.infrastructure.options[0].costs.total, "2050000.00");
-		const pending = (await run("prepare_infrastructure_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal(
-			(await run("infrastructure_review_status", { reviewId: pending.reviewId })).analysis.state,
-			"awaiting-review",
-		);
-		await assert.rejects(
-			run("record_infrastructure_packet", {
-				reviewId: pending.reviewId,
-				packetDigest: pending.packetDigest,
-				grantId: "forged",
-			}),
-			/approval_required/,
-		);
+		const pending = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
+		const forged = { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" };
+		assert.equal((await run("record_infrastructure_packet", forged)).blocker.code, "approval_required");
 		const approved = await f.workflow.decide(
 			pending.reviewId,
 			pending.packetDigest,
@@ -72,7 +62,7 @@ test("Infrastructure tool identity comes from the host request and cannot be sup
 	const f = infrastructureFixture(),
 		tool = infrastructureEmployeeTools({ service: f.service }).find((row) => row.name === "read_infrastructure_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "access_denied");
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, principal: who }));
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, credential: "model-chosen" }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.infrastructure" };
@@ -80,7 +70,7 @@ test("Infrastructure tool identity comes from the host request and cannot be sup
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: ref }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: ref }, context));
+	assert.equal((await tool.handler({ taskRef: ref }, context)).success, false);
 });
 
 test("Infrastructure tool deadlines cancel stalled I/O without a fabricated success", async () => {
@@ -97,7 +87,7 @@ test("Infrastructure tool deadlines cancel stalled I/O without a fabricated succ
 		(row) => row.name === "read_infrastructure_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /timeout/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "timeout");
 	assert.equal(observed?.aborted, true);
 });
 
@@ -110,16 +100,47 @@ test("missing review runtime, invented approval and model-selected paths cannot 
 	const f = await reviewFixture();
 	try {
 		const tools = infrastructureEmployeeTools({ service: f.service, localPrincipal: who });
-		const review = tools.find((row) => row.name === "prepare_infrastructure_review");
+		const review = tools.find((row) => row.name === "prepare_review");
 		assert.ok(review);
-		await assert.rejects(review.handler({ candidate: await f.candidate(), expectedHead: null }), /review_unavailable/);
-		await assert.rejects(review.handler({ candidate: {}, expectedHead: null, approve: true }), /invalid_arguments/);
+		const refused = await review.handler({ candidate: await f.candidate(), expectedHead: null });
+		assert.equal(refused.blocker.code, "review_unavailable");
+		assert.throws(() => review.inputSchema.parse({ candidate: {}, expectedHead: null, approve: true }));
 		const draft = tools.find((row) => row.name === "draft_infrastructure_packet");
 		assert.ok(draft);
 		assert.throws(() =>
-			draft.inputSchema.parse({ taskRef: ref, proposal: f.proposal, revision: "r1", outputPath: "/tmp/model-chosen" }),
+			draft.inputSchema.parse({
+				taskRef: ref,
+				...written(f.proposal),
+				revision: "r1",
+				outputPath: "/tmp/model-chosen",
+			}),
 		);
 	} finally {
 		f.close();
 	}
+});
+
+test("the server finds the quoted words, and says which quote is wrong", async () => {
+	const f = infrastructureFixture();
+	const draft = infrastructureEmployeeTools({ service: f.service, localPrincipal: who }).find(
+		(row) => row.name === "draft_infrastructure_packet",
+	);
+	assert.ok(draft);
+	const run = (args: object) => draft.handler(draft.inputSchema.parse({ taskRef: ref, revision: "r3", ...args }));
+	const composed = (await run(written(f.proposal))).analysis;
+	const canonical = await f.service.draft(ref, f.proposal, "r3", who);
+	const { observations: first } = composed.infrastructure;
+	assert.deepEqual(
+		first.map((item: { citations: unknown }) => item.citations),
+		canonical.infrastructure.observations.map((item) => item.citations),
+	);
+	assert.deepEqual(first[1].observationRef, { id: "observation.2", revision: "r3" });
+	assert.equal(composed.work.status, "ready_for_review");
+	const wrong = written(f.proposal);
+	wrong.observations[1].quote = "words that nobody wrote";
+	const refused = await run(wrong);
+	assert.equal(refused.success, false);
+	assert.equal(refused.blocker.code, "quote_unavailable");
+	assert.match(refused.error, /observation 2/);
+	assert.throws(() => run({ ...written(f.proposal), version: "0.1.0" }));
 });

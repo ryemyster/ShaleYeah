@@ -4,7 +4,7 @@ All notable changes to this package.
 
 ## [Unreleased]
 
-- #1222: add `evidenceValues`, the shapes of an ID, a text and an exact amount in the operator's files, and `overview` in `EvidencePacketService`, the first thing that an employee reads. Drilling and Development use them.
+- #1222: add `evidenceValues`, the shapes of an ID, a text and an exact amount in the operator's files, and `overview` in `EvidencePacketService`, the first thing that an employee reads. Drilling, Development and Infrastructure use them.
 
 - #1221: add `EvidencePacketService`, `employeeEvidenceTools`, `attachProposal`, `checkCitation` and `evidenceDraftSchema`, for a server that reads documents with sections and drafts from quoted words. Three servers had their own copies. Add `importPublishedTable`, the whole import of a published table, and `describePublicRecords`, which Title had. A selection can name the `table` of an archive that holds several.
 
