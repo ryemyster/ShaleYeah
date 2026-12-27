@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1229: a test that the name of a source file reaches no result. No behavior changes.
+
 - #1227: `read_infrastructure_inputs` says that a public pipeline is linked to no option (`publicRecordsMeaning`). A small model had linked them by a name that looked alike.
 
 - #1088: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.

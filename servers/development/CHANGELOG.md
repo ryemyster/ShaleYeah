@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1229: a test that the name of a source file reaches no result. No behavior changes.
+
 - #1227: a start and a finish carry their calendar date (`startDate`, `finishDate`), with `dateMeaning`. A small model had worked out a wrong one from the number of days. The packet that a person reviews is unchanged.
 
 - #1087: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.

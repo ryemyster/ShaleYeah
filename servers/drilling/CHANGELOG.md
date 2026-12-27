@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1229: a test that the name of a source file reaches no result. No behavior changes.
+
 - #1222: the shapes of an ID, a text and an amount, and the common part of `read_drilling_inputs`, come from the SDK. No behavior changes.
 
 - #1086: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.

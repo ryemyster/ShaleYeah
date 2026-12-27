@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1229: tests in which a model obeys an instruction in the result of an attached tool, or in an earlier turn. Nothing is saved. No behavior changes.
+
 - #1227: a follow-up question goes to the model with a note to look the facts up again, because earlier turns are kept without their tool calls. In 18 recorded follow-ups a small model called a tool in 15, and in 4 without the note. The person's own words stay as they are in the conversation and its records.
 
 - #1227: a document that a model asks for as a source is explained, and no longer looks as if the operator had left it out.
