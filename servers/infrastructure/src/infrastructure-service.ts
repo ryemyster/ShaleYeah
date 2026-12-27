@@ -40,6 +40,9 @@ const MEANINGS = {
 		permitsMeaning: "A state is what the source reports. It shows no granted permit, and not which law applies.",
 	},
 } as const;
+/** A small model took a public pipeline that starts at "A" for one that option A connects to. */
+const PUBLIC_RECORDS_MEANING =
+	"Each public record is a pipeline that an agency lists. It is linked to no option here, also if the names look alike, and nothing here says whether it can be used.";
 type SourceName = (typeof references)[number];
 type Inputs = ReturnType<typeof parseInfrastructureInputs>;
 type Packet = EvidencePacket<SourceName, Inputs>;
@@ -74,7 +77,8 @@ export class InfrastructurePacketService extends EvidencePacketService<SourceNam
 		});
 	}
 	inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		return this.overview(reference, who, ({ plan, policy }) => ({ plan, policy }), signal);
+		const shown = ({ plan, policy }: Inputs) => ({ plan, policy, publicRecordsMeaning: PUBLIC_RECORDS_MEANING });
+		return this.overview(reference, who, shown, signal);
 	}
 	async calculate(reference: unknown, view: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const selected = z.enum(["pipeline", "facilities", "costs", "compliance"]).parse(view);

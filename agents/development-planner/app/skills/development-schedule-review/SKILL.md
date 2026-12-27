@@ -2,7 +2,7 @@
 name: development-schedule-review
 description: Explain when the activities, phases and milestones of the supplied development options start and end, what delays them, what they cost and whether they fit the budget. Use for questions about the schedule, timeline, critical path, rigs, permits, budget, or a comparison of options.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Review the options and their schedules
@@ -20,9 +20,9 @@ Call the tools before you answer, also if an earlier answer in this conversation
 ## Report
 
 - One line for each option, with its label and `status`. `infeasible` is a result: name each blocker in plain words.
-- **Days** count from `calendar.anchorDate`, which is day 0. Say so. Do not turn them into dates yourself, unless the
-  user only wants the start.
-- `finishDayExact` is the end of an option. `precedenceLowerBoundDays` is the end if there were enough rigs and no waiting
+- **Dates.** Give `startDate` and `finishDate` as returned, with the number of days beside them. Day 0 is the start of
+  `calendar.anchorDate`. `dateMeaning` says how to read a finish. Never work out a date: where it is `null`, it is unknown.
+- `finishDayExact` and `finishDate` are the end of an option. `precedenceLowerBoundDays` is the end if there were enough rigs and no waiting
   for permits. If the two differ, resources, permits or bookings cause it.
 - `precedenceCriticalPathActivityIds` follows from the order of the activities alone, and not from the rigs.
 - `spanDaysExact` of a phase runs from its first start to its last end. It is not the work added up.

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1227: `read_infrastructure_inputs` says that a public pipeline is linked to no option (`publicRecordsMeaning`). A small model had linked them by a name that looked alike.
+
 - #1088: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
 
 - #938: each result says what its values do not show, such as `contracted`: unknown, beside the available capacity. A rehearsal with a small model had taken one for the other.

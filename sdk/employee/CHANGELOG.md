@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1227: a follow-up question goes to the model with a note to look the facts up again, because earlier turns are kept without their tool calls. In 18 recorded follow-ups a small model called a tool in 15, and in 4 without the note. The person's own words stay as they are in the conversation and its records.
+
+- #1227: a document that a model asks for as a source is explained, and no longer looks as if the operator had left it out.
+
+- #1227: the same tool call with the same arguments is made twice in a turn at most. A third one is answered with `repeated_call`, and the model is told to use the result that it has. A turn that uses up `maxRequests` ends with `request_limit`. Before, it was `model_failed`, as if the provider were at fault.
+
 - #1221: a structured argument that a model wrote as JSON text may end with closing brackets too many. Everything else after the value is still refused, and the checks are the same. `get_review_status` without a submission says that nothing was submitted, and that this says nothing about the reviewer.
 
 - #1221: add `evidence_tools`: `EvidenceTools`, the base of a role's tools on documents with sections, and the form of an answer with quoted words. An unknown field is refused and not dropped.

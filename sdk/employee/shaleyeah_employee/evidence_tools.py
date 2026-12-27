@@ -10,8 +10,13 @@ from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .role_tools import RoleTools
+from .role_tools import RoleTools, explain_refusal
 from .tool_arguments import read_argument
+
+NO_SUCH_SOURCE = (
+    "No source of this task has this ID and revision. This does not mean that the operator left something out. A "
+    "document inside a source is no source itself: read it with the tool for evidence, by its ID, revision and section."
+)
 
 
 class Written(BaseModel):
@@ -95,7 +100,8 @@ class EvidenceTools(RoleTools):
         self, tool: str, source: tuple[str, str], offset: int, max_chars: int
     ) -> dict[str, Any]:
         page = {"offset": offset, "maxChars": max_chars}
-        return await self._call(tool, {**exact("sourceRef", *source), **page})
+        result = await self._call(tool, {**exact("sourceRef", *source), **page})
+        return explain_refusal(result, "source_not_supplied", NO_SUCH_SOURCE)
 
     async def _section(
         self, tool: str, task: tuple[str, str], section: tuple[str, str, str], page: tuple[int, int]

@@ -152,6 +152,10 @@ model is not asked twice.
 | `failed` | `code` says why, for example `turn_timeout` |
 | `cancelled`, `interrupted` | Stopped by a person, or by a restart |
 
+Two codes of `failed` are about the employee's own limits: `turn_timeout`, and `request_limit` if the model used up its
+`maxRequests`. Ask for less at once, or raise the limit. A model that makes the same tool call a third time in one turn does not get it
+made: it is told to use the result that it has.
+
 An answer disappears from a turn if the right to its evidence is withdrawn or expires.
 
 One task runs one turn at a time (`409 turn_in_progress`), and one service runs eight at once

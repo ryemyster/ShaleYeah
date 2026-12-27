@@ -148,6 +148,12 @@ test("a public record is shown to the employee, and never becomes a capacity, a 
 	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
 });
 
+test("the inputs say that no option is linked to a public pipeline, also if the names look alike", async () => {
+	const f = infrastructureFixture();
+	const { publicRecordsMeaning } = await f.service.inspect(ref, who);
+	assert.match(publicRecordsMeaning, /linked to no option/);
+});
+
 test("a section names only the source that it came from, and the document's own identity", async () => {
 	const f = infrastructureFixture();
 	const [document] = f.corpus.documents;

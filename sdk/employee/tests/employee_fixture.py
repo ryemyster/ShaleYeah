@@ -14,6 +14,7 @@ from shaleyeah_mcp import MCPClientConfig
 from test_models import configuration
 
 from shaleyeah_employee.agent import build_agent
+from shaleyeah_employee.context import LOOK_AGAIN
 from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_employee.native import EmployeeRuntime
 
@@ -42,7 +43,7 @@ class FixtureEmployee:
 
     def _reply(self, contents):
         part = contents[-1]["parts"][-1]
-        text = part.get("text", "")
+        text = part.get("text", "").removesuffix(LOOK_AGAIN)
         if text.startswith("use "):
             self._chosen = text.split(" ", 2)[1:]
             self._left = self.repeat
@@ -51,7 +52,10 @@ class FixtureEmployee:
                 self.before_reply()
             self._left -= 1
             name, arguments = self._chosen
-            parts = [{"functionCall": {"name": name, "args": json.loads(arguments)}}]
+            given = json.loads(arguments)
+            if self.repeat > 1:
+                given["depth"] += self._left  # The same call again would be stopped as a loop.
+            parts = [{"functionCall": {"name": name, "args": given}}]
         elif "functionResponse" in part:
             parts = [{"text": "The log starts at 0 FT."}]
         elif "check the log" in text:

@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Follow-up questions are looked up again (#1227):** in rehearsals, small models answered most of them from their own earlier answers, and made up part of it. The service now tells the model that the results behind those answers are not shown. In 18 recorded follow-ups it then called a tool in 15, and in 4 before. This helps all finished employees. It does not check the answer itself: that is #1192 and #1078.
+
+- **Repeated work ends with a reason (#1227):** the same tool call is made twice in a turn at most, and a used-up limit is reported as a limit and not as a broken model. The Development Planner gives calendar dates beside the number of days. The Drilling Engineer, the Development Planner and the Infrastructure Planner list each responsibility with its evaluation cases, or say why there is none.
+
 - **The Infrastructure Planner is a full employee (#1223, with #934 to #942, #1005, #1088 and #1125):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It keeps rated and available capacity apart, and never says that a route is clear. **Breaking:** the private settings of `servers/infrastructure` have version 0.2.0, and a draft takes quoted words only.
 
 - **The Development Planner is a full employee (#1222, with #924 to #932, #1004, #1087 and #1124):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It shows options that do not fit, and calls no plan the best one. **Breaking:** the private settings of `servers/development` have version 0.2.0, and a draft takes quoted words only.

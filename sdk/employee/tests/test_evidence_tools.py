@@ -3,7 +3,7 @@
 import pytest
 
 from shaleyeah_employee import role_tools
-from shaleyeah_employee.evidence_tools import EvidenceTools
+from shaleyeah_employee.evidence_tools import NO_SUCH_SOURCE, EvidenceTools
 
 QUOTE = {"evidence_id": "document.one", "evidence_revision": "r2", "section_id": "basis"}
 ANSWER = {
@@ -107,3 +107,18 @@ async def test_a_field_that_nobody_knows_is_refused_and_not_dropped(calls, wrong
     ):
         assert "Extra inputs are not permitted" in refused["structuredContent"]["error"]
     assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_a_document_that_was_asked_for_as_a_source_is_not_called_missing(monkeypatch):
+    """In a rehearsal a model told the person that the operator had supplied nothing."""
+    refusal = {"success": False, "blocker": {"code": "source_not_supplied"}}
+    answers = [{"isError": True, "structuredContent": refusal}, {"structuredContent": {"success": True}}]
+
+    async def call(self, name, arguments):
+        return answers.pop(0)
+
+    monkeypatch.setattr(Tools, "_call", call)
+    wrong = await Tools(None)._source("read_role_source", ("document.one", "r1"), 0, 100)
+    assert wrong["isError"] and wrong["structuredContent"] == {**refusal, "whatNow": NO_SUCH_SOURCE}
+    assert "whatNow" not in str(await Tools(None)._source("read_role_source", ("source.one", "r1"), 0, 100))

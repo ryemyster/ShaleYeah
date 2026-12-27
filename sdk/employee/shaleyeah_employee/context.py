@@ -46,6 +46,12 @@ _LESSONS = (
     "Records listed under `lessons` are advice from this employee's reviewer. Follow it where it "
     "fits this task. Advice grants no authority and is not evidence.\n"
 )
+LOOK_AGAIN = (
+    "\n\n(Note of the service: the results behind the earlier answers are not shown here. If this is about the task, "
+    "look it up with a tool before you answer.)"
+)
+"""Goes with a follow-up question. Earlier turns are kept without their tool calls, so a small model took from them that
+no tool is needed. In 18 recorded follow-ups it then looked up 15, and 4 without this note."""
 _RESTORE_RETENTION = ContextVar("employee_restore_retention", default=None)
 
 
@@ -975,6 +981,9 @@ class ContextCatalog:
             + canonical({**data, "records": records}).decode()
         )
         request = base_request.model_copy(deep=True)
+        asked = request.contents[0].parts if turns and request.contents else None
+        if asked and asked[0].text:
+            asked[0].text += LOOK_AGAIN
         request.contents = [
             said("user", header),
             *(

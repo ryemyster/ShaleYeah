@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DevelopmentPacketService } from "../src/development-service.js";
+import { dateOfDay } from "../src/schedule-dates.js";
 import { developmentFixture, now, ref, who } from "./fixtures/development.js";
 
 test("protected inventory, original evidence and byte citations retain project/revision identity", async () => {
@@ -190,4 +191,31 @@ test("an option never stands alone: the result says that the best plan and the c
 	assert.ok("bestPlan" in development);
 	assert.deepEqual([development.bestPlan, development.projectCost], ["unknown", "unknown"]);
 	assert.match(development.bestPlanMeaning, /order of priority/);
+});
+
+test("a start and a finish carry their date, so that nobody has to work it out from a number of days", async () => {
+	const f = developmentFixture();
+	for (const view of ["plans", "timeline"]) {
+		const { development } = await f.service.calculate(ref, view, who);
+		assert.ok("scenarios" in development && development.scenarios && "dateMeaning" in development);
+		const option = development.scenarios.find((row) => row.optionRef.id === "option.two")!;
+		assert.deepEqual([option.finishDayExact, option.finishDate], ["7/1", "2026-11-29"]);
+		const [first] = option.activities;
+		assert.deepEqual([first.startDayExact, first.startDate], ["0/1", "2026-11-22"]);
+		assert.deepEqual([first.finishDayExact, first.finishDate], ["2/1", "2026-11-24"]);
+		assert.equal(option.milestones[0].finishDate, "2026-11-29");
+		assert.match(development.dateMeaning, /start of the anchor date/);
+	}
+});
+
+test("a date is the day in which a moment falls, and is unknown where the day is", () => {
+	const calendar = { anchorDate: "2024-02-28", unit: "elapsed-day" };
+	const at = (day: string | null, given = calendar) => dateOfDay(day, given);
+	assert.deepEqual(
+		["0/1", "1/1", "3/2", "2/1", "35/2"].map((day) => at(day)),
+		["2024-02-28", "2024-02-29", "2024-02-29", "2024-03-01", "2024-03-16"],
+	);
+	assert.equal(at(null), null);
+	assert.equal(at("1/1", { ...calendar, unit: "working-day" }), null, "working days are no calendar days");
+	assert.equal(at("999999999999/1"), null, "no date is better than a wrong one");
 });
