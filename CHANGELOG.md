@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Made-up numbers in an answer are found (#1078):** a check compares every number and date that an employee says with what its tools returned, without asking a model. In 46 recorded answers it finds all 5 with invented values, and raises no false alarm on the others. It grades recordings so far. The service uses it with #1192.
+
 - **Follow-up questions are looked up again (#1227):** in rehearsals, small models answered most of them from their own earlier answers, and made up part of it. The service now tells the model that the results behind those answers are not shown. In 18 recorded follow-ups it then called a tool in 15, and in 4 before. This helps all finished employees. It does not check the answer itself: that is #1192 and #1078.
 
 - **Repeated work ends with a reason (#1227):** the same tool call is made twice in a turn at most, and a used-up limit is reported as a limit and not as a broken model. The Development Planner gives calendar dates beside the number of days. The Drilling Engineer, the Development Planner and the Infrastructure Planner list each responsibility with its evaluation cases, or say why there is none.

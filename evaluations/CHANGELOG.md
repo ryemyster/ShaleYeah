@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1078: add `shaleyeah_evaluations.answers`. `unsupported_numbers` finds numbers and dates in an answer that no tool returned, and allows for rounding and other ways of writing. `python -m shaleyeah_evaluations.answers` grades a file of answer cases. 13 recorded answers of small models are the first ones.
+
 - #1227: add `responsibilities.gaps`, which compares a role's table of responsibilities with its cases.
 
 - #1221: a table of public records may stand beside the three documents of the Drilling Engineer, the Development Planner and the Infrastructure Planner. A finding that names it as its evidence fails. The canonical text of a case and the check of its work are no longer repeated for each metric: verifying the Development Planner's cases took 2.4 seconds in place of 11.7 on one laptop. The limit is 15 seconds. Results are unchanged.
