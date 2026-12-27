@@ -42,7 +42,7 @@ def _explain_waiting(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "structuredContent": {**payload, "analysis": {**receipt, "whatNow": WAITING}}}
 
 
-def _explain_refusal(result: dict[str, Any], code: str, meaning: str) -> dict[str, Any]:
+def explain_refusal(result: dict[str, Any], code: str, meaning: str) -> dict[str, Any]:
     """Say what a code means where a model took it for something else."""
     payload = result.get("structuredContent")
     blocker = payload.get("blocker") if type(payload) is dict else None
@@ -72,12 +72,12 @@ class RoleTools:
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
         """Submit what the server drafts now from `arguments`. The model never copies a draft."""
         submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head))
-        return _explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
+        return explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:
         arguments = {"reviewId": review_id} if review_id else {}
         status = _explain_waiting(await self._call("get_review_status", arguments))
-        return _explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
+        return explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
 
     async def _save(self, tool: str, review_id: str, packet_digest: str, grant_id: str) -> dict[str, Any]:
         """Ask the server to save exactly one approved packet. The server checks the grant, and not this code."""

@@ -10,6 +10,7 @@ from shaleyeah_evaluations import (
     TrustedEvalPolicy,
     load_profile,
 )
+from shaleyeah_evaluations.responsibilities import gaps
 
 ROOT = Path(__file__).parent / "eval"
 
@@ -152,3 +153,9 @@ async def test_missing_or_unstructured_native_output_cannot_be_graded(native):
 
     with pytest.raises(EvaluationError):
         await grade_case(configured(), native, context=None, candidate={})
+
+
+def test_every_part_of_the_role_has_its_cases_or_a_reason():
+    page = (ROOT.parents[1] / "docs/EVALUATIONS.md").read_text()
+    labels = json.loads((ROOT / "fixtures/case-labels.json").read_text())
+    assert gaps(page, {case["id"] for case in labels}) == []

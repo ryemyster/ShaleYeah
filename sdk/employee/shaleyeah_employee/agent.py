@@ -30,6 +30,7 @@ from .credentials import (
 from .events import EmployeeEvents
 from .models import ConfiguredModel, begin_model_budget, enforce_model_budget, read_private_config
 from .native import EmployeeRuntime
+from .repeated_calls import RepeatedCalls
 from .review import EmployeeReviewSupervisor
 from .tool_bindings import attach_tools
 
@@ -57,11 +58,14 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
     def shared(source: Any, name: str) -> list[Callable]:
         return [getattr(source, name)] if source is not None else []
 
+    repeated = RepeatedCalls()
     return {
         "before_agent_callback": [
-            *shared(observer, "before_agent"), begin_model_budget, *own("before_agent_callback"),
+            *shared(observer, "before_agent"), begin_model_budget, repeated.begin, *own("before_agent_callback"),
         ],
-        "after_agent_callback": [*shared(observer, "after_agent"), *own("after_agent_callback")],
+        "after_agent_callback": [
+            repeated.end, *shared(observer, "after_agent"), *own("after_agent_callback"),
+        ],
         # The limit comes first. The event comes last, so it announces only a call that is made.
         "before_model_callback": [
             check_budget,
@@ -73,6 +77,7 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
         "on_model_error_callback": [
             *shared(observer, "model_error"), *own("on_model_error_callback"),
         ],
+        "before_tool_callback": [repeated.before_tool, *own("before_tool_callback")],
         "after_tool_callback": [
             *shared(context, "after_tool"),
             *shared(observer, "after_tool"),

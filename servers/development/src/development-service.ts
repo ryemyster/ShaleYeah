@@ -10,6 +10,7 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { buildDevelopmentPacket, parseDevelopmentInputs, reconcileDevelopment } from "./development-packet.js";
+import { DATE_MEANING, withDates } from "./schedule-dates.js";
 
 /** The settings that name the plan, the documents and the policy. */
 export const references = ["planSourceRef", "corpusSourceRef", "policySourceRef"] as const;
@@ -77,13 +78,21 @@ export class DevelopmentPacketService extends EvidencePacketService<SourceName, 
 			coverage: development.coverage,
 			exceptions: development.exceptions,
 		};
+		const { calendar } = packet.plan;
+		const scenarios = development.scenarios.map((row) => ({
+			...withDates(row, calendar),
+			activities: row.activities.map((activity) => withDates(activity, calendar)),
+			phases: row.phases.map((phase) => withDates(phase, calendar)),
+			milestones: row.milestones.map((milestone) => withDates(milestone, calendar)),
+		}));
 		const fields =
 			selected === "progress"
 				? { progress: development.progress }
 				: selected === "plans"
-					? { ...PLAN_MEANING, scenarios: development.scenarios }
+					? { ...PLAN_MEANING, dateMeaning: DATE_MEANING, scenarios }
 					: {
-							scenarios: development.scenarios.map((row) => ({
+							dateMeaning: DATE_MEANING,
+							scenarios: scenarios.map((row) => ({
 								optionRef: row.optionRef,
 								label: row.label,
 								resourceSetRef: row.resourceSetRef,
@@ -97,6 +106,7 @@ export class DevelopmentPacketService extends EvidencePacketService<SourceName, 
 								phases: row.phases,
 								milestones: row.milestones,
 								finishDayExact: row.finishDayExact,
+								finishDate: row.finishDate,
 								horizonDaysExact: row.horizonDaysExact,
 								blockers: row.blockers,
 							})),

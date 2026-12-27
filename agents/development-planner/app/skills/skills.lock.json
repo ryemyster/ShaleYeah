@@ -10,8 +10,8 @@
       "sha256": "c7770dd8a617bf6d374a045a9b4981da76b5de02402d9d5e20b228efe2cabccf"
     },
     "development-schedule-review": {
-      "version": "1.0.0",
-      "sha256": "799dca421102fd742207dc352a41e70c240984bb4b6fcbf3b238a7d8b3e763d2"
+      "version": "1.1.0",
+      "sha256": "b39a68804aaacabead2396182269c3dc47c9297b4d928635bc02938adec64b36"
     }
   }
 }

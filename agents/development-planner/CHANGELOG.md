@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1227: give the dates as Development returns them. `docs/EVALUATIONS.md` lists each responsibility with its cases or the reason why there is none, and the measured time and size.
+
 - #1124: the documents name the skills, memory, policies and plain-language answers.
 
 - #1087: remove `development_planner_backend_status`, which returned a fixed text, the tools that looked up a quote and read source metadata, the unused `lint` extra and `httpx`, and tests of code that is gone. `docs/TRIAL.md` is the checklist for the first real use.

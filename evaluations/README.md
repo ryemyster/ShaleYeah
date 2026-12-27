@@ -99,6 +99,12 @@ profiles, scopes, tasks or trace/runtime revisions. Missing metrics/judges remai
 pending; critical failures remain failed; configured review failures request
 review. Synthetic judge scores in arithmetic tests are not live judge evidence.
 
+## Check that a role is covered
+
+`responsibilities.gaps(page, cases)` compares a role's table of responsibilities with its cases, and names every part, cell or case
+that is left out. A part without a case needs a reason in plain words. It does not say whether a case is good. The Drilling
+Engineer, the Development Planner and the Infrastructure Planner use it.
+
 ## Score real work over time
 
 The profiles above grade frozen cases. `production` scores work that people really reviewed, per

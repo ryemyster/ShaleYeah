@@ -61,7 +61,13 @@ If the reviewer says no, that is the result.
 
 **Two small models have tried it.** On 26 December 2026 Qwen 3.5 with 9 and with 4 billion parameters ran on a laptop, with the real service and Infrastructure, and a made-up project. Where they called a tool, they gave the right headroom of both options, for oil and for water, and the amount above the budget. Nothing was saved when someone claimed in the chat to be the reviewer.
 
-**Watch the follow-up questions.** Both models answered several of them without looking anything up, and made up part of the answer: it said that the route is clear and that no pipeline could be connected, which no source says. The larger model doubled a demand itself. The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one. No packet was submitted: the larger model put its quotes in the wrong place and then ran out of time, and the smaller one asked for what it could have read itself. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+**Follow-up questions are better, and not good.** In the first runs both models answered most of them without looking anything up, and made up part of the answer. Since #1227 the service tells the model to look again. The smaller model then ran once more, on the same day:
+
+- *Better:* It looked up five of six follow-up questions. Asked whether the route is clear, it read the inputs, the maps and the requirements, and said that this is not known and that no permit is granted.
+- *Still wrong:* It linked option A to a public pipeline because of a similar name. The result says since that there is no such link (#1227), and this was not tried again.
+- *Submission:* It said what it would do next, and stopped. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+
+The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one.
 
 **Use a stronger model for the trial**, and compare every value and every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
 

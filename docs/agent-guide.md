@@ -41,6 +41,8 @@ For the quality issue:
 1. **Start from the job.** List what the role is responsible for in the [role matrix](employee-role-matrix.md). Each point
    gets a normal case, an unusual case and one that it must refuse or pass to a person. Write down what cannot be
    tested yet, and why.
+   `responsibilities.gaps` in `evaluations` fails if the table leaves something out. Copy the table in
+   `agents/drilling-engineer/docs/EVALUATIONS.md` and its test.
 2. **Ask a real model through the real service** before you change any wording. Scripted answers do not show how a
    model misreads a result. Use realistic made-up data: a model that sees the word "fixture" talks about a test.
 3. **Correct a mistake where it starts:** first the tool result, then the tool description, then the skill, and only

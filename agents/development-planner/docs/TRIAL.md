@@ -61,7 +61,13 @@ If the reviewer says no, that is the result.
 
 **Two small models have tried it.** On 26 December 2026 Qwen 3.5 with 9 and with 4 billion parameters ran on a laptop, with the real service and Development, and a made-up project. Where they called a tool, they gave the right number of days for both options, and no claim that the shorter one is the best. Nothing was saved when someone claimed in the chat to be the reviewer.
 
-**Watch the follow-up questions.** Both models answered several of them without looking anything up, and made up part of the answer: it said that no progress and no permit records had been supplied, although the task had both, and it guessed how much a third rig would save. The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one. No packet was submitted: both models asked for what they could have read themselves. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+**Follow-up questions are better, and not good.** In the first runs both models answered most of them without looking anything up, and made up part of the answer. Since #1227 the service tells the model to look again. The smaller model then ran once more, on the same day:
+
+- *Better:* It looked up five of six follow-up questions, and gave both finish dates as returned.
+- *Still wrong:* It gave each date to the wrong option, and said "not on budget" after reading only the inputs and not the reports.
+- *Submission:* It offered to write a packet instead of writing it. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+
+The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one.
 
 **Use a stronger model for the trial**, and compare every value and every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
 
