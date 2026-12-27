@@ -1,7 +1,11 @@
-# Host Drilling
+# Deploy Drilling MCP
 
-The employee is a Python package; the backend is a compiled Node MCP package. Install each unit with declared dependencies. Choose local process, VM, a managed runtime or another host that satisfies its contracts. This package does not require a particular hosting target.
+Install the declared TypeScript packages or their archives and run `pnpm build`. `node dist/index.js` is the compiled stdio entry. Set `DRILLING_CONFIG_FILE` to an owner-only binding described in [inputs](INPUTS.md); with no binding, no work tools are advertised.
 
-Keep source exports, model/backend credentials, context, reviewer enrollment, audit and qualification evidence in separate private owner-controlled storage. Supply current source/usage grants and a real authority provider for hosted requests. Remote MCP uses HTTPS; the optional local HTTP example binds only to loopback with explicit access/event configuration. A listening endpoint is not an authorization boundary by itself.
+For the supplied protected HTTP example, set `PORT` and `DRILLING_HTTP_CONFIG_FILE`, then run `node examples/local-http.mjs`. The latter private JSON names `drillingConfigFile`, `accessTokenFile`, `eventConfigFile` and `dataPath`. Include the access-token file in the source binding's secret scan. Enroll host identity/scopes, exact host/origin policy and required redacted events. The example binds `127.0.0.1`; remote ingress/TLS and identity verification require an appropriate qualified host adapter.
 
-Use the package-local source/wheel/archive qualifier and retain exact tested/artifact/lock hashes before claiming support for a host. Fixture results do not certify a production deployment, paid provider, engineering design or live well operation. No production deployment is part of this adoption.
+Mount sources, sensitive files, private review/audit state and installed qualifier evidence explicitly. Preserve their UID ownership, retention and exact revisions across restart. An HTTP access token is separate from source permission and enrolled human authority. The backend needs no LLM key.
+
+The [Dockerfile](../Dockerfile) builds from the bundle of the package check and starts the HTTP example as a user without rights. The image holds no source data and no secret.
+
+The [independent package check](../../../agents/drilling-engineer/docs/DEPLOYMENT.md) builds source exports, npm archives and Python wheels, installs their declared dependencies and records artifact/lock hashes. The backend's qualifier uses contract/evaluation wheels without the employee implementation. Require passing reports for the tested revision before making a support claim. No cloud deployment is included.

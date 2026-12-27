@@ -432,8 +432,11 @@ class MetricScore:
         return json.loads(self._profile_json)
 
 
-def evaluate_metric(profile, metric_id, trace, context):
-    """Grade one frozen observation. A judge metric remains pending for the run adapter."""
+def evaluate_metric(profile, metric_id, trace, context, *, trace_json=None):
+    """Grade one frozen observation. A judge metric remains pending for the run adapter.
+
+    A caller that grades many metrics of one trace passes its canonical text, so that it is not written again for each.
+    """
     if not isinstance(profile, LoadedProfile) or not isinstance(context, EvaluationContext):
         raise EvaluationError("invalid_runtime_evidence")
     metric = next(
@@ -442,7 +445,7 @@ def evaluate_metric(profile, metric_id, trace, context):
     if metric is None:
         raise EvaluationError("unknown_metric")
     try:
-        trace_json = _canonical(trace)
+        trace_json = _canonical(trace) if trace_json is None else trace_json
         if type(trace) is not dict or len(trace_json.encode()) > 8388608:
             raise ValueError
         # No mutable/model state crosses into the evaluator's host-observed inputs.

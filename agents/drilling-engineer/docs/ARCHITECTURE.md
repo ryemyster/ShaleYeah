@@ -1,7 +1,13 @@
 # Drilling Engineer architecture
 
-The employee uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one ADK specialist loads bounded original evidence as needed. `create_drilling_engineer_agent` uses the installed ConfiguredModel, provider/event controls and typed independent MCP tools. The backend supplies canonical arithmetic and non-waivable exceptions; the employee contributes cited observations and questions.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and proposes cited observations. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-`DrillingEngineerRuntime` wraps the installed EmployeeRuntime and scoped ContextCatalog. Successful tool calls retain exact permitted metadata. Before review, the adapter redrafts and compares current canonical work, then obtains host-owned context and stores only the pending review reference. Credentials and human grants are excluded from model context. Raw output cannot promote itself to shared knowledge.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/drilling_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/skills` holds the three procedures, each with a version and a hash. `app/service.py` starts the shared service host with this role.
 
-The separate shared review supervisor resumes a qualified exact human-approved private-record transition. Native tool confirmation is an additional interaction, not reviewer authority. Source revision, scope, rights or enrollment changes invalidate stale continuation. Optional orchestration and any hosting target remain separate.
+The model writes a summary, statements and quoted words. The backend finds the quotes, computes their positions and hashes, and does every calculation.
+
+The independent Drilling backend owns exact arithmetic, original-text citations and durable consequential state. An enrolled drilling engineer inspects the exact packet before private recording, unless the owner wrote a [policy](../../../servers/drilling/docs/AUTONOMY.md) for routine ones. Installed qualification is needed either way. Model confirmation does not approve work. Changed/revoked sources invalidate continuation; retained context grants no authority.
+
+A [memory](../../../sdk/employee/docs/MEMORY.md) across tasks is off until the owner sets it up. Only the enrolled drilling engineer puts something into it, never model output.
+
+The simple ADK CLI app follows its host's session lifecycle. Durable guarantees require `DrillingEngineerRuntime.open` with an operator-owned catalog and current source callbacks. No warehouse, orchestrator, cloud host or vector service is required. See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).

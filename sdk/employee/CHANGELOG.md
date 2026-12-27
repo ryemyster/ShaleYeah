@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1221: a structured argument that a model wrote as JSON text may end with closing brackets too many. Everything else after the value is still refused, and the checks are the same. `get_review_status` without a submission says that nothing was submitted, and that this says nothing about the reviewer.
+
+- #1221: add `evidence_tools`: `EvidenceTools`, the base of a role's tools on documents with sections, and the form of an answer with quoted words. An unknown field is refused and not dropped.
+
 - #1197: add `RoleTools`, the base of a role's tools. `without_text_copy` moved there from `agent`.
   - A reply that a model broke off at its length limit fails with `reply_incomplete`. Before, all seven model families showed it as a complete answer.
   - The model gets the full record of a source once, in its context. In earlier tool results of the turn the source is named by ID and revision. The stored turn keeps the whole result.

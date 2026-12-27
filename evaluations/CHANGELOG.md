@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1221: a table of public records may stand beside the three documents of the Drilling Engineer, the Development Planner and the Infrastructure Planner. A finding that names it as its evidence fails. The canonical text of a case and the check of its work are no longer repeated for each metric: verifying the Development Planner's cases took 2.4 seconds in place of 11.7 on one laptop. The limit is 15 seconds. Results are unchanged.
+
 - #908: the metrics of the Market Analyst also recalculate how far the operator's price is from the published regional average.
 
 - #906: the Market Analyst's removed tool `market_analyst_backend_status` is no longer allowed.

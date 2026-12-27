@@ -267,7 +267,7 @@ def _cents(value):
     return str(whole + (2 * remainder >= value.denominator))
 
 
-def _work_projection(trace, costs, schedules):
+def _work_projection(trace, runtime, costs, schedules):
     work = trace["workProduct"]
     packet = trace["drillingPacket"]
     identity = hashlib.sha256(rfc8785.dumps(work["scope"])).hexdigest()
@@ -295,6 +295,10 @@ def _work_projection(trace, costs, schedules):
         and len(work["assumptions"]) == 1
         and work["assumptions"][0]["id"] == assumption
     )
+    # A finding rests on the three documents alone, never on a table of public records.
+    documents = [
+        s["evidence"]["id"] for s in runtime["sourceArtifacts"] if s["format"] == "json"
+    ]
     for (identifier, value, unit), finding in zip(expected, work["findings"], strict=True):
         _need(
             finding["id"]
@@ -306,7 +310,7 @@ def _work_projection(trace, costs, schedules):
             and finding["unit"] == unit
         )
         _need(
-            finding["evidenceIds"] == [e["id"] for e in work["evidence"]]
+            finding["evidenceIds"] == documents
             and finding["assumptionIds"] == [assumption]
         )
     return True
@@ -353,7 +357,7 @@ def cost_schedule_arithmetic(trace, runtime, _):
     return (
         _same(packet["costs"], costs)
         and _same(packet["schedules"], schedules)
-        and _work_projection(trace, costs, schedules)
+        and _work_projection(trace, runtime, costs, schedules)
     )
 
 

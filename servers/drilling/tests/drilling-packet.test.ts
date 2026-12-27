@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import { buildDrillingPacket, reconcileDrilling, validateDrillingCitation } from "../src/drilling-packet.js";
+import { buildDrillingPacket, reconcileDrilling } from "../src/drilling-packet.js";
 
 const oracle = JSON.parse(fs.readFileSync(new URL("./fixtures/source-oracles.json", import.meta.url), "utf8"));
 const labels = JSON.parse(fs.readFileSync(new URL("./fixtures/case-labels.json", import.meta.url), "utf8"));
@@ -76,9 +76,11 @@ test("validates original UTF-8 citation bytes and retains required question/evid
 		packet = buildDrillingPacket(f.design, f.corpus, f.policy, p);
 	assert.equal(packet.status, "ready-for-review");
 	const c = citation(f.corpus.documents[0]);
-	assert.deepEqual(validateDrillingCitation(f.corpus, c), c);
-	assert.throws(() => validateDrillingCitation(f.corpus, { ...c, startByte: 1 }), /invalid_citation/);
-	assert.throws(() => validateDrillingCitation(f.corpus, { ...c, quote: "Approved to spud" }), /invalid_citation/);
+	for (const forged of [{ startByte: 1 }, { quote: "Approved to spud" }, { sha256: "0".repeat(64) }]) {
+		const changed = structuredClone(p);
+		Object.assign(changed.observations[0].citations[0], c, forged);
+		assert.throws(() => buildDrillingPacket(f.design, f.corpus, f.policy, changed), /invalid_citation/);
+	}
 	p.observations[0].citations = [];
 	assert.ok(
 		buildDrillingPacket(f.design, f.corpus, f.policy, p).exceptions.some(

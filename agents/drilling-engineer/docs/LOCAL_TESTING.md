@@ -1,5 +1,16 @@
-# Test Drilling locally
+# Test Drilling Engineer locally
 
-Run the README's locked package tests. Fixtures contain synthetic operator data and need no provider keys. Full native/external/protected HTTP tests require a host that permits loopback listeners. If the host forbids a listener, retain the failure as an environment limit and obtain required hosted evidence before merge; do not mark an unexecuted journey passed.
+From this package:
 
-The backend's `scripts/check-extraction.mjs` builds independent source, production npm archives and Python wheels, installs declared dependencies, and repeats current source/review/native/client controls outside the authoring workspace. It records artifact and dependency-lock hashes. Its destination must be an empty directory owned by the operator.
+```sh
+uv sync --locked
+uv run --locked ruff check app tests
+uv run --locked pytest -q --cov=app --cov-fail-under=90
+uv run --locked python -m compileall -q app
+agents-cli info
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/drilling.json --code-revision FULL_TESTED_COMMIT_SHA
+```
+
+Use the actual tested revision. These checks use fictional sources and offline provider responses. The compatible external MCP test binds an automatically assigned loopback port. Full backend native tests require that same host capability and exercise the installed employee against the actual protected Drilling server, with four sources: the three exports and a table of published wells. Do not infer a port collision from a sandbox `EPERM` denial.
+
+Run backend build/type/lint/tests from `servers/drilling`; run the source/archive/wheel command from [deployment](DEPLOYMENT.md). Required CI includes every test without deselection and grades actual native traces. Failed or unexecuted checks remain separate from passing unit coverage. Synthetic results do not measure professional accuracy or human effort saved.

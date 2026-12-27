@@ -640,8 +640,8 @@
       "retrievedAt": "2026-11-23T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],
@@ -692,8 +692,8 @@
       "retrievedAt": "2026-11-23T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],
@@ -744,8 +744,8 @@
       "retrievedAt": "2026-11-23T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],

@@ -76,13 +76,21 @@ function delimitedLayer(name: string, bytes: Uint8Array, units: readonly SourceU
 const isTable = (name: string) => /\.(csv|txt|tsv|dat)$/i.test(name);
 
 /** Every row of a text table, or of each table in a zip archive, with the values as they are written.
- * For a role that needs the rows themselves. `delimitedFormat` only describes a table. */
-export function readTableRows(bytes: Uint8Array, take: (row: Record<string, string>) => void): void {
-	const tables = isZip(bytes)
-		? [...unzip(bytes)].filter(([name]) => isTable(name)).map(([, content]) => content)
-		: [bytes];
-	if (!tables.length) invalid("the archive holds no table");
+ * For a role that needs the rows themselves. `delimitedFormat` only describes a table. Some archives hold tables with
+ * different columns: `wanted` is then the name of one, without its ending. */
+export function readTableRows(bytes: Uint8Array, take: (row: Record<string, string>) => void, wanted?: string): void {
+	const inArchive = () =>
+		[...unzip(bytes)].filter(([name]) => isTable(name) && (wanted === undefined || baseName(name) === wanted));
+	const tables = isZip(bytes) ? inArchive().map(([, content]) => content) : [bytes];
+	if (!tables.length) invalid(wanted === undefined ? "the archive holds no table" : "the archive holds no such table");
 	for (const table of tables) eachRow(table, { start: () => {}, row: (values) => take(Object.fromEntries(values)) });
+}
+
+/** The same rows together, with the names of their columns. */
+export function readPublishedTable(bytes: Uint8Array, wanted?: string) {
+	const rows: Record<string, string>[] = [];
+	readTableRows(bytes, (row) => rows.push(row), wanted);
+	return { header: Object.keys(rows[0]), rows };
 }
 
 /** Text tables, alone or several in one zip archive, as agencies publish them. */

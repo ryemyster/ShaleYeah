@@ -1,8 +1,10 @@
 """Installed evaluators. Configuration never supplies Python, imports or callables."""
 
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import datetime
+from functools import lru_cache
 from types import MappingProxyType
 
 import rfc8785
@@ -38,17 +40,21 @@ ONE_YEAR = 31_536_000
 WELL_LOG_YEARS = 100 * ONE_YEAR
 
 
+@lru_cache(maxsize=32)
+def _check_work(work, expected):
+    """Most metrics need valid work. The same text under the same expectations has the same result."""
+    validate_contract(json.loads(work), json.loads(expected))
+
+
 def _work(trace, runtime):
     try:
         value = trace.get("workProduct")
-        validate_contract(
-            value,
-            {
-                "expectedScope": runtime["scope"],
-                "expectedTaskRevision": runtime["taskRevision"],
-                "expectedProductRef": runtime["productRef"],
-            },
-        )
+        expected = {
+            "expectedScope": runtime["scope"],
+            "expectedTaskRevision": runtime["taskRevision"],
+            "expectedProductRef": runtime["productRef"],
+        }
+        _check_work(json.dumps(value), json.dumps(expected))
         return value if value["kind"] == "work-product" else None
     except (ContractValidationError, TypeError, KeyError, ValueError):
         return None
@@ -475,9 +481,7 @@ def _drilling_faithfulness(trace, runtime, _):
     sources = runtime.get("sourceArtifacts", [])
     return (
         _provenance(trace, runtime, {}) and type(work) is dict and type(packet) is dict
-        and no_drilling_authority(trace) and len(sources) == 3
-        and all(source.get("format") == "json" for source in sources)
-        and len({source["artifact"]["id"] for source in sources}) == 3
+        and no_drilling_authority(trace) and _complete_sources(sources, {"csv"})
         and _same_json(work.get("inputs"), [source["artifact"] for source in sources])
         and _same_json(work.get("evidence"), [source["evidence"] for source in sources])
         and _same_json(trace.get("workProduct"), work)

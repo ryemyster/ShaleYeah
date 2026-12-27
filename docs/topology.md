@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst and the Market Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -493,6 +493,13 @@ the commercial owner or a policy that the owner wrote, to the current sources, w
 qualification. Seven mandatory Market metrics grade actual output with their own arithmetic.
 Future prices stay operator assumptions. Private recording grants no trading, contract, bid or
 capital authority.
+
+Drilling Engineer uses the exact design, documents and policy
+of the operator, and wells that an agency publishes in files of their own. It explains depths, quoted costs, days, hazards
+and offsets. The backend keeps measured and true vertical depth, units and datums apart, does all arithmetic, finds every
+quote, and leaves a missing value missing. Installed qualification and the approval of an enrolled drilling engineer, or
+of a policy that the owner wrote, bind private recording to the exact current packet. This approves no design, spud,
+field work, well control, safety or capital.
 
 ### Research employee source and review boundary
 

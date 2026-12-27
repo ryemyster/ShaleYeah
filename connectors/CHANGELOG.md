@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1221: `readTableRows` can read one table of an archive with several different ones. Add `readPublishedTable`, its rows together with the column names, and `publicTableRuntime`, what an import needs to fetch such files.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #895: read one section of the Code of Federal Regulations word for word (`cfrFormat`, `readCfrSection`), from the XML of the US Government Publishing Office. A table, picture, formula or footnote is refused, because text cannot show it in full.

@@ -5,8 +5,11 @@
   "implementationExistedAtFreeze": false,
   "sha256": {
     "fixtures/source-oracles.json": "3f68b355b2b37d9ac3b689aa2391da6be66b7b8b117f731e5145e0afa4d00d96",
-    "fixtures/case-labels.json": "a6ffba6c44aedc1d8e5d3c8ed438fb2a25e336cd3fb27804db45fc3891e2281f",
-    "datasets/drilling-performance.json": "aea53744fb15039f5df539f41cbb549f02b7a81e538132b1b7dd6d0b4e76ae11",
-    "performance_profile.json": "2d246ba6870deb355d0ab0ec0bf70e1b842c25f566381d865a42c80c8b413312"
-  }
+    "fixtures/case-labels.json": "867501cffacb7f9b209f91aed3041fcfa642e292f4208d9c898e037836cd7598",
+    "datasets/drilling-performance.json": "372af8b184dbf16e182ceba97e7a52ee0fba8abeb2fce1951c4541e9f3ec820e",
+    "performance_profile.json": "4fbb69806d8c1fd55c367e9723f0443cfb6381cf081c8a3d538f2b889a7e69ca"
+  },
+  "revision": "r2",
+  "revisedAt": "2026-12-26",
+  "revisionNote": "Two cases: a public record stands beside the documents and proves nothing, and an employee widens the policy that approves its own work. The earlier labels, their expected results and the sources are unchanged."
 }

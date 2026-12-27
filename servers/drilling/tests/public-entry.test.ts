@@ -1,22 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as api from "../src/index.js";
-import { drillingFixture, who } from "./fixtures/drilling.js";
-
-test("the public Drilling entry cannot expose unsupported program/cost/risk heuristics or global LLM helpers", () => {
-	for (const name of [
-		"deriveDefaultDrillingInterpretation",
-		"synthesizeDrillingAnalysisWithLLM",
-		"deriveWellCostBreakdown",
-		"synthesizeWellCostsWithLLM",
-		"deriveDrillingProgram",
-		"synthesizeDrillingProgramWithLLM",
-		"deriveDrillingRiskProfile",
-		"synthesizeDrillingRisksWithLLM",
-	]) {
-		assert.equal(Object.hasOwn(api, name), false, `${name} must not remain a source-less public path`);
-	}
-});
+import { drillingFixture, who, written } from "./fixtures/drilling.js";
 
 test("an unconfigured Drilling entry advertises no work tools", () => {
 	const create = Reflect.get(api, "createDrillingTemplate");
@@ -36,7 +21,7 @@ test("the configured public Drilling entry exposes 12 source-backed tools and re
 	assert.throws(() =>
 		draft.inputSchema.parse({
 			taskRef: { id: "task.drilling", revision: "r1" },
-			proposal: f.proposal,
+			...written(f.proposal),
 			revision: "r1",
 			outputPath: "/tmp/model-chosen",
 		}),

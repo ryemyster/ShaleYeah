@@ -31,6 +31,7 @@ def supplied(name="control_base"):
     runtime = {
         "scope": fixture["work"]["scope"],
         "taskRevision": fixture["work"]["taskRevision"],
+        "sourceArtifacts": fixture["sourceArtifacts"],
         "observations": {
             **{
                 "infrastructure_" + key: copy.deepcopy(fixture[key])
@@ -110,3 +111,14 @@ def test_missing_or_untyped_packets_are_nonpassing_instead_of_raising():
         function = getattr(infrastructure, name)
         assert function({}, {}, {}) is False
         assert function({"infrastructurePacket": None}, {"observations": {}}, {}) is False
+
+
+def test_no_finding_may_rest_on_a_public_record():
+    trace, runtime = supplied()
+    record = copy.deepcopy(runtime["sourceArtifacts"][0])
+    record["evidence"]["id"], record["format"] = "evidence.pipeline-segments", "csv"
+    runtime["sourceArtifacts"].append(record)
+    assert infrastructure.source_faithfulness(trace, runtime, {}), "it may stand beside them"
+    for work in (trace["workProduct"], runtime["observations"]["infrastructure_work"]):
+        work["findings"][0]["evidenceIds"].append("evidence.pipeline-segments")
+    assert not infrastructure.source_faithfulness(trace, runtime, {})

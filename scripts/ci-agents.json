@@ -8,7 +8,7 @@
   {"unit": "legal", "name": "Legal Analyst", "agent": "legal-analyst", "server": "legal", "prefix": "LEGAL", "containers": true, "endToEnd": true},
   {"unit": "market", "name": "Market Analyst", "agent": "market-analyst", "server": "market", "prefix": "MARKET", "containers": true, "endToEnd": true},
   {"unit": "title", "name": "Title Analyst", "agent": "title-analyst", "server": "title", "prefix": "TITLE", "containers": true, "endToEnd": true},
-  {"unit": "drilling", "name": "Drilling Engineer", "agent": "drilling-engineer", "server": "drilling", "prefix": "DRILLING", "containers": false, "endToEnd": false},
+  {"unit": "drilling", "name": "Drilling Engineer", "agent": "drilling-engineer", "server": "drilling", "prefix": "DRILLING", "containers": true, "endToEnd": true},
   {"unit": "development", "name": "Development Planner", "agent": "development-planner", "server": "development", "prefix": "DEVELOPMENT", "containers": false, "endToEnd": false},
   {"unit": "research", "name": "Research Analyst", "agent": "research-analyst", "server": "research", "prefix": "RESEARCH", "containers": false, "endToEnd": false},
   {"unit": "infrastructure", "name": "Infrastructure Planner", "agent": "infrastructure-planner", "server": "infrastructure", "prefix": "INFRASTRUCTURE", "containers": false, "endToEnd": false},

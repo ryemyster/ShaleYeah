@@ -17,6 +17,11 @@ NOT_CURRENT = (
     "lost: read the review status before you say what is submitted."
 )
 
+NOTHING_SUBMITTED = (
+    "Nothing has been submitted for this task under this ID. So nothing is waiting or in the way: to submit, read the "
+    "inputs, write the draft and submit it now. This says nothing about the reviewer: do not say that one is missing."
+)
+
 
 def without_text_copy(result: dict[str, Any]) -> dict[str, Any]:
     """A tool result as the model should get it. A server sends a success twice, as data and as text, and the
@@ -37,12 +42,13 @@ def _explain_waiting(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "structuredContent": {**payload, "analysis": {**receipt, "whatNow": WAITING}}}
 
 
-def _explain_mismatch(result: dict[str, Any]) -> dict[str, Any]:
+def _explain_refusal(result: dict[str, Any], code: str, meaning: str) -> dict[str, Any]:
+    """Say what a code means where a model took it for something else."""
     payload = result.get("structuredContent")
     blocker = payload.get("blocker") if type(payload) is dict else None
-    if type(blocker) is not dict or blocker.get("code") != "revision_mismatch":
+    if type(blocker) is not dict or blocker.get("code") != code:
         return result
-    return {**result, "structuredContent": {**payload, "whatNow": NOT_CURRENT}}
+    return {**result, "structuredContent": {**payload, "whatNow": meaning}}
 
 
 class RoleTools:
@@ -65,11 +71,13 @@ class RoleTools:
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
         """Submit what the server drafts now from `arguments`. The model never copies a draft."""
-        return _explain_mismatch(_explain_waiting(await self._draft_and_submit(arguments, expected_head)))
+        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head))
+        return _explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:
         arguments = {"reviewId": review_id} if review_id else {}
-        return _explain_waiting(await self._call("get_review_status", arguments))
+        status = _explain_waiting(await self._call("get_review_status", arguments))
+        return _explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
 
     async def _save(self, tool: str, review_id: str, packet_digest: str, grant_id: str) -> dict[str, Any]:
         """Ask the server to save exactly one approved packet. The server checks the grant, and not this code."""

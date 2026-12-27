@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1221: add `EvidencePacketService`, `employeeEvidenceTools`, `attachProposal`, `checkCitation` and `evidenceDraftSchema`, for a server that reads documents with sections and drafts from quoted words. Three servers had their own copies. Add `importPublishedTable`, the whole import of a published table, and `describePublicRecords`, which Title had. A selection can name the `table` of an archive that holds several.
+
 - #905: add `collectEiaSeries`, the reader of EIA's price and gas series that the Economist had. The Market Analyst uses it too.
 
 - #1197: add `draftedReview` and `DraftedReviewWorkflow`, the review of work that a server drafts itself, `draftedWork`, the frame around such work, `serveLocalHttp`, the start of a server for one enrolled employee, and `tableImportFields`. Six servers had their own copies.

@@ -2,17 +2,30 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 _MAX_REASONS = 5
+_SURPLUS = frozenset("]} \t\r\n")
 
 
 def _plain(value: Any) -> Any:
     if isinstance(value, BaseModel):
         return value.model_dump()
     return [_plain(item) for item in value] if isinstance(value, list) else value
+
+
+def _without_surplus(text: str) -> str:
+    """The same text without closing brackets after its end. A small model counts them wrong in a deep object, and
+    repeats it. Nothing else may follow the value, so that nothing that somebody wrote is dropped."""
+    try:
+        _, end = json.JSONDecoder().raw_decode(text.lstrip())
+    except (ValueError, RecursionError):
+        return text
+    stripped = text.lstrip()
+    return stripped[:end] if set(stripped[end:]) <= _SURPLUS else text
 
 
 def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
@@ -25,7 +38,7 @@ def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
     try:
         wanted = TypeAdapter(kind)
         if isinstance(value, str):
-            return wanted.validate_json(value), None
+            return wanted.validate_json(_without_surplus(value)), None
         return wanted.validate_python(_plain(value)), None
     except ValidationError as error:
         # Names of fields and what they may hold. The value itself is not repeated.

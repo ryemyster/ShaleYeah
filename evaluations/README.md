@@ -274,7 +274,7 @@ qualification cannot remove these controls. The shared strict response parser
 accepts exactly `work` and `drilling`, or an explicit JSON deferral. The installed
 verifier rechecks actual output and inspected source bindings.
 
-The 33 primary-source-backed provisional synthetic labels and independent expected
+The first 33 of 35 provisional synthetic labels and the independent expected
 arithmetic predate replacement implementation. Observed backend outputs and
 native provider traces remain separate from truth labels. See the [role evaluation
 guide](../agents/drilling-engineer/docs/EVALUATIONS.md) for sources, hashes and

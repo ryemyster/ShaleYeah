@@ -6,6 +6,12 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Drilling Engineer is a full employee (#1221, with #914 to #922, #1003, #1086 and #1123):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It says what is not known, such as the cost of a well next to the total of the quotes. **Breaking:** the private settings of `servers/drilling` have version 0.2.0, and a draft takes quoted words only.
+
+- **Published offshore wells, plans and pipelines (#915, #925, #935):** one command for each role fetches a table of BSEE, the federal agency for offshore safety, checks it and shows it beside the operator's documents. It changes no value.
+
+- **Documents with quotes are read by one shared part (#1221):** the servers of the Drilling Engineer, the Development Planner and the Infrastructure Planner had the same code three times. The evaluation of a role is also faster, because it no longer checks the same work again for each metric: about 2.4 seconds in place of 11.7 for the Development Planner's cases on one laptop.
+
 - **A new library version at npm no longer breaks the CI (#1219):** the isolation checks install every library, also the indirect ones, in exactly the version of our lock file. Before, npm chose the newest one, and a library that was published during a run made eleven jobs fail.
 
 - **CI results arrive sooner (#1210):** the end-to-end run of an agent has its own job beside the quick checks, and the independent parts of its isolation check run at the same time. The server tests no longer run in the clean source copy. The tests of an installed employee now really use the installed package: before, a file missing from it stayed unnoticed there.
