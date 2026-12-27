@@ -85,29 +85,31 @@ def tool_analyses(body):
     return results
 
 
-def proposed_packet(analyses):
-    """Authored provider proposal fixture; all citation objects must come from real quote lookup."""
-    proposal = json.loads(
+def written_proposal():
+    """What a model writes for the authored proposal: the words, and never a position or a hash."""
+    authored = json.loads(
         (Path(__file__).parents[1] / "eval/fixtures/provider-proposal.json").read_text()
     )
-    for issue in proposal["observations"]:
-        for index, expected in enumerate(issue["citations"]):
-            citation = next(
-                (
-                    item["citation"]
-                    for item in analyses
-                    if type(item.get("citation")) is dict
-                    and all(
-                        item["citation"].get(key) == expected[key]
-                        for key in ("evidenceRef", "sectionId", "quote")
-                    )
-                ),
-                None,
-            )
-            if citation is None:
-                raise ValueError("quote_lookup_required")
-            issue["citations"][index] = json.loads(json.dumps(citation))
-    return proposal
+    return {
+        "summary": authored["summary"],
+        "observations": [
+            {
+                "question_id": item["questionId"],
+                "kind": item["kind"],
+                "statement": item["statement"],
+                "quotes": [
+                    {
+                        "evidence_id": citation["evidenceRef"]["id"],
+                        "evidence_revision": citation["evidenceRef"]["revision"],
+                        "section_id": citation["sectionId"],
+                        "quote": citation["quote"],
+                    }
+                    for citation in item["citations"]
+                ],
+            }
+            for item in authored["observations"]
+        ],
+    }
 
 
 def actual_packet(analyses):
@@ -122,6 +124,20 @@ def write_output(file, value):
     descriptor = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, "w") as handle:
         json.dump(value, handle, allow_nan=False)
+
+
+def role_analyses(events):
+    """What the role's own tools returned. A loaded skill is not one of them."""
+    parts = [part for event in events if event.content for part in event.content.parts or []]
+    responses = [part.function_response for part in parts if part.function_response]
+    analyses = []
+    for tool in responses:
+        if tool.name == "load_skill":
+            continue
+        payload = tool.response.get("structuredContent", {})
+        assert not tool.response.get("isError") and payload.get("success") is True, tool.name
+        analyses.append(payload["analysis"])
+    return analyses
 
 
 async def main():
@@ -139,10 +155,6 @@ async def main():
         endpoint=endpoint,
         credential=FileBearerCredential(Path(settings["tokenFile"])),
         allow_loopback_http=True,
-        # Approved-packet resume rechecks the complete installed 46-case bundle.
-        # Keep transport above that verifier's 15 s budget, below the child 60 s.
-        request_timeout=30,
-        total_timeout=45,
     )
     events = EventEmitter(
         {
@@ -159,16 +171,14 @@ async def main():
     policy = {
         "version": "0.1.0",
         "contextPolicy": settings["contextPolicy"],
-        "budget": {"maxItems": 16, "maxBytes": 229376, "maxTokens": 32000},
+        "budget": {"maxItems": 16, "maxBytes": 131072, "maxTokens": 32000},
         "reservedTokens": 8192,
         "maxCountCalls": 64,
         "maxRecords": 100,
-        # The complete multi-option draft/review request uses 198720 bytes,
-        # above the smaller role fixture's allocation. This explicit 224 KiB
-        # context/record budget remains below the model's 256 KiB request bound.
-        # Native event records include the complete exact tool response, so the
-        # smaller record ceiling would reject it before the next request check.
-        "maxRecordBytes": 229376,
+        # Three Development sources plus the exact review packet share this bounded
+        # request. Match the explicit 128 KiB context allocation; do not inherit
+        # the smaller single-source QA fixture's record ceiling.
+        "maxRecordBytes": 131072,
         "maxSourceAgeSeconds": 86400,
         "retention": {"policy": settings["retentionPolicy"], "seconds": 3600},
         "ranking": {"id": "lexical", "version": "1"},
@@ -271,49 +281,30 @@ async def main():
         if source["evidence"]["id"] == "evidence.corpus"
     )
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
-    authored = json.loads(
-        (Path(__file__).parents[1] / "eval/fixtures/provider-proposal.json").read_text()
-    )
-    sequence = (
-        [
-            ("read_development_inputs", arguments),
-            # The canonical draft contains these fact views. Preloading each
-            # overlapping view needlessly consumes the fixed invocation budget.
-            (
-                "read_development_source",
-                {
-                    "source_id": history["artifact"]["id"],
-                    "source_revision": history["artifact"]["revision"],
-                },
-            ),
-        ]
-        + [
-            (
-                "cite_development_evidence",
-                {
-                    **arguments,
-                    "evidence_id": citation["evidenceRef"]["id"],
-                    "evidence_revision": citation["evidenceRef"]["revision"],
-                    "section_id": citation["sectionId"],
-                    "quote": citation["quote"],
-                },
-            )
-            for citation in {
-                (
-                    c["evidenceRef"]["id"],
-                    c["evidenceRef"]["revision"],
-                    c["sectionId"],
-                    c["quote"],
-                ): c
-                for observation in authored["observations"]
-                for c in observation["citations"]
-            }.values()
-        ]
-        + [
-            ("draft_development_packet", None),
-            ("prepare_development_review", None),
-        ]
-    )
+    proposal = {
+        **arguments,
+        "packet": written_proposal(),
+        "work_revision": work["artifact"]["revision"],
+    }
+    first_quote = proposal["packet"]["observations"][0]["quotes"][0]
+    sequence = [
+        # A review is prepared from a turn that loaded a procedure, as in real work (#888).
+        ("load_skill", {"skill_name": "development-review-preparation"}),
+        ("read_development_inputs", arguments),
+        (
+            "read_development_source",
+            {
+                "source_id": history["artifact"]["id"],
+                "source_revision": history["artifact"]["revision"],
+            },
+        ),
+        (
+            "read_development_evidence",
+            {**arguments, **{key: value for key, value in first_quote.items() if key != "quote"}},
+        ),
+        ("draft_development_packet", proposal),
+        ("prepare_development_review", {**proposal, "expected_head": settings.get("expectedHead")}),
+    ]
     observed_analyses = []
 
     async def respond(request):
@@ -343,26 +334,6 @@ async def main():
             )
             tool = generations < len(sequence)
             name, args = sequence[generations] if tool else (None, None)
-            if name == "draft_development_packet":
-                args = {
-                    **arguments,
-                    "proposal_json": json.dumps(proposed_packet(observed_analyses)),
-                    "work_revision": work["artifact"]["revision"],
-                }
-            elif name == "prepare_development_review":
-                candidate = actual_packet(observed_analyses)
-                candidate["evaluations"] = [
-                    {
-                        "id": "eval.development",
-                        "revision": "r1",
-                        "result": "fixture-pending",
-                        "failures": [],
-                    }
-                ]
-                args = {
-                    "candidate_json": json.dumps(candidate),
-                    "expected_head": settings.get("expectedHead"),
-                }
             generations += 1
             final = (
                 {"deferred": "Pending exact human development review"}
@@ -496,7 +467,7 @@ async def main():
             return
         phase("native-run", provider, source_calls=source_calls)
         first = await runtime.run(
-            "Read exact evidence, propose the cited Development packet and prepare human review"
+            "Read the documents, submit the packet for review and give me the work as JSON"
         )
         assert first["status"] == "ready", json.dumps(
             {
@@ -509,18 +480,7 @@ async def main():
                 .get("inputBytes"),
             }
         )
-        analyses = []
-        for event in first["events"]:
-            for part in (event.content.parts if event.content else []) or []:
-                if part.function_response:
-                    response = part.function_response.response
-                    payload = response.get("structuredContent", {})
-                    assert not response.get("isError"), "The actual tool failed"
-                    assert payload.get("success") is True, (
-                        "Actual role tool returned no successful structured result"
-                    )
-                    if payload.get("success") is True:
-                        analyses.append(payload["analysis"])
+        analyses = role_analyses(first["events"])
         actual = next(item for item in analyses if "work" in item)
         pending = next(item for item in analyses if item.get("state") == "awaiting-review")
         assert actual["work"] == work and actual["development"] == draft["development"]

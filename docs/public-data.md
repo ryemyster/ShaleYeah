@@ -158,8 +158,9 @@ of codes were empty. So the ready examples leave out both columns, and no page o
 `development` the 4 submittals of plan N-10181, and `infrastructure` the 3 segments that start in Green Canyon 782. A second
 program, written separately, kept the same rows. No professional has judged the data or its use.
 
-To use the first one, see the guide of the [Drilling server](../servers/drilling/docs/PUBLIC_DATA.md). The other two get their
-guide with the milestones of their agents (#1222, #1223).
+To use the first two, see the guide of the [Drilling](../servers/drilling/docs/PUBLIC_DATA.md) or the
+[Development server](../servers/development/docs/PUBLIC_DATA.md). The third one gets its guide with the milestone of the
+Infrastructure Planner (#1223).
 
 ## Leases and ownership
 

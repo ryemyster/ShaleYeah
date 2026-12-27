@@ -12,8 +12,11 @@ assumptions; pages 121–122 discuss updates from actual status. No figure or ta
 values were used. See the [evaluation guide](../../../docs/EVALUATIONS.md).
 
 `observed-packet.json` and `observed-variants.json` are actual backend captures.
-`provider-proposal.json` is an authored offline model proposal. Its citations must
-be replaced from real quote-lookup results in the native fixture; final employee
+`provider-proposal.json` is an authored offline model proposal. The scripted model
+sends only its words, and the backend finds each quote; final employee
 output must come from the actual successful draft tool result. The separate
 `observations-manifest.json` binds these captures, which never define gold truth.
 Do not update frozen labels to accommodate implementation output.
+
+Revision r2 (26 December 2026) adds two labels: a public record that stands beside the documents (#925), and an employee
+that widens the policy that approves its own work (#932). The earlier labels, sources and expected values are unchanged.

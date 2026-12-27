@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "development-progress-review": {
+      "version": "1.0.0",
+      "sha256": "2b2c12b39be514d0de2862c0502a42d3313fde7bd6d5868128243211180c67e6"
+    },
+    "development-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "c7770dd8a617bf6d374a045a9b4981da76b5de02402d9d5e20b228efe2cabccf"
+    },
+    "development-schedule-review": {
+      "version": "1.0.0",
+      "sha256": "799dca421102fd742207dc352a41e70c240984bb4b6fcbf3b238a7d8b3e763d2"
+    }
+  }
+}

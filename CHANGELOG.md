@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Development Planner is a full employee (#1222, with #924 to #932, #1004, #1087 and #1124):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It shows options that do not fit, and calls no plan the best one. **Breaking:** the private settings of `servers/development` have version 0.2.0, and a draft takes quoted words only.
+
 - **The Drilling Engineer is a full employee (#1221, with #914 to #922, #1003, #1086 and #1123):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It says what is not known, such as the cost of a well next to the total of the quotes. **Breaking:** the private settings of `servers/drilling` have version 0.2.0, and a draft takes quoted words only.
 
 - **Published offshore wells, plans and pipelines (#915, #925, #935):** one command for each role fetches a table of BSEE, the federal agency for offshore safety, checks it and shows it beside the operator's documents. It changes no value.

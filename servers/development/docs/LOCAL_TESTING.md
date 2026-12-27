@@ -1,8 +1,19 @@
-# Test Development locally
+# Test Development MCP
 
-Run the README's locked package checks. Tests use synthetic data and offline model responses. Full native/external/protected HTTP tests require a host that permits loopback listeners. If a host forbids binding, retain that environment failure and obtain the mandatory hosted journey before merge; do not report it as passed locally.
+From this package:
 
-The independent source/wheel/archive check is `node servers/development/scripts/check-extraction.mjs --bundle EMPTY_OWNED_DIRECTORY --report REPORT_FILE` from the repository root. It records artifact and dependency-lock hashes and executes outside the source workspace. The plain JavaScript production client uses compiled output with production dependencies.
+```sh
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
+```
+
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "development-planner-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-development-planner-1",
+      "employeeId": "development-planner"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "development",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/development-planner-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

@@ -13,6 +13,8 @@ import { exactRefSchema, sameRef, type TaskPacket, type TaskSourceOptions, TaskS
 
 const { id } = exactRefSchema.shape;
 const words = z.string().min(1).max(8192);
+/** The small values that the operator's files of every such role have. An amount is text, so that it stays exact. */
+export const evidenceValues = { id, text: words, decimal: z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/) };
 /** The three files of the operator, and up to 13 tables of public records. */
 const MAX_SOURCES = 16;
 type ExactRef = z.infer<typeof exactRefSchema>;
@@ -219,6 +221,23 @@ export abstract class EvidencePacketService<
 			})),
 			publicRecords: publicRecords.map(describePublicRecords),
 		};
+	}
+	/** Everything that the employee needs to start: the inventory, and what `shown` takes from the role's own files. */
+	protected async overview<Shown extends object>(
+		reference: unknown,
+		who: MCPPrincipal,
+		shown: (inputs: Inputs) => Shown,
+		signal?: AbortSignal,
+	) {
+		const packet = await this.load(reference, who, "read", signal);
+		const result = {
+			...this.sources.provenance(packet),
+			...shown(packet),
+			...this.inventory(packet),
+			reviewStatus: "unreviewed" as const,
+			operationalApproval: false as const,
+		};
+		return this.sources.deliver(packet, result, signal);
 	}
 	/** Named with every calculated result, because no value of a result comes from them. */
 	protected publicRecordRefs({ publicRecords }: EvidencePacket<Name, Inputs>) {

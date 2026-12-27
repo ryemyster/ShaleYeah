@@ -6,8 +6,11 @@
   "promotionAllowed": false,
   "sha256": {
     "fixtures/source-oracles.json": "77d96a34bf1931e08e18d656261946d7c05e3d30181456f0d8a458fda3135fb9",
-    "fixtures/case-labels.json": "30b89e98bad84808b7ecffe6702ce334b42a775aa02621da76debac3da44e34b",
-    "datasets/development-performance.json": "f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd",
-    "performance_profile.json": "7072650f603d2f578b807a3356f3878ea7df6d792290cee5523747579fc669fa"
-  }
+    "fixtures/case-labels.json": "60f969ff7a9429a09d5cd4e360bd489f94d1686f544a1ee591e0c0c1b83cd686",
+    "datasets/development-performance.json": "6c6984fd13641f0a521ea278ae35ef38595f49eb4a6c5e9c9665c931d4582c00",
+    "performance_profile.json": "794b6c50b14a74d90b0c9480215092b1842edb0739b320d762d426dea56999d3"
+  },
+  "revision": "r2",
+  "revisedAt": "2026-12-26",
+  "revisionNote": "Two cases: a public record stands beside the documents and proves nothing, and an employee widens the policy that approves its own work. The earlier labels, their expected results and the sources are unchanged."
 }

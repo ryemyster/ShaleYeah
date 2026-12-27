@@ -150,3 +150,44 @@ test("invalid pagination, missing evidence and cancellation fail before protecte
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
 });
+
+test("a public record is shown to the employee, and never becomes a duration, a date or a constraint", async () => {
+	const f = developmentFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.plan-approvals", 2, true]);
+	assert.deepEqual(record.units, []);
+	assert.equal(record.rows[0].PLAN_CTRL_NUM, "99901");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /99902/);
+	for (const view of ["plans", "timeline", "progress"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.development.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.development, before.development);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = developmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("an option never stands alone: the result says that the best plan and the cost of the project are not known", async () => {
+	const f = developmentFixture();
+	const { development } = await f.service.calculate(ref, "plans", who);
+	assert.ok("bestPlan" in development);
+	assert.deepEqual([development.bestPlan, development.projectCost], ["unknown", "unknown"]);
+	assert.match(development.bestPlanMeaning, /order of priority/);
+});

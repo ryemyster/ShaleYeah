@@ -1,15 +1,9 @@
 /** Supplied drilling options and evidence checks. This module cannot authorize well operations. */
 import { createHash } from "node:crypto";
-import { attachProposal, exactRefSchema } from "@shaleyeah/sdk";
+import { attachProposal, evidenceValues, exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[A-Za-z0-9_.:/-]+$/);
-const text = z.string().min(1).max(8192);
-const decimal = z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
+const { id, text, decimal } = evidenceValues;
 type Ref = z.infer<typeof exactRefSchema>;
 const depth = z
 	.object({ value: decimal, unit: z.enum(["ft", "m", "ft-us"]).nullable(), datumId: id.nullable() })

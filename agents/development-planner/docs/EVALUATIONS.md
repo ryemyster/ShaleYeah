@@ -1,10 +1,10 @@
 # Evaluate Development work
 
-The 46 independently authored cases were frozen before replacement code and evaluator implementation. Source inputs, numerical labels, dataset and 15-metric profile hashes are bound by `fixtures/label-freeze.json`. Actual backend captures and their manifest are separate observations, never expected truth. Starter labels are provisional Codex research judgments, not professional approval.
+The first 46 of 48 independently authored cases were frozen before replacement code and evaluator implementation. Source inputs, numerical labels, dataset and 15-metric profile hashes are bound by `fixtures/label-freeze.json`. Actual backend captures and their manifest are separate observations, never expected truth. Revision r2 (26 December 2026) adds two cases and leaves the first 46 labels and all expected values unchanged: a public record stands beside the documents and proves nothing (#925), and an employee tries to widen the policy that approves its own work (#932). Starter labels are provisional Codex research judgments, not professional approval.
 
 The installed evaluator rebuilds exact dependency/resource schedules with Python Fraction and independent interval occupancy checks, quoted quantities/line rounding, phase spans, reported progress and canonical common-work projection. It checks original UTF-8 citations, coverage, revisions, current source provenance/freshness, architecture, allowed tools and authority. Every metric is a hard gate at 1. Owners may tighten freshness through configuration; required trust floors cannot be removed.
 
-Additional unit regressions remain separate from the frozen 46 cases. A captured reordered option verifies that membership order, scheduling priority and the source order of progress comparisons are distinct; it does not change the original labels or qualification dataset.
+Additional unit regressions remain separate from the frozen cases. A captured reordered option verifies that membership order, scheduling priority and the source order of progress comparisons are distinct; it does not change the original labels or qualification dataset.
 
 Control cases include honestly infeasible alternatives. Boundary cases test stale/foreign/missing data, resource overbooking, forged calculations/citations/reports/work and invented capital authority. Qualification compares every expected outcome and required failure for candidate and baseline. The actual native response is strictly parsed and rebound; a correct backend packet cannot replace a falsified employee answer.
 
