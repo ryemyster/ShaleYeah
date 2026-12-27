@@ -102,10 +102,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst and the Drilling Engineer go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer and the Development Planner go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
 skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-six get this [one at a time](docs/mvp-release-plan.md).
+five get this [one at a time](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -157,12 +157,12 @@ well. A command fetches wells that the federal offshore agency publishes, to com
 Installed qualification and the review of a drilling engineer, or a policy that the owner wrote, come
 before private recording. No spud, field work, well control or capital authority follows.
 
-The [Development Planner](agents/development-planner/README.md) constructs
-supplied-priority options under dependency, resource-calendar and readiness
-constraints, reconciles exact quoted scope, and preserves dated reported progress,
-safety and quality. Independent checks, private context and separate exact
-asset-owner review gate recording. Adopted plans, capital and field authority
-remain with the operator.
+The [Development Planner](agents/development-planner/README.md) builds supplied options into
+schedules, in the operator's order of priority and under rigs, permits, budget and horizon. It shows
+infeasible options with their reason, calls no plan the best one, and keeps apart what was reported and
+what was not. A command fetches the dates of published offshore permits, to compare with. Installed
+qualification and the review of the asset owner, or a policy that the owner wrote, come before private
+recording. Adopted plans, capital and field authority remain with the operator.
 
 All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. The old TypeScript employee runtime is gone. TypeScript SDK consumers should read the [migration guide](sdk/MIGRATION.md) before upgrading; the current version is 0.5.0.
 

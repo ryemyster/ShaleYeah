@@ -429,6 +429,28 @@ Still open: a live run with a real model and a named professional's judgment
 ([#1183](https://github.com/ryemyster/ShaleYeah/issues/1183), which waits for the shared part in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192)), the maintainer's
 view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
 
+### Development Planner (milestone 16)
+
+Built on 26 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#924](https://github.com/ryemyster/ShaleYeah/issues/924) | Sources through the shared connector runtime | [Sources](../servers/development/docs/INPUTS.md#name-the-three-files) |
+| [#925](https://github.com/ryemyster/ShaleYeah/issues/925) | Published permit dates, beside the supplied permit windows | [Import](../servers/development/docs/PUBLIC_DATA.md) |
+| [#926](https://github.com/ryemyster/ShaleYeah/issues/926) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and calculates every value | [Choose your model](../agents/development-planner/README.md#choose-your-model) |
+| [#927](https://github.com/ryemyster/ShaleYeah/issues/927) | A service for chat clients and applications | [Talk to it](../agents/development-planner/README.md#talk-to-it) |
+| [#1004](https://github.com/ryemyster/ShaleYeah/issues/1004) | MCP servers that the owner attaches | [Give it more tools](../agents/development-planner/README.md#give-it-more-tools) |
+| [#928](https://github.com/ryemyster/ShaleYeah/issues/928) | Three skills, and answers in plain language | [What it knows how to do](../agents/development-planner/README.md#what-it-knows-how-to-do) |
+| [#929](https://github.com/ryemyster/ShaleYeah/issues/929) | Memory of approved packets, off by default | [Let it remember](../agents/development-planner/README.md#let-it-remember-approved-packets) |
+| [#930](https://github.com/ryemyster/ShaleYeah/issues/930) | Scorecards of real decisions | [See how it does](../agents/development-planner/README.md#see-how-it-does) |
+| [#931](https://github.com/ryemyster/ShaleYeah/issues/931) | Lessons from repeated corrections | [Let it learn](../agents/development-planner/README.md#let-it-learn-from-corrections) |
+| [#932](https://github.com/ryemyster/ShaleYeah/issues/932) | Owner's policies for private packets | [Autonomy](../servers/development/docs/AUTONOMY.md) |
+
+Still open: a live run with a real model and a named professional's judgment
+([#933](https://github.com/ryemyster/ShaleYeah/issues/933), with this [checklist](../agents/development-planner/docs/TRIAL.md)), the quality issue
+([#1184](https://github.com/ryemyster/ShaleYeah/issues/1184), which waits for the shared part in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192)), the maintainer's
+view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

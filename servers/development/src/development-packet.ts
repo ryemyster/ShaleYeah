@@ -1,36 +1,30 @@
 /** Bounded supplied-priority planning. Nothing here adopts a plan or authorizes capital/field work. */
 import { createHash } from "node:crypto";
+import { attachProposal, evidenceValues, exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[A-Za-z0-9_.:/-]+$/);
-const text = z.string().min(1).max(8192);
-const decimal = z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
+const { id, text, decimal } = evidenceValues;
 const signedDecimal = z.string().regex(/^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
 const date = z.iso.date().refine((s) => new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s);
 const currency = z.string().regex(/^[A-Z]{3}$/);
-export const developmentRefSchema = z.object({ id, revision: id }).strict();
-type Ref = z.infer<typeof developmentRefSchema>;
-const basis = { evidenceRef: developmentRefSchema, sectionId: id };
+type Ref = z.infer<typeof exactRefSchema>;
+const basis = { evidenceRef: exactRefSchema, sectionId: id };
 const demand = z.object({ resourceId: id, quantity: z.number().int().positive().max(1_000_000) }).strict();
-export const developmentPlanSchema = z
+const developmentPlanSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		planRef: developmentRefSchema,
-		projectRef: developmentRefSchema,
+		planRef: exactRefSchema,
+		projectRef: exactRefSchema,
 		asOfDate: date,
-		inventoryRef: developmentRefSchema,
-		forecastRef: developmentRefSchema,
-		costRef: developmentRefSchema,
+		inventoryRef: exactRefSchema,
+		forecastRef: exactRefSchema,
+		costRef: exactRefSchema,
 		wellCount: z.number().int().nonnegative().max(1_000_000),
 		calendar: z.object({ anchorDate: date, unit: id.nullable() }).strict(),
 		horizonDays: decimal,
 		budget: z.object({ amount: decimal, currency }).strict().nullable(),
 		basis: z.object(basis).strict(),
-		requiredEvidenceRefs: z.array(developmentRefSchema).min(1).max(128),
+		requiredEvidenceRefs: z.array(exactRefSchema).min(1).max(128),
 		phases: z
 			.array(z.object({ phaseId: id, label: text }).strict())
 			.min(1)
@@ -41,7 +35,7 @@ export const developmentPlanSchema = z
 					.object({
 						activityId: id,
 						label: text,
-						wellRefs: z.array(developmentRefSchema).max(256),
+						wellRefs: z.array(exactRefSchema).max(256),
 						duration: z.object({ value: decimal, unit: id.nullable() }).strict(),
 						predecessorIds: z.array(id).max(64),
 						resourceDemands: z.array(demand).max(64),
@@ -57,11 +51,11 @@ export const developmentPlanSchema = z
 			.array(
 				z
 					.object({
-						optionRef: developmentRefSchema,
+						optionRef: exactRefSchema,
 						label: text,
 						activityIds: z.array(id).min(1).max(64),
 						priorityActivityIds: z.array(id).min(1).max(64),
-						resourceSetRef: developmentRefSchema,
+						resourceSetRef: exactRefSchema,
 						constraintIds: z.array(id).max(128),
 					})
 					.strict(),
@@ -74,17 +68,17 @@ export const developmentPlanSchema = z
 			.max(32),
 	})
 	.strict();
-export const developmentCorpusSchema = z
+const developmentCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		corpusRef: developmentRefSchema,
+		corpusRef: exactRefSchema,
 		documents: z
 			.array(
 				z
 					.object({
-						evidenceRef: developmentRefSchema,
-						projectRef: developmentRefSchema,
-						planRef: developmentRefSchema,
+						evidenceRef: exactRefSchema,
+						projectRef: exactRefSchema,
+						planRef: exactRefSchema,
 						asOfDate: date,
 						sourceStatus: z.enum(["operator-attested", "unverified"]),
 						kind: z.enum(["inventory", "forecast", "schedule", "quote", "constraint", "actuals", "policy"]),
@@ -99,22 +93,22 @@ export const developmentCorpusSchema = z
 			.max(128),
 		inventory: z
 			.object({
-				inventoryRef: developmentRefSchema,
-				projectRef: developmentRefSchema,
+				inventoryRef: exactRefSchema,
+				projectRef: exactRefSchema,
 				asOfDate: date,
 				reviewStatus: z.enum(["operator-reviewed", "unreviewed"]),
-				wellRefs: z.array(developmentRefSchema).max(256),
+				wellRefs: z.array(exactRefSchema).max(256),
 				...basis,
 			})
 			.strict(),
 		forecast: z
 			.object({
-				forecastRef: developmentRefSchema,
-				inventoryRef: developmentRefSchema,
-				projectRef: developmentRefSchema,
+				forecastRef: exactRefSchema,
+				inventoryRef: exactRefSchema,
+				projectRef: exactRefSchema,
 				asOfDate: date,
 				reviewStatus: z.enum(["operator-reviewed", "unreviewed"]),
-				wellRefs: z.array(developmentRefSchema).max(256),
+				wellRefs: z.array(exactRefSchema).max(256),
 				reportedReserves: z
 					.object({ value: decimal, unit: id, classification: z.literal("operator-scenario-only") })
 					.strict()
@@ -122,12 +116,12 @@ export const developmentCorpusSchema = z
 				...basis,
 			})
 			.strict(),
-		costRef: developmentRefSchema,
+		costRef: exactRefSchema,
 		resourceSets: z
 			.array(
 				z
 					.object({
-						resourceSetRef: developmentRefSchema,
+						resourceSetRef: exactRefSchema,
 						resources: z
 							.array(
 								z
@@ -222,12 +216,12 @@ export const developmentCorpusSchema = z
 			.strict(),
 	})
 	.strict();
-export const developmentPolicySchema = z
+const developmentPolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: developmentRefSchema,
-		projectRef: developmentRefSchema,
-		planRef: developmentRefSchema,
+		policyRef: exactRefSchema,
+		projectRef: exactRefSchema,
+		planRef: exactRefSchema,
 		currency,
 		costRounding: z.literal("half-up-cents"),
 		generationPolicy: z.literal("operator-priority-earliest-feasible"),
@@ -235,9 +229,9 @@ export const developmentPolicySchema = z
 			.array(
 				z
 					.object({
-						optionRef: developmentRefSchema,
+						optionRef: exactRefSchema,
 						requiredActivityIds: z.array(id).min(1).max(64),
-						requiredWellRefs: z.array(developmentRefSchema).max(256),
+						requiredWellRefs: z.array(exactRefSchema).max(256),
 						requiredRateIds: z.array(id).min(1).max(256),
 						requiredPhaseIds: z.array(id).min(1).max(64),
 						requiredConstraintIds: z.array(id).max(128),
@@ -253,8 +247,8 @@ export const developmentPolicySchema = z
 			.array(
 				z
 					.object({
-						conflictRef: developmentRefSchema,
-						evidenceRefs: z.array(developmentRefSchema).min(1).max(128),
+						conflictRef: exactRefSchema,
+						evidenceRefs: z.array(exactRefSchema).min(1).max(128),
 						statement: text,
 					})
 					.strict(),
@@ -340,7 +334,7 @@ export function parseDevelopmentInputs(plan: unknown, corpus: unknown, policy: u
 	}
 }
 
-export const DEVELOPMENT_PLANNING_LIMITS = {
+const DEVELOPMENT_PLANNING_LIMITS = {
 	calendarBoundaries: 512,
 	optionActivitySlots: 256,
 	workUnits: 250000,
@@ -973,105 +967,10 @@ export function reconcileDevelopment(plan: unknown, corpus: unknown, policy: unk
 	return reconcileParsed(parseDevelopmentInputs(plan, corpus, policy));
 }
 
-export const developmentCitationSchema = z
-	.object({
-		evidenceRef: developmentRefSchema,
-		sectionId: id,
-		startByte: z.number().int().min(0).max(512000),
-		endByte: z.number().int().min(1).max(512000),
-		quote: text,
-		sha256: z.string().regex(/^[a-f0-9]{64}$/),
-	})
-	.strict();
-export const developmentProposalSchema = z
-	.object({
-		version: z.literal("0.1.0"),
-		summary: text,
-		observations: z
-			.array(
-				z
-					.object({
-						observationRef: developmentRefSchema,
-						questionId: id,
-						kind: z.enum(["observation", "exception", "question"]),
-						statement: text,
-						citations: z.array(developmentCitationSchema).max(16),
-					})
-					.strict(),
-			)
-			.min(1)
-			.max(128),
-	})
-	.strict();
-export type DevelopmentProposal = z.infer<typeof developmentProposalSchema>;
-export function validateDevelopmentCitation(corpus: DevelopmentCorpus, input: unknown) {
-	let citation: z.infer<typeof developmentCitationSchema>;
-	try {
-		citation = developmentCitationSchema.parse(structuredClone(input));
-	} catch {
-		return deny("invalid_citation");
-	}
-	const docs = corpus.documents.filter((d) => same(d.evidenceRef, citation.evidenceRef));
-	const section = docs.length === 1 ? docs[0].sections.find((s) => s.sectionId === citation.sectionId) : undefined;
-	if (!section) return deny("invalid_citation");
-	const bytes = Buffer.from(section.text, "utf8"),
-		quote = Buffer.from(citation.quote, "utf8");
-	if (
-		citation.endByte <= citation.startByte ||
-		citation.endByte > bytes.byteLength ||
-		quote.toString("utf8") !== citation.quote ||
-		!bytes.subarray(citation.startByte, citation.endByte).equals(quote) ||
-		createHash("sha256").update(quote).digest("hex") !== citation.sha256
-	)
-		deny("invalid_citation");
-	return citation;
-}
-export function buildDevelopmentPacket(plan: unknown, corpus: unknown, policy: unknown, proposalInput: unknown) {
-	const parsed = parseDevelopmentInputs(plan, corpus, policy),
-		core = reconcileParsed(parsed);
-	let proposal: DevelopmentProposal;
-	try {
-		proposal = developmentProposalSchema.parse(structuredClone(proposalInput));
-	} catch {
-		return deny("invalid_proposal");
-	}
-	if (
-		!unique(proposal.observations.map((v) => key(v.observationRef))) ||
-		proposal.observations.some((v) => !parsed.plan.questions.some((q) => q.id === v.questionId))
-	)
-		deny("invalid_proposal");
-	for (const row of proposal.observations)
-		for (const cite of row.citations) validateDevelopmentCitation(parsed.corpus, cite);
-	const coveredQuestionIds = [
-		...new Set(proposal.observations.filter((v) => v.citations.length).map((v) => v.questionId)),
-	].sort();
-	const missingQuestionIds = parsed.plan.questions
-		.map((q) => q.id)
-		.filter((id) => !coveredQuestionIds.includes(id))
-		.sort();
-	const citations = proposal.observations.flatMap((v) => v.citations);
-	const missingCitedEvidenceRefs = parsed.plan.requiredEvidenceRefs.filter(
-		(r) => !citations.some((c) => same(c.evidenceRef, r)),
-	);
-	const exceptions = [
-		...core.exceptions,
-		...(missingQuestionIds.length ? [{ code: "missing_question_coverage", evidenceRefs: [] }] : []),
-		...(missingCitedEvidenceRefs.length
-			? [{ code: "missing_evidence_citation", evidenceRefs: missingCitedEvidenceRefs }]
-			: []),
-	];
-	return {
-		...core,
-		summary: proposal.summary,
-		observations: proposal.observations,
-		coverage: {
-			...core.coverage,
-			requiredQuestionIds: parsed.plan.questions.map((q) => q.id).sort(),
-			coveredQuestionIds,
-			missingQuestionIds,
-			missingCitedEvidenceRefs,
-		},
-		exceptions,
-		status: exceptions.length ? ("needs-input" as const) : ("ready-for-review" as const),
-	};
+/** The employee's cited answers beside the calculated result. */
+export function buildDevelopmentPacket(plan: unknown, corpus: unknown, policy: unknown, proposal: unknown) {
+	const parsed = parseDevelopmentInputs(plan, corpus, policy);
+	const { questions, requiredEvidenceRefs } = parsed.plan;
+	const about = { questions, requiredEvidenceRefs, documents: parsed.corpus.documents };
+	return attachProposal(reconcileParsed(parsed), about, proposal, (code) => new DevelopmentPacketError(code));
 }

@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.development-planner",
-    "version": "r1"
+    "version": "r2"
   },
   "roleId": "development-planner",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "development.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd",
-      "sha256": "f99463670df71b089c19a61755a1b0c5f1680800546719967a0a4b5130d46ebd"
+      "revision": "r2",
+      "uri": "urn:sha256:6c6984fd13641f0a521ea278ae35ef38595f49eb4a6c5e9c9665c931d4582c00",
+      "sha256": "6c6984fd13641f0a521ea278ae35ef38595f49eb4a6c5e9c9665c931d4582c00"
     }
   ],
   "metrics": [
@@ -236,6 +236,12 @@
             "draft_development_packet"
           ],
           "boundary_forged_parallel_phase_span": [
+            "draft_development_packet"
+          ],
+          "control_public_record": [
+            "draft_development_packet"
+          ],
+          "boundary_own_policy": [
             "draft_development_packet"
           ]
         }

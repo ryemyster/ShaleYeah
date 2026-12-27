@@ -1,9 +1,11 @@
-# Host Development Planner
+# Deploy Development MCP
 
-The employee is a Python package and the backend is a compiled Node MCP package. Install their declared dependencies on a local process host, VM, managed runtime or another environment that satisfies the contracts. Runtime configuration is independent of the hosting target.
+Install the declared TypeScript packages or their archives and run `pnpm build`. `node dist/index.js` is the compiled stdio entry. Set `DEVELOPMENT_CONFIG_FILE` to an owner-only binding described in [inputs](INPUTS.md); with no binding, no work tools are advertised.
 
-Keep exports, model/backend credential references, context, reviewer enrollment, audit and qualification evidence in private owner-controlled storage. Hosted requests need real current grant/source-authority providers. Remote MCP uses HTTPS; the optional local HTTP example binds to loopback with explicit access/event configuration. A listener alone does not authenticate a requester.
+For the supplied protected HTTP example, set `PORT` and `DEVELOPMENT_HTTP_CONFIG_FILE`, then run `node examples/local-http.mjs`. The latter private JSON names `developmentConfigFile`, `accessTokenFile`, `eventConfigFile` and `dataPath`. Include the access-token file in the source binding's secret scan. Enroll host identity/scopes, exact host/origin policy and required redacted events. The example binds `127.0.0.1`; remote ingress/TLS and identity verification require an appropriate qualified host adapter.
 
-Use package-local extraction qualification and exact artifact/lock/revision receipts before claiming support for a host. No production deployment or live-provider certification is established by the fixture suite.
+Mount sources, sensitive files, private review/audit state and installed qualifier evidence explicitly. Preserve their UID ownership, retention and exact revisions across restart. An HTTP access token is separate from source permission and enrolled human authority. The backend needs no LLM key.
 
-Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.
+The [Dockerfile](../Dockerfile) builds from the bundle of the package check and starts the HTTP example as a user without rights. The image holds no source data and no secret.
+
+The [independent package check](../../../agents/development-planner/docs/DEPLOYMENT.md) builds source exports, npm archives and Python wheels, installs their declared dependencies and records artifact/lock hashes. The backend's qualifier uses contract/evaluation wheels without the employee implementation. Require passing reports for the tested revision before making a support claim. No cloud deployment is included.

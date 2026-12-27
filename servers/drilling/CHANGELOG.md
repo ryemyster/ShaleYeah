@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1222: the shapes of an ID, a text and an amount, and the common part of `read_drilling_inputs`, come from the SDK. No behavior changes.
+
 - #1086: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
 
 - #918: each result says what its values do not show, such as `wellCost`: unknown, beside the total of the quoted lines. A rehearsal with a small model had taken one for the other.

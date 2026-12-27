@@ -49,20 +49,8 @@ export class DrillingPacketService extends EvidencePacketService<SourceName, Inp
 			refuse: (code, where) => new DrillingServiceError(code, where),
 		});
 	}
-	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const packet = await this.load(reference, who, "read", signal);
-		return this.sources.deliver(
-			packet,
-			{
-				...this.sources.provenance(packet),
-				design: packet.design,
-				policy: packet.policy,
-				...this.inventory(packet),
-				reviewStatus: "unreviewed" as const,
-				operationalApproval: false as const,
-			},
-			signal,
-		);
+	inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		return this.overview(reference, who, ({ design, policy }) => ({ design, policy }), signal);
 	}
 	async calculate(reference: unknown, view: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const selected = z.enum(["program", "costs", "risks"]).parse(view),

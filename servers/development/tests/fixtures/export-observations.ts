@@ -6,6 +6,7 @@ import { developmentFixture, now, ref, who } from "./development.js";
 const labels = JSON.parse(fs.readFileSync(new URL("./case-labels.json", import.meta.url), "utf8"));
 async function capture(label: { id: string; changes: { path: (string | number)[]; value: unknown }[] }) {
 	const f = developmentFixture();
+	if (label.id === "control_public_record") f.addPublicRecord();
 	const inputs = { plan: f.plan, corpus: f.corpus, policy: f.calculationPolicy };
 	for (const change of label.changes) {
 		let target: Record<string | number, unknown> = inputs;

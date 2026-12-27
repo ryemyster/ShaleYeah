@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { attachProposal, checkCitation, evidenceDraftSchema } from "../src/evidence-packet.js";
+import { attachProposal, checkCitation, evidenceDraftSchema, evidenceValues } from "../src/evidence-packet.js";
 
 const refuse = (code: string) => Object.assign(new Error(code), { code });
 const evidenceRef = { id: "document.one", revision: "r1" };
@@ -80,4 +80,12 @@ test("the employee writes words, and never a position, a hash or a value", () =>
 	const draft = (citation: object) => ({ summary: "Depth", observations: [{ ...written, citations: [citation] }] });
 	assert.ok(evidenceDraftSchema.safeParse(draft({ evidenceRef, ...rest })).success);
 	assert.ok(!evidenceDraftSchema.safeParse(draft({ evidenceRef, ...rest, sha256 })).success);
+});
+
+test("an amount in an operator's file is plain decimal text, so that nothing is rounded or read as another number", () => {
+	const fits = (value: unknown) => evidenceValues.decimal.safeParse(value).success;
+	assert.ok(["0", "450000", "12.5", "0.000001"].every(fits));
+	assert.ok(
+		[450000, "-1", "+1", "1e3", "012", "1,000", "1.", ".5", "0.0000001", "1234567890123", ""].every((v) => !fits(v)),
+	);
 });

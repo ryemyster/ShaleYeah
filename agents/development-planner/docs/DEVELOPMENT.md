@@ -1,7 +1,7 @@
 # Develop Development Planner
 
-Use this package's locked Python environment. Change backend source/planning behavior in `servers/development`; keep agent reasoning, role mappings, context callbacks and actual-response grading here. Tests should exercise the behavior and its authority boundaries before replacement implementation.
+Follow the repository's [delivery contract](../../../docs/sdlc.md) from an open issue and a branch based on develop. Write failing behavior/evaluation controls before implementation, keep one role's output scoped, update affected docs/changelogs and delete displaced paths before review.
 
-Run the README lint, coverage and fixture commands. The backend's `scripts/check-extraction.mjs` builds source copies, production npm archives and Python wheels, installs declared dependencies and repeats the client/native/review/qualification checks outside the workspace. Preserve frozen research labels; add separate regression cases when a new defect is found.
+Keep role instructions, typed arguments, source fixtures and human decisions here. Reuse installed model, MCP, context, event, evaluation and review helpers. Protocol handling and a second reasoning/review state machine do not belong in this package. Tests must exercise actual output and authority failures, not merely inspect source text.
 
-Keep provider keys, backend credentials, source contents, human grants and private context out of public logs and version control. Record exact tested/artifact/lock hashes when reporting qualification. Follow the repository's sequential issue-to-develop delivery flow.
+Freeze independent expected behavior before changing the implementation or grader. Preserve source citations, authorship, hashes, previous labels/results and provisional status when a reviewed revision is necessary. Actual captured backend output is a test observation, never replacement expected truth. Run the package, backend, shared evaluation and CI-policy checks affected by a change. See [evaluation](EVALUATIONS.md).

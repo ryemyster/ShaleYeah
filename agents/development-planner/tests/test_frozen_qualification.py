@@ -12,7 +12,9 @@ ROOT = Path(__file__).parent / "eval"
 
 
 def runner():
-    spec = importlib.util.spec_from_file_location("development_fixture", ROOT / "run_fixture_evals.py")
+    spec = importlib.util.spec_from_file_location(
+        "development_fixture", ROOT / "run_fixture_evals.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -21,7 +23,7 @@ def runner():
 def test_every_frozen_development_case_is_required_and_remains_provisional():
     decision, bundle, policy = asyncio.run(runner().frozen_run())
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 46
+    assert len(decision["cases"]) == 48
     assert decision["promotionAllowed"] is decision["professionalAcceptance"] is False
     assert {case["status"] for case in decision["cases"]} == {"passed", "blocked"}
     assert bundle["profile"]["roleId"] == policy["roleId"] == "development-planner"
@@ -59,7 +61,12 @@ def test_actual_returned_native_packet_cannot_be_replaced_by_correct_backend_wor
                         {
                             "content": {
                                 "parts": [
-                                    {"function_call": {"name": "draft_development_packet", "args": {}}}
+                                    {
+                                        "function_call": {
+                                            "name": "draft_development_packet",
+                                            "args": {},
+                                        }
+                                    }
                                 ]
                             }
                         }

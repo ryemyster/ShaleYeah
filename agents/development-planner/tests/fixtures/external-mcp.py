@@ -19,11 +19,17 @@ server = MCPServer("independent-development-fixture")
 
 @server.tool(structured_output=True)
 def draft_development_packet(
-    taskRef: dict[str, Any], proposal: dict[str, Any], revision: str, ctx: Context
+    taskRef: dict[str, Any],
+    summary: str,
+    observations: list[dict[str, Any]],
+    revision: str,
+    ctx: Context,
 ) -> dict[str, Any]:
     assert ctx.headers.get("authorization") == "Bearer " + token
     assert taskRef == {"id": "task.development", "revision": "r1"}
-    assert proposal == settings["proposal"] and revision == "r1"
+    assert {"summary": summary, "observations": observations} == settings[
+        "written"
+    ] and revision == "r1"
     return {
         "success": True,
         "analysis": {

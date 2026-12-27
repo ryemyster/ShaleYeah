@@ -1,11 +1,7 @@
-# Development analysis and review
+# How the Development Planner works
 
-Start with the exact authorized task and three exports: plan, corpus and policy. The inventory and upstream forecast/cost revisions must agree. Missing required facts produce explicit exceptions.
+The operator supplies the plan, the documents and the policy. The employee finds out what the task permits, loads the procedure that the question needs, asks Development for schedules, the timeline or reported progress, reads the sections that it wants to quote, and writes its own observations and questions.
 
-`create_development_plan` constructs alternatives by placing the next dependency-ready activity in the earliest feasible slot under the supplied priority. It counts prior reservations and concurrent resource demand, respects readiness windows and the horizon, and retains known infeasible alternatives. This bounded method does not prove a global optimum. `estimate_project_timeline` returns the dependency-only lower bound, constrained activity dates, phases and milestones. A parallel phase span is elapsed time, rather than the sum of activity durations.
+Development finds every quote, calculates starts, finishes and costs, and lists what is missing or conflicts. It returns an unreviewed packet. See [how Development works](../../../servers/development/docs/HOW_IT_WORKS.md).
 
-Quoted activity/resource/fixed/project-day quantities use exact rational arithmetic. Each line rounds half-up to cents, then rounded lines sum. The total covers only the required supplied quote scope. `monitor_development_progress` preserves dated reported activity values and safety/quality reports. Date differences and completed-activity quoted-cost differences are calculated only where the necessary facts exist. Overall project completion, full actual project cost, time-phased budget variance and compliance are not inferred.
-
-The employee reads original evidence on demand, selects literal quotes through `cite_development_evidence`, and proposes its own observations/questions. `draft_development_packet` validates UTF-8 spans, hashes and required coverage, returning exactly `work` and `development` for the final answer. A human inspects that same source/work/context revision. Changed sources, enrollment, policy or qualification invalidate an earlier approval.
-
-Private recording documents reviewed analysis. The asset owner retains adopted FDP, FID/sanction, AFE/funding, vendor commitments, drilling/facility execution and regulatory authority. Technical fixtures do not establish professional acceptance.
+The employee keeps permitted sources and work of this task, and asks the asset owner to inspect the exact revision. The owner may let a policy approve routine packets. A packet that asks the asset owner something always waits for a person. Installed qualification comes before approval. The shared supervisor then records the private packet once. A withdrawn source or a changed revision stops the work. Private recording adopts no development plan, and grants no sanction, AFE or funding, vendor commitment, field work, filing, safety certification or professional acceptance.
