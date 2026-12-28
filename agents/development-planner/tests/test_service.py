@@ -43,7 +43,11 @@ def service(settings, model):
 async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
     rehearsal = Rehearsal(tmp_path, assignment())
     model = ScriptedModel(
-        provider, ["It ends on day 7.", "Because the operator gave that order of priority."]
+        provider,
+        [
+            "It ends once the last activity does.",
+            "Because the operator gave that order of priority.",
+        ],
     )
     running = service(rehearsal.save(), model)
     try:
@@ -53,7 +57,10 @@ async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
             turn = await rehearsal.ask(running, text)
             assert (turn["status"], turn["reply"]) == ("completed", reply), turn
         latest = json.dumps(model.requests[-1])
-        assert "When does the first option end?" in latest and "It ends on day 7." in latest
+        assert (
+            "When does the first option end?" in latest
+            and "It ends once the last activity does." in latest
+        )
     finally:
         await running.close()
 

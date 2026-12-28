@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1192: a corrected submission no longer ends the conversation. An answer about a first draft depended on that draft, so every later question was `blocked` once a new one replaced it. It rests on the evidence of the draft now, and is still gone with that evidence. A `work_revision` that other work already has is `revision_in_use`, and the model is told to take a new one. The rehearsal of the Risk Analyst found both.
+
+- #1192: the service checks each answer before a person reads it, and marks what no tool returned. `answerCheck` in `service.json` can hold such an answer back or switch the check off. A turn has the findings in `answerCheck`. The live steps show the answer only once it is checked. `EmployeeRole.answer_rules` names what a role may never claim.
+
+- #1192: add `python -m shaleyeah_employee.rehearse`, which asks a role's questions through its real service, several times, and records and grades the answers.
+
 - #1229: tests in which a model obeys an instruction in the result of an attached tool, or in an earlier turn. Nothing is saved. No behavior changes.
 
 - #1227: a follow-up question goes to the model with a note to look the facts up again, because earlier turns are kept without their tool calls. In 18 recorded follow-ups a small model called a tool in 15, and in 4 without the note. The person's own words stay as they are in the conversation and its records.

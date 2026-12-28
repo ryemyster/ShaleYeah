@@ -19,6 +19,7 @@ from google.adk.sessions.base_session_service import GetSessionConfig, ListSessi
 from google.genai import types
 from shaleyeah_mcp import MCPClientError
 
+from .answer_guard import check_turn, shown
 from .context import LESSON, SKILL_PREFIX, ContextError, _guard, canonical, private_file
 from .events import EmployeeEvents, skill_references
 from .models import (
@@ -63,6 +64,11 @@ def _progress(event):
 def _answer(event):
     parts = event.content.parts if event.content and event.content.role == "model" else None
     return "".join(part.text for part in parts or [] if part.text and not part.thought)
+
+
+def last_answer(events):
+    """The words that end a turn, or nothing."""
+    return next(filter(None, map(_answer, reversed(events))), None)
 
 
 def _needs_review(events):
@@ -207,8 +213,22 @@ class ScopedSessions(DatabaseSessionService):
         )
 
 
+def _held(on_progress):
+    """The steps of a turn without the model's words. A person must not read an answer before it was checked."""
+
+    async def publish(step):
+        if step["type"] != "message":
+            await on_progress(step)
+
+    return publish
+
+
 class EmployeeRuntime:
     """Owns a catalog and one native session; no new reasoning/orchestration loop."""
+
+    answer_check = "mark"
+    """What a person sees of an unsupported answer. See `answer_guard.MODES`. The host may change it."""
+    answer_rules = None
 
     @classmethod
     async def open(
@@ -394,6 +414,7 @@ class EmployeeRuntime:
             for body in packet["records"].values()
             if (row := self.catalog._record_metadata(body)) is not None
         ]
+        current, _ = self.catalog.lasting(current)
         callback_context.state["contextArtifactRefs"] = sorted(
             {(ref["id"], ref["revision"]): ref for ref in [*previous, *current]}.values(),
             key=lambda ref: (ref["id"], ref["revision"]),
@@ -430,21 +451,26 @@ class EmployeeRuntime:
         caller never has to interpret vendor or tool errors. Cancelling the task stops the turn.
         """
         reply = {"status": "failed", "code": None, "reply": None, "turnRef": None}
+        checks = self.answer_check != "off"
         try:
-            result = await self._turn(text, on_progress)
+            result = await self._turn(text, _held(on_progress) if checks and on_progress else on_progress)
             blockers = (result["context"] or {}).get("blockers", [])
             if result["status"] != "ready":
                 code = result.get("code") or next((item["code"] for item in blockers), "blocked")
                 return {**reply, "status": "blocked", "code": code}
             if _needs_review(result["events"]):
                 return {**reply, "status": "review-required", "code": "approval_required"}
-            answer = next(filter(None, map(_answer, reversed(result["events"]))), None)
+            answer = last_answer(result["events"])
             if answer is None:
                 return {**reply, "code": "empty_answer"}
+            check = check_turn(text, result, answer, self.answer_rules) if checks else None
+            if checks and on_progress:
+                await on_progress({"type": "message", "text": shown(answer, check, self.answer_check)})
             kept = await self.catalog.put_turn(
                 subject_id=subject_id,
                 message=text,
                 reply=answer,
+                check=check,
                 # An answer rests on evidence. Advice may change without hiding earlier answers.
                 references=[
                     body["artifact"]
@@ -452,7 +478,8 @@ class EmployeeRuntime:
                     if body["kind"] != LESSON
                 ],
             )
-            return {"status": "completed", "code": None, "reply": answer, "turnRef": kept}
+            said = shown(answer, check, self.answer_check)
+            return {"status": "completed", "code": None, "reply": said, "turnRef": kept}
         except (ContextError, ModelProviderError, MCPClientError) as error:
             return {**reply, "code": error.code}
 

@@ -4,14 +4,27 @@ from pathlib import Path
 
 import pytest
 from google.adk.agents import Agent
+from shaleyeah_employee.rehearse import load_questions
 from shaleyeah_evaluations import (
     EvaluationContext,
     EvaluationError,
     TrustedEvalPolicy,
     load_profile,
 )
+from shaleyeah_evaluations.answers import load_rules
+
+from app.agent import RISK_ANALYST, root_agent
 
 ROOT = Path(__file__).parent / "eval"
+
+
+def test_the_questions_of_a_rehearsal_and_the_forbidden_claims_fit_the_role():
+    offered = {getattr(tool, "name", getattr(tool, "__name__", "")) for tool in root_agent.tools}
+    questions = load_questions(ROOT / "questions.json")
+    needed = [item.get("requires", {}).get("calls", []) for item in questions]
+    assert {tool for calls in needed for tools in calls for tool in tools} <= offered
+    assert any(item.get("keptApart") for item in questions)
+    assert load_rules(RISK_ANALYST.answer_rules).never
 
 
 def configured(value=None):

@@ -20,6 +20,7 @@ from typing import Any, Protocol
 from shaleyeah_evaluations import EvaluationError
 from shaleyeah_evaluations.production import validate_record
 
+from ..answer_guard import shown
 from ..audit import open_log
 from ..context import ContextCatalog, ContextError
 from ..native import EmployeeRuntime
@@ -84,6 +85,16 @@ class _Running:
         async with self.changed:
             await self.changed.wait_for(lambda: len(self.steps) > after or self.done)
             return self.steps[after:]
+
+
+def _answer(kept: dict[str, Any], mode: str) -> dict[str, Any]:
+    """The stored answer as a person sees it, with what its check found for a client that shows it in its own way."""
+    check = kept.get("check") if mode != "off" else None
+    findings = [{name: item[name] for name in ("rule", "words")} for item in check["findings"]] if check else []
+    return {
+        "reply": shown(kept["reply"], check, mode),
+        "answerCheck": {"status": check["status"], "findings": findings} if check else None,
+    }
 
 
 class EmployeeService:
@@ -292,6 +303,7 @@ class EmployeeService:
             )
             self._keep_run(turn, result["observed"])
             ended = await self._view(turn)
+            await self._record_check(ended, caller, task_id)
         except sqlite3.Error:
             logger.error("The end of a turn could not be recorded")
         self._active.pop(task_id, None)
@@ -302,6 +314,16 @@ class EmployeeService:
                 taskId=task_id, turnId=running.turn_id, code=ended["code"],
             )
         await running.publish({"type": "done", "turn": ended})
+
+    async def _record_check(self, turn: dict[str, Any], caller: Caller, task_id: str) -> None:
+        """The audit says that the check found something, by the names of its rules and without the words."""
+        check = turn["answerCheck"]
+        if check and check["status"] != "supported":
+            rules = sorted({item["rule"] for item in check["findings"]})
+            with contextlib.suppress(ServiceError):
+                await self._record(
+                    check["status"], "answer-check", caller, taskId=task_id, turnId=turn["turnId"], rules=rules
+                )
 
     def _keep_run(self, turn: dict[str, Any], observed: dict[str, Any] | None) -> None:
         """Record which model and skills a turn used, so that reviewed work can be scored by
@@ -322,12 +344,13 @@ class EmployeeService:
         """A turn as the caller may see it now. The answer is read back from the context
         catalog, so it is gone when the right to its evidence is gone."""
         view = {name: turn[name] for name in ("turnId", "status", "code", "startedAt", "endedAt")}
-        view.update(taskId=turn["taskId"], reply=None)
+        view.update(taskId=turn["taskId"], reply=None, answerCheck=None)
         if turn["turnRef"]:
             try:
                 catalog = await self.host.catalog(turn["taskId"])
                 try:
-                    view["reply"] = (await catalog.read_turn(turn["turnRef"]))["reply"]
+                    kept = await catalog.read_turn(turn["turnRef"])
+                    view.update(_answer(kept, getattr(self.host, "answer_check", "mark")))
                 finally:
                     await catalog.close()
             except (ContextError, ServiceError) as error:

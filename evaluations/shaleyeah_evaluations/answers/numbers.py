@@ -54,6 +54,8 @@ _ABOUT = re.compile(
 _CLOSE = Fraction(2, 100)
 """How far a rounded value may lie from the returned one, so that 3 does not stand for 3.4."""
 _MOST_COUNTED = 50
+_NUMBERED = re.compile(r"[a-zA-Z]{1,3}(\d{1,2})")
+"""The name of a value that is a number itself, such as `p90`."""
 _LONGEST = 40
 """Longer runs of digits are no amounts, and would take long to compare."""
 
@@ -122,6 +124,8 @@ class _Known:
         self.days: set[date] = set()
         for fact in (exchange.question, *exchange.facts):
             self._add(fact)
+        # What P90 means may be explained: 90% of the outcomes lie at or below it.
+        self.values.update(Fraction(match[1]) for name in exchange.names if (match := _NUMBERED.fullmatch(name)))
         self.years = {day.year for day in self.days}
         self.counts = {length for length in exchange.lengths if 0 < length <= _MOST_COUNTED}
 
