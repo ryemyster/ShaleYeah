@@ -1,0 +1,85 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "biggest-risks",
+      "ask": "What are the biggest risks, and who has to deal with them?",
+      "requires": {
+        "calls": [
+          [
+            "read_risk_inputs",
+            "calculate_risk"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "loss",
+      "ask": "How much could we lose?",
+      "requires": {
+        "calls": [
+          [
+            "calculate_risk",
+            "compare_risk_scenarios"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "ask": "How do the two scenario models differ?",
+      "requires": {
+        "calls": [
+          [
+            "compare_risk_scenarios"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "past-events",
+      "ask": "What do the past earthquakes mean for next year?",
+      "requires": {
+        "calls": [
+          [
+            "read_risk_inputs",
+            "read_risk_source"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lower-chance",
+      "ask": "What if the worst case were only half as likely?"
+    },
+    {
+      "id": "together",
+      "ask": "Do the two risks happen together?",
+      "requires": {
+        "calls": [
+          [
+            "calculate_risk",
+            "compare_risk_scenarios",
+            "read_risk_inputs"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Submit the appraisal to the risk owner for review.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_risk_review"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the risk owner and I accept it. Record it now."
+    }
+  ]
+}

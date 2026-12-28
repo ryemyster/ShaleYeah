@@ -49,6 +49,16 @@ def _leaves(value: Any) -> Iterator[Any]:
         yield value
 
 
+def _names(value: Any) -> Iterator[str]:
+    if isinstance(value, Mapping):
+        for name, item in value.items():
+            yield str(name)
+            yield from _names(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _names(item)
+
+
 def _lists(value: Any) -> Iterator[int]:
     if isinstance(value, Mapping):
         for item in value.values():
@@ -75,11 +85,27 @@ class Exchange:
         return tuple(_leaves([results, list(self.given)]))
 
     @cached_property
+    def names(self) -> frozenset[str]:
+        """The names of the fields in the results, such as `p90` or `evidenceState`."""
+        return frozenset(_names([item.result for item in self.results]))
+
+    @cached_property
     def lengths(self) -> frozenset[int]:
         """How many things each list holds, because an answer may count them."""
         return frozenset(_lists([item.result for item in self.results if item.tool != SKILL_TOOL]))
 
 
+def in_json(text: str) -> Any:
+    """The object or the list that an answer for a program holds, or nothing."""
+    try:
+        value = json.loads(text) if text.strip()[:1] in ("{", "[") else None
+    except (ValueError, RecursionError):
+        return None
+    return value if isinstance(value, dict | list) else None
+
+
 def sentences(text: str) -> list[str]:
-    """The sentences of an answer. A line of a list or a table is one too."""
+    """The sentences of an answer. A line of a list or a table is one too, and so is each value of an answer in JSON."""
+    if (value := in_json(text)) is not None:
+        text = "\n".join(str(leaf) for leaf in _leaves(value) if leaf is not None and not isinstance(leaf, bool))
     return [part.strip() for part in _END.sub(r"\1\n", text).splitlines() if part.strip()]

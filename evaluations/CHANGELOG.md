@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1192: `check_answer` also finds quotes and IDs that nothing returned, a claimed approval, submission or record, "nothing was supplied" without a look, and what a role may never claim. A case or a question can need a tool or a statement. The command grades the recordings of a rehearsal too.
+
 - #1078: add `shaleyeah_evaluations.answers`. `unsupported_numbers` finds numbers and dates in an answer that no tool returned, and allows for rounding and other ways of writing. `python -m shaleyeah_evaluations.answers` grades a file of answer cases. 13 recorded answers of small models are the first ones.
 
 - #1227: add `responsibilities.gaps`, which compares a role's table of responsibilities with its cases.

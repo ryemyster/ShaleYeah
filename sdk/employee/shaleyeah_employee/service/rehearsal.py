@@ -68,8 +68,8 @@ class Rehearsal:
             "ranking": {"id": "lexical", "version": "1"},
         }
 
-    def save(self, **budget: int) -> str:
-        """Write every file and return the service settings."""
+    def save(self, settings: Mapping[str, Any] | None = None, **budget: int) -> str:
+        """Write every file and return the service settings, with these changes."""
         write = lambda name, value: private_file(self.root / name, value)  # noqa: E731
         address = f"127.0.0.1:{self.port}"
         return write("service.json", {
@@ -80,6 +80,7 @@ class Rehearsal:
             "contextPolicyFile": write("context-policy.json", self.policy(**budget)),
             "tasksFile": write("tasks.json", {"version": "0.1.0", "tasks": [self.task]}),
             "signIn": {"mode": "local", "people": {self.person: "file:" + write("person-token", self.token)}},
+            **(settings or {}),
         })
 
     async def ask(self, service: EmployeeService, text: str) -> dict[str, Any]:

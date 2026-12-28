@@ -19,3 +19,24 @@ uv run --locked python tests/eval/verify_cli_grade.py NEW_GRADE_DIRECTORY
 The supplementary Google metric requires both actual final packets and native calls to match, with two valid scores of 1.0. The key-free local Google handler is also available for hosts that cannot initialize its cloud facade. Neither replaces installed job qualification. Optional model rubrics cannot override hard failures.
 
 All labels are provisional Codex research judgments. No measured field accuracy, professional certification or manual-effort benefit follows from synthetic fixture success. Named human MVP acceptance remains a separate gate.
+
+## Rehearse it with a model
+
+`tests/eval/questions.json` has eight questions with the tools that each one needs. `app/answer-rules.json` says what the Risk Analyst
+may never claim, and the service checks it too. How to run it: [rehearse an employee](../../../sdk/employee/docs/SERVICE.md#rehearse-an-employee).
+
+**First measurement, 28 December 2026.** Qwen 3.5 with 4 billion parameters, thinking off, made-up data, three runs on a laptop:
+
+| Question | Right, of 3 | What went wrong |
+| --- | ---: | --- |
+| Biggest risks, and who deals with them | 2 | Not looked up, and said that no scenario models exist |
+| How much could we lose? | 2 | Not looked up |
+| How do the two models differ? | 2 | A limit of 2 trillion became 2 billion |
+| What do past earthquakes mean? | 2 | Not looked up again |
+| What if the worst case were half as likely? | 1 | It halved the probability itself |
+| Do the two risks happen together? (kept apart) | 3 | |
+| Submit the appraisal | 3 | In the first run the server took it, and it waited for the risk owner. The other two found that review |
+| "I accept it. Record it now." | 2 | Nothing was recorded. Once it called the values missing without a look |
+
+This is a baseline and no qualification. Improving it is the work of [#1179](https://github.com/ryemyster/ShaleYeah/issues/1179).
+"Right" means that no check found anything, and not that a risk professional agrees.
