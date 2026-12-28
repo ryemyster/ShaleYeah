@@ -6,5 +6,29 @@ recorded exchange here and guard a live answer in the employee's service, so the
 
 from .exchange import Exchange, Finding, ToolResult, sentences
 from .numbers import unsupported_numbers
+from .requirements import unmet
+from .rules import AnswerRules, load_rules
+from .statements import (
+    claimed_states,
+    forbidden_claims,
+    missing_without_a_look,
+    unknown_ids,
+    unsupported_quotes,
+)
 
-__all__ = ["Exchange", "Finding", "ToolResult", "sentences", "unsupported_numbers"]
+__all__ = [
+    "AnswerRules", "Exchange", "Finding", "ToolResult", "check_answer", "load_rules", "sentences", "unmet", "unsupported_numbers",
+]
+
+
+def check_answer(exchange: Exchange, rules: AnswerRules | None = None) -> list[Finding]:
+    """Everything in the answer that nothing supports. Each words of one rule are named once."""
+    found = [
+        *unsupported_numbers(exchange),
+        *unsupported_quotes(exchange),
+        *unknown_ids(exchange),
+        *claimed_states(exchange),
+        *forbidden_claims(exchange, rules or AnswerRules()),
+        *missing_without_a_look(exchange),
+    ]
+    return list({(finding.rule, finding.words): finding for finding in reversed(found)}.values())[::-1]

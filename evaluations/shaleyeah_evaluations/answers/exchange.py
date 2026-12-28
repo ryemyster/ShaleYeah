@@ -49,6 +49,16 @@ def _leaves(value: Any) -> Iterator[Any]:
         yield value
 
 
+def _names(value: Any) -> Iterator[str]:
+    if isinstance(value, Mapping):
+        for name, item in value.items():
+            yield str(name)
+            yield from _names(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _names(item)
+
+
 def _lists(value: Any) -> Iterator[int]:
     if isinstance(value, Mapping):
         for item in value.values():
@@ -73,6 +83,11 @@ class Exchange:
         """The values that an answer may rest on."""
         results = [item.result for item in self.results if item.tool != SKILL_TOOL]
         return tuple(_leaves([results, list(self.given)]))
+
+    @cached_property
+    def names(self) -> frozenset[str]:
+        """The names of the fields in the results, such as `p90` or `evidenceState`."""
+        return frozenset(_names([item.result for item in self.results]))
 
     @cached_property
     def lengths(self) -> frozenset[int]:

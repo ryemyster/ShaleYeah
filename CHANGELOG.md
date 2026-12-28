@@ -6,6 +6,12 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **Unsupported answers are marked before you read them (#1192):** the service of each finished employee compares an answer with what its tools returned. A made-up number, date, quote or ID, a claimed approval, and "nothing was supplied" without a look get a note below the answer. Your setting `answerCheck` can hold such answers back instead. The check asks no model, takes a few milliseconds, and replaces no review.
+
+- **You can submit corrected work and go on talking (#1192):** in every finished employee, a second submission blocked all further questions of the task. A rehearsal found it.
+
+- **Rehearse an employee with one command (#1192):** it asks the role's questions through the real service several times, and says how often each one was answered right. The Risk Analyst is the first role with questions and rules.
+
 - **Made-up numbers in an answer are found (#1078):** a check compares every number and date that an employee says with what its tools returned, without asking a model. In 46 recorded answers it finds all 5 with invented values, and raises no false alarm on the others. It grades recordings so far. The service uses it with #1192.
 
 - **Follow-up questions are looked up again (#1227):** in rehearsals, small models answered most of them from their own earlier answers, and made up part of it. The service now tells the model that the results behind those answers are not shown. In 18 recorded follow-ups it then called a tool in 15, and in 4 before. This helps all finished employees. It does not check the answer itself: that is #1192 and #1078.

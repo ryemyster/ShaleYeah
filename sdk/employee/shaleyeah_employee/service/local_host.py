@@ -18,6 +18,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from shaleyeah_mcp import FileBearerCredential
 
+from ..answer_guard import MODES
 from ..audit import open_audit
 from ..context import ContextCatalog, ContextError, _timestamp
 from ..model_profiles import read_private_json
@@ -31,11 +32,11 @@ _TEXT = {"type": "string", "minLength": 1, "maxLength": 4096}
 _PATH = {**_TEXT, "pattern": "^/"}
 
 
-def _object(properties: dict[str, Any]) -> dict[str, Any]:
+def _object(properties: dict[str, Any], optional: tuple[str, ...] = ()) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": properties,
-        "required": list(properties),
+        "required": [name for name in properties if name not in optional],
         "additionalProperties": False,
     }
 
@@ -51,6 +52,7 @@ _SETTINGS = Draft202012Validator(
         "auditFile": _PATH,
         "contextPolicyFile": _PATH,
         "tasksFile": _PATH,
+        "answerCheck": {"enum": list(MODES)},
         "signIn": {
             "oneOf": [
                 _object({"mode": {"const": "local"}, "people": _NAMES}),
@@ -60,7 +62,7 @@ _SETTINGS = Draft202012Validator(
                 }),
             ]
         },
-    })
+    }, optional=("answerCheck",))
 )
 _TASKS = Draft202012Validator(
     _object({
@@ -96,6 +98,7 @@ class LocalHost:
         self._contexts = Path(settings["stateDirectory"]) / "contexts"
         self._policy = read_private_json(settings["contextPolicyFile"])
         self._open_runtime, self.reviews = open_runtime, reviews
+        self.answer_check = settings.get("answerCheck", "mark")
         # The employee keeps one workspace per task, whoever asks. Each turn records the person.
         self._principal = {"subjectId": f"service.{self._owner['employeeId']}", **self._owner}
 
@@ -172,7 +175,9 @@ class LocalHost:
         try:
             # A different revision is refused: earlier answers belong to the original assignment.
             await catalog.put_task(assignment)
-            return await self._open_runtime(catalog)
+            runtime = await self._open_runtime(catalog)
+            runtime.answer_check = self.answer_check
+            return runtime
         except BaseException:
             await catalog.close()
             raise

@@ -43,7 +43,7 @@ def service(settings, model):
 async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
     rehearsal = Rehearsal(tmp_path, assignment())
     model = ScriptedModel(
-        provider, ["1500 bbl/d of oil at peak.", "No. The operator only declared it as available."]
+        provider, ["Some room for oil at peak.", "No. The operator only declared it as available."]
     )
     running = service(rehearsal.save(), model)
     try:
@@ -54,7 +54,7 @@ async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
             assert (turn["status"], turn["reply"]) == ("completed", reply), turn
         latest = json.dumps(model.requests[-1])
         assert (
-            "How much room does option A have?" in latest and "1500 bbl/d of oil at peak." in latest
+            "How much room does option A have?" in latest and "Some room for oil at peak." in latest
         )
     finally:
         await running.close()

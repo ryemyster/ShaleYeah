@@ -1,0 +1,100 @@
+"""Checks an answer before a person reads it, with the same rules that grade a recorded one (#1192).
+
+The rules are in `shaleyeah_evaluations.answers`. This says what they get to see in a live turn, and how a person sees the
+result. The answer itself is stored as the model wrote it, with the result of the check beside it. It is never changed silently.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
+from shaleyeah_evaluations.answers import (
+    AnswerRules,
+    Exchange,
+    ToolResult,
+    check_answer,
+    load_rules,
+    sentences,
+)
+
+logger = logging.getLogger(__name__)
+
+MODES = ("off", "mark", "hold")
+"""What happens to an answer with something unsupported: nothing, a note below it, or a reason in its place."""
+_WHY = {
+    "unsupported-number": "no tool returned this number or date",
+    "unsupported-quote": "these words are in no document that was read",
+    "unknown-id": "nothing with this ID was returned",
+    "claimed-approval": "no review says that it was approved",
+    "claimed-submission": "no review says that it was submitted",
+    "claimed-record": "no tool said that it was saved",
+    "not-looked-up": "nobody looked this up for this answer",
+}
+_FORBIDDEN = "this employee may not claim this"
+_MOST_SHOWN = 8
+_UNCHECKED = {"status": "unchecked", "findings": []}
+
+
+def _supported_part(reply: str, check: Mapping[str, Any] | None) -> str:
+    """An unsupported value must not become a fact by being repeated. An answer that was not checked supports nothing."""
+    if not check or check["status"] == "unchecked":
+        return ""
+    wrong = {item["sentence"] for item in check["findings"]}
+    return "\n".join(sentence for sentence in sentences(reply) if sentence not in wrong)
+
+
+def _given(records: Iterable[Mapping[str, Any]]) -> list[Any]:
+    """What the employee had besides the tools. An earlier answer counts, without the sentences that its check found."""
+    facts: list[Any] = []
+    for body in records:
+        if body.get("kind") == "conversation-turn":
+            facts.append(body["message"])
+            facts.append(_supported_part(body["reply"], body.get("check")))
+        elif body.get("kind") != "employee-lesson":  # Advice on how to work holds no fact of the task.
+            facts.append(body)
+    return facts
+
+
+def turn_exchange(question: str, result: Mapping[str, Any], answer: str) -> Exchange:
+    """What the employee saw for one question. `result` is what the runtime kept of the turn."""
+    replies = [reply for event in result["events"] for reply in event.get_function_responses()]
+    context = result["context"]
+    given = (*_given(context["records"].values()), context.get("task") or {})
+    return Exchange(question, tuple(ToolResult(reply.name, reply.response) for reply in replies), answer, given)
+
+
+def check_turn(question: str, result: Mapping[str, Any], answer: str, rules: Path | None) -> dict[str, Any]:
+    """The result of the check, as it is stored with the turn."""
+    try:
+        exchange = turn_exchange(question, result, answer)
+        found = check_answer(exchange, load_rules(rules) if rules else AnswerRules())
+        return {
+            "status": "unsupported" if found else "supported",
+            "findings": [finding.as_dict() for finding in found],
+        }
+    except Exception as error:
+        # An answer is not lost because its check failed, and it must not look checked.
+        logger.error("An answer could not be checked: %s", type(error).__name__)
+        return dict(_UNCHECKED)
+
+
+def _reasons(findings: list[dict[str, str]]) -> str:
+    lines = [f"- “{item['words']}”: {_WHY.get(item['rule'], _FORBIDDEN)}" for item in findings[:_MOST_SHOWN]]
+    if len(findings) > _MOST_SHOWN:
+        lines.append(f"- and {len(findings) - _MOST_SHOWN} more")
+    return "\n".join(lines)
+
+
+def shown(reply: str, check: Mapping[str, Any] | None, mode: str) -> str:
+    """The answer as a person sees it. A turn from before the check existed has none, and is shown as it is."""
+    if mode == "off" or not check or check["status"] == "supported":
+        return reply
+    if check["status"] == "unchecked":
+        return f"{reply}\n\n---\n**Note of the service: this answer was not checked.**"
+    reasons = _reasons(check["findings"])
+    if mode == "hold":
+        return f"**The service held this answer back.** It says something that nothing supports:\n{reasons}\n\nPlease ask again."
+    return f"{reply}\n\n---\n**Note of the service: something in this answer is not supported.**\n{reasons}"

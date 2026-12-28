@@ -56,7 +56,7 @@ def load_service(
     )
 
 
-def _host_options(role: EmployeeRole, config: Any) -> dict[str, Any]:
+def host_options(role: EmployeeRole, config: Any) -> dict[str, Any]:
     """Credentials, events, attached tools and memory, as far as the host configured them."""
     options, owner = role.credential_options(config), config.agent["owner"]
     if events := role.file("EVENT"):
@@ -76,4 +76,4 @@ def launch(runtime: type[RoleRuntime]) -> None:
         prefix = role.settings
         raise SystemExit(f"Set {prefix}_SERVICE_CONFIG_FILE and {prefix}_MODEL_CONFIG_FILE")
     config = role.model_config(models)
-    serve(load_service(runtime, settings, config, _host_options(role, config)))
+    serve(load_service(runtime, settings, config, host_options(role, config)))

@@ -161,6 +161,55 @@ An answer disappears from a turn if the right to its evidence is withdrawn or ex
 One task runs one turn at a time (`409 turn_in_progress`), and one service runs eight at once
 (`429 service_busy`). A message has at most 16,000 characters, and a turn at most ten minutes.
 
+## Check each answer
+
+A model can give right values and add one of its own. So the service compares each answer with what the tools returned in the same
+turn, before a person reads it. No model takes part, and it takes a few milliseconds. The rules are in
+[answers](../../../evaluations/docs/answers.md#the-rules).
+
+`answerCheck` in `service.json` says what happens to an answer with something unsupported:
+
+| Value | A person sees |
+| --- | --- |
+| `mark` | The answer, and below it what nothing supports. This is the default |
+| `hold` | The reason in place of the answer |
+| `off` | The answer alone. Nothing is checked |
+
+- A turn also has `answerCheck` with the `status` (`supported`, `unsupported` or `unchecked`) and the `findings`, for an application
+  that shows them in its own way.
+- The stored conversation keeps the answer as the model wrote it. In a later turn the model reads it with the note, and an
+  unsupported value does not become a fact by being repeated.
+- If the check itself fails, the answer is shown and called unchecked.
+- With the check on, the live steps hold back the model's words until the answer is checked.
+- The audit file says that the check found something, and by which rule. It holds none of the words.
+
+`supported` means that the check found nothing. It does not mean that the answer is right: a right number can stand in the wrong place. The
+check approves nothing and replaces no review.
+
+## Rehearse an employee
+
+Before you trust a model with a role, ask it the role's questions through the real service, several times, and grade the answers:
+
+```sh
+python -m shaleyeah_employee.rehearse app.context_runtime tests/eval/questions.json --runs 3 --output /absolute/private/recordings.json
+```
+
+Run it in the role's package, with the settings of the service in the environment. It asks the model and the tool server that they name, so
+it costs what those cost, and a question that asks to submit work submits it there. **Use a server with made-up or permitted
+data.** Each run is a conversation of its own. The recording holds every question, the tool results, the bare answer, the time and size
+of each step, and the model. It can hold private data: keep it private.
+
+It needs no qualified model, because it comes before the qualification. It is never a qualification itself.
+
+**On your own machine, with made-up data,** one command starts the role's tool server and does the rest. From the server's package:
+
+```sh
+node --import tsx ../../scripts/rehearse.mts risk --model YOUR_LOCAL_MODEL --runs 3 --output /absolute/private/recordings.json
+```
+
+It expects an OpenAI-compatible server such as Ollama at `http://127.0.0.1:11434/v1` (`--endpoint`), and a context of at least 24,000
+tokens for the model. `--only ID` asks one question alone.
+
 ## Test a role's service
 
 `service.rehearsal.Rehearsal` writes the private files for one task and one person, and
