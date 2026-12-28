@@ -42,7 +42,7 @@ async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
     rehearsal = Rehearsal(tmp_path, assignment())
     model = ScriptedModel(
         provider,
-        ["The quoted lines add up to 450000 USD.", "Because the operator quoted only those lines."],
+        ["The operator quoted each line.", "Because the operator quoted only those lines."],
     )
     running = service(rehearsal.save(), model)
     try:
@@ -53,8 +53,7 @@ async def test_a_later_question_can_use_the_earlier_answer(tmp_path, provider):
             assert (turn["status"], turn["reply"]) == ("completed", reply), turn
         latest = json.dumps(model.requests[-1])
         assert (
-            "How is the total cost given?" in latest
-            and "The quoted lines add up to 450000 USD." in latest
+            "How is the total cost given?" in latest and "The operator quoted each line." in latest
         )
     finally:
         await running.close()

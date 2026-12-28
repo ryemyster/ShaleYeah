@@ -22,8 +22,8 @@ def assignment(task_id="task-1"):
     }
 
 
-def started(rehearsal, script, tool, **limits):
-    """The service of a role with one tool, on a model that follows this script."""
+def started(rehearsal, script, tool, settings=None, build_only=False, **limits):
+    """The service of a role with one tool, on a model that follows this script. Or only what it is built from."""
     model = ScriptedModel("openai-compatible", script)
 
     class ReporterRuntime(RoleRuntime):
@@ -35,7 +35,9 @@ def started(rehearsal, script, tool, **limits):
     object.__setattr__(ReporterRuntime.role, "create_agent", create_agent)
     owner = {name: SCOPE[name] for name in ("customerId", "employeeId")}
     config = parse_reference_config(scripted_configuration(model.provider, owner, **limits))
-    return load_service(ReporterRuntime, rehearsal.save(), config, model.options()).service, model
+    if build_only:
+        return ReporterRuntime, config, model.options(), model
+    return load_service(ReporterRuntime, rehearsal.save(settings=settings), config, model.options()).service, model
 
 
 def depth_tool(answers):

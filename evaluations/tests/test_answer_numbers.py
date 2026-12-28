@@ -151,3 +151,9 @@ def test_an_awkward_answer_takes_no_long_time(answer):
     started = time.perf_counter()
     found(answer)
     assert time.perf_counter() - started < 2
+
+
+def test_a_number_in_the_name_of_a_value_may_be_explained():
+    quantiles = {"p90": 200, "p50": 0, "probabilityAbove": 0.2}
+    assert found("P90 is 200: 90% of the weight is at or below it. For P50 it is 50%.", results=quantiles) == []
+    assert found("95% of the weight is below it.", results=quantiles) == ["95%"]

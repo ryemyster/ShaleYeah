@@ -9,6 +9,13 @@ from typing import Any
 
 from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
 
+from .context import ContextError
+
+_USED_REVISION = (
+    "This one was not submitted. Other work already has this work_revision. Submit it again with a new work_revision, for "
+    "example r2 after r1."
+)
+
 
 class EmployeeReviewSupervisor:
     """Resume exactly one protected local save from its durable backend checkpoint.
@@ -143,7 +150,14 @@ async def submit_draft(
         {"id": evaluation, "revision": "not-run", "result": "pending", "failures": []}
     ]
     if context_hooks is not None:
-        candidate["context"] = await context_hooks.review_context(candidate["work"])
+        try:
+            candidate["context"] = await context_hooks.review_context(candidate["work"])
+        except ContextError as error:
+            if error.code != "revision_in_use":
+                raise
+            # The model can correct this itself. Before, it ended the turn, and the person got no answer.
+            blocker = {"success": False, "blocker": {"code": error.code}, "error_type": "user_action"}
+            return {"isError": True, "structuredContent": {**blocker, "whatNow": _USED_REVISION}}
     result = await call("prepare_review", {"candidate": candidate, "expectedHead": expected_head})
     if context_hooks is not None and not result.get("isError"):
         payload = result.get("structuredContent")

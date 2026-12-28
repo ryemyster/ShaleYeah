@@ -18,6 +18,8 @@ import rfc8785
 from google.genai import types
 from shaleyeah_contracts import validate_contract, validate_source_contract
 
+from .answer_guard import shown
+
 _VERSION = "0.1.0"
 _ID = re.compile(r"^[a-z][a-z0-9._:-]{0,127}$")
 _SECRET_KEYS = {
@@ -723,7 +725,29 @@ class ContextCatalog:
             expected,
         )
 
-    async def put_turn(self, *, subject_id, message, reply, references):
+    def lasting(self, references):
+        """What a conversation goes on resting on: the same records, and for a draft of this employee its evidence.
+
+        A corrected draft replaces the one before. That must not end a conversation about the first one. Evidence that is
+        withdrawn or replaced still does. Returns the records, and the evidence behind the drafts."""
+        records, evidence = {}, {}
+        for ref in references:
+            row = self._metadata(ref)
+            if row is None or row["kind"] != "working":
+                records[ref["id"], ref["revision"]] = ref
+                continue
+            behind, sources = self.lasting(json.loads(row["dependencies"]))
+            records.update({(item["id"], item["revision"]): item for item in behind})
+            evidence.update({(item["id"], item["revision"]): item for item in [*json.loads(row["sources"]), *sources]})
+        return list(records.values()), list(evidence.values())
+
+    def revision_used(self, work):
+        """Whether another version of this work already has its revision, so that nobody can tell the two apart."""
+        ref, digest = work["artifact"], hashlib.sha256(canonical(work)).hexdigest()
+        row = self._metadata({"id": ref["id"], "revision": ref["revision"]})
+        return row is not None and (row["digest"] != digest or self._head(ref["id"]) != ref["revision"])
+
+    async def put_turn(self, *, subject_id, message, reply, references, check=None):
         """Keep one finished exchange as task-scoped context. It depends on the records that the
         answer used, so losing the right to any of them also removes the turn."""
         task = await self._task()
@@ -743,13 +767,14 @@ class ContextCatalog:
             "subjectId": subject_id,
             "message": message,
             "reply": reply,
+            **({} if check is None else {"check": check}),
         }
         revision = hashlib.sha256(canonical(body)).hexdigest()
         uri = f"urn:shaleyeah:turn:{revision}"
         body["artifact"] = {"id": id, "revision": revision, "uri": uri}
-        used = [{"id": ref["id"], "revision": ref["revision"]} for ref in map(_ref, references)]
-        dependencies = [{"id": task["id"], "revision": task["revision"]}, *used]
-        await self._write(id, revision, "turn", body, [], dependencies)
+        used, evidence = self.lasting([{"id": ref["id"], "revision": ref["revision"]} for ref in map(_ref, references)])
+        own = {"id": task["id"], "revision": task["revision"]}
+        await self._write(id, revision, "turn", body, evidence, [own, *(ref for ref in used if ref != own)])
         return copy.deepcopy(body["artifact"])
 
     async def read_turn(self, ref):
@@ -989,7 +1014,11 @@ class ContextCatalog:
             *(
                 message
                 for turn in turns
-                for message in (said("user", turn["message"]), said("model", turn["reply"]))
+                for message in (
+                    said("user", turn["message"]),
+                    # The model reads its own unsupported claim with the note, as the person did.
+                    said("model", shown(turn["reply"], turn.get("check"), "mark")),
+                )
             ),
             *request.contents,
         ]

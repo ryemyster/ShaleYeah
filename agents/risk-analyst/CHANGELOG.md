@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1192: `app/answer-rules.json` says what the Risk Analyst may never claim, and `tests/eval/questions.json` has the questions of a rehearsal.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
 
 - #1119: the documents name the skills, past events, policies and memory where they described the older workflow.
