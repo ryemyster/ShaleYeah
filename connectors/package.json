@@ -54,7 +54,7 @@
 		"ssh2": "2.0.0"
 	},
 	"peerDependencies": {
-		"mdb-reader": "3.2.2"
+		"mdb-reader": "4.0.0"
 	},
 	"peerDependenciesMeta": {
 		"mdb-reader": {
@@ -65,7 +65,7 @@
 		"@biomejs/biome": "2.6.11",
 		"@types/node": "26.6.12",
 		"@types/ssh2": "1.15.6",
-		"mdb-reader": "3.2.2",
+		"mdb-reader": "4.0.0",
 		"tsx": "4.23.16",
 		"typescript": "7.1.2"
 	}

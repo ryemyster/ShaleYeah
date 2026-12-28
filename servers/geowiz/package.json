@@ -25,7 +25,7 @@
 		"zod": "^4.6.7",
 		"@shaleyeah/connectors": "workspace:*",
 		"@shaleyeah/contracts": "workspace:*",
-		"mdb-reader": "3.2.2"
+		"mdb-reader": "4.0.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
