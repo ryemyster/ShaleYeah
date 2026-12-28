@@ -95,6 +95,17 @@ class Exchange:
         return frozenset(_lists([item.result for item in self.results if item.tool != SKILL_TOOL]))
 
 
+def in_json(text: str) -> Any:
+    """The object or the list that an answer for a program holds, or nothing."""
+    try:
+        value = json.loads(text) if text.strip()[:1] in ("{", "[") else None
+    except (ValueError, RecursionError):
+        return None
+    return value if isinstance(value, dict | list) else None
+
+
 def sentences(text: str) -> list[str]:
-    """The sentences of an answer. A line of a list or a table is one too."""
+    """The sentences of an answer. A line of a list or a table is one too, and so is each value of an answer in JSON."""
+    if (value := in_json(text)) is not None:
+        text = "\n".join(str(leaf) for leaf in _leaves(value) if leaf is not None and not isinstance(leaf, bool))
     return [part.strip() for part in _END.sub(r"\1\n", text).splitlines() if part.strip()]

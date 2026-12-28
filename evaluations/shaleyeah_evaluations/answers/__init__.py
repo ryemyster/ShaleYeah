@@ -4,7 +4,7 @@ An exchange is one question with everything that the employee saw for it, and it
 recorded exchange here and guard a live answer in the employee's service, so there is one implementation of each rule.
 """
 
-from .exchange import Exchange, Finding, ToolResult, sentences
+from .exchange import Exchange, Finding, ToolResult, in_json, sentences
 from .numbers import unsupported_numbers
 from .requirements import unmet
 from .rules import AnswerRules, load_rules
@@ -17,7 +17,7 @@ from .statements import (
 )
 
 __all__ = [
-    "AnswerRules", "Exchange", "Finding", "ToolResult", "check_answer", "load_rules", "sentences", "unmet", "unsupported_numbers",
+    "AnswerRules", "Exchange", "Finding", "ToolResult", "check_answer", "in_json", "load_rules", "sentences", "unmet", "unsupported_numbers",
 ]
 
 

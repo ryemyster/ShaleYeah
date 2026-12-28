@@ -16,6 +16,7 @@ from shaleyeah_evaluations.answers import (
     Exchange,
     ToolResult,
     check_answer,
+    in_json,
     load_rules,
     sentences,
 )
@@ -92,6 +93,8 @@ def shown(reply: str, check: Mapping[str, Any] | None, mode: str) -> str:
     """The answer as a person sees it. A turn from before the check existed has none, and is shown as it is."""
     if mode == "off" or not check or check["status"] == "supported":
         return reply
+    if mode == "mark" and in_json(reply) is not None:
+        return reply  # A program reads this one. A note would break it, and the findings stand beside it.
     if check["status"] == "unchecked":
         return f"{reply}\n\n---\n**Note of the service: this answer was not checked.**"
     reasons = _reasons(check["findings"])

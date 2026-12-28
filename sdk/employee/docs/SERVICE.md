@@ -177,6 +177,7 @@ turn, before a person reads it. No model takes part, and it takes a few millisec
 
 - A turn also has `answerCheck` with the `status` (`supported`, `unsupported` or `unchecked`) and the `findings`, for an application
   that shows them in its own way.
+- An answer in JSON is for a program and gets no note, so that it stays readable. Read `answerCheck` beside it.
 - The stored conversation keeps the answer as the model wrote it. In a later turn the model reads it with the note, and an
   unsupported value does not become a fact by being repeated.
 - If the check itself fails, the answer is shown and called unchecked.

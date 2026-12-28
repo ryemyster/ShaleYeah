@@ -123,3 +123,13 @@ async def test_one_wrong_sentence_does_not_take_the_right_ones_with_it(tmp_path)
     script = [DEPTH, "It is 10000 ft deep. That is 2000 ft more than planned.", "It is 10,000 ft.", "It was 2,000 ft more."]
     turns, *_ = await talk(tmp_path, script, "How deep is it?", "Say the depth again", "And the difference?")
     assert [turn["answerCheck"]["status"] for turn in turns] == ["unsupported", "supported", "unsupported"]
+
+
+@pytest.mark.asyncio
+async def test_an_answer_for_a_program_stays_json_and_its_findings_are_beside_it(tmp_path):
+    answer = '{"depth": 10000, "difference": 2000}'
+    [turn], *_ = await talk(tmp_path, [DEPTH, answer], "How deep is it? Answer in JSON.")
+    assert json.loads(turn["reply"]) == {"depth": 10000, "difference": 2000}
+    assert turn["answerCheck"]["findings"] == [{"rule": "unsupported-number", "words": "2000"}]
+    held = shown(answer, {"status": "unsupported", "findings": turn["answerCheck"]["findings"]}, "hold")
+    assert "held this answer back" in held

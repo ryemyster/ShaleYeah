@@ -149,3 +149,11 @@ def test_a_field_is_no_id_and_a_procedure_may_be_quoted():
     skill = ToolResult("load_skill", {"text": "Only the enrolled risk owner decides."})
     exchange = Exchange("Who decides?", (skill,), 'It says "only the enrolled risk owner decides".')
     assert check_answer(exchange, RULES) == []
+
+
+def test_an_answer_in_json_is_checked_by_its_values_and_its_marks_are_no_quotation():
+    assert found('{"deferred": "The source grant has ended for now."}', SOURCE) == []
+    wrong = json.dumps({"work": {"cost": 999, "note": "The packet has been approved."}, "steps": ["It is safe to drill."]})
+    assert found(wrong, SOURCE) == [
+        ("unsupported-number", "999"), ("claimed-approval", "approved"), ("safe-operation", "safe to drill"),
+    ]
