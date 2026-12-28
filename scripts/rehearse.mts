@@ -87,18 +87,20 @@ async function realisticFixture() {
 	return copy;
 }
 
-/** Passes each request on with one more setting, because a laptop is too slow for a model that thinks at length. */
-async function modelProxy(target: string, reasoning: string) {
+const CHAT = "/chat/completions";
+/** Passes a chat request on with one more setting, because a laptop is too slow for a model that thinks at length.
+ * It knows one address, and takes none from the request. */
+async function modelProxy(endpoint: string, reasoning: string) {
 	const proxy = http.createServer(async (request, response) => {
+		if (request.method !== "POST" || request.url !== `/v1${CHAT}`) return void response.writeHead(404).end();
 		const chunks: Buffer[] = [];
 		for await (const chunk of request) chunks.push(chunk as Buffer);
 		const body = JSON.stringify({ ...JSON.parse(Buffer.concat(chunks).toString()), reasoning_effort: reasoning });
-		const answer = await fetch(`${target}${request.url?.replace(/^\/v1/, "")}`, {
-			method: "POST",
-			headers: { "content-type": "application/json" },
-			body,
-		}).catch(() => new Response("{}", { status: 503 }));
-		response.writeHead(answer.status, { "content-type": "application/json" }).end(await answer.text());
+		const headers = { "content-type": "application/json" };
+		const answer = await fetch(`${endpoint}${CHAT}`, { method: "POST", headers, body }).catch(
+			() => new Response("{}", { status: 503 }),
+		);
+		response.writeHead(answer.status, headers).end(await answer.text());
 	});
 	await new Promise<void>((ready) => proxy.listen(0, "127.0.0.1", ready));
 	return { url: `http://127.0.0.1:${(proxy.address() as AddressInfo).port}/v1`, close: () => proxy.close() };
