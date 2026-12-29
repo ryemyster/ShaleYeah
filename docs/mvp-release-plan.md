@@ -423,10 +423,10 @@ Built on 26 December 2026, with one pull request for all its issues.
 | [#920](https://github.com/ryemyster/ShaleYeah/issues/920) | Scorecards of real decisions | [See how it does](../agents/drilling-engineer/README.md#see-how-it-does) |
 | [#921](https://github.com/ryemyster/ShaleYeah/issues/921) | Lessons from repeated corrections | [Let it learn](../agents/drilling-engineer/README.md#let-it-learn-from-corrections) |
 | [#922](https://github.com/ryemyster/ShaleYeah/issues/922) | Owner's policies for private packets | [Autonomy](../servers/drilling/docs/AUTONOMY.md) |
+| [#1183](https://github.com/ryemyster/ShaleYeah/issues/1183) | Checks of what the employee says, measured with a small model | [Results](../agents/drilling-engineer/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named professional's judgment
-([#923](https://github.com/ryemyster/ShaleYeah/issues/923), with this [checklist](../agents/drilling-engineer/docs/TRIAL.md)), the quality issue
-([#1183](https://github.com/ryemyster/ShaleYeah/issues/1183), which waits for the shared part in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192)), the maintainer's
+([#923](https://github.com/ryemyster/ShaleYeah/issues/923), with this [checklist](../agents/drilling-engineer/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
 
 ### Development Planner (milestone 16)

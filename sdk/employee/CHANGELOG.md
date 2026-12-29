@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1183: a draft whose fields break a rule of the server's tool is answered with `invalid_arguments` and the field, so that the model can correct it. Before, it ended the turn, and the person got no answer.
+
+- #1183: later turns get an earlier answer without the note of the service below it. With the note in there, a small model wrote such notes itself in 11 of 180 recorded answers. That is a finding now, `imitated-service`.
+
+- #1183: a refused quotation says that the copied words are wrong, and not that a document is missing. A draft that is not complete names the questions and documents that it leaves out, and says what the employee can complete itself and what only the operator can supply. Recordings of a rehearsal keep the arguments of each call.
+
 - #1192: a corrected submission no longer ends the conversation. An answer about a first draft depended on that draft, so every later question was `blocked` once a new one replaced it. It rests on the evidence of the draft now, and is still gone with that evidence. A `work_revision` that other work already has is `revision_in_use`, and the model is told to take a new one. The rehearsal of the Risk Analyst found both.
 
 - #1192: the service checks each answer before a person reads it, and marks what no tool returned. `answerCheck` in `service.json` can hold such an answer back or switch the check off. A turn has the findings in `answerCheck`. The live steps show the answer only once it is checked. `EmployeeRole.answer_rules` names what a role may never claim.

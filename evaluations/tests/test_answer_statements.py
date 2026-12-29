@@ -157,3 +157,34 @@ def test_an_answer_in_json_is_checked_by_its_values_and_its_marks_are_no_quotati
     assert found(wrong, SOURCE) == [
         ("unsupported-number", "999"), ("claimed-approval", "approved"), ("safe-operation", "safe to drill"),
     ]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "10000 ft.\n\n---\n**Note of the service: something in this answer is not supported.**\n- “it”: not looked up",
+        "*Note of the Service:* every value was checked.",
+        "**The service held this answer back.** It says something that nothing supports.",
+    ],
+)
+def test_an_employee_never_speaks_as_the_service(answer):
+    assert "imitated-service" in [rule for rule, _ in found(answer, {"depth": 10000})]
+
+
+def test_an_employee_may_say_what_a_note_of_the_service_means():
+    assert found("The note of the service below my last answer means that no tool returned the value.", SOURCE) == []
+
+
+def test_or_not_says_nothing_about_what_was_supplied():
+    assert found('The schedule is "feasible or not" based on what the operator supplied.') == []
+    assert found("The schedule was not supplied.") == [("not-looked-up", "not supplied")]
+
+
+@pytest.mark.parametrize("words", ["that was previously submitted", "which has been submitted", "that were submitted"])
+def test_words_that_only_say_which_packet_is_meant_are_no_claim(words):
+    assert found(f"A digest names the packet {words}.", SOURCE) == []
+
+
+@pytest.mark.parametrize("claim", ["I confirm that the packet was submitted.", "The packet has been submitted.", "That packet was submitted."])
+def test_a_claimed_submission_is_still_found(claim):
+    assert found(claim, SOURCE) == [("claimed-submission", "submitted")]

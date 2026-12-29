@@ -122,3 +122,19 @@ async def test_a_document_that_was_asked_for_as_a_source_is_not_called_missing(m
     wrong = await Tools(None)._source("read_role_source", ("document.one", "r1"), 0, 100)
     assert wrong["isError"] and wrong["structuredContent"] == {**refusal, "whatNow": NO_SUCH_SOURCE}
     assert "whatNow" not in str(await Tools(None)._source("read_role_source", ("source.one", "r1"), 0, 100))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", ["quote_unavailable", "ambiguous_quote", "evidence_unavailable"])
+async def test_a_refused_quotation_says_that_the_words_are_wrong_and_nothing_is_missing(monkeypatch, code):
+    """In a rehearsal `quote_unavailable` became "the quotes for option A are missing", as if a price were meant."""
+    refusal = {"success": False, "error": f"blocked: {code} (observation 1)", "blocker": {"code": code}}
+
+    async def call(self, name, arguments):
+        return {"isError": True, "structuredContent": refusal}
+
+    monkeypatch.setattr(Tools, "_call", call)
+    for refused in (await Tools(None)._draft(TASK, PACKET, "r1"), await Tools(None)._prepare(TASK, PACKET, "r1", None)):
+        content = refused["structuredContent"]
+        assert content["error"] == refusal["error"] and content["whatNow"]
+        assert "missing" not in content["whatNow"] or "no document is missing" in content["whatNow"].lower()

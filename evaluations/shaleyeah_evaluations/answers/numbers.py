@@ -27,6 +27,15 @@ _DATES = [
         r"(?<![\d/])(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>\d{4})(?![\d/])",
     )
 ]
+# "Nov 22-24" and "3 March": days whose year is clear to a reader. May is also a verb, so it needs its capital. Only the name of a
+# month counts, and not "Separator 3".
+_NAME = "|".join(
+    f"{name[:3]}(?:{name[3:]})?" for name in "January February March April May June July August September October November December".split()
+)
+_DAYS = [
+    re.compile(rf"\b(?P<name>{_NAME}|Sept)\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?:\s?[-–]\s?(?P<to>\d{{1,2}})(?!\d))?(?!\d)"),
+    re.compile(rf"(?<![\d.,/])(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<name>{_NAME}|Sept)(?!\w)"),
+]
 _NOT_A_VALUE = [
     # The number of a list entry, a step or a label, which the writer chose.
     re.compile(r"^[\s*>#|_-]*\d{1,2}[.)](?=[\s*_]|$)"),
@@ -42,6 +51,8 @@ _NOT_A_VALUE = [
     re.compile(r"\b[A-Z]{2,}:\d+\b"),
     re.compile(r"(?<![\w.,/])\d+[a-z]+\d\w*", re.IGNORECASE),
 ]
+# "14-2H" is the name of a well if a tool returned it, and "12-24h" a number of hours if none did.
+_WELL = re.compile(r"(?<![\w.,/])\d{1,4}-\d{1,4}[a-z]{1,2}\b", re.IGNORECASE)
 _NUMBER = re.compile(
     r"(?<![\d/])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
     r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
@@ -97,6 +108,17 @@ def _take_dates(text: str) -> tuple[list[tuple[str, frozenset[date]]], str]:
     return found, text
 
 
+def _take_days(text: str) -> tuple[list[tuple[str, set[tuple[int, int]]]], str]:
+    """The days without a year, as month and day, and the text without them."""
+    found = []
+    for pattern in _DAYS:
+        for match in pattern.finditer(text):
+            month, part = _MONTHS.index(match["name"][:3].lower()) + 1, match.groupdict()
+            found.append((match[0], {(month, int(day)) for day in (part["d"], part.get("to")) if day}))
+        text = pattern.sub(lambda match: " " * len(match[0]), text)
+    return found, text
+
+
 def _read(text: str) -> Iterator[_Number]:
     """The numbers of a text without dates."""
     for pattern in _NOT_A_VALUE:
@@ -122,6 +144,7 @@ class _Known:
     def __init__(self, exchange: Exchange):
         self.values: set[Fraction] = set()
         self.days: set[date] = set()
+        self.wells: set[str] = set()
         for fact in (exchange.question, *exchange.facts):
             self._add(fact)
         # What P90 means may be explained: 90% of the outcomes lie at or below it.
@@ -134,6 +157,7 @@ class _Known:
             return
         found, rest = _take_dates(fact if isinstance(fact, str) else repr(fact))
         self.days.update(day for _, days in found for day in days)
+        self.wells.update(name.lower() for name in _WELL.findall(rest))
         for number in _read(rest):
             self.values.add(number.value)
             if number.percent:
@@ -172,6 +196,10 @@ def _last_place(value: Fraction) -> Fraction:
 def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
     dates, rest = _take_dates(sentence)
     yield from (words for words, days in dates if not days & known.days)
+    short, rest = _take_days(rest)
+    rest = _WELL.sub(lambda name: " " if name[0].lower() in known.wells else name[0], rest)
+    in_a_year = {(day.month, day.day) for day in known.days}
+    yield from (words for words, days in short if not days <= in_a_year)
     yield from (number.words for number in _read(rest) if not known.supports(number))
 
 

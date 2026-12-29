@@ -19,6 +19,26 @@ NO_SUCH_SOURCE = (
 )
 
 
+_REFUSED_WORDS = {
+    "quote_unavailable": (
+        "The words that you put in `quote` do not stand in that section exactly like this. Read the section, copy one whole "
+        "sentence from it, and submit again. This says nothing about a price quote, and no document is missing."
+    ),
+    "ambiguous_quote": "The words that you put in `quote` stand there more than once. Copy more of the sentence.",
+    "evidence_unavailable": (
+        "You named a document or a section that does not exist. The error lists the ones that do: take one of them, and "
+        "submit again. No document is missing."
+    ),
+}
+"""What a refused quotation means. In rehearsals models told the person that the operator had left something out."""
+
+
+def _explained(result: dict[str, Any]) -> dict[str, Any]:
+    for code, meaning in _REFUSED_WORDS.items():
+        result = explain_refusal(result, code, meaning)
+    return result
+
+
 class Written(BaseModel):
     """What a model writes. An unknown field is refused and not dropped, so that nothing seems to be accepted."""
 
@@ -131,10 +151,10 @@ class EvidenceTools(RoleTools):
         self, task: tuple[str, str], packet: Any, work_revision: str
     ) -> dict[str, Any]:
         arguments, refusal = self._written(task, packet, work_revision)
-        return refusal or await self._call(self.draft_tool[0], arguments)
+        return refusal or _explained(await self._call(self.draft_tool[0], arguments))
 
     async def _prepare(
         self, task: tuple[str, str], packet: Any, work_revision: str, expected_head: str | None
     ) -> dict[str, Any]:
         arguments, refusal = self._written(task, packet, work_revision)
-        return refusal or await self._submit(arguments, expected_head)
+        return refusal or _explained(await self._submit(arguments, expected_head))

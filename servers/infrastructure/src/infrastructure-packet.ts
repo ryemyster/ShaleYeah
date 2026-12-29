@@ -1,5 +1,12 @@
 /** Reconcile supplied planning constraints; no engineering or execution authority. */
-import { checkCitation, evidenceCitationSchema, evidenceValues, exactRefSchema, quoteFields } from "@shaleyeah/sdk";
+import {
+	checkCitation,
+	evidenceCitationSchema,
+	evidenceValues,
+	exactRefSchema,
+	quoteFields,
+	unknownQuestion,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 
 const { id, text, decimal } = evidenceValues;
@@ -181,11 +188,15 @@ export type InfrastructureCorpus = z.infer<typeof infrastructureCorpusSchema>;
 export type InfrastructurePolicy = z.infer<typeof infrastructurePolicySchema>;
 
 export class InfrastructurePacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Infrastructure packet blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which answer is meant, and the names that the task has. Never a value or a path. */
+		where = "",
+	) {
+		super(`Infrastructure packet blocked: ${code}${where && ` (${where})`}`);
 	}
 }
-const refuse = (code: string) => new InfrastructurePacketError(code);
+const refuse = (code: string, where?: string) => new InfrastructurePacketError(code, where);
 function deny(code: string): never {
 	throw refuse(code);
 }
@@ -602,8 +613,10 @@ export function buildInfrastructurePacket(
 	}
 	if (new Set(proposal.observations.map((r) => r.observationRef.id)).size !== proposal.observations.length)
 		return deny("invalid_observation");
+	const asked = plan.questions.map((question) => question.id);
+	const unknown = unknownQuestion(asked, proposal.observations);
+	if (unknown) throw refuse("invalid_observation", unknown);
 	const observations = proposal.observations.map((row) => {
-		if (!plan.questions.some((q) => q.id === row.questionId)) return deny("invalid_observation");
 		const citation = checkCitation(corpus.documents, row.citations[0], refuse);
 		if (row.statement !== citation.quote) return deny("invalid_observation");
 		return { ...row, citations: [citation] };

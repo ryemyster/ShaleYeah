@@ -157,3 +157,26 @@ def test_a_number_in_the_name_of_a_value_may_be_explained():
     quantiles = {"p90": 200, "p50": 0, "probabilityAbove": 0.2}
     assert found("P90 is 200: 90% of the weight is at or below it. For P50 it is 50%.", results=quantiles) == []
     assert found("95% of the weight is below it.", results=quantiles) == ["95%"]
+
+
+def test_a_day_without_its_year_is_a_date_too():
+    dates = {"start": "2026-11-22", "end": "2026-11-24", "finish": "2026-12-01"}
+    for right in ("Preparation (Nov 22-24)", "From 22 November to Dec 1.", "Nov. 22 – 24, then December 1st."):
+        assert found(right, results=dates) == [], right
+    assert found("It ends on Nov 25.", results=dates) == ["Nov 25"]
+    assert found("It runs Nov 22-28.", results=dates) == ["Nov 22-28"]
+    assert found("It ends on 3 March.", results=dates) == ["3 March"]
+    assert found("You may 2 times ask.", results=dates) == ["2"], "no month"
+
+
+@pytest.mark.parametrize("name", ["Separator 3", "Decline 12", "Marker 5", "Junction 2", "Market 7", "Sept 3"])
+def test_a_word_that_only_begins_like_a_month_is_no_date(name):
+    results = {"labels": ["Separator 3", "Decline 12", "Marker 5", "Junction 2", "Market 7"], "start": "2026-09-03"}
+    assert found(f"The oil goes to {name} first.", results=results) == []
+
+
+def test_the_name_of_a_well_is_no_number_if_it_was_returned():
+    results = {"wellRef": "well.red-mesa-14-2h"}
+    assert found("The well is Red Mesa 14-2H.", results=results) == []
+    assert found("The well is Red Mesa 15-3H.", results=results) == ["15", "3"]
+    assert found("It takes 12-24h.", results=results) == ["12", "24"]

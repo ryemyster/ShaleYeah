@@ -174,8 +174,12 @@ export type DrillingDesign = z.infer<typeof drillingDesignSchema>;
 export type DrillingCorpus = z.infer<typeof drillingCorpusSchema>;
 export type DrillingPolicy = z.infer<typeof drillingPolicySchema>;
 export class DrillingPacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Drilling packet blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which answer is meant, and the names that the task has. Never a value or a path. */
+		where = "",
+	) {
+		super(`Drilling packet blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
@@ -494,5 +498,10 @@ export function buildDrillingPacket(design: unknown, corpus: unknown, policy: un
 	const parsed = parseDrillingInputs(design, corpus, policy);
 	const { questions, requiredEvidenceRefs } = parsed.design;
 	const about = { questions, requiredEvidenceRefs, documents: parsed.corpus.documents };
-	return attachProposal(reconcileParsed(parsed), about, proposal, (code) => new DrillingPacketError(code));
+	return attachProposal(
+		reconcileParsed(parsed),
+		about,
+		proposal,
+		(code, where) => new DrillingPacketError(code, where),
+	);
 }

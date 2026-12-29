@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1183: `MCPClientError.detail` says for `invalid_input` which argument breaks which rule of the tool's schema, such as `observations.0.statement: minLength 1`. It never holds the value, and the message of the error is unchanged.
+
 - #867: a copy of an `EventEmitter` is the emitter itself. Before, the service failed on every question after a model had called several tools at once, because its lock could not be copied.
 
 - #1054: export `missing_credential`, and `load_mcp_config` reads `PREFIX_MCP_PREFLIGHT_ATTEMPTS` (1 to 3, 2 by default).

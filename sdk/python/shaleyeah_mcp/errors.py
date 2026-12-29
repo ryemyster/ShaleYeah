@@ -34,9 +34,17 @@ class MCPClientError(RuntimeError):
     """Safe classified failure; a possibly dispatched operation is never silently replayed."""
 
     def __init__(
-        self, code: str, category: Category = "permanent", *, effect_unknown: bool = False
+        self,
+        code: str,
+        category: Category = "permanent",
+        *,
+        effect_unknown: bool = False,
+        detail: str = "",
     ):
         self.code = code
         self.category = category
         self.effect_unknown = effect_unknown
+        self.detail = detail
+        """For `invalid_input`: which argument breaks which rule of the tool's schema, without its value. It is no part
+        of the message, because a message is logged and an argument's name can come from the caller."""
         super().__init__(_MESSAGES.get(code, "MCP client failed"))

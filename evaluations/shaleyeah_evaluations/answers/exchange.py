@@ -11,7 +11,9 @@ from typing import Any
 
 SKILL_TOOL = "load_skill"
 """Returns a procedure of the role and no fact of the task. A number in it supports nothing."""
-_END = re.compile(r"([.!?][\"”’)*_]*)\s+(?=[\"“(*_]*[A-ZÀ-Þ0-9$])")
+# "Nov. 22" goes on after its point.
+_MONTHS = "".join(rf"(?<!\b{month})" for month in ("Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))
+_END = re.compile(_MONTHS + r"([.!?][\"”’)*_]*)\s+(?=[\"“(*_]*[A-ZÀ-Þ0-9$])")
 
 
 @dataclass(frozen=True)

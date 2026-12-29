@@ -87,6 +87,49 @@ function findSection<D extends EvidenceDocument>(
 	return section && { document: found[0], section };
 }
 
+const MOST_NAMED = 24;
+/** Which sections there are, for a caller who named another one. The caller may read all of them. Without this, a model
+ * told the person that the document was missing. */
+const existing = (documents: readonly EvidenceDocument[]) =>
+	`the sections are ${documents
+		.slice(0, MOST_NAMED)
+		.map(({ evidenceRef: { id, revision }, sections }) => {
+			return `${id} ${revision}: ${sections.map(({ sectionId }) => sectionId).join(", ")}`;
+		})
+		.join("; ")}`;
+
+const MOST_PLACES = 12;
+/** `12192/5` as `2438.4`. A value without an exact decimal, such as 1/3, stays a fraction. */
+function asDecimal(value: string): string {
+	const [, sign, above, below] = /^(-?)(\d+)\/(\d+)$/.exec(value) ?? [];
+	if (below === undefined || BigInt(below) === 0n) return value;
+	const scaled = BigInt(above) * 10n ** BigInt(MOST_PLACES);
+	if (scaled % BigInt(below) !== 0n) return value;
+	const digits = String(scaled / BigInt(below)).padStart(MOST_PLACES + 1, "0");
+	const places = digits.slice(-MOST_PLACES).replace(/0+$/, "");
+	return `${sign}${digits.slice(0, -MOST_PLACES)}${places && `.${places}`}`;
+}
+const CALCULATED = /(?:Exact|Metres|Days)$/;
+/** The calculated values of a result as decimals, for an employee who reads them. They stay exact, and the packet for the
+ * reviewer keeps its fractions. A model read `12192/5` metres as 12,192 ft. Words of the operator are not touched. */
+export function withDecimals<Result>(result: Result): Result {
+	const read = (value: unknown, name = ""): unknown => {
+		if (typeof value === "string") return CALCULATED.test(name) ? asDecimal(value) : value;
+		if (Array.isArray(value)) return value.map((item) => read(item));
+		if (value === null || typeof value !== "object") return value;
+		return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, read(item, key)]));
+	};
+	return read(result) as Result;
+}
+
+/** Which answer names a question that the task does not have, and the questions that it has. A model numbered its answers
+ * q1 to q4, and was only told that its proposal was invalid. Undefined if every answer names a question of the task. */
+export function unknownQuestion(asked: readonly string[], observations: readonly { questionId: string }[]) {
+	const at = observations.findIndex(({ questionId }) => !asked.includes(questionId));
+	if (at === -1) return undefined;
+	return `observation ${at + 1}, the questions are ${asked.slice(0, MOST_NAMED).join(", ")}`;
+}
+
 /** Compare a citation with the original bytes, and not with what somebody says about them. */
 export function checkCitation(documents: readonly EvidenceDocument[], input: unknown, refuse: Refuse): Citation {
 	const parsed = evidenceCitationSchema.safeParse(input);
@@ -125,11 +168,9 @@ export function attachProposal<
 	if (!parsed.success) throw refuse("invalid_proposal");
 	const { summary, observations } = parsed.data;
 	const asked = about.questions.map((question) => question.id);
-	if (
-		!isUnique(observations.map(({ observationRef }) => refKey(observationRef))) ||
-		observations.some(({ questionId }) => !asked.includes(questionId))
-	)
-		throw refuse("invalid_proposal");
+	if (!isUnique(observations.map(({ observationRef }) => refKey(observationRef)))) throw refuse("invalid_proposal");
+	const unknown = unknownQuestion(asked, observations);
+	if (unknown) throw refuse("invalid_proposal", unknown);
 	const citations = observations.flatMap((item) => item.citations);
 	for (const citation of citations) checkCitation(about.documents, citation, refuse);
 	const answered = observations.filter((item) => item.citations.length).map(({ questionId }) => questionId);
@@ -259,7 +300,7 @@ export abstract class EvidencePacketService<
 		const selected = sectionSchema.parse(selection);
 		const packet = await this.load(reference, who, "read", signal);
 		const found = findSection(packet.corpus.documents, selected as Quotation);
-		if (!found) throw this.role.refuse("evidence_unavailable");
+		if (!found) throw this.role.refuse("evidence_unavailable", existing(packet.corpus.documents));
 		const { sections: _sections, ...document } = found.document;
 		const { task } = packet.config;
 		const result = {
@@ -277,7 +318,8 @@ export abstract class EvidencePacketService<
 		const { evidenceRef, sectionId } = selected;
 		const refuse = (code: string) => this.role.refuse(code, where);
 		const found = findSection(corpus.documents, selected);
-		if (!found) throw refuse("evidence_unavailable");
+		if (!found)
+			throw this.role.refuse("evidence_unavailable", [where, existing(corpus.documents)].filter(Boolean).join(", "));
 		return { evidenceRef, sectionId, ...locateQuote(found.section.text, selected, refuse) };
 	}
 	async cite(reference: unknown, selection: unknown, who: MCPPrincipal, signal?: AbortSignal) {

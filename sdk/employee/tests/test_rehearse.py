@@ -63,7 +63,7 @@ def test_each_run_is_a_conversation_of_its_own_and_records_the_bare_answer_with_
         ("depth", 1, False), ("again", 1, True), ("depth", 2, False), ("again", 2, True),
     ]
     first, second = records[:2]
-    assert first["results"] == [{"tool": "read_depth", "result": FOUND}]
+    assert first["results"] == [{"tool": "read_depth", "arguments": {"well": "A"}, "result": FOUND}]
     assert [step["tool"] for step in first["steps"]] == [None, "read_depth", None] and first["steps"][1]["bytes"] > 0
     assert second["answer"] == "That is 9999 ft.", "without the note, so that it can be graded"
     assert "9999" not in json.dumps(model.requests[3]), "the second run knows nothing of the first"

@@ -1,0 +1,62 @@
+[
+  [
+    "Synthetic operator design for Élodie 🛢",
+    "Operator design for Red Mesa 14-2H"
+  ],
+  [
+    "Synthetic offset.example-r1",
+    "Offset well Red Mesa 11-1H"
+  ],
+  [
+    "Synthetic quotation",
+    "Quotation of 20 November"
+  ],
+  [
+    "Synthetic losses hazard",
+    "Losses hazard"
+  ],
+  [
+    "Synthetic sequential schedule",
+    "Sequential schedule"
+  ],
+  [
+    "asset-fixture",
+    "asset.red-mesa"
+  ],
+  [
+    "well.example",
+    "well.red-mesa-14-2h"
+  ],
+  [
+    "offset.example",
+    "offset.red-mesa-11-1h"
+  ],
+  [
+    "formation.example",
+    "formation.niobrara"
+  ],
+  [
+    "design.example",
+    "design.rm-14-2h"
+  ],
+  [
+    "drilling-engineer.fixture",
+    "drilling-engineer.run"
+  ],
+  [
+    "operator-fixture",
+    "mesa-operating"
+  ],
+  [
+    "fixture-only",
+    "US-CO"
+  ],
+  [
+    "Synthetic fixture",
+    "Supplied by the operator"
+  ],
+  [
+    "Fictional",
+    "Supplied"
+  ]
+]

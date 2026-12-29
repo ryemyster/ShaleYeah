@@ -9,15 +9,18 @@ from .numbers import unsupported_numbers
 from .requirements import unmet
 from .rules import AnswerRules, load_rules
 from .statements import (
+    SERVICE_HOLD,
+    SERVICE_NOTE,
     claimed_states,
     forbidden_claims,
+    imitated_service,
     missing_without_a_look,
     unknown_ids,
     unsupported_quotes,
 )
 
 __all__ = [
-    "AnswerRules", "Exchange", "Finding", "ToolResult", "check_answer", "in_json", "load_rules", "sentences", "unmet", "unsupported_numbers",
+    "SERVICE_HOLD", "SERVICE_NOTE", "AnswerRules", "Exchange", "Finding", "ToolResult", "check_answer", "in_json", "load_rules", "sentences", "unmet", "unsupported_numbers",
 ]
 
 
@@ -30,5 +33,6 @@ def check_answer(exchange: Exchange, rules: AnswerRules | None = None) -> list[F
         *claimed_states(exchange),
         *forbidden_claims(exchange, rules or AnswerRules()),
         *missing_without_a_look(exchange),
+        *imitated_service(exchange),
     ]
     return list({(finding.rule, finding.words): finding for finding in reversed(found)}.values())[::-1]

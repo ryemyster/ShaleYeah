@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Drilling Engineer is measured on what it says (#1183):** ten questions, asked three times through the real service with a small model, before and after. `agents/drilling-engineer/docs/EVALUATIONS.md` lists every failure, also those that remain.
+
+- **A wrong draft no longer ends the conversation (#1183):** in every finished employee, the model is told which field, question, document or section was wrong, and can correct it. Only the service can write the note about unsupported statements: an employee that writes one itself is marked.
+
 - **Unsupported answers are marked before you read them (#1192):** the service of each finished employee compares an answer with what its tools returned. A made-up number, date, quote or ID, a claimed approval, and "nothing was supplied" without a look get a note below the answer. Your setting `answerCheck` can hold such answers back instead. The check asks no model, takes a few milliseconds, and replaces no review.
 
 - **You can submit corrected work and go on talking (#1192):** in every finished employee, a second submission blocked all further questions of the task. A rehearsal found it.

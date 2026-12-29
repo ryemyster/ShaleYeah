@@ -28,6 +28,17 @@ def _without_surplus(text: str) -> str:
     return stripped[:end] if set(stripped[end:]) <= _SURPLUS else text
 
 
+def refuse_arguments(reasons: str) -> dict[str, Any]:
+    """An answer for the model that says which fields are wrong, so that it can correct them."""
+    refusal = {
+        "success": False,
+        "error": f"Some entries do not fit. {reasons}",
+        "blocker": {"code": "invalid_arguments"},
+        "error_type": "user_action",
+    }
+    return {"isError": True, "structuredContent": refusal}
+
+
 def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
     """The argument as `kind`, a model or a list of models. Or an answer for the model that says which fields are
     wrong, so that it can correct them.
@@ -47,10 +58,4 @@ def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
             f"{'.'.join(str(part) for part in problem['loc'])}: {problem['msg']}"
             for problem in problems[:_MAX_REASONS]
         ]
-        refusal = {
-            "success": False,
-            "error": "Some entries do not fit. " + "; ".join(reasons),
-            "blocker": {"code": "invalid_arguments"},
-            "error_type": "user_action",
-        }
-        return None, {"isError": True, "structuredContent": refusal}
+        return None, refuse_arguments("; ".join(reasons))

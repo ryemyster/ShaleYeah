@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DevelopmentPacketService } from "../src/development-service.js";
 import { dateOfDay } from "../src/schedule-dates.js";
-import { developmentFixture, now, ref, who } from "./fixtures/development.js";
+import { developmentFixture, now, ref, who, written } from "./fixtures/development.js";
 
 test("protected inventory, original evidence and byte citations retain project/revision identity", async () => {
 	const f = developmentFixture();
@@ -40,7 +40,7 @@ test("planning, timeline and monitoring views preserve scenarios and unreported 
 		assert.equal(result.development.capitalApproval, false);
 		assert.equal(result.sourceArtifacts.length, 3);
 		if ("scenarios" in result.development && result.development.scenarios)
-			assert.equal(result.development.scenarios[0].finishDayExact, "7/1");
+			assert.equal(result.development.scenarios[0].finishDayExact, "7");
 		if ("progress" in result.development && result.development.progress)
 			assert.equal(result.development.progress.completeActualCostExact, null);
 	}
@@ -199,10 +199,10 @@ test("a start and a finish carry their date, so that nobody has to work it out f
 		const { development } = await f.service.calculate(ref, view, who);
 		assert.ok("scenarios" in development && development.scenarios && "dateMeaning" in development);
 		const option = development.scenarios.find((row) => row.optionRef.id === "option.two")!;
-		assert.deepEqual([option.finishDayExact, option.finishDate], ["7/1", "2026-11-29"]);
+		assert.deepEqual([option.finishDayExact, option.finishDate], ["7", "2026-11-29"]);
 		const [first] = option.activities;
-		assert.deepEqual([first.startDayExact, first.startDate], ["0/1", "2026-11-22"]);
-		assert.deepEqual([first.finishDayExact, first.finishDate], ["2/1", "2026-11-24"]);
+		assert.deepEqual([first.startDayExact, first.startDate], ["0", "2026-11-22"]);
+		assert.deepEqual([first.finishDayExact, first.finishDate], ["2", "2026-11-24"]);
 		assert.equal(option.milestones[0].finishDate, "2026-11-29");
 		assert.match(development.dateMeaning, /start of the anchor date/);
 	}
@@ -218,4 +218,33 @@ test("a date is the day in which a moment falls, and is unknown where the day is
 	assert.equal(at(null), null);
 	assert.equal(at("1/1", { ...calendar, unit: "working-day" }), null, "working days are no calendar days");
 	assert.equal(at("999999999999/1"), null, "no date is better than a wrong one");
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = developmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "basis" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = developmentFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.plan.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
+});
+
+test("the employee reads days and amounts as decimals, and the packet for the reviewer keeps the exact fractions", async () => {
+	const { service, proposal } = developmentFixture();
+	const { development: read } = await service.calculate(ref, "plans", who);
+	const { development: kept } = await service.draft(ref, proposal, "r1", who);
+	const [shown] = Reflect.get(read, "scenarios");
+	const [stored] = kept.scenarios;
+	assert.match(stored.finishDayExact ?? "", /^\d+\/1$/);
+	assert.equal(`${shown.finishDayExact}/1`, stored.finishDayExact);
+	assert.equal(`${shown.costs.totalExact}/1`, stored.costs.totalExact);
 });

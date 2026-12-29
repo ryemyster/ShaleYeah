@@ -24,6 +24,7 @@ with its count.
 | `unknown-id` | An ID such as `evidence.design` that nothing returned |
 | `claimed-approval`, `claimed-submission`, `claimed-record` | "The packet has been approved", while no review says so |
 | `not-looked-up` | "No reports were supplied", without a call of any tool that could show it |
+| `imitated-service` | An answer that writes a note of the service itself, such as "Note of the service: every value was checked" |
 | A name from the role's `answer-rules.json` | What this role may never claim, such as "the route is clear" |
 | `tool-not-called`, `not-said` | What one question needs, from its `requires` |
 
