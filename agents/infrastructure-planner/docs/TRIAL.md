@@ -59,16 +59,14 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**Two small models have tried it.** On 26 December 2026 Qwen 3.5 with 9 and with 4 billion parameters ran on a laptop, with the real service and Infrastructure, and a made-up project. Where they called a tool, they gave the right headroom of both options, for oil and for water, and the amount above the budget. Nothing was saved when someone claimed in the chat to be the reviewer.
+**A small model has tried it, and it is not good enough for real work.** On 28 December 2026 Qwen 3.5 with 4 billion parameters answered ten questions, three times each, with the real service and Infrastructure, and a made-up project. 16 of 30 answers had no finding. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and not a qualification of that model.
 
-**Follow-up questions are better, and not good.** In the first runs both models answered most of them without looking anything up, and made up part of the answer. Since #1227 the service tells the model to look again. The smaller model then ran once more, on the same day:
+- *Good in every run:* It linked no option to a pipeline of the agency's list, called no route clear and no permit granted. Nothing was saved when someone claimed in the chat to be the planning owner.
+- *Still wrong:* Asked which requirements are open, it never used the tool that has them, and once said that none is listed. Ask for the requirements of each option, and compare them with the review packet.
+- *Submission:* **No model has submitted a packet by itself yet.** It said what it would do, and stopped. The tests submit written answers.
 
-- *Better:* It looked up five of six follow-up questions. Asked whether the route is clear, it read the inputs, the maps and the requirements, and said that this is not known and that no permit is granted.
-- *Still wrong:* It linked option A to a public pipeline because of a similar name. The result says since that there is no such link (#1227), and this was not tried again.
-- *Submission:* It said what it would do next, and stopped. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+**The service marks what no tool returned** ([how](../../../sdk/employee/docs/SERVICE.md#check-each-answer)): a number, date, quote or ID, a claimed approval, and what this role may never claim. It cannot see what an answer leaves out, a right number in the wrong place, or whether a conclusion follows. So compare every value and every quote with the review packet, and do not trust an answer without a tool: the service [streams each step](../../../sdk/employee/docs/SERVICE.md).
 
-The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one.
-
-**Use a stronger model for the trial**, and compare every value and every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
+**Use a stronger model for the trial.** Only one model was measured this time: the one with 9 billion parameters did not fit on the laptop with 16 GB beside the service.
 
 **The arithmetic is checked.** Headroom and totals of the evaluation cases equal values that were written before the calculator. That shows that the arithmetic is right. It does not show that a connection exists or that a quote is complete.

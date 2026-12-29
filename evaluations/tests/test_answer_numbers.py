@@ -187,3 +187,10 @@ def test_a_day_with_slashes_and_without_its_year_is_a_date_if_that_day_was_retur
     assert found("B runs 11/24–11/27, and D on 12/01 or 12/1.", results=results) == []
     assert found("B runs 11/24–11/29.", results=results) == ["11/29"]
     assert found("It covers 1/3 of the work.", results=results) == ["1/3"]
+
+
+def test_a_list_of_coordinates_is_read_as_its_numbers_and_not_as_one():
+    results = {"extent": [100, 200, 120, 220], "quote": 450000}
+    assert found("The layer covers [100,200,120,220].", results=results) == []
+    assert found("The layer covers [100,200,130,220].", results=results) == ["130"]
+    assert found("It costs 450,000.", results=results) == []

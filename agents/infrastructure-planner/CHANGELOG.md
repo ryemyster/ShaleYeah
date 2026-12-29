@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1185: ten questions with what each answer needs, 12 answer cases, and `app/answer-rules.json` with what the Infrastructure Planner may never claim: a clear route, a granted permit, reserved capacity, a connected pipeline, or a cost of the whole project. The service checks every answer against them. `docs/EVALUATIONS.md` has the measured results, before and after, with every failure.
+
 - #1227: `docs/EVALUATIONS.md` lists each responsibility with its cases or the reason why there is none, and the measured time and size.
 
 - #1125: the documents name the skills, memory, policies and plain-language answers.

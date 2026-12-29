@@ -210,7 +210,8 @@ node --import tsx ../../scripts/rehearse.mts risk --model YOUR_LOCAL_MODEL --run
 ```
 
 It expects an OpenAI-compatible server such as Ollama at `http://127.0.0.1:11434/v1` (`--endpoint`), and a context of at least 24,000
-tokens for the model. `--only ID` asks one question alone.
+tokens for the model. `--only ID` asks one question alone. With Ollama it takes the model out of memory at the end, and says at the start if
+another one is loaded: two models at once are too much for a small machine.
 
 ## Test a role's service
 
