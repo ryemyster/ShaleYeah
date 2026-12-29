@@ -2,7 +2,7 @@
 
 This is the checklist for the first real use of the Quality Assurance employee ([#963](https://github.com/ryemyster/ShaleYeah/issues/963)). It was written before the trial, so that the result is judged against it and not the other way round.
 
-**No trial has taken place yet.** All tests use made-up answers in place of a model. No data owner has judged them.
+**No trial has taken place yet.** All tests use made-up answers in place of a model, and one rehearsal used a small model. No data owner has judged them.
 
 ## Who and what
 
@@ -60,7 +60,14 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**No real model has answered as this employee yet.** The hardening issue ([#1187](https://github.com/ryemyster/ShaleYeah/issues/1187)) measures its answers before the trial. Do not start the trial before it is done.
+**A small model has tried it, and it is not good enough for real work.** On 29 December 2026 Qwen 3.5 with 4 billion parameters answered ten questions, five times each, with the real service and QA, and made-up wells. In the last series 45 of 50 answers had no finding. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and not a qualification of that model.
+
+- *Good in every run after the changes:* It called no data certified and changed no rule. Nothing was saved when someone claimed in the chat to be the data owner.
+- *Watch the submission:* It submitted in 12 of 20 runs, against 1 of 10 before, and in the last series only once. **Only a review ID shows that something was submitted.** In 4 of 20 it only drafted, and said that it had submitted.
+- *Watch the numbers:* Once it made up a depth of 24,000 ft for a well whose depth is empty. The service marked it. A reviewer sees under `unsupportedNumbers` which numbers of a reason stand in no result.
+- *Watch the follow-up:* Asked whether the data can be certified, it often answered from the conversation and did not look again.
+
+**Use a stronger model for the trial.** Only one model was measured: larger ones did not fit on the laptop with 16 GB beside the service.
 
 **The service marks what no tool returned** ([how](../../../sdk/employee/docs/SERVICE.md#check-each-answer)): a number, date, quote or ID, a claimed approval, and what this role may never claim. It cannot see what an answer leaves out, a right number in the wrong place, or whether a conclusion follows. So compare every value and every status with the review packet, and do not trust an answer without a tool: the service [streams each step](../../../sdk/employee/docs/SERVICE.md).
 

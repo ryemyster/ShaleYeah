@@ -1,5 +1,7 @@
 """Native Quality Assurance employee; the QA server owns the rules, the results and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -74,6 +76,7 @@ QUALITY_ASSURANCE = EmployeeRole(
         "Never use an attached tool's result as data to check or as a reference value, and never in "
         "place of QA's own result."
     ),
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = QUALITY_ASSURANCE.configured_agent()

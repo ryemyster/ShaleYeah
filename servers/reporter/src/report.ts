@@ -1,7 +1,7 @@
 /** The rules of a report: every value as its source states it, nothing left out, and no number that no source has. */
 import { createHash } from "node:crypto";
 import type { WorkProduct } from "@shaleyeah/contracts";
-import { evidenceValues, reviewJson, type SharedWork } from "@shaleyeah/sdk";
+import { evidenceValues, reviewJson, type SharedWork, unsupportedNumbers } from "@shaleyeah/sdk";
 import { z } from "zod";
 
 const DAY = 86_400_000;
@@ -147,19 +147,10 @@ function openSection({ conflicts, unknown, oldEvidence }: OpenPoints): string[] 
 	];
 }
 
-/** Every number, with its sign. A date is one number. */
-const numbersIn = (words: string) =>
-	new Set(
-		words
-			.replace(/(\d{4}-\d{2}-\d{2})T[\d:.]+/g, "$1")
-			.replaceAll("\u2212", "-")
-			.match(/(?:(?<![\p{L}\p{N}])-)?\d+(?:[-.,:/]\d+)*/gu) ?? [],
-	);
 /** Every number of the summary has to stand in the report. Otherwise it would come from nowhere. */
 function checkNumbers(summary: string, body: string) {
 	// The digits in the hash of a work are no value.
-	const supported = numbersIn(body.replace(/^Work: .*$/gm, ""));
-	const invented = [...numbersIn(summary)].find((number) => !supported.has(number));
+	const [invented] = unsupportedNumbers(summary, body.replace(/^Work: .*$/gm, ""));
 	if (invented !== undefined) deny("unsupported_number", `${invented} stands in no source`);
 }
 function highlighted({ highlights }: Written, sources: readonly ReportSource[]) {

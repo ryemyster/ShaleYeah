@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, get_type_hints
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
@@ -26,6 +26,30 @@ def _without_surplus(text: str) -> str:
         return text
     stripped = text.lstrip()
     return stripped[:end] if set(stripped[end:]) <= _SURPLUS else text
+
+
+def _written_parameter(tool: Any) -> tuple[str, type[BaseModel], set[str]] | None:
+    """The one parameter of a tool that holds an object, its kind, and the names of all parameters."""
+    function = getattr(tool, "func", None)
+    if function is None:
+        return None
+    kinds = {name: kind for name, kind in get_type_hints(function).items() if name != "return"}
+    objects = [(name, kind) for name, kind in kinds.items() if isinstance(kind, type) and issubclass(kind, BaseModel)]
+    return (*objects[0], set(kinds)) if len(objects) == 1 else None
+
+
+def gather_fields(tool: Any, args: dict[str, Any], tool_context: Any) -> None:
+    """ADK calls this before a tool. A small model may leave out the object and send its fields beside the other arguments,
+    and ADK's answer to that did not help it. So they are put where they belong, and checked there like any others.
+
+    Nothing is moved unless every argument that the tool does not know is a field of the missing object.
+    """
+    if not (found := _written_parameter(tool)):
+        return
+    name, kind, known = found
+    fields = args.keys() - known
+    if name not in args and fields and fields <= kind.model_fields.keys():
+        args[name] = {field: args.pop(field) for field in sorted(fields)}
 
 
 def refuse_arguments(reasons: str) -> dict[str, Any]:

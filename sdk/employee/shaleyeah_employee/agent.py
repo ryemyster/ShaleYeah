@@ -33,6 +33,7 @@ from .models import ConfiguredModel, begin_model_budget, enforce_model_budget, r
 from .native import EmployeeRuntime
 from .repeated_calls import RepeatedCalls
 from .review import EmployeeReviewSupervisor
+from .tool_arguments import gather_fields
 from .tool_bindings import attach_tools
 
 _RUNTIME_OPTIONS = frozenset({"resolve_credential", "adapter_factory", "events", "context_hooks"})
@@ -78,7 +79,7 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
         "on_model_error_callback": [
             *shared(observer, "model_error"), *own("on_model_error_callback"),
         ],
-        "before_tool_callback": [repeated.before_tool, *own("before_tool_callback")],
+        "before_tool_callback": [gather_fields, repeated.before_tool, *own("before_tool_callback")],
         "after_tool_callback": [
             *shared(context, "after_tool"),
             *shared(observer, "after_tool"),

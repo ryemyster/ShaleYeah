@@ -8,19 +8,22 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 | `read_quality_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the source |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
 | `run_quality_tests` | Exact `taskRef`; runs the rules and keeps the result under a `resultRef` |
-| `generate_quality_report` | `taskRef`, optional `resultRef`; the kept result again. Without a reference it is the newest one |
+| `generate_quality_report` | `taskRef`, optional `resultRef`; the kept result again. Without a reference it is the newest one, and if there is none, the rules run now |
 | `draft_disposition` | `taskRef`, work `revision`, `action`, `reason`, `repairOwner`, optional `resultRef` and `expiresAt`; canonical `work`/`disposition` |
 | `prepare_review` | Exact candidate `work,disposition,context,evaluations`, expected previous digest or null |
 | `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
 | `record_disposition` | Exact `reviewId`, `packetDigest`, `grantId`; receipt of the private record |
 
-A result has a status for each rule, `counts`, `passRate` (of the rules that ran), `coverage` (of the rules that could be checked in full), the defects with their places, and `unreadSources`. `dataIsRight` is always `unknown`: that the rules held is no proof.
+A result has a status for each rule, `counts`, `passRate` (of the rules that ran), `coverage` (of the rules that could be checked in full), the defects, the rows that could not be checked, and `unreadSources`. `dataIsRight` is always `unknown`: that the rules held is no proof.
 
-`draft_disposition` accepts `request_repair`, `defer` or `accept_exception`. QA adds the result as it was observed and the owner's policy. It refuses what the policy does not allow, and the message says what it does allow: `disposition_denied` or `exception_denied`. There is no exception for a rule that did not run. While a file of the task cannot be read, a draft is `blocked` and cannot be submitted, because the reviewer has to see every file. A refused tool returns `success: false` with a `blocker`.
+Each place names its `location` in the file and the `wellId`. A comparison gives `observed`, `reference`, `unit`, `difference`, `tolerance` and `overTolerance`. `reference` is what the other source says, and not the right value because of that. `untestedRows` are no defect, and they did not pass. If a value is empty, `noValueIn` names the source.
+
+`draft_disposition` accepts `request_repair`, `defer` or `accept_exception`. QA adds the result as it was observed, the owner's policy, and `unsupportedNumbers`: numbers of the reason that stand in no result, so that the reviewer knows that nobody measured them. It refuses what the policy does not allow, and the message says what it does allow: `disposition_denied` or `exception_denied`. There is no exception for a rule that did not run. While a file of the task cannot be read, a draft is `blocked` and cannot be submitted, because the reviewer has to see every file. A refused tool returns `success: false` with a `blocker`.
 
 | Code | Meaning |
 | --- | --- |
-| `no_result` | The rules have not run for this task yet |
+| `no_result` | A disposition needs a result, and the rules have not run for this task yet |
+| `unknown_result` | Nobody kept a result with this ID for this task |
 | `revision_mismatch` | The rules or a file changed since the result |
 | `expired` | The time to read the result is over |
 | `invalid_inputs` | The rules or the policy are written wrong. The message says which file |

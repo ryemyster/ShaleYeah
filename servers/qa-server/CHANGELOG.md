@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1187: **a result says more with a third of the text.** A comparison returns `observed`, `reference`, `difference`, `tolerance`, `overTolerance` and `unit`, and each place names its `wellId`. A row that could not be checked stands under `untestedRows` and no longer among the defects, and `noValueIn` names the source without a value. **Breaking for other clients of QA:** a comparison has `reference` in place of `expected`, `results[].evidence` is `evidenceIds`, `profile` stands once at the top, and `work`, `review` and `reviewStatus` are gone from a result and from the inputs: a small model read them as the state of a review. A result ID that nobody kept is `unknown_result` and no longer `access_denied`. `generate_quality_report` runs the rules if there is no result yet. A disposition names the `unsupportedNumbers` of its reason: numbers that stand in no result.
+
 - #1090: **removed for other clients of QA:** `triage_quality_result`, which asked a second model for a note about a result, and `get_qa_status`, which returned a fixed text. Also gone are the package's own build, qualification and container scripts, its separate CI job and `pnpm qualify`: the 22 cases of that command are tests of the rules now. The package is called `@shaleyeah/server-qa-server`, like its folder. The package and container checks are the shared ones.
 
 - #962: an owner's policy may approve routine private dispositions, with limits, a daily maximum, a stop switch and an undo. Off by default. An exception, a critical defect and a rule that did not run always wait for a person. See `docs/AUTONOMY.md`.

@@ -32,9 +32,17 @@ const MEANING = {
 	dataIsRight: "unknown",
 	statusMeaning:
 		"PASS means that every rule that ran held. FAIL means that at least one did not. UNTESTED means that a rule could not run, because something is missing. ERROR means that a file could not be read. None of them says that the data is right.",
+	placesMeaning:
+		"defects are what a rule found wrong. untestedRows could not be checked: they are no defect, and they did not pass. noValueIn names the source that has no value there.",
+	comparisonMeaning:
+		"reference is what the other source says. A comparison shows that two sources differ, and not which of them is right.",
 	unreadMeaning:
 		"A source under unreadSources is part of the task and gave nothing to check: source_unavailable means that it could not be reached, revision_mismatch that it is not the approved file, and conflicting_evidence that it breaks its declared format.",
 } as const;
+
+/** Stands in the list of rules and files, which a model took for the result. */
+const RESULT_MEANING =
+	"This lists the rules and the files, and does not say whether the data passed. run_quality_tests says so now. It only reads, and needs nobody's permission.";
 
 type Payload = ReturnType<typeof evaluateQARules>;
 /** Exactly what was checked. A result counts only while all of it is unchanged. */
@@ -102,7 +110,7 @@ export class QAService extends TaskSourceService<SourceName> {
 			})),
 			unreadSources: unread,
 			dispositionPolicy: policy,
-			reviewStatus: "unreviewed" as const,
+			resultMeaning: RESULT_MEANING,
 		};
 		return this.sources.deliver(packet, result, signal);
 	}
@@ -121,9 +129,12 @@ export class QAService extends TaskSourceService<SourceName> {
 		const resultRef = this.options.store.put(scope, saved, expiresAt);
 		return this.sources.deliver(packet, this.described(packet, resultRef, saved), signal);
 	}
-	/** Read a kept result again. Without a reference it is the newest one of the task. */
+	/** Read a kept result again. Without a reference it is the newest one of the task, and if there is none, the rules run
+	 * now: a caller who was told to run them first often stopped there. */
 	async report(reference: unknown, resultRef: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "export", signal);
+		if (resultRef === undefined && !this.options.store.newest(packet.config.task.scope))
+			return this.run(reference, who, signal);
 		return this.sources.deliver(packet, this.kept(packet, resultRef), signal);
 	}
 	private kept(packet: Packet, resultRef: unknown) {
@@ -138,51 +149,34 @@ export class QAService extends TaskSourceService<SourceName> {
 		return this.described(packet, ref, saved);
 	}
 	private described(packet: Packet, resultRef: { id: string; revision: string }, { payload }: Saved) {
-		const { status, counts, passRate, coverage, results, disclosures } = payload;
+		const { status, counts, passRate, coverage, results, disclosures, profile } = payload;
 		return {
 			...this.sources.provenance(packet),
 			schemaVersion: "0.1.0" as const,
 			kind: "qa-observed-report" as const,
 			resultRef,
 			evaluatedAt: payload.evaluatedAt,
-			work: this.observedWork(packet, payload),
+			profile,
 			summary: { status, counts, passRate, coverage, rateScale: "fraction" as const },
 			results,
 			unreadSources: packet.unread,
 			disclosures,
 			...MEANING,
-			review: "unreviewed" as const,
 		};
 	}
-	/** What was observed, as a record that others can read. A rule that did not run stays unknown. */
-	private observedWork(packet: Packet, payload: Payload) {
-		const { task } = packet.config;
-		const blocked = payload.status === "PASS" ? [] : [payload.status];
-		return draftedWork({
-			subject: "quality-result",
-			task,
-			revision: hash(payload).slice(0, 40),
-			evidence: packet.snapshots.map(({ source }) => source.evidence),
-			findings: payload.results.map((result) => {
-				const known = ["PASS", "FAIL"].includes(result.status) && result.evidence.length > 0;
-				return {
-					id: `finding.qa.${hash(result.rule).slice(0, 32)}`,
-					basis: known ? "measured" : "unknown",
-					value: known ? result.status : null,
-					unit: "not_applicable",
-					...(known ? {} : { reason: result.reason }),
-					evidenceIds: known ? result.evidence.map((item) => item.id) : [],
-					assumptionIds: [],
-				};
-			}),
-			assumptions: [],
-			uncertainty:
-				"Configured observed data checks; unresolved inputs and defects require the data or producing owner. No professional or regulatory certification.",
-			blockers: blocked.map((status) => ({
-				code: "missing_input",
-				message: `Observed QA status ${status}; review defects and untested inputs`,
-				references: [],
-			})),
+	/** What was observed, as findings that others can read. A rule that did not run stays unknown. */
+	private observedFindings({ results }: QAReport) {
+		return results.map(({ rule, status, reason, evidenceIds }) => {
+			const known = ["PASS", "FAIL"].includes(status) && evidenceIds.length > 0;
+			return {
+				id: `finding.qa.${hash(rule).slice(0, 32)}`,
+				basis: known ? "measured" : "unknown",
+				value: known ? status : null,
+				unit: "not_applicable",
+				...(known ? {} : { reason }),
+				evidenceIds: known ? evidenceIds : [],
+				assumptionIds: [],
+			};
 		});
 	}
 	/** Propose what to do about a result, from what the employee wrote. `reviewEnds` is when the right to approve it
@@ -228,7 +222,7 @@ export class QAService extends TaskSourceService<SourceName> {
 			task: packet.config.task,
 			revision: workRevision,
 			evidence: packet.snapshots.map(({ source }) => source.evidence),
-			findings: report.work.findings,
+			findings: this.observedFindings(report),
 			assumptions: [],
 			uncertainty: `Proposed ${parsed.action}; original observed QA status ${report.summary.status} remains unchanged. Exact owner review required. No repaired data, certification or release approval.`,
 			// A reviewer has to see every file of the task, so a proposal without one of them cannot be submitted.

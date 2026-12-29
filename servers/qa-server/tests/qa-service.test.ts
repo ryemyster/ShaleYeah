@@ -18,15 +18,18 @@ test("the rules run on the permitted files, and the kept result is the same when
 		["evidence.input", "evidence.reference"],
 	);
 	assert.deepEqual([inputs.profile.rules.length, inputs.unreadSources], [3, []]);
+	assert.match(inputs.resultMeaning, /run_quality_tests/, "the list of files does not say whether they passed");
+	assert.ok(!JSON.stringify(inputs).includes("unreviewed"), "it was read as: nobody checked the data");
 	const outcome = await f.service.run(ref, who);
 	assert.deepEqual(
 		outcome.results.map(({ status }) => status),
 		["PASS", "FAIL", "PASS"],
 	);
 	assert.deepEqual([outcome.summary.status, outcome.summary.counts.failed], ["FAIL", 1]);
-	assert.equal(outcome.work.status, "blocked");
-	validateContract(outcome.work);
-	assert.deepEqual(outcome.work.findings[0].basis, "measured");
+	assert.deepEqual(outcome.results[0].evidenceIds, ["evidence.input"]);
+	assert.equal(outcome.profile.id, "rules.normalized", "named once, and not with each rule");
+	for (const word of ["blocked", "unreviewed"])
+		assert.ok(!JSON.stringify(outcome).includes(word), "nothing in a result can be read as the state of a review");
 	assert.equal(outcome.dataIsRight, "unknown", "a result is no proof that the data is right");
 	const { sourceArtifacts, ...report } = await f.service.report(ref, outcome.resultRef, who);
 	assert.deepEqual({ sourceArtifacts, ...report }, outcome);
@@ -34,10 +37,48 @@ test("the rules run on the permitted files, and the kept result is the same when
 	assert.ok(!Object.hasOwn(report, "confidence"));
 });
 
-test("without a result there is nothing to report, and nothing is made up", async (t) => {
+test("whoever asks for the newest result gets one, also if nobody ran the rules yet", async (t) => {
 	const f = open(t);
-	await assert.rejects(f.service.report(ref, undefined, who), { code: "no_result" });
+	await assert.rejects(f.service.report(ref, { id: "result.qa.1", revision: "r1" }, who), { code: "unknown_result" });
+	const report = await f.service.report(ref, undefined, who);
+	assert.equal(report.summary.status, "FAIL");
+	assert.deepEqual(
+		f.store.newest(f.current.task.scope),
+		report.resultRef,
+		"it is kept, so that a proposal can rest on it",
+	);
+	f.setOperations(["read"]);
+	await assert.rejects(f.service.report(ref, undefined, who), { code: "source_use_denied" });
+});
+
+test("a number that no result has is named to the reviewer, whoever wrote it", async (t) => {
+	const f = open(t);
+	f.profile.rules = [depthRule];
+	f.addTable(WELLS);
+	f.addTable(PUBLISHED);
+	f.settle();
+	await f.service.run(ref, who);
+	const propose = async (reason: string) =>
+		(await f.service.compose(ref, { ...written(f.proposal), reason }, "r1", who)).disposition;
+	assert.deepEqual((await propose("90 ft apart, 65 ft over the tolerance")).unsupportedNumbers, []);
+	const wrong = await propose("Well 608111111111 differs by 90 ft, 36 ft over the tolerance of 25 ft");
+	assert.deepEqual(wrong.unsupportedNumbers, ["36"]);
+	const right = await propose("24,010 ft against 24,100 ft. 0% of the rules passed, and none in full");
+	assert.deepEqual(right.unsupportedNumbers, []);
+});
+
+test("a proposal needs a result that somebody saw", async (t) => {
+	const f = open(t);
 	await assert.rejects(f.service.compose(ref, written(f.proposal), "r1", who), { code: "no_result" });
+});
+
+test("a result ID that nobody kept is no question of rights, and the refusal says what to do", async (t) => {
+	const f = open(t);
+	const { resultRef } = await f.service.run(ref, who);
+	const mistyped = { ...resultRef, id: resultRef.id.slice(0, -1) };
+	const refused = { code: "unknown_result", message: /without an ID it is the newest result/ };
+	await assert.rejects(f.service.report(ref, mistyped, who), refused);
+	await assert.rejects(f.service.compose(ref, { ...written(f.proposal), resultRef: mistyped }, "r1", who), refused);
 });
 
 for (const [name, change] of [
@@ -76,7 +117,8 @@ test("a file that cannot be read is named, its rules are not passed, and the oth
 	f.refuse("input", "revision_mismatch");
 	const changed = await f.service.run(ref, who);
 	assert.equal(changed.summary.status, "ERROR");
-	assert.ok(changed.work.findings.every(({ basis, value }) => basis === "unknown" && value === null));
+	const { findings } = (await f.service.compose(ref, written(f.proposal), "r1", who)).work;
+	assert.ok(findings.every(({ basis, value }) => basis === "unknown" && value === null));
 });
 
 test("a missing right, a missing rule file and a missing policy stop the work, and are no result", async (t) => {
@@ -120,7 +162,7 @@ test("a result ends when the operator said so", async (t) => {
 	const { resultRef } = await service.run(ref, who);
 	f.setClock(() => new Date("2026-12-28T12:01:01.000Z"));
 	await assert.rejects(service.report(ref, resultRef, who), { code: "expired" });
-	await assert.rejects(service.report(ref, undefined, who), { code: "no_result" });
+	assert.notDeepEqual((await service.report(ref, undefined, who)).resultRef, resultRef, "the rules run again");
 });
 
 test("two tables are compared well by well, and an agency's record is a question and no verdict", async (t) => {
@@ -131,8 +173,28 @@ test("two tables are compared well by well, and an agency's record is a question
 	const { results, summary } = await f.service.run(ref, who);
 	assert.equal(summary.status, "FAIL");
 	assert.deepEqual(results[0].defects, [
-		{ location: "/records/1/TD_FT", reason: "reference_value_mismatch", observed: 24010, expected: 24100 },
-		{ location: "/records/2", reason: "comparison_observation_missing" },
+		{
+			location: "/records/1/TD_FT",
+			wellId: "608111111111",
+			reason: "reference_value_mismatch",
+			observed: 24010,
+			reference: 24100,
+			unit: "ft",
+			difference: 90,
+			tolerance: 25,
+			overTolerance: 65,
+		},
+	]);
+	assert.deepEqual(results[0].untestedRows, [
+		{
+			location: "/records/2/TD_FT",
+			wellId: "608122222222",
+			reason: "comparison_observation_missing",
+			observed: null,
+			reference: 18500,
+			unit: "ft",
+			noValueIn: ["evidence.wells"],
+		},
 	]);
 	assert.deepEqual(results[0].rowCounts, { total: 2, evaluated: 1, passed: 0, failed: 1, untested: 1 });
 	const { data } = await f.service.inspect(ref, who);
@@ -144,6 +206,7 @@ test("a disposition is a proposal beside the result, which stays what it was", a
 	const { resultRef } = await f.service.run(ref, who);
 	const { work, disposition } = await f.service.compose(ref, written(f.proposal), "r1", who);
 	validateContract(work);
+	assert.equal(work.findings[0].basis, "measured");
 	assert.deepEqual([work.status, work.blockers, work.review.status], ["ready_for_review", [], "unreviewed"]);
 	assert.deepEqual(disposition.observedReport.resultRef, resultRef);
 	assert.equal(disposition.observedReport.summary.status, "FAIL");

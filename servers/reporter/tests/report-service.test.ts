@@ -134,7 +134,7 @@ test("digits of a hash or of a date are no value of a source, and a lost minus s
 		"Net pay is 14ft.",
 	])
 		await assert.rejects(drafted(f, { summary, highlights }), { code: "unsupported_number" }, summary);
-	for (const summary of ["The value is -5 MMUSD.", "Approved on 2026-12-19, at 9850ft."])
+	for (const summary of ["The value is -5 MMUSD.", "Approved on 2026-12-19, at 9850ft.", "It is 9,850 ft deep."])
 		assert.equal((await drafted(f, { summary, highlights })).work.status, "ready_for_review", summary);
 });
 

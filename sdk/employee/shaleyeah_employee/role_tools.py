@@ -24,8 +24,9 @@ NOTHING_SUBMITTED = (
 )
 
 DRAFTED = (
-    "This is only a draft. Nothing was submitted, and nobody has seen it. Only the tool that prepares the review submits "
-    "it, and that tool's result has a reviewId."
+    "This is only a draft. Nothing was submitted, and nobody has seen it. If the person asked you to submit it, do that now "
+    "with the tool that prepares the review and the same arguments. It needs no further permission or input, because the "
+    "reviewer decides afterwards. Only that tool's result has a reviewId."
 )
 
 NOT_THERE = (
@@ -98,8 +99,8 @@ class RoleTools:
             return refuse_arguments(error.detail)
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
-        """Submit what the server drafts now from `arguments`. The model never copies a draft."""
-        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head))
+        """Submit what the server drafts now from `arguments`. The model never copies a draft. An empty head is none."""
+        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head or None))
         return explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:

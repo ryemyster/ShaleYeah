@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1187: a number of the summary may have a thousands separator that the source does not have: `9,850` is `9850`. Any other difference is still refused.
+
 - #1091: **removed for other clients of the Reporter:** `synthesize_report`, which asked a second model for a note, `get_model_profile`, and `get_reporter_status`, which returned a fixed text. Also gone are the package's own build and container scripts, its archive controls and its separate CI job. The package and container checks are the shared ones.
 
 - #972: an owner's policy may approve routine private reports, with a daily maximum, a stop switch and an undo. Off by default. A report with an unknown value, or with work that only a policy approved, always waits for a person. See `docs/AUTONOMY.md`.

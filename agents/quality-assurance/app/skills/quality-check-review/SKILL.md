@@ -2,7 +2,7 @@
 name: quality-check-review
 description: Run the approved rules on the data and say what they found. Use for questions about whether data passed, how many rules failed, the pass rate or the coverage, what was checked and what was not, or which rules and files there are.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Check the data

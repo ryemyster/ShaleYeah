@@ -52,6 +52,8 @@ async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidenc
         ]
         header = packet["request"].contents[0].parts[0].text
         assert work["artifact"]["id"] in header and "answer 1" not in header
+        assert packet["task"]["status"] == "assigned"
+        assert "assigned" not in header, "a model read it as: nobody has checked this yet"
         refs = {ref["id"] for ref in packet["manifest"]["workingArtifactRefs"]}
         assert {"turn.000001", "turn.000002"} <= refs, "the manifest must show what was selected"
         await catalog.authorize_packet(packet)
