@@ -6,6 +6,37 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **A rehearsal frees the memory (#1185):** `scripts/rehearse.mts` takes its model out of Ollama at the end, also when it is stopped, and says at the start if another model is loaded.
+
+- **The Development Planner is measured on what it says (#1184):** ten questions, asked three times through the real service with a small model, before and after. `agents/development-planner/docs/EVALUATIONS.md` lists every failure, also those that remain.
+- **The Infrastructure Planner is measured on what it says (#1185):** ten questions, asked three times through the real service with a small model, before and after. `agents/infrastructure-planner/docs/EVALUATIONS.md` lists every failure, also those that remain.
+
+- **The Drilling Engineer is measured on what it says (#1183):** ten questions, asked three times through the real service with a small model, before and after. `agents/drilling-engineer/docs/EVALUATIONS.md` lists every failure, also those that remain.
+
+- **A wrong draft no longer ends the conversation (#1183):** in every finished employee, the model is told which field, question, document or section was wrong, and can correct it. Only the service can write the note about unsupported statements: an employee that writes one itself is marked.
+
+- **Unsupported answers are marked before you read them (#1192):** the service of each finished employee compares an answer with what its tools returned. A made-up number, date, quote or ID, a claimed approval, and "nothing was supplied" without a look get a note below the answer. Your setting `answerCheck` can hold such answers back instead. The check asks no model, takes a few milliseconds, and replaces no review.
+
+- **You can submit corrected work and go on talking (#1192):** in every finished employee, a second submission blocked all further questions of the task. A rehearsal found it.
+
+- **Rehearse an employee with one command (#1192):** it asks the role's questions through the real service several times, and says how often each one was answered right. The Risk Analyst is the first role with questions and rules.
+
+- **Made-up numbers in an answer are found (#1078):** a check compares every number and date that an employee says with what its tools returned, without asking a model. In 46 recorded answers it finds all 5 with invented values, and raises no false alarm on the others. It grades recordings so far. The service uses it with #1192.
+
+- **Follow-up questions are looked up again (#1227):** in rehearsals, small models answered most of them from their own earlier answers, and made up part of it. The service now tells the model that the results behind those answers are not shown. In 18 recorded follow-ups it then called a tool in 15, and in 4 before. This helps all finished employees. It does not check the answer itself: that is #1192 and #1078.
+
+- **Repeated work ends with a reason (#1227):** the same tool call is made twice in a turn at most, and a used-up limit is reported as a limit and not as a broken model. The Development Planner gives calendar dates beside the number of days. The Drilling Engineer, the Development Planner and the Infrastructure Planner list each responsibility with its evaluation cases, or say why there is none.
+
+- **The Infrastructure Planner is a full employee (#1223, with #934 to #942, #1005, #1088 and #1125):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It keeps rated and available capacity apart, and never says that a route is clear. **Breaking:** the private settings of `servers/infrastructure` have version 0.2.0, and a draft takes quoted words only.
+
+- **The Development Planner is a full employee (#1222, with #924 to #932, #1004, #1087 and #1124):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It shows options that do not fit, and calls no plan the best one. **Breaking:** the private settings of `servers/development` have version 0.2.0, and a draft takes quoted words only.
+
+- **The Drilling Engineer is a full employee (#1221, with #914 to #922, #1003, #1086 and #1123):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It says what is not known, such as the cost of a well next to the total of the quotes. **Breaking:** the private settings of `servers/drilling` have version 0.2.0, and a draft takes quoted words only.
+
+- **Published offshore wells, plans and pipelines (#915, #925, #935):** one command for each role fetches a table of BSEE, the federal agency for offshore safety, checks it and shows it beside the operator's documents. It changes no value.
+
+- **Documents with quotes are read by one shared part (#1221):** the servers of the Drilling Engineer, the Development Planner and the Infrastructure Planner had the same code three times. The evaluation of a role is also faster, because it no longer checks the same work again for each metric: about 2.4 seconds in place of 11.7 for the Development Planner's cases on one laptop.
+
 - **A new library version at npm no longer breaks the CI (#1219):** the isolation checks install every library, also the indirect ones, in exactly the version of our lock file. Before, npm chose the newest one, and a library that was published during a run made eleven jobs fail.
 
 - **CI results arrive sooner (#1210):** the end-to-end run of an agent has its own job beside the quick checks, and the independent parts of its isolation check run at the same time. The server tests no longer run in the clean source copy. The tests of an installed employee now really use the installed package: before, a file missing from it stayed unnoticed there.

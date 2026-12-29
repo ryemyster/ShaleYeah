@@ -197,6 +197,12 @@ def source_faithfulness(trace, runtime, _):
     return (
         _same(packet, observed["infrastructure_packet"])
         and _same(trace["workProduct"], observed["infrastructure_work"])
+        # A finding rests on the three documents alone, never on a table of public records.
+        and all(
+            finding["evidenceIds"]
+            == [s["evidence"]["id"] for s in runtime["sourceArtifacts"] if s["format"] == "json"]
+            for finding in trace["workProduct"]["findings"]
+        )
         and type(packet["summary"]) is str
         and bool(packet["summary"])
         and packet["summaryStatus"] == "unverified"

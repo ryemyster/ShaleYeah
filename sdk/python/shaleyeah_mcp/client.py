@@ -157,7 +157,10 @@ def _failure(error: Exception, dispatched: bool) -> MCPClientError:
     for leaf in leaves:
         if isinstance(leaf, MCPClientError):
             return MCPClientError(
-                leaf.code, leaf.category, effect_unknown=dispatched or leaf.effect_unknown
+                leaf.code,
+                leaf.category,
+                effect_unknown=dispatched or leaf.effect_unknown,
+                detail=leaf.detail,
             )
     statuses = [
         leaf.response.status_code for leaf in leaves if isinstance(leaf, httpx.HTTPStatusError)

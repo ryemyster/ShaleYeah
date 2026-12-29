@@ -67,11 +67,7 @@ test("the enrolled human CLI inspects exact private bytes and requests changes w
 		const reason = path.join(f.root, "reason.json");
 		await fs.writeFile(
 			reason,
-			JSON.stringify({
-				reason: "Clarify the quoted scope and reference datum",
-				humanReviewSeconds: 12,
-				corrections: 1,
-			}),
+			JSON.stringify({ reason: "Clarify the declared declared share basis", humanReviewSeconds: 12, corrections: 1 }),
 			{ mode: 0o600 },
 		);
 		const changed = await f.run(["decide", f.pending.reviewId, f.pending.packetDigest, "request_changes", reason]);

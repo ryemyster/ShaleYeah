@@ -9,6 +9,7 @@ export * from "./employee-review.js";
 export * from "./employee-tools.js";
 export * from "./errors.js";
 export * from "./events.js";
+export * from "./evidence-packet.js";
 export * from "./identifier.js";
 export * from "./local-binding.js";
 export * from "./local-http.js";

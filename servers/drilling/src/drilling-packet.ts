@@ -1,40 +1,34 @@
 /** Supplied drilling options and evidence checks. This module cannot authorize well operations. */
 import { createHash } from "node:crypto";
+import { attachProposal, evidenceValues, exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[A-Za-z0-9_.:/-]+$/);
-const text = z.string().min(1).max(8192);
-const decimal = z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
-export const drillingRefSchema = z.object({ id, revision: id }).strict();
-type Ref = z.infer<typeof drillingRefSchema>;
+const { id, text, decimal } = evidenceValues;
+type Ref = z.infer<typeof exactRefSchema>;
 const depth = z
 	.object({ value: decimal, unit: z.enum(["ft", "m", "ft-us"]).nullable(), datumId: id.nullable() })
 	.strict();
-const basis = { evidenceRef: drillingRefSchema, sectionId: id };
-export const drillingDesignSchema = z
+const basis = { evidenceRef: exactRefSchema, sectionId: id };
+const drillingDesignSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		designRef: drillingRefSchema,
-		wellRef: drillingRefSchema,
-		formationRef: drillingRefSchema,
+		designRef: exactRefSchema,
+		wellRef: exactRefSchema,
+		formationRef: exactRefSchema,
 		asOfDate: z.iso.date(),
 		targetMd: depth,
 		targetTvd: depth.nullable(),
 		basis: z.object(basis).strict(),
-		requiredEvidenceRefs: z.array(drillingRefSchema).min(1).max(64),
+		requiredEvidenceRefs: z.array(exactRefSchema).min(1).max(64),
 		options: z
 			.array(
 				z
 					.object({
-						optionRef: drillingRefSchema,
+						optionRef: exactRefSchema,
 						label: text,
-						casingDesignRef: drillingRefSchema.nullable(),
-						mudDesignRef: drillingRefSchema.nullable(),
-						completionDesignRef: drillingRefSchema.nullable(),
+						casingDesignRef: exactRefSchema.nullable(),
+						mudDesignRef: exactRefSchema.nullable(),
+						completionDesignRef: exactRefSchema.nullable(),
 						sections: z
 							.array(
 								z
@@ -60,18 +54,18 @@ export const drillingDesignSchema = z
 			.max(32),
 	})
 	.strict();
-export const drillingCorpusSchema = z
+const drillingCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		corpusRef: drillingRefSchema,
+		corpusRef: exactRefSchema,
 		documents: z
 			.array(
 				z
 					.object({
-						evidenceRef: drillingRefSchema,
-						wellRef: drillingRefSchema,
-						designRef: drillingRefSchema,
-						formationRef: drillingRefSchema,
+						evidenceRef: exactRefSchema,
+						wellRef: exactRefSchema,
+						designRef: exactRefSchema,
+						formationRef: exactRefSchema,
 						asOfDate: z.iso.date(),
 						sourceStatus: z.enum(["operator-attested", "unverified"]),
 						kind: z.enum(["design", "offset", "quote", "hazard", "schedule", "policy"]),
@@ -89,7 +83,7 @@ export const drillingCorpusSchema = z
 				z
 					.object({
 						costId: id,
-						optionRef: drillingRefSchema,
+						optionRef: exactRefSchema,
 						quantity: decimal,
 						unit: id,
 						rate: decimal,
@@ -105,7 +99,7 @@ export const drillingCorpusSchema = z
 				z
 					.object({
 						scheduleId: id,
-						optionRef: drillingRefSchema,
+						optionRef: exactRefSchema,
 						durationDays: decimal,
 						sequence: z.number().int().min(0).max(255),
 						...basis,
@@ -117,7 +111,7 @@ export const drillingCorpusSchema = z
 			.array(
 				z
 					.object({
-						offsetWellRef: drillingRefSchema,
+						offsetWellRef: exactRefSchema,
 						applicability: z.enum(["operator-reviewed", "unknown"]),
 						...basis,
 					})
@@ -129,10 +123,10 @@ export const drillingCorpusSchema = z
 				z
 					.object({
 						hazardId: id,
-						optionRef: drillingRefSchema,
+						optionRef: exactRefSchema,
 						status: z.enum(["identified", "not-observed", "unknown"]),
 						severity: z.enum(["operator-low", "operator-moderate", "operator-high", "unknown"]),
-						mitigationDesignRef: drillingRefSchema.nullable(),
+						mitigationDesignRef: exactRefSchema.nullable(),
 						reviewStatus: z.enum(["engineer-reviewed", "unreviewed"]),
 						...basis,
 					})
@@ -141,21 +135,21 @@ export const drillingCorpusSchema = z
 			.max(256),
 	})
 	.strict();
-export const drillingPolicySchema = z
+const drillingPolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: drillingRefSchema,
-		wellRef: drillingRefSchema,
-		designRef: drillingRefSchema,
+		policyRef: exactRefSchema,
+		wellRef: exactRefSchema,
+		designRef: exactRefSchema,
 		currency: z.string().regex(/^[A-Z]{3}$/),
 		costRounding: z.literal("half-up-cents"),
-		requiredOffsetRefs: z.array(drillingRefSchema).min(1).max(128),
+		requiredOffsetRefs: z.array(exactRefSchema).min(1).max(128),
 		requiredHazardIds: z.array(id).min(1).max(128),
 		requirements: z
 			.array(
 				z
 					.object({
-						optionRef: drillingRefSchema,
+						optionRef: exactRefSchema,
 						requiredCostIds: z.array(id).min(1).max(256),
 						requiredScheduleIds: z.array(id).min(1).max(256),
 					})
@@ -167,8 +161,8 @@ export const drillingPolicySchema = z
 			.array(
 				z
 					.object({
-						conflictRef: drillingRefSchema,
-						evidenceRefs: z.array(drillingRefSchema).min(1).max(64),
+						conflictRef: exactRefSchema,
+						evidenceRefs: z.array(exactRefSchema).min(1).max(64),
 						statement: text,
 					})
 					.strict(),
@@ -180,8 +174,12 @@ export type DrillingDesign = z.infer<typeof drillingDesignSchema>;
 export type DrillingCorpus = z.infer<typeof drillingCorpusSchema>;
 export type DrillingPolicy = z.infer<typeof drillingPolicySchema>;
 export class DrillingPacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Drilling packet blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which answer is meant, and the names that the task has. Never a value or a path. */
+		where = "",
+	) {
+		super(`Drilling packet blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
@@ -495,105 +493,15 @@ function reconcileParsed({ design: d, corpus: c, policy: p }: ReturnType<typeof 
 		professionalAcceptance: false as const,
 	};
 }
-export const drillingCitationSchema = z
-	.object({
-		evidenceRef: drillingRefSchema,
-		sectionId: id,
-		startByte: z.number().int().min(0).max(512000),
-		endByte: z.number().int().min(1).max(512000),
-		quote: text,
-		sha256: z.string().regex(/^[a-f0-9]{64}$/),
-	})
-	.strict();
-export const drillingProposalSchema = z
-	.object({
-		version: z.literal("0.1.0"),
-		summary: text,
-		observations: z
-			.array(
-				z
-					.object({
-						observationRef: drillingRefSchema,
-						questionId: id,
-						kind: z.enum(["observation", "exception", "question"]),
-						statement: text,
-						citations: z.array(drillingCitationSchema).max(16),
-					})
-					.strict(),
-			)
-			.min(1)
-			.max(128),
-	})
-	.strict();
-export type DrillingProposal = z.infer<typeof drillingProposalSchema>;
-export function validateDrillingCitation(corpus: DrillingCorpus, input: unknown) {
-	let citation: z.infer<typeof drillingCitationSchema>;
-	try {
-		citation = drillingCitationSchema.parse(structuredClone(input));
-	} catch {
-		return deny("invalid_citation");
-	}
-	const docs = corpus.documents.filter((v) => same(v.evidenceRef, citation.evidenceRef)),
-		section = docs.length === 1 ? docs[0].sections.find((v) => v.sectionId === citation.sectionId) : undefined;
-	if (!section) return deny("invalid_citation");
-	const bytes = Buffer.from(section.text),
-		quote = Buffer.from(citation.quote);
-	if (
-		citation.endByte <= citation.startByte ||
-		citation.endByte > bytes.byteLength ||
-		quote.toString("utf8") !== citation.quote ||
-		!bytes.subarray(citation.startByte, citation.endByte).equals(quote) ||
-		createHash("sha256").update(quote).digest("hex") !== citation.sha256
-	)
-		deny("invalid_citation");
-	return citation;
-}
-export function buildDrillingPacket(design: unknown, corpus: unknown, policy: unknown, proposalInput: unknown) {
-	const parsed = parseDrillingInputs(design, corpus, policy),
-		core = reconcileParsed(parsed);
-	let proposal: DrillingProposal;
-	try {
-		proposal = drillingProposalSchema.parse(structuredClone(proposalInput));
-	} catch {
-		return deny("invalid_proposal");
-	}
-	if (
-		!unique(proposal.observations.map((v) => key(v.observationRef))) ||
-		proposal.observations.some((v) => !parsed.design.questions.some((q) => q.id === v.questionId))
-	)
-		deny("invalid_proposal");
-	for (const row of proposal.observations)
-		for (const cite of row.citations) validateDrillingCitation(parsed.corpus, cite);
-	const coveredQuestionIds = [
-		...new Set(proposal.observations.filter((v) => v.citations.length).map((v) => v.questionId)),
-	].sort();
-	const missingQuestionIds = parsed.design.questions
-		.map((q) => q.id)
-		.filter((v) => !coveredQuestionIds.includes(v))
-		.sort();
-	const citations = proposal.observations.flatMap((v) => v.citations),
-		missingCitedEvidenceRefs = parsed.design.requiredEvidenceRefs.filter(
-			(r) => !citations.some((v) => same(v.evidenceRef, r)),
-		);
-	const exceptions = [
-		...core.exceptions,
-		...(missingQuestionIds.length ? [{ code: "missing_question_coverage", evidenceRefs: [] }] : []),
-		...(missingCitedEvidenceRefs.length
-			? [{ code: "missing_evidence_citation", evidenceRefs: missingCitedEvidenceRefs }]
-			: []),
-	];
-	return {
-		...core,
-		summary: proposal.summary,
-		observations: proposal.observations,
-		coverage: {
-			...core.coverage,
-			requiredQuestionIds: parsed.design.questions.map((q) => q.id).sort(),
-			coveredQuestionIds,
-			missingQuestionIds,
-			missingCitedEvidenceRefs,
-		},
-		exceptions,
-		status: exceptions.length ? ("needs-input" as const) : ("ready-for-review" as const),
-	};
+/** The employee's cited answers beside the calculated result. */
+export function buildDrillingPacket(design: unknown, corpus: unknown, policy: unknown, proposal: unknown) {
+	const parsed = parseDrillingInputs(design, corpus, policy);
+	const { questions, requiredEvidenceRefs } = parsed.design;
+	const about = { questions, requiredEvidenceRefs, documents: parsed.corpus.documents };
+	return attachProposal(
+		reconcileParsed(parsed),
+		about,
+		proposal,
+		(code, where) => new DrillingPacketError(code, where),
+	);
 }

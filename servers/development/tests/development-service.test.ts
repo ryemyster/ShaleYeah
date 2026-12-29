@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DevelopmentPacketService } from "../src/development-service.js";
-import { developmentFixture, now, ref, who } from "./fixtures/development.js";
+import { dateOfDay } from "../src/schedule-dates.js";
+import { developmentFixture, now, ref, who, written } from "./fixtures/development.js";
 
 test("protected inventory, original evidence and byte citations retain project/revision identity", async () => {
 	const f = developmentFixture();
@@ -39,7 +40,7 @@ test("planning, timeline and monitoring views preserve scenarios and unreported 
 		assert.equal(result.development.capitalApproval, false);
 		assert.equal(result.sourceArtifacts.length, 3);
 		if ("scenarios" in result.development && result.development.scenarios)
-			assert.equal(result.development.scenarios[0].finishDayExact, "7/1");
+			assert.equal(result.development.scenarios[0].finishDayExact, "7");
 		if ("progress" in result.development && result.development.progress)
 			assert.equal(result.development.progress.completeActualCostExact, null);
 	}
@@ -149,4 +150,101 @@ test("invalid pagination, missing evidence and cancellation fail before protecte
 	assert.throws(() => new DevelopmentPacketService({ ...f.options, maxSourceAgeSeconds: 0 }), /configuration/);
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
+});
+
+test("a public record is shown to the employee, and never becomes a duration, a date or a constraint", async () => {
+	const f = developmentFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.plan-approvals", 2, true]);
+	assert.deepEqual(record.units, []);
+	assert.equal(record.rows[0].PLAN_CTRL_NUM, "99901");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /99902/);
+	for (const view of ["plans", "timeline", "progress"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.development.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.development, before.development);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = developmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("an option never stands alone: the result says that the best plan and the cost of the project are not known", async () => {
+	const f = developmentFixture();
+	const { development } = await f.service.calculate(ref, "plans", who);
+	assert.ok("bestPlan" in development);
+	assert.deepEqual([development.bestPlan, development.projectCost], ["unknown", "unknown"]);
+	assert.match(development.bestPlanMeaning, /order of priority/);
+});
+
+test("a start and a finish carry their date, so that nobody has to work it out from a number of days", async () => {
+	const f = developmentFixture();
+	for (const view of ["plans", "timeline"]) {
+		const { development } = await f.service.calculate(ref, view, who);
+		assert.ok("scenarios" in development && development.scenarios && "dateMeaning" in development);
+		const option = development.scenarios.find((row) => row.optionRef.id === "option.two")!;
+		assert.deepEqual([option.finishDayExact, option.finishDate], ["7", "2026-11-29"]);
+		const [first] = option.activities;
+		assert.deepEqual([first.startDayExact, first.startDate], ["0", "2026-11-22"]);
+		assert.deepEqual([first.finishDayExact, first.finishDate], ["2", "2026-11-24"]);
+		assert.equal(option.milestones[0].finishDate, "2026-11-29");
+		assert.match(development.dateMeaning, /start of the anchor date/);
+	}
+});
+
+test("a date is the day in which a moment falls, and is unknown where the day is", () => {
+	const calendar = { anchorDate: "2024-02-28", unit: "elapsed-day" };
+	const at = (day: string | null, given = calendar) => dateOfDay(day, given);
+	assert.deepEqual(
+		["0/1", "1/1", "3/2", "2/1", "35/2"].map((day) => at(day)),
+		["2024-02-28", "2024-02-29", "2024-02-29", "2024-03-01", "2024-03-16"],
+	);
+	assert.equal(at(null), null);
+	assert.equal(at("1/1", { ...calendar, unit: "working-day" }), null, "working days are no calendar days");
+	assert.equal(at("999999999999/1"), null, "no date is better than a wrong one");
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = developmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "basis" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = developmentFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.plan.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
+});
+
+test("the employee reads days and amounts as decimals, and the packet for the reviewer keeps the exact fractions", async () => {
+	const { service, proposal } = developmentFixture();
+	const { development: read } = await service.calculate(ref, "plans", who);
+	const { development: kept } = await service.draft(ref, proposal, "r1", who);
+	const [shown] = Reflect.get(read, "scenarios");
+	const [stored] = kept.scenarios;
+	assert.match(stored.finishDayExact ?? "", /^\d+\/1$/);
+	assert.equal(`${shown.finishDayExact}/1`, stored.finishDayExact);
+	assert.equal(`${shown.costs.totalExact}/1`, stored.costs.totalExact);
 });

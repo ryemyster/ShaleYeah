@@ -6,6 +6,7 @@ const labels = JSON.parse(fs.readFileSync(new URL("./case-labels.json", import.m
 async function capture(caseId = "control_base") {
 	const f = drillingFixture(),
 		label = labels.find((v: { id: string }) => v.id === caseId);
+	if (caseId === "control_public_record") f.addPublicRecord();
 	const values = { design: f.design, corpus: f.corpus, policy: f.calculationPolicy };
 	for (const change of label.changes) {
 		let target: Record<string, unknown> = values;
@@ -53,10 +54,9 @@ async function capture(caseId = "control_base") {
 const result = process.argv.includes("--variants")
 	? Object.fromEntries(
 			await Promise.all(
-				["control_metric_equivalent", "edge_explicit_zero_quote", "edge_fractional_quote"].map(async (id) => [
-					id,
-					await capture(id),
-				]),
+				["control_metric_equivalent", "edge_explicit_zero_quote", "edge_fractional_quote", "control_public_record"].map(
+					async (id) => [id, await capture(id)],
+				),
 			),
 		)
 	: await capture();

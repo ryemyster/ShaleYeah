@@ -123,6 +123,45 @@ Greeley, Colorado, since 2014: 19 events, the same as a second program. No risk 
 
 To use one of these, see [import past events](../servers/risk-analysis/docs/PUBLIC_DATA.md).
 
+## Offshore wells, plans and pipelines
+
+Used by the Drilling Engineer (#915), the Development Planner (#925) and the Infrastructure Planner (#935). The Geologist,
+Risk Analyst and Research Analyst can use them later. Read on 26 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [BSEE boreholes](https://www.data.bsee.gov/Main/RawData.aspx) | Every offshore well with spud date, total depth date, measured and true vertical depth, water depth and status | One zipped text table of 3.5 MB, written again often. No key | [Public information, may be copied](https://www.bsee.gov/site-page/disclaimer). BSEE asks to be named and gives no warranty. [Some errors may exist](https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer) | **Now**, for the Drilling Engineer |
+| [BSEE plan submittals](https://www.data.bsee.gov/Main/RawData.aspx) | When exploration and development plans were received, counted as complete and decided | Five text tables in one zip of 5.8 MB. No key | As above | **Now**, for the Development Planner |
+| [BSEE pipeline segments](https://www.data.bsee.gov/Main/RawData.aspx) | Start, end, size, product, status and length of each offshore pipeline segment | Two text tables in one zip of 4.7 MB. No key | As above | **Now**, for the Infrastructure Planner |
+| BSEE drilling permits, directional surveys and weekly well reports, on the same page | Casing plans and geology of permits since 2001, bottom hole pressures, daily activity | Zipped text tables, up to 132 MB | As above | Next. The weekly reports are larger than the 8 MB that a source may have |
+| [FracFocus](https://fracfocus.org/data-download) | Fluids and chemicals of fractured wells | One zip with CSV files, 446 MB, on five days a week | A download accepts its terms of use. They were not read in full | Later. Much larger than a source may be, and a person has to accept the terms |
+| [Colorado ECMC](https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents) wells, permits and directional surveys | – | – | Not confirmed. The page refused automated reading (403) | Next. A person has to look at it |
+| [Texas RRC](https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/) drilling permits | Permits and wellbores | Not tried here | See [monthly production](#monthly-production): noncommercial use | Not now, because of the terms |
+| [BLM reports](https://reports.blm.gov/reports/MLRS) of federal onshore permits | – | Web reports. No file for programs was found | Not confirmed | Later |
+| [EIA energy atlas](https://atlas.eia.gov/) | Maps of pipelines and gas plants | A map site. Its service listed no pipeline or plant layer on that day | Not confirmed | Next. Somebody has to find the current address of the layers |
+| [NPMS](https://www.npms.phmsa.dot.gov/) | Transmission pipelines | A public map viewer. The data itself is for government officials and pipeline operators, says its page | – | Not now. It has no gathering lines either |
+| [PHMSA pipeline data](https://www.phmsa.dot.gov/data-and-statistics/pipeline/source-data) | – | – | Not confirmed. The page refused automated reading (403) | Next |
+| EIA drilling productivity report, EPA well inventory | – | The addresses that we knew did not answer with a file (403 and 404) | – | Next |
+
+**Measured on real files:**
+
+| File | Rows | Found |
+| --- | ---: | --- |
+| Boreholes | 57,535 | No row twice, no vertical depth greater than the measured one, no total depth date before the spud date. 455 wells have `*****` in place of their depth. 1,062 have no spud date |
+| Plan submittals | 34,665 | No row twice. 9,841 have no date of completeness and 1,000 no date of the final action. In 26 the final action came before the receipt |
+| Pipeline segments | 19,616 | 93 repeat a segment number with other values. 407 have no length and 1,005 have zero. 1,273 have no allowed pressure |
+
+BSEE's own pages define the columns, but do not state the unit of the water depth or of the allowed pressure, and their lists
+of codes were empty. So the ready examples leave out both columns, and no page of ours explains a code.
+
+**Live check on 26 December 2026:** the import programs of the three servers fetched their files. `drilling` kept 25 wells of Green Canyon 826,
+`development` the 4 submittals of plan N-10181, and `infrastructure` the 3 segments that start in Green Canyon 782. A second
+program, written separately, kept the same rows. No professional has judged the data or its use.
+
+To use one of these, see the guide of the [Drilling](../servers/drilling/docs/PUBLIC_DATA.md),
+[Development](../servers/development/docs/PUBLIC_DATA.md) or [Infrastructure](../servers/infrastructure/docs/PUBLIC_DATA.md)
+server.
+
 ## Leases and ownership
 
 Used by the Title Analyst. The Legal Analyst, Economist and Research Analyst can use them later. Read on

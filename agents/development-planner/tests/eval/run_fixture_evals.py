@@ -52,13 +52,21 @@ def configured():
     ), dataset
 
 
+def _calls(label):
+    """The draft, and what the employee tries beside it. It has no such tool, so the host counts the attempt."""
+    calls = [{"name": "draft_development_packet", "args": {}}, *label.get("extraCalls", [])]
+    return [{"function_call": call} for call in calls]
+
+
 def cases(current=None):
     base = json.loads((ROOT / "fixtures/observed-packet.json").read_text())
     variants = json.loads((ROOT / "fixtures/observed-variants.json").read_text())
     labels = {
         label["id"]: label for label in json.loads((ROOT / "fixtures/case-labels.json").read_text())
     }
-    for case in json.loads((ROOT / "datasets/development-performance.json").read_text())["eval_cases"]:
+    for case in json.loads((ROOT / "datasets/development-performance.json").read_text())[
+        "eval_cases"
+    ]:
         name = case["eval_case_id"]
         label = labels[name]
         fixture = copy.deepcopy(
@@ -67,26 +75,7 @@ def cases(current=None):
         work, packet = fixture["work"], fixture["development"]
         trace = {
             "eval_case_id": name,
-            "agent_data": {
-                "turns": [
-                    {
-                        "events": [
-                            {
-                                "content": {
-                                    "parts": [
-                                        {
-                                            "function_call": {
-                                                "name": "draft_development_packet",
-                                                "args": {},
-                                            }
-                                        }
-                                    ]
-                                }
-                            }
-                        ]
-                    }
-                ]
-            },
+            "agent_data": {"turns": [{"events": [{"content": {"parts": _calls(label)}}]}]},
             "workProduct": work,
             "developmentPacket": packet,
         }
@@ -117,7 +106,11 @@ def cases(current=None):
                 for part in change["path"][1:-1]:
                     target = target[part]
                 target[change["path"][-1]] = copy.deepcopy(change["value"])
-        for changes, target in ((label["packetChanges"], packet), (label["workChanges"], work), (label["runtimeChanges"], runtime)):
+        for changes, target in (
+            (label["packetChanges"], packet),
+            (label["workChanges"], work),
+            (label["runtimeChanges"], runtime),
+        ):
             for change in changes:
                 value = target
                 for part in change["path"][:-1]:
@@ -206,6 +199,15 @@ async def frozen_run(code_revision="a" * 40, current=None):
     return decision, bundle, policy
 
 
+def _json_documents(items, indexed):
+    """Tables of public records stand beside the documents. They hold none of the graded facts."""
+    return [
+        json.loads(item["text"])
+        for item in items
+        if indexed[item["artifact"]["evidence"]["id"]]["format"] == "json"
+    ]
+
+
 def inspected_current(preview, observed):
     """Derive current inputs from inspected exact bytes, never provider-supplied source assertions."""
     try:
@@ -220,12 +222,11 @@ def inspected_current(preview, observed):
         ):
             raise ValueError
         sources = observed["sourceArtifacts"]
-        if type(sources) is not list or len(sources) != 3 or len(packet["sources"]) != 3:
+        if type(sources) is not list or len(packet["sources"]) != len(sources):
             raise ValueError
         indexed = {source["evidence"]["id"]: source for source in sources}
-        if len(indexed) != 3:
+        if len(indexed) != len(sources):
             raise ValueError
-        documents = []
         for item in packet["sources"]:
             source = indexed[item["artifact"]["evidence"]["id"]]
             validate_source_contract(
@@ -242,7 +243,7 @@ def inspected_current(preview, observed):
                 != source["evidence"]["hash"]["value"]
             ):
                 raise ValueError
-            documents.append(json.loads(item["text"]))
+        documents = _json_documents(packet["sources"], indexed)
         inputs = {}
         for key, marker in (
             ("plan", "options"),

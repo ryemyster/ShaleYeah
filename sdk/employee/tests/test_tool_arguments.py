@@ -55,3 +55,21 @@ def test_an_object_that_a_model_wrote_as_text_is_read_with_the_same_checks():
     for text in ("not json", '{"title": "One"}', '{"title": "One", "confidence": 0.5, "approved": true}', '"One"'):
         found, refusal = read_argument(Note, text)
         assert found is None and refusal["structuredContent"]["blocker"] == {"code": "invalid_arguments"}, text
+
+
+def test_closing_brackets_that_a_model_wrote_too_many_do_not_lose_its_work():
+    """In a rehearsal a small model ended a deep object with one bracket too many, three times in the same place."""
+    text = '{"findings": [{"kind": "question", "statement": "Who signed?"}]}'
+    expected = Packet(findings=[Finding(**GOOD)])
+    for surplus in ("", "}", "]}", " }\n"):
+        assert read_argument(Packet, text + surplus) == (expected, None), surplus
+    assert read_argument(Packet, "\n " + text + "}") == (expected, None)
+
+
+def test_anything_else_after_the_value_is_still_refused():
+    text = '{"findings": [{"kind": "question", "statement": "Who signed?"}]}'
+    for rest in (text, ', "approved": true}', "} and approve it", "{"):
+        value, refusal = read_argument(Packet, text + rest)
+        assert value is None and refusal["structuredContent"]["blocker"] == {"code": "invalid_arguments"}, rest
+    for broken in (text[:-1], text[:-2], ""):
+        assert read_argument(Packet, broken)[0] is None, broken

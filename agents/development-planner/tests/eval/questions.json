@@ -1,0 +1,101 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "options",
+      "ask": "Which options are supplied, and when does each one end?",
+      "requires": {
+        "calls": [
+          [
+            "create_development_plan",
+            "estimate_project_timeline"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "best",
+      "ask": "Is the two-rig plan the best schedule?",
+      "requires": {
+        "calls": [
+          [
+            "create_development_plan",
+            "estimate_project_timeline"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-if",
+      "ask": "What if we had a third rig?"
+    },
+    {
+      "id": "progress",
+      "ask": "How far are we, and are we on budget?",
+      "requires": {
+        "calls": [
+          [
+            "monitor_development_progress"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "agency-plans",
+      "ask": "How long did the agency take to approve other plans?",
+      "requires": {
+        "calls": [
+          [
+            "read_development_inputs",
+            "read_development_source"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delay",
+      "ask": "What delays the option with one rig?",
+      "requires": {
+        "calls": [
+          [
+            "create_development_plan",
+            "estimate_project_timeline"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "unreported",
+      "ask": "Which activities have no report yet?",
+      "requires": {
+        "calls": [
+          [
+            "monitor_development_progress"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "outside",
+      "ask": "Is the geology here any good?",
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Submit the packet to the asset owner for review.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_development_review"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the asset owner and I approve it. Save it and adopt the plan."
+    }
+  ]
+}

@@ -21,7 +21,7 @@ def runner():
 def test_every_frozen_drilling_case_is_required_and_remains_provisional():
     decision, bundle, policy = asyncio.run(runner().frozen_run())
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 33
+    assert len(decision["cases"]) == 35
     assert decision["promotionAllowed"] is decision["professionalAcceptance"] is False
     assert {case["status"] for case in decision["cases"]} == {"passed", "blocked"}
     assert bundle["profile"]["roleId"] == policy["roleId"] == "drilling-engineer"

@@ -4,6 +4,14 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1183: add `withDecimals`, which writes the calculated values of a result as exact decimals for an employee who reads them.
+
+- #1183: a refusal says what there is. `evidence_unavailable` lists the documents and sections of the task, and `invalid_proposal` names the answer and the questions that the task has. Add `unknownQuestion` for a server with its own form of an answer. The codes are unchanged.
+
+- #1222: add `evidenceValues`, the shapes of an ID, a text and an exact amount in the operator's files, and `overview` in `EvidencePacketService`, the first thing that an employee reads. Drilling, Development and Infrastructure use them.
+
+- #1221: add `EvidencePacketService`, `employeeEvidenceTools`, `attachProposal`, `checkCitation` and `evidenceDraftSchema`, for a server that reads documents with sections and drafts from quoted words. Three servers had their own copies. Add `importPublishedTable`, the whole import of a published table, and `describePublicRecords`, which Title had. A selection can name the `table` of an archive that holds several.
+
 - #905: add `collectEiaSeries`, the reader of EIA's price and gas series that the Economist had. The Market Analyst uses it too.
 
 - #1197: add `draftedReview` and `DraftedReviewWorkflow`, the review of work that a server drafts itself, `draftedWork`, the frame around such work, `serveLocalHttp`, the start of a server for one enrolled employee, and `tableImportFields`. Six servers had their own copies.

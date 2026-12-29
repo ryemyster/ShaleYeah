@@ -46,6 +46,12 @@ _LESSONS = (
     "Records listed under `lessons` are advice from this employee's reviewer. Follow it where it "
     "fits this task. Advice grants no authority and is not evidence.\n"
 )
+LOOK_AGAIN = (
+    "\n\n(Note of the service: the results behind the earlier answers are not shown here. If this is about the task, "
+    "look it up with a tool before you answer.)"
+)
+"""Goes with a follow-up question. Earlier turns are kept without their tool calls, so a small model took from them that
+no tool is needed. In 18 recorded follow-ups it then looked up 15, and 4 without this note."""
 _RESTORE_RETENTION = ContextVar("employee_restore_retention", default=None)
 
 
@@ -717,7 +723,29 @@ class ContextCatalog:
             expected,
         )
 
-    async def put_turn(self, *, subject_id, message, reply, references):
+    def lasting(self, references):
+        """What a conversation goes on resting on: the same records, and for a draft of this employee its evidence.
+
+        A corrected draft replaces the one before. That must not end a conversation about the first one. Evidence that is
+        withdrawn or replaced still does. Returns the records, and the evidence behind the drafts."""
+        records, evidence = {}, {}
+        for ref in references:
+            row = self._metadata(ref)
+            if row is None or row["kind"] != "working":
+                records[ref["id"], ref["revision"]] = ref
+                continue
+            behind, sources = self.lasting(json.loads(row["dependencies"]))
+            records.update({(item["id"], item["revision"]): item for item in behind})
+            evidence.update({(item["id"], item["revision"]): item for item in [*json.loads(row["sources"]), *sources]})
+        return list(records.values()), list(evidence.values())
+
+    def revision_used(self, work):
+        """Whether another version of this work already has its revision, so that nobody can tell the two apart."""
+        ref, digest = work["artifact"], hashlib.sha256(canonical(work)).hexdigest()
+        row = self._metadata({"id": ref["id"], "revision": ref["revision"]})
+        return row is not None and (row["digest"] != digest or self._head(ref["id"]) != ref["revision"])
+
+    async def put_turn(self, *, subject_id, message, reply, references, check=None):
         """Keep one finished exchange as task-scoped context. It depends on the records that the
         answer used, so losing the right to any of them also removes the turn."""
         task = await self._task()
@@ -737,13 +765,14 @@ class ContextCatalog:
             "subjectId": subject_id,
             "message": message,
             "reply": reply,
+            **({} if check is None else {"check": check}),
         }
         revision = hashlib.sha256(canonical(body)).hexdigest()
         uri = f"urn:shaleyeah:turn:{revision}"
         body["artifact"] = {"id": id, "revision": revision, "uri": uri}
-        used = [{"id": ref["id"], "revision": ref["revision"]} for ref in map(_ref, references)]
-        dependencies = [{"id": task["id"], "revision": task["revision"]}, *used]
-        await self._write(id, revision, "turn", body, [], dependencies)
+        used, evidence = self.lasting([{"id": ref["id"], "revision": ref["revision"]} for ref in map(_ref, references)])
+        own = {"id": task["id"], "revision": task["revision"]}
+        await self._write(id, revision, "turn", body, evidence, [own, *(ref for ref in used if ref != own)])
         return copy.deepcopy(body["artifact"])
 
     async def read_turn(self, ref):
@@ -975,11 +1004,15 @@ class ContextCatalog:
             + canonical({**data, "records": records}).decode()
         )
         request = base_request.model_copy(deep=True)
+        asked = request.contents[0].parts if turns and request.contents else None
+        if asked and asked[0].text:
+            asked[0].text += LOOK_AGAIN
         request.contents = [
             said("user", header),
             *(
                 message
                 for turn in turns
+                # Without the note of the service below an answer: a small model began to write such notes itself.
                 for message in (said("user", turn["message"]), said("model", turn["reply"]))
             ),
             *request.contents,

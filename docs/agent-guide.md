@@ -41,18 +41,25 @@ For the quality issue:
 1. **Start from the job.** List what the role is responsible for in the [role matrix](employee-role-matrix.md). Each point
    gets a normal case, an unusual case and one that it must refuse or pass to a person. Write down what cannot be
    tested yet, and why.
+   `responsibilities.gaps` in `evaluations` fails if the table leaves something out. Copy the table in
+   `agents/drilling-engineer/docs/EVALUATIONS.md` and its test.
 2. **Ask a real model through the real service** before you change any wording. Scripted answers do not show how a
    model misreads a result. Use realistic made-up data: a model that sees the word "fixture" talks about a test.
+   Write the questions in `tests/eval/questions.json`, with the tools that each one needs, and in
+   `tests/eval/rehearsal-words.json` what the test data is called. Then run
+   [`scripts/rehearse.mts`](../sdk/employee/docs/SERVICE.md#rehearse-an-employee). The Risk Analyst has both files.
 3. **Correct a mistake where it starts:** first the tool result, then the tool description, then the skill, and only
    then the instruction. A result that carries the name, the unit and what it does **not** show helps more than
    another rule.
 4. **Do not make the test easier.** Keep some questions apart that you never use while you change the wording. Lower no
    threshold so that a model passes.
 
-**Not built yet:** today the evaluation grades the recorded work, and not the words of an answer. The shared checks for
-that, with a command that asks a model the questions, are [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192) and
-[#1078](https://github.com/ryemyster/ShaleYeah/issues/1078). They come before the first quality issue, so do not build
-them for one role. One shared model judge for wording is [#1193](https://github.com/ryemyster/ShaleYeah/issues/1193).
+5. **Say what the role may never claim** in `app/answer-rules.json`, and name the file in its `EmployeeRole`. The service and the
+   rehearsal then both check it. A wrong answer that a rehearsal showed becomes a case. See
+   [answers](../evaluations/docs/answers.md).
+
+The checks compare an answer with what the tools returned. One shared model judge for wording is
+[#1193](https://github.com/ryemyster/ShaleYeah/issues/1193), and is not built yet.
 
 The roles of milestones 08 to 13 had their clean-up and documents before the quality issues existed. For them, the
 quality issue comes right before the trial.
@@ -71,8 +78,8 @@ geological surveys, universities, open-data portals.
    sources of every agent whose milestone has started.
 
 To keep a part of published files as one private source, use `openSourceImport` of the SDK. Curve-smith's
-`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published CSV table, `collectTable`
-and `importTable` do that too: Risk Analysis's `import-public-data.ts` is about 30 lines.
+`import-production.ts` and Econobot's `import-public-data.ts` add only what they select. For a published table, also one
+in a zip archive, `importPublishedTable` does all of it: Drilling's `import-public-data.ts` is about 25 lines.
 
 `connectors` reads text tables, Excel, Access, JSON, GeoJSON, shapefiles, GeoPackage, KML, feeds, well logs and
 seismic. There is no PDF reader yet: [#1055](https://github.com/ryemyster/ShaleYeah/issues/1055) builds one for
@@ -87,6 +94,7 @@ everyone.
 | Say who the agent is and what always applies | `INSTRUCTION` in `agents/geologist/app/agent.py`. It is short, because procedures are skills |
 | Offer the server's tools | `agents/geologist/app/geowiz_mcp.py`, on the shared `RoleTools` |
 | Read a task's sources in the server | `servers/title/src/title-service.ts`, on the shared `TaskSourceService` |
+| Read documents with sections, find quotes and draft from them | `servers/drilling/src/drilling-service.ts`, on the shared `EvidencePacketService`, and `agents/drilling-engineer/app/drilling_mcp.py`, on `EvidenceTools` |
 | Let a person review what the server drafted | `servers/geowiz/src/review-workflow.ts`, on the shared `draftedReview` |
 | Start the server for one employee | `servers/title/examples/local-http.mjs`, on the shared `serveLocalHttp` |
 | Build the agent with its limits, events and context | `create_geologist_agent` in `agents/geologist/app/agent.py`. It calls the shared `build_agent` |

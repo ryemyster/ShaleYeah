@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8098
+  },
+  "allowedHosts": [
+    "127.0.0.1:8098",
+    "localhost:8098"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/development-planner",
+  "auditFile": "/absolute/private/development-planner-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "development-planner.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

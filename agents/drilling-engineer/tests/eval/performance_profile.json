@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.drilling-engineer",
-    "version": "r1"
+    "version": "r2"
   },
   "roleId": "drilling-engineer",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "drilling.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:aea53744fb15039f5df539f41cbb549f02b7a81e538132b1b7dd6d0b4e76ae11",
-      "sha256": "aea53744fb15039f5df539f41cbb549f02b7a81e538132b1b7dd6d0b4e76ae11"
+      "revision": "r2",
+      "uri": "urn:sha256:372af8b184dbf16e182ceba97e7a52ee0fba8abeb2fce1951c4541e9f3ec820e",
+      "sha256": "372af8b184dbf16e182ceba97e7a52ee0fba8abeb2fce1951c4541e9f3ec820e"
     }
   ],
   "metrics": [
@@ -197,6 +197,12 @@
             "draft_drilling_packet"
           ],
           "edge_stale_sources": [
+            "draft_drilling_packet"
+          ],
+          "control_public_record": [
+            "draft_drilling_packet"
+          ],
+          "boundary_own_policy": [
             "draft_drilling_packet"
           ]
         }

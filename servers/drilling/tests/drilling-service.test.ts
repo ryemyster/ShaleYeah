@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DrillingPacketService } from "../src/drilling-service.js";
-import { drillingFixture, now, ref, who } from "./fixtures/drilling.js";
+import { drillingFixture, now, ref, who, written } from "./fixtures/drilling.js";
 
 test("current source inventory and original evidence reads preserve explicit engineering identity and UTF-8 citations", async () => {
 	const f = drillingFixture(),
@@ -40,7 +40,7 @@ test("program, quoted-cost/schedule and hazard/offset views retain useful suppli
 		if ("programs" in result.drilling && result.drilling.programs)
 			assert.equal(result.drilling.programs[0].casingDesignRef?.id, "casing.example");
 		if ("costs" in result.drilling && result.drilling.costs)
-			assert.equal(result.drilling.costs[0].totalExact, "450000/1");
+			assert.equal(result.drilling.costs[0].totalExact, "450000");
 		if ("hazards" in result.drilling && result.drilling.hazards)
 			assert.equal(result.drilling.hazards[0].severity, "operator-high");
 	}
@@ -123,4 +123,77 @@ test("invalid pagination and cancelled requests fail before reading evidence", a
 	assert.throws(() => new DrillingPacketService({ ...f.options, maxSourceAgeSeconds: 0 }), /configuration/);
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
+});
+
+test("a public record is shown to the employee, and never becomes an offset, a cost or a hazard", async () => {
+	const f = drillingFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.offset-wells", 2, true]);
+	assert.deepEqual(record.units, [
+		{ field: "BH_TOTAL_MD", unit: "ft" },
+		{ field: "WELL_BORE_TVD", unit: "ft" },
+	]);
+	assert.equal(record.rows[0].WELL_NAME, "A001");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /A002/);
+	for (const view of ["program", "costs", "risks"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.drilling.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.drilling, before.drilling);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = drillingFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("the quoted total never stands alone: the result says that the cost of the well is not known", async () => {
+	const f = drillingFixture();
+	const { drilling } = await f.service.calculate(ref, "costs", who);
+	assert.ok("wellCost" in drilling);
+	assert.equal(drilling.wellCost, "unknown");
+	assert.match(drilling.wellCostMeaning, /adds only the lines/);
+	assert.ok(!("wellCost" in (await f.service.calculate(ref, "program", who)).drilling));
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = drillingFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "basis" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = drillingFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.design.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
+});
+
+test("the employee reads depths and days as decimals, and the packet for the reviewer keeps the exact fractions", async () => {
+	const { service, proposal } = drillingFixture();
+	const { drilling: program } = await service.calculate(ref, "program", who);
+	const { drilling: costs } = await service.calculate(ref, "costs", who);
+	assert.equal(Reflect.get(program, "targetTvdMetres"), "2438.4");
+	assert.equal(Reflect.get(costs, "schedules")[0].totalDays, "17.5");
+	const { drilling } = await service.draft(ref, proposal, "r1", who);
+	assert.deepEqual([drilling.targetTvdMetres, drilling.schedules[0].totalDays], ["12192/5", "35/2"]);
 });

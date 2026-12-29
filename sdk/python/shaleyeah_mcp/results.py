@@ -7,6 +7,14 @@ from jsonschema.validators import validator_for
 from .errors import MCPClientError
 
 _MAX_TOOLS = 256
+_MAX_DETAIL = 300
+
+
+def _broken_rule(error: ValidationError) -> str:
+    """Where the value breaks the schema, and the rule. The value itself is left out."""
+    path = ".".join(str(part) for part in error.absolute_path) or "arguments"
+    rule = error.validator_value if isinstance(error.validator_value, (str, int, float)) else ""
+    return f"{path}: {error.validator} {rule}".strip()[:_MAX_DETAIL]
 
 
 def validate_schema(value: Any, schema: dict[str, Any], label: str) -> None:
@@ -18,11 +26,10 @@ def validate_schema(value: Any, schema: dict[str, Any], label: str) -> None:
         validator(schema).validate(value)
     except SchemaError:
         raise MCPClientError(f"invalid_{label}_schema") from None
-    except ValidationError:
-        raise MCPClientError(
-            "invalid_input" if label == "input" else "invalid_result",
-            "user_action" if label == "input" else "permanent",
-        ) from None
+    except ValidationError as error:
+        if label != "input":
+            raise MCPClientError("invalid_result") from None
+        raise MCPClientError("invalid_input", "user_action", detail=_broken_rule(error)) from None
 
 
 async def _pages(session: Any):

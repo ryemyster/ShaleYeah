@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectTable, readTextTable, tableSelectionSchema } from "../src/published-table.js";
+import { collectTable, describePublicRecords, readTextTable, tableSelectionSchema } from "../src/published-table.js";
 
 /** Rows in the layout of ONRR's federal sales. The amounts are synthetic. */
 const SALES = `Calendar Year,State/Offshore Region,Commodity,Sales Volume,Sales Value,Notes
@@ -60,3 +60,38 @@ for (const [name, texts, code, change] of [
 	test(`${name} is refused with a reason`, () => {
 		assert.throws(() => table(texts, change), { code });
 	});
+
+test("the reader is told which table of an archive is meant", () => {
+	const asked: (string | undefined)[] = [];
+	const read = (bytes: Uint8Array, name?: string) => {
+		asked.push(name);
+		return readTextTable(bytes);
+	};
+	for (const change of [{ table: "sales" }, {}])
+		collectTable(tableSelectionSchema.parse({ ...selection, ...change }), { format: "delimited", read }).read(
+			Buffer.from(SALES),
+			"2026-10-10T00:00:00Z",
+		);
+	assert.deepEqual(asked, ["sales", undefined]);
+});
+
+test("public records are described as published, and a long table says that it is not shown in full", () => {
+	const described = (rows: number) => {
+		const text = ["WELL,DEPTH", ...Array.from({ length: rows }, (_, index) => `W${index},*****`)].join("\n");
+		const source = {
+			artifact: { id: "evidence.wells", revision: "r1" },
+			evidence: { asOf: "2026-01-01T00:00:00Z" },
+			jurisdiction: "US",
+			units: [{ field: "DEPTH", unit: "ft", origin: "operator-declared" }],
+		};
+		return describePublicRecords({ source, text } as unknown as Parameters<typeof describePublicRecords>[0]);
+	};
+	const short = described(1);
+	assert.deepEqual(
+		[short.columns, short.rows, short.complete],
+		[["WELL", "DEPTH"], [{ WELL: "W0", DEPTH: "*****" }], true],
+	);
+	assert.deepEqual(short.units, [{ field: "DEPTH", unit: "ft" }]);
+	const long = described(51);
+	assert.deepEqual([long.rowCount, long.rows.length, long.complete], [51, 50, false]);
+});

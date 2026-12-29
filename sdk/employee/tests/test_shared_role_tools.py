@@ -70,6 +70,20 @@ async def test_a_waiting_review_says_that_nobody_in_the_chat_can_decide(server):
 
 
 @pytest.mark.asyncio
+async def test_a_task_without_a_submission_is_not_a_task_without_a_reviewer(server):
+    """In a rehearsal a model read this code as "no engineer has been assigned"."""
+    _calls, answers = server
+    refusal = {"success": False, "blocker": {"code": "review_unavailable"}}
+    answers["get_review_status"] = {"isError": True, "structuredContent": refusal}
+    status = await NoteTools("backend")._status()
+    assert status["isError"]
+    assert status["structuredContent"] == {**refusal, "whatNow": role_tools.NOTHING_SUBMITTED}
+    other = {"success": False, "blocker": {"code": "review_storage"}}
+    answers["get_review_status"] = {"isError": True, "structuredContent": other}
+    assert (await NoteTools("backend")._status())["structuredContent"] == other
+
+
+@pytest.mark.asyncio
 async def test_an_interrupted_submission_never_looks_submitted_and_a_second_try_points_to_the_first(monkeypatch, server):
     """The server may have stored a submission whose answer was lost. It then refuses the next one."""
     _calls, answers = server
@@ -105,3 +119,30 @@ async def test_a_status_without_an_id_asks_for_the_current_review_and_a_save_sen
         ("get_review_status", {"reviewId": "review.1"}),
         ("record_note", {"reviewId": "review.1", "packetDigest": "b" * 64, "grantId": "grant.1"}),
     ]
+
+
+@pytest.mark.asyncio
+async def test_arguments_that_do_not_fit_are_answered_and_do_not_end_the_turn(monkeypatch):
+    """In a rehearsal a draft that broke a rule of the tool's schema ended the whole turn, without any answer."""
+
+    async def call_tool(config, name, arguments, **options):
+        raise MCPClientError("invalid_input", "user_action", detail="observations.0.statement: minLength 1")
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    tools = NoteTools("backend")
+    for refused in (await tools._call("draft_note", {}), await tools.prepare_note_review("")):
+        content = refused["structuredContent"]
+        assert refused["isError"] and content["blocker"] == {"code": "invalid_arguments"}
+        assert content["success"] is False and "observations.0.statement: minLength 1" in content["error"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", ["connection_failed", "forbidden", "tool_changed", "audit_unavailable"])
+async def test_every_other_failure_of_the_connection_still_ends_the_turn(monkeypatch, code):
+    async def call_tool(config, name, arguments, **options):
+        raise MCPClientError(code)
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    with pytest.raises(MCPClientError) as failure:
+        await NoteTools("backend")._call("draft_note", {})
+    assert failure.value.code == code

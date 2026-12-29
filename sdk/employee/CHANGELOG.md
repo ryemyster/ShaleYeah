@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- #1183: a draft whose fields break a rule of the server's tool is answered with `invalid_arguments` and the field, so that the model can correct it. Before, it ended the turn, and the person got no answer.
+
+- #1183: later turns get an earlier answer without the note of the service below it. With the note in there, a small model wrote such notes itself in 11 of 180 recorded answers. That is a finding now, `imitated-service`.
+
+- #1183: a refused quotation says that the copied words are wrong, and not that a document is missing. A draft that is not complete names the questions and documents that it leaves out, and says what the employee can complete itself and what only the operator can supply. Recordings of a rehearsal keep the arguments of each call.
+
+- #1192: a corrected submission no longer ends the conversation. An answer about a first draft depended on that draft, so every later question was `blocked` once a new one replaced it. It rests on the evidence of the draft now, and is still gone with that evidence. A `work_revision` that other work already has is `revision_in_use`, and the model is told to take a new one. The rehearsal of the Risk Analyst found both.
+
+- #1192: the service checks each answer before a person reads it, and marks what no tool returned. `answerCheck` in `service.json` can hold such an answer back or switch the check off. A turn has the findings in `answerCheck`. The live steps show the answer only once it is checked. `EmployeeRole.answer_rules` names what a role may never claim.
+
+- #1192: add `python -m shaleyeah_employee.rehearse`, which asks a role's questions through its real service, several times, and records and grades the answers.
+
+- #1229: tests in which a model obeys an instruction in the result of an attached tool, or in an earlier turn. Nothing is saved. No behavior changes.
+
+- #1227: a follow-up question goes to the model with a note to look the facts up again, because earlier turns are kept without their tool calls. In 18 recorded follow-ups a small model called a tool in 15, and in 4 without the note. The person's own words stay as they are in the conversation and its records.
+
+- #1227: a document that a model asks for as a source is explained, and no longer looks as if the operator had left it out.
+
+- #1227: the same tool call with the same arguments is made twice in a turn at most. A third one is answered with `repeated_call`, and the model is told to use the result that it has. A turn that uses up `maxRequests` ends with `request_limit`. Before, it was `model_failed`, as if the provider were at fault.
+
+- #1221: a structured argument that a model wrote as JSON text may end with closing brackets too many. Everything else after the value is still refused, and the checks are the same. `get_review_status` without a submission says that nothing was submitted, and that this says nothing about the reviewer.
+
+- #1221: add `evidence_tools`: `EvidenceTools`, the base of a role's tools on documents with sections, and the form of an answer with quoted words. An unknown field is refused and not dropped.
+
 - #1197: add `RoleTools`, the base of a role's tools. `without_text_copy` moved there from `agent`.
   - A reply that a model broke off at its length limit fails with `reply_incomplete`. Before, all seven model families showed it as a complete answer.
   - The model gets the full record of a source once, in its context. In earlier tool results of the turn the source is named by ID and revision. The stored turn keeps the whole result.

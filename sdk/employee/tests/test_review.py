@@ -171,6 +171,31 @@ async def test_blocked_work_is_not_submitted_and_its_blockers_are_named():
     assert [name for name, _ in calls] == ["draft_report"]
     assert result["isError"] is True
     assert result["structuredContent"]["blocker"] == {"code": "work_blocked", "blockers": blockers}
+    assert "missing" not in result["structuredContent"]
+
+
+@pytest.mark.asyncio
+async def test_incomplete_work_names_the_questions_and_documents_that_are_left_out():
+    """The blockers name only the kind. In rehearsals a model then told the person that evidence was missing."""
+    coverage = {"missingQuestionIds": ["costs"], "missingCitedEvidenceRefs": [], "coveredQuestionIds": ["program"]}
+    blocked = {"work": {"id": "w", "status": "blocked", "blockers": []}, "report": {"coverage": coverage}}
+    _, result = await submitted(drafted={"structuredContent": {"success": True, "analysis": blocked}})
+    assert result["structuredContent"]["missing"] == {"missingQuestionIds": ["costs"]}
+    advice = result["structuredContent"]["whatNow"]
+    assert "submit all answers again" in advice
+    # A model read here that the operator has to supply the quotes, and gave up.
+    assert "operator" not in advice
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("left_out", [{}, {"missingQuestionIds": ["costs"]}])
+async def test_what_only_the_operator_can_supply_is_named_to_the_person(left_out):
+    coverage = {**left_out, "missingOffsetRefs": [{"id": "offset.one", "revision": "r1"}]}
+    blocked = {"work": {"id": "w", "status": "blocked", "blockers": []}, "report": {"coverage": coverage}}
+    _, result = await submitted(drafted={"structuredContent": {"success": True, "analysis": blocked}})
+    advice = result["structuredContent"]["whatNow"]
+    assert "Only the operator can supply missingOffsetRefs" in advice
+    assert ("submit all answers again" in advice) is bool(left_out)
 
 
 @pytest.mark.asyncio

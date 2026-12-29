@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DevelopmentPacketService } from "../src/development-service.js";
 import { developmentEmployeeTools } from "../src/employee-tools.js";
-import { developmentFixture, ref, who } from "./fixtures/development.js";
+import { developmentFixture, ref, who, written } from "./fixtures/development.js";
 import { reviewFixture } from "./fixtures/review.js";
 
-test("configured Development tools read actual evidence, compute source facts and record only exact reviewed private work", async () => {
+test("configured Development tools read actual documents, compute source facts and record only exact reviewed private work", async () => {
 	const f = await reviewFixture();
 	try {
 		const tools = developmentEmployeeTools({ service: f.service, reviewWorkflow: f.workflow, localPrincipal: who });
@@ -23,7 +23,7 @@ test("configured Development tools read actual evidence, compute source facts an
 		const metadata = await run("get_context_source_metadata", { sourceRef: f.current.corpusSourceRef });
 		assert.deepEqual(metadata.analysis.sourceArtifact, source.analysis.sourceArtifact);
 		assert.ok(!Object.hasOwn(metadata.analysis, "text"));
-		const selected = { evidenceRef: f.quotes.basis.evidenceRef, sectionId: "basis" };
+		const selected = { evidenceRef: { id: "document.basis", revision: "r1" }, sectionId: "basis" };
 		assert.equal(
 			(await run("read_development_evidence", { taskRef: ref, ...selected, maxChars: 20 })).analysis.nextOffset,
 			20,
@@ -34,24 +34,14 @@ test("configured Development tools read actual evidence, compute source facts an
 			"Préparation",
 		);
 		for (const name of ["create_development_plan", "estimate_project_timeline", "monitor_development_progress"])
-			assert.equal((await run(name, { taskRef: ref })).analysis.development.operationalApproval, false);
-		const draft = await run("draft_development_packet", { taskRef: ref, proposal: f.proposal, revision: "r2" });
+			assert.equal((await run(name, { taskRef: ref })).analysis.development.adoptedPlan, false);
+		const draft = await run("draft_development_packet", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.development.scenarios[0].costs.totalExact, "1570/1");
-		const pending = (await run("prepare_development_review", { candidate: await f.candidate(), expectedHead: null }))
-			.analysis;
-		assert.equal(
-			(await run("development_review_status", { reviewId: pending.reviewId })).analysis.state,
-			"awaiting-review",
-		);
-		await assert.rejects(
-			run("record_development_packet", {
-				reviewId: pending.reviewId,
-				packetDigest: pending.packetDigest,
-				grantId: "forged",
-			}),
-			/approval_required/,
-		);
+		const pending = (await run("prepare_review", { candidate: await f.candidate(), expectedHead: null })).analysis;
+		assert.equal((await run("get_review_status", { reviewId: pending.reviewId })).analysis.state, "awaiting-review");
+		const forged = { reviewId: pending.reviewId, packetDigest: pending.packetDigest, grantId: "forged" };
+		assert.equal((await run("record_development_packet", forged)).blocker.code, "approval_required");
 		const approved = await f.workflow.decide(
 			pending.reviewId,
 			pending.packetDigest,
@@ -72,7 +62,7 @@ test("Development tool identity comes from the host request and cannot be suppli
 	const f = developmentFixture(),
 		tool = developmentEmployeeTools({ service: f.service }).find((row) => row.name === "read_development_inputs");
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /access_denied/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "access_denied");
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, principal: who }));
 	assert.throws(() => tool.inputSchema.parse({ taskRef: ref, credential: "model-chosen" }));
 	const context = { principal: who, policyId: "host", policyVersion: "r1", requestId: "request.development" };
@@ -80,7 +70,7 @@ test("Development tool identity comes from the host request and cannot be suppli
 	controller.abort();
 	await assert.rejects(tool.handler({ taskRef: ref }, context, controller.signal), /cancelled/);
 	f.revoke();
-	await assert.rejects(tool.handler({ taskRef: ref }, context));
+	assert.equal((await tool.handler({ taskRef: ref }, context)).success, false);
 });
 
 test("Development tool deadlines cancel stalled I/O without a fabricated success", async () => {
@@ -97,7 +87,7 @@ test("Development tool deadlines cancel stalled I/O without a fabricated success
 		(row) => row.name === "read_development_inputs",
 	);
 	assert.ok(tool);
-	await assert.rejects(tool.handler({ taskRef: ref }), /timeout/);
+	assert.equal((await tool.handler({ taskRef: ref })).blocker.code, "timeout");
 	assert.equal(observed?.aborted, true);
 });
 
@@ -110,16 +100,47 @@ test("missing review runtime, invented approval and model-selected paths cannot 
 	const f = await reviewFixture();
 	try {
 		const tools = developmentEmployeeTools({ service: f.service, localPrincipal: who });
-		const review = tools.find((row) => row.name === "prepare_development_review");
+		const review = tools.find((row) => row.name === "prepare_review");
 		assert.ok(review);
-		await assert.rejects(review.handler({ candidate: await f.candidate(), expectedHead: null }), /review_unavailable/);
-		await assert.rejects(review.handler({ candidate: {}, expectedHead: null, approve: true }), /invalid_arguments/);
+		const refused = await review.handler({ candidate: await f.candidate(), expectedHead: null });
+		assert.equal(refused.blocker.code, "review_unavailable");
+		assert.throws(() => review.inputSchema.parse({ candidate: {}, expectedHead: null, approve: true }));
 		const draft = tools.find((row) => row.name === "draft_development_packet");
 		assert.ok(draft);
 		assert.throws(() =>
-			draft.inputSchema.parse({ taskRef: ref, proposal: f.proposal, revision: "r1", outputPath: "/tmp/model-chosen" }),
+			draft.inputSchema.parse({
+				taskRef: ref,
+				...written(f.proposal),
+				revision: "r1",
+				outputPath: "/tmp/model-chosen",
+			}),
 		);
 	} finally {
 		f.close();
 	}
+});
+
+test("the server finds the quoted words, and says which quote is wrong", async () => {
+	const f = developmentFixture();
+	const draft = developmentEmployeeTools({ service: f.service, localPrincipal: who }).find(
+		(row) => row.name === "draft_development_packet",
+	);
+	assert.ok(draft);
+	const run = (args: object) => draft.handler(draft.inputSchema.parse({ taskRef: ref, revision: "r3", ...args }));
+	const composed = (await run(written(f.proposal))).analysis;
+	const canonical = await f.service.draft(ref, f.proposal, "r3", who);
+	const { observations: first } = composed.development;
+	assert.deepEqual(
+		first.map((item: { citations: unknown }) => item.citations),
+		canonical.development.observations.map((item) => item.citations),
+	);
+	assert.deepEqual(first[1].observationRef, { id: "observation.2", revision: "r3" });
+	assert.equal(composed.work.status, "ready_for_review");
+	const wrong = written(f.proposal);
+	wrong.observations[1].citations[0].quote = "words that nobody wrote";
+	const refused = await run(wrong);
+	assert.equal(refused.success, false);
+	assert.equal(refused.blocker.code, "quote_unavailable");
+	assert.match(refused.error, /observation 2, citation 1/);
+	assert.throws(() => run({ ...written(f.proposal), version: "0.1.0" }));
 });

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from shaleyeah_mcp import MCPClientConfig, call_tool
+from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
 
 from .review import draft_submitter
+from .tool_arguments import refuse_arguments
 
 WAITING = (
     "Only the review system can decide this, and nobody in this conversation. Ask nobody here for an approval, "
@@ -15,6 +16,11 @@ WAITING = (
 NOT_CURRENT = (
     "This one was not submitted. An earlier submission may already be with the reviewer, even if its answer got "
     "lost: read the review status before you say what is submitted."
+)
+
+NOTHING_SUBMITTED = (
+    "Nothing has been submitted for this task under this ID. So nothing is waiting or in the way: to submit, read the "
+    "inputs, write the draft and submit it now. This says nothing about the reviewer: do not say that one is missing."
 )
 
 
@@ -37,12 +43,13 @@ def _explain_waiting(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "structuredContent": {**payload, "analysis": {**receipt, "whatNow": WAITING}}}
 
 
-def _explain_mismatch(result: dict[str, Any]) -> dict[str, Any]:
+def explain_refusal(result: dict[str, Any], code: str, meaning: str) -> dict[str, Any]:
+    """Say what a code means where a model took it for something else."""
     payload = result.get("structuredContent")
     blocker = payload.get("blocker") if type(payload) is dict else None
-    if type(blocker) is not dict or blocker.get("code") != "revision_mismatch":
+    if type(blocker) is not dict or blocker.get("code") != code:
         return result
-    return {**result, "structuredContent": {**payload, "whatNow": NOT_CURRENT}}
+    return {**result, "structuredContent": {**payload, "whatNow": meaning}}
 
 
 class RoleTools:
@@ -61,15 +68,23 @@ class RoleTools:
 
     async def _call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+        try:
+            return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+        except MCPClientError as error:
+            # Nothing was sent, and the model can correct it. Any other failure is no matter of the arguments.
+            if error.code != "invalid_input":
+                raise
+            return refuse_arguments(error.detail)
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
         """Submit what the server drafts now from `arguments`. The model never copies a draft."""
-        return _explain_mismatch(_explain_waiting(await self._draft_and_submit(arguments, expected_head)))
+        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head))
+        return explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:
         arguments = {"reviewId": review_id} if review_id else {}
-        return _explain_waiting(await self._call("get_review_status", arguments))
+        status = _explain_waiting(await self._call("get_review_status", arguments))
+        return explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
 
     async def _save(self, tool: str, review_id: str, packet_digest: str, grant_id: str) -> dict[str, Any]:
         """Ask the server to save exactly one approved packet. The server checks the grant, and not this code."""

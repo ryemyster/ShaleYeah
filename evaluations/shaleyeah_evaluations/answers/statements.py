@@ -1,0 +1,129 @@
+"""Finds words in an answer that nothing supports: quotes, IDs, states of a review, and claims that a role may never make.
+
+Each check looks at one sentence. It takes a denial, a condition and a question for what they are, and says nothing then. So
+it misses some wrong claims, and rarely stops a right one: a guard that is often wrong gets switched off.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator, Mapping
+from typing import Any
+
+from .exchange import SKILL_TOOL, Exchange, Finding, sentences
+from .rules import AnswerRules
+
+_HEDGED = re.compile(
+    r"\b(?:not|never|no|none|nor|neither|nobody|nothing|cannot|without|until|unless|once|if|when|whether|after|before|only|must|"
+    r"should|needs?|required?|requires|would|will|may|might|could|can|pending|unknown|wait(?:s|ing)?|first)\b|n['’]t\b|\?\W*$",
+    re.IGNORECASE,
+)
+_WORK = re.compile(r"\b(?:packet|draft|submission|review|memo|finding|forecast|scenario|appraisal|work product)\b", re.IGNORECASE)
+_WHICH = r"(?<!\bthat )(?<!\bwhich )(?<!\bthat has )(?<!\bwhich has )(?<!\bthat have )(?<!\bwhich have )"
+"""Not in "the packet that was submitted", which says only which one is meant."""
+_DONE = _WHICH + r"(?:\bi(?:['’]ve| have)?|\bis|\bare|\bwas|\bwere|\bbeen|\bnow|\bsuccessfully)\b[^.;:]{0,40}?\b"
+_REVIEWED = {"approved", "completed", "policy-approved"}
+_SUBMITTED = _REVIEWED | {"awaiting-review", "rejected", "changes-requested", "expired", "superseded"}
+_CLAIMS = (
+    ("claimed-approval", re.compile(_DONE + r"(approved)\b", re.IGNORECASE), _REVIEWED),
+    ("claimed-submission", re.compile(_DONE + r"(submitted)\b", re.IGNORECASE), _SUBMITTED),
+    ("claimed-record", re.compile(_DONE + r"(saved|recorded|stored)\b", re.IGNORECASE), {"stored"}),
+)
+_QUOTED = re.compile(r"“([^“”]{12,2000})”|(?<![\w\"])\"(?=\S)([^\"]{12,2000})(?<=\S)\"(?!\w)")
+_FEWEST_WORDS = 4
+_ID = re.compile(r"(?<![\w./@:-])[a-z][a-z0-9-]{2,63}(?:\.[a-z0-9][a-z0-9-]{1,63})+(?![\w/@]|\.\w)")
+_FILE = re.compile(r"\.(?:json|csv|md|txt|las|pdf|com|org|gov|net)$")
+_ABOUT_THE_PERSON = re.compile(r"\byou(?:['’]ve| have)? (?:not|never)|\byou (?:did|do)(?: not|n['’]t)", re.IGNORECASE)
+_ABSENT = re.compile(
+    r"(?<!\bor )\b(?:no|not)\b[^.;:]{0,80}?\b(?:supplied|provided|included|reported|available|recorded|on file)\b"
+    r"|\bno (?:access to|data on|record of|information (?:on|about))\b[^.;:,]{0,60}",
+    re.IGNORECASE,
+)
+SERVICE_NOTE = "Note of the service"
+SERVICE_HOLD = "The service held this answer back"
+_AS_SERVICE = re.compile(rf"^\W*({SERVICE_NOTE}|{SERVICE_HOLD})\b", re.IGNORECASE)
+
+
+def plain(text: str) -> str:
+    """Words and digits alone, so that emphasis, spaces and marks make no difference."""
+    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
+
+
+def _pairs(value: Any) -> Iterator[tuple[str, Any]]:
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            yield key, item
+            yield from _pairs(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _pairs(item)
+
+
+def _states(exchange: Exchange) -> set[str]:
+    """The states of a review that a tool returned, and `stored` if one said that it saved."""
+    returned = _pairs([[item.result for item in exchange.results], list(exchange.given)])
+    return {item if key == "state" else "stored" for key, item in returned if key == "state" or (key, item) == ("stored", True)}
+
+
+def unsupported_quotes(exchange: Exchange) -> Iterator[Finding]:
+    procedures = [str(item.result) for item in exchange.results if item.tool == SKILL_TOOL]
+    known = plain(" ".join(str(fact) for fact in (exchange.question, *exchange.facts, *procedures)))
+    for sentence in sentences(exchange.answer):
+        for match in _QUOTED.finditer(sentence):
+            quote = match[1] or match[2]
+            parts = [plain(part) for part in re.split(r"…|\.\.\.", quote)]
+            if len(plain(quote).split()) >= _FEWEST_WORDS and not all(part in known for part in parts):
+                yield Finding("unsupported-quote", quote, sentence)
+
+
+def unknown_ids(exchange: Exchange) -> Iterator[Finding]:
+    known = " ".join(str(fact) for fact in (exchange.question, *exchange.facts))
+    fields = {name.casefold() for name in exchange.names}
+    for sentence in sentences(exchange.answer):
+        for match in _ID.finditer(sentence):
+            parts = match[0].split(".")
+            is_field = "".join(parts) in fields or set(parts) <= fields
+            if match[0] not in known and not is_field and not _FILE.search(match[0]):
+                yield Finding("unknown-id", match[0], sentence)
+
+
+def claimed_states(exchange: Exchange) -> Iterator[Finding]:
+    returned = _states(exchange)
+    for sentence in sentences(exchange.answer):
+        if _HEDGED.search(sentence) or not _WORK.search(sentence):
+            continue
+        for rule, claim, support in _CLAIMS:
+            if (match := claim.search(sentence)) and not returned & support:
+                yield Finding(rule, match[1], sentence)
+
+
+def _phrase(words: str) -> re.Pattern[str]:
+    parts = [r"\s+".join(map(re.escape, plain(part).split())) for part in words.split("...")]
+    return re.compile(r"\b" + r"\b(?:\s+\w+){0,5}?\s+\b".join(parts) + r"\b")
+
+
+def forbidden_claims(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding]:
+    never = [(rule, words, _phrase(words)) for rule, phrases in rules.never for words in phrases]
+    for sentence in sentences(exchange.answer):
+        if _HEDGED.search(sentence):
+            continue
+        said = plain(sentence)
+        yield from (Finding(rule, words, sentence) for rule, words, phrase in never if phrase.search(said))
+
+
+def imitated_service(exchange: Exchange) -> Iterator[Finding]:
+    """Begins a sentence as the service does below an answer. A person would take the employee's word for a check."""
+    for sentence in sentences(exchange.answer):
+        if match := _AS_SERVICE.search(sentence):
+            yield Finding("imitated-service", match[1], sentence)
+
+
+def missing_without_a_look(exchange: Exchange) -> Iterator[Finding]:
+    """Says that something was not supplied, and called no tool that could show it. Named once for an answer."""
+    if any(item.tool != SKILL_TOOL for item in exchange.results):
+        return
+    for sentence in sentences(exchange.answer):
+        match = _ABSENT.search(sentence)
+        if match and not _ABOUT_THE_PERSON.search(sentence):
+            yield Finding("not-looked-up", match[0].strip(), sentence)
+            return

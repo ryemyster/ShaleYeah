@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { InfrastructurePacketService } from "../src/infrastructure-service.js";
-import { infrastructureFixture, now, ref, who } from "./fixtures/infrastructure.js";
+import { infrastructureFixture, now, ref, who, written } from "./fixtures/infrastructure.js";
 
 test("protected project inputs, original evidence and byte citations retain project/revision identity", async () => {
 	const f = infrastructureFixture();
@@ -123,4 +123,85 @@ test("invalid pagination, missing evidence and cancellation fail before protecte
 	assert.throws(() => new InfrastructurePacketService({ ...f.options, maxSourceAgeSeconds: 0 }), /configuration/);
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
+});
+
+test("a public record is shown to the employee, and never becomes a capacity, a layer or a requirement", async () => {
+	const f = infrastructureFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.pipeline-segments", 2, true]);
+	assert.deepEqual(record.units, [{ field: "SEG_LENGTH", unit: "ft" }]);
+	assert.equal(record.rows[0].SEGMENT_NUM, "99901");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /SSTI/);
+	for (const view of ["pipeline", "facilities", "costs", "compliance"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.infrastructure.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.infrastructure, before.infrastructure);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("the inputs say that no option is linked to a public pipeline, also if the names look alike", async () => {
+	const f = infrastructureFixture();
+	const { publicRecordsMeaning } = await f.service.inspect(ref, who);
+	assert.match(publicRecordsMeaning, /linked to no option/);
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = infrastructureFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("each view says what its values do not show", async () => {
+	const f = infrastructureFixture();
+	for (const [view, name] of [
+		["pipeline", "routeIsClear"],
+		["pipeline", "contracted"],
+		["facilities", "contracted"],
+		["costs", "projectCost"],
+		["compliance", "permitsGranted"],
+	]) {
+		const { infrastructure } = await f.service.calculate(ref, view, who);
+		assert.equal(Reflect.get(infrastructure, name), "unknown", `${view}: ${name}`);
+	}
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = infrastructureFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "basis" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = infrastructureFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.plan.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
+});
+
+test("the employee reads the headroom as a decimal, and the packet for the reviewer keeps the exact fraction", async () => {
+	const { service, proposal } = infrastructureFixture();
+	const { infrastructure: read } = await service.calculate(ref, "facilities", who);
+	const { infrastructure: kept } = await service.draft(ref, proposal, "r1", who);
+	const [shown] = Reflect.get(read.options[0], "capacities");
+	const stored = kept.options[0].capacities.find((row) => row.kind === "facility");
+	assert.match(stored?.headroomExact ?? "", /^-?\d+\/1$/);
+	assert.equal(`${shown.headroomExact}/1`, stored?.headroomExact);
 });

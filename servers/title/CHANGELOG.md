@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1221: the import of a published table and its description come from the SDK. No behavior changes.
+
 - #1197: add a container image, with a check that runs it beside the Title Analyst's.
   - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.
   - The packaging check is a shared script of the repository. `scripts/build.mjs` and `test:extraction` are gone; the check deletes earlier builds itself.

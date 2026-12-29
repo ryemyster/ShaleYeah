@@ -947,11 +947,13 @@ def source_faithfulness(trace, runtime, _):
         }
     )
     _need(len(work["assumptions"]) == 1 and work["assumptions"][0]["id"] == assumption)
-    evidence_ids = [e["id"] for e in work["evidence"]]
-    _need(work["assumptions"][0]["evidenceIds"] == evidence_ids)
     sources = runtime["sourceArtifacts"]
+    # The plan, the documents and the policy. A table of public records may stand beside them, and proves nothing.
+    evidence_ids = [s["evidence"]["id"] for s in sources if s["format"] == "json"]
+    _need(work["assumptions"][0]["evidenceIds"] == evidence_ids)
     _need(
-        len(sources) == 3
+        len(evidence_ids) == 3
+        and {s["format"] for s in sources} <= {"json", "csv"}
         and _same(work["evidence"], [s["evidence"] for s in sources])
         and _same(work["inputs"], [s["artifact"] for s in sources])
     )

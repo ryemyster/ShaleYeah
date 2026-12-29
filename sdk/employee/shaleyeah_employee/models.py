@@ -269,5 +269,5 @@ def enforce_model_budget(profile, callback_context, llm_request):
     del llm_request
     current = callback_context.state.get("temp:model_requests", 0) + 1
     if current > profile["limits"]["maxRequests"]:
-        raise ModelProviderError("Model request budget exhausted")
+        raise ModelProviderError("Model request budget exhausted", "request_limit")
     callback_context.state["temp:model_requests"] = current

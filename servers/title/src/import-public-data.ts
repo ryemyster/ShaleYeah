@@ -7,48 +7,18 @@
  * share, closes no gap in a chain and clears no title.
  */
 import { pathToFileURL } from "node:url";
-import { createConnectorRuntime, httpsTransport, staticKeyAuth } from "@shaleyeah/connectors";
-import { delimitedFormat, readTableRows } from "@shaleyeah/connectors/geology";
-import {
-	collectTable,
-	importTable,
-	openSourceImport,
-	runSourceImport,
-	type SourceImportOptions,
-	tableImportFields,
-	tableOutput,
-	tableSelectionSchema,
-} from "@shaleyeah/sdk";
-import { z } from "zod";
-
-const schema = z.object({ ...tableImportFields, selection: tableSelectionSchema }).strict();
-
-/** A text table, or the tables in a zip archive. */
-function readPublishedTable(bytes: Uint8Array) {
-	const rows: Record<string, string>[] = [];
-	readTableRows(bytes, (row) => rows.push(row));
-	return { header: Object.keys(rows[0] ?? {}), rows };
-}
+import { publicTableRuntime, readPublishedTable } from "@shaleyeah/connectors/geology";
+import { importPublishedTable, runSourceImport, type SourceImportOptions } from "@shaleyeah/sdk";
 
 /** Returns the entry for `sources` in the connector configuration of `TITLE_CONFIG_FILE`. */
-export async function importPublicData(file: string, options: SourceImportOptions = {}) {
-	const opened = await openSourceImport(file, {
+export const importPublicData = (file: string, options: SourceImportOptions = {}) =>
+	importPublishedTable(file, {
 		...options,
 		producer: "title-import",
-		schema,
-		output: tableOutput,
-		createRuntime: (configuration, hooks) =>
-			createConnectorRuntime(configuration, {
-				...hooks,
-				transports: [httpsTransport],
-				authProviders: [staticKeyAuth],
-				formats: [delimitedFormat],
-			}),
+		createRuntime: publicTableRuntime,
+		// BOEM publishes some owners more than once. Counted twice, their shares would add up to 200%.
+		files: { format: "delimited", read: readPublishedTable, dropRepeatedRows: true },
 	});
-	// BOEM publishes some owners more than once. Counted twice, their shares would add up to 200%.
-	const files = { format: "delimited", read: readPublishedTable, dropRepeatedRows: true };
-	return importTable(opened, collectTable(opened.settings.selection, files));
-}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
 	await runSourceImport("TITLE", importPublicData);

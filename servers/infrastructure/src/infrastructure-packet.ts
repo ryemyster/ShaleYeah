@@ -1,14 +1,15 @@
 /** Reconcile supplied planning constraints; no engineering or execution authority. */
-import { createHash } from "node:crypto";
+import {
+	checkCitation,
+	evidenceCitationSchema,
+	evidenceValues,
+	exactRefSchema,
+	quoteFields,
+	unknownQuestion,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[A-Za-z0-9_.:/-]+$/);
-const text = z.string().min(1).max(8192);
-const decimal = z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
+const { id, text, decimal } = evidenceValues;
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const date = z.iso.date().refine((value) => {
 	try {
@@ -17,19 +18,18 @@ const date = z.iso.date().refine((value) => {
 		return false;
 	}
 });
-export const infrastructureRefSchema = z.object({ id, revision: id }).strict();
-type Ref = z.infer<typeof infrastructureRefSchema>;
-const basis = { evidenceRef: infrastructureRefSchema, sectionId: id };
+type Ref = z.infer<typeof exactRefSchema>;
+const basis = { evidenceRef: exactRefSchema, sectionId: id };
 const extent = z
 	.tuple([z.number().finite(), z.number().finite(), z.number().finite(), z.number().finite()])
 	.refine((row) => row[0] <= row[2] && row[1] <= row[3] && row.every((n) => Math.abs(n) <= 1_000_000_000));
-const references = z.array(infrastructureRefSchema).max(128);
+const references = z.array(exactRefSchema).max(128);
 
-export const infrastructurePlanSchema = z
+const infrastructurePlanSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		planRef: infrastructureRefSchema,
-		projectRef: infrastructureRefSchema,
+		planRef: exactRefSchema,
+		projectRef: exactRefSchema,
 		asOfDate: date,
 		site: z.object({ crs: id.nullable(), extent: extent.nullable() }).strict(),
 		demands: z
@@ -40,7 +40,7 @@ export const infrastructurePlanSchema = z
 			.array(
 				z
 					.object({
-						optionRef: infrastructureRefSchema,
+						optionRef: exactRefSchema,
 						label: text,
 						capacityRefs: references,
 						layerRefs: references,
@@ -58,19 +58,19 @@ export const infrastructurePlanSchema = z
 	})
 	.strict();
 
-export const infrastructureCorpusSchema = z
+const infrastructureCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		corpusRef: infrastructureRefSchema,
-		projectRef: infrastructureRefSchema,
-		planRef: infrastructureRefSchema,
+		corpusRef: exactRefSchema,
+		projectRef: exactRefSchema,
+		planRef: exactRefSchema,
 		documents: z
 			.array(
 				z
 					.object({
-						evidenceRef: infrastructureRefSchema,
-						projectRef: infrastructureRefSchema,
-						planRef: infrastructureRefSchema,
+						evidenceRef: exactRefSchema,
+						projectRef: exactRefSchema,
+						planRef: exactRefSchema,
 						asOfDate: date,
 						sourceStatus: z.enum(["operator-attested", "unverified"]),
 						kind: z.enum(["project", "capacity", "layers", "quotes", "requirements"]),
@@ -86,7 +86,7 @@ export const infrastructureCorpusSchema = z
 			.array(
 				z
 					.object({
-						capacityRef: infrastructureRefSchema,
+						capacityRef: exactRefSchema,
 						demandId: id,
 						kind: z.enum(["pipeline", "facility"]),
 						stream: id,
@@ -103,7 +103,7 @@ export const infrastructureCorpusSchema = z
 			.array(
 				z
 					.object({
-						layerRef: infrastructureRefSchema,
+						layerRef: exactRefSchema,
 						kind: id,
 						crs: id.nullable(),
 						extent: extent.nullable(),
@@ -118,7 +118,7 @@ export const infrastructureCorpusSchema = z
 			.array(
 				z
 					.object({
-						quoteRef: infrastructureRefSchema,
+						quoteRef: exactRefSchema,
 						scopeId: id,
 						quantity: decimal.nullable(),
 						unit: id.nullable(),
@@ -135,7 +135,7 @@ export const infrastructureCorpusSchema = z
 			.array(
 				z
 					.object({
-						requirementRef: infrastructureRefSchema,
+						requirementRef: exactRefSchema,
 						kind: id,
 						status: z.enum(["review-required", "supplied-condition", "blocked", "unknown"]),
 						...basis,
@@ -159,12 +159,12 @@ export const infrastructureCorpusSchema = z
 	})
 	.strict();
 
-export const infrastructurePolicySchema = z
+const infrastructurePolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: infrastructureRefSchema,
-		projectRef: infrastructureRefSchema,
-		planRef: infrastructureRefSchema,
+		policyRef: exactRefSchema,
+		projectRef: exactRefSchema,
+		planRef: exactRefSchema,
 		maxSourceAgeDays: z.number().int().min(1).max(3650),
 		requiredDemandIds: z.array(id).min(1).max(64),
 		requiredLayerKinds: z.array(id).min(1).max(128),
@@ -188,12 +188,17 @@ export type InfrastructureCorpus = z.infer<typeof infrastructureCorpusSchema>;
 export type InfrastructurePolicy = z.infer<typeof infrastructurePolicySchema>;
 
 export class InfrastructurePacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Infrastructure packet blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which answer is meant, and the names that the task has. Never a value or a path. */
+		where = "",
+	) {
+		super(`Infrastructure packet blocked: ${code}${where && ` (${where})`}`);
 	}
 }
+const refuse = (code: string, where?: string) => new InfrastructurePacketError(code, where);
 function deny(code: string): never {
-	throw new InfrastructurePacketError(code);
+	throw refuse(code);
 }
 const key = (ref: Ref) => JSON.stringify([ref.id, ref.revision]);
 const sameRef = (a: Ref, b: Ref) => key(a) === key(b);
@@ -563,42 +568,7 @@ export function reconcileInfrastructure(planInput: unknown, corpusInput: unknown
 	};
 }
 
-const citationSchema = z
-	.object({
-		evidenceRef: infrastructureRefSchema,
-		sectionId: id,
-		startByte: z.number().int().nonnegative().max(8_000_000),
-		endByte: z.number().int().positive().max(8_000_000),
-		quote: text,
-		sha256: z.string().regex(/^[a-f0-9]{64}$/),
-	})
-	.strict();
-
-export function validateInfrastructureCitation(corpusInput: unknown, citationInput: unknown) {
-	try {
-		const corpus = infrastructureCorpusSchema.parse(corpusInput),
-			citation = citationSchema.parse(citationInput);
-		const docs = corpus.documents.filter((d) => sameRef(d.evidenceRef, citation.evidenceRef));
-		const section = docs.length === 1 ? docs[0].sections.find((s) => s.sectionId === citation.sectionId) : undefined;
-		if (!section) return deny("invalid_citation");
-		const bytes = Buffer.from(section.text, "utf8"),
-			quote = Buffer.from(citation.quote, "utf8");
-		if (
-			citation.endByte <= citation.startByte ||
-			citation.endByte > bytes.byteLength ||
-			citation.endByte - citation.startByte !== quote.byteLength ||
-			!bytes.subarray(citation.startByte, citation.endByte).equals(quote) ||
-			quote.toString("utf8") !== citation.quote ||
-			createHash("sha256").update(quote).digest("hex") !== citation.sha256
-		)
-			return deny("invalid_citation");
-		return citation;
-	} catch {
-		return deny("invalid_citation");
-	}
-}
-
-export const infrastructureProposalSchema = z
+const infrastructureProposalSchema = z
 	.object({
 		version: z.literal("0.1.0"),
 		summary: text,
@@ -606,14 +576,24 @@ export const infrastructureProposalSchema = z
 			.array(
 				z
 					.object({
-						observationRef: infrastructureRefSchema,
+						observationRef: exactRefSchema,
 						questionId: id,
 						kind: z.literal("source_reported"),
 						statement: text,
-						citations: z.array(citationSchema).length(1),
+						citations: z.array(evidenceCitationSchema).length(1),
 					})
 					.strict(),
 			)
+			.max(128),
+	})
+	.strict();
+
+/** What the employee writes: a summary, and which words answer which question. */
+export const infrastructureDraftSchema = z
+	.object({
+		summary: text,
+		observations: z
+			.array(z.object({ questionId: id, evidenceRef: exactRefSchema, sectionId: id, ...quoteFields }).strict())
 			.max(128),
 	})
 	.strict();
@@ -633,9 +613,11 @@ export function buildInfrastructurePacket(
 	}
 	if (new Set(proposal.observations.map((r) => r.observationRef.id)).size !== proposal.observations.length)
 		return deny("invalid_observation");
+	const asked = plan.questions.map((question) => question.id);
+	const unknown = unknownQuestion(asked, proposal.observations);
+	if (unknown) throw refuse("invalid_observation", unknown);
 	const observations = proposal.observations.map((row) => {
-		if (!plan.questions.some((q) => q.id === row.questionId)) return deny("invalid_observation");
-		const citation = validateInfrastructureCitation(corpus, row.citations[0]);
+		const citation = checkCitation(corpus.documents, row.citations[0], refuse);
 		if (row.statement !== citation.quote) return deny("invalid_observation");
 		return { ...row, citations: [citation] };
 	});
@@ -658,5 +640,3 @@ export function buildInfrastructurePacket(
 		observations,
 	};
 }
-
-export type InfrastructureProposal = z.infer<typeof infrastructureProposalSchema>;

@@ -97,8 +97,8 @@ are two jobs that start together, so a pull request waits for the longer one.
 | Investment Chair | 349 s | 109 s, 1.8 GB | 196 s, 1.9 GB | 16 s, 1.5 GB | 484 s | 464 s, 1.9 GB | – |
 
 The Geologist took 412 s, the Reporter 514 s, Quality Assurance 612 s and the workspace job 121 s, with at most 2.8 GB.
-The last five roles have the older isolation script, whose parts still run one after the other. They run end to end only
-in a full run, and change to the shared script in their own milestones.
+In this run the last five roles had an older isolation script, whose parts ran one after the other, and no containers.
+Each one changes to the shared script in its own milestone.
 
 **Waiting for a runner:** GitHub runs at most 20 of our jobs at the same time. A full run has 28, so some wait: up to 281 s
 here. A pull request for one role has seven, with CodeQL and secret detection, and does not wait unless other runs are

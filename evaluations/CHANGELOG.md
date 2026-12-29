@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- #1184: "11/24" is a day if the tools returned that day, and no longer an unsupported number.
+- #1185: a list in brackets such as `[100,200,120,220]` holds four numbers, and is no longer read as one.
+
+- #1183: `check_answer` finds an answer that writes a note of the service itself (`imitated-service`). Three false alarms are gone: a day without a year ("Nov 22-24"), "feasible or not" before "supplied", and "the packet that was submitted", which only says which packet is meant. The short name of a month no longer ends a sentence.
+
+- #1192: `check_answer` also finds quotes and IDs that nothing returned, a claimed approval, submission or record, "nothing was supplied" without a look, and what a role may never claim. A case or a question can need a tool or a statement. The command grades the recordings of a rehearsal too.
+
+- #1078: add `shaleyeah_evaluations.answers`. `unsupported_numbers` finds numbers and dates in an answer that no tool returned, and allows for rounding and other ways of writing. `python -m shaleyeah_evaluations.answers` grades a file of answer cases. 13 recorded answers of small models are the first ones.
+
+- #1227: add `responsibilities.gaps`, which compares a role's table of responsibilities with its cases.
+
+- #1221: a table of public records may stand beside the three documents of the Drilling Engineer, the Development Planner and the Infrastructure Planner. A finding that names it as its evidence fails. The canonical text of a case and the check of its work are no longer repeated for each metric: verifying the Development Planner's cases took 2.4 seconds in place of 11.7 on one laptop. The limit is 15 seconds. Results are unchanged.
+
 - #908: the metrics of the Market Analyst also recalculate how far the operator's price is from the published regional average.
 
 - #906: the Market Analyst's removed tool `market_analyst_backend_status` is no longer allowed.

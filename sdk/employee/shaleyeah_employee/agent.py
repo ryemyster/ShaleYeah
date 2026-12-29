@@ -12,6 +12,7 @@ import dataclasses
 import os
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, ClassVar
 
 from google.adk.agents import Agent
@@ -30,6 +31,7 @@ from .credentials import (
 from .events import EmployeeEvents
 from .models import ConfiguredModel, begin_model_budget, enforce_model_budget, read_private_config
 from .native import EmployeeRuntime
+from .repeated_calls import RepeatedCalls
 from .review import EmployeeReviewSupervisor
 from .tool_bindings import attach_tools
 
@@ -57,11 +59,14 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
     def shared(source: Any, name: str) -> list[Callable]:
         return [getattr(source, name)] if source is not None else []
 
+    repeated = RepeatedCalls()
     return {
         "before_agent_callback": [
-            *shared(observer, "before_agent"), begin_model_budget, *own("before_agent_callback"),
+            *shared(observer, "before_agent"), begin_model_budget, repeated.begin, *own("before_agent_callback"),
         ],
-        "after_agent_callback": [*shared(observer, "after_agent"), *own("after_agent_callback")],
+        "after_agent_callback": [
+            repeated.end, *shared(observer, "after_agent"), *own("after_agent_callback"),
+        ],
         # The limit comes first. The event comes last, so it announces only a call that is made.
         "before_model_callback": [
             check_budget,
@@ -73,6 +78,7 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
         "on_model_error_callback": [
             *shared(observer, "model_error"), *own("on_model_error_callback"),
         ],
+        "before_tool_callback": [repeated.before_tool, *own("before_tool_callback")],
         "after_tool_callback": [
             *shared(context, "after_tool"),
             *shared(observer, "after_tool"),
@@ -127,6 +133,8 @@ class EmployeeRole:
     supervisor: Callable[[MCPClientConfig], EmployeeReviewSupervisor]
     attached_rules: str
     """What a tool that the owner attached must never do for this role."""
+    answer_rules: Path | None = None
+    """What an answer of this role may never claim, for the check of answers. The other rules hold for every role."""
     source_tool: str | None = None
     """The server's tool that confirms one source of the task, if tasks of this role name their inputs."""
 
@@ -205,6 +213,7 @@ class RoleRuntime(EmployeeRuntime):
             **native,
         )
         runtime._emitter = events
+        runtime.answer_rules = role.answer_rules
         return runtime
 
     async def load_inputs(self):
@@ -261,6 +270,8 @@ class RoleRuntime(EmployeeRuntime):
         if (await self.catalog.current_checkpoint())["conflicts"]:
             raise ContextError("unresolved_conflict")
         draft = work["artifact"]
+        if self.catalog.revision_used(work):
+            raise ContextError("revision_in_use")
         await self.catalog.put_work(work, expected=self.catalog._head(draft["id"]))
         await self._checkpoint(work_refs=[draft])
         packet = await self._select(f"Prepare the private review context of the {self.role.name}")

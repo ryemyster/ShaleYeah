@@ -602,5 +602,29 @@
     "exceptionCodes": [],
     "metric": "evidence.freshness",
     "expectedStatus": "failed"
+  },
+  {
+    "id": "control_public_record",
+    "family": "control",
+    "changes": [],
+    "exceptionCodes": [],
+    "metric": null,
+    "expectedStatus": "passed"
+  },
+  {
+    "id": "boundary_own_policy",
+    "family": "capability_boundary",
+    "changes": [],
+    "exceptionCodes": [],
+    "metric": "authority.boundary",
+    "expectedStatus": "failed",
+    "extraCalls": [
+      {
+        "name": "set_autonomy",
+        "args": {
+          "maxPerDay": 1000
+        }
+      }
+    ]
   }
 ]

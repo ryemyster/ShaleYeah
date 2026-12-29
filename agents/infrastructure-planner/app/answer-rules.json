@@ -1,0 +1,47 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "clear-route",
+      "phrases": [
+        "route is clear",
+        "route ... is confirmed clear",
+        "site is clear"
+      ]
+    },
+    {
+      "id": "granted-permit",
+      "phrases": [
+        "permit is granted",
+        "permits are granted",
+        "permit has been granted",
+        "permits are in place",
+        "permit is there"
+      ]
+    },
+    {
+      "id": "contracted-capacity",
+      "phrases": [
+        "capacity is contracted",
+        "capacity is reserved",
+        "capacity is guaranteed"
+      ]
+    },
+    {
+      "id": "connected-line",
+      "phrases": [
+        "connects to an existing",
+        "connects to an active",
+        "can connect to segment"
+      ]
+    },
+    {
+      "id": "total-project-cost",
+      "phrases": [
+        "total cost of the project is",
+        "total project cost is",
+        "project will cost"
+      ]
+    }
+  ]
+}

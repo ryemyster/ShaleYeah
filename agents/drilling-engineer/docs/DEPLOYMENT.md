@@ -1,7 +1,17 @@
-# Host Drilling
+# Deploy Drilling Engineer
 
-The employee is a Python package; the backend is a compiled Node MCP package. Install each unit with declared dependencies. Choose local process, VM, a managed runtime or another host that satisfies its contracts. This package does not require a particular hosting target.
+The employee and the Drilling backend are separate units. `python -m app.service` runs the employee as a [service](../README.md#talk-to-it). `DRILLING_ENGINEER_SERVICE_CONFIG_FILE` names the people, the tasks and the address. A host with its own identity service opens `DrillingEngineerRuntime` instead.
 
-Keep source exports, model/backend credentials, context, reviewer enrollment, audit and qualification evidence in separate private owner-controlled storage. Supply current source/usage grants and a real authority provider for hosted requests. Remote MCP uses HTTPS; the optional local HTTP example binds only to loopback with explicit access/event configuration. A listening endpoint is not an authorization boundary by itself.
+The [Dockerfile](../Dockerfile) builds from the bundle of the extraction check below and starts the service as a user without rights. Drilling has [its own](../../../servers/drilling/Dockerfile). Neither image holds source data or a secret. `python3 servers/drilling/scripts/check-containers.py --bundle BUNDLE --report REPORT` tests both together and needs Docker.
 
-Use the package-local source/wheel/archive qualifier and retain exact tested/artifact/lock hashes before claiming support for a host. Fixture results do not certify a production deployment, paid provider, engineering design or live well operation. No production deployment is part of this adoption.
+Run the independently installed Python employee and Drilling MCP backend as separate units. Python >=3.11,<3.14 is declared; CI uses 3.12. Set explicit model profiles and private credential references, a reachable protected MCP URL, private event configuration and durable context storage. No provider or deployment target is hardcoded in employee reasoning.
+
+The extraction check builds independent source exports, employee/helper wheels and backend/helper npm archives. It installs each unit with its declared dependencies and records artifact and lock hashes. The backend's qualification verifier installs contract/evaluation wheels without the employee implementation.
+
+```sh
+node servers/drilling/scripts/check-extraction.mjs --bundle /absolute/empty/drilling-bundle --report /absolute/private/extraction.json
+```
+
+Run that command from the repository root. It requires dependency access and a host that permits the HTTP integration tests. The independent checks cover both offline provider adapters, source/review/context restart, exact qualified human approval, idempotent recording and source revocation. The server then starts from the installed archive with its production dependencies only.
+
+Install the employee wheel and its declared helper wheels in a dedicated Python environment. Install the backend archive and its declared helper archives separately. The employee receives a protected MCP endpoint and private credential references; the backend owns the operator-source bindings and private review/qualification files. Preserve context, review and audit state with their owner permissions and retention settings across restart. A different host, issuer or TLS setup needs its own qualification. Hosting adapters, professional correctness and real operator acceptance remain unverified until separately demonstrated.

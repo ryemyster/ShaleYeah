@@ -9,6 +9,19 @@ from typing import Any
 
 from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
 
+from .context import ContextError
+
+_NOT_SUBMITTED = "This was not submitted, because the work is not complete."
+_COMPLETE_IT = (
+    " You can complete your part yourself: read the evidence, copy words from it for each question and document in `missing`, "
+    "and submit all answers again."
+)
+_WRITTEN_BY_THE_EMPLOYEE = {"missingQuestionIds", "missingCitedEvidenceRefs"}
+_USED_REVISION = (
+    "This one was not submitted. Other work already has this work_revision. Submit it again with a new work_revision, for "
+    "example r2 after r1."
+)
+
 
 class EmployeeReviewSupervisor:
     """Resume exactly one protected local save from its durable backend checkpoint.
@@ -111,6 +124,27 @@ def parse_candidate(text: str) -> dict[str, Any]:
     return candidate
 
 
+def _missing(drafted: dict[str, Any], parts: tuple[str, ...]) -> dict[str, Any]:
+    """What the backend's own draft says is missing, by name. The blockers of the work name only the kind."""
+    return {
+        name: value
+        for part in parts
+        if type(coverage := drafted[part].get("coverage")) is dict
+        for name, value in coverage.items()
+        if name.startswith("missing") and value
+    }
+
+
+def _what_now(missing: dict[str, Any]) -> str:
+    """Who can complete the work. A model that read of both at once took its own quotes for the operator's part."""
+    supplied = sorted(missing.keys() - _WRITTEN_BY_THE_EMPLOYEE)
+    return (
+        _NOT_SUBMITTED
+        + (_COMPLETE_IT if missing.keys() & _WRITTEN_BY_THE_EMPLOYEE else "")
+        + (f" Only the operator can supply {', '.join(supplied)}: name it to the person." if supplied else "")
+    )
+
+
 async def submit_draft(
     call: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
     draft: tuple[str, dict[str, Any], tuple[str, ...]],
@@ -136,14 +170,24 @@ async def submit_draft(
         raise MCPClientError("schema_mismatch", "user_action")
     if work["work"].get("status") == "blocked":
         reasons = {"code": "work_blocked", "blockers": work["work"].get("blockers")}
-        refusal = {"success": False, "blocker": reasons, "error_type": "user_action"}
+        missing = _missing(work, parts)
+        refusal = {"success": False, "blocker": reasons, "error_type": "user_action", "whatNow": _what_now(missing)}
+        if missing:
+            refusal["missing"] = missing
         return {"isError": True, "structuredContent": refusal}
     candidate = {part: work[part] for part in parts}
     candidate["evaluations"] = [
         {"id": evaluation, "revision": "not-run", "result": "pending", "failures": []}
     ]
     if context_hooks is not None:
-        candidate["context"] = await context_hooks.review_context(candidate["work"])
+        try:
+            candidate["context"] = await context_hooks.review_context(candidate["work"])
+        except ContextError as error:
+            if error.code != "revision_in_use":
+                raise
+            # The model can correct this itself. Before, it ended the turn, and the person got no answer.
+            blocker = {"success": False, "blocker": {"code": error.code}, "error_type": "user_action"}
+            return {"isError": True, "structuredContent": {**blocker, "whatNow": _USED_REVISION}}
     result = await call("prepare_review", {"candidate": candidate, "expectedHead": expected_head})
     if context_hooks is not None and not result.get("isError"):
         payload = result.get("structuredContent")

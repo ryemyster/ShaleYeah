@@ -1,7 +1,9 @@
-# Develop Infrastructure Planner
+# Develop Infrastructure MCP
 
-Use package-local commands from the README. The employee uses `uv` and native ADK; the deterministic MCP backend uses TypeScript/pnpm. Shared contract changes also require the evaluation/contract suites and conservative CI selection controls.
+Follow the open issue and the repository's [delivery contract](../../../docs/sdlc.md). Use the package commands in the [README](../README.md). Write a failing test for sources, authority or a comparison first, and keep the frozen labels.
 
-Write a failing behavior or authority case before changing implementation. Freeze independently authored inputs and expected results before capturing actual backend or model output. Preserve prior labels/results when a reviewed configuration changes. Keep credentials and actual operator data out of fixtures.
+- Infer nothing from a place or a number of wells: no connection, length, pressure, equipment, rate or permit.
+- What several roles need belongs in the SDK: reading, quoting and drafting from documents already is there. This package holds what is particular to infrastructure.
+- Keep credentials and real operator data out of the tests.
 
-Build the backend before native protocol tests. Its build removes generated `dist` before compiling so stale tools cannot enter an archive. Follow the repository SDLC for the owning issue, documentation, review, exact PR and actual merged qualification.
+Passing tests are no professional acceptance.

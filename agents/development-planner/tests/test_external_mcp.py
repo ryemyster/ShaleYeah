@@ -12,6 +12,46 @@ from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 from app.development_mcp import DevelopmentPlannerTools
 
 
+def authored_proposal():
+    """What the employee writes, and what its server gets for it."""
+    authored = json.loads(
+        (Path(__file__).parent / "eval/fixtures/provider-proposal.json").read_text()
+    )
+    sent = {
+        "summary": authored["summary"],
+        "observations": [
+            {
+                "questionId": item["questionId"],
+                "kind": item["kind"],
+                "statement": item["statement"],
+                "citations": [
+                    {key: quote[key] for key in ("evidenceRef", "sectionId", "quote")}
+                    for quote in item["citations"]
+                ],
+            }
+            for item in authored["observations"]
+        ],
+    }
+    written = [
+        {
+            "question_id": item["questionId"],
+            "kind": item["kind"],
+            "statement": item["statement"],
+            "quotes": [
+                {
+                    "evidence_id": quote["evidenceRef"]["id"],
+                    "evidence_revision": quote["evidenceRef"]["revision"],
+                    "section_id": quote["sectionId"],
+                    "quote": quote["quote"],
+                }
+                for quote in item["citations"]
+            ],
+        }
+        for item in sent["observations"]
+    ]
+    return sent, {"summary": sent["summary"], "observations": written}
+
+
 @pytest.mark.asyncio
 async def test_development_uses_an_independent_compatible_external_packet_service(tmp_path):
     with socket.socket() as probe:
@@ -23,13 +63,11 @@ async def test_development_uses_an_independent_compatible_external_packet_servic
     token_file.chmod(0o600)
     settings = tmp_path / "peer.json"
     packet = json.loads((Path(__file__).parent / "eval/fixtures/observed-packet.json").read_text())
-    proposal = json.loads(
-        (Path(__file__).parent / "eval/fixtures/provider-proposal.json").read_text()
-    )
+    sent, written = authored_proposal()
     analysis = {key: packet[key] for key in ("work", "development", "sourceArtifacts")}
     settings.write_text(
         json.dumps(
-            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "proposal": proposal}
+            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "written": sent}
         )
     )
     settings.chmod(0o600)
@@ -64,22 +102,20 @@ async def test_development_uses_an_independent_compatible_external_packet_servic
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.draft_development_packet(
-                "task.development", "r1", json.dumps(proposal), "r1"
-            )
+            result = await tools.draft_development_packet("task.development", "r1", written, "r1")
             assert result["isError"] is False
             actual = result["structuredContent"]["analysis"]
             assert actual["fixture"] == "compatible-external-development"
             assert actual["taskRef"] == {"id": "task.development", "revision": "r1"}
             assert actual["development"]["scenarios"][0]["costs"]["totalExact"] == "1570/1"
-            assert "Préparation" in actual["development"]["observations"][0]["citations"][0]["quote"]
-            assert actual["development"]["operationalApproval"] is False
+            assert (
+                "Préparation" in actual["development"]["observations"][0]["citations"][0]["quote"]
+            )
+            assert actual["development"]["adoptedPlan"] is False
             assert len(actual["sourceArtifacts"]) == 3
             assert token not in json.dumps(result)
             token_file.write_text(token_urlsafe(32))
-            denied = await tools.draft_development_packet(
-                "task.development", "r1", json.dumps(proposal), "r1"
-            )
+            denied = await tools.draft_development_packet("task.development", "r1", written, "r1")
             assert denied["isError"] is True
         finally:
             peer.terminate()

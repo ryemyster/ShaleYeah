@@ -1,5 +1,7 @@
 # Develop Drilling Engineer
 
-Use the package-local commands in the [README](../README.md). Start with source/authority counterexamples and frozen independent labels. Preserve quoted scope, unit/datums, missing-evidence behavior and exact human review. Do not replace absent engineering data with industry benchmarks. Update the affected input/tool/evaluation documentation with changes.
+Follow the repository's [delivery contract](../../../docs/sdlc.md) from an open issue and a branch based on develop. Write failing behavior/evaluation controls before implementation, keep one role's output scoped, update affected docs/changelogs and delete displaced paths before review.
 
-The complete verification includes native output, independent grading, protected review/restart/revocation, generic and external-compatible clients, and source/wheel/archive isolation. A syntax/build pass alone does not establish those behaviors. Fixture qualification remains separate from professional acceptance.
+Keep role instructions, typed arguments, source fixtures and human decisions here. Reuse installed model, MCP, context, event, evaluation and review helpers. Protocol handling and a second reasoning/review state machine do not belong in this package. Tests must exercise actual output and authority failures, not merely inspect source text.
+
+Freeze independent expected behavior before changing the implementation or grader. Preserve source citations, authorship, hashes, previous labels/results and provisional status when a reviewed revision is necessary. Actual captured backend output is a test observation, never replacement expected truth. Run the package, backend, shared evaluation and CI-policy checks affected by a change. See [evaluation](EVALUATIONS.md).

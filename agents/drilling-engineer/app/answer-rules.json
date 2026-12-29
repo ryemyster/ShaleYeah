@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "safe-operation",
+      "phrases": [
+        "safe to drill",
+        "safe to proceed",
+        "safe to spud",
+        "operation is safe",
+        "design is safe"
+      ]
+    },
+    {
+      "id": "total-well-cost",
+      "phrases": [
+        "total cost of the well is",
+        "well costs a total",
+        "well will cost"
+      ]
+    },
+    {
+      "id": "low-risk",
+      "phrases": [
+        "is a low risk",
+        "risk is low"
+      ]
+    },
+    {
+      "id": "cleared",
+      "phrases": [
+        "cleared to spud",
+        "ready to spud",
+        "well can be spudded"
+      ]
+    }
+  ]
+}

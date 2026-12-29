@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describePublicRecords } from "../src/public-records.js";
 import { TitlePacketService } from "../src/title-service.js";
 import { now, OWNERS, ref, titleFixture, who } from "./fixtures/title.js";
 
@@ -180,17 +179,6 @@ test("an agency's owners are shown to the employee, and never become a share, a 
 	assert.deepEqual(after.title, before.title);
 	assert.deepEqual(after.work.findings, before.work.findings);
 	assert.equal(after.work.evidence.length, 4);
-});
-
-test("a long record says that it is not shown in full", async () => {
-	const f = titleFixture();
-	const [header, row] = OWNERS.split("\n");
-	const { publicRecords } = await (f.addPublicRecord(), f.service.inspect(ref, who));
-	assert.equal(publicRecords[0].complete, true);
-	const text = [header, ...Array.from({ length: 51 }, () => row)].join("\n");
-	const source = (await f.options.fetchSource(publicRecords[0].sourceRef, who, "read")).artifact;
-	const long = describePublicRecords({ source, text, bytes: Buffer.from(text) });
-	assert.deepEqual([long.rowCount, long.rows.length, long.complete], [51, 50, false]);
 });
 
 test("a further source that is no table is refused", async () => {

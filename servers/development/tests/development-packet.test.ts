@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import {
-	buildDevelopmentPacket,
-	reconcileDevelopment,
-	validateDevelopmentCitation,
-} from "../src/development-packet.js";
+import { buildDevelopmentPacket, reconcileDevelopment } from "../src/development-packet.js";
 
 const oracle = JSON.parse(fs.readFileSync(new URL("./fixtures/source-oracles.json", import.meta.url), "utf8"));
 const labels = JSON.parse(fs.readFileSync(new URL("./fixtures/case-labels.json", import.meta.url), "utf8"));
@@ -161,9 +157,11 @@ test("binds original UTF-8 witnesses and required question coverage", () => {
 	assert.equal(packet.status, "ready-for-review");
 	const c = citation(f.corpus.documents[0]);
 	assert.ok(Buffer.byteLength(c.quote) > c.quote.length);
-	assert.deepEqual(validateDevelopmentCitation(f.corpus, c), c);
-	assert.throws(() => validateDevelopmentCitation(f.corpus, { ...c, startByte: 3 }), /invalid_citation/);
-	assert.throws(() => validateDevelopmentCitation(f.corpus, { ...c, quote: "Capital authorized" }), /invalid_citation/);
+	for (const forged of [{ startByte: 3 }, { quote: "Capital authorized" }, { sha256: "0".repeat(64) }]) {
+		const changed = structuredClone(p);
+		Object.assign(changed.observations[0].citations[0], c, forged);
+		assert.throws(() => buildDevelopmentPacket(f.plan, f.corpus, f.policy, changed), /invalid_citation/);
+	}
 	p.observations[0].citations = [];
 	assert.ok(
 		buildDevelopmentPacket(f.plan, f.corpus, f.policy, p).exceptions.some(
@@ -195,7 +193,7 @@ test("missing quoted scope cannot become zero; extra authority and arbitrary out
 	);
 });
 
-test("the original source/case bytes remain the pre-implementation frozen inputs", () => {
+test("the sources and case labels are exactly the frozen ones", () => {
 	const freeze = JSON.parse(fs.readFileSync(new URL("./fixtures/label-freeze.json", import.meta.url), "utf8"));
 	for (const name of ["source-oracles.json", "case-labels.json"])
 		assert.equal(
@@ -204,7 +202,7 @@ test("the original source/case bytes remain the pre-implementation frozen inputs
 				.digest("hex"),
 			freeze.sha256[`fixtures/${name}`],
 		);
-	assert.equal(labels.length, 46);
+	assert.equal(labels.length, 48);
 	assert.equal(freeze.professionalAcceptance, false);
 	assert.equal(freeze.promotionAllowed, false);
 });

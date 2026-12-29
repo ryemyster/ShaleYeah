@@ -1,10 +1,10 @@
 {
   "version": "0.1.0",
-  "capturedAt": "2026-11-24T02:42:21.273Z",
+  "capturedAt": "2026-12-26T22:36:27.921Z",
   "authority": "actual-backend-capture-not-expected-truth",
   "sha256": {
-    "observed-packet.json": "63884db69d1433b57870ea5d52be15934c5282686a15df4c07e67d58dc752dc3",
-    "observed-variants.json": "29d2093c56f6b6425e232196f0ee1769a4fd0f18416d854d322733632e0bf3fc",
+    "observed-packet.json": "3f552daad0ab3ff8ad7f532b6341125d50b6f4e1d31c66e0b25661db420bea75",
+    "observed-variants.json": "98abc1f2f5be1edfacdac0169c486d0e98f8f41eb9d4997fbd6a9292395527e7",
     "provider-proposal.json": "61dee2e29eecc6b5d06b72b466ec0682d823eb8264425abbab658243a4297153"
   }
 }

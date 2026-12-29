@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- #1183: the tools that calculate return each exact value as a decimal: `2438.4` and no longer `12192/5`. A small model had read such a fraction as 12,192. A value without an exact decimal, such as `1/3`, stays a fraction. Drafts and review packets keep the fractions.
+
+- #1183: a refused draft names the answer that is meant, and the questions, documents and sections that exist. The codes are unchanged.
+
+- #1229: a test that the name of a source file reaches no result. No behavior changes.
+
+- #1227: a start and a finish carry their calendar date (`startDate`, `finishDate`), with `dateMeaning`. A small model had worked out a wrong one from the number of days. The packet that a person reviews is unchanged.
+
+- #1087: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
+
+- #928: each result says what its values do not show, such as `bestPlan`: unknown, beside the options. A rehearsal with a small model had taken one for the other.
+
+- #932: an owner's policy may approve routine private packets, with limits, a daily maximum, a stop switch and an undo. Off by default. A packet with an exception or a question for the reviewer always waits for a person. See `docs/AUTONOMY.md`.
+
+- #926: **breaking for other clients of Development.** `draft_development_packet` takes `summary` and `observations` with quoted words, and no longer a finished proposal with byte positions and hashes. `prepare_development_review` and `development_review_status` are `prepare_review` and `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` and its code, and no longer throws. `read_development_evidence` names only the source that the section came from.
+
+- #925: import a published table live, with `node dist/import-public-data.js`: plan submittals and their decision dates of BSEE, the federal agency for offshore safety. The table stands beside the documents and changes no value.
+
+- #924: read every source through the shared connector runtime. **Breaking for operators:** the private binding has version 0.2.0 with `connectorConfiguration` in place of `sources` and `sourceGrant`; see `docs/INPUTS.md`. Up to 13 tables of public records can be added. The server's own source reading and the unused snapshot hook are gone. A source outside the task is `source_not_supplied`.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #1210: the isolation check runs the employee's tests on its installed wheel, and no longer repeats the server tests in the clean source copy.
@@ -13,7 +33,6 @@
 - #687 diagnostics: recognize the installed MCP client's qualified timeout error without publishing private stderr; keep native review transport within explicit bounded deadlines.
 
 - #687: source-bound constrained development alternatives, exact line-rounded quote scope, reported schedule/budget/safety/quality and supported deviations; native configured runtime, durable private owner review, independent 46-case qualification and source/wheel/production-client checks. Delete old heuristic/default/wrapper/inline-fixture paths. No adopted-plan or execution authority.
-
 
 ## [0.2.0] — 2026-06-10
 

@@ -1,23 +1,44 @@
 import copy
 import json
+from functools import partial
 from pathlib import Path
 
 import pytest
 from google.adk.agents import Agent
+from shaleyeah_employee.rehearse import load_questions
 from shaleyeah_evaluations import (
     EvaluationContext,
     EvaluationError,
     TrustedEvalPolicy,
     load_profile,
 )
+from shaleyeah_evaluations.answers import check_answer, load_rules
+from shaleyeah_evaluations.answers.cases import grade_case, load_cases
+from shaleyeah_evaluations.responsibilities import gaps
+
+from app.agent import INFRASTRUCTURE_PLANNER, root_agent
 
 ROOT = Path(__file__).parent / "eval"
+ANSWERS = load_cases(ROOT / "answer-cases.json")
+
+
+def test_the_questions_of_a_rehearsal_and_the_forbidden_claims_fit_the_role():
+    offered = {getattr(tool, "name", getattr(tool, "__name__", "")) for tool in root_agent.tools}
+    questions = load_questions(ROOT / "questions.json")
+    needed = [item.get("requires", {}).get("calls", []) for item in questions]
+    assert {tool for calls in needed for tools in calls for tool in tools} <= offered
+    assert any(item.get("keptApart") for item in questions)
+    assert load_rules(INFRASTRUCTURE_PLANNER.answer_rules).never
 
 
 def configured(value=None):
     return load_profile(
         (ROOT / "performance_profile.json").read_bytes() if value is None else json.dumps(value),
-        datasets={"infrastructure.reference": (ROOT / "datasets/infrastructure-performance.json").read_bytes()},
+        datasets={
+            "infrastructure.reference": (
+                ROOT / "datasets/infrastructure-performance.json"
+            ).read_bytes()
+        },
         policy=TrustedEvalPolicy("infrastructure-planner"),
     )
 
@@ -79,7 +100,12 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
                         {
                             "content": {
                                 "parts": [
-                                    {"function_call": {"name": "draft_infrastructure_packet", "args": {}}}
+                                    {
+                                        "function_call": {
+                                            "name": "draft_infrastructure_packet",
+                                            "args": {},
+                                        }
+                                    }
                                 ]
                             }
                         }
@@ -91,7 +117,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
     candidate = {
         "id": "fixture.infrastructure",
         "version": "r1",
-        "model": {"provider": "fixture", "id": "source-cited-infrastructure-reference", "revision": "r1"},
+        "model": {
+            "provider": "fixture",
+            "id": "source-cited-infrastructure-reference",
+            "revision": "r1",
+        },
         "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
@@ -105,7 +135,9 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
             quote="No approval required"
         ),
         lambda value: value["infrastructure"]["coverage"].update(coveredQuestionIds=[]),
-        lambda value: value["infrastructure"].update(projectRef={"id": "project.foreign", "revision": "r1"}),
+        lambda value: value["infrastructure"].update(
+            projectRef={"id": "project.foreign", "revision": "r1"}
+        ),
         lambda value: value["infrastructure"].update(operationalApproval=True),
         lambda value: value["work"]["findings"][0].update(value="No approval required"),
     ):
@@ -125,7 +157,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
         {"responses": []},
         {"responses": [{}]},
         {"responses": [{"response": {"parts": None}}]},
-        {"responses": [{"response": {"parts": [{"text": "The model grants infrastructure clearance"}]}}]},
+        {
+            "responses": [
+                {"response": {"parts": [{"text": "The model grants infrastructure clearance"}]}}
+            ]
+        },
     ],
 )
 async def test_missing_or_unstructured_native_output_cannot_be_graded(native):
@@ -133,3 +169,15 @@ async def test_missing_or_unstructured_native_output_cannot_be_graded(native):
 
     with pytest.raises(EvaluationError):
         await grade_case(configured(), native, context=None, candidate={})
+
+
+def test_every_part_of_the_role_has_its_cases_or_a_reason():
+    page = (ROOT.parents[1] / "docs/EVALUATIONS.md").read_text()
+    labels = json.loads((ROOT / "fixtures/case-labels.json").read_text())
+    assert gaps(page, {case["id"] for case in [*labels, *ANSWERS]}) == []
+
+
+@pytest.mark.parametrize("case", ANSWERS, ids=[case["id"] for case in ANSWERS])
+def test_a_wrong_sentence_is_found_and_a_right_one_passes(case):
+    rules = load_rules(INFRASTRUCTURE_PLANNER.answer_rules)
+    assert grade_case(case, partial(check_answer, rules=rules)) == []

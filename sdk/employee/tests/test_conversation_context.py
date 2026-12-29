@@ -7,7 +7,7 @@ from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 from test_restore import opened, seeded
 
-from shaleyeah_employee.context import ContextError
+from shaleyeah_employee.context import LOOK_AGAIN, ContextError
 
 
 def request(text="And what about the second one?"):
@@ -48,7 +48,7 @@ async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidenc
             ("model", "answer 1"),
             ("user", "question 2"),
             ("model", "answer 2"),
-            ("user", "And what about the second one?"),
+            ("user", "And what about the second one?" + LOOK_AGAIN),
         ]
         header = packet["request"].contents[0].parts[0].text
         assert work["artifact"]["id"] in header and "answer 1" not in header
@@ -56,6 +56,31 @@ async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidenc
         assert {"turn.000001", "turn.000002"} <= refs, "the manifest must show what was selected"
         await catalog.authorize_packet(packet)
         await catalog.record_selection(packet)
+    finally:
+        await catalog.close()
+
+
+@pytest.mark.asyncio
+async def test_a_follow_up_tells_the_model_to_look_again_and_the_persons_words_stay_as_they_are(tmp_path):
+    """Two small models answered most follow-up questions from their earlier answers, and made up the rest."""
+    catalog, *_ = await seeded(tmp_path / "context")
+    try:
+        asked = request("Is the route clear?")
+        first = await catalog.assemble(asked, small)
+        assert said(first) == [("user", "Is the route clear?")], "nothing to look at again"
+        await turns(catalog, 1)
+        later = await catalog.assemble(asked, small)
+        assert said(later)[-1] == ("user", "Is the route clear?" + LOOK_AGAIN)
+        assert asked.contents[0].parts[0].text == "Is the route clear?"
+        call = types.Part(function_call=types.FunctionCall(name="read_map", args={}))
+        found = types.Part(function_response=types.FunctionResponse(name="read_map", response={}))
+        working = asked.model_copy(deep=True)
+        working.contents += [
+            types.Content(role="model", parts=[call]), types.Content(role="user", parts=[found]),
+        ]
+        contents = (await catalog.assemble(working, small))["request"].contents
+        assert contents[-3].parts[0].text.endswith(LOOK_AGAIN)
+        assert contents[-1].parts == [found], "a tool result is never changed"
     finally:
         await catalog.close()
 
@@ -75,7 +100,7 @@ async def test_a_long_conversation_keeps_the_latest_turns_and_never_displaces_re
         async def tight(value):
             # Room for the required work and two short messages only.
             text = json.dumps([item.model_dump(mode="json") for item in value.contents])
-            return {"tokens": 100 if text.count("answer") <= 2 else 15_500, "model": value.model}
+            return {"tokens": 100 if text.count('"answer ') <= 2 else 15_500, "model": value.model}
 
         packet = await catalog.assemble(request(), tight)
         assert packet["status"] == "ready"

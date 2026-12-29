@@ -1,0 +1,16 @@
+import { staticKeyAuth } from "../auth.js";
+import { type ConnectorOptions, createConnectorRuntime } from "../runtime.js";
+import { httpsTransport } from "../transport-https.js";
+import { delimitedFormat } from "./tables.js";
+
+/** What an import needs to fetch text tables that an agency publishes, alone or in a zip archive. */
+export const publicTableRuntime = (
+	configuration: unknown,
+	hooks: Omit<ConnectorOptions, "transports" | "authProviders" | "formats">,
+) =>
+	createConnectorRuntime(configuration, {
+		...hooks,
+		transports: [httpsTransport],
+		authProviders: [staticKeyAuth],
+		formats: [delimitedFormat],
+	});

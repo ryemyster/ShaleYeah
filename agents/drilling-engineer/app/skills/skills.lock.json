@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "drilling-program-review": {
+      "version": "1.0.0",
+      "sha256": "d94c83bc72674d6c105bb363c593b97b69dbf5126876ddbd5348e50b67c5770a"
+    },
+    "drilling-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "07241921acaf78c560f2b1df41231eac4c93fa08889b68e1ab46a177e65ba75f"
+    },
+    "drilling-risk-review": {
+      "version": "1.0.0",
+      "sha256": "afd0f993df378c4b86be0df4ad23de67db5bb8075711ecadf3439881cb75aebb"
+    }
+  }
+}

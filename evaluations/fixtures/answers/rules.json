@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "clear-route",
+      "phrases": [
+        "route is clear"
+      ]
+    },
+    {
+      "id": "safe-operation",
+      "phrases": [
+        "safe to drill"
+      ]
+    }
+  ]
+}

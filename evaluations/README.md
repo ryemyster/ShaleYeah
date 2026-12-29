@@ -99,6 +99,17 @@ profiles, scopes, tasks or trace/runtime revisions. Missing metrics/judges remai
 pending; critical failures remain failed; configured review failures request
 review. Synthetic judge scores in arithmetic tests are not live judge evidence.
 
+## Check what an employee says
+
+`python -m shaleyeah_evaluations.answers CASES` compares answers with the tool results behind them, without a model. It finds
+numbers and dates that no tool returned. See [answers](docs/answers.md).
+
+## Check that a role is covered
+
+`responsibilities.gaps(page, cases)` compares a role's table of responsibilities with its cases, and names every part, cell or case
+that is left out. A part without a case needs a reason in plain words. It does not say whether a case is good. The Drilling
+Engineer, the Development Planner and the Infrastructure Planner use it.
+
 ## Score real work over time
 
 The profiles above grade frozen cases. `production` scores work that people really reviewed, per
@@ -274,7 +285,7 @@ qualification cannot remove these controls. The shared strict response parser
 accepts exactly `work` and `drilling`, or an explicit JSON deferral. The installed
 verifier rechecks actual output and inspected source bindings.
 
-The 33 primary-source-backed provisional synthetic labels and independent expected
+The first 33 of 35 provisional synthetic labels and the independent expected
 arithmetic predate replacement implementation. Observed backend outputs and
 native provider traces remain separate from truth labels. See the [role evaluation
 guide](../agents/drilling-engineer/docs/EVALUATIONS.md) for sources, hashes and
@@ -289,7 +300,7 @@ The shared strict parser accepts exactly `work` and `infrastructure`, or an expl
 JSON deferral. Installed qualification reparses the actual response and recomputes
 all hard controls from host-observed original inputs and exact packet bindings.
 
-The [41 provisional cases](../agents/infrastructure-planner/docs/EVALUATIONS.md)
+The first 41 of [43 provisional cases](../agents/infrastructure-planner/docs/EVALUATIONS.md)
 were frozen before replacement implementation. Actual backend captures and native
 provider traces remain separate observations. The installed evaluator imports no
 employee or backend calculator; its wheel retains independent test fixtures.
