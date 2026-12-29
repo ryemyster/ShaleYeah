@@ -78,10 +78,9 @@ HTTP 403 when that policy does not classify them. A different embedding host
 must supply its own explicit scopes and audit policy before serving them over
 HTTP. No permissions are widened to make catalog and policy counts match.
 
-Research keeps its test-only stdio bridge as
-the baseline. HTTP fixture mode leaves the installed MCP client's real HTTP
-transport untouched and rejects unknown modes or foreign endpoints. Model
-fixtures remain separately injected. The authoring driver exports its test
+Every role is tested over the installed MCP client's real HTTP transport.
+Unknown modes and foreign endpoints are rejected. Model fixtures remain
+separately injected. The authoring driver exports its test
 helpers beside the isolated test files; the installed employee/MCP runtime has
 no dependency on root test scripts or another employee's source.
 

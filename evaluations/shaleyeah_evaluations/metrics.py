@@ -634,9 +634,9 @@ REGISTRY = MappingProxyType(
                 "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
                     "type": "array", "items": {"type": "string", "enum": [
                         "read_research_inputs", "read_research_source", "read_research_evidence", "cite_research_evidence",
-                        "get_context_source_metadata", "conduct_market_research", "analyze_competition", "draft_research_packet",
+                        "get_context_source_metadata", "check_research_coverage", "draft_research_packet",
                         "prepare_research_review", "research_review_status", "record_research_packet",
-                    ]}, "uniqueItems": True, "maxItems": 11,
+                    ]}, "uniqueItems": True, "maxItems": 10,
                 }},
             }),
             _definition("infrastructure.architecture_boundary", _observed_architecture),

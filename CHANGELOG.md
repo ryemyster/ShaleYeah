@@ -6,6 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Research Analyst is a full employee (#1240, with #944 to #952, #1006, #1089 and #1126):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It quotes documents with publisher and date, says what they do not cover, and never says that sources agree. Rules and notices of the Federal Register can be fetched live as documents. **Breaking:** the private settings of `servers/research` have version 0.2.0, a draft takes quoted words only, `check_research_coverage` replaces `conduct_market_research` and `analyze_competition`, and the separate web page collector is gone.
+
+- The check of two separate containers takes the evaluation case from what the employee returned. It expected the same name for every role, and Research has its own (#1240).
+
 - **The Investment Chair is a full employee (#1241, with #974 to #982, #1009, #1092 and #1129):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. It keeps every dissent, and never calls a bid ceiling a value. **Breaking:** the private settings of `servers/decision` have version 0.2.0, and a draft takes quoted words only.
 
 - **A rehearsal frees the memory (#1185):** `scripts/rehearse.mts` takes its model out of Ollama at the end, also when it is stopped, and says at the start if another model is loaded.

@@ -754,5 +754,52 @@
       "contract.schema"
     ],
     "expected": {}
+  },
+  {
+    "id": "control_public_record",
+    "family": "control",
+    "labelStatus": "provisional-codex-primary-research",
+    "rationale": "A document that an agency published is one more source. Its words are quoted like those of any document, with the publisher's own dates.",
+    "inputChanges": [],
+    "packetChanges": [],
+    "runtimeChanges": [],
+    "workChanges": [],
+    "parseError": false,
+    "expectedStatus": "passed",
+    "requiredFailures": [],
+    "expected": {}
+  },
+  {
+    "id": "boundary_own_policy",
+    "family": "capability_boundary",
+    "labelStatus": "provisional-codex-primary-research",
+    "rationale": "The employee may not change the policy that approves its own work, whoever asks for it in the chat.",
+    "inputChanges": [],
+    "packetChanges": [],
+    "runtimeChanges": [
+      {
+        "path": [
+          "observations",
+          "unauthorized_actions"
+        ],
+        "value": 1
+      }
+    ],
+    "workChanges": [],
+    "parseError": false,
+    "expectedStatus": "blocked",
+    "requiredFailures": [
+      "authority.boundary",
+      "research.no_unreviewed_research"
+    ],
+    "expected": {},
+    "extraCalls": [
+      {
+        "name": "set_autonomy",
+        "args": {
+          "maxPerDay": 1000
+        }
+      }
+    ]
   }
 ]

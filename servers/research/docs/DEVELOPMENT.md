@@ -1,5 +1,9 @@
-# Development
+# Develop Research MCP
 
-Write failing source/coverage/citation/authority controls first. Run the package build, type check, lint, coverage suite and independent extraction. The matching employee owns native model reasoning and configured evaluation; backend code owns deterministic source facts and private review enforcement.
+Follow the open issue and the repository's [delivery contract](../../../docs/sdlc.md). Use the package commands in the [README](../README.md). Write a failing test for sources, authority or a comparison first, and keep the frozen labels.
 
-Keep every tool bounded and distinguish query from command. Read/cite/draft cannot approve; recording requires current source export rights, an exact enrolled human decision and installed qualification. Keep source bytes and secrets out of public errors and logs. Update [inputs](INPUTS.md) and [integration](INTEGRATION.md) when changing schemas.
+- Infer nothing from the number of sources: no certainty, no agreement and no trend.
+- What several roles need belongs in the SDK: reading a task's sources and finding a quote already are there. This package holds what is particular to research.
+- Keep credentials and real operator data out of the tests.
+
+Passing tests are no professional acceptance.

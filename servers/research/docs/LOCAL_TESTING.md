@@ -1,29 +1,19 @@
-# Local testing
+# Test Research MCP
 
-Run `pnpm build`, `pnpm type-check`, `pnpm lint` and `pnpm test` here. The test suite requires the separately installed Python Research employee for actual native source/context/review controls. Run `uv sync --locked` in that employee package first.
-
-`pnpm test:extraction` builds independent source, declared wheels and a production archive, runs installed clients and checks current source/review/restart/qualification. It retains artifact and lock hashes in its report. No new container tooling is used.
-
-HTML regression tests run near-budget malformed inputs in killable child
-processes with a five-second ceiling, so a blocked JavaScript regex cannot hang
-the test runner. They also cover quoted attributes, raw-text comparisons, nested
-excluded content, incomplete tails, Unicode and entity handling. The plain
-JavaScript production client checks the compiled archive's exported normalizer;
-it runs after development-only tools have been removed from the installation.
-
-The test-only stdio adapter runs a real separate backend process through the installed MCP client without opening a local listener. This qualifies the declared source/tool/review path, not production HTTP access. Synthetic files and offline model/source fixtures establish technical behavior only; live vendor rights, actual operator truth and professional acceptance remain unverified.
-
-
-The HTTP example's policy r2 is checked against the configured public tool
-registry, including read/review/record scopes:
+From this package:
 
 ```sh
-pnpm exec node --import tsx --test tests/http-access-policy.test.ts
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
 ```
 
-This checks source configuration without starting the launcher. Full declared
-HTTP transport/principal/source/review qualification remains part of the final
-whole-candidate acceptance in #693.
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

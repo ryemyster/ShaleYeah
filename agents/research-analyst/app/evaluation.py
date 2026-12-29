@@ -1,4 +1,4 @@
-"""Grade actual Research Planner output against installed policy and independent host references."""
+"""Grade actual Research Analyst output against installed policy and independent host references."""
 
 import copy
 import json

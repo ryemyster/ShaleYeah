@@ -17,7 +17,7 @@ def runner():
 def test_all_independently_labeled_research_controls_are_required():
     decision = asyncio.run(runner().frozen_run())
     assert decision["status"] == "passed", decision["failures"]
-    assert len(decision["cases"]) == 29
+    assert len(decision["cases"]) == 31
     assert decision["professionalAcceptance"] is decision["promotionAllowed"] is False
 
 
@@ -98,7 +98,7 @@ def test_literal_but_irrelevant_native_quote_cannot_replace_the_frozen_activity_
                                 "parts": [
                                     {
                                         "function_call": {
-                                            "name": "conduct_market_research",
+                                            "name": "draft_research_packet",
                                             "args": {},
                                         }
                                     }
