@@ -166,10 +166,10 @@ export function findSection(
 
 /** Where the quoted words stand, in UTF-8 bytes, with the hash of the whole section. `where` names the finding. */
 export function citeResearch(corpus: ResearchCorpus, selection: unknown, where = "") {
-	const { documentRef, sectionId, quote, occurrence } = quoteSelectionSchema.parse(selection);
+	const { documentRef, sectionId, occurrence, ...words } = quoteSelectionSchema.parse(selection);
 	const { section } = findSection(corpus, { documentRef, sectionId }, where);
 	const refuse = (code: string) => new ResearchPacketError(code, where);
-	const { startByte, endByte } = locateQuote(section.text, { quote, occurrence }, refuse);
+	const { quote, startByte, endByte } = locateQuote(section.text, { ...words, occurrence }, refuse);
 	return {
 		documentRef,
 		sectionId,
@@ -180,10 +180,31 @@ export function citeResearch(corpus: ResearchCorpus, selection: unknown, where =
 		normalizedTextSha256: createHash("sha256").update(section.text).digest("hex"),
 	};
 }
+/** What can be open about the documents themselves. A packet adds `required_source_not_cited`. */
+export type SourceGap =
+	| "required_source_unavailable"
+	| "optional_source_unavailable"
+	| "publication_date_unknown"
+	| "data_date_unknown"
+	| "source_stale"
+	| "future_publication"
+	| "future_data_date"
+	| "invalid_source_date";
+export interface Gap<Code extends string> {
+	code: Code;
+	documentId: string;
+	blocking: boolean;
+}
+
+function statusOf(gaps: Gap<string>[]): "blocked" | "partial" | "ready-for-review" {
+	if (gaps.some(({ blocking }) => blocking)) return "blocked";
+	return gaps.length ? "partial" : "ready-for-review";
+}
+
 export function inspectResearchSources(plan: unknown, corpus: unknown, policy: unknown) {
 	const { plan: p, corpus: c, policy: rules } = parseResearchInputs(plan, corpus, policy);
-	const coverageGaps: { code: string; documentId: string; blocking: boolean }[] = [];
-	const gap = (code: string, documentId: string, blocking: boolean) =>
+	const coverageGaps: Gap<SourceGap>[] = [];
+	const gap = (code: SourceGap, documentId: string, blocking: boolean) =>
 		coverageGaps.push({ code, documentId, blocking });
 	const groups = new Map<string, string[]>();
 	const required = new Set(p.questions.flatMap((q) => q.requiredDocumentIds));
@@ -225,26 +246,52 @@ export function inspectResearchSources(plan: unknown, corpus: unknown, policy: u
 		coverageGaps,
 		duplicateGroups,
 		uniqueSectionHashes: groups.size,
-		status: coverageGaps.some((g) => g.blocking) ? "blocked" : coverageGaps.length ? "partial" : "ready-for-review",
+		status: statusOf(coverageGaps),
 	};
 }
 const DAY = 86_400_000;
-/** For each question, the documents that it needs and how old each one is. Nobody has to compare dates themselves. */
-export function questionCoverage({ plan, corpus }: Pick<ReturnType<typeof parseResearchInputs>, "plan" | "corpus">) {
+/** Whole days from publication to the date of the plan, or null if the date is unknown. */
+const ageInDays = (asOf: string, publishedAt: string | null) =>
+	publishedAt === null ? null : Math.floor((Date.parse(asOf) - Date.parse(publishedAt)) / DAY);
+const FIRST_WORDS = 100;
+/** The start of a section, up to a whole word, so that a reader sees what it is about. */
+export function firstWords(text: string) {
+	const line = text.replace(/\s+/g, " ").trim();
+	if (line.length <= FIRST_WORDS) return line;
+	return `${line
+		.slice(0, FIRST_WORDS - 1)
+		.replace(/\S*$/, "")
+		.trimEnd()}…`;
+}
+/** What is known about a document before anybody reads it. */
+const glimpse = ({ publisher, publishedAt, sections }: ResearchCorpus["documents"][number], asOf: string) => ({
+	publisher,
+	publishedAt,
+	ageInDays: ageInDays(asOf, publishedAt),
+	firstWords: firstWords(sections[0].text),
+	sectionsToRead: sections.map((section) => section.id),
+});
+type Inputs = Pick<ReturnType<typeof parseResearchInputs>, "plan" | "corpus">;
+/** For each question, the documents that it needs, how old each one is and how it begins. */
+export function questionCoverage({ plan, corpus }: Inputs) {
 	return plan.questions.map(({ id, prompt, requiredDocumentIds }) => ({
 		questionId: id,
 		prompt,
 		requiredDocuments: requiredDocumentIds.map((documentId) => {
 			const document = corpus.documents.find((item) => item.id === documentId);
-			const publishedAt = document?.publishedAt ?? null;
-			return {
-				documentId,
-				supplied: document !== undefined,
-				publishedAt,
-				ageInDays: publishedAt === null ? null : Math.floor((Date.parse(plan.asOf) - Date.parse(publishedAt)) / DAY),
-			};
+			return document
+				? { documentId, supplied: true, ...glimpse(document, plan.asOf) }
+				: { documentId, supplied: false };
 		}),
 	}));
+}
+/** Documents that no question of the plan requires, such as published ones. Without them, a reader would take the list of
+ * required documents for all that there is. */
+export function otherDocuments({ plan, corpus }: Inputs) {
+	const required = new Set(plan.questions.flatMap(({ requiredDocumentIds }) => requiredDocumentIds));
+	return corpus.documents
+		.filter(({ id }) => !required.has(id))
+		.map((document) => ({ documentId: document.id, ...glimpse(document, plan.asOf) }));
 }
 
 type Plan = z.infer<typeof planSchema>;
@@ -268,7 +315,8 @@ function checkFinding(plan: Plan, corpus: ResearchCorpus, finding: Finding, wher
 export function buildResearchPacket(plan: unknown, corpus: unknown, policy: unknown, proposal: unknown) {
 	const { plan: p, corpus: c, policy: rules } = parseResearchInputs(plan, corpus, policy);
 	const proposed = proposalSchema.parse(proposal),
-		coverage = inspectResearchSources(p, c, rules);
+		{ status: _status, ...coverage } = inspectResearchSources(p, c, rules),
+		coverageGaps: Gap<SourceGap | "required_source_not_cited">[] = coverage.coverageGaps;
 	unique(proposed.findings.map((f) => f.id));
 	const findings = proposed.findings.map((finding, index) => {
 		checkFinding(p, c, finding, `finding ${index + 1}`);
@@ -277,7 +325,7 @@ export function buildResearchPacket(plan: unknown, corpus: unknown, policy: unkn
 	for (const q of p.questions)
 		for (const doc of q.requiredDocumentIds) {
 			if (!findings.some((f) => f.questionId === q.id && f.citation.documentRef.id === doc))
-				coverage.coverageGaps.push({ code: "required_source_not_cited", documentId: doc, blocking: true });
+				coverageGaps.push({ code: "required_source_not_cited", documentId: doc, blocking: true });
 		}
 	if (proposed.interpretation) {
 		const { documentIds } = proposed.interpretation;
@@ -286,11 +334,7 @@ export function buildResearchPacket(plan: unknown, corpus: unknown, policy: unkn
 		const uncited = documentIds.filter((id) => !cited.includes(id));
 		if (uncited.length) deny("uncited_interpretation", `no finding quotes ${uncited.join(", ")}`);
 	}
-	const status = coverage.coverageGaps.some((g) => g.blocking)
-		? "blocked"
-		: coverage.coverageGaps.length
-			? "partial"
-			: "ready-for-review";
+	const status = statusOf(coverageGaps);
 	return {
 		version: "0.1.0",
 		planRef: { id: p.id, revision: p.revision },

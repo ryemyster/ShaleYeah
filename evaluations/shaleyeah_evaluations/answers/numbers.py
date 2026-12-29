@@ -55,6 +55,9 @@ _NOT_A_VALUE = [
 _WELL = re.compile(r"(?<![\w.,/])\d{1,4}-\d{1,4}[a-z]{1,2}\b", re.IGNORECASE)
 # "11/24" is November 24 if that day was returned, and a share of something if not.
 _SLASHED = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+# "07:11:30" and "7:11 AM". The time that a tool returned stands behind a T.
+_TIME = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?![\d:])(?:\s?([AP])(?:\.M\.|M\b))?", re.IGNORECASE)
+_RETURNED_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})")
 # "[100,200,120,220]" holds four numbers, such as the extent of a map layer.
 _LIST = re.compile(r"\[\s*\d[\d.,\s-]*\]")
 _NUMBER = re.compile(
@@ -62,6 +65,9 @@ _NUMBER = re.compile(
     r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
 )
 _SCALES = {"thousand": 3, "k": 3, "K": 3, "million": 6, "MM": 6, "M": 6, "billion": 9, "B": 9}
+_IN_WORDS = {word: value for value, word in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(), 1
+)}
 _ABOUT = re.compile(
     r"(?:about|approximately|approx\.?|roughly|around|nearly|almost|circa|over|under|more than|less than|~|≈)[\s$€£*(]*$",
     re.IGNORECASE,
@@ -143,6 +149,12 @@ def _read(text: str) -> Iterator[_Number]:
         )
 
 
+def _minute(match: re.Match[str]) -> tuple[int, int]:
+    """The hour and the minute on a clock with 24 hours."""
+    hour, half = int(match[1]), (match[3] or "").lower()
+    return (hour % 12 + (12 if half == "p" else 0) if half else hour), int(match[2])
+
+
 class _Known:
     """The numbers and days in what the employee was given."""
 
@@ -150,17 +162,25 @@ class _Known:
         self.values: set[Fraction] = set()
         self.days: set[date] = set()
         self.wells: set[str] = set()
+        self.times: set[tuple[int, int]] = set()
         for fact in (exchange.question, *exchange.facts):
             self._add(fact)
+        # The person may write a number as a word, and the answer in digits.
+        self.values.update(Fraction(_IN_WORDS[word]) for word in re.findall(r"[a-z]+", exchange.question.lower()) if word in _IN_WORDS)
         # What P90 means may be explained: 90% of the outcomes lie at or below it.
         self.values.update(Fraction(match[1]) for name in exchange.names if (match := _NUMBERED.fullmatch(name)))
         self.years = {day.year for day in self.days}
+        for words, step in (("next year", 1), ("last year", -1)):
+            if words in exchange.question.lower():
+                self.years |= {year + step for year in self.years}
         self.counts = {length for length in exchange.lengths if 0 < length <= _MOST_COUNTED}
 
     def _add(self, fact: Any) -> None:
         if isinstance(fact, bool) or fact is None:
             return
-        found, rest = _take_dates(fact if isinstance(fact, str) else repr(fact))
+        text = fact if isinstance(fact, str) else repr(fact)
+        self.times.update((int(hour), int(minute)) for hour, minute in _RETURNED_TIME.findall(text))
+        found, rest = _take_dates(text)
         self.days.update(day for _, days in found for day in days)
         self.wells.update(name.lower() for name in _WELL.findall(rest))
         for number in _read(rest):
@@ -201,7 +221,8 @@ def _last_place(value: Fraction) -> Fraction:
 def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
     dates, rest = _take_dates(sentence)
     yield from (words for words, days in dates if not days & known.days)
-    short, rest = _take_days(rest)
+    yield from (match[0].strip() for match in _TIME.finditer(rest) if _minute(match) not in known.times)
+    short, rest = _take_days(_TIME.sub(" ", rest))
     rest = _WELL.sub(lambda name: " " if name[0].lower() in known.wells else name[0], rest)
     in_a_year = {(day.month, day.day) for day in known.days}
     yield from (words for words, days in short if not days <= in_a_year)

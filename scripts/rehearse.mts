@@ -151,6 +151,7 @@ async function oneRun(run: number) {
 	const fixture: Fixture = await localBindingFixture({
 		liveClock: true,
 		publicRecord: true,
+		publication: true,
 		regulations: true,
 		observed: true,
 	});

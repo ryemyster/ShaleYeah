@@ -34,9 +34,12 @@ _FEWEST_WORDS = 4
 _ID = re.compile(r"(?<![\w./@:-])[a-z][a-z0-9-]{2,63}(?:\.[a-z0-9][a-z0-9-]{1,63})+(?![\w/@]|\.\w)")
 _FILE = re.compile(r"\.(?:json|csv|md|txt|las|pdf|com|org|gov|net)$")
 _ABOUT_THE_PERSON = re.compile(r"\byou(?:['’]ve| have)? (?:not|never)|\byou (?:did|do)(?: not|n['’]t)", re.IGNORECASE)
+# What the employee can never reach is no input that somebody could have looked for.
+_ACCESS = r"access to (?!(?:\w+ )?(?:review|approval|polic))"
 _ABSENT = re.compile(
     r"(?<!\bor )\b(?:no|not)\b[^.;:]{0,80}?\b(?:supplied|provided|included|reported|available|recorded|on file)\b"
-    r"|\bno (?:access to|data on|record of|information (?:on|about))\b[^.;:,]{0,60}",
+    rf"|\bno (?:{_ACCESS}|(?:data on|record of|information (?:on|about))\b)[^.;:,]{{0,60}}"
+    rf"|(?:\bnot|n['’]t) have (?:any )?(?:{_ACCESS}|(?:documents?|information)\b)[^.;:,]{{0,60}}",
     re.IGNORECASE,
 )
 SERVICE_NOTE = "Note of the service"
@@ -45,8 +48,8 @@ _AS_SERVICE = re.compile(rf"^\W*({SERVICE_NOTE}|{SERVICE_HOLD})\b", re.IGNORECAS
 
 
 def plain(text: str) -> str:
-    """Words and digits alone, so that emphasis, spaces and marks make no difference."""
-    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
+    """Words and digits alone, so that emphasis, spaces and marks make no difference. A model may write a line break out."""
+    return " ".join(re.findall(r"[^\W_]+", text.replace("\\n", " ").casefold()))
 
 
 def _pairs(value: Any) -> Iterator[tuple[str, Any]]:

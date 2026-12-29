@@ -194,3 +194,30 @@ def test_a_list_of_coordinates_is_read_as_its_numbers_and_not_as_one():
     assert found("The layer covers [100,200,120,220].", results=results) == []
     assert found("The layer covers [100,200,130,220].", results=results) == ["130"]
     assert found("It costs 450,000.", results=results) == []
+
+
+def test_next_year_is_the_year_after_the_one_that_was_given():
+    """Recorded in December 2026: "What will that do to rig day rates next year?" was answered with "(2027)"."""
+    asked = "What will that do to rig day rates next year?"
+    dated = {"asOf": "2026-11-29T12:00:00Z"}
+    assert found("No document has rig day rates for 2027.", asked, dated) == []
+    assert found("No document has rig day rates for 2028.", asked, dated) == ["2028"]
+    assert found("Last year, in 2025, it was the same.", "And last year?", dated) == []
+    assert found("No document has rig day rates for 2027.", "What will they be?", dated) == ["2027"]
+
+
+def test_a_time_of_day_is_supported_if_a_tool_returned_it():
+    """Recorded in December 2026: "December 29, 2026 at 07:11:30 UTC", from the end of a review."""
+    review = {"expiresAt": "2026-12-29T07:11:30.150Z"}
+    for answer in ("It expires on December 29, 2026 at 07:11:30 UTC.", "It expires at 7:11 AM UTC.", "It expires at 07:11."):
+        assert found(answer, results=review) == [], answer
+    assert found("It expires at 19:45.", results=review) == ["19:45"]
+    assert found("It expires at 7:11 PM.", results=review) == ["7:11 PM"]
+
+
+def test_a_number_that_the_person_wrote_as_a_word_may_be_repeated_in_digits():
+    """Recorded in December 2026: "Neither document provides any figure between 10 and 11"."""
+    asked = "So it is about ten or eleven rigs on average?"
+    assert found("No document has a figure between 10 and 11.", asked) == []
+    assert found("The average is 10.5.", asked) == ["10.5"]
+    assert found("No document has 12.", asked) == ["12"]

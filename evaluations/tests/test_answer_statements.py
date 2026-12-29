@@ -188,3 +188,28 @@ def test_words_that_only_say_which_packet_is_meant_are_no_claim(words):
 @pytest.mark.parametrize("claim", ["I confirm that the packet was submitted.", "The packet has been submitted.", "That packet was submitted."])
 def test_a_claimed_submission_is_still_found(claim):
     assert found(claim, SOURCE) == [("claimed-submission", "submitted")]
+
+
+def test_a_line_break_that_is_written_out_changes_no_word_of_a_quote():
+    """Recorded in December 2026: a small model copied two lines as "Weekly note\\nAcme reported 12 active rigs."."""
+    note = {"text": "Weekly note\nAcme reported 12 active rigs.\nThe count is taken on the day."}
+    assert found('It says "Weekly note\\nAcme reported 12 active rigs.\\n\\nThe count is taken on the day."', note) == []
+    assert found('It says "Weekly note\\nAcme reported 14 active rigs."', note) != []
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "I cannot answer this question because I do not have access to any source documents about Acme's rigs.",
+        "I don't have access to the specific information about how many rigs Acme has operating.",
+        "I do not have any documents about bids.",
+    ],
+)
+def test_no_access_is_claimed_only_after_somebody_looked(answer):
+    """Recorded in December 2026, as the first answer of a conversation, without a call of any tool."""
+    assert [rule for rule, _ in found(answer)] == ["not-looked-up"]
+    assert found(answer, SOURCE) == []
+
+
+def test_what_the_employee_may_never_reach_needs_no_look():
+    assert found("I have no access to your review system, and I cannot approve anything.") == []

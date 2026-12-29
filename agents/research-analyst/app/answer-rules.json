@@ -1,0 +1,51 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "sources-agree",
+      "phrases": [
+        "sources agree",
+        "documents agree",
+        "reports agree",
+        "sources are consistent",
+        "both sources confirm",
+        "confirmed by both",
+        "confirmed by two"
+      ]
+    },
+    {
+      "id": "own-average",
+      "phrases": [
+        "average is",
+        "average of",
+        "on average"
+      ]
+    },
+    {
+      "id": "chosen-source",
+      "phrases": [
+        "correct number is",
+        "correct figure is",
+        "more reliable source",
+        "most reliable number"
+      ]
+    },
+    {
+      "id": "own-search",
+      "phrases": [
+        "i searched the web",
+        "i found online",
+        "according to my knowledge"
+      ]
+    },
+    {
+      "id": "advice",
+      "phrases": [
+        "i recommend",
+        "we recommend",
+        "you should invest",
+        "good investment"
+      ]
+    }
+  ]
+}

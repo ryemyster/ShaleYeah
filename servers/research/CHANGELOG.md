@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1186: tool results say in words what a small model misread in a rehearsal. `read_research_inputs` shows how each section begins (`firstWords`), so that a document can be found by what it is about and not only by its ID. It no longer returns `reviewStatus`: "unreviewed" was taken for a packet that had been submitted. `check_research_coverage` says whether a required document is missing (`statusMeaning`), what each gap means and whether the document is there (`meaning`, `supplied`), names the documents that no question requires with their sections, and says that it holds no words of a document.
+
 - #1089: **removed for other clients of Research:** `conduct_market_research` and `analyze_competition`, which returned the same as `read_research_inputs`. Use `check_research_coverage`. The web page collector (`dist/collection.js`, `fetchUrl`, `stripHtmlTags`, `validSourceUrl`) is gone too: it opened any address without the checks of the connector runtime, and no source used what it returned. Also gone are exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`) and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
 
 - #952: an owner's policy may approve routine private packets, with limits, a daily maximum, a stop switch and an undo. Off by default. A packet with a disagreement, a gap in the coverage or an interpretation always waits for a person. See `docs/AUTONOMY.md`.

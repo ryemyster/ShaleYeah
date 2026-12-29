@@ -4,12 +4,12 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 
 | Tools | Arguments / result |
 | --- | --- |
-| `read_research_inputs` | Exact `taskRef`; plan, questions, policy, and every document with publisher, dates and sections |
+| `read_research_inputs` | Exact `taskRef`; plan, questions, policy, and every document with publisher, dates and sections. `firstWords` is how a section begins |
 | `read_research_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the source |
 | `read_research_evidence` | `taskRef`, `documentRef`, `sectionId`, pagination; the original words, with the identity of the document |
 | `cite_research_evidence` | The same selection, a literal `quote`, optional occurrence; UTF-8 span and hash, computed by the backend |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
-| `check_research_coverage` | Exact `taskRef`; for each question its required documents with their age, and gaps, repeated sections and declared disagreements |
+| `check_research_coverage` | Exact `taskRef`; whether a required document is missing (`status`, `statusMeaning`), for each question its required documents with their age, the other documents, each gap with its `meaning`, repeated sections and declared disagreements. It holds no words of a document |
 | `draft_research_packet` | `taskRef`, work `revision`, `summary`, `findings` and `interpretation`; canonical `work`/`research` |
 | `prepare_review` | Exact candidate `work,research,context,evaluations`, expected previous digest or null |
 | `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
