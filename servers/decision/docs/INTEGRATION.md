@@ -1,33 +1,35 @@
-# Decision tools and human review
+# Decision tool and human review integration
 
-`createDecisionTemplate` and `DecisionServer` accept an InvestmentPacketService and optional InvestmentReviewWorkflow. `loadInvestmentBinding` supplies the private operator-file configuration. Hosted callers supply authenticated principals through the MCP execution context; model arguments cannot select a principal or credential.
+Configured MCP tools use host-derived identity. Callers cannot supply a principal, credential or output path in arguments. Source metadata and reads require current source/customer/asset/task/employee rights; drafting also requires export permission.
 
-The twelve tools are:
-
-| Tool | Purpose |
+| Tools | Arguments / result |
 | --- | --- |
-| read_investment_inputs | Discover exact task, questions and authorized source revisions |
-| read_investment_source | Read bounded pages of one exact permitted JSON export |
-| read_investment_evidence | Read an original evidence section |
-| cite_investment_evidence | Obtain an exact original UTF-8 quote/span/hash |
-| get_context_source_metadata | Recheck current read/export permission without text |
-| make_investment_decision | Compare the supplied specialist and mandate basis |
-| calculate_bid_strategy | Reconcile declared price/cost/funding/bid limits |
-| analyze_portfolio_fit | Compare declared before/after portfolio exposure |
-| draft_investment_packet | Build canonical unreviewed work from cited observations |
-| prepare_investment_review | Persist the exact private human-review checkpoint |
-| investment_review_status | Read the current scoped review state |
-| record_investment_packet | Record the exact currently qualified human-approved packet once |
+| `read_investment_inputs` | Exact `taskRef`; plan, required specialists, mandate, questions, documents and public records |
+| `read_investment_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the source |
+| `read_investment_evidence` | `taskRef`, `evidenceRef`, `sectionId`, pagination; the original words, with the identity of the document |
+| `cite_investment_evidence` | The same selection, a literal `quote`, optional occurrence; UTF-8 span and hash, computed by the backend |
+| `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
+| `make_investment_decision`, `calculate_bid_strategy`, `analyze_portfolio_fit` | Exact `taskRef`; metrics with the specialists' reviews, the bid, or the portfolio, with exceptions and conflicts |
+| `draft_investment_packet` | `taskRef`, work `revision`, `summary` and `observations`; canonical `work`/`investment` |
+| `prepare_review` | Exact candidate `work,investment,context,evaluations`, expected previous digest or null |
+| `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
+| `record_investment_packet` | Exact `reviewId`, `packetDigest`, `grantId`; receipt of the private record |
 
-Queries read current source bytes and rights. The commands prepare_investment_review and record_investment_packet change private review state. Approval is deliberately outside model tools. The local enrolled-human CLI reads `DECISION_CONFIG_FILE`:
+Each observation has a `questionId`, a document, a section and the quoted words. The quote is the whole observation: Decision writes it as the statement. The `summary` is the only free text, and it is marked `unverified`. Decision finds the words, computes their UTF-8 span and SHA-256, and gives each observation its identity. If words are missing or appear more than once, the refusal says which observation is meant. A refused tool returns `success: false` with a `blocker`. Every document that a question requires needs a quote. An exact quote does not show that a conclusion is right.
+
+## Separate human workflow
+
+From the backend package, with `DECISION_CONFIG_FILE` selecting current operator/reviewer enrollment:
 
 ```sh
-node examples/review.mjs inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes PRIVATE_REASON_JSON
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST reject PRIVATE_REASON_JSON
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST approve PRIVATE_REASON_JSON
+node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
 ```
 
-The reason file contains `{"reason":"Human explanation"}` and optional observed `humanReviewSeconds` and `corrections`. Inspect creates a new owner-only file and prints only safe references. Before approval and execution, configure the installed qualification guard for the exact inspected packet. Changed sources, policy, rights, context or qualification require fresh work and review. The private recording command is idempotent, and retained state survives restart.
+Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the source bytes, assumptions, proposed observations, common work, context and installed evaluation evidence there. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. Choose `reject` or `approve` in the same command when appropriate.
 
-Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.
+A change request does not edit sources. Revise the actual operator exports/assumptions, issue current artifact/task revisions, redraft and prepare with the expected head. Approval is tied to the exact digest and current qualification/source/reviewer authority. A changed revision or revoked grant requires fresh review. The model tool list has no human approve/decide command.
+
+Install qualification evidence with the role's `tests/eval/run_fixture_evals.py --packet ... --observed ... --evidence-directory ... --output ... --code-revision ...`, using the inspected packet and actual output. Configure the private verifier with Python executable, evidence directory, policy file, tested revision and `caseId: "control_base"`. See the employee [evaluation guide](../../../agents/investment-chair/docs/EVALUATIONS.md). The installed verifier rebuilds reports and binds exact output; a claimed passing label is insufficient.
+
+`record_investment_packet` records the approved private packet once. Restart/retry returns the same receipt; it is a private record only. It commits no capital, makes no offer, certifies nothing and discloses nothing.

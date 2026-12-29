@@ -4,6 +4,11 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #974: add `projectDocumentSchema`, `quotedDraftSchema`, `quotedProposalSchema`, `calendarDay` and `quotedProposal` in `EvidencePacketService`, for roles that answer with quotes alone. Infrastructure and Decision had their own copies.
+
+- #974: a section whose text holds half a character is refused with `invalid_source_text`, and a citation of it with `invalid_citation`. Turned into UTF-8, it would become a replacement character, and a quote of that character would seem to stand in the source. The check came from Decision, and now protects every server that quotes documents.
+
+
 - #1183: add `withDecimals`, which writes the calculated values of a result as exact decimals for an employee who reads them.
 
 - #1183: a refusal says what there is. `evidence_unavailable` lists the documents and sections of the task, and `invalid_proposal` names the answer and the questions that the task has. Add `unknownQuestion` for a server with its own form of an answer. The codes are unchanged.

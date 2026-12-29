@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "investment-chair-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-investment-chair-1",
+      "employeeId": "investment-chair"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "investment",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/investment-chair-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

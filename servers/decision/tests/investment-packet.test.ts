@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
 import { reviewJson } from "@shaleyeah/sdk";
-import { buildInvestmentPacket, reconcileInvestment, validateInvestmentCitation } from "../src/investment-packet.js";
+import { buildInvestmentPacket, reconcileInvestment } from "../src/investment-packet.js";
 
 const oracle = JSON.parse(fs.readFileSync(new URL("./fixtures/source-oracles.json", import.meta.url), "utf8"));
 const labels = JSON.parse(fs.readFileSync(new URL("./fixtures/case-labels.json", import.meta.url), "utf8"));
@@ -96,9 +96,11 @@ test("literal quotations, required evidence, dissent and limits survive an emplo
 	assert.equal(p.summaryStatus, "unverified");
 	assert.equal(p.observations.length, 4);
 	assert.deepEqual(p.specialistReviews[1].dissent, f.corpus.specialists[1].dissent);
-	assert.equal(validateInvestmentCitation(f.corpus, proposed.observations[0].citations[0]), true);
-	proposed.observations[0].citations[0].quote = "approved for investment";
-	assert.throws(() => buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed), /invalid_citation/);
+	for (const forged of [{ startByte: 1 }, { quote: "approved for investment" }, { sha256: "0".repeat(64) }]) {
+		const changed = structuredClone(proposed);
+		Object.assign(changed.observations[0].citations[0], forged);
+		assert.throws(() => buildInvestmentPacket(f.plan, f.corpus, f.policy, changed), /invalid_citation/);
+	}
 });
 test("a proposal cannot smuggle output paths, missing coverage or a rewritten source statement", () => {
 	const f = base(),
@@ -150,10 +152,9 @@ test("malformed Unicode cannot masquerade as a literal replacement-character cit
 	f.corpus.documents[0].sections[0].text = String.fromCharCode(0xfffd);
 	const proposed = proposal(f);
 	const citation = proposed.observations[0].citations[0];
-	assert.equal(validateInvestmentCitation(f.corpus, citation), true);
+	assert.equal(buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed).observations.length, 4);
 	citation.quote = String.fromCharCode(0xd800);
 	proposed.observations[0].statement = citation.quote;
-	assert.equal(validateInvestmentCitation(f.corpus, citation), false);
 	assert.throws(() => buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed), /invalid_citation/);
 });
 
@@ -161,9 +162,22 @@ test("malformed source Unicode cannot be silently replaced when verifying a cita
 	const f = base();
 	f.corpus.documents[0].sections[0].text = String.fromCharCode(0xfffd);
 	const proposed = proposal(f);
-	const citation = proposed.observations[0].citations[0];
-	assert.equal(validateInvestmentCitation(f.corpus, citation), true);
+	assert.equal(buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed).observations.length, 4);
 	f.corpus.documents[0].sections[0].text = String.fromCharCode(0xd800);
-	assert.equal(validateInvestmentCitation(f.corpus, citation), false);
 	assert.throws(() => buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed), /invalid_citation/);
+});
+
+test("a refusal names the answer or the question that it means", () => {
+	const f = base();
+	const refuse = (change: (p: ReturnType<typeof proposal>) => void, reason: RegExp) => {
+		const proposed = proposal(f);
+		change(proposed);
+		assert.throws(() => buildInvestmentPacket(f.plan, f.corpus, f.policy, proposed), reason);
+	};
+	refuse(
+		(p) => (p.observations[1].questionId = "q2"),
+		/question_revision_mismatch \(observation 2, the questions are /,
+	);
+	refuse((p) => p.observations.pop(), /missing_observation \(\S+ needs a quote from evidence\./);
+	refuse((p) => p.observations.push(p.observations[0]), /duplicate_observation/);
 });

@@ -162,6 +162,26 @@ To use one of these, see the guide of the [Drilling](../servers/drilling/docs/PU
 [Development](../servers/development/docs/PUBLIC_DATA.md) or [Infrastructure](../servers/infrastructure/docs/PUBLIC_DATA.md)
 server.
 
+## Offshore lease bids
+
+Used by the Investment Chair (#975). The Economist and the Market Analyst can use it later. Read on 28 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [BOEM lease data](https://www.data.boem.gov/Main/Leasing.aspx) | Every federal offshore lease with the winning bid, area, royalty rate, rent, term and status | One zipped text table of 1.1 MB without separators and without column names, written again every month. The [layout](https://www.data.boem.gov/Main/HtmlPage.aspx?page=leaseData) is on a web page. No key | Not confirmed: no terms were found on the data page | **Now** |
+| BOEM lease sale statistics | All bids of a sale, also the ones that lost | Files for each sale on its website. No file was tried | Not confirmed | Next |
+| Onshore federal and state lease sales | Bonus bids by parcel | Each agency differs. No table for programs was looked for yet | Not confirmed | Next |
+| Prices of private deals | – | No free source is known to us | – | Not now: the operator supplies a licensed export |
+
+**Measured on the real file:** 31,721 leases, none twice. 613 have no bid, and none has a bid of zero. 16 lines are one character shorter,
+because a blank at the end is missing; every column stands in its place. The definitions give the area in acres or hectares, but
+no unit for the water depth, and do not explain the codes for the status.
+
+**Live check on 28 December 2026:** `decision` fetched the file and kept 172 leases of Green Canyon from the sales 257, 259 and 261. A second program,
+written separately, kept the same rows. No investment professional has judged the data or its use.
+
+To use it, see [import published lease bids](../servers/decision/docs/PUBLIC_DATA.md).
+
 ## Leases and ownership
 
 Used by the Title Analyst. The Legal Analyst, Economist and Research Analyst can use them later. Read on

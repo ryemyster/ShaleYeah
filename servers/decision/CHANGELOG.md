@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- #1092: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
+
+- #982: an owner's policy may approve routine private packets, with limits, a daily maximum, a stop switch and an undo. Off by default. A packet outside the mandate, with a dissent or with an open conflict always waits for a person. See `docs/AUTONOMY.md`.
+
+- #978: each view shows only its own part, and says what its values do not show, such as `marketValue`: unknown, beside the bid ceiling. Before, all three views returned the same result.
+
+- #976: **breaking for other clients of Decision.** `draft_investment_packet` takes `summary` and `observations` with quoted words, and no longer a finished proposal with byte positions and hashes. `prepare_investment_review` and `investment_review_status` are `prepare_review` and `get_review_status`, as in the other servers. A refused tool returns `success: false` with a `blocker` and its code, and no longer throws. A refused draft names the answer, the question or the document that is meant.
+
+- #975: import published lease bids live, with `node dist/import-public-data.js`: the winning bids for federal offshore leases of BOEM. The table stands beside the documents and changes no value.
+
+- #974: read every source through the shared connector runtime. **Breaking for operators:** the private binding has version 0.2.0 with `connectorConfiguration` in place of `sources` and `sourceGrant`; see `docs/INPUTS.md`. Up to 13 tables of public records can be added. The server's own source reading and the unused snapshot hook are gone. A source outside the task is `source_not_supplied`.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #1210: the isolation check runs the employee's tests on its installed wheel, and no longer repeats the server tests in the clean source copy.

@@ -5,6 +5,7 @@
 import type { SourceFormatProfile } from "../plugins.js";
 import { dlisFormat } from "./dlis.js";
 import { feedFormat } from "./feed.js";
+import { type FixedColumns, fixedWidthTable } from "./fixed-width.js";
 import { geopackageFormat } from "./geopackage.js";
 import { geojsonFormat, kmlFormat } from "./maps.js";
 import { segyFormat } from "./segy.js";
@@ -13,10 +14,12 @@ import { delimitedFormat, readPublishedTable, readTableRows, xlsxFormat } from "
 import { witsmlFormat } from "./witsml.js";
 
 export { publicTableRuntime } from "./public-tables.js";
+export type { FixedColumns };
 export {
 	delimitedFormat,
 	dlisFormat,
 	feedFormat,
+	fixedWidthTable,
 	geojsonFormat,
 	geopackageFormat,
 	kmlFormat,

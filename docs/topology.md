@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner and the Investment Chair run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -523,4 +523,9 @@ legal question. See [the role specification](../agents/infrastructure-planner/.a
 
 ### Investment employee source and review boundary
 
-Investment Chair uses the installed native model/context/evaluation/review components with independent Decision MCP tools. Exact original specialist scope/work/request/decision hashes and current operator-attested reviewer policies accompany a separate case and mandate. Numerical units, currencies, periods and valuation bases, bid/spend/funding ceilings, declared comparable portfolio exposure, original limitations and dissent remain explicit. Separately enrolled exact source/work/context/qualification review gates private recording only. Capital, binding bid/transaction, professional/legal/fiduciary, disclosure and shared-memory authority remain separate. See [the role specification](../agents/investment-chair/.agents-cli-spec.md) and [input contract](../servers/decision/docs/INPUTS.md).
+Investment Chair uses the exact plan, documents and policy of the operator, and lease bids that an agency
+publishes in files of their own. The backend checks that each specialist's work, review request and decision belong
+together, compares metrics, price, costs and exposure with the mandate, and converts nothing. A dissent always stays. The
+employee answers with exact quotes, and its summary stays marked as unverified. Installed qualification and the approval
+of an enrolled investment owner, or of a policy that the owner wrote, bind private recording to the exact current packet.
+This commits no capital, makes no offer, certifies no reserves and discloses nothing. See [the role specification](../agents/investment-chair/.agents-cli-spec.md) and [input contract](../servers/decision/docs/INPUTS.md).

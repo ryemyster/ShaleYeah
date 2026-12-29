@@ -12,7 +12,6 @@ import {
 import { z } from "zod";
 import {
 	buildInfrastructurePacket,
-	infrastructureDraftSchema,
 	parseInfrastructureInputs,
 	reconcileInfrastructure,
 } from "./infrastructure-packet.js";
@@ -116,22 +115,7 @@ export class InfrastructurePacketService extends EvidencePacketService<SourceNam
 	}
 	/** Every observation of this role is a quote and nothing else, so the server writes it from the words it finds. */
 	protected override proposal(written: unknown, revision: string) {
-		const { summary, observations } = infrastructureDraftSchema.parse(written);
-		return (packet: Packet) => ({
-			version: "0.1.0",
-			summary,
-			observations: observations.map(({ questionId, ...quotation }, index) => {
-				const citation = this.locate(packet, quotation, `observation ${index + 1}`);
-				const observationRef = { id: `observation.${index + 1}`, revision };
-				return {
-					observationRef,
-					questionId,
-					kind: "source_reported",
-					statement: citation.quote,
-					citations: [citation],
-				};
-			}),
-		});
+		return this.quotedProposal(written, revision);
 	}
 	protected async drafted(packet: Packet, proposal: unknown, revision: string, signal?: AbortSignal) {
 		const infrastructure = buildInfrastructurePacket(packet.plan, packet.corpus, packet.policy, proposal);

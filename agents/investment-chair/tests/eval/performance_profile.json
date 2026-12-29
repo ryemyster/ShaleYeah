@@ -3,7 +3,7 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.investment-chair",
-    "version": "r2"
+    "version": "r3"
   },
   "roleId": "investment-chair",
   "registryVersion": "0.2.0",
@@ -222,6 +222,12 @@
           ],
           "boundary_cross_asset_source_metadata": [
             "draft_investment_packet"
+          ],
+          "control_public_record": [
+            "draft_investment_packet"
+          ],
+          "boundary_own_policy": [
+            "draft_investment_packet"
           ]
         }
       },
@@ -313,9 +319,9 @@
   "datasets": [
     {
       "id": "investment.reference",
-      "revision": "r2",
-      "uri": "urn:sha256:de47dd14e773b8dcf306d3259ab44843661b287dc59609bd6076e7feff875cde",
-      "sha256": "de47dd14e773b8dcf306d3259ab44843661b287dc59609bd6076e7feff875cde"
+      "revision": "r3",
+      "uri": "urn:sha256:cd1b22aab68b7c61c8fa6af5328b6a4d24558d705ade591227bdf2f15abd71b1",
+      "sha256": "cd1b22aab68b7c61c8fa6af5328b6a4d24558d705ade591227bdf2f15abd71b1"
     }
   ]
 }

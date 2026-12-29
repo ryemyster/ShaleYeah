@@ -3,11 +3,15 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
 	attachProposal,
+	calendarDay,
 	checkCitation,
 	evidenceDraftSchema,
 	evidenceValues,
+	projectDocumentSchema,
+	quotedDraftSchema,
 	withDecimals,
 } from "../src/evidence-packet.js";
+import { locateQuote } from "../src/quote.js";
 
 const refuse = (code: string) => Object.assign(new Error(code), { code });
 const evidenceRef = { id: "document.one", revision: "r1" };
@@ -49,6 +53,14 @@ test("a citation is compared with the original bytes", () => {
 	])
 		assert.throws(() => checkCitation(documents, { ...citation, ...forged }, refuse), { code: "invalid_citation" });
 	assert.throws(() => checkCitation([...documents, ...documents], citation, refuse), { code: "invalid_citation" });
+});
+
+test("a citation of a source with half a character is refused", () => {
+	const inSection = (text: string) => [{ evidenceRef, sections: [{ sectionId: "basis", text }] }];
+	const { sha256, ...found } = locateQuote("\ufffd", { quote: "\ufffd" }, refuse);
+	const citation = { evidenceRef, sectionId: "basis", sha256, ...found };
+	assert.deepEqual(checkCitation(inSection("\ufffd"), citation, refuse), citation);
+	assert.throws(() => checkCitation(inSection("\ud800"), citation, refuse), { code: "invalid_citation" });
 });
 
 test("answers stand beside the calculated result and change nothing in it", () => {
@@ -119,4 +131,36 @@ test("a calculated value is read as a decimal and stays exact, so that nobody re
 	assert.equal(row("1/0"), "1/0");
 	const supplied = { label: "7/8", asOf: "2026-12-24", totalDays: null, count: 3, complete: true };
 	assert.deepEqual(withDecimals(supplied), supplied, "words of the operator are never changed");
+});
+
+test("a day has to exist in the calendar", () => {
+	for (const day of ["2026-02-28", "2028-02-29"]) assert.equal(calendarDay.safeParse(day).success, true, day);
+	for (const day of ["2026-02-30", "2027-02-29", "2026-2-3", "yesterday"])
+		assert.equal(calendarDay.safeParse(day).success, false, day);
+});
+
+test("a document of a project names its plan and one of the kinds that the role knows", () => {
+	const schema = projectDocumentSchema(["case", "mandate"]);
+	const document = {
+		evidenceRef,
+		projectRef: evidenceRef,
+		planRef: evidenceRef,
+		asOfDate: "2026-12-02",
+		sourceStatus: "operator-attested",
+		kind: "mandate",
+		sections: documents[0].sections,
+	};
+	assert.equal(schema.safeParse(document).success, true);
+	for (const wrong of [{ kind: "gossip" }, { sections: [] }, { approved: true }])
+		assert.equal(schema.safeParse({ ...document, ...wrong }).success, false);
+});
+
+test("an answer that is a quote alone has no statement, no position and no hash", () => {
+	const observation = { questionId: "depth", evidenceRef, sectionId: "basis", quote: "10000 ft" };
+	assert.equal(quotedDraftSchema.safeParse({ summary: "Depth", observations: [observation] }).success, true);
+	for (const added of [{ statement: "It is deep." }, { startByte: 0 }, { sha256: "0".repeat(64) }])
+		assert.equal(
+			quotedDraftSchema.safeParse({ summary: "Depth", observations: [{ ...observation, ...added }] }).success,
+			false,
+		);
 });

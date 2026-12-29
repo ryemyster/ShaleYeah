@@ -22,3 +22,10 @@ test("words that are not there, and broken characters, are refused", () => {
 	assert.throws(() => locateQuote("a lease", { quote: "a deed" }, refuse), { code: "quote_unavailable" });
 	assert.throws(() => locateQuote("a lease", { quote: "\ud800" }, refuse), { code: "invalid_quote" });
 });
+
+test("a source with half a character is refused, because its replacement would look like a quote", () => {
+	const broken = "a lease \ud800";
+	assert.throws(() => locateQuote(broken, { quote: "\ufffd" }, refuse), { code: "invalid_source_text" });
+	assert.throws(() => locateQuote(broken, { quote: "a lease" }, refuse), { code: "invalid_source_text" });
+	assert.equal(locateQuote("a lease \ufffd", { quote: "\ufffd" }, refuse).startByte, 8);
+});

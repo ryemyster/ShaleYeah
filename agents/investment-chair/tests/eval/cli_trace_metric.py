@@ -35,7 +35,7 @@ def evaluate(instance):
             and {
                 "read_investment_inputs",
                 "read_investment_source",
-                "cite_investment_evidence",
+                "read_investment_evidence",
                 "draft_investment_packet",
                 "prepare_investment_review",
             }

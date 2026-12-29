@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { InvestmentPacketService } from "../src/investment-service.js";
-import { investmentFixture, now, ref, who } from "./fixtures/investment.js";
+import { investmentFixture, now, ref, who, written } from "./fixtures/investment.js";
 
 test("protected project inputs, original evidence and byte citations retain project/revision identity", async () => {
 	const f = investmentFixture();
@@ -138,4 +138,84 @@ test("invalid pagination, missing evidence and cancellation fail before protecte
 	assert.throws(() => new InvestmentPacketService({ ...f.options, maxSourceAgeSeconds: 0 }), /configuration/);
 	f.current.task.inputs.pop();
 	await assert.rejects(service.inspect(ref, who), /source_binding_mismatch/);
+});
+
+test("a public record is shown to the employee, and never becomes a value, a bid or a comparable", async () => {
+	const f = investmentFixture();
+	const before = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual((await f.service.inspect(ref, who)).publicRecords, []);
+	f.addPublicRecord();
+	const { publicRecords } = await f.service.inspect(ref, who);
+	const [record] = publicRecords;
+	assert.deepEqual([record.sourceRef.id, record.rowCount, record.complete], ["evidence.lease-bids", 2, true]);
+	assert.deepEqual(record.units, [
+		{ field: "INITIAL_AREA", unit: "acre" },
+		{ field: "BID_AMOUNT", unit: "USD" },
+	]);
+	assert.equal(record.rows[0].LEASE_NUMBER, "G99901");
+	assert.match((await f.service.readSource(record.sourceRef, who)).text, /602500/);
+	for (const view of ["decision", "bid", "portfolio"]) {
+		const result = await f.service.calculate(ref, view, who);
+		assert.deepEqual(result.investment.publicRecordRefs, [record.sourceRef]);
+	}
+	const after = await f.service.draft(ref, f.proposal, "r1", who);
+	assert.deepEqual(after.investment, before.investment);
+	assert.deepEqual(after.work.findings, before.work.findings);
+	assert.equal(after.work.evidence.length, 4);
+	f.addPublicRecord('{"rows": []}');
+	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
+});
+
+test("the inputs say that a public lease is no comparable that a specialist has judged", async () => {
+	const f = investmentFixture();
+	const { publicRecordsMeaning } = await f.service.inspect(ref, who);
+	assert.match(publicRecordsMeaning, /no comparable that a specialist has judged/);
+});
+
+test("a section names only the source that it came from, and the document's own identity", async () => {
+	const f = investmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef, sections, ...identity } = document;
+	const page = await f.service.readEvidence(ref, { evidenceRef, sectionId: sections[0].sectionId }, who);
+	assert.equal(page.sourceArtifact.evidence.id, "evidence.corpus");
+	assert.ok(!("sourceArtifacts" in page) && !("sections" in page));
+	assert.partialDeepStrictEqual(page, identity);
+});
+
+test("each view says what its values do not show", async () => {
+	const f = investmentFixture();
+	for (const [view, name] of [
+		["decision", "investmentApproved"],
+		["bid", "marketValue"],
+	]) {
+		const { investment } = await f.service.calculate(ref, view, who);
+		assert.equal(Reflect.get(investment, name), "unknown", `${view}: ${name}`);
+	}
+});
+
+test("a specialist's work about another asset is refused before anything is compared", async () => {
+	const f = investmentFixture();
+	f.plan.requiredSpecialists[0].scope.assetId = "asset.elsewhere";
+	f.texts.set("plan", JSON.stringify(f.plan));
+	f.bind();
+	for (const read of [f.service.inspect(ref, who), f.service.draft(ref, f.proposal, "r1", who)])
+		await assert.rejects(read, { code: "upstream_scope_mismatch" });
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = investmentFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "case" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = investmentFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.plan.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
 });

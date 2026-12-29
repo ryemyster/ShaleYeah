@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8100
+  },
+  "allowedHosts": [
+    "127.0.0.1:8100",
+    "localhost:8100"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/investment-chair",
+  "auditFile": "/absolute/private/investment-chair-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "investment-chair.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

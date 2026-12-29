@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #975: add `fixedWidthTable`, which reads a published table without separators by the layout that the agency gives, alone or in a zip archive. A line that is too short is refused. `publicTableRuntime` takes the formats of an import as a third argument.
+
+
 - #1221: `readTableRows` can read one table of an archive with several different ones. Add `readPublishedTable`, its rows together with the column names, and `publicTableRuntime`, what an import needs to fetch such files.
 
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.

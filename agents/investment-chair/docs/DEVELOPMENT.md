@@ -1,7 +1,7 @@
-# Develop Investment Chair and Decision MCP
+# Develop Investment Chair
 
-Use the package-local commands in each README. The employee uses uv and native ADK; the deterministic tool server uses TypeScript and pnpm. Write a failing contract, behavior or authority test before implementing a change. Author independent expected results before observing backend/model output, and retain prior labels and results when a reviewed dataset changes.
+Follow the repository's [delivery contract](../../../docs/sdlc.md) from an open issue and a branch based on develop. Write failing behavior/evaluation controls before implementation, keep one role's output scoped, update affected docs/changelogs and delete displaced paths before review.
 
-Build the backend before its protocol/native tests. The build cleans generated dist so obsolete tools cannot enter a production archive. The package-local coverage floors remain 90 percent. Shared evaluator and CI changes also require their own regression suites; the mandatory Investment job includes source/wheel/archive isolation and native/provider/source/review checks.
+Keep role instructions, typed arguments, source fixtures and human decisions here. Reuse installed model, MCP, context, event, evaluation and review helpers. Protocol handling and a second reasoning/review state machine do not belong in this package. Tests must exercise actual output and authority failures, not merely inspect source text.
 
-Follow the repository SDLC: one registered issue branch from develop, one reviewed PR to develop, passing PR and actual merged checks, exact acceptance evidence and normal SDLC completion before starting the next issue. Keep real operator records and credentials out of fixtures.
+Freeze independent expected behavior before changing the implementation or grader. Preserve source citations, authorship, hashes, previous labels/results and provisional status when a reviewed revision is necessary. Actual captured backend output is a test observation, never replacement expected truth. Run the package, backend, shared evaluation and CI-policy checks affected by a change. See [evaluation](EVALUATIONS.md).

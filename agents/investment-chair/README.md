@@ -3,35 +3,133 @@
 See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
 for data handoffs, human review, judge responsibilities and eval placements.
 
-The Investment Chair helps an investment owner assemble diligence into an advisory packet. It preserves the original specialist work and review limits, compares supplied numbers with the operator's mandate, reconciles price and cost limits, and shows declared portfolio exposure before and after an opportunity.
+Augustus Decidius Maximus prepares an investment packet for a human investment owner. It reads the supplied plan, the specialists' reviewed work and the mandate, compares metrics, price, cost and exposure with the declared limits, keeps every dissent, and answers the plan's questions with exact quotes, through the independent [Decision MCP backend](../../servers/decision/README.md).
 
-It runs as a **Stand-alone Agent with Progressive Disclosure (Skills)** using native ADK and the installed model, context, evaluation and review components. The independent [Decision MCP](../../servers/decision/README.md) supplies bounded calculations and source checks. A separately enrolled human inspects the exact work before private recording.
+The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One specialist loads source detail on demand and keeps its own scoped working context. An enrolled investment owner reviews the exact packet and qualification evidence before it can be recorded privately, unless the owner lets a [policy](#let-a-policy-approve-routine-packets) approve routine ones.
 
-Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.
+## Inputs and output
 
-## Run and test
+The backend accepts three exact JSON exports: the plan with its questions and required specialists, the documents with the specialists' work and reviews, metrics, costs and the portfolio, and a policy with the mandate and the enrolled reviewers. All of them are statements of the operator. A [table of published lease bids](../../servers/decision/docs/PUBLIC_DATA.md) can stand beside them, and changes nothing. See the [input contract](../../servers/decision/docs/INPUTS.md).
+
+The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The packet keeps each metric with its unit, period and valuation basis, exact amounts, the specialists' limits and dissent, open conflicts and original quotes. Only the summary is in the employee's own words, and it is marked `unverified`.
+
+## Run and check
+
+From this directory:
 
 ```sh
-cd agents/investment-chair
 uv sync --locked
 uv run --locked ruff check app tests
 uv run --locked pytest -q --cov=app --cov-fail-under=90
-uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/investment.json --code-revision COMMIT_SHA
 agents-cli info
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/investment.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
-Supply the actual 40-character tested commit in place of `COMMIT_SHA`. The fixtures use synthetic records and offline provider responses. The full protected native journey runs from the built Decision backend.
+Use the actual tested commit for the revision placeholder. Fixtures require no provider key. Full HTTP tests need a host that permits a loopback listener. A technical pass keeps professional acceptance and promotion false. See [evaluation](docs/EVALUATIONS.md).
 
-## Configure
+### Choose your model
 
-| Variable | Purpose |
+Set `INVESTMENT_CHAIR_MODEL_CONFIG_FILE` to a private file that selects the provider, the model and its limits. Seven provider families work, among them your own gateway or a local server (`openai-compatible`). Start from the [example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model needs only another file.
+
+A 0.2.0 file also needs a passed qualification for `eval.investment-chair`. Without it the employee does not start: follow the [three steps](../../docs/model-providers.md) from `agents/investment-chair`. The tests run this role's cases on all seven families with made-up answers. That proves the connection and the limits, not that a real model is good at the work.
+
+### Manage your keys
+
+The model's key and the key for the tools are separate. Without a credential configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or a cloud identity:
+
+| Setting | Meaning |
 | --- | --- |
-| `DECISION_MCP_URL` | Compatible MCP endpoint; default `http://127.0.0.1:3013/mcp`, authenticated HTTPS remotely |
-| `DECISION_MCP_ACCESS_TOKEN_FILE` | Private operator-issued backend credential file |
-| `DECISION_MCP_TIMEOUT_SECONDS`, `DECISION_MCP_REQUEST_TIMEOUT_SECONDS` | Installed client total and request budgets |
-| `INVESTMENT_CHAIR_MODEL_CONFIG_FILE` | Private versioned provider/model/owner/limit configuration |
-| `INVESTMENT_CHAIR_EVENT_CONFIG_FILE` | Private scoped event sink configuration |
+| `INVESTMENT_CHAIR_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `DECISION_MCP_ACCESS_TOKEN_REF` | A reference for the Decision bearer. It replaces `DECISION_MCP_ACCESS_TOKEN_FILE` |
 
-For complete approved-packet qualification, use a 30-second request timeout and 45-second total timeout, above the installed verifier's 15-second budget. Native fixture children retain a separate 60-second deadline. A timeout supplies no authority to replay a dispatched action. Model and backend credentials resolve separately and stay outside prompts and logs.
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-Read [inputs](docs/INPUTS.md), [behavior](docs/HOW_IT_WORKS.md), [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [evaluation](docs/EVALUATIONS.md), [development](docs/DEVELOPMENT.md), [hosting](docs/DEPLOYMENT.md) and [testing](docs/LOCAL_TESTING.md).
+## Talk to it
+
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
+
+1. Start Decision over [HTTP](../../servers/decision/docs/DEPLOYMENT.md) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Decision, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Decision. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
+
+   ```sh
+   INVESTMENT_CHAIR_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   INVESTMENT_CHAIR_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   INVESTMENT_CHAIR_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   DECISION_MCP_URL=http://127.0.0.1:3013/mcp \
+   DECISION_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `InvestmentChairRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
+
+### Give it more tools
+
+You can attach MCP servers that you already run, for example your data room, and use their tools next to those of Decision. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `INVESTMENT_CHAIR_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Investment Chair names the server as the origin of what it returns. It never uses it as a metric, a limit, a price, a cost or a review, to close a gap in the diligence, or in place of Decision's packet. To use such data as evidence, [add it to the task as a source](../../servers/decision/docs/INPUTS.md#name-the-three-files).
+
+### Let it remember approved packets
+
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled investment owner**: a reviewer in the review configuration of Decision and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `INVESTMENT_CHAIR_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Decision, with `DECISION_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered packet helps with a question in a later task of the same asset. It never replaces the plan, the documents or the policy of the current task, and the reviewer sees which ones were used.
+
+### Let it learn from corrections
+
+A correction that your investment owner gave on two tasks can become a lesson. The Investment Chair only proposes it. The investment owner reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Name the specialist whose dissent you quote". It cannot give authority, change a limit or a value, or replace a document or a source.
+
+### See how it does
+
+[Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Decision, and the runs from the service:
+
+```sh
+node examples/review.mjs outcomes /absolute/private/reviews.json
+```
+
+`show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
+
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your investment owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the [trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
+
+### Let a policy approve routine packets
+
+By default, a person approves every packet. You can write a policy that approves routine ones, with a daily maximum and a stop switch: [approval policies](../../servers/decision/docs/AUTONOMY.md). A packet outside the mandate, with a dissent or with an open conflict always waits for a person. With `INVESTMENT_CHAIR_POLICY_SAVES=enabled`, the Investment Chair records an approved one without a pause in the chat. Investing, committing capital, binding offers, reserves, disclosures and legal questions always stay with people.
+
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,800 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `investment-mandate-review` | Metrics against the mandate, the price and its limits, and the portfolio |
+| `investment-diligence-review` | The specialists' reviews, limits and dissent, conflicts, the words of a document, public lease bids, exceptions, and why an input is blocked |
+| `investment-review-preparation` | Writing a packet and submitting it to the investment owner |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
+
+## Review and retained context
+
+`InvestmentChairRuntime.open` embeds the installed employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can enter private review context. Raw model output cannot promote itself to shared knowledge.
+
+Human inspection, change requests, rejection and approval use the separate [review API/CLI](../../servers/decision/docs/INTEGRATION.md). Installed qualification precedes approval and recording. Private recording approves no investment, capital, offer, reserves, disclosure or legal question, and is no professional acceptance. Reviewer enrollment is operator-attested, not automated license verification.
+
+See [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [local testing](docs/LOCAL_TESTING.md) and [deployment](docs/DEPLOYMENT.md).
