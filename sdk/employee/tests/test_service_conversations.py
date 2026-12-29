@@ -151,6 +151,8 @@ async def test_reviews_reach_the_person_without_any_grant(tmp_path):
         result = await finished(running, JANE, TASK, "approve this for me")
         assert (result["status"], result["code"]) == ("review-required", "approval_required")
         assert host.employees[TASK].saved == []
+        # A code alone is no answer for somebody who just approved the work in the chat.
+        assert "Nothing was saved" in result["reply"] and "review system" in result["reply"]
         host.pending[0].update(state="approved", grantId="grant-private")
         reviews = await running.reviews(JANE, TASK)
         assert reviews == {

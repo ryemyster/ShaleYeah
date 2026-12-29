@@ -510,8 +510,9 @@ Built on 28 December 2026, with one pull request for all its issues.
 | [#950](https://github.com/ryemyster/ShaleYeah/issues/950) | Scorecards of real decisions | [See how it does](../agents/research-analyst/README.md#see-how-it-does) |
 | [#951](https://github.com/ryemyster/ShaleYeah/issues/951) | Lessons from repeated corrections | [Let it learn](../agents/research-analyst/README.md#let-it-learn-from-corrections) |
 | [#952](https://github.com/ryemyster/ShaleYeah/issues/952) | Owner's policies for private packets | [Autonomy](../servers/research/docs/AUTONOMY.md) |
+| [#1186](https://github.com/ryemyster/ShaleYeah/issues/1186) | Checks of what the employee says, measured with a small model | [Results](../agents/research-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
-Still open: the hardening issue ([#1186](https://github.com/ryemyster/ShaleYeah/issues/1186)), a live run with a real model and a named professional's judgment
+Still open: a live run with a real model and a named professional's judgment
 ([#953](https://github.com/ryemyster/ShaleYeah/issues/953), with this [checklist](../agents/research-analyst/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#published-documents), and a scorecard baseline, which needs real decisions.
 

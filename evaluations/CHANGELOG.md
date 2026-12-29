@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - #966: `reporter.source_faithfulness` compares the whole answer of the Reporter, the work and the report, with what its server assembled from the sources. `reporter.disclosures` reads what the owner requires from there. **Removed:** version 2 of `evidence.provenance` and the special kind of evidence for reviewed work. The Reporter's sources are standard source artifacts now.
+- #1186: the check of answers makes four mistakes less. "Next year (2027)" is supported if a tool returned a date in 2026, a time of day if a tool returned it, and "10" if the person wrote "ten". A quote stays a quote if the model writes its line break out as `\n`. And it finds one more: "I do not have access to any document", said without a look.
 
 - #1089: `research.tool_boundary` knows `check_research_coverage` in place of `conduct_market_research` and `analyze_competition`, which are gone. The recorded Research cases expect the draft tool.
 

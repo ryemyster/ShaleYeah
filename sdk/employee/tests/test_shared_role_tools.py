@@ -146,3 +146,27 @@ async def test_every_other_failure_of_the_connection_still_ends_the_turn(monkeyp
     with pytest.raises(MCPClientError) as failure:
         await NoteTools("backend")._call("draft_note", {})
     assert failure.value.code == code
+
+
+@pytest.mark.asyncio
+async def test_a_draft_says_that_nothing_was_submitted(server):
+    """In a rehearsal a model drafted a packet and told the person that it had been "drafted and submitted"."""
+    _calls, answers = server
+    answers["draft_note"] = success({"work": {}, "note": {}})
+    drafted = (await NoteTools("backend")._call("draft_note", {}))["structuredContent"]
+    assert drafted["analysis"] == {"work": {}, "note": {}}, "the draft itself is not changed"
+    assert "Nothing was submitted" in drafted["whatNow"]
+    # At the end of a long draft, the same note was overlooked in three of five runs.
+    assert list(drafted) == ["success", "submitted", "whatNow", "analysis"] and drafted["submitted"] is False
+    answers["draft_note"] = {"isError": True, "structuredContent": {"success": False, "error": "blocked"}}
+    assert "whatNow" not in (await NoteTools("backend")._call("draft_note", {}))["structuredContent"]
+
+
+@pytest.mark.asyncio
+async def test_a_refused_quote_says_how_to_get_the_words(server):
+    """In a rehearsal a model sent the same refused quote five times, or gave up."""
+    _calls, answers = server
+    refusal = {"success": False, "error": "Blocked: quote_unavailable (finding 1)", "blocker": {"code": "quote_unavailable"}}
+    answers["draft_note"] = {"isError": True, "structuredContent": refusal}
+    refused = (await NoteTools("backend")._call("draft_note", {}))["structuredContent"]
+    assert "copy them from there" in refused["whatNow"] and refused["error"] == refusal["error"]

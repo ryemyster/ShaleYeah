@@ -5,12 +5,15 @@ import {
 	buildResearchPacket,
 	citeResearch,
 	findSection,
+	firstWords,
 	inspectResearchSources,
 	joinCorpora,
+	otherDocuments,
 	parseResearchInputs,
 	questionCoverage,
 	type ResearchCorpus,
 	researchDraftSchema,
+	type SourceGap,
 } from "./research-packet.js";
 
 /** The settings that name the plan, the documents and the policy. */
@@ -25,7 +28,30 @@ const COVERAGE_MEANING = {
 	duplicateMeaning:
 		"The sections of a duplicate group have the same words. The same report twice is no second confirmation.",
 	ageMeaning: "ageInDays counts from publication to the date of the plan. Null means that the date is unknown.",
+	wordsMeaning:
+		"firstWords is only the start of a document. read_research_evidence has its words: read them before you say what it reports.",
 } as const;
+/** "partial" alone was read as "a document is missing". */
+const STATUS_MEANING = {
+	blocked: "A document that a question needs is missing, too old or wrongly dated. A packet cannot be submitted.",
+	partial: "Every document that a question needs is here. coverageGaps names something smaller that is open.",
+	"ready-for-review":
+		"Every document that a question needs is here, with its dates. This says nothing about whether they are right.",
+} as const;
+/** What is open, in words. A code alone was read as "this document is missing", although it was there. */
+const GAP_MEANING: Record<SourceGap, string> = {
+	required_source_unavailable: "This document was not supplied, and a question needs it.",
+	optional_source_unavailable: "This document was not supplied. No question needs it.",
+	publication_date_unknown: "The document is here. Only its date of publication is not stated.",
+	data_date_unknown: "The document is here. Only the date of its data is not stated.",
+	source_stale: "The document is here. It was published longer ago than the policy allows.",
+	future_publication: "The document is here. It is dated after the plan.",
+	future_data_date: "The document is here. Its data is dated after the plan.",
+	invalid_source_date: "The document is here. It was retrieved after the date of the plan, or before it was published.",
+};
+/** Stands beside every list of documents. */
+const DOCUMENTS_MEANING =
+	"Each listed document may be read and quoted, also for a question that is not in the plan. firstWords is only the start of a section: read_research_evidence has the rest.";
 /** How a call names a section of a document. */
 export const sectionFields = { documentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
 const sectionSchema = z.object(sectionFields).strict();
@@ -68,16 +94,26 @@ export class ResearchPacketService extends TaskSourceService<(typeof references)
 		const holders = files.map(({ source, content }) => ({ source, documents: (content as ResearchCorpus).documents }));
 		return { ...packet, ...inputs, holders };
 	}
-	/** The questions and which documents there are, without their text. */
+	/** The questions, and which documents there are and how each section begins. */
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const documents = packet.corpus.documents.map(({ version: _version, id, revision, sections, ...facts }) => ({
 			documentRef: { id, revision },
 			...facts,
-			sections: sections.map((section) => ({ sectionId: section.id, byteLength: Buffer.byteLength(section.text) })),
+			sections: sections.map(({ id: sectionId, text }) => ({
+				sectionId,
+				byteLength: Buffer.byteLength(text),
+				firstWords: firstWords(text),
+			})),
 		}));
 		const { plan, policy } = packet;
-		const result = { ...this.sources.provenance(packet), plan, policy, documents, reviewStatus: "unreviewed" as const };
+		const result = {
+			...this.sources.provenance(packet),
+			plan,
+			policy,
+			documents,
+			documentsMeaning: DOCUMENTS_MEANING,
+		};
 		return this.sources.deliver(packet, result, signal);
 	}
 	/** What the documents cover: for each question what is there and how old it is, and what is missing or repeated. */
@@ -87,8 +123,14 @@ export class ResearchPacketService extends TaskSourceService<(typeof references)
 		const { coverageGaps, duplicateGroups, status } = inspectResearchSources(plan, corpus, policy);
 		const research = {
 			status,
+			statusMeaning: STATUS_MEANING[status],
 			questions: questionCoverage(packet),
-			coverageGaps,
+			otherDocuments: otherDocuments(packet),
+			coverageGaps: coverageGaps.map((gap) => ({
+				...gap,
+				supplied: corpus.documents.some(({ id }) => id === gap.documentId),
+				meaning: GAP_MEANING[gap.code],
+			})),
 			duplicateGroups,
 			disagreements: plan.knownDisagreements,
 			...COVERAGE_MEANING,
@@ -145,13 +187,11 @@ export class ResearchPacketService extends TaskSourceService<(typeof references)
 		const proposal = {
 			version: "0.1.0",
 			summary,
-			findings: findings.map(({ questionId, ...quotation }, index) => ({
-				id: `finding.${index + 1}`,
-				questionId,
-				subject: subjectOf(quotation.quote),
-				statement: quotation.quote,
-				citation: citeResearch(packet.corpus, quotation, `finding ${index + 1}`),
-			})),
+			findings: findings.map(({ questionId, ...quotation }, index) => {
+				const citation = citeResearch(packet.corpus, quotation, `finding ${index + 1}`);
+				const { quote } = citation;
+				return { id: `finding.${index + 1}`, questionId, subject: subjectOf(quote), statement: quote, citation };
+			}),
 			interpretation: interpretation && { status: "unverified", ...interpretation },
 		};
 		return this.drafted(packet, proposal, revision, signal);

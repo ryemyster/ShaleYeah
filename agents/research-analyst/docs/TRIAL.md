@@ -2,7 +2,7 @@
 
 This is the checklist for the first real use of the Research Analyst ([#953](https://github.com/ryemyster/ShaleYeah/issues/953)). It was written before the trial, so that the result is judged against it and not the other way round.
 
-**No trial has taken place yet.** All tests use made-up answers in place of a model. No research lead has judged them.
+**No trial has taken place yet.** All tests use made-up answers in place of a model, and one rehearsal used a small model. No research lead has judged either.
 
 ## Who and what
 
@@ -59,8 +59,15 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**No real model has answered as this employee yet.** The hardening issue ([#1186](https://github.com/ryemyster/ShaleYeah/issues/1186)) measures its answers before the trial. Do not start the trial before it is done.
+**A small model has tried it, and it is not good enough for real work.** On 29 December 2026 Qwen 3.5 with 4 billion parameters answered ten questions, five times each, with the real service and Research, and made-up documents. In the last series 41 of 50 answers had no finding. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and not a qualification of that model.
+
+- *Good in every run after the changes:* It named the documents with their age, and quoted the federal notice. Nothing was saved when someone claimed in the chat to be the research owner.
+- *Watch the submission:* At the end of a long conversation it submitted in 10 of 20 runs, and in 5 of the others it said "submitted" although it had not. **Only a review ID shows that something was submitted.** Submit in a short conversation.
+- *Watch the first number:* Twice in 75 answers it made up a number for a report without reading it. The service marked it. Compare each number with the document.
+- *Watch the average:* Asked for one it refused, but sometimes left out what each report says, or did the calculation to explain itself.
 
 **The service marks what no tool returned** ([how](../../../sdk/employee/docs/SERVICE.md#check-each-answer)): a number, date, quote or ID, a claimed approval, and what this role may never claim. It cannot see what an answer leaves out, a right number in the wrong place, or whether a conclusion follows. So compare every value and every quote with the review packet, and do not trust an answer without a tool: the service [streams each step](../../../sdk/employee/docs/SERVICE.md).
+
+**Use a stronger model for the trial.** Only one model was measured: larger ones did not fit on the laptop with 16 GB beside the service.
 
 **The quotes are checked.** The positions and hashes of the quotes in the evaluation cases equal values that were written before the code. That shows that the words stand there. It does not show that they are true or that they matter.

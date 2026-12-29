@@ -17,17 +17,27 @@ export function wellFormedUtf8(text: string): Buffer | undefined {
 	return bytes.toString("utf8") === text ? bytes : undefined;
 }
 
-/** Where the quote stands in the text, in UTF-8 bytes, and its SHA-256. */
+/** Every place where the words stand. If they stand nowhere exactly like this, only the white space between them may
+ * differ: a caller often writes a line break as a space. Each place holds the text as the source has it. */
+function placesOf(text: string, quote: string): { index: number; found: string }[] {
+	const exact = [];
+	for (let index = text.indexOf(quote); index >= 0; index = text.indexOf(quote, index + 1))
+		exact.push({ index, found: quote });
+	const words = quote.split(/\s+/).filter(Boolean);
+	if (exact.length || !words.length) return exact;
+	const pattern = words.map((word) => word.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")).join("\\s+");
+	return [...text.matchAll(new RegExp(pattern, "g"))].map(({ index, 0: found }) => ({ index, found }));
+}
+
+/** Where the quote stands in the text, in UTF-8 bytes, and its SHA-256. The quote that it returns is the source's own. */
 export function locateQuote(text: string, { quote, occurrence }: Quote, refuse: (code: string) => Error) {
-	const bytes = wellFormedUtf8(text);
-	const wanted = wellFormedUtf8(quote);
-	if (!bytes) throw refuse("invalid_source_text");
-	if (!wanted) throw refuse("invalid_quote");
-	let startByte = bytes.indexOf(wanted);
-	for (let index = 0; index < (occurrence ?? 0) && startByte >= 0; index++)
-		startByte = bytes.indexOf(wanted, startByte + 1);
-	if (startByte < 0) throw refuse("quote_unavailable");
-	if (occurrence === undefined && bytes.indexOf(wanted, startByte + 1) >= 0) throw refuse("ambiguous_quote");
-	const sha256 = createHash("sha256").update(wanted).digest("hex");
-	return { startByte, endByte: startByte + wanted.byteLength, quote, sha256 };
+	if (!wellFormedUtf8(text)) throw refuse("invalid_source_text");
+	if (!wellFormedUtf8(quote)) throw refuse("invalid_quote");
+	const places = placesOf(text, quote);
+	const place = places[occurrence ?? 0];
+	if (!place) throw refuse("quote_unavailable");
+	if (occurrence === undefined && places.length > 1) throw refuse("ambiguous_quote");
+	const startByte = Buffer.byteLength(text.slice(0, place.index));
+	const sha256 = createHash("sha256").update(place.found).digest("hex");
+	return { startByte, endByte: startByte + Buffer.byteLength(place.found), quote: place.found, sha256 };
 }

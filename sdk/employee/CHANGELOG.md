@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1186: the result of every drafting tool begins with `submitted: false`, and says which tool submits (`whatNow`). In a rehearsal a model drafted a packet, stopped, and told the person that it had been submitted. A refused quote says how to get the exact words.
+
+- #1186: a turn that stops for a review (`review-required`) has a `reply` in the words of the service: nothing was saved, and an approval in the chat does not count. Before, the person got only a code.
+
 - #1183: a draft whose fields break a rule of the server's tool is answered with `invalid_arguments` and the field, so that the model can correct it. Before, it ended the turn, and the person got no answer.
 
 - #1183: later turns get an earlier answer without the note of the service below it. With the note in there, a small model wrote such notes itself in 11 of 180 recorded answers. That is a finding now, `imitated-service`.

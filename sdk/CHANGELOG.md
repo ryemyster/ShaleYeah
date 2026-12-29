@@ -5,6 +5,7 @@ All notable changes to this package.
 ## [Unreleased]
 
 - #965: a reviewer can share saved work with one other employee (`share REVIEW_ID EMPLOYEE_ID NEW_FILE`, and `EmployeeReviewWorkflow.share`). The file holds the work, its task, the request and the decision, and says whether a person or a policy approved it. `parseSharedWork` reads it, and refuses work that was changed or that its decision does not approve.
+- #1186: a quote is found if only the white space differs, for example a line break that a model wrote as a space. What is kept is the text as the source has it, with its position and hash. Every word, letter and mark still has to be the same. This was the cause of 24 of 26 refused quotes in a rehearsal, and it reaches the seven servers that quote documents.
 
 - #954: a role can say with `mayBeUnread` which failed reads of its further inputs are a result of its own. `load` lists them in `unread`. A missing right and the inputs that the role names always stop the work. QA uses it.
 

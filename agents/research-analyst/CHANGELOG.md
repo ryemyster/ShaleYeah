@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1186: ten questions with what each answer needs, 17 answer cases, and `app/answer-rules.json` with what the Research Analyst may never claim: that sources agree, an average or a choice between two reports, a search of its own, and advice. `docs/EVALUATIONS.md` has a table of every responsibility with its cases, and the results before and after.
+
 - #1126: the documents name the skills, memory, policies and plain-language answers. The labels and their sources are described in `docs/EVALUATIONS.md`.
 
 - #1089: remove `research_analyst_backend_status`, which returned a fixed text, the tools that looked up a quote and read source metadata, the unused `lint` extra and `httpx`, and test helpers and tests of code that is gone. `check_research_coverage` replaces `conduct_market_research` and `analyze_competition`, which returned what `read_research_inputs` already had. `docs/TRIAL.md` is the checklist for the first real use.

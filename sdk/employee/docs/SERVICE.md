@@ -147,7 +147,7 @@ model is not asked twice.
 | --- | --- |
 | `running` | Not finished |
 | `completed` | `reply` has the answer |
-| `review-required` | The employee proposed a protected action. Nothing was saved |
+| `review-required` | The employee proposed a protected action. Nothing was saved, and `reply` says so in the words of the service |
 | `blocked` | The task's context is not usable. `code` says why, for example `context_limit` |
 | `failed` | `code` says why, for example `turn_timeout` |
 | `cancelled`, `interrupted` | Stopped by a person, or by a restart |

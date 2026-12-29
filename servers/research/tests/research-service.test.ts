@@ -94,8 +94,17 @@ test("the coverage names each question's documents with their age, and says what
 	const { research } = await f.service.coverage(ref, who);
 	const [{ requiredDocuments }] = research.questions;
 	assert.deepEqual(requiredDocuments, [
-		{ documentId: "doc.operator", supplied: true, publishedAt: null, ageInDays: null },
-		{ documentId: "doc.bulletin", supplied: false, publishedAt: null, ageInDays: null },
+		{
+			documentId: "doc.operator",
+			supplied: true,
+			publisher: "Synthetic Acme operator",
+			publishedAt: null,
+			ageInDays: null,
+			// Without the words, a small model made up both numbers of a declared disagreement: "one says 50, the other 45".
+			firstWords: "Préface 🛢️ Acme reported 12 active rigs. Synthetic operator note; no real field measurement is…",
+			sectionsToRead: ["activity"],
+		},
+		{ documentId: "doc.bulletin", supplied: false },
 	]);
 	assert.equal(research.status, "blocked");
 	assert.deepEqual(
@@ -153,4 +162,93 @@ test("a document that no question may use cannot support a finding", async () =>
 		f.service.compose(ref, draft, "r1", who),
 		/question_evidence_mismatch \(finding 3, q\.activity may use doc\.operator, doc\.bulletin\)/,
 	);
+});
+
+test("a document can be found by what it is about, and not only by its ID", async () => {
+	const f = researchFixture();
+	f.addPublication();
+	const { documents, ...inputs } = await f.service.inspect(ref, who);
+	const notice = documents.find(({ documentRef }) => documentRef.id === PUBLISHED.id);
+	assert.deepEqual(
+		notice?.sections.map(({ sectionId, firstWords }) => [sectionId, firstWords]),
+		[
+			["title", "Synthetic Notice of Lease Sale"],
+			["abstract", "The Bureau will open bids for a synthetic lease sale on December 9, 2026."],
+		],
+	);
+	assert.match(inputs.documentsMeaning, /also for a question that is not in the plan/);
+	assert.ok(!("reviewStatus" in inputs), "a list of inputs is no work, so nothing of it waits for a review");
+});
+
+test("the coverage names the other documents too, and says where the words are", async () => {
+	const f = researchFixture();
+	f.addPublication();
+	const { research } = await f.service.coverage(ref, who);
+	assert.deepEqual(
+		research.otherDocuments.map(({ documentId, firstWords, sectionsToRead }) => [
+			documentId,
+			firstWords,
+			sectionsToRead,
+		]),
+		[[PUBLISHED.id, "Synthetic Notice of Lease Sale", ["title", "abstract"]]],
+	);
+	assert.match(research.wordsMeaning, /firstWords is only the start.*read_research_evidence/);
+	assert.deepEqual((await researchFixture().service.coverage(ref, who)).research.otherDocuments, []);
+});
+
+test("only the first words of a long section are shown, and they end with a whole word", async () => {
+	const f = researchFixture();
+	f.corpus.documents[0].sections[0].text = "word ".repeat(60).trim();
+	f.texts.set("corpus", JSON.stringify(f.corpus));
+	f.bind();
+	const [{ sections }] = (await f.service.inspect(ref, who)).documents;
+	assert.match(sections[0].firstWords, /^(word ?){15,}…$/);
+	assert.ok(sections[0].firstWords.length <= 100);
+});
+
+test("a gap says in words what is open, so that nobody takes a supplied document for a missing one", async () => {
+	const f = researchFixture();
+	f.addPublication();
+	f.plan.optionalDocumentIds.push("doc.absent");
+	f.texts.set("plan", JSON.stringify(f.plan));
+	f.bind();
+	const { research } = await f.service.coverage(ref, who);
+	assert.deepEqual(
+		research.coverageGaps.map(({ code, documentId, supplied, meaning }) => [code, documentId, supplied, meaning]),
+		[
+			["optional_source_unavailable", "doc.absent", false, "This document was not supplied. No question needs it."],
+			["data_date_unknown", PUBLISHED.id, true, "The document is here. Only the date of its data is not stated."],
+		],
+	);
+});
+
+test("the state of the coverage says in words whether a required document is missing", async () => {
+	const f = researchFixture();
+	f.addPublication();
+	const partial = (await f.service.coverage(ref, who)).research;
+	assert.equal(partial.status, "partial");
+	assert.match(partial.statusMeaning, /^Every document that a question needs is here\./);
+	const complete = (await researchFixture().service.coverage(ref, who)).research;
+	assert.equal(complete.status, "ready-for-review");
+	assert.match(complete.statusMeaning, /nothing about whether they are right/);
+	const g = researchFixture();
+	g.corpus.documents.pop();
+	g.plan.knownDisagreements = [];
+	g.texts.set("corpus", JSON.stringify(g.corpus)).set("plan", JSON.stringify(g.plan));
+	g.bind();
+	const blocked = (await g.service.coverage(ref, who)).research;
+	assert.equal(blocked.status, "blocked");
+	assert.match(blocked.statusMeaning, /missing, too old or wrongly dated/);
+});
+
+test("a quote whose line break was written as a space is kept as the source has it", async () => {
+	const f = researchFixture();
+	const words = written(f.proposal);
+	const section = f.corpus.documents[0].sections[0].text;
+	words.findings[0].quote = section.replace(/\s+/g, " ");
+	const { research } = await f.service.compose(ref, words, "r1", who);
+	assert.equal(research.findings[0].statement, section);
+	assert.equal(research.findings[0].citation.quote, section);
+	words.findings[0].quote = `"${section}"`;
+	await assert.rejects(f.service.compose(ref, words, "r1", who), { code: "quote_unavailable" });
 });

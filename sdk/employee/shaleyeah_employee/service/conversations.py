@@ -20,7 +20,7 @@ from typing import Any, Protocol
 from shaleyeah_evaluations import EvaluationError
 from shaleyeah_evaluations.production import validate_record
 
-from ..answer_guard import shown
+from ..answer_guard import PAUSED, shown
 from ..audit import open_log
 from ..context import ContextCatalog, ContextError
 from ..native import EmployeeRuntime
@@ -344,7 +344,7 @@ class EmployeeService:
         """A turn as the caller may see it now. The answer is read back from the context
         catalog, so it is gone when the right to its evidence is gone."""
         view = {name: turn[name] for name in ("turnId", "status", "code", "startedAt", "endedAt")}
-        view.update(taskId=turn["taskId"], reply=None, answerCheck=None)
+        view.update(taskId=turn["taskId"], reply=PAUSED if turn["status"] == "review-required" else None, answerCheck=None)
         if turn["turnRef"]:
             try:
                 catalog = await self.host.catalog(turn["taskId"])

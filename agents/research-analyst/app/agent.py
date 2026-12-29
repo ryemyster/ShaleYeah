@@ -1,5 +1,7 @@
 """Native Research Analyst employee; Research owns the quotes, the coverage and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -76,6 +78,7 @@ RESEARCH_ANALYST = EmployeeRole(
         "Never use an attached tool's result as a document of this task or as a quote, to close a gap "
         "in the coverage, or in place of Research's packet."
     ),
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = RESEARCH_ANALYST.configured_agent()
