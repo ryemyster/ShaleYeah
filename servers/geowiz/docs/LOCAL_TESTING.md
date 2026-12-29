@@ -32,7 +32,7 @@ and concurrent users.
 The installed Geologist client passes protected connection controls. Run
 [employee Python checks](../../../agents/geologist/docs/LOCAL_TESTING.md)
 independently. Real models and professional quality are open in the
-[trial](https://github.com/ryemyster/ShaleYeah/issues/853). The initial LAS input/review checks are documented [here](LAS_REVIEW.md).
+[trial](https://github.com/ryemyster/ShaleYeah/issues/853). The initial LAS input and review checks have [their own page](LAS_REVIEW.md).
 Run `pnpm test:review` after building Geowiz to exercise the real generic MCP
 client, enrolled human CLI and protected save/restart controls at 90% coverage.
 Agent confirmation alone does not authorize persistence.

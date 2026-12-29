@@ -83,6 +83,11 @@ This project expects TDD and security coverage to travel together.
 - Add explicit audit, redaction, and approval behavior for sensitive flows.
 - Prefer small changes that can be verified independently.
 
+## Accessibility
+
+Follow the [rules for contributors](ACCESSIBILITY.md#for-contributors) in documents, commands and pages. In short: a text for
+each image and diagram, links that say where they lead, headings in order, and nothing that only color or a mouse can do.
+
 ## Pre-commit gate
 
 Run the checks that match the touched package boundary before every commit and
