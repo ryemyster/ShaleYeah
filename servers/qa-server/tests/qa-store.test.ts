@@ -20,9 +20,12 @@ test("result snapshots are immutable, scoped and durable across restart with rep
 		assert.throws(() => store!.get({ ...scope, customerId: "other" }, ref), /access_denied/);
 		const revised = store.put(scope, { ...payload, sourceRevision: "r2" }, "2026-10-13T01:00:00Z");
 		assert.notEqual(revised.id, ref.id);
+		assert.deepEqual(store.newest(scope), revised);
+		assert.equal(store.newest({ ...scope, taskId: "other" }), undefined);
 		assert.deepEqual(store.get(scope, ref), payload);
 		store.close();
 		store = new QAResultStore(path.join(directory, "state"), { clock: () => new Date("2026-10-13T02:00:00Z") });
+		assert.equal(store.newest(scope), undefined);
 		assert.throws(() => store!.get(scope, ref), /expired/);
 	} finally {
 		store?.close();

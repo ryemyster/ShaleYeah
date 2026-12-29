@@ -67,7 +67,6 @@ jobs:
         pnpm turbo lint
         pnpm turbo build
         node scripts/ci-workspace-tests.mjs
-        pnpm --dir servers/qa-server test
 
     - name: Create release package
       run: |

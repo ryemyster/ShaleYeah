@@ -42,6 +42,13 @@ test("a row that an agency published twice counts once, and only if every column
 	assert.equal(table([twice]).split("\n").length, 6);
 });
 
+test("a role that checks data keeps a row whose amount is withheld, exactly as it was published", () => {
+	const files = { format: "csv", read: (bytes: Uint8Array) => readTextTable(bytes), keepUnreported: true };
+	const collected = collectTable(tableSelectionSchema.parse(selection), files);
+	collected.read(Buffer.from(SALES.replace("75000.50", "W")), "2026-10-10T00:00:00Z");
+	assert.match(collected.finish(), /^2023,1000,W,/m);
+});
+
 for (const [name, texts, code, change] of [
 	["a withheld amount", [SALES.replace("75000.50", "W")], "value_not_reported"],
 	["an empty amount", [SALES.replace("75000.50", "")], "value_not_reported"],

@@ -1,5 +1,8 @@
 # QA employee charter and evidence review
 
+**This is the research from before the employee was built.** What exists today is in the [README](../README.md) and in
+[how QA works](../../../servers/qa-server/docs/HOW_IT_WORKS.md).
+
 **Testius Validatus** helps a human quality-assurance (QA) or data professional
 find, explain and track defects in oil-and-gas inputs and work products. A defect
 is a specific failed rule or unresolved evidence problem, not a low model score.
@@ -253,14 +256,11 @@ allowlisted dimensions against authorized normalized or canonical-work bytes.
 Its observed packets retain rule/profile/source versions, hashes, located
 defects, row counts and actual denominators. Reports read immutable private
 results; no output path or waiver/acceptance/publication action is exposed.
-Source/task/profile rights are rechecked at the executing backend. Optional
-configured model triage remains unreviewed and cannot alter the checks.
+Source/task/profile rights are rechecked at the executing backend. The optional
+model note of the first version is gone (#956): the employee itself explains a result.
 
-The 22 configured synthetic cases provide initial research-assisted detection
-labels. They do not validate operator-specific rules, professional severity or
-human-effort savings. The employee's own context, review workflow and ADK
-integration follow in #542. Use the independent QA server for current observed
-checks while that employee integration is completed.
+The synthetic cases for each kind of rule are tests of the server. They do not validate operator-specific rules, professional severity or
+human-effort savings.
 
 | Owner | Required replacement/qualification |
 | --- | --- |

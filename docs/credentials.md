@@ -111,6 +111,9 @@ Point each process at a file:
 | Research Analyst | `RESEARCH_ANALYST_CREDENTIAL_CONFIG_FILE` |
 | Research's public data import | `RESEARCH_CREDENTIAL_CONFIG_FILE` |
 | Research Analyst's Research bearer token | `RESEARCH_MCP_ACCESS_TOKEN_REF` (a reference; replaces `RESEARCH_MCP_ACCESS_TOKEN_FILE`) |
+| Quality Assurance employee | `QUALITY_ASSURANCE_CREDENTIAL_CONFIG_FILE` |
+| QA's public data import | `QA_CREDENTIAL_CONFIG_FILE` |
+| Quality Assurance employee's QA bearer token | `QA_MCP_ACCESS_TOKEN_REF` (a reference; replaces `QA_MCP_ACCESS_TOKEN_FILE`) |
 
 Give each process its own file and audit path. Without these settings, the
 existing `file:` setup works as before. Setting both bearer variables, or a

@@ -1,59 +1,73 @@
-import { createHash } from "node:crypto";
-import { validateContract, type WorkProduct } from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+/** What is proposed about a result. The result itself is never edited, and a failure stays a failure. */
+import { exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { qaRefSchema } from "./qa-inputs.js";
-import type { QAService } from "./qa-service.js";
+import type { QARuleResult } from "./qa-rules.js";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[a-zA-Z0-9._:-]+$/);
-export const qaDispositionProposalSchema = z
+const { id } = exactRefSchema.shape;
+const action = z.enum(["request_repair", "defer", "accept_exception"]);
+const words = {
+	action,
+	reason: z.string().trim().min(1).max(2000),
+	repairOwner: id,
+};
+/** What the employee writes. Without a result it is the newest one, and without an end the latest that the policy allows. */
+export const dispositionDraftSchema = z
+	.object({ ...words, resultRef: exactRefSchema.optional(), expiresAt: z.iso.datetime({ offset: true }).optional() })
+	.strict();
+export const dispositionProposalSchema = z.object({ ...words, expiresAt: z.iso.datetime({ offset: true }) }).strict();
+type Proposal = z.infer<typeof dispositionProposalSchema>;
+
+/** The owner's own rules for dispositions. The employee reads them, and cannot change them. */
+export const dispositionPolicySchema = z
 	.object({
-		action: z.enum(["request_repair", "defer", "accept_exception"]),
-		reason: z.string().trim().min(1).max(2000),
-		repairOwner: id,
-		expiresAt: z.iso.datetime({ offset: true }),
+		version: z.literal("0.1.0"),
+		id,
+		revision: id,
+		allowedActions: z.array(action).min(1).max(3),
+		repairOwners: z.array(id).min(1).max(64),
+		maxTtlSeconds: z.number().int().positive().max(86_400),
+		allowCriticalExceptions: z.boolean(),
 	})
 	.strict();
-export type QAObservedReport = Awaited<ReturnType<QAService["report"]>>;
+type Policy = z.infer<typeof dispositionPolicySchema>;
 
-/** Derive a separate proposal. The recorded observed work/result is never edited or reclassified. */
-export function deriveQADisposition(report: QAObservedReport, input: unknown, revision = "r1", policy?: unknown) {
-	const proposal = qaDispositionProposalSchema.parse(input);
-	id.parse(revision);
-	const original = validateContract(report.work);
-	if (
-		original.kind !== "work-product" ||
-		report.schemaVersion !== "0.1.0" ||
-		report.kind !== "qa-observed-report" ||
-		report.review !== "unreviewed" ||
-		!["PASS", "FAIL", "UNTESTED", "ERROR", "NOT_APPLICABLE"].includes(report.summary.status)
-	)
-		throw new Error("invalid_observed_report");
-	qaRefSchema.parse(report.resultRef);
-	// Serialization rejects unsupported values; fresh backend comparison binds all observations.
-	const observedReport = JSON.parse(reviewJson(report)) as QAObservedReport;
-	const disposition = {
-		version: "0.1.0" as const,
-		proposal,
-		...(policy === undefined ? {} : { policy }),
-		observedReport,
-		approvalAllowed: false as const,
-		professionalCertification: false as const,
-		sourceCorrection: false as const,
-	};
-	const digest = createHash("sha256").update(reviewJson(disposition)).digest("hex");
-	const work: WorkProduct = {
-		...structuredClone(original),
-		artifact: { id: `product.qa-disposition.${digest.slice(0, 40)}`, revision, uri: `urn:qa:disposition:${digest}` },
-		status: "ready_for_review",
-		blockers: [],
-		uncertainty: `Proposed ${proposal.action}; original observed QA status ${report.summary.status} remains unchanged. Exact owner review required. No repaired data, certification or release approval.`,
-		review: { status: "unreviewed", decisionRefs: [] },
-	};
-	validateContract(work);
-	return { work, disposition };
+type Result = Pick<QARuleResult, "status" | "severity" | "rule">;
+/** The rules that nobody may accept an exception for. A rule that did not run has no result that one could accept. */
+function withoutException(results: readonly Result[], { allowCriticalExceptions }: Policy) {
+	const unresolved = results.filter(({ status }) => status === "UNTESTED" || status === "ERROR");
+	const critical = results.filter(({ status, severity }) => status === "FAIL" && severity === "critical");
+	return [...unresolved, ...(allowCriticalExceptions ? [] : critical)].map(({ rule }) => rule.id);
 }
+
+/** Refuse what the owner's policy does not allow, and say what it does. */
+export function checkDisposition(
+	{ action, repairOwner, expiresAt }: Proposal,
+	policy: Policy,
+	results: readonly Result[],
+	now: Date,
+	deny: (code: string, where?: string) => never,
+) {
+	const ends = Date.parse(expiresAt);
+	if (ends <= now.getTime()) deny("expired");
+	if (!policy.allowedActions.includes(action))
+		deny("disposition_denied", `the owner allows ${policy.allowedActions.join(", ")}`);
+	if (!policy.repairOwners.includes(repairOwner))
+		deny("disposition_denied", `a repair owner is one of ${policy.repairOwners.join(", ")}`);
+	if (ends > now.getTime() + policy.maxTtlSeconds * 1000)
+		deny("disposition_denied", `it may last ${policy.maxTtlSeconds} seconds at most`);
+	if (action !== "accept_exception") return;
+	if (!results.some(({ status }) => status === "FAIL")) deny("exception_denied", "no rule failed");
+	const forbidden = withoutException(results, policy);
+	if (forbidden.length) deny("exception_denied", `not for ${forbidden.join(", ")}`);
+}
+
+/** The separate record of what is proposed, beside the result as it was observed. */
+export const disposition = <Report>(proposal: Proposal, policy: Policy, observedReport: Report) => ({
+	version: "0.1.0" as const,
+	proposal,
+	policy,
+	observedReport,
+	approvalAllowed: false as const,
+	professionalCertification: false as const,
+	sourceCorrection: false as const,
+});

@@ -1,32 +1,38 @@
 {
-	"name": "@shaleyeah/server-qa",
+	"name": "@shaleyeah/server-qa-server",
 	"version": "0.1.0",
-	"description": "QA MCP server — quality assurance and test tooling",
+	"description": "Quality checks with approved rules, and exact private human-reviewed dispositions",
 	"private": true,
 	"type": "module",
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "node scripts/build.mjs",
+		"build": "tsc",
 		"start": "node dist/index.js",
-		"test": "node --import tsx --test tests/*.test.ts",
+		"test": "node --import tsx --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-lines=90 tests/*.test.ts",
 		"lint": "biome check .",
-		"type-check": "tsc --noEmit",
-		"dev": "tsx src/index.ts",
-		"test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-lines=90 --test-coverage-include=src/**/*.ts tests/*.test.ts",
-		"test:extraction": "node --test tests/extraction/*.test.mjs",
-		"qualify": "node scripts/qualify.mjs"
+		"type-check": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@shaleyeah/connectors": "workspace:*",
 		"@shaleyeah/contracts": "workspace:*",
 		"@shaleyeah/sdk": "workspace:*",
+		"csv-parse": "7.0.3",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
+		"@modelcontextprotocol/client": "2.6.0",
 		"@types/node": "^26.6.12",
 		"tsx": "^4.23.16",
-		"typescript": "^7.1.2",
-		"@modelcontextprotocol/client": "2.6.0"
+		"typescript": "^7.1.2"
+	},
+	"license": "Apache-2.0",
+	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
 	},
 	"engines": {
 		"node": ">=26"
@@ -34,7 +40,7 @@
 	"files": [
 		"dist",
 		"examples",
-		"LICENSE",
-		"scripts/qualify.mjs"
+		"docs",
+		"LICENSE"
 	]
 }

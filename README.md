@@ -70,11 +70,10 @@ adds its own durable context, configurable actual-output scorecard and exact
 human scenario review before private storage. It cannot commit capital.
 The [Reporter employee](agents/reporter-agent/README.md) prepares source-linked
 private reports with an exact human publication gate and configurable scorecard.
-The [QA server](servers/qa-server/README.md) runs configurable observed data
-checks and reports their recorded results, with optional unreviewed model notes.
-The [QA employee](agents/quality-assurance/README.md) preserves those observations,
-uses its own scoped context and configurable scorecard, and prepares exact private
-dispositions for an authenticated human owner. An exception retains the original failure.
+The [Quality Assurance employee](agents/quality-assurance/README.md) runs the approved rules on the permitted data,
+and says which rule failed, on which row and with which value, and what could not be checked. A pass is no proof that
+the data is right. A command fetches the wells that BSEE publishes, to compare an own list with. It proposes a repair, a
+delay or an exception. The data owner, or a policy that the owner wrote, decides, and a failed rule stays failed.
 
 ## Start Here
 
@@ -102,10 +101,10 @@ dispositions for an authenticated human owner. An exception retains the original
 All fourteen employees have a workflow with configured evaluations, persistent context,
 protected review and independent package checks.
 
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst go further. They run as a service that
+The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee go further. They run as a service that
 you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
-skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-two get this [one at a time](docs/mvp-release-plan.md).
+skills, memory, scorecards, lessons from corrections and optional approval policies. The Reporter
+gets them [next](docs/mvp-release-plan.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.

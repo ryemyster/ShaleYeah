@@ -1,0 +1,15 @@
+{
+	"version": "0.1.0",
+	"id": "policy.dispositions",
+	"revision": "r1",
+	"allowedActions": [
+		"request_repair",
+		"defer",
+		"accept_exception"
+	],
+	"repairOwners": [
+		"data-owner"
+	],
+	"maxTtlSeconds": 86400,
+	"allowCriticalExceptions": false
+}

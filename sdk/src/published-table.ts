@@ -60,6 +60,8 @@ interface TableFiles {
 	read: (bytes: Uint8Array, table?: string) => { header: string[]; rows: Row[] };
 	/** Some agencies publish a row several times. Without this, each copy would count. */
 	dropRepeatedRows?: boolean;
+	/** For a role that checks data: a row stays also if an amount is blank or a mark, exactly as it was published. */
+	keepUnreported?: boolean;
 }
 
 /** Collects one table from any number of published files that have the same columns. */
@@ -82,7 +84,7 @@ export function collectTable(
 		}
 		if (!Object.entries(wanted).every(([name, values]) => values.includes(row[name]))) return;
 		// A blank or a mark such as "W" (withheld) is not zero.
-		if (!amounts.every((name) => DECIMAL.test(row[name]))) stopImport("value_not_reported");
+		if (!files.keepUnreported && !amounts.every((name) => DECIMAL.test(row[name]))) stopImport("value_not_reported");
 		if (kept.push(columns.map((name) => row[name])) > MAX_ROWS) stopImport("too_many_rows");
 	}
 

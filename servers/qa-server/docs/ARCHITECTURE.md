@@ -1,50 +1,20 @@
-# Architecture
+# QA backend architecture
 
-The operating mode is **shared contract/process only**: deterministic QA tools
-with an optional model note. There is no employee reasoning loop or coordinator
-inside the server. It is independently buildable and extractable with declared
-SDK and business-contract archives.
+QA is the deterministic checking and review backend for a **Stand-alone Agent with Progressive Disclosure (Skills)**. It runs without the Python employee, with any MCP client. The shared SDK handles the protocol, identity, audit and execution boundary.
 
-`server.ts` defines the MCP interface and bounds each request's time.
-`QAService` checks the current authenticated principal, task, profile approval
-and source rights. `QAInputs` resolves references through a host-owned authority,
-checks exact scope/revision/URI/hash and scans source content. `decodeQAData`
-validates supported records and maps defect locations to original source fields.
-`evaluateQARules` executes the eight allowlisted rule types. `QAResultStore`
-keeps private immutable SQLite artifacts; reports read those artifacts rather
-than constructing a replacement assessment.
+| File in `src` | What it holds |
+| --- | --- |
+| `qa-data.ts` | Turns a table, a list of rows or a work product into rows that rules can check, and knows the place of each value in the file |
+| `qa-rules.ts` | The eight kinds of rules, what each one finds, and the counts |
+| `qa-service.ts` | Runs the rules, keeps the result and drafts a disposition. Reading a task's sources comes from `TaskSourceService` of the SDK |
+| `qa-store.ts` | The kept results: private, for one task, and never changed |
+| `qa-disposition.ts` | What may be proposed about a result, by the owner's policy |
+| `configuration.ts` | What is particular to this role: the references to its rules and its policy, how long a result is kept, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
+| `employee-tools.ts` | 9 bounded tools. Without configuration none is offered |
+| `review-workflow.ts` | The names of the review and what always needs a person. `DraftedReviewWorkflow` of the SDK drafts the disposition again and refuses any other |
+| `import-public-data.ts` | The command that fetches [published wells](PUBLIC_DATA.md) |
+| `server.ts`, `index.ts` | The server, and the entry that starts it |
 
-The pure evaluator grants no access. Its callers must verify source authority;
-the public tools use `QAService`, which performs that verification. The service
-rechecks task/profile/source bindings after awaited scanning/audit/model work.
-Changes block stale reuse. A profile grant includes the SHA-256 of its parsed
-JSON, so changing rules under an old approval is denied after restart too.
+The [shared connector runtime](../../../connectors/README.md) is the only way to read a source. Rights, bytes and age are checked again before a result leaves, and before a disposition is recorded. A file that is missing, changed or broken is part of the result: its rules are UNTESTED or ERROR. A missing right stops the work.
 
-Work products use the existing closed 0.1.0 business envelope. Detailed domain
-results are separate private artifacts. Findings are measured only when an
-observed pass/fail has evidence; unresolved checks retain unknown basis and
-explicit reasons. Observed-result review is always `unreviewed`. The data/producing owner owns
-source repair, consequential waiver, final acceptance and publication outside
-this tool surface. Model notes cannot execute those actions.
-
-Storage uses a private owner directory and file, hashes its bodies, scopes refs
-by customer/asset/task/employee, and preserves previous artifacts until expiry.
-Original source-grant expiry caps result retention; extending a grant does not
-extend an existing artifact. Expired records are removed on subsequent store
-access. A stopped process cannot provide scheduled deletion; operators manage
-backups and offline cleanup. The file/directory identity is checked on access.
-
-MCP requests use the shared identity, scope, correlation, error and event
-adapters. Host audit export is required. Logs contain metadata and hashes rather
-than source rows or model prose. Private operator exports attest upstream rights;
-a hosted deployment must inject its authenticated live authorities and verifier.
-The operating system user who controls a local export controls its attestation.
-
-`QADispositionWorkflow` adapts the installed exact human-review state machine
-to a separate disposition work product. It re-reads the immutable QA report
-and current disposition policy before preparation, decision and execution.
-Changing a result, source/profile/task revision or policy invalidates the packet;
-expired exceptions and exceptions over UNTESTED/ERROR are denied. A separately
-enrolled human decision and packet-bound installed qualification are required.
-An accepted exception retains the original FAIL and counts. Cancellation reaches
-source reads and prevents a late packet transaction after timeout.
+The enrolled data owner, or a [policy](AUTONOMY.md) that the owner wrote, must approve the exact currently qualified disposition. Model tools cannot approve work. Nothing here shows that data is right. A private record keeps the decision about a defect: it corrects no data, lowers no rule, and is no certificate and no release.

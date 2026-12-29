@@ -1,100 +1,102 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { decodeQAData } from "../src/tools/qa-data.js";
-import { evaluateQARules } from "../src/tools/qa-rules.js";
+import type { BoundSource } from "@shaleyeah/sdk";
+import { decodeQAData, type SourceMapping } from "../src/qa-data.js";
+import { PUBLISHED, scope, WELLS } from "./fixtures/qa.js";
 
 const original = JSON.parse(readFileSync(new URL("fixtures/work.json", import.meta.url), "utf8"));
-const recipient = { ...original.scope, taskId: "task.qa", employeeId: "employee.qa" };
-const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+const recipient = { customerId: original.scope.customerId, assetId: original.scope.assetId };
+const json = (value: unknown) =>
+	({ source: { format: "json", units: [] }, text: JSON.stringify(value) }) as unknown as BoundSource;
+const table = (text: string, units = WELLS.units) =>
+	({ source: { format: "csv", units }, text }) as unknown as BoundSource;
+const wells = WELLS.mapping as SourceMapping;
 
-test("canonical work projection preserves literal zero, unknowns, assumptions and original finding locations", () => {
+test("a work product becomes one row: a real zero, an unknown and an assumption stay what they are", () => {
 	const work = structuredClone(original);
 	work.findings[0].value = 0;
-	const decoded = decodeQAData(bytes(work), recipient);
-	assert.equal(decoded.rows[0].fields[work.findings[0].id].value, 0);
-	assert.equal(decoded.rows[0].fields[work.findings[2].id].value, null);
-	assert.equal(decoded.rows[0].fields[work.findings[1].id].basis, "assumed");
-	assert.deepEqual(decoded.rows[0].fields[work.findings[1].id].assumptionIds, work.findings[1].assumptionIds);
-	assert.equal(decoded.rows[0].fields[work.findings[0].id].location, "/findings/0/value");
-	assert.equal(decoded.rows[0].wellId, undefined);
-	assert.equal(decoded.rows[0].period, undefined);
-	assert.equal(decoded.rows[0].assetId, work.scope.assetId);
+	const { rows, locate } = decodeQAData(json(work), recipient);
+	const [{ fields, ...only }] = rows;
+	const [first, second, third] = work.findings;
+	assert.equal(fields[first.id].value, 0);
+	assert.equal(fields[third.id].value, null);
+	assert.equal(fields[second.id].basis, "assumed");
+	assert.deepEqual(fields[second.id].assumptionIds, second.assumptionIds);
+	assert.deepEqual([only.assetId, only.wellId, only.period], [work.scope.assetId, undefined, undefined]);
+	assert.equal(locate(0, `/fields/${first.id}/unit`), "/findings/0/unit");
+	assert.equal(locate(0, "/fields/finding.absent/value"), "/findings");
+	assert.equal(locate(0, "/wellId"), "/findings", "a well that no finding states has no place");
+	assert.equal(locate(0, ""), "/findings");
 });
 
-test("well and period join keys come only from configured measured findings, never display names or ingestion time", () => {
+test("the well and the period come only from the measured findings that the rules name", () => {
 	const work = structuredClone(original);
-	for (const [id, value] of [
-		["finding.well", "wellbore.1"],
-		["finding.period", "2026-10"],
-	])
-		work.findings.push({
-			id,
-			value,
-			basis: "measured",
-			unit: "not_applicable",
-			evidenceIds: [work.evidence[0].id],
-			assumptionIds: [],
-		});
-	const decoded = decodeQAData(bytes(work), recipient, {
-		wellIdFinding: "finding.well",
-		periodFinding: "finding.period",
-	});
-	assert.equal(decoded.rows[0].wellId, "wellbore.1");
-	assert.equal(decoded.rows[0].period, "2026-10");
-	assert.equal(decoded.rows[0].asOf, work.evidence[0].asOf);
+	const stated = { basis: "measured", unit: "not_applicable", evidenceIds: [work.evidence[0].id], assumptionIds: [] };
+	work.findings.push({ id: "finding.well", value: "wellbore.1", ...stated });
+	work.findings.push({ id: "finding.period", value: "2026-10", ...stated });
+	const mapping = { sourceId: "any", wellIdFinding: "finding.well", periodFinding: "finding.period" };
+	const { rows, locate } = decodeQAData(json(work), recipient, mapping);
+	assert.deepEqual([rows[0].wellId, rows[0].period, rows[0].asOf], ["wellbore.1", "2026-10", work.evidence[0].asOf]);
+	assert.equal(locate(0, "/wellId"), `/findings/${work.findings.length - 2}/value`);
+	assert.equal(locate(0, "/asOf"), "/evidence/0/asOf");
+	assert.equal(locate(0, "/assetId"), "/scope/assetId");
 });
 
-test("unsupported formats, invalid canonical records, cross-customer data and executable projection config are rejected", () => {
-	assert.throws(() => decodeQAData(new TextEncoder().encode("~Version\nVERS. 2.0"), recipient));
-	assert.throws(() => decodeQAData(bytes({ ...original, contractVersion: "99.0.0" }), recipient));
-	assert.throws(() =>
-		decodeQAData(bytes({ ...original, scope: { ...original.scope, customerId: "other" } }), recipient),
-	);
-	assert.throws(() => decodeQAData(bytes(original), recipient, { script: "approve()" }));
-});
-
-test("work-product defect points to the original finding rather than a nonexistent normalized row", () => {
-	const work = structuredClone(original),
-		sourceBytes = bytes(work);
-	const result = evaluateQARules({
-		scope: recipient,
-		evaluatedAt: "2026-10-13T00:00:00Z",
-		profile: {
-			schemaVersion: "0.1.0",
-			id: "profile.qa",
-			revision: "r1",
-			rules: [
-				{
-					id: "rule.units",
-					revision: "r1",
-					type: "units",
-					sourceId: "source.work",
-					severity: "major",
-					repairOwner: "producing-owner",
-					applicable: true,
-					field: work.findings[0].id,
-					expectedUnit: "wrong-unit",
-				},
-			],
+test("a table is read by the columns that the rules name: numbers, units, and an empty cell as unknown", () => {
+	const { rows, locate } = decodeQAData(table(WELLS.text), scope, wells);
+	assert.deepEqual(rows, [
+		{
+			id: "record.1",
+			assetId: "well-1",
+			wellId: "608111111111",
+			period: "current",
+			asOf: "2026-12-28",
+			fields: { totalDepth: { value: 24010, unit: "ft", basis: "measured" } },
 		},
-		snapshots: [
-			{
-				scope: recipient,
-				bytes: sourceBytes,
-				evidence: {
-					id: "source.work",
-					revision: "r1",
-					uri: "urn:fixture:work",
-					hash: { algorithm: "sha256", value: createHash("sha256").update(sourceBytes).digest("hex") },
-					asOf: "2026-10-13T00:00:00Z",
-					accessClassification: "restricted",
-					usagePolicy: { id: "policy.fixture", version: "r1" },
-				},
-			},
-		],
-	});
-	assert.equal(result.results[0].status, "FAIL");
-	assert.equal(result.results[0].defects[0].location, "/findings/0/unit");
+		{
+			id: "record.2",
+			assetId: "well-1",
+			wellId: "608122222222",
+			period: "current",
+			asOf: "2026-12-28",
+			fields: { totalDepth: { value: null, unit: "ft", basis: "unknown" } },
+		},
+	]);
+	assert.equal(locate(1, "/fields/totalDepth/value"), "/records/2/TD_FT");
+	assert.equal(locate(1, "/wellId"), "/records/2/API");
+	assert.equal(locate(1, "/period"), "/records/2", "a constant stands in no column");
+	assert.equal(locate(1, ""), "/records/2");
 });
+
+test("text in a column with a unit is unknown, and stays visible", () => {
+	const [first] = decodeQAData(table("API,TD_FT,AS_OF\n1,*****,2026-12-28\n"), scope, wells).rows;
+	assert.deepEqual(first.fields.totalDepth, { value: "*****", unit: "ft", basis: "unknown" });
+});
+
+test("a cell that is no number stays text, and a column without a declared unit has none", () => {
+	const [first] = decodeQAData(table("API,TD_FT,AS_OF\n1,about 5,\n", []), scope, wells).rows;
+	assert.deepEqual(first.fields.totalDepth, { value: "about 5", unit: undefined, basis: "measured" });
+	assert.equal(Object.hasOwn(first, "asOf"), false, "an empty date is no date");
+	const [published] = decodeQAData(
+		table(PUBLISHED.text, PUBLISHED.units),
+		scope,
+		PUBLISHED.mapping as SourceMapping,
+	).rows;
+	assert.equal(published.fields.totalDepth.value, 24100);
+});
+
+for (const [name, source, mapping] of [
+	["a table without a description of its columns", table(WELLS.text), undefined],
+	["a table whose description names findings", table(WELLS.text), { sourceId: "evidence.wells" }],
+	["a table without a column that the rules name", table("API,AS_OF\n1,2026-12-28\n"), wells],
+	["a table with too many rows", table(`API,TD_FT,AS_OF\n${"1,2,3\n".repeat(10_001)}`), wells],
+	["a JSON file that the rules describe as a table", json(original), wells],
+	["a record of another contract version", json({ ...original, contractVersion: "99.0.0" }), undefined],
+	["another customer's record", json({ ...original, scope: { ...original.scope, customerId: "other" } }), undefined],
+	["a record that is no work product", json({ kind: "something-else" }), undefined],
+	["text that is no JSON", { ...json(null), text: "~Version\nVERS. 2.0" }, undefined],
+] as [string, BoundSource, SourceMapping | undefined][])
+	test(`${name} is refused`, () => {
+		assert.throws(() => decodeQAData(source, recipient, mapping));
+	});

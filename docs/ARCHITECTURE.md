@@ -73,12 +73,12 @@ Its source interface reads reviewed business artifacts, preserves literal values
 and requires exact qualified human review before private release. It does not
 certify disclosures or send reports externally. See the [Reporter package](../agents/reporter-agent/README.md).
 
-The [QA employee](../agents/quality-assurance/README.md) reads immutable observed
-results, keeps its own source-linked context, and proposes exact private dispositions.
-Its backend rechecks current input/profile/policy authority and an installed
-packet-bound qualification before authenticated owner approval can execute.
-An accepted exception retains the failed result and cannot repair data or certify
-a release. Native confirmation alone grants no authority.
+The [Quality Assurance employee](../agents/quality-assurance/README.md) lets its backend run the approved
+rules on the exact permitted files, and explains what they found. A file that is missing, changed or broken is part of
+the result, and what cannot be checked is never a pass. A result is kept as it was observed. The employee proposes a
+repair, a delay or an exception within the owner's policy. Installed qualification and the approval of an enrolled data
+owner, or of a policy that the owner wrote, bind private recording to exactly this proposal. This corrects no data,
+certifies nothing and releases nothing. See [how it is built](../agents/quality-assurance/.agents-cli-spec.md).
 
 The [Economist](../agents/economist/README.md) preserves exact financial source,
 assumption and scenario revisions in its own scoped context. Econobot owns the
@@ -150,7 +150,7 @@ capital authority. Independent package/container results retain their own receip
 | --- | --- | --- |
 | `contracts/` | Canonical JSON Schema 0.1.0, generated TypeScript types and Python/TypeScript validators for employee records | Extractable business contracts independent of agent, tool, model and storage adapters |
 | `connectors/` | Installed read-only transport (file, HTTPS, S3, SFTP), sign-in and format plug-ins, with readers for [maps, tables, logs and seismic](../connectors/README.md#geological-formats), scoped current grants, verified source artifacts and private parser snapshots; read by the servers of started milestones. The others still check their own files, and move here in their own milestones | Extractable source runtime independent of agent, model, warehouse and orchestration |
-| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The service [checks each answer](../sdk/employee/docs/SERVICE.md#check-each-answer) against the tool results before a person reads it, with the rules of `evaluations`. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
+| `sdk/employee/` | Scoped context, model adapters, credentials, events, native ADK runtime and protected review client. The service [checks each answer](../sdk/employee/docs/SERVICE.md#check-each-answer) against the tool results before a person reads it, with the rules of `evaluations`. The [service host](../sdk/employee/docs/SERVICE.md), [attached tools](../sdk/employee/docs/TOOLS.md), [skills](../sdk/employee/docs/SKILLS.md), [memory](../sdk/employee/docs/MEMORY.md) and [learning](../sdk/employee/docs/LEARNING.md) are used by the Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee | Extractable employee runtime with an optional ADK adapter and no employee imports; a role supplies its agent, skills, model settings and tool connection |
 | `agents/<role>/` | Specialist tools/reasoning and ADK/Python assets | Independent employee with versioned job/task/product/context/review/eval contracts |
 | `servers/<name>/` | 14 TypeScript MCP servers with domain handlers and data hooks | Independent permitted-client interface, its own adapters and access enforcement |
 | `sdk/` | TypeScript contracts, models/parsers, MCP, source, review and event helpers, and the model runtime of a server | Small contract artifacts/bindings separated from installed utilities/adapters |
@@ -209,16 +209,16 @@ scope/source/review checks, source metadata revisions separate from byte identit
 transitive invalidation, original-expiry restore, deletion markers, native history
 purge and sealed full-input byte/token gates. Reviewed findings can outlive a task in a separate
 [employee memory](../sdk/employee/docs/MEMORY.md) (#823) that only a reviewer can change. The
-same twelve employees use it. Warehouses, vectors and
+same thirteen employees use it. Warehouses, vectors and
 hosted memory are optional adapters selected through measured qualification.
 
 [Production scorecards](../evaluations/docs/scorecards.md) (#834) follow approval, rework, review time and later
 faults per employee, model and skill version, from content-free local records. Too little evidence
-is never a pass. The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst supply them.
+is never a pass. The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee supply them.
 
 A reviewer's corrections can become [lessons](../sdk/employee/docs/LEARNING.md) (#826), which a person
 approves before the employee sees them. An owner can let a [policy](../servers/geowiz/docs/AUTONOMY.md)
-approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [title packets](../servers/title/docs/AUTONOMY.md) (#892) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902) and [market packets](../servers/market/docs/AUTONOMY.md) (#912) and [drilling packets](../servers/drilling/docs/AUTONOMY.md) (#922) and [development packets](../servers/development/docs/AUTONOMY.md) (#932) and [infrastructure packets](../servers/infrastructure/docs/AUTONOMY.md) (#942) and [investment packets](../servers/decision/docs/AUTONOMY.md) (#982) and [research packets](../servers/research/docs/AUTONOMY.md) (#952). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
+approve routine private findings (#831) and [forecasts](../servers/curve-smith/docs/AUTONOMY.md) (#862) and [scenarios](../servers/econobot/docs/AUTONOMY.md) (#872) and [risk appraisals](../servers/risk-analysis/docs/AUTONOMY.md) (#882) and [title packets](../servers/title/docs/AUTONOMY.md) (#892) and [legal memos](../servers/legal/docs/AUTONOMY.md) (#902) and [market packets](../servers/market/docs/AUTONOMY.md) (#912) and [drilling packets](../servers/drilling/docs/AUTONOMY.md) (#922) and [development packets](../servers/development/docs/AUTONOMY.md) (#932) and [infrastructure packets](../servers/infrastructure/docs/AUTONOMY.md) (#942) and [investment packets](../servers/decision/docs/AUTONOMY.md) (#982) and [research packets](../servers/research/docs/AUTONOMY.md) (#952) and [dispositions](../servers/qa-server/docs/AUTONOMY.md) (#962). [ADR 0005](../contracts/docs/0005-owner-autonomy.md) lists the
 decisions that no policy can take over.
 
 Existing shape tests/eval assets are foundational. Configurable job scorecards are implemented in the independent
@@ -268,7 +268,7 @@ dependencies are outside the target architecture.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure

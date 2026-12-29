@@ -28,10 +28,10 @@ function fixture() {
 for (const row of EMPLOYEE_UNITS) {
   const { unit, serverDir, agentDir, ownerScript, ownsFullSuite, shared } = row;
   test(`${unit} has one job that runs all its tests, and its end-to-end steps only when asked`, () => {
-    const [job, inputs] = unit === 'qa' ? [`\n${jobOf(main, row)}`, 'needs.impact.outputs'] : [`\n${jobOf(reference, row)}`, 'inputs'];
+    const job = `\n${jobOf(reference, row)}`;
     // An agent of the shared jobs has a second one for its end-to-end run.
     const last = shared ? `\n${jobOf(reference, { ...row, job: 'agent-end-to-end' })}` : job;
-    assert.ok(job.includes(shared ? "\n    if: inputs.agents != '[]'\n" : `\n    if: contains(${inputs}.checks, ',${unit},')\n`), 'the job waits for its own role');
+    assert.ok(job.includes(shared ? "\n    if: inputs.agents != '[]'\n" : `\n    if: contains(inputs.checks, ',${unit},')\n`), 'the job waits for its own role');
     if (shared) assert.ok(last.includes("\n    if: inputs.end-to-end != '[]'\n"));
     // Only the list of selected agents decides what a placeholder means.
     for (const text of [job, last]) assert.doesNotMatch(text, /\$\{\{ matrix\./);
@@ -47,7 +47,7 @@ for (const row of EMPLOYEE_UNITS) {
     if (shared) assert.deepEqual([shared.containers, containers.length], [hasImage, 1], 'the list says whether there is an image to test');
     else assert.equal(containers.length > 0, hasImage);
     if (shared) assert.deepEqual(endToEnd.map((step) => /\n\s+if: (.+)/.exec(step)?.[1]), [undefined, 'matrix.containers']);
-    else for (const step of endToEnd) assert.ok(step.includes(`contains(${inputs}.e2e, ',${unit},')`), step.slice(0, 90));
+    else for (const step of endToEnd) assert.ok(step.includes(`contains(inputs.e2e, ',${unit},')`), step.slice(0, 90));
   });
 }
 
@@ -74,7 +74,7 @@ test('every caller names the roles, and a release names all of them', (t) => {
   const values = Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
   assert.equal(values.checks, `,${UNIT_NAMES.join(',')},`);
   assert.equal(values.e2e, values.checks);
-  assert.equal(JSON.parse(values.agents).length, 11);
+  assert.equal(JSON.parse(values.agents).length, 12);
   assert.equal(values['end-to-end'], values.agents);
 });
 
@@ -82,7 +82,7 @@ test('a shared job starts once for each selected agent, and one failure stops no
   const { agent, 'agent-end-to-end': endToEnd } = jobs(reference);
   assert.match(agent, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.agents\) \}\}\n/);
   assert.match(endToEnd, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.end-to-end\) \}\}\n/);
-  assert.deepEqual(sharedJobs(['geologist', 'qa']), [], 'they have their own jobs');
+  assert.deepEqual(sharedJobs(['geologist', 'reporter']), [], 'they have their own jobs');
   assert.deepEqual(sharedJobs(['market', 'drilling']).map(({ unit }) => unit), ['market', 'drilling']);
   // Every value that the job uses is in every row.
   const used = new Set([...`${agent}${endToEnd}`.matchAll(/matrix\.(\w+)/g)].map(([, key]) => key));
@@ -237,9 +237,7 @@ test('one release starts once, and runs only the suites that no role job in it h
   assert.match(job, /\n    needs: reference-qualification\n/);
   assert.doesNotMatch(job, /turbo test/);
   assert.match(job, /\n\s+node scripts\/ci-workspace-tests\.mjs\n/, 'the shared packages and Geowiz');
-  const elsewhere = EMPLOYEE_UNITS.filter((unit) => !unit.workflow.endsWith('/reference-qualification.yml'));
-  assert.deepEqual(elsewhere.map(({ unit }) => unit), ['qa']);
-  for (const { serverDir } of elsewhere) assert.ok(job.includes(`pnpm --dir ${serverDir} test\n`), `no role job of a release runs ${serverDir}`);
+  assert.ok(EMPLOYEE_UNITS.every((unit) => unit.workflow.endsWith('/reference-qualification.yml')), 'every role has its job there');
 });
 
 test('CodeQL reads the source without installing packages', () => {

@@ -1,34 +1,60 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadQABinding } from "../src/configuration.js";
 import { QAServer } from "../src/server.js";
-import { fixture } from "./fixtures/disposition-fixture.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
+import { runNativeChild } from "./fixtures/native-child.js";
+import { ref } from "./fixtures/qa.js";
+import { checkedDraft } from "./fixtures/qualification.js";
 
-test("own native Gemini/Anthropic employee reads actual protected FAIL, resumes source-backed context and rejects revoked source", async () => {
-	const f = await fixture(true),
-		token = randomBytes(32).toString("hex");
+const python = process.env.QA_TEST_PYTHON ?? path.resolve("../../agents/quality-assurance/.venv/bin/python");
+const codeRevision = process.env.QA_TEST_CODE_REVISION ?? "a".repeat(40);
+
+test("native QA employees return graded work and resume exact human-approved private packet storage across restart and revocation", async () => {
+	const f = await localBindingFixture({ liveClock: true, tables: true });
 	const transport = process.env.QA_TEST_TRANSPORT ?? "baseline";
 	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
 	let httpPeer:
 		| { endpoint: string; restart(): Promise<void>; finish(): Promise<void>; close(): Promise<void> }
 		| undefined;
-	const before = process.env.PORT;
+	const token = randomBytes(32).toString("hex");
+	const tokenFile = path.join(f.root, "mcp-token");
+	await fs.writeFile(tokenFile, token, { mode: 0o600 });
+	if (transport === "http") f.config.sensitiveFiles.push(tokenFile);
+	const qualificationFile = path.join(f.root, "qualification.json");
+	Object.assign(f.config.review, { qualificationConfigFile: qualificationFile });
+	await f.write();
+	const binding = await loadQABinding(f.file);
+	const human = (args: string[]) =>
+		promisify(execFile)(process.execPath, [path.resolve("examples/review.mjs"), ...args], {
+			env: { PATH: process.env.PATH ?? "", QA_CONFIG_FILE: f.file },
+			timeout: 30000,
+		});
+	const previousPort = process.env.PORT;
 	process.env.PORT = "0";
+	const tools = [
+		"read_quality_inputs",
+		"read_quality_source",
+		"get_context_source_metadata",
+		"generate_quality_report",
+		"run_quality_tests",
+		"draft_disposition",
+		"prepare_review",
+		"get_review_status",
+		"record_disposition",
+	];
 	const server = new QAServer({
-		service: f.service,
-		reviewWorkflow: f.workflow,
-		localPrincipal: f.requester,
-		dataPath: path.join(f.directory, "transport"),
+		...binding,
 		http: {
 			access: {
 				mode: "local",
-				principal: f.requester,
+				principal: binding.localPrincipal,
 				accessToken: token,
 				bindHost: "127.0.0.1",
 				allowedHosts: ["127.0.0.1"],
@@ -38,64 +64,18 @@ test("own native Gemini/Anthropic employee reads actual protected FAIL, resumes 
 					version: "r1",
 					connectionScopes: ["qa:read"],
 					resourceScopes: {},
-					toolScopes: {
-						get_qa_status: ["qa:read"],
-						run_quality_tests: ["qa:run"],
-						generate_quality_report: ["qa:report"],
-						triage_quality_result: ["qa:report"],
-						get_context_source_metadata: ["qa:report"],
-						draft_disposition: ["qa:review"],
-						prepare_review: ["qa:review"],
-						get_review_status: ["qa:review"],
-						record_disposition: ["qa:disposition"],
-					},
+					toolScopes: Object.fromEntries(tools.map((name) => [name, ["qa:read"]])),
 				},
 				audit: async () => {},
 			},
 		},
 	});
-	if (before === undefined) delete process.env.PORT;
-	else process.env.PORT = before;
+	if (previousPort === undefined) delete process.env.PORT;
+	else process.env.PORT = previousPort;
 	try {
 		if (transport === "baseline") await server.initialize();
-		const tokenFile = path.join(f.directory, "token");
-		writeFileSync(tokenFile, token, { mode: 0o600 });
-		const bindingFile = path.join(f.directory, "qa.json"),
-			qualificationFile = path.join(f.directory, "qualification-settings.json");
-		const configuration = {
-			version: "0.1.0",
-			sourceAuthority: "operator-attested-export",
-			qualification: "fixture",
-			correlation: { runId: "qa.installed-http", traceId: "a".repeat(32) },
-			directory: path.dirname(f.directory),
-			auditFile: path.join(path.dirname(f.directory), "source-audit.jsonl"),
-			task: f.task,
-			profile: f.profile,
-			grant: f.grant,
-			sources: [
-				{
-					snapshot: {
-						...f.source.snapshot,
-						bytes: undefined,
-						bytesBase64: Buffer.from(f.source.snapshot.bytes).toString("base64"),
-					},
-					grant: f.source.grant,
-				},
-			],
-			localOperator: { uid: process.getuid!(), subjectId: f.requester.subjectId },
-			sensitiveFiles: [tokenFile],
-			review: {
-				policy: f.policy,
-				dispositionPolicy: f.dispositionPolicy,
-				localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
-				qualificationConfigFile: qualificationFile,
-			},
-		};
-		const writeBinding = () => writeFileSync(bindingFile, JSON.stringify(configuration), { mode: 0o600 });
+
 		if (transport === "http") {
-			writeBinding();
-			const binding = await loadQABinding(bindingFile);
-			binding.close();
 			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
 			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
 			const { startHttpPeer } = await import(pathToFileURL(module).href);
@@ -104,168 +84,202 @@ test("own native Gemini/Anthropic employee reads actual protected FAIL, resumes 
 				launcher: process.env.QA_TEST_HTTP_LAUNCHER ?? path.resolve("examples/local-http.mjs"),
 				configurationEnv: "QA_HTTP_CONFIG_FILE",
 				bindingKey: "qaConfigFile",
-				bindingFile,
-				root: f.directory,
+				bindingFile: f.file,
+				root: f.root,
 				tokenFile,
-				task: f.task,
-				correlation: configuration.correlation,
-				observationFile: process.env.QA_TEST_HTTP_OBSERVATION ?? path.join(f.directory, "http-observed.json"),
+				task: f.current.task,
+				correlation: f.config.correlation,
+				observationFile: process.env.QA_TEST_HTTP_OBSERVATION ?? path.join(f.root, "http-observed.json"),
 			});
 		}
-		const sourceArtifact = {
-			kind: "source-artifact",
-			contractVersion: "0.2.0",
-			scope: f.task.scope,
-			taskRevision: f.task.revision,
-			connectorRef: { id: "connector.qa", revision: "r1" },
-			adapterRef: { id: "operator-file", version: "0.1.0" },
-			sourceKind: "operator-file",
-			evidence: f.source.snapshot.evidence,
-			artifact: f.ref,
-			retrievedAt: new Date().toISOString(),
-			format: "json",
-			parserRef: { id: "normalized-qa-data", version: "0.1.0" },
-			jurisdiction: "US-TX",
-			units: [],
-			byteLength: f.source.snapshot.bytes.length,
-			accessNotes: "Fixture only",
-			licenseNotes: "Authored fixture",
-			revisionOrigin: "operator-declared",
-		};
 		let expectedHead: string | null = null;
+		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const input = path.join(f.directory, `${provider}.json`),
-				output = path.join(f.directory, `${provider}-out.json`);
+			const draft = await checkedDraft(binding.service, f.proposal, binding.localPrincipal, {
+				revision: `${provider}-r1`,
+			});
+			const input = path.join(f.root, `${provider}.json`),
+				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
-				task: f.task,
-				sourceArtifact,
-				candidate: f.candidate(),
-				subjectId: f.requester.subjectId,
 				provider,
 				tokenFile,
-				contextDirectory: path.join(f.directory, `${provider}-context`),
-				contextPolicy: f.policy.contextPolicy,
-				retentionPolicy: f.policy.retentionPolicy,
-				expiresAt: f.policy.expiresAt,
-				resultRef: f.report.resultRef,
+				task: f.current.task,
+				draft,
+				subjectId: binding.localPrincipal.subjectId,
+				contextDirectory: path.join(f.root, `${provider}-context`),
+				contextPolicy: f.config.review.policy.contextPolicy,
+				retentionPolicy: f.config.review.policy.retentionPolicy,
+				expiresAt: f.config.review.policy.expiresAt,
+				correlation: f.config.correlation,
 				expectedHead,
 			};
-			writeFileSync(input, JSON.stringify(settings), { mode: 0o600 });
-			const execute = () =>
-				promisify(execFile)(
-					process.env.QA_TEST_PYTHON ?? path.resolve("../../agents/quality-assurance/.venv/bin/python"),
+			await fs.writeFile(input, JSON.stringify(settings), { mode: 0o600 });
+			const execute = (destination: string) =>
+				runNativeChild(
+					python,
 					[
 						"-I",
 						process.env.QA_CONTEXT_STEP ??
 							path.resolve("../../agents/quality-assurance/tests/fixtures/context-step.py"),
 						input,
-						output,
+						destination,
 						httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`,
 					],
-				);
-			await execute();
-			const actual = JSON.parse(readFileSync(output, "utf8"));
-			assert.deepEqual(actual.work, settings.candidate.work);
+					{ timeout: 60000 },
+				).then((result) => {
+					console.log(`QA_NATIVE_CHILD ${JSON.stringify(result.diagnostics)}`);
+					return result;
+				});
+			const result = await execute(output);
+			assert.match(result.stderr, /^QA_NATIVE_PHASE /m, "Native child must report safe phase diagnostics");
+			assert.ok(!result.stdout.includes(token) && !result.stderr.includes(token));
+			const actual = JSON.parse(await fs.readFile(output, "utf8"));
+			assert.deepEqual(actual.work, draft.work);
+			assert.equal(actual.context.selectedEvidence.length, 6);
 			assert.equal(actual.pending.state, "awaiting-review");
+			assert.equal(actual.grade.status, "passed");
+			assert.equal(actual.grade.candidate.model.provider, provider);
+			assert.equal(binding.reviewWorkflow!.findingCount(), storedCount);
 			expectedHead = actual.pending.packetDigest;
-			assert.equal(actual.observedStatus, "FAIL");
-			assert.equal(actual.context.selectedEvidence.length, 1);
+			assert.ok(
+				actual.native.agent_data.turns[0].events.some(
+					(event: { content?: { parts?: { function_call?: { name: string } }[] } }) =>
+						event.content?.parts?.some((part) => part.function_call?.name === "draft_disposition"),
+				),
+			);
 			assert.ok(!JSON.stringify(actual).includes(token));
 			await httpPeer?.restart();
-			if (httpPeer) {
-				const human = (args: string[]) =>
-					promisify(execFile)(process.execPath, ["examples/review.mjs", ...args], {
-						env: { PATH: process.env.PATH ?? "", QA_CONFIG_FILE: bindingFile },
-						timeout: 30000,
-					});
-				const packet = path.join(f.directory, `${provider}-packet.json`),
-					evidence = path.join(f.directory, `${provider}-evidence`),
-					reason = path.join(f.directory, `${provider}-reason.json`);
-				await human(["inspect", actual.pending.reviewId, packet]);
-				const python = process.env.QA_TEST_PYTHON ?? path.resolve("../../agents/quality-assurance/.venv/bin/python");
-				const code = process.env.QA_TEST_CODE_REVISION ?? "a".repeat(40);
-				await promisify(execFile)(
-					python,
-					[
-						"-I",
-						process.env.QA_QUALIFICATION_SCRIPT ??
-							path.resolve("../../agents/quality-assurance/tests/eval/run_fixture_evals.py"),
-						"--packet",
-						packet,
-						"--evidence-directory",
-						evidence,
-						"--output",
-						path.join(f.directory, `${provider}-qualification.json`),
-						"--code-revision",
-						code,
-					],
-					{ timeout: 30000 },
-				);
-				writeFileSync(
-					qualificationFile,
+			await fs.writeFile(
+				input,
+				JSON.stringify({ ...settings, mode: "verify_restart", reviewId: actual.pending.reviewId }),
+				{
+					mode: 0o600,
+				},
+			);
+			const restoredFile = path.join(f.root, `${provider}-restored.json`);
+			const restartResult = await execute(restoredFile);
+			assert.equal(
+				restartResult.diagnostics.modelCalls,
+				1,
+				"Restart reports actual generations, not the script cursor",
+			);
+			const restored = JSON.parse(await fs.readFile(restoredFile, "utf8"));
+			assert.equal(restored.status, "ready");
+			assert.equal(restored.context.selectedEvidence.length, 6);
+			assert.deepEqual(restored.pendingReviewRefs, [{ id: actual.pending.reviewId, revision: "r1" }]);
+			{
+				const directory = process.env.QA_TEST_TRACE_DIRECTORY ?? path.resolve("artifacts/native-traces");
+				await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+				await fs.writeFile(
+					path.join(directory, `${provider}.json`),
 					JSON.stringify({
-						schemaVersion: "0.1.0",
-						pythonExecutable: python,
-						evidenceDirectory: evidence,
-						policyFile: path.join(evidence, "policy.json"),
-						codeRevision: code,
-						caseId: "control_observed_pass",
+						eval_cases: [
+							{
+								...actual.native,
+								prompt: {
+									role: "user",
+									parts: [
+										{
+											text: "Check the exact data, propose a disposition and prepare human review",
+										},
+									],
+								},
+								reference: {
+									response: {
+										role: "model",
+										parts: [{ text: JSON.stringify({ work: draft.work, disposition: draft.disposition }) }],
+									},
+								},
+							},
+						],
 					}),
 					{ mode: 0o600 },
 				);
-				writeFileSync(
-					reason,
-					JSON.stringify({ reason: "Reviewed exact bounded exception; original FAIL remains failed" }),
-					{ mode: 0o600 },
-				);
-				assert.equal(
-					JSON.parse(
-						(await human(["decide", actual.pending.reviewId, actual.pending.packetDigest, "approve", reason])).stdout,
-					).state,
-					"approved",
-				);
-			} else
-				await f.workflow.decide(
+			}
+			await assert.rejects(
+				binding.reviewWorkflow!.decide(
 					actual.pending.reviewId,
 					actual.pending.packetDigest,
 					"approve",
-					"Reviewed bounded fixture exception; original FAIL remains",
-					f.reviewer,
-				);
-			const completedOutput = path.join(f.directory, `${provider}-completed.json`);
-			writeFileSync(input, JSON.stringify({ ...settings, mode: "resume", reviewId: actual.pending.reviewId }), {
+					"Inspect the exact synthetic disposition",
+					await binding.reviewer!(),
+				),
+				/verification_unavailable|qualification/,
+			);
+			const packet = path.join(f.root, `${provider}-packet.json`),
+				evidence = path.join(f.root, `${provider}-evidence`);
+			await human(["inspect", actual.pending.reviewId, packet]);
+			await promisify(execFile)(
+				python,
+				[
+					"-I",
+					process.env.QA_QUALIFICATION_SCRIPT ??
+						path.resolve("../../agents/quality-assurance/tests/eval/run_fixture_evals.py"),
+					"--packet",
+					packet,
+					"--observed",
+					output,
+					"--evidence-directory",
+					evidence,
+					"--output",
+					path.join(f.root, `${provider}-qualification.json`),
+					"--code-revision",
+					codeRevision,
+				],
+				{ timeout: 30000 },
+			);
+			await fs.writeFile(
+				qualificationFile,
+				JSON.stringify({
+					schemaVersion: "0.1.0",
+					pythonExecutable: python,
+					evidenceDirectory: evidence,
+					policyFile: path.join(evidence, "policy.json"),
+					codeRevision,
+					caseId: "control_observed_pass",
+				}),
+				{ mode: 0o600 },
+			);
+			const reason = path.join(f.root, `${provider}-reason.json`);
+			await fs.writeFile(
+				reason,
+				JSON.stringify({
+					reason: "Reviewed the bounded synthetic exception and graded employee output; the original FAIL remains",
+				}),
+				{ mode: 0o600 },
+			);
+			assert.equal(
+				JSON.parse(
+					(await human(["decide", actual.pending.reviewId, actual.pending.packetDigest, "approve", reason])).stdout,
+				).state,
+				"approved",
+			);
+			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "resume", reviewId: actual.pending.reviewId }), {
 				mode: 0o600,
 			});
 			await httpPeer?.restart();
-			await promisify(execFile)(
-				process.env.QA_TEST_PYTHON ?? path.resolve("../../agents/quality-assurance/.venv/bin/python"),
-				[
-					"-I",
-					process.env.QA_CONTEXT_STEP ?? path.resolve("../../agents/quality-assurance/tests/fixtures/context-step.py"),
-					input,
-					completedOutput,
-					httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`,
-				],
-			);
-			const completed = JSON.parse(readFileSync(completedOutput, "utf8"));
-			assert.equal(completed.state, "completed");
-			assert.equal(completed.outcome.stored, true);
-			assert.equal(f.workflow.findingCount(), provider === "gemini" ? 1 : 2);
-			assert.equal((await f.service.report(f.report.resultRef, f.principal)).summary.status, "FAIL");
-			f.source.grant.current = false;
-			if (httpPeer) writeBinding();
-			writeFileSync(input, JSON.stringify({ ...settings, mode: "revoked" }));
-			await execute();
-			f.source.grant.current = true;
-			if (httpPeer) {
-				writeBinding();
-				await httpPeer.restart();
-			}
+			const resumedFile = path.join(f.root, `${provider}-resumed.json`);
+			await execute(resumedFile);
+			const resumed = JSON.parse(await fs.readFile(resumedFile, "utf8"));
+			assert.equal(resumed.state, "completed");
+			assert.equal(resumed.outcome.stored, true);
+			assert.deepEqual(resumed.pendingReviewRefs, []);
+			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
+			f.config.connectorConfiguration.grant.revoked = true;
+			await f.write();
+			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
+			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
+			await execute(revokedFile);
+			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
+			f.config.connectorConfiguration.grant.revoked = false;
+			await f.write();
+			await httpPeer?.restart();
 		}
 		await httpPeer?.finish();
 	} finally {
 		await httpPeer?.close();
 		await server.stop();
-		f.close();
+		binding.close();
+		await f.close();
 	}
 });

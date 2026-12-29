@@ -109,7 +109,8 @@ def main(*, unit, server, agent, config_file, settings, save_tool, reason):
             operator, client, state = (root / folder for folder in ("operator", "client", "state"))
             for folder in (operator, client, state):
                 folder.mkdir(mode=0o700)
-            shutil.copytree(bundle / "pair/inputs", operator / "inputs")
+            for folder in (item for item in (bundle / "pair").iterdir() if item.is_dir()):
+                shutil.copytree(folder, operator / folder.name)  # the inputs, and what a server had kept before
             shutil.copyfile(bundle / "pair/access-key", operator / "access-key")
             (operator / "access-key").chmod(0o600)
             owned(client / "access-token", token_urlsafe(32))

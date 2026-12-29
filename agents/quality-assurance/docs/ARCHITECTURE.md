@@ -1,39 +1,13 @@
-# How the QA employee works
+# Quality Assurance employee architecture
 
-The selected architecture is **Stand-alone Agent with Progressive Disclosure
-(Skills)**. Native ADK runs one specialist and its tools. Installable employee
-helpers supply provider configuration, scoped context, bounded events and restart
-supervision; the QA package owns its role instructions and tool mappings.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current source detail and answers with observed results. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-The QA MCP server owns deterministic observed rules and immutable reports. The
-employee reads exact results, preserves counts, evidence, disagreements and
-`FAIL`/`UNTESTED`/`ERROR`, and proposes a separate disposition work product. The
-original recorded result remains unchanged. Optional synthesis is an unreviewed
-note and cannot override the rule profile or verdict.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/qa_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/skills` holds the three procedures, each with a version and a hash. `app/service.py` starts the shared service host with this role.
 
-Each employee has its own customer/asset/task/employee context namespace. The host
-supplies authenticated context grants and current source metadata authority. The
-catalog limits retained records, source age, bytes and tokens, and keeps exact
-source/work revisions and pending questions. Native callbacks assemble that
-context for each request and recheck permissions before dispatch. Credentials and
-raw conversations are not promoted into shared knowledge.
+The model writes an action, a reason, who repairs and until when. The backend runs the rules, counts, and adds the result as it was observed.
 
-**Human review is an executing-backend gate.** The shared review state machine
-binds the exact task, rule result, disposition policy, source bytes/evidence,
-work, context, evaluation and action. A separate enrolled human inspects and
-approves, rejects or requests changes. Current trusted qualification must bind
-that same packet and product. The native confirmation UI and model messages do
-not approve a disposition. Recording is idempotent and private; stale, expired,
-foreign or revoked authority blocks continuation after restart too.
+The independent QA backend owns the rules, the kept results and durable consequential state. An enrolled data owner inspects the exact disposition before private recording, unless the owner wrote a [policy](../../../servers/qa-server/docs/AUTONOMY.md) for routine ones. Installed qualification is needed either way. Model confirmation does not approve work. Changed/revoked sources invalidate continuation; retained context grants no authority.
 
-QA source hooks accept authorized normalized JSON exports and canonical work
-products through the backend's host-owned input authority. Native source metadata
-uses the explicit JSON-source profile `0.2.0`; employee work/context records stay
-`0.1.0`. Raw LAS/CSV imports retain their separately selected `0.1.0` source
-profile. Source repair and upstream licence checks belong to the source owner.
-The tool server and employee install and deploy independently.
+A [memory](../../../sdk/employee/docs/MEMORY.md) across tasks is off until the owner sets it up. Only the enrolled data owner puts something into it, never model output.
 
-Before retaining a disposition draft in context, the native preparation tool
-re-reads its exact backend-derived work and policy. Edited model claims are
-rejected before catalog writes. The successful prepare response records the
-real pending review reference, which survives restart without storing a grant.
+The simple ADK CLI app follows its host's session lifecycle. Durable guarantees require `QualityAssuranceRuntime.open` with an operator-owned catalog and current source callbacks. No warehouse, orchestrator, cloud host or vector service is required. See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).

@@ -2,7 +2,7 @@
   {"unit": "geologist", "name": "Geologist", "agent": "geologist", "server": "geowiz", "job": "reference", "endToEnd": true},
   {"unit": "reporter", "name": "Reporter", "agent": "reporter-agent", "server": "reporter", "job": "reporter", "endToEnd": false},
   {"unit": "economist", "name": "Economist", "agent": "economist", "server": "econobot", "prefix": "ECONOMIST", "containers": true, "endToEnd": true},
-  {"unit": "qa", "name": "Quality Assurance", "agent": "quality-assurance", "server": "qa-server", "job": "qa-observed-qualification", "endToEnd": false},
+  {"unit": "qa", "name": "Quality Assurance", "agent": "quality-assurance", "server": "qa-server", "prefix": "QA", "containers": true, "endToEnd": true},
   {"unit": "reservoir", "name": "Reservoir Engineer", "agent": "reservoir-engineer", "server": "curve-smith", "prefix": "RESERVOIR", "containers": true, "endToEnd": true},
   {"unit": "risk", "name": "Risk Analyst", "agent": "risk-analyst", "server": "risk-analysis", "prefix": "RISK", "containers": true, "endToEnd": true},
   {"unit": "legal", "name": "Legal Analyst", "agent": "legal-analyst", "server": "legal", "prefix": "LEGAL", "containers": true, "endToEnd": true},

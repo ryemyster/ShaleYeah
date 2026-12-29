@@ -1,197 +1,155 @@
 import json
 
 import pytest
-from shaleyeah_mcp import MCPClientConfig, MCPClientError
+from shaleyeah_employee import role_tools
+from shaleyeah_mcp import MCPClientConfig
+
+from app import qa_mcp
+
+ITEM = {
+    "action": "request_repair",
+    "reason": "rule.units failed",
+    "repair_owner": "data-owner",
+}
+WRITTEN = {"action": "request_repair", "reason": "rule.units failed", "repairOwner": "data-owner"}
+TASK = {"taskRef": {"id": "task.qa", "revision": "r1"}}
+RESULT = {"resultRef": {"id": "result.qa.1", "revision": "r1"}}
 
 
 async def credential():
-    raise AssertionError("A mocked role mapping must not resolve credentials")
+    raise AssertionError("Mocked role mapping must not resolve credentials")
+
+
+BACKEND = MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
+
+
+@pytest.fixture
+def calls(monkeypatch):
+    """Every call to the server, which answers each one with success."""
+    made = []
+
+    async def client(config, name, arguments, **kwargs):
+        made.append((name, arguments))
+        payload = {"success": True, "analysis": {"summary": {"status": "FAIL"}}}
+        text = [{"type": "text", "text": json.dumps(payload)}]
+        return {"isError": False, "structuredContent": payload, "content": text}
+
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    return made
 
 
 @pytest.mark.asyncio
-async def test_role_tools_preserve_exact_observed_and_disposition_references(monkeypatch):
-    from app import qa_mcp
-
-    calls = []
-
-    async def client(config, name, arguments, **kwargs):
-        calls.append((config.endpoint, name, arguments))
-        return {
-            "isError": False,
-            "structuredContent": {"success": True, "analysis": {"status": "FAIL"}},
-        }
-
-    monkeypatch.setattr(qa_mcp, "call_tool", client)
-    tools = qa_mcp.QATools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential)
-    )
-    result = await tools.run_quality_checks("task.qa", "r1", "profile.qa", "r2")
-    assert result["structuredContent"]["analysis"]["status"] == "FAIL"
-    await tools.read_quality_report("result.qa", "r3")
-    await tools.triage_quality_result("result.qa", "r3")
-    await tools.draft_disposition(
-        "result.qa", "r3", "defer", "Await review", "data-owner", "2026-11-01T00:00:00Z"
-    )
-    await tools.prepare_disposition_review('{"work":{}}', "a" * 64)
+async def test_role_tools_preserve_task_result_and_review_references(calls):
+    tools = qa_mcp.QualityAssuranceTools(BACKEND)
+    result = await tools.run_quality_tests("task.qa", "r1")
+    assert result["structuredContent"]["analysis"]["summary"]["status"] == "FAIL"
+    assert "content" not in result, "the same result a second time, as text"
+    await tools.read_quality_inputs("task.qa", "r1")
+    await tools.read_quality_source("source.wells", "r2", 20, 100)
+    await tools.read_quality_report("task.qa", "r1")
+    await tools.read_quality_report("task.qa", "r1", "result.qa.1")
+    await tools.draft_disposition("task.qa", "r1", ITEM, "r3")
     await tools.disposition_review_status("review.qa")
     await tools.disposition_review_status()
     await tools.record_disposition("review.qa", "b" * 64, "grant.qa")
-    assert [name for _, name, _ in calls] == [
-        "run_quality_tests",
-        "generate_quality_report",
-        "triage_quality_result",
-        "draft_disposition",
-        "prepare_review",
-        "get_review_status",
-        "get_review_status",
-        "record_disposition",
+    assert calls == [
+        ("run_quality_tests", TASK),
+        ("read_quality_inputs", TASK),
+        (
+            "read_quality_source",
+            {"sourceRef": {"id": "source.wells", "revision": "r2"}, "offset": 20, "maxChars": 100},
+        ),
+        ("generate_quality_report", TASK),
+        ("generate_quality_report", {**TASK, **RESULT}),
+        ("draft_disposition", {**TASK, **WRITTEN, "revision": "r3"}),
+        ("get_review_status", {"reviewId": "review.qa"}),
+        ("get_review_status", {}),
+        (
+            "record_disposition",
+            {"reviewId": "review.qa", "packetDigest": "b" * 64, "grantId": "grant.qa"},
+        ),
     ]
-    assert calls[0][2] == {
-        "taskRef": {"id": "task.qa", "revision": "r1"},
-        "profileRef": {"id": "profile.qa", "revision": "r2"},
-    }
-    assert calls[1][2] == {"resultRef": {"id": "result.qa", "revision": "r3"}}
-    assert calls[-1][2] == {
-        "reviewId": "review.qa",
-        "packetDigest": "b" * 64,
-        "grantId": "grant.qa",
-    }
 
 
 @pytest.mark.asyncio
-async def test_native_preparation_uses_the_host_context_manifest_instead_of_model_context(
-    monkeypatch,
-):
-    from app import qa_mcp
+async def test_a_result_and_an_end_are_sent_only_if_they_were_written(calls):
+    tools = qa_mcp.QualityAssuranceTools(BACKEND)
+    until = "2026-12-28T12:30:00Z"
+    written = {**ITEM, "result_id": "result.qa.1", "expires_at": until}
+    await tools.draft_disposition("task.qa", "r1", written)
+    [(_, sent)] = calls
+    assert sent == {**TASK, **WRITTEN, **RESULT, "expiresAt": until, "revision": "r1"}
 
-    manifest = {"kind": "context-manifest", "scope": {"employeeId": "employee.qa"}}
-    work = {"artifact": {"id": "work.qa", "revision": "r1"}}
-    disposition = {
-        "proposal": {"action": "defer"},
-        "observedReport": {"resultRef": {"id": "result.qa", "revision": "r1"}},
-    }
-    candidate = {"work": work, "disposition": disposition, "evaluations": []}
+
+@pytest.mark.asyncio
+async def test_a_disposition_that_does_not_fit_is_explained_before_the_server_is_asked(calls):
+    """Otherwise a model could believe that its approval or its waiver had been taken over."""
+    tools = qa_mcp.QualityAssuranceTools(BACKEND)
+    for wrong, place in (
+        ({"action": "request_repair", "reason": "It failed"}, "repair_owner"),
+        ({**ITEM, "action": "waive"}, "action"),
+        ({**ITEM, "approved": True}, "Extra inputs are not permitted"),
+        ({**ITEM, "status": "PASS"}, "Extra inputs are not permitted"),
+    ):
+        for tool in (tools.draft_disposition, tools.prepare_disposition_review):
+            refused = await tool("task.qa", "r1", wrong)
+            answer = refused["structuredContent"]
+            assert answer["success"] is False and answer["blocker"] == {"code": "invalid_arguments"}
+            assert place in answer["error"]
+    assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(monkeypatch):
+    work = {"artifact": {"id": "product.quality", "revision": "r2"}}
+    draft = {"work": work, "disposition": {"approvalAllowed": False}, "sourceArtifacts": []}
+    manifest = {"kind": "context-manifest", "scope": {"employeeId": "quality-assurance"}}
+    receipt = {"reviewId": "review.qa", "state": "awaiting-review"}
+    recorded, calls = [], []
 
     class Hooks:
-        async def review_context(self, work):
-            assert work == candidate["work"]
+        async def review_context(self, actual_work):
+            assert actual_work == work
             return manifest
 
-        async def record_review(self, receipt):
-            assert receipt == {"reviewId": "review.qa", "state": "awaiting-review"}
+        async def record_review(self, actual):
+            recorded.append(actual)
 
     async def client(config, name, arguments, **kwargs):
-        if name == "draft_disposition":
-            return {
-                "structuredContent": {
-                    "success": True,
-                    "analysis": {"work": work, "disposition": disposition},
-                },
-                "isError": False,
-            }
-        assert arguments["candidate"]["context"] == manifest
-        return {
-            "isError": False,
-            "structuredContent": {
-                "success": True,
-                "analysis": {"reviewId": "review.qa", "state": "awaiting-review"},
-            },
-        }
+        calls.append((name, arguments))
+        analysis = draft if name == "draft_disposition" else receipt
+        return {"isError": False, "structuredContent": {"success": True, "analysis": analysis}}
 
-    monkeypatch.setattr(qa_mcp, "call_tool", client)
-    tools = qa_mcp.QATools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
-        context_hooks=Hooks(),
-    )
-    await tools.prepare_disposition_review(json.dumps(candidate))
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_disposition_review(
-            json.dumps({**candidate, "context": {"scope": "invented"}})
-        )
-
-    assert caught.value.code == "context_binding_mismatch"
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    tools = qa_mcp.QualityAssuranceTools(BACKEND, context_hooks=Hooks())
+    await tools.prepare_disposition_review("task.qa", "r1", ITEM, "r2", "a" * 64)
+    (_, drafted), (_, submitted) = calls
+    assert drafted == {**TASK, **WRITTEN, "revision": "r2"}
+    assert submitted["expectedHead"] == "a" * 64
+    candidate = submitted["candidate"]
+    assert (candidate["work"], candidate["disposition"]) == (work, draft["disposition"])
+    assert candidate["context"] == manifest
+    assert candidate["evaluations"][0]["id"] == "eval.quality-assurance"
+    assert recorded == [receipt]
 
 
 @pytest.mark.asyncio
-async def test_an_edited_work_claim_cannot_enter_context_before_backend_fidelity_verification(
-    monkeypatch,
-):
-    from app import qa_mcp
-
-    class Hooks:
-        async def review_context(self, work):
-            raise AssertionError("Unverified model work must not enter the catalog")
-
-    async def client(config, name, arguments, **kwargs):
-        assert name == "draft_disposition"
-        return {
-            "isError": False,
-            "structuredContent": {
-                "success": True,
-                "analysis": {"work": {"artifact": {"revision": "r1"}}, "disposition": {}},
-            },
-        }
-
-    monkeypatch.setattr(qa_mcp, "call_tool", client)
-    tools = qa_mcp.QATools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
-        context_hooks=Hooks(),
-    )
-    candidate = {
-        "work": {"artifact": {"revision": "r1"}, "findings": [{"value": "PASS"}]},
-        "disposition": {
-            "observedReport": {"resultRef": {"id": "result.qa", "revision": "r1"}},
-            "proposal": {"action": "defer"},
-        },
-    }
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_disposition_review(json.dumps(candidate))
-    assert caught.value.code == "source_fidelity_mismatch"
-
-
-@pytest.mark.asyncio
-async def test_supervisor_resumes_only_the_exact_backend_approved_disposition():
+async def test_an_approved_disposition_is_recorded_once_through_the_shared_supervisor():
     from app.review_supervision import ReviewSupervisor
 
     calls = []
 
-    async def client(config, name, arguments):
-        calls.append((name, arguments))
-        analysis = (
-            {
-                "reviewId": "review.qa",
-                "state": "approved",
-                "packetDigest": "a" * 64,
-                "grantId": "grant.qa",
-            }
-            if name == "get_review_status"
-            else {"stored": True}
-        )
-        return {"structuredContent": {"success": True, "analysis": analysis}}
+    async def client(config, name, args):
+        calls.append(name)
+        approved = {
+            "reviewId": "review.qa",
+            "state": "approved",
+            "packetDigest": "a" * 64,
+            "grantId": "grant.qa",
+        }
+        value = approved if name == "get_review_status" else {"stored": True}
+        return {"structuredContent": {"success": True, "analysis": value}}
 
-    supervisor = ReviewSupervisor(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=credential),
-        client=client,
-    )
+    supervisor = ReviewSupervisor(BACKEND, client=client)
     assert (await supervisor.resume("review.qa"))["state"] == "completed"
-    assert calls[-1] == (
-        "record_disposition",
-        {"reviewId": "review.qa", "packetDigest": "a" * 64, "grantId": "grant.qa"},
-    )
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("candidate", ['{"work":{},"work":{}}', '{"work":NaN}', "[]"])
-async def test_invalid_disposition_json_never_dispatches(monkeypatch, candidate):
-    from app import qa_mcp
-
-    async def forbidden(*args, **kwargs):
-        raise AssertionError("Invalid model JSON must not contact the backend")
-
-    monkeypatch.setattr(qa_mcp, "call_tool", forbidden)
-    tools = qa_mcp.QATools(
-        MCPClientConfig(endpoint="https://operator.example/mcp", credential=forbidden)
-    )
-    with pytest.raises(MCPClientError) as caught:
-        await tools.prepare_disposition_review(candidate)
-    assert caught.value.code == "invalid_arguments"
+    assert calls == ["get_review_status", "record_disposition"]

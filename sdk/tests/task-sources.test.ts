@@ -77,9 +77,14 @@ function fixture() {
 		maxSourceAgeSeconds: 86400,
 		clock: () => new Date(state.now),
 	};
-	const open = (change: Partial<TaskSourceOptions> = {}, maxSources?: number) =>
+	const open = (
+		change: Partial<TaskSourceOptions> = {},
+		maxSources?: number,
+		mayBeUnread?: TaskSourceRole<"firstRef" | "secondRef">["mayBeUnread"],
+	) =>
 		new Service({ ...options, ...change }, {
 			references: ["firstRef", "secondRef"],
+			mayBeUnread,
 			maxSources,
 			formats: ["json"],
 			scopes: ["role:read"],
@@ -206,4 +211,49 @@ test("a task or setting that holds a secret is not used", async () => {
 	const f = fixture();
 	f.state.secret = "Read two sources";
 	await assert.rejects(f.open().own.load(taskRef, who, "read"), { code: "unsafe_content" });
+});
+
+/** A task with a third input, which cannot be read for this reason. */
+function withUnreadable(id: string, code: string, mayBeUnread?: string[]) {
+	const f = fixture();
+	f.texts["evidence.c"] = "[]";
+	const fetchSource: TaskSourceOptions["fetchSource"] = async (reference, ...rest) => {
+		if (reference.id === id) throw Object.assign(new Error(code), { code });
+		return f.options.fetchSource(reference, ...rest);
+	};
+	return f.open({ fetchSource }, 3, mayBeUnread).own.load(taskRef, who, "read");
+}
+
+test("a role that checks data learns which further input gave nothing, and why", async () => {
+	const { snapshots, unread } = await withUnreadable("evidence.c", "source_unavailable", ["source_unavailable"]);
+	assert.equal(snapshots.length, 2);
+	assert.deepEqual(
+		unread.map(({ ref, code }) => [ref.id, code]),
+		[["evidence.c", "source_unavailable"]],
+	);
+	const complete = await fixture().open({}, 3, ["source_unavailable"]).own.load(taskRef, who, "read");
+	assert.deepEqual(complete.unread, []);
+});
+
+for (const [name, load, code] of [
+	[
+		"another reason",
+		() => withUnreadable("evidence.c", "revision_mismatch", ["source_unavailable"]),
+		"revision_mismatch",
+	],
+	[
+		"an input that the role names",
+		() => withUnreadable("evidence.a", "source_unavailable", ["source_unavailable"]),
+		"source_unavailable",
+	],
+	["a role without this setting", () => withUnreadable("evidence.c", "source_unavailable"), "source_unavailable"],
+	["a missing right", () => withUnreadable("evidence.c", "access_denied", ["source_unavailable"]), "access_denied"],
+] as const)
+	test(`${name}: an input that cannot be read still stops the work`, async () => {
+		await assert.rejects(load(), { code });
+	});
+
+test("no role can go on without the right to an input", () => {
+	for (const code of ["access_denied", "authority_denied", "source_use_denied", "scope_mismatch"])
+		assert.throws(() => fixture().open({}, 3, [code]), { code: "configuration" });
 });

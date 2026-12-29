@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8102
+  },
+  "allowedHosts": [
+    "127.0.0.1:8102",
+    "localhost:8102"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/quality-assurance",
+  "auditFile": "/absolute/private/quality-assurance-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "quality-assurance.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}
