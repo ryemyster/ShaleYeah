@@ -55,3 +55,12 @@ test('every isolation check tests the wheel, and runs the server suite on the in
   }
   assert.equal(checked, 12);
 });
+
+test('a container holds its server where the container check looks for it', async () => {
+  // Containers are only built in CI, so a wrong folder would otherwise be found there, after ten minutes.
+  assert.match(await readFile(path.join(root, 'scripts/employee_containers.py'), 'utf8'), /home = f"\/opt\/\{server\}\/tool"/);
+  for (const { server } of JSON.parse(await readFile(path.join(root, 'scripts/ci-agents.json'), 'utf8')).filter(({ containers }) => containers)) {
+    const recipe = await readFile(path.join(root, 'servers', server, 'Dockerfile'), 'utf8');
+    assert.deepEqual([...new Set(recipe.match(/\/opt\/[\w-]+(?=\/)/g))], [`/opt/${server}`], server);
+  }
+});
