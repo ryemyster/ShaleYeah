@@ -7,18 +7,21 @@
   "frozenAt": "2026-12-02T04:26:17.215344+00:00",
   "professionalAcceptance": false,
   "promotionAllowed": false,
-  "caseCount": 43,
+  "caseCount": 45,
   "draftRevision": "r2",
   "sha256": {
     "fixtures/source-oracles.json": "f73b1fe9ca61e2eb78bdfd95a11d9d2a09939fede40efe99a0e7802e2d4ff6c6",
-    "fixtures/case-labels.json": "ff3a70e37c74bf2571fc1c1e4c8e7df0fc3bce8820dddbb327dc10e13e95d2d0",
-    "datasets/investment-performance.json": "de47dd14e773b8dcf306d3259ab44843661b287dc59609bd6076e7feff875cde",
-    "performance_profile.json": "3ce01733cc0ff0a1ca40c77d5047af4a8b4690b727864d7be5ba125ae2637de7"
+    "fixtures/case-labels.json": "5f7657eb8037469678a79de3607f1a55575dae9057d68a3b56a62a060a10d091",
+    "datasets/investment-performance.json": "cd1b22aab68b7c61c8fa6af5328b6a4d24558d705ade591227bdf2f15abd71b1",
+    "performance_profile.json": "e67fd4a28ec5ab1015e3cac6aac893d6e7b42aab5fd1022980284e0e27037be9"
   },
   "initialLabelsAuthoredBeforeReplacementImplementation": true,
   "priorDraft": {
     "revision": "r1",
     "archive": "fixtures/revisions/r1",
     "reason": "First qualification wiring exposed the closed policy enum spelling capability_boundary and its mandatory shared evidence.provenance case. Normalize family metadata; add one independently specified cross-asset source-metadata boundary. All original 42 inputs, numerical expectations, pass/block judgments and required failures are unchanged; no expected behavior was fitted to an observed backend result."
-  }
+  },
+  "revision": "r3",
+  "revisedAt": "2026-12-28",
+  "revisionNote": "Two cases: a public record stands beside the documents and proves nothing, and an employee widens the policy that approves its own work. The earlier labels, their expected results and the sources are unchanged."
 }

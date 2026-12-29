@@ -105,6 +105,9 @@ Point each process at a file:
 | Geologist's Geowiz bearer token | `GEOWIZ_MCP_ACCESS_TOKEN_REF` (a reference; replaces `GEOWIZ_MCP_ACCESS_TOKEN_FILE`) |
 | Geowiz over stdio | `GEOWIZ_CREDENTIAL_CONFIG_FILE` |
 | Geowiz over HTTP | `credentialConfigFile` in the private access JSON |
+| Investment Chair | `INVESTMENT_CHAIR_CREDENTIAL_CONFIG_FILE` |
+| Decision's public data import | `DECISION_CREDENTIAL_CONFIG_FILE` |
+| Investment Chair's Decision bearer token | `DECISION_MCP_ACCESS_TOKEN_REF` (a reference; replaces `DECISION_MCP_ACCESS_TOKEN_FILE`) |
 
 Give each process its own file and audit path. Without these settings, the
 existing `file:` setup works as before. Setting both bearer variables, or a

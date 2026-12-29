@@ -1,23 +1,17 @@
 /** Reconcile supplied planning constraints; no engineering or execution authority. */
 import {
+	calendarDay,
 	checkCitation,
-	evidenceCitationSchema,
 	evidenceValues,
 	exactRefSchema,
-	quoteFields,
+	projectDocumentSchema,
+	quotedProposalSchema,
 	unknownQuestion,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 
 const { id, text, decimal } = evidenceValues;
 const currency = z.string().regex(/^[A-Z]{3}$/);
-const date = z.iso.date().refine((value) => {
-	try {
-		return new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
-	} catch {
-		return false;
-	}
-});
 type Ref = z.infer<typeof exactRefSchema>;
 const basis = { evidenceRef: exactRefSchema, sectionId: id };
 const extent = z
@@ -30,7 +24,7 @@ const infrastructurePlanSchema = z
 		version: z.literal("0.1.0"),
 		planRef: exactRefSchema,
 		projectRef: exactRefSchema,
-		asOfDate: date,
+		asOfDate: calendarDay,
 		site: z.object({ crs: id.nullable(), extent: extent.nullable() }).strict(),
 		demands: z
 			.array(z.object({ demandId: id, stream: id, peak: decimal.nullable(), unit: id.nullable(), ...basis }).strict())
@@ -64,24 +58,7 @@ const infrastructureCorpusSchema = z
 		corpusRef: exactRefSchema,
 		projectRef: exactRefSchema,
 		planRef: exactRefSchema,
-		documents: z
-			.array(
-				z
-					.object({
-						evidenceRef: exactRefSchema,
-						projectRef: exactRefSchema,
-						planRef: exactRefSchema,
-						asOfDate: date,
-						sourceStatus: z.enum(["operator-attested", "unverified"]),
-						kind: z.enum(["project", "capacity", "layers", "quotes", "requirements"]),
-						sections: z
-							.array(z.object({ sectionId: id, text }).strict())
-							.min(1)
-							.max(128),
-					})
-					.strict(),
-			)
-			.max(128),
+		documents: z.array(projectDocumentSchema(["project", "capacity", "layers", "quotes", "requirements"])).max(128),
 		capacities: z
 			.array(
 				z
@@ -108,7 +85,7 @@ const infrastructureCorpusSchema = z
 						crs: id.nullable(),
 						extent: extent.nullable(),
 						coverage: z.enum(["declared-for-request", "partial", "unknown", "excluded"]),
-						asOfDate: date,
+						asOfDate: calendarDay,
 						...basis,
 					})
 					.strict(),
@@ -125,7 +102,7 @@ const infrastructureCorpusSchema = z
 						rate: decimal.nullable(),
 						rateUnit: id.nullable(),
 						currency,
-						validThrough: date.nullable(),
+						validThrough: calendarDay.nullable(),
 						...basis,
 					})
 					.strict(),
@@ -568,36 +545,6 @@ export function reconcileInfrastructure(planInput: unknown, corpusInput: unknown
 	};
 }
 
-const infrastructureProposalSchema = z
-	.object({
-		version: z.literal("0.1.0"),
-		summary: text,
-		observations: z
-			.array(
-				z
-					.object({
-						observationRef: exactRefSchema,
-						questionId: id,
-						kind: z.literal("source_reported"),
-						statement: text,
-						citations: z.array(evidenceCitationSchema).length(1),
-					})
-					.strict(),
-			)
-			.max(128),
-	})
-	.strict();
-
-/** What the employee writes: a summary, and which words answer which question. */
-export const infrastructureDraftSchema = z
-	.object({
-		summary: text,
-		observations: z
-			.array(z.object({ questionId: id, evidenceRef: exactRefSchema, sectionId: id, ...quoteFields }).strict())
-			.max(128),
-	})
-	.strict();
-
 export function buildInfrastructurePacket(
 	planInput: unknown,
 	corpusInput: unknown,
@@ -605,9 +552,9 @@ export function buildInfrastructurePacket(
 	proposalInput: unknown,
 ) {
 	const { plan, corpus, policy } = parseInfrastructureInputs(planInput, corpusInput, policyInput);
-	let proposal: z.infer<typeof infrastructureProposalSchema>;
+	let proposal: z.infer<typeof quotedProposalSchema>;
 	try {
-		proposal = infrastructureProposalSchema.parse(proposalInput);
+		proposal = quotedProposalSchema.parse(proposalInput);
 	} catch {
 		return deny("invalid_proposal");
 	}

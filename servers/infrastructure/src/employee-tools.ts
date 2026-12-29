@@ -7,10 +7,11 @@ import {
 	employeeSourceTools,
 	exactRefSchema,
 	type MCPExecutionContext,
+	quotedDraftSchema,
 	type ServerTemplate,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { InfrastructurePacketError, infrastructureDraftSchema } from "./infrastructure-packet.js";
+import { InfrastructurePacketError } from "./infrastructure-packet.js";
 import { type InfrastructurePacketService, InfrastructureServiceError } from "./infrastructure-service.js";
 import { type InfrastructureReviewWorkflow, infrastructureCandidateSchema } from "./review-workflow.js";
 
@@ -89,7 +90,7 @@ export function infrastructureEmployeeTools(options: InfrastructureEmployeeOptio
 		tool(
 			"draft_infrastructure_packet",
 			"Turn the quotes that answer the questions into work for the planning owner. Each observation is one exact quote of a document. The server finds every quote, computes headroom and quoted totals, and lists what is missing or conflicts. You cannot choose an option or approve a route.",
-			task.extend({ ...infrastructureDraftSchema.shape, revision: exactRefSchema.shape.revision }),
+			task.extend({ ...quotedDraftSchema.shape, revision: exactRefSchema.shape.revision }),
 			({ taskRef, revision, ...written }, who, signal) => service.compose(taskRef, written, revision, who, signal),
 		),
 		...employeeReviewTools({

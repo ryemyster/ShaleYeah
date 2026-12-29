@@ -1,4 +1,5 @@
 import { staticKeyAuth } from "../auth.js";
+import type { SourceFormatProfile } from "../plugins.js";
 import { type ConnectorOptions, createConnectorRuntime } from "../runtime.js";
 import { httpsTransport } from "../transport-https.js";
 import { delimitedFormat } from "./tables.js";
@@ -7,10 +8,11 @@ import { delimitedFormat } from "./tables.js";
 export const publicTableRuntime = (
 	configuration: unknown,
 	hooks: Omit<ConnectorOptions, "transports" | "authProviders" | "formats">,
+	formats: readonly SourceFormatProfile[] = [delimitedFormat],
 ) =>
 	createConnectorRuntime(configuration, {
 		...hooks,
 		transports: [httpsTransport],
 		authProviders: [staticKeyAuth],
-		formats: [delimitedFormat],
+		formats,
 	});

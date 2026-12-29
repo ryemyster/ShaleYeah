@@ -473,6 +473,27 @@ Still open: a live run with a real model and a named professional's judgment
 ([#943](https://github.com/ryemyster/ShaleYeah/issues/943), with this [checklist](../agents/infrastructure-planner/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
 
+### Investment Chair (milestone 21)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#974](https://github.com/ryemyster/ShaleYeah/issues/974) | Sources through the shared connector runtime | [Sources](../servers/decision/docs/INPUTS.md#name-the-three-files) |
+| [#975](https://github.com/ryemyster/ShaleYeah/issues/975) | Winning bids for offshore leases, as context | [Import](../servers/decision/docs/PUBLIC_DATA.md) |
+| [#976](https://github.com/ryemyster/ShaleYeah/issues/976) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and makes every comparison | [Choose your model](../agents/investment-chair/README.md#choose-your-model) |
+| [#977](https://github.com/ryemyster/ShaleYeah/issues/977) | A service for chat clients and applications | [Talk to it](../agents/investment-chair/README.md#talk-to-it) |
+| [#1009](https://github.com/ryemyster/ShaleYeah/issues/1009) | MCP servers that the owner attaches | [Give it more tools](../agents/investment-chair/README.md#give-it-more-tools) |
+| [#978](https://github.com/ryemyster/ShaleYeah/issues/978) | Three skills, and answers in plain language | [What it knows how to do](../agents/investment-chair/README.md#what-it-knows-how-to-do) |
+| [#979](https://github.com/ryemyster/ShaleYeah/issues/979) | Memory of approved packets, off by default | [Let it remember](../agents/investment-chair/README.md#let-it-remember-approved-packets) |
+| [#980](https://github.com/ryemyster/ShaleYeah/issues/980) | Scorecards of real decisions | [See how it does](../agents/investment-chair/README.md#see-how-it-does) |
+| [#981](https://github.com/ryemyster/ShaleYeah/issues/981) | Lessons from repeated corrections | [Let it learn](../agents/investment-chair/README.md#let-it-learn-from-corrections) |
+| [#982](https://github.com/ryemyster/ShaleYeah/issues/982) | Owner's policies for private packets | [Autonomy](../servers/decision/docs/AUTONOMY.md) |
+
+Still open: the hardening issue ([#1189](https://github.com/ryemyster/ShaleYeah/issues/1189)), a live run with a real model and a named professional's judgment
+([#983](https://github.com/ryemyster/ShaleYeah/issues/983), with this [checklist](../agents/investment-chair/docs/TRIAL.md)), the maintainer's
+view on the [list of sources](public-data.md#offshore-lease-bids), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

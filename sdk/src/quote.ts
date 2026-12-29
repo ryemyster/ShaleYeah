@@ -10,11 +10,19 @@ export const quoteFields = {
 };
 type Quote = z.infer<z.ZodObject<typeof quoteFields>>;
 
+/** The bytes of a text, or undefined if it holds half a character. Turning that into UTF-8 would put a replacement
+ * character in its place, and a quote of that character would then seem to stand in the source. */
+export function wellFormedUtf8(text: string): Buffer | undefined {
+	const bytes = Buffer.from(text, "utf8");
+	return bytes.toString("utf8") === text ? bytes : undefined;
+}
+
 /** Where the quote stands in the text, in UTF-8 bytes, and its SHA-256. */
 export function locateQuote(text: string, { quote, occurrence }: Quote, refuse: (code: string) => Error) {
-	const bytes = Buffer.from(text, "utf8");
-	const wanted = Buffer.from(quote, "utf8");
-	if (wanted.toString("utf8") !== quote) throw refuse("invalid_quote");
+	const bytes = wellFormedUtf8(text);
+	const wanted = wellFormedUtf8(quote);
+	if (!bytes) throw refuse("invalid_source_text");
+	if (!wanted) throw refuse("invalid_quote");
 	let startByte = bytes.indexOf(wanted);
 	for (let index = 0; index < (occurrence ?? 0) && startByte >= 0; index++)
 		startByte = bytes.indexOf(wanted, startByte + 1);

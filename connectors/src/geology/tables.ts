@@ -13,7 +13,7 @@ import {
 	scalar,
 } from "./dataset.js";
 import { xmlEvents } from "./xml.js";
-import { baseName, isZip, unzip } from "./zip.js";
+import { baseName, isTable, isZip, unzip } from "./zip.js";
 
 /** `relax_quotes` leaves the outer quotes on a value that holds quotes itself. */
 const unquoted = (value: string) => value.trim().replace(/^"(.*)"$/s, "$1");
@@ -72,8 +72,6 @@ function delimitedLayer(name: string, bytes: Uint8Array, units: readonly SourceU
 	for (const field of ids) layer.keepText(field, first);
 	return layer.finish(units, undefined, { facts });
 }
-
-const isTable = (name: string) => /\.(csv|txt|tsv|dat)$/i.test(name);
 
 /** Every row of a text table, or of each table in a zip archive, with the values as they are written.
  * For a role that needs the rows themselves. `delimitedFormat` only describes a table. Some archives hold tables with

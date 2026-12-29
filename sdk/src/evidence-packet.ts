@@ -7,7 +7,7 @@ import type { SourceUse } from "./bound-source.js";
 import { employeeQueryTool } from "./employee-tools.js";
 import type { MCPPrincipal } from "./mcp-http-access.js";
 import { describePublicRecords } from "./published-table.js";
-import { locateQuote, quoteFields } from "./quote.js";
+import { locateQuote, quoteFields, wellFormedUtf8 } from "./quote.js";
 import type { ServerTemplate } from "./server-factory.js";
 import { exactRefSchema, sameRef, type TaskPacket, type TaskSourceOptions, TaskSourceService } from "./task-sources.js";
 
@@ -136,10 +136,11 @@ export function checkCitation(documents: readonly EvidenceDocument[], input: unk
 	const found = parsed.success ? findSection(documents, parsed.data) : undefined;
 	if (!parsed.success || !found) throw refuse("invalid_citation");
 	const { startByte, endByte, quote, sha256 } = parsed.data;
-	const bytes = Buffer.from(found.section.text, "utf8");
-	const quoted = Buffer.from(quote, "utf8");
+	const bytes = wellFormedUtf8(found.section.text);
+	const quoted = wellFormedUtf8(quote);
 	const isExact =
-		quoted.toString("utf8") === quote &&
+		bytes !== undefined &&
+		quoted !== undefined &&
 		endByte <= bytes.byteLength &&
 		bytes.subarray(startByte, endByte).equals(quoted) &&
 		createHash("sha256").update(quoted).digest("hex") === sha256;
@@ -201,6 +202,57 @@ export function attachProposal<
 		status: exceptions.length ? ("needs-input" as const) : ("ready-for-review" as const),
 	};
 }
+
+/** A day of the calendar. `2026-02-30` is none, although it has the right form. */
+export const calendarDay = z.iso.date().refine((value) => {
+	const day = new Date(`${value}T00:00:00Z`);
+	return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+});
+/** A document that belongs to one exact plan of a project. `kinds` are those that the role knows. */
+export const projectDocumentSchema = <const Kinds extends readonly [string, ...string[]]>(kinds: Kinds) =>
+	z
+		.object({
+			evidenceRef: exactRefSchema,
+			projectRef: exactRefSchema,
+			planRef: exactRefSchema,
+			asOfDate: calendarDay,
+			sourceStatus: z.enum(["operator-attested", "unverified"]),
+			kind: z.enum(kinds),
+			sections: z
+				.array(z.object({ sectionId: id, text: words }).strict())
+				.min(1)
+				.max(128),
+		})
+		.strict();
+
+/** Some roles answer with quotes alone. Then a quote is the whole statement, and only the summary is in other words.
+ * What the employee writes: a summary, and which words answer which question. */
+export const quotedDraftSchema = z
+	.object({
+		summary: words,
+		observations: z.array(quotationSchema.extend({ questionId: id })).max(128),
+	})
+	.strict();
+/** The same as it is stored and reviewed. */
+export const quotedProposalSchema = z
+	.object({
+		version: z.literal("0.1.0"),
+		summary: words,
+		observations: z
+			.array(
+				z
+					.object({
+						observationRef: exactRefSchema,
+						questionId: id,
+						kind: z.literal("source_reported"),
+						statement: words,
+						citations: z.array(evidenceCitationSchema).length(1),
+					})
+					.strict(),
+			)
+			.max(128),
+	})
+	.strict();
 
 interface EvidenceInputs {
 	corpus: { documents: readonly EvidenceDocument[] };
@@ -353,6 +405,25 @@ export abstract class EvidencePacketService<
 					this.locate(packet, citation, `observation ${index + 1}, citation ${quote + 1}`),
 				),
 			})),
+		});
+	}
+	/** The proposal of a role that answers with quotes alone. The server writes each one from the words that it finds. */
+	protected quotedProposal(written: unknown, revision: string): (packet: EvidencePacket<Name, Inputs>) => unknown {
+		const { summary, observations } = quotedDraftSchema.parse(written);
+		return (packet) => ({
+			version: "0.1.0",
+			summary,
+			observations: observations.map(({ questionId, ...quotation }, index) => {
+				const citation = this.locate(packet, quotation, `observation ${index + 1}`);
+				const observationRef = { id: `observation.${index + 1}`, revision };
+				return {
+					observationRef,
+					questionId,
+					kind: "source_reported",
+					statement: citation.quote,
+					citations: [citation],
+				};
+			}),
 		});
 	}
 	protected abstract drafted(

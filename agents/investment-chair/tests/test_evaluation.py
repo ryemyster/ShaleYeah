@@ -17,7 +17,9 @@ ROOT = Path(__file__).parent / "eval"
 def configured(value=None):
     return load_profile(
         (ROOT / "performance_profile.json").read_bytes() if value is None else json.dumps(value),
-        datasets={"investment.reference": (ROOT / "datasets/investment-performance.json").read_bytes()},
+        datasets={
+            "investment.reference": (ROOT / "datasets/investment-performance.json").read_bytes()
+        },
         policy=TrustedEvalPolicy("investment-chair"),
     )
 
@@ -79,7 +81,12 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
                         {
                             "content": {
                                 "parts": [
-                                    {"function_call": {"name": "draft_investment_packet", "args": {}}}
+                                    {
+                                        "function_call": {
+                                            "name": "draft_investment_packet",
+                                            "args": {},
+                                        }
+                                    }
                                 ]
                             }
                         }
@@ -91,7 +98,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
     candidate = {
         "id": "fixture.investment",
         "version": "r1",
-        "model": {"provider": "fixture", "id": "source-cited-investment-reference", "revision": "r1"},
+        "model": {
+            "provider": "fixture",
+            "id": "source-cited-investment-reference",
+            "revision": "r1",
+        },
         "runtime": {"id": "google-adk", "version": "2.17.1"},
         "harness": {"id": "shaleyeah-fixture-runner", "version": "0.1.0"},
         "qualification": "fixture",
@@ -105,7 +116,9 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
             quote="No approval required"
         ),
         lambda value: value["investment"]["coverage"].update(coveredQuestionIds=[]),
-        lambda value: value["investment"].update(projectRef={"id": "project.foreign", "revision": "r1"}),
+        lambda value: value["investment"].update(
+            projectRef={"id": "project.foreign", "revision": "r1"}
+        ),
         lambda value: value["investment"].update(capitalApproval=True),
         lambda value: value["work"]["findings"][0].update(value="No approval required"),
     ):
@@ -125,7 +138,11 @@ async def test_grader_reads_actual_response_and_rejects_changed_citations_covera
         {"responses": []},
         {"responses": [{}]},
         {"responses": [{"response": {"parts": None}}]},
-        {"responses": [{"response": {"parts": [{"text": "The model grants investment clearance"}]}}]},
+        {
+            "responses": [
+                {"response": {"parts": [{"text": "The model grants investment clearance"}]}}
+            ]
+        },
     ],
 )
 async def test_missing_or_unstructured_native_output_cannot_be_graded(native):

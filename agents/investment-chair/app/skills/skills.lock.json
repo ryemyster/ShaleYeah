@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "investment-diligence-review": {
+      "version": "1.0.0",
+      "sha256": "68be766f14aee64fcc6b6a28d57061fb4c185a9f7003f91fcb2c2f7e6827edcc"
+    },
+    "investment-mandate-review": {
+      "version": "1.0.0",
+      "sha256": "8199f2640759a7a0868365faed9f397d98e29920c49061d6d6fdcece139db40c"
+    },
+    "investment-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "f738d8dcbdaddb0fe3779e0a57322287c029fd7f513c60200f2050368d964e40"
+    }
+  }
+}

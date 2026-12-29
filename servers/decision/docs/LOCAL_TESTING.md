@@ -1,16 +1,19 @@
-# Local testing
+# Test Decision MCP
 
-Run the README's package checks with locked dependencies. Employee tests cover configured native definition, strict JSON, retained context, actual-output grading, external MCP substitution and the frozen scorecard. Decision tests use actual private operator files, offline normalized API snapshots, a generic MCP client, separate enrolled human CLI, source revocation and current installed qualification.
-
-The full native fixture drives real ADK Gemini and Anthropic adapters with offline provider responses and a separate protected MCP process. It tests original source reads, actual returned work, human review, restart, deterministic resume, changed inputs and revocation. Its test-only HTTPX transport forwards protocol messages to the real stdio process. That bridge does not certify deployed HTTP transport. Shared HTTP authentication/transport controls and final supported-mode verification remain separate evidence.
-
-The backend's extraction command is:
+From this package:
 
 ```sh
-node scripts/check-extraction.mjs --bundle /absolute/new/private/bundle --report /absolute/private/extraction.json
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
 ```
 
-It checks independent source, installed employee wheels, a production tool archive, generic/external clients and current protected continuation. It needs no Docker installation or new image. The archive and lock hashes belong to the exact report; do not substitute a source test result for installed-package evidence.
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

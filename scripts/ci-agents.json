@@ -12,5 +12,5 @@
   {"unit": "development", "name": "Development Planner", "agent": "development-planner", "server": "development", "prefix": "DEVELOPMENT", "containers": true, "endToEnd": true},
   {"unit": "research", "name": "Research Analyst", "agent": "research-analyst", "server": "research", "prefix": "RESEARCH", "containers": false, "endToEnd": false},
   {"unit": "infrastructure", "name": "Infrastructure Planner", "agent": "infrastructure-planner", "server": "infrastructure", "prefix": "INFRASTRUCTURE", "containers": true, "endToEnd": true},
-  {"unit": "investment", "name": "Investment Chair", "agent": "investment-chair", "server": "decision", "prefix": "DECISION", "containers": false, "endToEnd": false}
+  {"unit": "investment", "name": "Investment Chair", "agent": "investment-chair", "server": "decision", "prefix": "DECISION", "containers": true, "endToEnd": true}
 ]

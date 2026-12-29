@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #974: the shapes of a document, a quoted answer and its proposal come from the SDK, where Decision uses them too. No behavior changes.
+
 - #1183: the tools that calculate return each exact value as a decimal: `2438.4` and no longer `12192/5`. A small model had read such a fraction as 12,192. A value without an exact decimal, such as `1/3`, stays a fraction. Drafts and review packets keep the fractions.
 
 - #1183: a refused draft names the answer that is meant, and the questions, documents and sections that exist. The codes are unchanged.
