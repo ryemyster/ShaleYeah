@@ -217,7 +217,7 @@ def main(*, unit, server, agent, config_file, settings, save_tool, reason):
                 owned(operator / "qualification.json", {
                     "schemaVersion": "0.1.0", "pythonExecutable": f"{home}/.venv/bin/python",
                     "evidenceDirectory": evidence, "policyFile": evidence + "/policy.json",
-                    "codeRevision": manifest["codeRevision"], "caseId": "control_base",
+                    "codeRevision": manifest["codeRevision"], "caseId": actual["native"]["eval_case_id"],
                 })
                 stage = "qualified_owner_approval_failed"
                 review("decide", pending["reviewId"], pending["packetDigest"], "approve", "/run/operator/reason.json")
