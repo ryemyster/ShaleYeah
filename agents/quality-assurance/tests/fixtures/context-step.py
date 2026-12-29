@@ -144,7 +144,7 @@ class Host:
     def __init__(self, input_file, endpoint):
         self.settings = json.loads(Path(input_file).read_text())
         self.task, self.draft = self.settings["task"], self.settings["draft"]
-        self.mode, self.provider = self.settings.get("mode"), self.settings["provider"]
+        self.mode, self.provider = self.settings.get("mode") or "pair", self.settings["provider"]
         self.scope, self.source_calls = self.task["scope"], 0
         self.owner = {key: self.scope[key] for key in ("customerId", "employeeId")}
         self.principal = {"subjectId": self.settings["subjectId"], **self.owner}
@@ -257,7 +257,7 @@ class Host:
             grant_provider=self._grant,
             source_authority=self._source_authority,
         )
-        if self.mode is None:
+        if self.mode == "pair":
             await catalog.put_task(self.task)
             for source in self.draft["sourceArtifacts"]:
                 await catalog.put_source(source)
@@ -401,7 +401,7 @@ async def worked(host, runtime):
     }
 
 
-STEPS = {None: worked, "verify_restart": restarted, "resume": resumed, "revoked": revoked}
+STEPS = {"pair": worked, "verify_restart": restarted, "resume": resumed, "revoked": revoked}
 PHASES = {"verify_restart": "restart", "resume": "resume", "revoked": "revoked"}
 
 

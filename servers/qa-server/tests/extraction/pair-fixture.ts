@@ -43,6 +43,9 @@ try {
 	} finally {
 		binding.close();
 	}
+	// The drafts are about results that QA keeps, so the server in the container needs them too.
+	for (const provider of ["gemini", "anthropic"])
+		await fs.cp(f.config.directory, path.join(destination, `state-${provider}`), { recursive: true });
 } finally {
 	await f.close();
 }

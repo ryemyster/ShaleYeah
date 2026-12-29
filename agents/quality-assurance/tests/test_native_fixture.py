@@ -22,6 +22,11 @@ def test_the_scripted_model_writes_words_only_and_no_result_or_approval():
     assert set(fixture_module().written_disposition()) == {"action", "reason", "repair_owner"}
 
 
+def test_every_part_that_the_container_check_asks_for_exists():
+    """Containers are only run in CI, so a renamed part would otherwise be found there first."""
+    assert set(fixture_module().STEPS) == {"pair", "verify_restart", "resume", "revoked"}
+
+
 def test_fixture_final_response_comes_from_actual_successful_tool_output():
     module = fixture_module()
     observed = json.loads((ROOT / "eval/fixtures/observed-dispositions.json").read_text())[
