@@ -130,7 +130,9 @@ export class QAResultStore {
 		const ref = exactRefSchema.parse(reference),
 			namespace = namespaceOf(scope);
 		const stored = this.db.prepare("SELECT * FROM results WHERE id=?").get(ref.id) as unknown as Stored | undefined;
-		if (!stored || stored.namespace !== namespace) throw new QAError("access_denied");
+		// The same answer for a result of somebody else and for one that never was, so that it gives nothing away.
+		if (!stored || stored.namespace !== namespace)
+			throw new QAError("unknown_result", "without an ID it is the newest result");
 		if (Date.parse(stored.expires) <= this.now()) {
 			this.db.prepare("DELETE FROM results WHERE id=? AND namespace=?").run(ref.id, namespace);
 			throw new QAError("expired");

@@ -45,8 +45,6 @@ def test_the_observations_come_from_the_service_and_show_what_the_labels_say():
         "public-record": "FAIL",
     }
     public = observed["public-record"]["disposition"]["observedReport"]["results"][-1]
-    assert [item["reason"] for item in public["defects"]] == [
-        "reference_value_mismatch",
-        "comparison_observation_missing",
-    ]
+    assert [item["reason"] for item in public["defects"]] == ["reference_value_mismatch"]
+    assert [item["noValueIn"] for item in public["untestedRows"]] == [["evidence.wells"]]
     assert json.dumps(observed).count('"approvalAllowed": true') == 0

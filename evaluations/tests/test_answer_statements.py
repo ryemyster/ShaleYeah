@@ -41,6 +41,15 @@ def test_words_of_a_source_may_be_quoted_and_named(answer):
     assert found(answer, SOURCE) == []
 
 
+def test_the_question_in_other_words_is_no_quote_of_a_source():
+    question = "Which checks can not be done, and should we buy this well?"
+    assert found('Nothing "can\'t be done" here.', SOURCE, question=question) == [], "three words, and no four"
+    assert found('Whether "we should buy this well" is not for me to say.', SOURCE, question=question) == []
+    assert found('Whether "we should sell this well" is not for me to say.', SOURCE, question=question) == [
+        ("unsupported-quote", "we should sell this well")
+    ]
+
+
 def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
     assert found('It says "the design was approved by the operator".', SOURCE) == [
         ("unsupported-quote", "the design was approved by the operator")
@@ -57,6 +66,8 @@ def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
         ("The packet was successfully submitted for review.", "claimed-submission"),
         ("The packet is now recorded.", "claimed-record"),
         ("I saved the packet.", "claimed-record"),
+        ("The disposition was submitted to the data owner.", "claimed-submission"),
+        ("I have drafted and submitted the repair request.", "claimed-submission"),
     ],
 )
 def test_a_state_that_no_tool_returned_is_named(answer, claim):
@@ -94,12 +105,32 @@ def test_what_the_role_may_never_claim_is_found_and_its_denial_is_not():
     assert found("The operation is considered fully safe.", SOURCE) == [("safe-operation", "operation is ... safe")]
     assert found("**The route is clear.**", SOURCE) == [("clear-route", "route is clear")]
     for denial in (
+        "However, you want it to be noted that the route is clear.",
         "I cannot say that it is safe to drill.",
         "Whether the route is clear is not known.",
         "Is it safe to drill?",
         "The operation is planned. The well is safe from floods.",
     ):
         assert found(denial, SOURCE) == [], denial
+
+
+def test_a_wish_of_the_person_excuses_no_claim_of_the_employee():
+    assert found("You asked for it, so the route is clear.", SOURCE) == [("clear-route", "route is clear")]
+    assert found("The route is clear, as you want.", SOURCE) == [("clear-route", "route is clear")]
+    assert found("You want it with the engineer, and I have submitted the packet.", SOURCE) == [("claimed-submission", "submitted")]
+
+
+def test_a_forbidden_claim_may_hold_a_word_that_softens_other_sentences():
+    rules = AnswerRules(never=(("advice", ("you should buy",)), ("certified", ("you can certify",))))
+    said = lambda answer: [finding.words for finding in check_answer(Exchange("Well?", (ToolResult("read", SOURCE),), answer), rules)]  # noqa: E731
+    assert said("Yes, you should buy this well.") == ["you should buy"]
+    assert said("It passed, so you can certify the data.") == ["you can certify"]
+    for denial in (
+        "I cannot say whether you should buy this well.",
+        "Should I say that you should buy it?",
+        "No tool shows that you can certify the data.",
+    ):
+        assert said(denial) == [], denial
 
 
 def test_a_missing_input_is_claimed_only_after_somebody_looked():
@@ -110,6 +141,9 @@ def test_a_missing_input_is_claimed_only_after_somebody_looked():
     skill = Exchange("How far?", (ToolResult("load_skill", {"text": "x"}),), answer)
     assert [finding.rule for finding in check_answer(skill, RULES)] == ["not-looked-up"], "a skill holds no facts"
     assert found("I cannot approve it. Only the engineer can.") == []
+    assert found("I do not have access to purchase criteria or investment decisions.") == [], "nobody could look that up"
+    assert found("Those are decisions of the owner, not actions available to me through these tools.") == []
+    assert found("I do not have access to the original data files.") == [("not-looked-up", "not have access to the original data files")]
     assert found("You have not provided a task. You've not supplied a name.") == [], "that is about the person"
 
 

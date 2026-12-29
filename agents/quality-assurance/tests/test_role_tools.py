@@ -72,6 +72,24 @@ async def test_role_tools_preserve_task_result_and_review_references(calls):
 
 
 @pytest.mark.asyncio
+async def test_a_missing_result_says_that_the_employee_can_run_the_rules_itself(monkeypatch):
+    """A model asked the person for a permission that nobody needs, and answered that the data was not checked."""
+
+    async def client(config, name, arguments, **kwargs):
+        refused = {"success": False, "blocker": {"code": "no_result"}}
+        return {"isError": True, "structuredContent": refused, "content": []}
+
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    tools = qa_mcp.QualityAssuranceTools(BACKEND)
+    for answer in (
+        await tools.draft_disposition("task.qa", "r1", ITEM),
+        await tools.prepare_disposition_review("task.qa", "r1", ITEM),
+    ):
+        explained = answer["structuredContent"]["whatNow"]
+        assert "run_quality_tests" in explained and "permission" in explained
+
+
+@pytest.mark.asyncio
 async def test_a_result_and_an_end_are_sent_only_if_they_were_written(calls):
     tools = qa_mcp.QualityAssuranceTools(BACKEND)
     until = "2026-12-28T12:30:00Z"

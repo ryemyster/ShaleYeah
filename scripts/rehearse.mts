@@ -152,6 +152,7 @@ async function oneRun(run: number) {
 		liveClock: true,
 		publicRecord: true,
 		publication: true,
+		tables: true,
 		regulations: true,
 		observed: true,
 	});

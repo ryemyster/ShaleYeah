@@ -532,8 +532,9 @@ Built on 28 December 2026, with one pull request for all its issues.
 | [#960](https://github.com/ryemyster/ShaleYeah/issues/960) | Scorecards of real decisions | [See how it does](../agents/quality-assurance/README.md#see-how-it-does) |
 | [#961](https://github.com/ryemyster/ShaleYeah/issues/961) | Lessons from repeated corrections | [Let it learn](../agents/quality-assurance/README.md#let-it-learn-from-corrections) |
 | [#962](https://github.com/ryemyster/ShaleYeah/issues/962) | Owner's policies for private dispositions | [Autonomy](../servers/qa-server/docs/AUTONOMY.md) |
+| [#1187](https://github.com/ryemyster/ShaleYeah/issues/1187) | Checks of what the employee says, measured with a small model | [Results](../agents/quality-assurance/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
-Still open: the hardening issue ([#1187](https://github.com/ryemyster/ShaleYeah/issues/1187)), a live run with a real model and a named professional's judgment
+Still open: a live run with a real model and a named professional's judgment
 ([#963](https://github.com/ryemyster/ShaleYeah/issues/963), with this [checklist](../agents/quality-assurance/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
 
 ### Reporter (milestone 20)

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1187: a draft whose fields stand beside the other arguments, and not inside their object, is put together before the tool runs. The answer of ADK did not help a small model: it sent the same call again, and told the person that it had submitted. Nothing is moved unless it is clear where it belongs, and every field is checked as before.
+
+- #1187: a draft says that a submission needs no further permission if the person asked for one. The model no longer sees the `status` of its task, because it read `assigned` as "nobody has checked this yet". An unknown reference of a skill names the ones that there are. An empty `expected_head` is none.
+
 - #1186: the result of every drafting tool begins with `submitted: false`, and says which tool submits (`whatNow`). In a rehearsal a model drafted a packet, stopped, and told the person that it had been submitted. A refused quote says how to get the exact words.
 
 - #1186: a turn that stops for a review (`review-required`) has a `reply` in the words of the service: nothing was saved, and an approval in the chat does not count. Before, the person got only a code.

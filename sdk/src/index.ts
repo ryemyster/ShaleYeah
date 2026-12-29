@@ -29,3 +29,4 @@ export * from "./source-import.js";
 export * from "./synthesis-runtime.js";
 export * from "./task-sources.js";
 export * from "./types.js";
+export * from "./written-numbers.js";

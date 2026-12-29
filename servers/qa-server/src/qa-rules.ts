@@ -4,7 +4,7 @@ import { type BoundSource, reviewJson } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { decodeQAData, fieldName, type Observation, type QAData, type QARow, sourceMappingSchema } from "./qa-data.js";
 
-const MAX_DEFECTS = 100;
+const MAX_PLACES = 100;
 const id = z
 	.string()
 	.min(1)
@@ -62,26 +62,46 @@ type Rule = QAProfile["rules"][number];
 type RuleOf<Type extends Rule["type"]> = Extract<Rule, { type: Type }>;
 
 export type QAStatus = "PASS" | "FAIL" | "UNTESTED" | "ERROR" | "NOT_APPLICABLE";
+/** What stands at a place, and what it was checked against. */
+interface Facts {
+	observed?: unknown;
+	/** What the rule asks for. */
+	expected?: unknown;
+	/** What the other source of a comparison says. That does not make it the right value. */
+	reference?: unknown;
+	unit?: string;
+	/** How far the two values of a comparison are apart, so that nobody has to work it out. */
+	difference?: number;
+	tolerance?: number;
+	overTolerance?: number;
+	/** The sources of a comparison that have no value there. */
+	noValueIn?: string[];
+}
 /** What one row does wrong, or what is missing to say so. */
-interface Remark {
+interface Remark extends Facts {
 	kind: "defect" | "untested";
 	/** The place inside the row, such as `/wellId`. */
 	part?: string;
 	reason: string;
-	observed?: unknown;
-	expected?: unknown;
+}
+interface Place extends Facts {
+	location: string;
+	wellId?: string;
+	reason: string;
 }
 export interface QARuleResult {
 	rule: { id: string; revision: string; version: string };
-	profile: { id: string; revision: string; sha256: string };
 	type: Rule["type"];
 	status: QAStatus;
 	reason: string;
 	severity: string;
 	repairOwner: string;
-	evidence: BoundSource["source"]["evidence"][];
-	defects: { location: string; reason: string; observed?: unknown; expected?: unknown }[];
+	evidenceIds: string[];
+	defects: Place[];
 	omittedDefects: number;
+	/** Rows that the rule could not check. They are no defect, and they did not pass. */
+	untestedRows: Place[];
+	omittedUntestedRows: number;
 	inspectedRows: number;
 	assessmentComplete: boolean;
 	rowCounts: { total: number; evaluated: number; passed: number; failed: number; untested: number };
@@ -102,11 +122,10 @@ const defect = (part: string, reason: string, observed?: unknown, expected?: unk
 	observed,
 	expected,
 });
-const untested = (reason: string, observed?: unknown, expected?: unknown): Remark => ({
+const untested = (reason: string, facts: Facts & { part?: string } = {}): Remark => ({
 	kind: "untested",
 	reason,
-	observed,
-	expected,
+	...facts,
 });
 const matchKey = ({ assetId, wellId, period }: QARow) =>
 	assetId && wellId && period ? reviewJson([assetId, wellId, period]) : undefined;
@@ -116,24 +135,47 @@ type Known = Observation & { value: NonNullable<Observation["value"]> };
 const isKnown = (fact: Observation | undefined): fact is Known =>
 	fact !== undefined && fact.value !== undefined && fact.value !== null && fact.basis !== "unknown";
 
-function compare(rule: RuleOf<"correctness" | "contradiction">, row: QARow, reference: Checked): Remark[] {
-	const { field, tolerance } = rule;
+type Comparison = RuleOf<"correctness" | "contradiction">;
+
+/** Both values as they stand, and which source has none. */
+function withoutValue(rule: Comparison, actual?: Observation, other?: Observation): Remark {
+	const missing = [isKnown(actual) ? [] : rule.sourceId, isKnown(other) ? [] : rule.referenceSourceId];
+	return untested("comparison_observation_missing", {
+		part: `/fields/${rule.field}/value`,
+		observed: actual?.value ?? null,
+		reference: other?.value ?? null,
+		unit: actual?.unit ?? other?.unit,
+		noValueIn: missing.flat(),
+	});
+}
+/** Twelve digits, because 0.3 - 0.1 is not exactly 0.2 in a computer. */
+const exact = (value: number) => Number(value.toPrecision(12));
+/** Two known values in the same unit. Words are equal or not, and only numbers have a difference. */
+function compareValues({ type, field, tolerance }: Comparison, { value: observed, unit }: Known, reference: unknown) {
+	if (observed === reference) return [];
+	const reason = type === "contradiction" ? "cross_role_contradiction" : "reference_value_mismatch";
+	const found: Remark = { kind: "defect", part: `/fields/${field}/value`, reason, observed, reference, unit };
+	if (typeof observed !== "number" || typeof reference !== "number") return [found];
+	const apart = Math.abs(observed - reference);
+	if (apart <= tolerance) return [];
+	return [{ ...found, difference: exact(apart), tolerance, overTolerance: exact(apart - tolerance) }];
+}
+function compare(rule: Comparison, row: QARow, reference: Checked): Remark[] {
+	const { field } = rule;
 	const key = matchKey(row);
 	if (!key) return [untested("comparison_identity_missing")];
 	const counterparts = reference.matches.get(key) ?? [];
 	if (counterparts.length !== 1) return [untested("reference_identity_missing_or_ambiguous")];
 	const actual = fieldOf(row, field);
-	const expected = fieldOf(counterparts[0], field);
-	if (!isKnown(actual) || !isKnown(expected)) return [untested("comparison_observation_missing")];
-	if (actual.basis !== expected.basis)
-		return [untested("comparison_basis_requires_review", actual.basis, expected.basis)];
-	if (!actual.unit || actual.unit !== expected.unit)
-		return [defect(`/fields/${field}/unit`, "comparison_unit_mismatch", actual.unit, expected.unit)];
-	const [left, right] = [actual.value, expected.value];
-	const agrees =
-		typeof left === "number" && typeof right === "number" ? Math.abs(left - right) <= tolerance : left === right;
-	const reason = rule.type === "contradiction" ? "cross_role_contradiction" : "reference_value_mismatch";
-	return agrees ? [] : [defect(`/fields/${field}/value`, reason, left, right)];
+	const other = fieldOf(counterparts[0], field);
+	if (!isKnown(actual) || !isKnown(other)) return [withoutValue(rule, actual, other)];
+	if (actual.basis !== other.basis)
+		return [untested("comparison_basis_requires_review", { observed: actual.basis, reference: other.basis })];
+	if (!actual.unit || actual.unit !== other.unit) {
+		const units = { observed: actual.unit, reference: other.unit };
+		return [{ kind: "defect", part: `/fields/${field}/unit`, reason: "comparison_unit_mismatch", ...units }];
+	}
+	return compareValues(rule, actual, other.value);
 }
 function checkAge({ asOf }: QARow, maxAgeSeconds: number, evaluatedAt: string): Remark[] {
 	const age = Date.parse(evaluatedAt) - Date.parse(asOf ?? "");
@@ -194,28 +236,29 @@ function checkFor(rule: Rule, reference: Checked | undefined, evaluatedAt: strin
 	}
 }
 
-const present = (values: object) =>
-	Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as {
-		observed?: unknown;
-		expected?: unknown;
-	};
-/** Go through all rows, and keep the first hundred places. The counts are always of all rows. */
+const present = <Values extends object>(values: Values) =>
+	Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Values;
+/** Go through all rows, and keep the first hundred places of each kind. The counts are always of all rows. */
 function inspectRows({ rows, locate }: QAData, check: (row: QARow) => Remark[]) {
 	const remarks = rows.map(check);
 	const isDefect = ({ kind }: Remark) => kind === "defect";
 	const failed = remarks.filter((found) => found.some(isDefect)).length;
 	const untested = remarks.filter((found) => found.length && !found.some(isDefect)).length;
-	const places = remarks.flatMap((found, index) =>
-		found.map(({ part = "", reason, observed, expected }) => ({
-			location: locate(index, part),
-			reason,
-			...present({ observed, expected }),
-		})),
-	);
+	const places = (wanted: Remark["kind"]) =>
+		remarks.flatMap((found, index) =>
+			found.flatMap(({ kind, part = "", reason, ...facts }): Place[] =>
+				kind === wanted
+					? [present({ location: locate(index, part), wellId: rows[index].wellId, reason, ...facts })]
+					: [],
+			),
+		);
+	const [defects, untestedRows] = [places("defect"), places("untested")];
 	const evaluated = rows.length - untested;
 	return {
-		defects: places.slice(0, MAX_DEFECTS),
-		omittedDefects: Math.max(0, places.length - MAX_DEFECTS),
+		defects: defects.slice(0, MAX_PLACES),
+		omittedDefects: Math.max(0, defects.length - MAX_PLACES),
+		untestedRows: untestedRows.slice(0, MAX_PLACES),
+		omittedUntestedRows: Math.max(0, untestedRows.length - MAX_PLACES),
 		rowCounts: { total: rows.length, evaluated, passed: evaluated - failed, failed, untested },
 	};
 }
@@ -226,19 +269,20 @@ function outcome({ failed, untested }: QARuleResult["rowCounts"]): Pick<QARuleRe
 }
 
 /** The result of a rule before anything ran. */
-function untestedResult(rule: Rule, { evidence }: Checked, profile: QARuleResult["profile"]): QARuleResult {
+function untestedResult(rule: Rule, { evidence }: Checked): QARuleResult {
 	const { id, revision, version, type, severity, repairOwner } = rule;
 	return {
 		rule: { id, revision, version },
-		profile,
 		type,
 		status: "UNTESTED",
 		reason: "",
 		severity,
 		repairOwner,
-		evidence: evidence ? [evidence] : [],
+		evidenceIds: evidence ? [evidence.id] : [],
 		defects: [],
 		omittedDefects: 0,
+		untestedRows: [],
+		omittedUntestedRows: 0,
 		inspectedRows: 0,
 		assessmentComplete: false,
 		rowCounts: { total: 0, evaluated: 0, passed: 0, failed: 0, untested: 0 },
@@ -296,7 +340,7 @@ export function evaluateQARules({ scope, profile, sources, unread, evaluatedAt }
 	const profileRef = { id, revision, sha256: createHash("sha256").update(reviewJson(profile)).digest("hex") };
 	const evaluate = (rule: Rule): QARuleResult => {
 		const source = checked.get(rule.sourceId) ?? absent;
-		const result = untestedResult(rule, source, profileRef);
+		const result = untestedResult(rule, source);
 		if (!rule.applicable) return { ...result, status: "NOT_APPLICABLE", reason: "excluded_by_approved_profile" };
 		const nothing = withoutRows(rule, source);
 		if (nothing) return { ...result, ...nothing };
@@ -309,7 +353,7 @@ export function evaluateQARules({ scope, profile, sources, unread, evaluatedAt }
 			...result,
 			...found,
 			...outcome(found.rowCounts),
-			evidence: [source, reference].flatMap((used) => used?.evidence ?? []),
+			evidenceIds: [source, reference].flatMap((used) => used?.evidence?.id ?? []),
 			inspectedRows: rows.length,
 			assessmentComplete: found.rowCounts.untested === 0,
 		};

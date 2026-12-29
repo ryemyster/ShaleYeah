@@ -68,7 +68,7 @@ export function qaEmployeeTools(options: QAEmployeeOptions): ServerTemplate["too
 		),
 		tool(
 			"generate_quality_report",
-			"Read a kept result again: every rule with its status, counts, defects and their places in the file. Without a resultRef it is the newest result of the task. Refused if the rules or the files changed since.",
+			"Read a kept result again: every rule with its status, counts, defects and their places in the file. Without a resultRef it is the newest result of the task, and if there is none, the rules run now. Refused if the rules or the files changed since.",
 			task.extend({ resultRef: exactRefSchema.optional() }),
 			({ taskRef, resultRef }, who, signal) => service.report(taskRef, resultRef, who, signal),
 		),

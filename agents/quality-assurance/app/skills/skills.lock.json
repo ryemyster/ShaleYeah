@@ -2,12 +2,12 @@
   "version": "0.1.0",
   "skills": {
     "quality-check-review": {
-      "version": "1.0.0",
-      "sha256": "c3437d0b9e78a36a9f40e829d518deaa722dc5b654ec24ad1d6178dafa050819"
+      "version": "1.1.0",
+      "sha256": "be4045ceb598cd70123943a96598e9e129e645987720d4ac3515fad3decaac38"
     },
     "quality-defect-review": {
-      "version": "1.0.0",
-      "sha256": "ff165cff448b99fe8e244277b2d36178527efa8f42e4e7b5448c7459c0eed652"
+      "version": "1.1.0",
+      "sha256": "cdf7f4bdfd58fe7d0bd9adcfaf233fbe726b0be4f9067736513369686ea001af"
     },
     "quality-disposition-preparation": {
       "version": "1.0.0",

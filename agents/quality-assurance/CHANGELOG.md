@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1187: ten questions with what each answer needs, 19 answer cases, and `app/answer-rules.json` with what the Quality Assurance employee may never claim: that data is right or certified, that the published value is the right one, a changed rule, a repaired defect, and advice to buy. `docs/EVALUATIONS.md` has a table of every responsibility with its cases, and the results before and after.
+
 - #1127: the documents name the skills, memory, policies and plain-language answers. The charter (`docs/ROLE.md`) says that it is the research from before the employee was built.
 
 - #1090: remove `qa_backend_status`, which returned a fixed text, `triage_quality_result`, which asked a second model for a note about the result, and test helpers of code that is gone. `run_quality_tests` replaces `run_quality_checks`. `docs/TRIAL.md` is the checklist for the first real use.

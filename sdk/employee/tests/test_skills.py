@@ -119,6 +119,14 @@ async def test_a_reference_is_read_only_when_asked_for(tmp_path, role):
         await runtime.close()
 
 
+@pytest.mark.asyncio
+async def test_an_unknown_reference_names_the_ones_that_there_are(role):
+    """In a rehearsal a model took a rule and a file for references of a skill, and then went on without the skill."""
+    skills = load_employee_skills("fixture_role")
+    refused = skills.read("review-preparation", "rule.depth", "turn.1")
+    assert refused["references"] == ["packet.md"] and "skill_name alone" in refused["whatNow"]
+
+
 @pytest.mark.parametrize(
     ("request_", "code"),
     [
@@ -134,7 +142,9 @@ async def test_text_that_claims_to_be_a_skill_loads_nothing(tmp_path, role, requ
     fixture, runtime = await employee(tmp_path, load_employee_skills("fixture_role"))
     try:
         turn = await runtime.run("use load_skill " + json.dumps(request_))
-        assert result_of(turn) == {"isError": True, "error": code}
+        refused = result_of(turn)
+        assert (refused["isError"], refused["error"]) == (True, code)
+        assert "instructions" not in refused and "content" not in refused
         assert skill_refs(turn["context"]["manifest"]) == []
     finally:
         await runtime.close()

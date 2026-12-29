@@ -1,5 +1,5 @@
 /** What is proposed about a result. The result itself is never edited, and a failure stays a failure. */
-import { exactRefSchema } from "@shaleyeah/sdk";
+import { exactRefSchema, unsupportedNumbers } from "@shaleyeah/sdk";
 import { z } from "zod";
 import type { QARuleResult } from "./qa-rules.js";
 
@@ -61,10 +61,22 @@ export function checkDisposition(
 	if (forbidden.length) deny("exception_denied", `not for ${forbidden.join(", ")}`);
 }
 
+interface Observed {
+	summary: { passRate: number | null; coverage: number | null };
+}
+/** A rate may be written as a fraction or in percent. */
+function numbersWithoutResult({ reason }: Proposal, policy: Policy, observedReport: Observed) {
+	const { passRate, coverage } = observedReport.summary;
+	const percent = [passRate, coverage].map((rate) => rate !== null && Number((rate * 100).toPrecision(12)));
+	return unsupportedNumbers(reason, JSON.stringify([observedReport, policy, percent]));
+}
+
 /** The separate record of what is proposed, beside the result as it was observed. */
-export const disposition = <Report>(proposal: Proposal, policy: Policy, observedReport: Report) => ({
+export const disposition = <Report extends Observed>(proposal: Proposal, policy: Policy, observedReport: Report) => ({
 	version: "0.1.0" as const,
 	proposal,
+	/** Numbers of the reason that stand in no result. The reviewer has to know that nobody measured them. */
+	unsupportedNumbers: numbersWithoutResult(proposal, policy, observedReport),
 	policy,
 	observedReport,
 	approvalAllowed: false as const,

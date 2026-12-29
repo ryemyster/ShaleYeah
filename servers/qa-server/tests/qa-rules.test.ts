@@ -59,9 +59,10 @@ test("all eight kinds of rules run on a real zero, and the denominators are expl
 		notApplicable: 0,
 	});
 	assert.deepEqual([result.passRate, result.coverage], [1, 1]);
-	for (const { status, evidence, repairOwner, profile } of result.results) {
-		assert.deepEqual([status, repairOwner, profile.id], ["PASS", "data-owner", "qa.normalized"]);
-		assert.ok(evidence.length);
+	assert.equal(result.profile.id, "qa.normalized");
+	for (const { status, evidenceIds, repairOwner } of result.results) {
+		assert.deepEqual([status, repairOwner], ["PASS", "data-owner"]);
+		assert.ok(evidenceIds.length);
 	}
 	assert.ok(!Object.hasOwn(result, "confidence"));
 });
@@ -83,6 +84,7 @@ for (const [kind, change, location] of [
 		const found = result.results.find(({ type }) => type === kind);
 		assert.equal(found?.status, "FAIL");
 		assert.equal(found.defects[0].location, location);
+		assert.deepEqual(found.untestedRows, []);
 		assert.ok(found.defects[0].reason);
 		assert.equal(result.status, "FAIL");
 		assert.ok(result.passRate !== null && result.passRate < 1);
@@ -121,7 +123,7 @@ test("a comparison needs the same well and period, and the same kind of value", 
 	other.row.fields.netPay.basis = "assumed";
 	const [first] = comparisons(other.run([other.source("source.input"), reference]));
 	assert.deepEqual(
-		[first.status, first.defects[0].reason, first.defects[0].observed, first.defects[0].expected],
+		[first.status, first.untestedRows[0].reason, first.untestedRows[0].observed, first.untestedRows[0].reference],
 		["UNTESTED", "comparison_basis_requires_review", "assumed", "measured"],
 	);
 });
@@ -132,7 +134,13 @@ test("a comparison across two units is a defect, and no difference is computed",
 	f.row.fields.netPay = { value: 0, unit: "m", basis: "measured" };
 	const [first] = comparisons(f.run([f.source("source.input"), reference]));
 	assert.deepEqual(first.defects, [
-		{ location: "/rows/0/fields/netPay/unit", reason: "comparison_unit_mismatch", observed: "m", expected: "ft" },
+		{
+			location: "/rows/0/fields/netPay/unit",
+			wellId: "wellbore.1",
+			reason: "comparison_unit_mismatch",
+			observed: "m",
+			reference: "ft",
+		},
 	]);
 });
 
@@ -146,7 +154,7 @@ test("a reference with two rows for one well and period, or with no value, prove
 		[without, "comparison_observation_missing"],
 	] as const) {
 		const [first] = comparisons(f.run([input, reference]));
-		assert.deepEqual([first.status, first.defects[0].reason], ["UNTESTED", reason]);
+		assert.deepEqual([first.status, first.defects, first.untestedRows[0].reason], ["UNTESTED", [], reason]);
 	}
 });
 
@@ -174,7 +182,22 @@ test("a defect stays a defect beside rows that cannot be compared, and the cover
 	const result = f.run([f.source("source.input"), reference]);
 	assert.deepEqual([result.status, result.counts.failed, result.coverage], ["FAIL", 1, 0]);
 	assert.deepEqual(result.results[0].rowCounts, { total: 2, evaluated: 1, passed: 0, failed: 1, untested: 1 });
-	assert.equal(result.results[0].defects.length, 2);
+	const { defects, untestedRows } = result.results[0];
+	assert.deepEqual([defects.length, untestedRows.length], [1, 1], "a row that nobody could check is no defect");
+	assert.equal(untestedRows[0].wellId, "wellbore.missing");
+});
+
+test("the difference is exact, and words have none", () => {
+	const f = fixture();
+	f.row.fields.netPay.value = 0.3;
+	const reference = f.source("source.reference");
+	f.row.fields.netPay.value = 0.1;
+	const [first] = comparisons(f.run([f.source("source.input"), reference]));
+	const { difference, tolerance, overTolerance } = first.defects[0];
+	assert.deepEqual([difference, tolerance, overTolerance], [0.2, 0, 0.2]);
+	f.row.fields.netPay.value = "sand";
+	const [words] = comparisons(f.run([f.source("source.input"), reference]));
+	assert.deepEqual([words.defects[0].observed, words.defects[0].difference], ["sand", undefined]);
 });
 
 test("only a hundred places are listed, and the counts are of all rows", () => {
