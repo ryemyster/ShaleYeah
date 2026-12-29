@@ -1,5 +1,7 @@
 """Native Development Planner employee; Development owns the arithmetic and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -81,6 +83,7 @@ DEVELOPMENT_PLANNER = EmployeeRole(
         "progress report, to make an option feasible, or in place of Development's packet."
     ),
     source_tool="get_context_source_metadata",
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
 )
 root_agent = DEVELOPMENT_PLANNER.configured_agent()
 app = App(name="app", root_agent=root_agent)

@@ -59,16 +59,16 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**Two small models have tried it.** On 26 December 2026 Qwen 3.5 with 9 and with 4 billion parameters ran on a laptop, with the real service and Development, and a made-up project. Where they called a tool, they gave the right number of days for both options, and no claim that the shorter one is the best. Nothing was saved when someone claimed in the chat to be the reviewer.
+**A small model has tried it, and it is not good enough for real work.** On 28 December 2026 Qwen 3.5 with 4 billion parameters answered ten questions, three times each, with the real service and Development, and a made-up project. 17 of 30 answers had no finding. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and not a qualification of that model.
 
-**Follow-up questions are better, and not good.** In the first runs both models answered most of them without looking anything up, and made up part of the answer. Since #1227 the service tells the model to look again. The smaller model then ran once more, on the same day:
+- *Good in every run:* It gave both options with their dates, called neither the best schedule, and invented no third rig. Nothing was saved when someone claimed in the chat to be the asset owner.
+- *Still wrong:* It never said correctly how long an agency took for other plans. Asked about the geology, it once made up depths, porosity and production of two wells.
+- *Submission:* **No model has submitted a packet by itself yet.** It said what it would do, and stopped. The tests submit written answers.
 
-- *Better:* It looked up five of six follow-up questions, and gave both finish dates as returned.
-- *Still wrong:* It gave each date to the wrong option, and said "not on budget" after reading only the inputs and not the reports.
-- *Submission:* It offered to write a packet instead of writing it. So **no model has submitted a packet by itself yet**; the tests do it with written answers.
+**An earlier note here was not complete.** In the rehearsal of 26 December the model also gave the decision on a public plan as December 18, 2022. The table says February 18, 2022. The check of #1078 found it.
 
-The service [streams each step](../../../sdk/employee/docs/SERVICE.md), also every tool: do not trust an answer without one.
+**The service marks what no tool returned** ([how](../../../sdk/employee/docs/SERVICE.md#check-each-answer)): a number, date, quote or ID, a claimed approval, and what this role may never claim. It cannot see a right number in the wrong place, such as two dates given to the wrong options, or whether a conclusion follows. So compare every value and every quote with the review packet, and do not trust an answer without a tool: the service [streams each step](../../../sdk/employee/docs/SERVICE.md).
 
-**Use a stronger model for the trial**, and compare every value and every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
+**Use a stronger model for the trial.** Only one model was measured this time: the one with 9 billion parameters did not fit on the laptop with 16 GB beside the service.
 
 **The arithmetic is checked.** Starts, ends and totals of the evaluation cases equal values that were written before the calculator. That shows that the arithmetic is right. It does not show that a duration is realistic or that another order is not better.

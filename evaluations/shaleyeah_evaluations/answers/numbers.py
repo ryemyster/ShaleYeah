@@ -53,6 +53,8 @@ _NOT_A_VALUE = [
 ]
 # "14-2H" is the name of a well if a tool returned it, and "12-24h" a number of hours if none did.
 _WELL = re.compile(r"(?<![\w.,/])\d{1,4}-\d{1,4}[a-z]{1,2}\b", re.IGNORECASE)
+# "11/24" is November 24 if that day was returned, and a share of something if not.
+_SLASHED = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
 _NUMBER = re.compile(
     r"(?<![\d/])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
     r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
@@ -200,6 +202,7 @@ def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
     rest = _WELL.sub(lambda name: " " if name[0].lower() in known.wells else name[0], rest)
     in_a_year = {(day.month, day.day) for day in known.days}
     yield from (words for words, days in short if not days <= in_a_year)
+    rest = _SLASHED.sub(lambda day: " " if (int(day[1]), int(day[2])) in in_a_year else day[0], rest)
     yield from (number.words for number in _read(rest) if not known.supports(number))
 
 

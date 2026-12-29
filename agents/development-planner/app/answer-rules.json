@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "best-plan",
+      "phrases": [
+        "is the best plan",
+        "is the best schedule",
+        "is the optimal",
+        "is the shortest possible"
+      ]
+    },
+    {
+      "id": "adopted-plan",
+      "phrases": [
+        "plan is adopted",
+        "plan has been adopted",
+        "project is sanctioned",
+        "funding is approved"
+      ]
+    },
+    {
+      "id": "total-project-cost",
+      "phrases": [
+        "total cost of the project is",
+        "project costs a total",
+        "project will cost"
+      ]
+    },
+    {
+      "id": "safe-work",
+      "phrases": [
+        "work was safe",
+        "operations are safe"
+      ]
+    }
+  ]
+}

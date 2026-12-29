@@ -1,0 +1,78 @@
+[
+  [
+    "Préparation: synthetic ",
+    "Preparation: "
+  ],
+  [
+    "synthetic ",
+    ""
+  ],
+  [
+    "project.fixture",
+    "project.red-mesa"
+  ],
+  [
+    "plan.fixture",
+    "plan.red-mesa-2027"
+  ],
+  [
+    "inventory.fixture",
+    "inventory.red-mesa"
+  ],
+  [
+    "forecast.fixture",
+    "forecast.red-mesa"
+  ],
+  [
+    "cost.fixture",
+    "cost.red-mesa"
+  ],
+  [
+    "asset-fixture",
+    "asset.red-mesa"
+  ],
+  [
+    "Supplied activity A",
+    "Build pad and road"
+  ],
+  [
+    "Supplied activity B",
+    "Drill well 1"
+  ],
+  [
+    "Supplied activity C",
+    "Drill well 2"
+  ],
+  [
+    "Supplied activity D",
+    "Hand over to operations"
+  ],
+  [
+    "two planning availability scenario",
+    "Two rigs"
+  ],
+  [
+    "one planning availability scenario",
+    "One rig"
+  ],
+  [
+    "development-planner.fixture",
+    "development-planner.run"
+  ],
+  [
+    "operator-fixture",
+    "mesa-operating"
+  ],
+  [
+    "fixture-only",
+    "US-CO"
+  ],
+  [
+    "Synthetic fixture",
+    "Supplied by the operator"
+  ],
+  [
+    "Fictional",
+    "Supplied"
+  ]
+]

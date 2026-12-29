@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Development Planner is measured on what it says (#1184):** ten questions, asked three times through the real service with a small model, before and after. `agents/development-planner/docs/EVALUATIONS.md` lists every failure, also those that remain.
+
 - **The Drilling Engineer is measured on what it says (#1183):** ten questions, asked three times through the real service with a small model, before and after. `agents/drilling-engineer/docs/EVALUATIONS.md` lists every failure, also those that remain.
 
 - **A wrong draft no longer ends the conversation (#1183):** in every finished employee, the model is told which field, question, document or section was wrong, and can correct it. Only the service can write the note about unsupported statements: an employee that writes one itself is marked.

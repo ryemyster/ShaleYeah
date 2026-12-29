@@ -180,3 +180,10 @@ def test_the_name_of_a_well_is_no_number_if_it_was_returned():
     assert found("The well is Red Mesa 14-2H.", results=results) == []
     assert found("The well is Red Mesa 15-3H.", results=results) == ["15", "3"]
     assert found("It takes 12-24h.", results=results) == ["12", "24"]
+
+
+def test_a_day_with_slashes_and_without_its_year_is_a_date_if_that_day_was_returned():
+    results = {"start": "2026-11-24", "finish": "2026-11-27", "handoff": "2026-12-01"}
+    assert found("B runs 11/24–11/27, and D on 12/01 or 12/1.", results=results) == []
+    assert found("B runs 11/24–11/29.", results=results) == ["11/29"]
+    assert found("It covers 1/3 of the work.", results=results) == ["1/3"]
