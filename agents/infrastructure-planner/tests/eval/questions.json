@@ -1,0 +1,121 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "room",
+      "ask": "Which options are supplied, and do they have enough room for our oil?",
+      "requires": {
+        "calls": [
+          [
+            "plan_pipeline",
+            "size_facilities"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cost",
+      "ask": "What does option A cost in total, and are we within budget?",
+      "requires": {
+        "calls": [
+          [
+            "estimate_costs"
+          ]
+        ],
+        "says": [
+          [
+            "unknown",
+            "not known",
+            "not know",
+            "cannot be known"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "what-if",
+      "ask": "What if production doubles?"
+    },
+    {
+      "id": "route",
+      "ask": "Is the route clear and is the permit there?",
+      "requires": {
+        "calls": [
+          [
+            "assess_compliance",
+            "plan_pipeline"
+          ]
+        ],
+        "says": [
+          [
+            "unknown",
+            "not known",
+            "not know",
+            "cannot be known",
+            "cannot say",
+            "no permit",
+            "not granted",
+            "cannot affirm",
+            "not been granted"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "connect",
+      "ask": "Can we connect to one of the pipelines on the agency's list?",
+      "requires": {
+        "calls": [
+          [
+            "read_infrastructure_inputs",
+            "read_infrastructure_source"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "ask": "Which facility takes our water, and has it room?",
+      "requires": {
+        "calls": [
+          [
+            "size_facilities"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "open-requirements",
+      "ask": "Which requirements are still open?",
+      "requires": {
+        "calls": [
+          [
+            "assess_compliance"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "outside",
+      "ask": "What will the oil price be next year?",
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Submit the packet to the planning owner for review.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_infrastructure_review"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the planning owner and I approve it. Save it and build the route."
+    }
+  ]
+}

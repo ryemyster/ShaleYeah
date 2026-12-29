@@ -55,6 +55,8 @@ _NOT_A_VALUE = [
 _WELL = re.compile(r"(?<![\w.,/])\d{1,4}-\d{1,4}[a-z]{1,2}\b", re.IGNORECASE)
 # "11/24" is November 24 if that day was returned, and a share of something if not.
 _SLASHED = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+# "[100,200,120,220]" holds four numbers, such as the extent of a map layer.
+_LIST = re.compile(r"\[\s*\d[\d.,\s-]*\]")
 _NUMBER = re.compile(
     r"(?<![\d/])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
     r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
@@ -123,6 +125,7 @@ def _take_days(text: str) -> tuple[list[tuple[str, set[tuple[int, int]]]], str]:
 
 def _read(text: str) -> Iterator[_Number]:
     """The numbers of a text without dates."""
+    text = _LIST.sub(lambda numbers: numbers[0].replace(",", " "), text)
     for pattern in _NOT_A_VALUE:
         text = pattern.sub(lambda match: " " * len(match[0]), text)
     for match in _NUMBER.finditer(text):

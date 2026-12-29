@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - #1184: "11/24" is a day if the tools returned that day, and no longer an unsupported number.
+- #1185: a list in brackets such as `[100,200,120,220]` holds four numbers, and is no longer read as one.
 
 - #1183: `check_answer` finds an answer that writes a note of the service itself (`imitated-service`). Three false alarms are gone: a day without a year ("Nov 22-24"), "feasible or not" before "supplied", and "the packet that was submitted", which only says which packet is meant. The short name of a month no longer ends a sentence.
 

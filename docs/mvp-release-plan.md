@@ -467,10 +467,10 @@ Built on 26 December 2026, with one pull request for all its issues.
 | [#940](https://github.com/ryemyster/ShaleYeah/issues/940) | Scorecards of real decisions | [See how it does](../agents/infrastructure-planner/README.md#see-how-it-does) |
 | [#941](https://github.com/ryemyster/ShaleYeah/issues/941) | Lessons from repeated corrections | [Let it learn](../agents/infrastructure-planner/README.md#let-it-learn-from-corrections) |
 | [#942](https://github.com/ryemyster/ShaleYeah/issues/942) | Owner's policies for private packets | [Autonomy](../servers/infrastructure/docs/AUTONOMY.md) |
+| [#1185](https://github.com/ryemyster/ShaleYeah/issues/1185) | Checks of what the employee says, measured with a small model | [Results](../agents/infrastructure-planner/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named professional's judgment
-([#943](https://github.com/ryemyster/ShaleYeah/issues/943), with this [checklist](../agents/infrastructure-planner/docs/TRIAL.md)), the quality issue
-([#1185](https://github.com/ryemyster/ShaleYeah/issues/1185), which waits for the shared part in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192)), the maintainer's
+([#943](https://github.com/ryemyster/ShaleYeah/issues/943), with this [checklist](../agents/infrastructure-planner/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
 
 ### Later MVP work

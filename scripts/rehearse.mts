@@ -106,6 +106,22 @@ async function modelProxy(endpoint: string, reasoning: string) {
 	return { url: `http://127.0.0.1:${(proxy.address() as AddressInfo).port}/v1`, close: () => proxy.close() };
 }
 
+/** Ollama's own address beside the compatible one. Another server does not know it, and nothing happens there. */
+async function ollama(name: "ps" | "generate", body?: object) {
+	const address = new URL(`/api/${name}`, values.endpoint);
+	const request = body && { method: "POST", body: JSON.stringify(body) };
+	const answer = await fetch(address, request || undefined).catch(() => undefined);
+	return answer?.ok ? answer.json().catch(() => undefined) : undefined;
+}
+/** Two models at once are too much for a machine with 16 GB: answers took five times as long, and some ran out of time. */
+async function nameOtherModels() {
+	const { models = [] }: { models?: { name: string }[] } = (await ollama("ps")) ?? {};
+	const others = models.map(({ name }) => name).filter((name) => name !== values.model);
+	if (others.length) console.error(`Also in memory: ${others.join(", ")}. On a small machine this makes answers slow.`);
+}
+/** Ollama keeps a model in memory for minutes after its last answer. This frees it at once. */
+const unloadModel = () => ollama("generate", { model: values.model, keep_alive: 0 });
+
 const profile = (purpose: string, owner: object, endpoint: string) => ({
 	version: "0.2.0",
 	id: `rehearsal-${purpose}`,
@@ -265,6 +281,10 @@ const python = (args: string[], env: Record<string, string>, stdout: "ignore" | 
 		child.on("exit", (code) => done(code ?? 1));
 	});
 
+const tidy = () => Promise.all([unloadModel(), fs.rm(copy, { recursive: true, force: true })]);
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+	process.once(signal, () => void tidy().finally(() => process.exit(1)));
+await nameOtherModels();
 try {
 	const documents = [];
 	for (let run = 1; run <= Number(values.runs); run++) documents.push(await oneRun(run));
@@ -274,5 +294,5 @@ try {
 	await python(["shaleyeah_evaluations.answers", values.output, "--rules", "app/answer-rules.json"], {}, "inherit");
 } finally {
 	proxy.close();
-	await fs.rm(copy, { recursive: true, force: true });
+	await tidy();
 }

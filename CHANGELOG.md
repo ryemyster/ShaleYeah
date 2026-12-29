@@ -6,7 +6,10 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **A rehearsal frees the memory (#1185):** `scripts/rehearse.mts` takes its model out of Ollama at the end, also when it is stopped, and says at the start if another model is loaded.
+
 - **The Development Planner is measured on what it says (#1184):** ten questions, asked three times through the real service with a small model, before and after. `agents/development-planner/docs/EVALUATIONS.md` lists every failure, also those that remain.
+- **The Infrastructure Planner is measured on what it says (#1185):** ten questions, asked three times through the real service with a small model, before and after. `agents/infrastructure-planner/docs/EVALUATIONS.md` lists every failure, also those that remain.
 
 - **The Drilling Engineer is measured on what it says (#1183):** ten questions, asked three times through the real service with a small model, before and after. `agents/drilling-engineer/docs/EVALUATIONS.md` lists every failure, also those that remain.
 
