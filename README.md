@@ -96,6 +96,7 @@ delay or an exception. The data owner, or a policy that the owner wrote, decides
 | MVP delivery order and acceptance gates | [docs/mvp-release-plan.md](docs/mvp-release-plan.md) |
 | Contributing and branch workflow | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
+| Accessibility: what works, known barriers, how to report one | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Package-local usage | `agents/*/README.md`, `servers/*/README.md`, `orchestrator/README.md` |
 
 ## Project Status

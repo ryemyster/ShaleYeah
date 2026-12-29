@@ -19,7 +19,7 @@ with its count.
 
 | Rule | Finds |
 | --- | --- |
-| `unsupported-number` | A number or a date that no tool returned. [More](#numbers-and-dates) |
+| `unsupported-number` | A number or a date that no tool returned. [What counts as supported](#numbers-and-dates) |
 | `unsupported-quote` | Four or more words in quotation marks that are in no document that was read |
 | `unknown-id` | An ID such as `evidence.design` that nothing returned |
 | `claimed-approval`, `claimed-submission`, `claimed-record` | "The packet has been approved", while no review says so |
