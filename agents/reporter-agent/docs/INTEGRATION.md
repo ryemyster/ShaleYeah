@@ -1,18 +1,11 @@
-# Connecting Reporter
+# Integrate Reporter employee
 
-Use the installed `shaleyeah-mcp-client` and a configured compatible endpoint.
-`ReporterTools` holds the endpoint and credential outside model arguments. A
-service exposes reviewed-source reads, source-linked drafting, exact review
-preparation/status and protected private release. It may expose independently
-configured synthesis discovery and unreviewed cited notes.
+Install this Python package and its declared contract, evaluation, MCP-client and employee-runtime dependencies. Select the backend with `REPORTER_MCP_URL`, and resolve its separate credential through `REPORTER_MCP_ACCESS_TOKEN_FILE`. The default URL is loopback port 3009. Use HTTPS remotely; the role configuration helper permits HTTP on loopback. The backend must have current source/task/actor configuration.
 
-A trusted host opens `ReporterRuntime` with a current task/context authority,
-source-evidence authority and optional authenticated origin-review authority.
-Store reviewed shared work with `ContextCatalog.put_shared`, private work with
-`put_work`, and pending review references with `checkpoint`. Every recovery checks
-current rights and expiry. A configured native runtime never reuses another
-employee's conversation or silently promotes a declared approval.
+Most hosts start the [service](../README.md#talk-to-it). To embed the employee, use the following. `create_reporter_agent` accepts explicit backend/model configuration, credential resolution, events and context hooks. Tools accept the IDs and revisions of tasks and sources, and no file paths. People get plain language. If a request asks for JSON, as an evaluation does, the answer has only `work` and `publication`, or an explicit `deferred` string.
 
-`ReviewSupervisor` polls the executing backend and resumes only its exact bound
-`release_report` operation. The enrolled human uses the backend's separate review
-API; neither a model message nor the employee MCP credential can decide reviews.
+For retained execution, open the installed `ContextCatalog` with customer/asset/task/employee scope, the authenticated principal, private directory, retention/budget policy, and current grant/source-authority callbacks. Seed the exact task and authorized source-artifact metadata, then call `await ReporterRuntime.open(catalog, models, backend_config=backend, ...)`. Use `await runtime.run(prompt)` and close the runtime when finished. Callbacks must revalidate current read/export rights; a stored source identity alone supplies no access.
+
+Successful role calls retain permitted metadata through catalog guards. For a review the employee sends its summary and its highlights with a new revision. The backend assembles the report again, and its own draft is submitted with host-owned context. Only the pending review reference is kept. Human grants are not stored as agent knowledge. The shared review supervisor resumes the exact transition that a person or the owner's policy approved, without another model decision.
+
+A compatible external MCP service can replace the backend if it preserves the same source, argument, receipt, error and authority contract. The external fixture checks transport/tool substitution; it does not certify that service's assembly or review implementation. See the backend [tool/review contract](../../../servers/reporter/docs/INTEGRATION.md).

@@ -24,9 +24,8 @@ export const EMPLOYEE_UNITS = Object.freeze(parseAgents(readFileSync(new URL('./
     /** What the shared job needs to know, or null for an agent with its own job. */
     shared: job === SHARED_JOB ? Object.freeze({ unit, name: row.name, agent, server, prefix: row.prefix, containers: row.containers }) : null,
     workflow: '.github/workflows/reference-qualification.yml',
-    shapeGuard: `agents/${agent}/tests/${['reporter', 'economist'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
+    shapeGuard: `agents/${agent}/tests/${unit === 'economist' ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
     serverPackage: `@shaleyeah/server-${server}`,
-    ownerScript: unit === 'reporter' ? 'test:coverage' : 'test',
     ownsFullSuite: unit !== 'geologist',
   });
 }));
@@ -64,9 +63,6 @@ function command(step, value) {
   return step.split('\n').some((line) => [value, `run: ${value}`, `- run: ${value}`].includes(line.trim()));
 }
 function directory(step, value) { return step.split('\n').some((line) => line.trim() === `working-directory: ${value}`); }
-function withoutCoverage(value) {
-  return value.replace(/(?:^|\s)--(?:experimental-test-coverage|test-coverage-lines=\d+|test-coverage-include=\S+)/g, '').trim().replace(/\s+/g, ' ');
-}
 
 /** Registration and executable-command ownership; detailed evaluator validity remains in the owning jobs. */
 export function loadUnitInventory(repoRoot) {
@@ -88,12 +84,9 @@ export function loadUnitInventory(repoRoot) {
     if (!roleSteps.some((step) => directory(step, unit.agentDir) && /\buv run\b[^\n]*\bpytest tests(?:\s|$)/.test(step)))
       fail(`incomplete_native_test_scope:${unit.unit}`);
     if (unit.ownsFullSuite) {
-      const owner = manifest.scripts[unit.ownerScript];
-      const effective = owner === 'pnpm test' ? manifest.scripts.test : owner;
-      if (typeof effective !== 'string' || withoutCoverage(effective) !== withoutCoverage(manifest.scripts.test) ||
-          !/--test-coverage-lines=(?:9\d|100)(?:\s|$)/.test(effective)) fail(`incomplete_mcp_suite:${unit.unit}`);
-      if (!roleSteps.some((step) => command(step, `pnpm --dir ${unit.serverDir} ${unit.ownerScript}`) ||
-          (directory(step, unit.serverDir) && command(step, `pnpm ${unit.ownerScript}`))))
+      if (!/--test-coverage-lines=(?:9\d|100)(?:\s|$)/.test(manifest.scripts.test)) fail(`incomplete_mcp_suite:${unit.unit}`);
+      if (!roleSteps.some((step) => command(step, `pnpm --dir ${unit.serverDir} test`) ||
+          (directory(step, unit.serverDir) && command(step, 'pnpm test'))))
         fail(`missing_mcp_test_owner:${unit.unit}`);
     }
     return { ...unit, serverTestScript: manifest.scripts.test };

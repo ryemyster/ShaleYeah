@@ -468,6 +468,9 @@ importers:
 
   servers/reporter:
     dependencies:
+      '@shaleyeah/connectors':
+        specifier: workspace:*
+        version: link:../../connectors
       '@shaleyeah/contracts':
         specifier: workspace:*
         version: link:../../contracts

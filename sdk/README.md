@@ -71,6 +71,7 @@ await server.start();
 | `importPublishedTable`, `describePublicRecords` | The whole import of a table that an agency publishes, and how it is shown |
 | `draftedReview`, `DraftedReviewWorkflow` | The review of work that the server drafted itself. A role adds its names, its own part and how to draft |
 | `draftedWork` | The frame around drafted work: its task, sources, revision and that nobody has reviewed it |
+| `parseSharedWork` | Approved work that a reviewer gave to one other employee with the `share` command: its format and its checks |
 | `EmployeeReviewWorkflow`, `createQualificationGuard` | The review steps and storage below it, and configured qualification helpers |
 | `employeeQueryTool`, `employeeSourceTools`, `employeeReviewTools` | The tools of an employee's server, with safe refusals |
 | `readPrivateJson`, `EventEmitter` | Bounded private configuration and correlated event export |

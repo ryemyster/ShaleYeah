@@ -4,7 +4,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
-htmlcov/
+coverage/
 dist/
-build/
 artifacts/

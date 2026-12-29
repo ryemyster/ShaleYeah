@@ -42,6 +42,7 @@ sdk/src/
 ├── scripted-models.ts     Models with made-up answers, for tests of a server
 ├── employee-review.ts     Exact reviewed private operation and recovery boundary
 ├── review-command.ts      The enrolled reviewer's command
+├── shared-work.ts         Approved work that a reviewer gives to one other employee: its format and its checks
 ├── autonomy.ts            What an owner's policy may approve, and what always needs a person
 ├── autonomy-options.ts    The private settings for such a policy
 ├── scorecard-gate.ts      Asks the installed scorecards whether a version may use a policy

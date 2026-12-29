@@ -535,6 +535,26 @@ Built on 28 December 2026, with one pull request for all its issues.
 Still open: the hardening issue ([#1187](https://github.com/ryemyster/ShaleYeah/issues/1187)), a live run with a real model and a named professional's judgment
 ([#963](https://github.com/ryemyster/ShaleYeah/issues/963), with this [checklist](../agents/quality-assurance/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
 
+### Reporter (milestone 20)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#964](https://github.com/ryemyster/ShaleYeah/issues/964) | Sources through the shared connector runtime | [Sources](../servers/reporter/docs/INPUTS.md#name-the-files) |
+| [#965](https://github.com/ryemyster/ShaleYeah/issues/965) | Approved work of any other employee, which its reviewer shares with one command | [Get reviewed work](../servers/reporter/docs/INPUTS.md#get-reviewed-work) |
+| [#966](https://github.com/ryemyster/ShaleYeah/issues/966) | Any qualified model, with managed keys. The employee writes a summary, and the server writes every value | [Choose your model](../agents/reporter-agent/README.md#choose-your-model) |
+| [#967](https://github.com/ryemyster/ShaleYeah/issues/967) | A service for chat clients and applications | [Talk to it](../agents/reporter-agent/README.md#talk-to-it) |
+| [#1008](https://github.com/ryemyster/ShaleYeah/issues/1008) | MCP servers that the owner attaches | [Give it more tools](../agents/reporter-agent/README.md#give-it-more-tools) |
+| [#968](https://github.com/ryemyster/ShaleYeah/issues/968) | Three skills, and answers in plain language | [What it knows how to do](../agents/reporter-agent/README.md#what-it-knows-how-to-do) |
+| [#969](https://github.com/ryemyster/ShaleYeah/issues/969) | Memory of approved reports, off by default | [Let it remember](../agents/reporter-agent/README.md#let-it-remember-approved-reports) |
+| [#970](https://github.com/ryemyster/ShaleYeah/issues/970) | Scorecards of real decisions | [See how it does](../agents/reporter-agent/README.md#see-how-it-does) |
+| [#971](https://github.com/ryemyster/ShaleYeah/issues/971) | Lessons from repeated corrections | [Let it learn](../agents/reporter-agent/README.md#let-it-learn-from-corrections) |
+| [#972](https://github.com/ryemyster/ShaleYeah/issues/972) | Owner's policies for private reports | [Autonomy](../servers/reporter/docs/AUTONOMY.md) |
+
+Still open: the hardening issue ([#1188](https://github.com/ryemyster/ShaleYeah/issues/1188)), a live run with a real model and a report owner's judgment
+([#973](https://github.com/ryemyster/ShaleYeah/issues/973), with this [checklist](../agents/reporter-agent/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

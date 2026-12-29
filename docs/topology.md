@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee run on the model that the operator configures: a vendor API, the
+All fourteen employees run on the model that the operator configures, and so do the notes of Geowiz, Curve-smith and Econobot: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -437,7 +437,7 @@ All fourteen employee factories use installable `sdk/employee` helpers for
 scoped state, providers/events, optional native ADK and protected continuation.
 Role code owns persona and tool mappings; the helper imports no employee. The
 TypeScript SDK review core accepts trusted role-owned source/action/schema
-adapters. Reporter business artifacts stay separate from the LAS/CSV connector.
+adapters. The Reporter reads shared work of other employees through the same connector runtime (#964).
 
 QA adoption selects an explicit JSON-source artifact profile 0.2.0 for normalized
 operator exports. Existing LAS/CSV source and employee work/context profiles

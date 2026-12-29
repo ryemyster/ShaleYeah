@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #965: a reviewer can share saved work with one other employee (`share REVIEW_ID EMPLOYEE_ID NEW_FILE`, and `EmployeeReviewWorkflow.share`). The file holds the work, its task, the request and the decision, and says whether a person or a policy approved it. `parseSharedWork` reads it, and refuses work that was changed or that its decision does not approve.
+
 - #954: a role can say with `mayBeUnread` which failed reads of its further inputs are a result of its own. `load` lists them in `unread`. A missing right and the inputs that the role names always stop the work. QA uses it.
 
 - #955: a table import can keep rows whose amount is blank or withheld, exactly as published (`keepUnreported`). For a role that checks data.

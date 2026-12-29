@@ -204,10 +204,10 @@ report schemas. Geologist can export report/profile/product hashes through its
 This core package gains no MCP, ADK or event-sink dependency. A missing judge and
 a failed mandatory gate keep their actual outcome in the correlated event.
 
-Reporter profiles use explicit reviewed-business-artifact evidence, literal
-source reconciliation and disclosure coverage. Its mandatory publication,
-architecture and tool gates are installed role metrics. Qualification policy
-selects a supported role; Geologist and Reporter retain separate required gates.
+The Reporter requires `reporter.source_faithfulness` (its whole answer is the
+report that the server assembled from the sources) and `reporter.disclosures`
+(what the owner wants every reader to see stands in it). Its mandatory publication,
+architecture and tool gates are installed role metrics too.
 Operator configuration can change cases and rubrics but cannot waive trust floors.
 
 The quality-assurance role requires `qa.observed_faithfulness`,

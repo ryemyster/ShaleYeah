@@ -323,18 +323,6 @@ def load_profile(text, *, datasets, policy):
             raise EvaluationError("policy_denied")
         if metric["id"].startswith("title.") and policy.role_id != "title-analyst":
             raise EvaluationError("policy_denied")
-        if (
-            policy.role_id != "reporter"
-            and metric["id"] == "evidence.provenance"
-            and metric["version"] == "2"
-        ):
-            raise EvaluationError("policy_denied")
-        if (
-            policy.role_id == "reporter"
-            and metric["id"] == "evidence.provenance"
-            and metric["version"] != "2"
-        ):
-            raise EvaluationError("policy_denied")
         if metric["id"] in required and (
             not metric["hardGate"] or metric["threshold"] != 1 or metric["onFailure"] != "block"
         ):

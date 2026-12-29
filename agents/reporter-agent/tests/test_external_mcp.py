@@ -11,17 +11,35 @@ from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 
 from app.reporter_mcp import ReporterTools
 
+SENT = {
+    "summary": "The well shows no net pay.",
+    "highlights": [{"sourceId": "evidence.geology", "findingId": "finding.net-pay"}],
+}
+WRITTEN = {
+    "summary": SENT["summary"],
+    "highlights": [{"source_id": "evidence.geology", "finding_id": "finding.net-pay"}],
+}
+
 
 @pytest.mark.asyncio
-async def test_actual_employee_tools_use_an_independent_compatible_external_service(tmp_path):
-    with socket.socket() as socket_probe:
-        socket_probe.bind(("127.0.0.1", 0))
-        port = socket_probe.getsockname()[1]
+async def test_the_employee_uses_an_independent_compatible_external_service(tmp_path):
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    token = token_urlsafe(32)
     token_file = tmp_path / "token"
-    token_file.write_text(token_urlsafe(32))
+    token_file.write_text(token)
     token_file.chmod(0o600)
     settings = tmp_path / "peer.json"
-    settings.write_text(json.dumps({"port": port, "tokenFile": str(token_file)}))
+    packet = json.loads(
+        (Path(__file__).parent / "eval/fixtures/observed-reports.json").read_text()
+    )["current"]
+    analysis = {key: packet[key] for key in ("work", "publication", "sourceArtifacts")}
+    settings.write_text(
+        json.dumps(
+            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "written": SENT}
+        )
+    )
     settings.chmod(0o600)
     log_file = tmp_path / "peer.log"
     with log_file.open("w") as log:
@@ -37,9 +55,9 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
         try:
             for _ in range(100):
                 if peer.poll() is not None:
-                    raise AssertionError("External fixture did not start")
+                    raise AssertionError("Independent fixture did not start")
                 try:
-                    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+                    _, writer = await asyncio.open_connection("127.0.0.1", port)
                     writer.close()
                     await writer.wait_closed()
                     break
@@ -54,13 +72,18 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.draft_report(
-                ["product.reviewed"], "Owner", "Review", "private-review-v1", ["Fixture"]
-            )
+            result = await tools.draft_report("task.report", "r1", WRITTEN, "r1")
             assert result["isError"] is False
-            assert result["structuredContent"]["analysis"]["fixture"] == "compatible-external-mcp"
-            assert result["structuredContent"]["analysis"]["sourceIds"] == ["product.reviewed"]
-            assert token_file.read_text() not in json.dumps(result)
+            actual = result["structuredContent"]["analysis"]
+            assert actual["fixture"] == "compatible-external-reporter"
+            assert actual["taskRef"] == {"id": "task.report", "revision": "r1"}
+            assert "finding.net-pay: 0 ft (measured)" in actual["publication"]["markdown"]
+            assert actual["publication"]["publicationAllowed"] is False
+            assert len(actual["sourceArtifacts"]) == 3
+            assert token not in json.dumps(result)
+            token_file.write_text(token_urlsafe(32))
+            denied = await tools.draft_report("task.report", "r1", WRITTEN, "r1")
+            assert denied["isError"] is True
         finally:
             peer.terminate()
             try:
@@ -68,3 +91,4 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
             except subprocess.TimeoutExpired:
                 peer.kill()
                 peer.wait(timeout=5)
+    assert token not in log_file.read_text()

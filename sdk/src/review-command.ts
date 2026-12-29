@@ -6,6 +6,7 @@ import { readPrivateText } from "./private-json.js";
 const USAGE = `Commands of the enrolled reviewer:
   inspect REVIEW_ID NEW_FILE                    Write the complete packet to a new private file
   decide REVIEW_ID PACKET_DIGEST approve|reject|request_changes REASON_FILE [MEASUREMENTS_FILE]
+  share REVIEW_ID EMPLOYEE_ID NEW_FILE          Give saved work to one other employee, without its sources
   outcomes NEW_FILE                             Export what happened to every review of the task
   autonomy POLICY_FILE                          Replace the owner's approval policies
   later                                         Show what a policy approved
@@ -60,6 +61,14 @@ const COMMANDS: Record<string, { args: [least: number, most: number]; run: Comma
 			const decision = choice as Parameters<typeof workflow.decide>[2];
 			const result = await workflow.decide(reviewId, digest, decision, reason, reviewer, measurements);
 			return { reviewId: result.reviewId, state: result.state };
+		},
+	},
+	share: {
+		args: [3, 3],
+		run: async ({ workflow, reviewer }, [reviewId, employeeId, file]) => {
+			const { work, approvedBy, ...shared } = await workflow.share(reviewId, employeeId, reviewer);
+			await writeNew(file, { ...shared, approvedBy, work });
+			return { reviewId, employeeId, workRef: work.artifact, approvedBy };
 		},
 	},
 	outcomes: {

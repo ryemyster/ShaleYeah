@@ -1,24 +1,16 @@
-# Testing Reporter
+# Test Reporter employee locally
 
-From this directory, `uv run --locked pytest -q --cov=app --cov-fail-under=90`
-runs native project, tool, provider, context/restart, authority and scorecard
-controls. Both provider journeys use offline native HTTP transports; no key or
-professional reviewer is claimed.
+From this package:
 
-`tests/eval/performance_profile.json` selects versioned installed metrics and
-thresholds. The dataset names control, edge and capability cases. Trust floors
-reject missing provenance, unauthorized publication and changed numerical claims;
-configuration cannot load arbitrary code or waive those floors. Qualitative
-rubrics can use an explicitly configured independent judge, whose scores cannot
-grant rights or professional approval.
-
-Run the frozen fixture report with:
-
-```bash
-uv run --locked python tests/eval/run_fixture_evals.py --code-revision <40-character-revision> --output artifacts/evals/reporter-qualification.json
+```sh
+uv sync --locked
+uv run --locked ruff check app tests
+uv run --locked pytest -q --cov=app --cov-fail-under=90
+uv run --locked python -m compileall -q app
+agents-cli info
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/reporter.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
-The output records exact profile/dataset/metric/candidate versions, expected
-counterexample failures and fixture limits. Initial expectations use researched
-role guidance and authored/source-derived samples. Passing these controls does
-not measure live model accuracy, professional correctness or human review effort.
+Use the actual tested revision. These checks use fictional sources and offline provider responses. The compatible external MCP test binds an automatically assigned loopback port. Full backend native tests require that same host capability and exercise the installed employee against the actual protected Reporter server, with three sources: the requirements and the reviewed work of two employees. Do not infer a port collision from a sandbox `EPERM` denial.
+
+Run backend build/type/lint/tests from `servers/reporter`; run the source/archive/wheel command from [deployment](DEPLOYMENT.md). Required CI includes every test without deselection and grades actual native traces. Failed or unexecuted checks remain separate from passing unit coverage. Synthetic results do not measure professional accuracy or human effort saved.
