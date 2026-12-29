@@ -1,0 +1,1450 @@
+{
+  "current": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.report",
+        "employeeId": "reporter"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.report.d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:report:d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:sha256:b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.report.223a7ce6db3f667ae464eb34df5577021d0230d6",
+          "basis": "measured",
+          "value": 0,
+          "unit": "ft",
+          "evidenceIds": [
+            "evidence.geology"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.report.bc737d79d2d57710bfdc2e9a9e8f17ee34de5684",
+          "basis": "measured",
+          "value": 9850,
+          "unit": "ft",
+          "evidenceIds": [
+            "evidence.geology"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.report.1ff6607e4e4add79d005ec37513a36a33660dca1",
+          "basis": "assumed",
+          "value": 0.12,
+          "unit": "fraction",
+          "evidenceIds": [],
+          "assumptionIds": [
+            "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.report.e9f7a0901a28e25b59e1f49b8529151bbf0f0312",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.geology"
+          ]
+        },
+        {
+          "id": "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.economics"
+          ]
+        }
+      ],
+      "uncertainty": "Each source states its own uncertainty, and the report repeats all of them. The summary is the employee's and not verified. No value was changed, and nothing is published.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "publication": {
+      "version": "0.1.0",
+      "written": {
+        "summary": "The well shows no net pay, at a depth of 9850 ft. The return of 12% rests on one assumption.",
+        "highlights": [
+          {
+            "sourceId": "evidence.geology",
+            "findingId": "finding.net-pay"
+          },
+          {
+            "sourceId": "evidence.economics",
+            "findingId": "finding.irr"
+          }
+        ]
+      },
+      "requirements": {
+        "version": "0.1.0",
+        "audience": "Asset owner",
+        "purpose": "Decide what to look at next",
+        "templateId": "private-review-v1",
+        "disclosures": [
+          "Synthetic data. No reserves are certified"
+        ],
+        "maxEvidenceAgeDays": 365
+      },
+      "sources": [
+        {
+          "sourceId": "evidence.geology",
+          "employeeId": "geologist",
+          "workRef": {
+            "id": "work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 2,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        },
+        {
+          "sourceId": "evidence.economics",
+          "employeeId": "economist",
+          "workRef": {
+            "id": "work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 1,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "openPoints": {
+        "conflicts": [],
+        "unknown": [],
+        "oldEvidence": []
+      },
+      "markdown": "# Report\nAudience: Asset owner\nPurpose: Decide what to look at next\nTemplate: private-review-v1\nPrivate draft. It is not published, and a person decides about every use\n\n## Disclosures\n- Synthetic data. No reserves are certified\n\n## Summary\nThe well shows no net pay, at a depth of 9850 ft. The return of 12% rests on one assumption.\n\n_Written by the Reporter and not verified. The values below count._\n\n## Highlights\n- finding.net-pay: 0 ft (measured). From geologist (evidence.geology)\n- finding.irr: 12% (source: 0.12 fraction; assumed). From economist (evidence.economics)\n\n## Open points\n- None was found. Only findings with the same ID are compared\n\n## Source: evidence.geology\nPrepared by: geologist, task task.geologist\nWork: work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.geologist\nSource confidence: 0 (fraction)\nUncertainty: The geologist depends on one source\n- finding.net-pay: 0 ft (measured)\n- finding.depth: 9850 ft (measured)\n- Assumption assumption.price: The price stays as it is\n\n## Source: evidence.economics\nPrepared by: economist, task task.economist\nWork: work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.economist\nSource confidence: 0 (fraction)\nUncertainty: The economist depends on one source\n- finding.irr: 12% (source: 0.12 fraction; assumed)\n- Assumption assumption.price: The price stays as it is\n",
+      "publicationAllowed": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        "evidence": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 202,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:sha256:b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+        },
+        "evidence": {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3760,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        },
+        "evidence": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3645,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "conflict": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.report",
+        "employeeId": "reporter"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.report.d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:report:d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36:r1"
+      },
+      "status": "blocked",
+      "inputs": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:sha256:b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        },
+        {
+          "id": "evidence.drilling",
+          "revision": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e",
+          "uri": "urn:sha256:e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.drilling",
+          "revision": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e",
+          "uri": "urn:operator:drilling",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.report.223a7ce6db3f667ae464eb34df5577021d0230d6",
+          "basis": "measured",
+          "value": 0,
+          "unit": "ft",
+          "evidenceIds": [
+            "evidence.geology"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.report.bc737d79d2d57710bfdc2e9a9e8f17ee34de5684",
+          "basis": "measured",
+          "value": 9850,
+          "unit": "ft",
+          "evidenceIds": [
+            "evidence.geology"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.report.1ff6607e4e4add79d005ec37513a36a33660dca1",
+          "basis": "assumed",
+          "value": 0.12,
+          "unit": "fraction",
+          "evidenceIds": [],
+          "assumptionIds": [
+            "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71"
+          ]
+        },
+        {
+          "id": "finding.report.0c89403653030c3fa35e55c05e28d310455a64bf",
+          "basis": "measured",
+          "value": 14,
+          "unit": "ft",
+          "evidenceIds": [
+            "evidence.drilling"
+          ],
+          "assumptionIds": []
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.report.e9f7a0901a28e25b59e1f49b8529151bbf0f0312",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.geology"
+          ]
+        },
+        {
+          "id": "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.economics"
+          ]
+        },
+        {
+          "id": "assumption.report.827f88981c253bc4d010bbefa2856d61951473ac",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.drilling"
+          ]
+        }
+      ],
+      "uncertainty": "Each source states its own uncertainty, and the report repeats all of them. The summary is the employee's and not verified. No value was changed, and nothing is published.",
+      "blockers": [
+        {
+          "code": "conflicting_evidence",
+          "message": "Conflicting findings: finding.net-pay",
+          "references": [
+            {
+              "id": "work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a",
+              "revision": "r1"
+            },
+            {
+              "id": "work.drilling-engineer.20cf4e55c4749fdb3d5bca3ee92a621659590d1e0a6207d1f73baaeb68110671",
+              "revision": "r1"
+            }
+          ]
+        }
+      ],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "publication": {
+      "version": "0.1.0",
+      "written": {
+        "summary": "The geologist and the drilling engineer state a different net pay.",
+        "highlights": [
+          {
+            "sourceId": "evidence.geology",
+            "findingId": "finding.net-pay"
+          },
+          {
+            "sourceId": "evidence.economics",
+            "findingId": "finding.irr"
+          }
+        ]
+      },
+      "requirements": {
+        "version": "0.1.0",
+        "audience": "Asset owner",
+        "purpose": "Decide what to look at next",
+        "templateId": "private-review-v1",
+        "disclosures": [
+          "Synthetic data. No reserves are certified"
+        ],
+        "maxEvidenceAgeDays": 365
+      },
+      "sources": [
+        {
+          "sourceId": "evidence.geology",
+          "employeeId": "geologist",
+          "workRef": {
+            "id": "work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 2,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        },
+        {
+          "sourceId": "evidence.economics",
+          "employeeId": "economist",
+          "workRef": {
+            "id": "work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 1,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        },
+        {
+          "sourceId": "evidence.drilling",
+          "employeeId": "drilling-engineer",
+          "workRef": {
+            "id": "work.drilling-engineer.20cf4e55c4749fdb3d5bca3ee92a621659590d1e0a6207d1f73baaeb68110671",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 1,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "openPoints": {
+        "conflicts": [
+          {
+            "findingId": "finding.net-pay",
+            "stated": [
+              {
+                "sourceId": "evidence.geology",
+                "value": 0,
+                "unit": "ft"
+              },
+              {
+                "sourceId": "evidence.drilling",
+                "value": 14,
+                "unit": "ft"
+              }
+            ]
+          }
+        ],
+        "unknown": [],
+        "oldEvidence": []
+      },
+      "markdown": "# Report\nAudience: Asset owner\nPurpose: Decide what to look at next\nTemplate: private-review-v1\nPrivate draft. It is not published, and a person decides about every use\n\n## Disclosures\n- Synthetic data. No reserves are certified\n\n## Summary\nThe geologist and the drilling engineer state a different net pay.\n\n_Written by the Reporter and not verified. The values below count._\n\n## Highlights\n- finding.net-pay: 0 ft (measured). From geologist (evidence.geology)\n- finding.irr: 12% (source: 0.12 fraction; assumed). From economist (evidence.economics)\n\n## Open points\n- Conflicting findings: finding.net-pay: 0 ft (evidence.geology), 14 ft (evidence.drilling)\n\n## Source: evidence.geology\nPrepared by: geologist, task task.geologist\nWork: work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.geologist\nSource confidence: 0 (fraction)\nUncertainty: The geologist depends on one source\n- finding.net-pay: 0 ft (measured)\n- finding.depth: 9850 ft (measured)\n- Assumption assumption.price: The price stays as it is\n\n## Source: evidence.economics\nPrepared by: economist, task task.economist\nWork: work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.economist\nSource confidence: 0 (fraction)\nUncertainty: The economist depends on one source\n- finding.irr: 12% (source: 0.12 fraction; assumed)\n- Assumption assumption.price: The price stays as it is\n\n## Source: evidence.drilling\nPrepared by: drilling-engineer, task task.drilling-engineer\nWork: work.drilling-engineer.20cf4e55c4749fdb3d5bca3ee92a621659590d1e0a6207d1f73baaeb68110671, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.drilling-engineer\nSource confidence: 0 (fraction)\nUncertainty: The drilling-engineer depends on one source\n- finding.net-pay: 14 ft (measured)\n- Assumption assumption.price: The price stays as it is\n",
+      "publicationAllowed": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        "evidence": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 202,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:sha256:b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+        },
+        "evidence": {
+          "id": "evidence.geology",
+          "revision": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b82d9557e1ea7d9aa6046318b21c5fa9de796709f374db81a7b16d73baad2f0f"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3760,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        },
+        "evidence": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3645,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.drilling",
+          "revision": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e",
+          "uri": "urn:sha256:e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e"
+        },
+        "evidence": {
+          "id": "evidence.drilling",
+          "revision": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e",
+          "uri": "urn:operator:drilling",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "e11459e18769ae680841121dd99ad3636158fe197cc432cf5997f6bcad5c4b8e"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3849,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "unknown-value": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.report",
+        "employeeId": "reporter"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.report.d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:report:d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b",
+          "uri": "urn:sha256:4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b"
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.geology",
+          "revision": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.report.223a7ce6db3f667ae464eb34df5577021d0230d6",
+          "basis": "unknown",
+          "value": null,
+          "unit": "fraction",
+          "reason": "The curve is absent",
+          "evidenceIds": [],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.report.1ff6607e4e4add79d005ec37513a36a33660dca1",
+          "basis": "assumed",
+          "value": 0.12,
+          "unit": "fraction",
+          "evidenceIds": [],
+          "assumptionIds": [
+            "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71"
+          ]
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "assumption.report.e9f7a0901a28e25b59e1f49b8529151bbf0f0312",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.geology"
+          ]
+        },
+        {
+          "id": "assumption.report.2e761ccfcd8c37f00151c2576f7057f6cde94f71",
+          "statement": "The price stays as it is",
+          "evidenceIds": [
+            "evidence.economics"
+          ]
+        }
+      ],
+      "uncertainty": "Each source states its own uncertainty, and the report repeats all of them. The summary is the employee's and not verified. No value was changed, and nothing is published.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "publication": {
+      "version": "0.1.0",
+      "written": {
+        "summary": "Net pay is not known. The return of 12% rests on one assumption.",
+        "highlights": [
+          {
+            "sourceId": "evidence.geology",
+            "findingId": "finding.net-pay"
+          },
+          {
+            "sourceId": "evidence.economics",
+            "findingId": "finding.irr"
+          }
+        ]
+      },
+      "requirements": {
+        "version": "0.1.0",
+        "audience": "Asset owner",
+        "purpose": "Decide what to look at next",
+        "templateId": "private-review-v1",
+        "disclosures": [
+          "Synthetic data. No reserves are certified"
+        ],
+        "maxEvidenceAgeDays": 365
+      },
+      "sources": [
+        {
+          "sourceId": "evidence.geology",
+          "employeeId": "geologist",
+          "workRef": {
+            "id": "work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 1,
+          "unknownFindings": 1,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        },
+        {
+          "sourceId": "evidence.economics",
+          "employeeId": "economist",
+          "workRef": {
+            "id": "work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-12-19T12:00:00Z",
+          "sharedAt": "2026-12-20T00:00:00Z",
+          "findings": 1,
+          "unknownFindings": 0,
+          "oldestEvidence": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "openPoints": {
+        "conflicts": [],
+        "unknown": [
+          {
+            "sourceId": "evidence.geology",
+            "findingId": "finding.net-pay",
+            "reason": "The curve is absent"
+          }
+        ],
+        "oldEvidence": []
+      },
+      "markdown": "# Report\nAudience: Asset owner\nPurpose: Decide what to look at next\nTemplate: private-review-v1\nPrivate draft. It is not published, and a person decides about every use\n\n## Disclosures\n- Synthetic data. No reserves are certified\n\n## Summary\nNet pay is not known. The return of 12% rests on one assumption.\n\n_Written by the Reporter and not verified. The values below count._\n\n## Highlights\n- finding.net-pay: unavailable (The curve is absent). From geologist (evidence.geology)\n- finding.irr: 12% (source: 0.12 fraction; assumed). From economist (evidence.economics)\n\n## Open points\n- Unknown: finding.net-pay (evidence.geology)\n\n## Source: evidence.geology\nPrepared by: geologist, task task.geologist\nWork: work.geologist.ea1e75e8935f1a715e09e35de5ab6ed973648572879cc2aa2f373a45c82f235a, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.geologist\nSource confidence: 0 (fraction)\nUncertainty: The geologist depends on one source\n- finding.net-pay: unavailable (The curve is absent)\n- Assumption assumption.price: The price stays as it is\n\n## Source: evidence.economics\nPrepared by: economist, task task.economist\nWork: work.economist.7e135c8482e045f555fc59365dc20397c3f5270c7a1808498239355792154ea3, revision r1\nApproved: 2026-12-19T12:00:00Z, by reviewer.economist\nSource confidence: 0 (fraction)\nUncertainty: The economist depends on one source\n- finding.irr: 12% (source: 0.12 fraction; assumed)\n- Assumption assumption.price: The price stays as it is\n",
+      "publicationAllowed": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:sha256:f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+        },
+        "evidence": {
+          "id": "evidence.requirements",
+          "revision": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "f521f7e67a5ae94d1e60cc7defe809224dea5d0b18bcb598b816017c50b9aa9a"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 202,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.geology",
+          "revision": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b",
+          "uri": "urn:sha256:4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b"
+        },
+        "evidence": {
+          "id": "evidence.geology",
+          "revision": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b",
+          "uri": "urn:operator:geology",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4d405b83dc1a19edcc6b8723bf0cceda6688988785546d9425551eb3adb2e98b"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3662,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:sha256:69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+        },
+        "evidence": {
+          "id": "evidence.economics",
+          "revision": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832",
+          "uri": "urn:operator:economics",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "69894189ff2bd8be7b960709f5aa1ec4254157b79acec9f997c57ca60ef17832"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 3645,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "shared-work": {
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.report",
+        "employeeId": "reporter"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.report.d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:report:d28903f0f820fb6c03335bf96b27d5c0e1b2bacc839afb65ad029d275bfc2b36:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.requirements",
+          "revision": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876",
+          "uri": "urn:sha256:6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876"
+        },
+        {
+          "id": "evidence.reservoir",
+          "revision": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c",
+          "uri": "urn:sha256:163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.requirements",
+          "revision": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.reservoir",
+          "revision": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c",
+          "uri": "urn:operator:reservoir",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "assumptionIds": [
+            "assumption.report.add563e84f16d5f7fd87629b90d3204cc1033784"
+          ],
+          "basis": "assumed",
+          "evidenceIds": [],
+          "id": "finding.report.6b3e4d5205b7787b8b5e9c591f99fb5a5f7fdd48",
+          "unit": "bbl",
+          "value": 153418.93048486576
+        }
+      ],
+      "assumptions": [
+        {
+          "evidenceIds": [
+            "evidence.reservoir"
+          ],
+          "id": "assumption.report.add563e84f16d5f7fd87629b90d3204cc1033784",
+          "statement": "Declared fixed-b Arps assumption b=1, fit until 24, horizon 60 ({\"daysPerUnit\":30.4375,\"unit\":\"month\"}), daily-rate unit bbl/day, cutoff 0. Operating basis: One completed well that produces without a new completion in this window. Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least 15 producing days; 6 months gave no rate and are listed. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification."
+        }
+      ],
+      "uncertainty": "Each source states its own uncertainty, and the report repeats all of them. The summary is the employee's and not verified. No value was changed, and nothing is published.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "publication": {
+      "version": "0.1.0",
+      "written": {
+        "summary": "One well was modeled for 60 months. The volume is assumed and rests on a declared decline.",
+        "highlights": [
+          {
+            "sourceId": "evidence.reservoir",
+            "findingId": "base.modeled-volume"
+          }
+        ]
+      },
+      "requirements": {
+        "version": "0.1.0",
+        "audience": "Asset owner",
+        "purpose": "Decide what to look at next",
+        "templateId": "private-review-v1",
+        "disclosures": [
+          "Public monthly volumes. No reserves are certified"
+        ],
+        "maxEvidenceAgeDays": 730
+      },
+      "sources": [
+        {
+          "sourceId": "evidence.reservoir",
+          "employeeId": "reservoir-engineer",
+          "workRef": {
+            "id": "work.reservoir.b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72",
+            "revision": "r1"
+          },
+          "approvedBy": "person",
+          "approvedAt": "2026-01-02T12:00:00.000Z",
+          "sharedAt": "2026-01-02T12:00:00.000Z",
+          "findings": 1,
+          "unknownFindings": 0,
+          "oldestEvidence": "2025-10-21T21:46:46Z"
+        }
+      ],
+      "openPoints": {
+        "conflicts": [],
+        "unknown": [],
+        "oldEvidence": []
+      },
+      "markdown": "# Report\nAudience: Asset owner\nPurpose: Decide what to look at next\nTemplate: private-review-v1\nPrivate draft. It is not published, and a person decides about every use\n\n## Disclosures\n- Public monthly volumes. No reserves are certified\n\n## Summary\nOne well was modeled for 60 months. The volume is assumed and rests on a declared decline.\n\n_Written by the Reporter and not verified. The values below count._\n\n## Highlights\n- base.modeled-volume: 153418.93048486576 bbl (assumed). From reservoir-engineer (evidence.reservoir)\n\n## Open points\n- None was found. Only findings with the same ID are compared\n\n## Source: evidence.reservoir\nPrepared by: reservoir-engineer, task task.forecast\nWork: work.reservoir.b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72, revision r1\nApproved: 2026-01-02T12:00:00.000Z, by human-owner\nSource confidence: unavailable\nUncertainty: Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority.\n- base.modeled-volume: 153418.93048486576 bbl (assumed)\n- Assumption base.basis: Declared fixed-b Arps assumption b=1, fit until 24, horizon 60 ({\"daysPerUnit\":30.4375,\"unit\":\"month\"}), daily-rate unit bbl/day, cutoff 0. Operating basis: One completed well that produces without a new completion in this window. Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least 15 producing days; 6 months gave no rate and are listed. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification.\n",
+      "publicationAllowed": false
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.requirements",
+          "revision": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876",
+          "uri": "urn:sha256:6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876"
+        },
+        "evidence": {
+          "id": "evidence.requirements",
+          "revision": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876",
+          "uri": "urn:operator:requirements",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "6c1c2fbe4afe8571f73af523bc640e78ebaf9122fbda2087b3d1c81fdd923876"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 210,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.report",
+          "employeeId": "reporter"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.reservoir",
+          "revision": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c",
+          "uri": "urn:sha256:163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c"
+        },
+        "evidence": {
+          "id": "evidence.reservoir",
+          "revision": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c",
+          "uri": "urn:operator:reservoir",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "163e9d3204e1bbe0f2dd228749ab530a32d36e78bca9d7acff624392ad89617c"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 6363,
+        "accessNotes": "Operator and enrolled report owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  }
+}

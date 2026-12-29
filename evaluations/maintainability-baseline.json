@@ -4,19 +4,19 @@
 			"file": "shaleyeah_evaluations/__init__.py",
 			"rule": "C901",
 			"symbol": "load_profile",
-			"score": 39
+			"score": 37
 		},
 		{
 			"file": "shaleyeah_evaluations/__init__.py",
 			"rule": "PLR0912",
 			"symbol": "load_profile",
-			"score": 38
+			"score": 36
 		},
 		{
 			"file": "shaleyeah_evaluations/__init__.py",
 			"rule": "PLR0915",
 			"symbol": "load_profile",
-			"score": 83
+			"score": 79
 		},
 		{
 			"file": "shaleyeah_evaluations/__init__.py",
@@ -202,12 +202,6 @@
 			"file": "shaleyeah_evaluations/market.py",
 			"rule": "PLR0911",
 			"symbol": "transformation_accuracy",
-			"score": 7
-		},
-		{
-			"file": "shaleyeah_evaluations/metrics.py",
-			"rule": "PLR0911",
-			"symbol": "_business_provenance",
 			"score": 7
 		},
 		{

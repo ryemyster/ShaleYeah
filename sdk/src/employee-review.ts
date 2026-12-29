@@ -662,6 +662,36 @@ export class EmployeeReviewWorkflow {
 			return { ...this.receipt(row), sourceAges, packet, ...decision };
 		});
 	}
+	/** Give saved work to one other employee. Its reviewer does this, and never the employee. The sources stay here. */
+	async share(reviewId: string, employeeId: string, reviewer: ReviewPrincipal) {
+		return this.guarded("share", reviewer, async () => {
+			const policy = await this.policy();
+			this.identity(reviewer, policy, true);
+			const row = this.row(reviewId);
+			const { task, work, request } = await this.fresh(row, policy);
+			if (row.state !== "completed" || !row.decision) deny("approval_required");
+			if (!equal(await this.policy(), policy)) deny("revision_mismatch");
+			const decision: ReviewDecision = JSON.parse(row.decision);
+			const review = { status: "approved", decisionRefs: [{ id: decision.id, revision: decision.revision }] };
+			this.transaction("share", () => {
+				if (!equal(this.row(row.id), row)) deny("revision_mismatch");
+				this.audit("share", "allowed", reviewer, reviewId);
+			});
+			const final = validateContract({ ...work, status: "final", review }) as WorkProduct;
+			return {
+				version: "0.1.0" as const,
+				kind: "shared-work" as const,
+				recipient: { customerId: task.scope.customerId, employeeId: id.parse(employeeId) },
+				sharedAt: this.now(),
+				approvedBy: this.policyApproval(row) ? ("policy" as const) : ("person" as const),
+				task,
+				work: final,
+				workSha256: digest(final),
+				request,
+				decision,
+			};
+		});
+	}
 	private async qualify(row: Row, packet: Packet, policy: ReviewPolicy, signal?: AbortSignal) {
 		if (!this.options.qualificationGuard) deny("qualification_required");
 		const value = await this.options.qualificationGuard(

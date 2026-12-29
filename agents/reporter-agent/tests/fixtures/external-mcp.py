@@ -1,4 +1,8 @@
-"""Compatible external fixture with no employee or SHALE YEAH implementation imports."""
+"""Independent compatible MCP fixture; no employee/backend implementation imports.
+
+It checks transport/tool replacement, not this peer's assembly, source
+rights or human-review implementation.
+"""
 
 import json
 import sys
@@ -10,22 +14,29 @@ from mcp.server.mcpserver import Context
 
 settings = json.loads(Path(sys.argv[1]).read_text())
 token = Path(settings["tokenFile"]).read_text().strip()
-server = MCPServer("external-reporting-fixture")
+server = MCPServer("independent-reporter-fixture")
 
 
 @server.tool(structured_output=True)
 def draft_report(
-    sourceIds: list[str], requirements: dict[str, Any], ctx: Context
+    taskRef: dict[str, Any],
+    summary: str,
+    highlights: list[dict[str, Any]],
+    ctx: Context,
 ) -> dict[str, Any]:
     assert ctx.headers.get("authorization") == "Bearer " + token
+    assert taskRef == {"id": "task.report", "revision": "r1"}
+    assert {"summary": summary, "highlights": highlights} == settings["written"]
     return {
         "success": True,
         "analysis": {
-            "fixture": "compatible-external-mcp",
-            "sourceIds": sourceIds,
-            "requirements": requirements,
+            **settings["analysis"],
+            "fixture": "compatible-external-reporter",
+            "taskRef": taskRef,
         },
     }
 
 
-server.run(transport="streamable-http", host="127.0.0.1", port=settings["port"], stateless_http=True)
+server.run(
+    transport="streamable-http", host="127.0.0.1", port=settings["port"], stateless_http=True
+)

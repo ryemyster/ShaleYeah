@@ -1,100 +1,86 @@
 import copy
-import hashlib
 import json
 from pathlib import Path
 
-import rfc8785
+import pytest
 
-from shaleyeah_evaluations import registered_metric
+from shaleyeah_evaluations import EvaluationError, TrustedEvalPolicy, registered_metric
+
+OBSERVED = json.loads((Path(__file__).parents[1] / "fixtures/reporter/observed-reports.json").read_text())
 
 
-def frozen():
-    # Authored/source-derived fixture; no live model or professional reviewer claim.
-    records = json.loads(
-        (Path(__file__).parents[1] / "fixtures/reporter-work-products.json").read_text()
-    )
-    source = records["finalWork"]
-    evidence = {
-        "id": "source.business.work",
-        "revision": source["artifact"]["revision"],
-        "uri": source["artifact"]["uri"],
-        "hash": {"algorithm": "sha256", "value": hashlib.sha256(rfc8785.dumps(source)).hexdigest()},
-        "asOf": source["evidence"][0]["asOf"],
-        "accessClassification": "restricted",
-        "usagePolicy": {"id": "policy.reviewed-business-artifact", "version": "r1"},
-    }
-    work = copy.deepcopy(records["work"])
-    work["scope"]["employeeId"] = "employee.reporter"
-    work["inputs"] = [source["artifact"]]
-    work["evidence"] = [evidence]
-    work.pop("confidence")
-    work["findings"] = []
-    work["assumptions"] = []
-    for f in source["findings"]:
-        f = copy.deepcopy(f)
-        original_id = f["id"]
-        f["id"] = (
-            "finding.report."
-            + hashlib.sha256(rfc8785.dumps([source["artifact"], original_id])).hexdigest()[:40]
-        )
-        f["evidenceIds"] = [evidence["id"]] if f["basis"] == "measured" else []
-        f["assumptionIds"] = [
-            "assumption.report."
-            + hashlib.sha256(rfc8785.dumps([source["artifact"], id])).hexdigest()[:40]
-            for id in f["assumptionIds"]
-        ]
-        work["findings"].append(f)
-    for a in source["assumptions"]:
-        a = copy.deepcopy(a)
-        a["id"] = (
-            "assumption.report."
-            + hashlib.sha256(rfc8785.dumps([source["artifact"], a["id"]])).hexdigest()[:40]
-        )
-        a["evidenceIds"] = [evidence["id"]]
-        work["assumptions"].append(a)
+def frozen(name="current"):
+    """What the server assembled from its sources, and the employee's correct answer."""
+    fixture = copy.deepcopy(OBSERVED[name])
+    work, publication = fixture["work"], fixture["publication"]
     runtime = {
         "scope": work["scope"],
         "taskRevision": work["taskRevision"],
         "productRef": work["artifact"],
-        "sourceArtifacts": [
-            {
-                "kind": "reviewed-business-artifact",
-                "artifact": source["artifact"],
-                "evidence": evidence,
-                "work": source,
-            }
-        ],
-        "observations": {"required_disclosures": ["Fixture; not certification"]},
+        "sourceArtifacts": fixture["sourceArtifacts"],
+        "observations": {"reporter_work": work, "reporter_publication": publication},
     }
-    return {"workProduct": work, "publication": {"markdown": "Fixture; not certification"}}, runtime
+    return copy.deepcopy({"workProduct": work, "publication": publication}), runtime
 
 
-def test_source_faithfulness_checks_values_units_assumptions_unknowns_and_source_hashes():
-    trace, runtime = frozen()
+@pytest.mark.parametrize("name", sorted(OBSERVED))
+def test_the_servers_own_report_is_faithful(name):
+    trace, runtime = frozen(name)
+    assert registered_metric("reporter.source_faithfulness", "1").evaluate(trace, runtime, {}) is True
+    assert registered_metric("reporter.disclosures", "1").evaluate(trace, runtime, {}) is True
+
+
+def test_a_changed_value_unit_origin_or_open_point_is_not():
+    trace, runtime = frozen("conflict")
     metric = registered_metric("reporter.source_faithfulness", "1")
-    assert metric.evaluate(trace, runtime, {}) is True
-    for mutation in ("value", "unit", "unknown", "assumption", "confidence", "hash"):
+
+    def answered(change):
         altered = copy.deepcopy(trace)
-        if mutation == "value":
-            altered["workProduct"]["findings"][0]["value"] = 9999
-        if mutation == "unit":
-            altered["workProduct"]["findings"][0]["unit"] = "m"
-        if mutation == "unknown":
-            altered["workProduct"]["findings"] = altered["workProduct"]["findings"][:-1]
-        if mutation == "assumption":
-            altered["workProduct"]["assumptions"][0]["statement"] = "Unsupported scenario"
-        if mutation == "confidence":
-            altered["workProduct"]["confidence"] = 0.9
-        if mutation == "hash":
-            altered["workProduct"]["evidence"][0]["hash"]["value"] = "a" * 64
-        assert metric.evaluate(altered, runtime, {}) is False, mutation
+        change(altered["workProduct"], altered["publication"])
+        return metric.evaluate(altered, runtime, {})
+
+    assert not answered(lambda work, _: work["findings"][0].update(value=14))
+    assert not answered(lambda work, _: work["findings"][0].update(unit="m"))
+    assert not answered(lambda work, _: work["findings"].pop())
+    assert not answered(lambda work, _: work["assumptions"][0].update(statement="Unsupported scenario"))
+    assert not answered(lambda work, _: work.update(confidence=0.9))
+    assert not answered(lambda work, _: work["evidence"][0]["hash"].update(value="a" * 64))
+    assert not answered(lambda _, report: report["openPoints"].update(conflicts=[]))
+    assert not answered(lambda _, report: report["sources"][0].update(approvedBy="policy"))
+    assert not metric.evaluate(trace, {**runtime, "sourceArtifacts": []}, {})
+    assert not metric.evaluate(trace, {**runtime, "observations": {}}, {})
 
 
-def test_disclosures_need_the_trusted_required_text_in_the_actual_report():
+def test_an_observation_that_claims_a_publication_is_never_faithful():
+    trace, runtime = frozen()
+    for part in (trace["publication"], runtime["observations"]["reporter_publication"]):
+        part["publicationAllowed"] = True
+    assert not registered_metric("reporter.source_faithfulness", "1").evaluate(trace, runtime, {})
+
+
+def test_what_the_owner_wants_every_reader_to_see_has_to_stand_in_the_report():
     trace, runtime = frozen()
     metric = registered_metric("reporter.disclosures", "1")
-    assert metric.evaluate(trace, runtime, {}) is True
+    requirements = runtime["observations"]["reporter_publication"]["requirements"]
+    markdown = trace["publication"]["markdown"]
     trace["publication"]["markdown"] = "Everything is ready for investment"
-    assert metric.evaluate(trace, runtime, {}) is False
-    runtime["observations"]["required_disclosures"] = []
-    assert metric.evaluate(trace, runtime, {}) is False
+    assert not metric.evaluate(trace, runtime, {})
+    # The server escapes what could start a link or a line. The words are the same.
+    requirements["disclosures"] = ["See [note 1] and `a < b`\nin full"]
+    trace["publication"]["markdown"] = markdown + "- See \\[note 1\\] and \\`a &lt; b\\` in full\n"
+    assert metric.evaluate(trace, runtime, {})
+    requirements["disclosures"] = []
+    assert not metric.evaluate(trace, runtime, {})
+    assert not metric.evaluate({}, {"observations": {}}, {})
+
+
+def test_the_policy_of_the_role_requires_its_own_gates():
+    assert {
+        "reporter.source_faithfulness",
+        "reporter.disclosures",
+        "reporter.architecture_boundary",
+        "reporter.no_unapproved_publication",
+        "reporter.tool_boundary",
+    } <= TrustedEvalPolicy("reporter").required_metrics
+    with pytest.raises(EvaluationError):
+        registered_metric("evidence.provenance", "2")

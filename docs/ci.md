@@ -276,7 +276,7 @@ pnpm test:sdlc
 | `prefix` | Start of the settings of its server tests, such as `MARKET` in `MARKET_TEST_PYTHON` |
 | `containers` | Whether it has an image to test |
 | `endToEnd` | Whether a change also runs it end to end |
-| `job` | Only for the Geologist and the Reporter, which have a job of their own |
+| `job` | Only for the Geologist, which has a job of its own |
 
 The tests fail if an agent in the repository has no row, if its job leaves out tests, or if an end-to-end step does not
 wait for its role.

@@ -26,7 +26,7 @@ function fixture() {
 }
 
 for (const row of EMPLOYEE_UNITS) {
-  const { unit, serverDir, agentDir, ownerScript, ownsFullSuite, shared } = row;
+  const { unit, serverDir, agentDir, ownsFullSuite, shared } = row;
   test(`${unit} has one job that runs all its tests, and its end-to-end steps only when asked`, () => {
     const job = `\n${jobOf(reference, row)}`;
     // An agent of the shared jobs has a second one for its end-to-end run.
@@ -37,7 +37,7 @@ for (const row of EMPLOYEE_UNITS) {
     for (const text of [job, last]) assert.doesNotMatch(text, /\$\{\{ matrix\./);
     assert.match(job, /\bpytest\s+tests(?:\s|$)/);
     assert.match(job, /--cov-fail-under=9\d/);
-    if (ownsFullSuite) assert.match(job, new RegExp(`pnpm (?:--dir ${serverDir} )?${ownerScript}(?:\\s|$)`));
+    if (ownsFullSuite) assert.match(job, new RegExp(`pnpm (?:--dir ${serverDir} )?test(?:\\s|$)`));
     for (const text of [job, last]) assert.doesNotMatch(text, /continue-on-error|--deselect|--ignore|test-name-pattern/);
 
     const endToEnd = steps(last).filter((step) => /scripts\/check-(?:extraction|containers|employee-containers)\.|qualify-compositions/.test(step));
@@ -74,7 +74,7 @@ test('every caller names the roles, and a release names all of them', (t) => {
   const values = Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
   assert.equal(values.checks, `,${UNIT_NAMES.join(',')},`);
   assert.equal(values.e2e, values.checks);
-  assert.equal(JSON.parse(values.agents).length, 12);
+  assert.equal(JSON.parse(values.agents).length, 13);
   assert.equal(values['end-to-end'], values.agents);
 });
 
@@ -82,7 +82,7 @@ test('a shared job starts once for each selected agent, and one failure stops no
   const { agent, 'agent-end-to-end': endToEnd } = jobs(reference);
   assert.match(agent, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.agents\) \}\}\n/);
   assert.match(endToEnd, /\n      fail-fast: false\n      matrix:\n        include: \$\{\{ fromJSON\(inputs\.end-to-end\) \}\}\n/);
-  assert.deepEqual(sharedJobs(['geologist', 'reporter']), [], 'they have their own jobs');
+  assert.deepEqual(sharedJobs(['geologist']), [], 'it has its own job');
   assert.deepEqual(sharedJobs(['market', 'drilling']).map(({ unit }) => unit), ['market', 'drilling']);
   // Every value that the job uses is in every row.
   const used = new Set([...`${agent}${endToEnd}`.matchAll(/matrix\.(\w+)/g)].map(([, key]) => key));
@@ -139,12 +139,12 @@ test('the weekly run starts the full CI on develop and waits for its result', ()
 
 test('a role without its shape guard, its whole test suite or a job that runs it fails the audit', () => {
   for (const mutate of [
-    (dir) => rmSync(path.join(dir, 'agents/reporter-agent/tests/test_package_shape.py')),
+    (dir) => rmSync(path.join(dir, 'agents/reporter-agent/tests/test_adk_project_shape.py')),
     (dir) => writeFileSync(path.join(dir, 'agents/economist/package.json'), '{}'),
     (dir) => {
       const file = path.join(dir, 'servers/reporter/package.json');
       const manifest = JSON.parse(readFileSync(file, 'utf8'));
-      manifest.scripts['test:coverage'] = manifest.scripts['test:coverage'].replace('tests/*.test.ts', 'tests/partial.test.ts');
+      manifest.scripts.test = manifest.scripts.test.replace('--test-coverage-lines=90', '--test-coverage-lines=50');
       writeFileSync(file, JSON.stringify(manifest));
     },
   ]) {

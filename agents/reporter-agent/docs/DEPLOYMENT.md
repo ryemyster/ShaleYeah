@@ -1,23 +1,17 @@
-# Running Reporter
+# Deploy Reporter employee
 
-Reporter is a portable Python package. Install its declared dependencies with
-`uv sync --locked` in this directory. The development manifest selects no hosted
-deployment target. `agents-cli info` identifies the package; it does not deploy it.
+The employee and the Reporter backend are separate units. `python -m app.service` runs the employee as a [service](../README.md#talk-to-it). `REPORTER_SERVICE_CONFIG_FILE` names the people, the tasks and the address. A host with its own identity service opens `ReporterRuntime` instead.
 
-For local development, provide private model profiles and a separately configured
-MCP credential, then use native ADK development tooling against `app`. Development
-sessions use the CLI's in-memory behavior. A durable embedding host opens
-`ReporterRuntime` with a scoped `ContextCatalog`, current authority callbacks and
-an owned private persistent directory. Keep this directory when restarting.
+The [Dockerfile](../Dockerfile) builds from the bundle of the extraction check below and starts the service as a user without rights. The server has [its own](../../../servers/reporter/Dockerfile). Neither image holds source data or a secret. `python3 servers/reporter/scripts/check-containers.py --bundle BUNDLE --report REPORT` tests both together and needs Docker.
 
-The employee can connect to an external compatible MCP service through
-`REPORTER_MCP_URL`. The tool service must enforce source rights and exact human
-review. Production ingress, TLS, issuer verification, backup/restore and live
-model/job quality require their own qualification. No cloud deployment or public
-image release is supplied by the development manifest.
+Run the independently installed Python employee and Reporter MCP backend as separate units. Python >=3.11,<3.14 is declared; CI uses 3.12. Set explicit model profiles and private credential references, a reachable protected MCP URL, private event configuration and durable context storage. No provider or deployment target is hardcoded in employee reasoning.
 
-The wheel includes public role evaluation configuration under `app/reference/`.
-Build clean source and qualify the separate employee/tool container pair using
-the [reference package guide](../../../docs/reference-packages.md#reporter-employee-and-tools).
-The resulting report limits support to its tested revision and architecture;
-deployment recipes alone are not execution evidence.
+The extraction check builds independent source exports, employee/helper wheels and backend/helper npm archives. It installs each unit with its declared dependencies and records artifact and lock hashes. The backend's qualification verifier installs contract/evaluation wheels without the employee implementation.
+
+```sh
+node servers/reporter/scripts/check-extraction.mjs --bundle /absolute/empty/reporter-bundle --report /absolute/private/extraction.json
+```
+
+Run that command from the repository root. It requires dependency access and a host that permits the HTTP integration tests. The independent checks cover both offline provider adapters, source/review/context restart, exact qualified human approval, idempotent release and source revocation. The server then starts from the installed archive with its production dependencies only.
+
+Install the employee wheel and its declared helper wheels in a dedicated Python environment. Install the backend archive and its declared helper archives separately. The employee receives a protected MCP endpoint and private credential references; the backend owns the operator-source bindings and private review/qualification files. Preserve context, review and audit state with their owner permissions and retention settings across restart. A different host, issuer or TLS setup needs its own qualification. Hosting adapters, professional correctness and real operator acceptance remain unverified until separately demonstrated.

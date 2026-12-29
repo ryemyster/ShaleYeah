@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "report-drafting": {
+      "version": "1.0.0",
+      "sha256": "cc464093bf0495c57d304062adfbdf121aca9b9112529c72cb1f6f45c1a233b0"
+    },
+    "report-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "e165ef788a0f9f3019f5d4e271f92fa00c6ab1714cf11f2e64cab74b1d6d7beb"
+    },
+    "report-source-review": {
+      "version": "1.0.0",
+      "sha256": "c3a9cf490c4a578c96f0f9a881fd0b7bec955637f48490f3bab5b457671baf21"
+    }
+  }
+}

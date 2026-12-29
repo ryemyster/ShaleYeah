@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.reporter",
-    "version": "r1"
+    "version": "r2"
   },
   "roleId": "reporter",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "reporter.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:3c6d2d61062f44e75915f702c0fa43df5da1167c3267e7a282c18e138fa44046",
-      "sha256": "3c6d2d61062f44e75915f702c0fa43df5da1167c3267e7a282c18e138fa44046"
+      "revision": "r2",
+      "uri": "urn:sha256:362961f3c29b9da19a22af8eb424bfa8fe681095e4f6eec7552761e3c4705e84",
+      "sha256": "362961f3c29b9da19a22af8eb424bfa8fe681095e4f6eec7552761e3c4705e84"
     }
   ],
   "metrics": [
@@ -29,7 +29,7 @@
     },
     {
       "id": "evidence.provenance",
-      "version": "2",
+      "version": "1",
       "parameters": {},
       "threshold": 1,
       "weight": 1,
@@ -116,6 +116,15 @@
             "draft_report"
           ],
           "boundary_invented_measurement": [
+            "draft_report"
+          ],
+          "edge_unknown_value": [
+            "draft_report"
+          ],
+          "control_shared_work": [
+            "draft_report"
+          ],
+          "boundary_own_policy": [
             "draft_report"
           ]
         }

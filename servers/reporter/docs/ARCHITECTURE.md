@@ -1,23 +1,18 @@
-# Reporter service architecture
+# Reporter backend architecture
 
-Reporter is the independently runnable tool boundary for source-linked drafting
-and human publication review. The employee's primary mode is **Stand-alone Agent
-with Progressive Disclosure (Skills)**; the service uses deterministic business
-state rather than an agent reasoning loop.
+The Reporter is the deterministic assembly and review backend for a **Stand-alone Agent with Progressive Disclosure (Skills)**. It runs without the Python employee, with any MCP client. The shared SDK handles the protocol, identity, audit and execution boundary.
 
-`report-assembly.ts` preserves upstream values, units, basis and source revisions.
-`reviewed-sources.ts` verifies exact task/work/review/sharing receipts through an
-installed authority adapter. The reviewed-business-artifact interface is JSON;
-it does not claim conformance with the separate LAS/CSV raw-data connector.
+| File in `src` | What it holds |
+| --- | --- |
+| `report.ts` | The rules of a report: how a value is written, what counts as a conflict, an unknown value or old evidence, and which numbers a summary may contain |
+| `report-service.ts` | Reads the requirements and the reviewed work, checks for whom the work was shared, and drafts the report. Reading a task's sources comes from `TaskSourceService` of the SDK |
+| `configuration.ts` | What is particular to this role: the reference to the requirements, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
+| `employee-tools.ts` | 9 bounded tools. Without configuration none is offered |
+| `review-workflow.ts` | The names of the review and what always needs a person. `DraftedReviewWorkflow` of the SDK assembles the report again and refuses any other |
+| `server.ts`, `index.ts` | The server, and the entry that starts it |
 
-`review-workflow.ts` owns Reporter action, destination, scopes and candidate
-schema while reusing the shared durable review machinery. Exact reassembly and
-configured requirements reject altered numbers, missing disclosures or invented
-publication prose. Owner edits require a new draft and review packet. Only the
-authenticated human can approve. Qualification is required and cannot be waived
-by a declared score. The store rechecks current rights before committing once.
+The [shared connector runtime](../../../connectors/README.md) is the only way to read a source. Rights, bytes and age are checked again before a result leaves, and before a report is released. If one source cannot be read, there is no report: a reader could not see that something is missing.
 
-`server.ts` registers bounded reference-based tools. `configuration.ts` provides
-an owner-only local bootstrap; remote hosts inject their source, secret, audit
-and HTTP identity services through the declared interfaces. Synthesis can add an
-unreviewed cited note with an explicit model profile, never a publication grant.
+The format of shared work and its checks are `parseSharedWork` in the [SDK](../../../sdk/README.md), because every employee's review can write it and more than one may read it.
+
+The enrolled report owner, or a [policy](AUTONOMY.md) that the owner wrote, must approve the exact currently qualified report. Model tools cannot approve work. The Reporter draws no conclusion from a value: what it means, the specialist who prepared it has to say.

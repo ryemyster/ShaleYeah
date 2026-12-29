@@ -68,8 +68,10 @@ with declared currency, timing, source revisions and unavailable metrics. Its
 numerical results remain advisory. The [Economist employee](agents/economist/README.md)
 adds its own durable context, configurable actual-output scorecard and exact
 human scenario review before private storage. It cannot commit capital.
-The [Reporter employee](agents/reporter-agent/README.md) prepares source-linked
-private reports with an exact human publication gate and configurable scorecard.
+The [Reporter employee](agents/reporter-agent/README.md) turns approved work of the other employees into a private report. It says who
+states a value, in which unit, and whether it is measured, assumed or unknown, and it leaves out no conflict and no open
+point. It rounds and converts nothing. The report owner, or a policy that the owner wrote, approves the exact report. Nothing is
+published or sent.
 The [Quality Assurance employee](agents/quality-assurance/README.md) runs the approved rules on the permitted data,
 and says which rule failed, on which row and with which value, and what could not be checked. A pass is no proof that
 the data is right. A command fetches the wells that BSEE publishes, to compare an own list with. It proposes a repair, a
@@ -98,13 +100,9 @@ delay or an exception. The data owner, or a policy that the owner wrote, decides
 
 ## Project Status
 
-All fourteen employees have a workflow with configured evaluations, persistent context,
-protected review and independent package checks.
-
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee go further. They run as a service that
-you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
-skills, memory, scorecards, lessons from corrections and optional approval policies. The Reporter
-gets them [next](docs/mvp-release-plan.md).
+All fourteen employees run as a service that you can chat with, on any [qualified model](docs/model-providers.md). They
+have configured evaluations, a protected review, skills, memory, scorecards, lessons from corrections, optional approval
+policies and independent package checks. Most of them read [published data](docs/public-data.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.

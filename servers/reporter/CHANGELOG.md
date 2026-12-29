@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- #1091: **removed for other clients of the Reporter:** `synthesize_report`, which asked a second model for a note, `get_model_profile`, and `get_reporter_status`, which returned a fixed text. Also gone are the package's own build and container scripts, its archive controls and its separate CI job. The package and container checks are the shared ones.
+
+- #972: an owner's policy may approve routine private reports, with a daily maximum, a stop switch and an undo. Off by default. A report with an unknown value, or with work that only a policy approved, always waits for a person. See `docs/AUTONOMY.md`.
+
+- #968: `read_report_inputs`, `read_reviewed_work` and `check_report_sources` show the sources before anything is written: who approved each work, what is unknown, what conflicts and which evidence is old. The answer never says that the sources agree.
+
+- #966: **breaking for other clients of the Reporter.** `draft_report` takes the `taskRef`, a `summary` and `highlights`, and no requirements and no source IDs. The server writes every value, unit, assumption, open point and disclosure from the sources. A number in the summary that stands in no source is refused. A digit of a hash or of a date does not count as a source, and a lost minus sign makes another number. A refused tool returns `success: false` with a `blocker` and its code, and no longer throws.
+
+- #965: use work that the reviewer of another employee shares with the new `share` command, tested with a forecast from real Colorado volumes. Evidence that is older than the owner allows keeps a report from being submitted.
+
+- #964: read every source through the shared connector runtime, also the requirements. **Breaking for operators:** the private binding has version 0.2.0 with `connectorConfiguration` and `requirementsSourceRef`; the receipts, grants and metadata grants of version 0.1.0 are gone. The scopes are `reporter:read`, `reporter:review`, `reporter:release` and `source:read`. See `docs/INPUTS.md`. A report that was kept before cannot be read by this version.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #1116: the integration guide no longer names an old SDK version.

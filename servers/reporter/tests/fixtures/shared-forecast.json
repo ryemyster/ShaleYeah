@@ -1,0 +1,229 @@
+{
+  "version": "0.1.0",
+  "kind": "shared-work",
+  "recipient": {
+    "customerId": "operator-fixture",
+    "employeeId": "reporter"
+  },
+  "sharedAt": "2026-01-02T12:00:00.000Z",
+  "task": {
+    "constraints": [
+      "No reserves certification or field-control authority"
+    ],
+    "contractVersion": "0.1.0",
+    "id": "task.forecast",
+    "inputs": [
+      {
+        "id": "evidence.history",
+        "revision": "b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958",
+        "uri": "urn:sha256:b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958"
+      },
+      {
+        "id": "evidence.basis",
+        "revision": "fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba",
+        "uri": "urn:sha256:fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba"
+      },
+      {
+        "id": "evidence.assumptions",
+        "revision": "7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b",
+        "uri": "urn:sha256:7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b"
+      }
+    ],
+    "kind": "task-assignment",
+    "outcome": "Compare explicit source-linked production forecasts",
+    "requiredCapabilities": [
+      "reservoir.forecast"
+    ],
+    "reviewDecisionRefs": [],
+    "revision": "r1",
+    "scope": {
+      "assetId": "well-1",
+      "customerId": "operator-fixture",
+      "employeeId": "reservoir-engineer",
+      "taskId": "task.forecast"
+    },
+    "status": "assigned",
+    "workProductRefs": []
+  },
+  "workSha256": "3e1fbcc962fe458fb7a9779287b6bd4bc595c7e87f2eb8b57f4c0c76c90ceaa1",
+  "request": {
+    "contractVersion": "0.1.0",
+    "createdAt": "2026-01-02T12:00:00.000Z",
+    "id": "review.f0d2fa1c-f237-4e28-85e5-d1f984b6f368",
+    "kind": "review-request",
+    "productRef": {
+      "id": "work.reservoir.b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72",
+      "revision": "r1",
+      "uri": "urn:shaleyeah:reservoir:b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72:r1"
+    },
+    "requestedDecision": "Review exact production sources, operating basis, fixed-b assumptions, observed diagnostics, context and forecast revision before recording this private advisory work. No reserves certification, field operation or capital commitment.",
+    "reviewerPolicy": {
+      "id": "review.reservoir-engineer",
+      "version": "r1"
+    },
+    "revision": "r1",
+    "scope": {
+      "assetId": "well-1",
+      "customerId": "operator-fixture",
+      "employeeId": "reservoir-engineer",
+      "taskId": "task.forecast"
+    },
+    "taskRevision": "r1"
+  },
+  "decision": {
+    "auditRef": {
+      "id": "audit.1b627a8f-2016-4ab1-9666-03d1a9aa2458",
+      "revision": "r1"
+    },
+    "contractVersion": "0.1.0",
+    "decidedAt": "2026-01-02T12:00:00.000Z",
+    "decision": "approve",
+    "id": "decision.15c4974b-c808-4dd4-9da4-b98215bb1573",
+    "kind": "review-decision",
+    "productRef": {
+      "id": "work.reservoir.b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72",
+      "revision": "r1",
+      "uri": "urn:shaleyeah:reservoir:b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72:r1"
+    },
+    "reason": "Checked the months, the fit and the later months against the published volumes",
+    "requestRef": {
+      "id": "review.f0d2fa1c-f237-4e28-85e5-d1f984b6f368",
+      "revision": "r1"
+    },
+    "reviewer": {
+      "authorityPolicy": {
+        "id": "review.reservoir-engineer",
+        "version": "r1"
+      },
+      "principalId": "human-owner"
+    },
+    "revision": "r1",
+    "scope": {
+      "assetId": "well-1",
+      "customerId": "operator-fixture",
+      "employeeId": "reservoir-engineer",
+      "taskId": "task.forecast"
+    },
+    "taskRevision": "r1"
+  },
+  "approvedBy": "person",
+  "work": {
+    "artifact": {
+      "id": "work.reservoir.b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72",
+      "revision": "r1",
+      "uri": "urn:shaleyeah:reservoir:b4f108224fe54970cc4f298316d1885801cfca389c1f55c1470d08d282b3bd72:r1"
+    },
+    "assumptions": [
+      {
+        "evidenceIds": [
+          "evidence.history",
+          "evidence.basis",
+          "evidence.assumptions"
+        ],
+        "id": "base.basis",
+        "statement": "Declared fixed-b Arps assumption b=1, fit until 24, horizon 60 ({\"daysPerUnit\":30.4375,\"unit\":\"month\"}), daily-rate unit bbl/day, cutoff 0. Operating basis: One completed well that produces without a new completion in this window. Rates are monthly volumes per producing day, placed in the middle of the month, for months with at least 15 producing days; 6 months gave no rate and are listed. Full forecast grid, validation thresholds and limitations remain in the source-linked forecast packet. This is not reserves certification."
+      }
+    ],
+    "blockers": [],
+    "contractVersion": "0.1.0",
+    "evidence": [
+      {
+        "accessClassification": "public",
+        "asOf": "2025-10-21T21:46:46Z",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958"
+        },
+        "id": "evidence.history",
+        "revision": "b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958",
+        "uri": "https://ecmc.state.co.us/documents/data/downloads/production/",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "accessClassification": "restricted",
+        "asOf": "2026-01-02T00:00:00Z",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba"
+        },
+        "id": "evidence.basis",
+        "revision": "fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba",
+        "uri": "urn:operator:basis",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      },
+      {
+        "accessClassification": "restricted",
+        "asOf": "2026-01-02T00:00:00Z",
+        "hash": {
+          "algorithm": "sha256",
+          "value": "7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b"
+        },
+        "id": "evidence.assumptions",
+        "revision": "7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b",
+        "uri": "urn:operator:assumptions",
+        "usagePolicy": {
+          "id": "policy.operator-data",
+          "version": "r1"
+        }
+      }
+    ],
+    "findings": [
+      {
+        "assumptionIds": [
+          "base.basis"
+        ],
+        "basis": "assumed",
+        "evidenceIds": [
+          "evidence.history",
+          "evidence.basis",
+          "evidence.assumptions"
+        ],
+        "id": "base.modeled-volume",
+        "unit": "bbl",
+        "value": 153418.93048486576
+      }
+    ],
+    "inputs": [
+      {
+        "id": "evidence.history",
+        "revision": "b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958",
+        "uri": "urn:sha256:b9b273a84ff0433475b828807f75e5dbcfc9882148432638ec47d13933f92958"
+      },
+      {
+        "id": "evidence.basis",
+        "revision": "fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba",
+        "uri": "urn:sha256:fe54c11e36e56ddbeeaf92c0a83d9dfcdc3788fbb50730ac059fd298e47977ba"
+      },
+      {
+        "id": "evidence.assumptions",
+        "revision": "7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b",
+        "uri": "urn:sha256:7a565c61c37aaf11830db51d6c94f60c503e98904b8a142caa123ca72d9a799b"
+      }
+    ],
+    "kind": "work-product",
+    "review": {
+      "status": "approved",
+      "decisionRefs": [
+        {
+          "id": "decision.15c4974b-c808-4dd4-9da4-b98215bb1573",
+          "revision": "r1"
+        }
+      ]
+    },
+    "scope": {
+      "assetId": "well-1",
+      "customerId": "operator-fixture",
+      "employeeId": "reservoir-engineer",
+      "taskId": "task.forecast"
+    },
+    "status": "final",
+    "taskRevision": "r1",
+    "uncertainty": "Finite modeled volumes are not observed cumulative production or certified reserves. No calibrated uncertainty model or field/capital authority."
+  }
+}

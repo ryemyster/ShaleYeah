@@ -250,3 +250,9 @@ Used by the Geologist. Read on 22 December 2026, unless the last column says oth
 
 No state agency was found that publishes permits as an RSS or Atom feed. They publish files, so
 check those files again when you need them.
+
+## Roles that need no source of their own
+
+**The Reporter** (#965) writes only from work that other employees prepared and their reviewers approved. Public data reaches a
+report through the employee who examined it, with its author, its unit and its limits. A source of its own would let a value into
+a report that no specialist has looked at. See [how a reviewer shares work](../servers/reporter/docs/INPUTS.md#get-reviewed-work).
