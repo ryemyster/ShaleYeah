@@ -1,7 +1,7 @@
-# How it works
+# How the Research Analyst works
 
-The agent starts with a question and a permitted source inventory. It reads details only when needed, chooses literal excerpts and asks the backend to resolve citations. The backend returns exact source locations and checks the proposed packet against current source revisions.
+The operator supplies the plan, the documents and the policy. The employee finds out what the task permits, loads the procedure that the question needs, asks Research for the coverage of the questions, reads the sections that it wants to quote, and answers each question of the plan with exact quotes.
 
-The packet shows what each source reported, where coverage is missing, which sections are identical and what known disagreements remain. An optional interpretation is marked unverified. The human research owner reviews applicability and chooses whether to record the exact private packet. Revisions and revoked access require fresh work and review.
+Research finds every quote, adds dates, coverage and repeated sections, and lists what is missing or conflicts. It returns an unreviewed packet. See [how Research works](../../../servers/research/docs/HOW_IT_WORKS.md).
 
-See [architecture](ARCHITECTURE.md) for the source/context/review boundaries and [local testing](LOCAL_TESTING.md) for executable controls.
+The employee keeps permitted sources and work of this task, and asks the research owner to inspect the exact revision. The owner may let a policy approve routine packets. A packet with a disagreement, a gap in the coverage or an interpretation always waits for a person. Installed qualification comes before approval. The shared supervisor then records the private packet once. A withdrawn source or a changed revision stops the work. Private recording publishes nothing, approves no conclusion, and is no investment, legal, reserves or professional judgment.

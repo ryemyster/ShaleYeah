@@ -494,6 +494,27 @@ Still open: the hardening issue ([#1189](https://github.com/ryemyster/ShaleYeah/
 ([#983](https://github.com/ryemyster/ShaleYeah/issues/983), with this [checklist](../agents/investment-chair/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-lease-bids), and a scorecard baseline, which needs real decisions.
 
+### Research Analyst (milestone 18)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#944](https://github.com/ryemyster/ShaleYeah/issues/944) | Sources through the shared connector runtime | [Sources](../servers/research/docs/INPUTS.md#name-the-three-files) |
+| [#945](https://github.com/ryemyster/ShaleYeah/issues/945) | Rules and notices of the Federal Register, as documents to quote | [Import](../servers/research/docs/PUBLIC_DATA.md) |
+| [#946](https://github.com/ryemyster/ShaleYeah/issues/946) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and adds dates and coverage | [Choose your model](../agents/research-analyst/README.md#choose-your-model) |
+| [#947](https://github.com/ryemyster/ShaleYeah/issues/947) | A service for chat clients and applications | [Talk to it](../agents/research-analyst/README.md#talk-to-it) |
+| [#1006](https://github.com/ryemyster/ShaleYeah/issues/1006) | MCP servers that the owner attaches | [Give it more tools](../agents/research-analyst/README.md#give-it-more-tools) |
+| [#948](https://github.com/ryemyster/ShaleYeah/issues/948) | Three skills, and answers in plain language | [What it knows how to do](../agents/research-analyst/README.md#what-it-knows-how-to-do) |
+| [#949](https://github.com/ryemyster/ShaleYeah/issues/949) | Memory of approved packets, off by default | [Let it remember](../agents/research-analyst/README.md#let-it-remember-approved-packets) |
+| [#950](https://github.com/ryemyster/ShaleYeah/issues/950) | Scorecards of real decisions | [See how it does](../agents/research-analyst/README.md#see-how-it-does) |
+| [#951](https://github.com/ryemyster/ShaleYeah/issues/951) | Lessons from repeated corrections | [Let it learn](../agents/research-analyst/README.md#let-it-learn-from-corrections) |
+| [#952](https://github.com/ryemyster/ShaleYeah/issues/952) | Owner's policies for private packets | [Autonomy](../servers/research/docs/AUTONOMY.md) |
+
+Still open: the hardening issue ([#1186](https://github.com/ryemyster/ShaleYeah/issues/1186)), a live run with a real model and a named professional's judgment
+([#953](https://github.com/ryemyster/ShaleYeah/issues/953), with this [checklist](../agents/research-analyst/docs/TRIAL.md)), the maintainer's
+view on the [list of sources](public-data.md#published-documents), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

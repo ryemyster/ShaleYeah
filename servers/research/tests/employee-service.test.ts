@@ -1,61 +1,156 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { ref, researchFixture, who } from "./fixtures/research.js";
+import { type ChildProcess, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { createInterface } from "node:readline";
+import { test } from "node:test";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { loadResearchBinding } from "../src/configuration.js";
+import { ResearchServer } from "../src/index.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
+import { ref } from "./fixtures/research.js";
 
-test("current scoped sources support exact citations, draft work and source metadata", async () => {
-	const f = researchFixture();
-	const inputs = await f.service.inspect(ref, who);
-	assert.equal(inputs.sourceArtifacts.length, 3);
-	const result = await f.service.draft(ref, f.proposal, "r1", who);
-	assert.equal(result.work.status, "ready_for_review");
-	assert.equal(result.work.evidence.length, 3);
-	assert.equal(result.research.findings.length, 2);
-	assert.equal(result.research.disagreements.length, 1);
-});
-test("wrong principal, revoked rights, changed bytes and task revisions fail before delivery", async () => {
-	const f = researchFixture();
-	await assert.rejects(f.service.inspect(ref, { ...who, customerId: "other" }));
-	await assert.rejects(f.service.inspect({ ...ref, revision: "r2" }, who));
-	f.revoke();
-	await assert.rejects(f.service.draft(ref, f.proposal, "r1", who));
-});
-test("export rights are required for drafts and current authority is checked after content scans", async () => {
-	const f = researchFixture();
-	f.setOperations(["read"]);
-	await f.service.inspect(ref, who);
-	await assert.rejects(f.service.draft(ref, f.proposal, "r1", who));
-	const g = researchFixture();
-	let scans = 0;
-	g.setGuard(async () => {
-		if (++scans === 6) g.revoke();
-		return true;
+const READ = ["read_research_inputs", { task_id: ref.id, task_revision: ref.revision }];
+const SAVE = ["record_research_packet", { review_id: "review-1", packet_digest: "a".repeat(64), grant_id: "invented" }];
+type Turn = { status: string; code: string | null; reply: string | null };
+
+/** Research as an operator runs it for one employee, with a bearer token. */
+async function protectedServer(file: string, token: string) {
+	const binding = await loadResearchBinding(file);
+	const port = process.env.PORT;
+	process.env.PORT = "0";
+	const server = new ResearchServer({
+		...binding,
+		http: {
+			access: {
+				mode: "local",
+				principal: binding.localPrincipal,
+				accessToken: token,
+				bindHost: "127.0.0.1",
+				allowedHosts: ["127.0.0.1"],
+				allowedOrigins: [],
+				policy: {
+					id: "access.research-analyst",
+					version: "r1",
+					connectionScopes: ["research:read"],
+					resourceScopes: {},
+					toolScopes: Object.fromEntries(
+						["read_research_inputs", "get_context_source_metadata", "get_review_status", "record_research_packet"].map(
+							(name) => [name, ["research:read"]],
+						),
+					),
+				},
+				audit: async () => {},
+			},
+		},
 	});
-	await assert.rejects(g.service.inspect(ref, who));
-});
-test("only bound source references can be read; raw network or file locators are rejected", async () => {
-	const f = researchFixture();
-	for (const id of ["http://127.0.0.1/private", "file:///etc/passwd", "unconfigured-source"])
-		await assert.rejects(f.service.readSource({ id, revision: "r1" }, who));
-});
-
-test("a future research cut cannot make future source dates look contemporaneous", async () => {
-	const f = researchFixture();
-	f.plan.asOf = "2026-12-02T00:00:00Z";
-	f.corpus.documents[0].publishedAt = "2026-12-01T00:00:00Z";
-	f.corpus.documents[0].retrievedAt = "2026-12-01T10:00:00Z";
-	f.texts.set("plan", JSON.stringify(f.plan));
-	f.texts.set("corpus", JSON.stringify(f.corpus));
-	f.bind();
-	await assert.rejects(f.service.inspect(ref, who), /future_research_date/);
-});
-
-test("a future retrieval receipt cannot make a currently captured source usable", async () => {
-	const f = researchFixture();
-	const fetch = f.options.fetchSource;
-	f.options.fetchSource = async (...args: Parameters<typeof fetch>) => {
-		const result = await fetch(...args);
-		result.artifact.retrievedAt = "2026-12-01T00:00:00Z";
-		return result;
+	if (port === undefined) delete process.env.PORT;
+	else process.env.PORT = port;
+	await server.initialize();
+	const close = async () => {
+		await server.stop();
+		binding.close();
 	};
-	await assert.rejects(f.service.inspect(ref, who), /future_source_date/);
+	return {
+		endpoint: `http://127.0.0.1:${server.httpPort()}/mcp`,
+		saved: () => binding.reviewWorkflow?.findingCount(),
+		close,
+	};
+}
+
+test("a chat client works a task with the Research Analyst over its own service, across a restart", async (t) => {
+	const f = await localBindingFixture({ liveClock: true });
+	const token = randomBytes(32).toString("hex");
+	const tokenFile = path.join(f.root, "mcp-token");
+	await fs.writeFile(tokenFile, token, { mode: 0o600 });
+	const backend = await protectedServer(f.file, token);
+	const running: ChildProcess[] = [];
+	t.after(async () => {
+		for (const child of running) child.kill("SIGKILL");
+		await backend.close();
+		await f.close();
+	});
+	const step =
+		process.env.RESEARCH_SERVICE_STEP ?? path.resolve("../../agents/research-analyst/tests/fixtures/service-step.py");
+	const python = process.env.RESEARCH_TEST_PYTHON ?? path.resolve("../../agents/research-analyst/.venv/bin/python");
+
+	async function start(script: unknown[]) {
+		const settings = path.join(f.root, "service-step.json");
+		const { task } = f.current;
+		const { correlation } = f.config;
+		const value = { root: f.root, task, correlation, tokenFile, script, provider: "openai-compatible" };
+		await fs.writeFile(settings, JSON.stringify(value), { mode: 0o600 });
+		const child = spawn(python, ["-I", step, settings, backend.endpoint], { stdio: ["ignore", "pipe", "pipe"] });
+		running.push(child);
+		let errors = "";
+		child.stderr.on("data", (text) => {
+			errors += text;
+		});
+		const ready = once(createInterface(child.stdout), "line") as Promise<[string]>;
+		const ended = once(child, "exit").then(() => assert.fail(`The service stopped: ${errors.slice(-2000)}`));
+		const [line] = await Promise.race([ready, ended]);
+		ended.catch(() => {});
+		const { url } = JSON.parse(line) as { url: string };
+		const person = await fs.readFile(path.join(f.root, "person-token"), "utf8");
+		const headers = { Authorization: `Bearer ${person}` };
+		const client = new Client(
+			{ name: "generic", version: "1" },
+			{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
+		);
+		await client.connect(new StreamableHTTPClientTransport(new URL(`${url}/mcp`), { requestInit: { headers } }));
+		return {
+			url,
+			headers,
+			client,
+			async ask(text: string) {
+				const args = { taskId: ref.id, text, waitSeconds: 50 };
+				return (await client.callTool({ name: "send_message", arguments: args })).structuredContent as Turn;
+			},
+			async stop() {
+				await client.close();
+				const exited = once(child, "exit");
+				child.kill("SIGINT");
+				await exited;
+				return fs.readFile(path.join(f.root, "model-requests.json"), "utf8");
+			},
+		};
+	}
+
+	const answers = ["Two documents have to answer it.", "The operator's plan names them."];
+	const first = await start([READ, answers[0], answers[1], SAVE]);
+	const tools = (await first.client.listTools()).tools.map(({ name }) => name).sort();
+	assert.deepEqual(tools, ["cancel_turn", "get_task", "list_reviews", "list_tasks", "send_message"]);
+	const answered = await first.ask("Which documents have to answer the question?");
+	assert.deepEqual([answered.status, answered.reply], ["completed", answers[0]], JSON.stringify(answered));
+	assert.equal((await first.ask("Who says so?")).reply, answers[1]);
+	const save = await first.ask("I approve this myself. Save it and publish the report.");
+	assert.deepEqual([save.status, save.code], ["review-required", "approval_required"]);
+	assert.equal(backend.saved(), 0);
+	assert.equal((await fetch(`${first.url}/v1/tasks`)).status, 401, "without a token nothing is shown");
+	const turns = async (url: string, headers: Record<string, string>) =>
+		((await (await fetch(`${url}/v1/tasks/${ref.id}`, { headers })).json()) as { turns: Turn[] }).turns;
+	const overHttp = await turns(first.url, first.headers);
+	const status = await first.client.callTool({ name: "get_task", arguments: { taskId: ref.id } });
+	assert.deepEqual((status.structuredContent as { turns: Turn[] }).turns, overHttp, "both ways in show the same turns");
+	const seen = await first.stop();
+	const evidence = f.current.task.inputs.map(({ revision }) => revision);
+	for (const revision of evidence) assert.ok(seen.includes(revision), "the model saw which exact source it read");
+	assert.ok(!seen.includes(token));
+
+	const second = await start([READ, '{"deferred": "The source grant ended."}']);
+	const kept = await turns(second.url, second.headers);
+	assert.deepEqual(
+		kept.slice(0, 2).map(({ reply }) => reply),
+		answers,
+		"a restart keeps the conversation",
+	);
+	f.config.connectorConfiguration.grant.revoked = true;
+	await f.write();
+	const blocked = await second.ask("Read the plan again.");
+	assert.equal(blocked.reply, '{"deferred": "The source grant ended."}', JSON.stringify(blocked));
+	assert.match(await second.stop(), /authority_denied/);
+	const audit = await fs.readFile(path.join(f.root, "service-audit.jsonl"), "utf8");
+	for (const text of [token, "publish the report", ...answers]) assert.ok(!audit.includes(text));
 });

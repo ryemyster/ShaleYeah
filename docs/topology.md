@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner and the Investment Chair run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -509,7 +509,12 @@ wrote, bind private recording to the exact current packet. This adopts no plan a
 
 ### Research employee source and review boundary
 
-Research Analyst uses the installed native model/context/evaluation/review components with `servers/research` as its independent source boundary. Host-selected plan/corpus/policy snapshots bind exact file hashes and current source rights. Proposed source-reported statements require literal UTF-8 citation witnesses; coverage, original dates, duplicates and known disagreement remain visible. A separate enrolled human reviews the exact source/work/context/qualification revision before private recording. No professional, investment, publication or memory authority follows. Source/wheel/archive and native-provider controls are part of #688; deployed HTTP policy and actual operator/vendor/professional validation are separate.
+Research Analyst uses the exact plan, documents and policy of the operator, and documents that an agency
+publishes in files of their own. The backend finds each quote, keeps the dates of publication, data and retrieval apart,
+and lists missing, outdated and repeated documents. It never says that sources agree. The employee answers with exact
+quotes, and its summary and interpretation stay marked as unverified. Installed qualification and the approval of an
+enrolled research owner, or of a policy that the owner wrote, bind private recording to the exact current packet. This
+publishes nothing and approves nobody's conclusion. See [the role specification](../agents/research-analyst/.agents-cli-spec.md) and [input contract](../servers/research/docs/INPUTS.md).
 
 ### Infrastructure employee source and review boundary
 

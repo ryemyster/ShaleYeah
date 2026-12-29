@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1089: `research.tool_boundary` knows `check_research_coverage` in place of `conduct_market_research` and `analyze_competition`, which are gone. The recorded Research cases expect the draft tool.
+
+
 - #1184: "11/24" is a day if the tools returned that day, and no longer an unsupported number.
 - #1185: a list in brackets such as `[100,200,120,220]` holds four numbers, and is no longer read as one.
 

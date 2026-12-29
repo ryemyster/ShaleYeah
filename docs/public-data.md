@@ -104,6 +104,25 @@ and 204 have no text or no clear number.
 
 To use one of these, see [import federal regulations](../servers/legal/docs/PUBLIC_DATA.md).
 
+## Published documents
+
+Used by the Research Analyst (#945). Every other role can use them later. Read on 28 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [Federal Register](https://www.federalregister.gov/) | Rules, proposed rules and notices of all federal agencies, with title, abstract, action, dates and day of publication. About 1,100 mention oil and gas leasing | JSON for each document, no key | Not confirmed: its pages refuse automated reading | **Now** |
+| [USGS publications](https://pubs.usgs.gov/) | Reports, among them assessments of oil and gas resources, with abstract and year. 1,041 match "oil gas assessment" | JSON, no key. A search answered | [US public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits), except third-party material | Next |
+| [OSTI](https://www.osti.gov/api/v1/docs) | Reports of research that the Department of Energy paid for, with title, authors and date | JSON, no key. A search answered | Some works have a copyright of their own, so each one has to be looked at | Next |
+| [EIA, Today in Energy](https://www.eia.gov/todayinenergy/) | Short articles on energy markets | A feed with the newest articles. It answered | [Public domain](https://www.eia.gov/about/copyrights_reuse.php). Name EIA and the date | Next. The feed changes daily, so its hash does too |
+| [SEC company filings](https://www.sec.gov/search-filings) | Annual reports, reserves and deals of listed companies | JSON and HTML | Its access page refused our request (403), and it asks programs to name a contact | Next. The operator has to decide which contact to give |
+| [Regulations.gov](https://www.regulations.gov/) | Comments on proposed rules | JSON, with a free key (403 without one) | Not confirmed | Later |
+| News and paid research | – | Each has its own licence | – | Not now: the operator supplies what the licence allows |
+
+**Live check on 28 December 2026:** `research` fetched the rule 2026-21346 and the notice 2026-13779. A second program, written separately, found the
+same words in all eight sections. The service answered twice with exactly the same bytes, so a hash holds. No research professional has judged the documents or their use.
+
+To use them, see [import published documents](../servers/research/docs/PUBLIC_DATA.md).
+
 ## Hazards and incidents
 
 Used by the Risk Analyst. The Drilling Engineer, Infrastructure Planner and Legal Analyst can use them later. Read on

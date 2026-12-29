@@ -16,6 +16,7 @@ import type { MCPPrincipal } from "./mcp-http-access.js";
 import { createFileModelCredentialResolver } from "./model-provider.js";
 import { preparePrivateDirectory, readPrivateJson } from "./private-json.js";
 import { createQualificationGuard } from "./qualification.js";
+import { containsSecret } from "./secret-scan.js";
 
 const file = z.string().min(1).max(4096);
 /** An account of this machine that the operator enrolled, and who it is. */
@@ -101,7 +102,7 @@ export async function openLocalRecords(options: LocalRecordOptions) {
 	});
 	const contentGuard = async (text: string) =>
 		!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text) &&
-		(await secrets()).every((secret) => !text.includes(secret));
+		(await secrets()).every((secret) => !containsSecret(text, secret));
 	return { emitter, contentGuard };
 }
 

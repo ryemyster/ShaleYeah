@@ -1,55 +1,44 @@
 # Research MCP
 
-Research MCP prepares reproducible source packets for a human research owner. It validates what permitted sources report, exact quotations, dates, question coverage, duplicates and known disagreements. The Python Research Analyst supplies reasoning and tool selection; this backend supplies executable evidence and review gates.
+Research holds the permitted documents of a research question, finds quoted words in them, and says what they cover: which are missing, outdated, undated or repeated. It works for a human research owner. The independent [Research Analyst](../../agents/research-analyst/README.md) uses this backend for source access, exact quotes and protected review. Any compatible MCP client can call it.
 
-Architecture: **Stand-alone Agent with Progressive Disclosure (Skills)**, supported by installed deterministic source and private review components. Exact quotations establish source reporting, not independently verified field conditions or professional acceptance.
+A finding is an exact quote and nothing else. Publication, data and retrieval dates stay apart, and an unknown date stays unknown. The same report twice counts once. No model key is needed for the backend.
 
 ## Run
 
+From this directory, with Node >=26 and the declared dependencies installed:
+
 ```sh
-pnpm install --frozen-lockfile
 pnpm build
 RESEARCH_CONFIG_FILE=/absolute/private/research.json pnpm start
 ```
 
-The default entry point uses stdio. An unconfigured instance exposes no research action. The private binding selects the exact task, three JSON source files (plan, corpus, policy), source grants, content guard inputs and enrolled reviewer. Files must be owner-only regular files with matching SourceArtifact hashes. Hosted operators can inject equivalent current authorities through `ResearchPacketService` and the normalized snapshot hook. See [inputs](docs/INPUTS.md) and [integration](docs/INTEGRATION.md).
+Keep `PORT` unset for an MCP client's stdio child. Stdout carries protocol messages. With no source binding, the server advertises no work tools. The [input guide](docs/INPUTS.md) describes the three exports and the private configuration. [Import published documents](docs/PUBLIC_DATA.md) adds rules and notices of the Federal Register.
 
-## Tools
+For protected local HTTP:
 
-| Tool | Purpose |
-| --- | --- |
-| `read_research_inputs` | Discover current questions, source metadata and policy |
-| `read_research_source` / `read_research_evidence` | Read bounded exact exports or decoded sections |
-| `cite_research_evidence` | Resolve UTF-8 quote bytes and section hash; choose repeated occurrence explicitly |
-| `get_context_source_metadata` | Recheck current source read/export rights |
-| `conduct_market_research` / `analyze_competition` | Inspect coverage for the declared research purpose |
-| `draft_research_packet` | Validate proposed findings and unverified interpretation; retain gaps and disagreements |
-| `prepare_research_review` / `research_review_status` | Bind or resume exact private human review |
-| `record_research_packet` | Record the exact currently qualified human-approved packet idempotently |
+```sh
+PORT=3008 RESEARCH_HTTP_CONFIG_FILE=/absolute/private/research-http.json node examples/local-http.mjs
+```
 
-Tools accept references, not arbitrary URLs, files, output paths or credentials. Separate human inspection and decision commands live in `examples/review.mjs`; the model cannot approve. Unknown dates remain visible; missing/stale/future required sources block readiness. Private recording grants no investment, capital, legal/reserves, professional, publication or memory authority.
+The example needs separate private access, source, event and review settings and binds to loopback. A port alone supplies no identity or source rights. See [deployment](docs/DEPLOYMENT.md).
 
-## Verify
+## Tools and review
 
-For host-selected HTML capture, the exported `fetchUrl` and `stripHtmlTags`
-utilities produce plaintext. The parser moves forward through markup, respects
-quoted attributes and omits excluded container content and incomplete markup
-tails. Collection retains separate 1 MiB response and 64 KiB normalized-text
-limits. See [how it works](docs/HOW_IT_WORKS.md) for the collection boundary.
+`read_research_inputs` and the bounded reads show the permitted sources and documents. `cite_research_evidence` finds quoted words and computes their position and hash. `check_research_coverage` says for each question which documents are there, how old they are, and what is missing. `draft_research_packet` takes quoted words, finds every quote and returns canonical `work` and `research` objects. See the [tool contract](docs/INTEGRATION.md).
+
+`prepare_review` binds the exact work, context and evaluation. An enrolled human inspects the source bytes, asks for changes, rejects or approves with a separate command. An owner's [policy](docs/AUTONOMY.md) may approve routine packets; it is off by default. `record_research_packet` needs current installed qualification and the grant of exactly that approval. A restart or a repeated call creates no second record.
+
+Nothing here shows that a report is true, that sources agree or that a document is relevant. A private record publishes nothing, approves no conclusion and gives no investment, legal or reserves advice.
+
+## Check and package
 
 ```sh
 pnpm type-check
 pnpm lint
 pnpm test
-pnpm test:extraction
+node scripts/check-extraction.mjs --bundle /absolute/empty/research-bundle --report /absolute/private/extraction.json
+python3 scripts/check-containers.py --bundle /absolute/research-bundle --report /absolute/private/containers.json
 ```
 
-Tests use synthetic operator files and offline snapshots, actual native Google/compatible-provider responses and a separate real MCP process. The test-only stdio adapter does not qualify deployed HTTP policy. Source/wheel/archive isolation is distinct from deployment. Paid vendors, real operator data and professional truth remain unverified. [Architecture](docs/ARCHITECTURE.md) and [local testing](docs/LOCAL_TESTING.md) describe the boundaries.
-
-
-The private HTTP example maps current research and competition queries to
-`research:read`, review preparation/status to `research:review`, and private
-recording to `research:record`. Its policy r2 uses the actual public tool names;
-[local checks](docs/LOCAL_TESTING.md) describe the registry/map conformance test
-and its transport-evidence limit. Environment samples name the current private
-binding files; the deterministic backend does not require a server model key.
+The complete suite needs loopback HTTP. Extraction builds independent source, npm archives and Python wheels, tests a generic client and a compatible external service, and records artifact and lock hashes. Support claims need passing reports on the tested revision.

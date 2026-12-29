@@ -1,0 +1,144 @@
+{
+	"version": "0.1.0",
+	"qualification": "fixture",
+	"directory": "/absolute/private/import-state",
+	"auditFile": "/absolute/private/import-state/import.jsonl",
+	"correlation": {
+		"runId": "publications.import",
+		"traceId": "00000000000000000000000000000001"
+	},
+	"localOperator": {
+		"uid": 501,
+		"subjectId": "operator"
+	},
+	"sensitiveFiles": [],
+	"outputId": "evidence.publications",
+	"outputFile": "/absolute/private/exports/publications.json",
+	"connectorConfiguration": {
+		"contractVersion": "0.2.0",
+		"manifest": {
+			"contractVersion": "0.2.0",
+			"kind": "data-connector-manifest",
+			"id": "connector.federal-register",
+			"revision": "r1",
+			"owner": {
+				"customerId": "your-customer",
+				"employeeId": "research-analyst"
+			},
+			"sourceKinds": [
+				"public-download"
+			],
+			"formats": [
+				"json"
+			],
+			"allowedOperations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"limits": {
+				"maxBytes": 8000000,
+				"maxAgeSeconds": 31536000,
+				"timeoutMs": 60000
+			}
+		},
+		"transport": {
+			"ref": {
+				"id": "https",
+				"version": "0.1.0"
+			},
+			"settings": {
+				"allowedLocations": [
+					"https://www.federalregister.gov/api/v1/documents/"
+				],
+				"requestsPerSecond": 1
+			}
+		},
+		"auth": null,
+		"scope": {
+			"customerId": "your-customer",
+			"assetId": "your-asset",
+			"taskId": "your-task",
+			"employeeId": "research-analyst"
+		},
+		"taskRevision": "r1",
+		"grant": {
+			"subjectId": "operator",
+			"scope": {
+				"customerId": "your-customer",
+				"assetId": "your-asset",
+				"taskId": "your-task",
+				"employeeId": "research-analyst"
+			},
+			"taskRevision": "r1",
+			"connectorId": "connector.federal-register",
+			"sourceIds": [
+				"federal-register.2026-21346",
+				"federal-register.2026-13779"
+			],
+			"operations": [
+				"fetch"
+			],
+			"requiredScopes": [
+				"source:read"
+			],
+			"usagePolicy": {
+				"id": "policy.public-data",
+				"version": "r1"
+			},
+			"expiresAt": "2027-12-31T00:00:00Z",
+			"revoked": false
+		},
+		"sources": [
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://www.federalregister.gov/api/v1/documents/2026-21346.json?fields%5B%5D=document_number&fields%5B%5D=publication_date&fields%5B%5D=html_url&fields%5B%5D=agency_names&fields%5B%5D=title&fields%5B%5D=abstract&fields%5B%5D=action&fields%5B%5D=dates",
+				"jurisdiction": "US",
+				"units": [],
+				"accessNotes": "Public service of the Office of the Federal Register",
+				"licenseNotes": "No terms were found. Read the publisher's current terms",
+				"evidence": {
+					"id": "federal-register.2026-21346",
+					"uri": "https://www.federalregister.gov/api/v1/documents/2026-21346.json",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-28T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			},
+			{
+				"sourceKind": "public-download",
+				"format": "json",
+				"locator": "https://www.federalregister.gov/api/v1/documents/2026-13779.json?fields%5B%5D=document_number&fields%5B%5D=publication_date&fields%5B%5D=html_url&fields%5B%5D=agency_names&fields%5B%5D=title&fields%5B%5D=abstract&fields%5B%5D=action&fields%5B%5D=dates",
+				"jurisdiction": "US",
+				"units": [],
+				"accessNotes": "Public service of the Office of the Federal Register",
+				"licenseNotes": "No terms were found. Read the publisher's current terms",
+				"evidence": {
+					"id": "federal-register.2026-13779",
+					"uri": "https://www.federalregister.gov/api/v1/documents/2026-13779.json",
+					"hash": {
+						"algorithm": "sha256",
+						"value": "0000000000000000000000000000000000000000000000000000000000000000"
+					},
+					"revision": "your-revision",
+					"asOf": "2026-12-28T00:00:00Z",
+					"accessClassification": "public",
+					"usagePolicy": {
+						"id": "policy.public-data",
+						"version": "r1"
+					}
+				}
+			}
+		]
+	}
+}

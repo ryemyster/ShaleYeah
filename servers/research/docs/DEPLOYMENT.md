@@ -1,29 +1,11 @@
-# Deployment
+# Deploy Research MCP
 
-Research MCP runs on Node.js 26 or newer. Build this package and start the
-compiled stdio entry point with an owner-only source/review configuration:
+Install the declared TypeScript packages or their archives and run `pnpm build`. `node dist/index.js` is the compiled stdio entry. Set `RESEARCH_CONFIG_FILE` to an owner-only binding described in [inputs](INPUTS.md); with no binding, no work tools are advertised.
 
-```sh
-pnpm build
-RESEARCH_CONFIG_FILE=/absolute/private/research.json node dist/index.js
-```
+For the supplied protected HTTP example, set `PORT` and `RESEARCH_HTTP_CONFIG_FILE`, then run `node examples/local-http.mjs`. The latter private JSON names `researchConfigFile`, `accessTokenFile`, `eventConfigFile` and `dataPath`. Include the access-token file in the source binding's secret scan. Enroll host identity/scopes, exact host/origin policy and required redacted events. The example binds `127.0.0.1`; remote ingress/TLS and identity verification require an appropriate qualified host adapter.
 
-Use `pnpm pack` to produce the Node package archive. An independent installation
-must also supply its declared SDK, contract and connector packages from the
-operator's chosen registry or archives. The installed entry point is
-`node_modules/@shaleyeah/server-research/dist/index.js`. Qualification builds the
-standalone source separately. The production-archive check then launches the
-installed compiled package without repository source or development-only tools.
+Mount sources, sensitive files, private review/audit state and installed qualifier evidence explicitly. Preserve their UID ownership, retention and exact revisions across restart. An HTTP access token is separate from source permission and enrolled human authority. The backend needs no LLM key.
 
-The [separate Python employee](../../../agents/research-analyst/README.md) owns
-ADK and model configuration. Persist the backend's review store and source/grant
-configuration on private operator-controlled storage. A separately authenticated
-enrolled reviewer inspects exact source and work revisions before private
-recording. Install qualification evidence bound to the current code and packet;
-fixture qualification grants no professional or publication authority.
+The [Dockerfile](../Dockerfile) builds from the bundle of the package check and starts the HTTP example as a user without rights. The image holds no source data and no secret.
 
-For HTTP hosting, configure the installed MCP access policy and the operator's
-TLS boundary. Local stdio fixtures do not certify deployed HTTP access. The host
-collection utility retains its 1 MiB response and 64 KiB text limits, while the
-host supplies URL/network policy and current source rights. Live vendor mapping,
-operator data and professional acceptance require separate verification.
+The [independent package check](../../../agents/research-analyst/docs/DEPLOYMENT.md) builds source exports, npm archives and Python wheels, installs their declared dependencies and records artifact/lock hashes. The backend's qualifier uses contract/evaluation wheels without the employee implementation. Require passing reports for the tested revision before making a support claim. No cloud deployment is included.

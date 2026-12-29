@@ -8,6 +8,9 @@ All notable changes to this package.
 
 - #974: a section whose text holds half a character is refused with `invalid_source_text`, and a citation of it with `invalid_citation`. Turned into UTF-8, it would become a replacement character, and a quote of that character would seem to stand in the source. The check came from Decision, and now protects every server that quotes documents.
 
+- #944: the check that keeps secrets out of sources and results also finds a key that is written with JSON escapes (`\u0061`) or percent signs (`%61`). It came from Research, and now protects every server that uses `openLocalBinding` or an import.
+
+- #944: `employeeEvidenceTools` takes the fields that name a section, so a server whose documents are no numbered evidence offers the same two tools. Research uses it.
 
 - #1183: add `withDecimals`, which writes the calculated values of a result as exact decimals for an employee who reads them.
 

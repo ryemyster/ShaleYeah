@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { ResearchPacketService, type ResearchSource } from "../../src/research-service.js";
+import { ResearchPacketService } from "../../src/research-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-29T12:00:00Z");
@@ -16,7 +16,51 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
-export function researchFixture({ liveClock = false } = {}) {
+/** A document in the layout that the import writes. Its number and its words are fictional. */
+export const PUBLISHED = {
+	version: "0.1.0",
+	id: "federal-register.2026-99999",
+	revision: "2026-11-17",
+	publisher: "Interior Department; Ocean Energy Management Bureau",
+	sourceClass: "public-reference",
+	sourceUri: "https://www.federalregister.gov/documents/2026/11/17/2026-99999/synthetic-notice",
+	publishedAt: "2026-11-17T00:00:00Z",
+	dataAsOf: null,
+	retrievedAt: "2026-11-29T10:00:00Z",
+	sections: [
+		{ id: "title", text: "Synthetic Notice of Lease Sale" },
+		{ id: "abstract", text: "The Bureau will open bids for a synthetic lease sale on December 9, 2026." },
+	],
+};
+
+interface Quoted {
+	documentRef: { id: string; revision: string };
+	sectionId: string;
+	quote: string;
+	occurrence?: number;
+}
+interface Proposal {
+	summary: string;
+	findings: { questionId: string; citation: Quoted }[];
+	interpretation: { text: string; documentIds: string[] } | null;
+}
+/** What the employee writes for a complete proposal: words, and which question they answer. */
+export function written({ summary, findings, interpretation }: Proposal) {
+	return {
+		summary,
+		findings: findings.map(({ questionId, citation: { documentRef, sectionId, quote, occurrence } }) => ({
+			questionId,
+			documentRef,
+			sectionId,
+			quote,
+			...(occurrence === undefined ? {} : { occurrence }),
+		})),
+		interpretation: interpretation && { text: interpretation.text, documentIds: interpretation.documentIds },
+	};
+}
+
+export function researchFixture({ liveClock = false, taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { plan, documents, policy: calculationPolicy } = structuredClone(frozen);
 	const corpus = { version: "0.1.0", documents };
 	let clock = () => (liveClock ? new Date() : now);
@@ -63,9 +107,9 @@ export function researchFixture({ liveClock = false } = {}) {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome:
 			"Prepare attributed source reports, coverage and unresolved disagreements for a separately enrolled research owner",
 		requiredCapabilities: ["research.packet"],
@@ -86,7 +130,7 @@ export function researchFixture({ liveClock = false } = {}) {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): ResearchSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence[.]/, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
@@ -95,7 +139,7 @@ export function researchFixture({ liveClock = false } = {}) {
 		const source = validateSourceContract({
 			contractVersion: "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
@@ -112,7 +156,7 @@ export function researchFixture({ liveClock = false } = {}) {
 			sourceKind: "operator-file",
 			retrievedAt: observedAt,
 			format: "json",
-			parserRef: { id: "json", version: "1" },
+			parserRef: { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "fixture-only",
 			units: [],
 			byteLength: bytes.byteLength,
@@ -120,7 +164,7 @@ export function researchFixture({ liveClock = false } = {}) {
 			licenseNotes: "Synthetic fixture",
 			revisionOrigin: "operator-declared",
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json") throw new Error("invalid_fixture");
+		if (source.kind !== "source-artifact") throw new Error("invalid_fixture");
 		return { bytes, artifact: source };
 	}
 	const fetchSource = async (
@@ -157,6 +201,19 @@ export function researchFixture({ liveClock = false } = {}) {
 		bind,
 		fetched,
 		fetchSource,
+		/** The import wrote one more file of documents, and the plan may use what is in it. */
+		addPublication(document: object = PUBLISHED) {
+			plan.optionalDocumentIds = [PUBLISHED.id];
+			texts.set("plan", JSON.stringify(plan));
+			texts.set("publications", JSON.stringify({ version: "0.1.0", documents: [document] }));
+			bind();
+		},
+		/** Nothing is left for a person: a policy may cover the packet. */
+		settle(knownDisagreements: object[] = []) {
+			plan.knownDisagreements = knownDisagreements;
+			texts.set("plan", JSON.stringify(plan));
+			bind();
+		},
 		quotes,
 		revoke: (id = "evidence.corpus") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

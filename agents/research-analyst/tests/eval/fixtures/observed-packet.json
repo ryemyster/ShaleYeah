@@ -3,58 +3,6 @@
     "id": "task.research-alpha",
     "revision": "r1"
   },
-  "sourceArtifact": {
-    "contractVersion": "0.2.0",
-    "kind": "source-artifact",
-    "scope": {
-      "customerId": "customer.research-fixture",
-      "assetId": "asset.research-alpha",
-      "taskId": "task.research-alpha",
-      "employeeId": "employee.research-analyst"
-    },
-    "taskRevision": "r1",
-    "artifact": {
-      "id": "evidence.corpus",
-      "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
-      "uri": "urn:sha256:2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
-    },
-    "evidence": {
-      "id": "evidence.corpus",
-      "revision": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424",
-      "uri": "urn:operator:corpus",
-      "hash": {
-        "algorithm": "sha256",
-        "value": "2986abc3f7f35d24329e02fdc3fed48ad28738c67aa6df50289053854cdd3424"
-      },
-      "asOf": "2026-11-29T12:00:00.000Z",
-      "accessClassification": "restricted",
-      "usagePolicy": {
-        "id": "policy.operator-data",
-        "version": "r1"
-      }
-    },
-    "connectorRef": {
-      "id": "connector.operator",
-      "revision": "r1"
-    },
-    "adapterRef": {
-      "id": "operator-file",
-      "version": "0.1.0"
-    },
-    "sourceKind": "operator-file",
-    "retrievedAt": "2026-11-29T12:00:00.000Z",
-    "format": "json",
-    "parserRef": {
-      "id": "json",
-      "version": "1"
-    },
-    "jurisdiction": "fixture-only",
-    "units": [],
-    "byteLength": 835,
-    "accessNotes": "Operator and enrolled research reviewer only",
-    "licenseNotes": "Synthetic fixture",
-    "revisionOrigin": "operator-declared"
-  },
   "sourceArtifacts": [
     {
       "contractVersion": "0.2.0",
@@ -98,8 +46,8 @@
       "retrievedAt": "2026-11-29T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],
@@ -150,8 +98,8 @@
       "retrievedAt": "2026-11-29T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],
@@ -202,8 +150,8 @@
       "retrievedAt": "2026-11-29T12:00:00.000Z",
       "format": "json",
       "parserRef": {
-        "id": "json",
-        "version": "1"
+        "id": "json-shape",
+        "version": "0.1.0"
       },
       "jurisdiction": "fixture-only",
       "units": [],
