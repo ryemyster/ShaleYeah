@@ -112,8 +112,12 @@ async def test_matching_structured_and_compatibility_text_are_retained(monkeypat
 @pytest.mark.asyncio
 async def test_invalid_input_is_rejected_before_execution(monkeypatch):
     calls = fake_backend(monkeypatch, structured={"value": "kept"})
-    with pytest.raises(RuntimeError, match=r"input|arguments"):
+    with pytest.raises(MCPClientError, match=r"input|arguments") as refused:
         await call_geowiz_tool("echo", {"value": 7})
+    assert refused.value.code == "invalid_input" and not refused.value.effect_unknown
+    # The field and its rule, for a caller who can correct it. Never the value, which could be anything.
+    assert refused.value.detail == "value: type string" and "7" not in refused.value.detail
+    assert "value" not in str(refused.value)
     assert not any(isinstance(call, tuple) for call in calls)
 
 

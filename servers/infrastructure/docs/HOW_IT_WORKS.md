@@ -7,6 +7,8 @@ Infrastructure loads the exact plan, documents and policy under the current righ
 - **Quoted cost.** Each line is quantity times rate, rounded to cents, half up. The lines are added and compared with the budget.
 - **Requirements and conflicts,** with the state that the source reports.
 
+The employee reads an exact value as a decimal, such as `1500`. The packet for the reviewer keeps the fraction, `1500/1`.
+
 Missing inputs, other revisions and open conflicts stay as exceptions.
 
 The employee answers each question with exact quotes from the documents that it requires. Infrastructure finds each quote and computes its position and hash. The quote is the whole observation. Only the summary is in the employee's own words, and it is marked `unverified`. [Published pipelines](PUBLIC_DATA.md) stand beside the documents and change nothing.

@@ -119,3 +119,30 @@ async def test_a_status_without_an_id_asks_for_the_current_review_and_a_save_sen
         ("get_review_status", {"reviewId": "review.1"}),
         ("record_note", {"reviewId": "review.1", "packetDigest": "b" * 64, "grantId": "grant.1"}),
     ]
+
+
+@pytest.mark.asyncio
+async def test_arguments_that_do_not_fit_are_answered_and_do_not_end_the_turn(monkeypatch):
+    """In a rehearsal a draft that broke a rule of the tool's schema ended the whole turn, without any answer."""
+
+    async def call_tool(config, name, arguments, **options):
+        raise MCPClientError("invalid_input", "user_action", detail="observations.0.statement: minLength 1")
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    tools = NoteTools("backend")
+    for refused in (await tools._call("draft_note", {}), await tools.prepare_note_review("")):
+        content = refused["structuredContent"]
+        assert refused["isError"] and content["blocker"] == {"code": "invalid_arguments"}
+        assert content["success"] is False and "observations.0.statement: minLength 1" in content["error"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", ["connection_failed", "forbidden", "tool_changed", "audit_unavailable"])
+async def test_every_other_failure_of_the_connection_still_ends_the_turn(monkeypatch, code):
+    async def call_tool(config, name, arguments, **options):
+        raise MCPClientError(code)
+
+    monkeypatch.setattr(role_tools, "call_tool", call_tool)
+    with pytest.raises(MCPClientError) as failure:
+        await NoteTools("backend")._call("draft_note", {})
+    assert failure.value.code == code

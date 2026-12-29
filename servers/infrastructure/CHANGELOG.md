@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1183: the tools that calculate return each exact value as a decimal: `2438.4` and no longer `12192/5`. A small model had read such a fraction as 12,192. A value without an exact decimal, such as `1/3`, stays a fraction. Drafts and review packets keep the fractions.
+
+- #1183: a refused draft names the answer that is meant, and the questions, documents and sections that exist. The codes are unchanged.
+
 - #1229: a test that the name of a source file reaches no result. No behavior changes.
 
 - #1227: `read_infrastructure_inputs` says that a public pipeline is linked to no option (`publicRecordsMeaning`). A small model had linked them by a name that looked alike.

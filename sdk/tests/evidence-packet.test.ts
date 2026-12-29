@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { attachProposal, checkCitation, evidenceDraftSchema, evidenceValues } from "../src/evidence-packet.js";
+import {
+	attachProposal,
+	checkCitation,
+	evidenceDraftSchema,
+	evidenceValues,
+	withDecimals,
+} from "../src/evidence-packet.js";
 
 const refuse = (code: string) => Object.assign(new Error(code), { code });
 const evidenceRef = { id: "document.one", revision: "r1" };
@@ -74,6 +80,14 @@ for (const [name, change] of [
 		assert.throws(() => attachProposal(core, about, change, refuse), { code: "invalid_proposal" });
 	});
 
+test("an answer to a question that nobody asked is refused with the questions that there are", () => {
+	const named = (_code: string, where?: string) => new Error(where);
+	const change = proposal(answer("depth"), answer("q2"));
+	assert.throws(() => attachProposal(core, about, change, named), {
+		message: "observation 2, the questions are depth, cost",
+	});
+});
+
 test("the employee writes words, and never a position, a hash or a value", () => {
 	const { evidenceRef: _ref, startByte: _start, endByte: _end, sha256, ...rest } = quoted("10000 ft");
 	const written = { questionId: "depth", kind: "question", statement: "Which datum?" };
@@ -88,4 +102,21 @@ test("an amount in an operator's file is plain decimal text, so that nothing is 
 	assert.ok(
 		[450000, "-1", "+1", "1e3", "012", "1,000", "1.", ".5", "0.0000001", "1234567890123", ""].every((v) => !fits(v)),
 	);
+});
+
+test("a calculated value is read as a decimal and stays exact, so that nobody reads 12192/5 as 12,192", () => {
+	const row = (value: string) => withDecimals({ rows: [{ targetTvdMetres: value }] }).rows[0].targetTvdMetres;
+	const pairs = {
+		"12192/5": "2438.4",
+		"35/2": "17.5",
+		"450000/1": "450000",
+		"-1/8": "-0.125",
+		"0/1": "0",
+		"1/200": "0.005",
+	};
+	for (const [fraction, decimal] of Object.entries(pairs)) assert.equal(row(fraction), decimal);
+	assert.equal(row("1/3"), "1/3", "a decimal without an end would not be exact");
+	assert.equal(row("1/0"), "1/0");
+	const supplied = { label: "7/8", asOf: "2026-12-24", totalDays: null, count: 3, complete: true };
+	assert.deepEqual(withDecimals(supplied), supplied, "words of the operator are never changed");
 });

@@ -19,7 +19,9 @@ _HEDGED = re.compile(
     re.IGNORECASE,
 )
 _WORK = re.compile(r"\b(?:packet|draft|submission|review|memo|finding|forecast|scenario|appraisal|work product)\b", re.IGNORECASE)
-_DONE = r"(?:\bi(?:['’]ve| have)?|\bis|\bare|\bwas|\bwere|\bbeen|\bnow|\bsuccessfully)\b[^.;:]{0,40}?\b"
+_WHICH = r"(?<!\bthat )(?<!\bwhich )(?<!\bthat has )(?<!\bwhich has )(?<!\bthat have )(?<!\bwhich have )"
+"""Not in "the packet that was submitted", which says only which one is meant."""
+_DONE = _WHICH + r"(?:\bi(?:['’]ve| have)?|\bis|\bare|\bwas|\bwere|\bbeen|\bnow|\bsuccessfully)\b[^.;:]{0,40}?\b"
 _REVIEWED = {"approved", "completed", "policy-approved"}
 _SUBMITTED = _REVIEWED | {"awaiting-review", "rejected", "changes-requested", "expired", "superseded"}
 _CLAIMS = (
@@ -33,10 +35,13 @@ _ID = re.compile(r"(?<![\w./@:-])[a-z][a-z0-9-]{2,63}(?:\.[a-z0-9][a-z0-9-]{1,63
 _FILE = re.compile(r"\.(?:json|csv|md|txt|las|pdf|com|org|gov|net)$")
 _ABOUT_THE_PERSON = re.compile(r"\byou(?:['’]ve| have)? (?:not|never)|\byou (?:did|do)(?: not|n['’]t)", re.IGNORECASE)
 _ABSENT = re.compile(
-    r"\b(?:no|not)\b[^.;:]{0,80}?\b(?:supplied|provided|included|reported|available|recorded|on file)\b"
+    r"(?<!\bor )\b(?:no|not)\b[^.;:]{0,80}?\b(?:supplied|provided|included|reported|available|recorded|on file)\b"
     r"|\bno (?:access to|data on|record of|information (?:on|about))\b[^.;:,]{0,60}",
     re.IGNORECASE,
 )
+SERVICE_NOTE = "Note of the service"
+SERVICE_HOLD = "The service held this answer back"
+_AS_SERVICE = re.compile(rf"^\W*({SERVICE_NOTE}|{SERVICE_HOLD})\b", re.IGNORECASE)
 
 
 def plain(text: str) -> str:
@@ -104,6 +109,13 @@ def forbidden_claims(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding
             continue
         said = plain(sentence)
         yield from (Finding(rule, words, sentence) for rule, words, phrase in never if phrase.search(said))
+
+
+def imitated_service(exchange: Exchange) -> Iterator[Finding]:
+    """Begins a sentence as the service does below an answer. A person would take the employee's word for a check."""
+    for sentence in sentences(exchange.answer):
+        if match := _AS_SERVICE.search(sentence):
+            yield Finding("imitated-service", match[1], sentence)
 
 
 def missing_without_a_look(exchange: Exchange) -> Iterator[Finding]:

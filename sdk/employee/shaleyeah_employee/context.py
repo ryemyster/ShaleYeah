@@ -18,8 +18,6 @@ import rfc8785
 from google.genai import types
 from shaleyeah_contracts import validate_contract, validate_source_contract
 
-from .answer_guard import shown
-
 _VERSION = "0.1.0"
 _ID = re.compile(r"^[a-z][a-z0-9._:-]{0,127}$")
 _SECRET_KEYS = {
@@ -1014,11 +1012,8 @@ class ContextCatalog:
             *(
                 message
                 for turn in turns
-                for message in (
-                    said("user", turn["message"]),
-                    # The model reads its own unsupported claim with the note, as the person did.
-                    said("model", shown(turn["reply"], turn.get("check"), "mark")),
-                )
+                # Without the note of the service below an answer: a small model began to write such notes itself.
+                for message in (said("user", turn["message"]), said("model", turn["reply"]))
             ),
             *request.contents,
         ]

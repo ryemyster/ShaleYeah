@@ -1,5 +1,4 @@
 /** Bounded supplied-priority planning. Nothing here adopts a plan or authorizes capital/field work. */
-import { createHash } from "node:crypto";
 import { attachProposal, evidenceValues, exactRefSchema } from "@shaleyeah/sdk";
 import { z } from "zod";
 
@@ -265,8 +264,12 @@ type Option = DevelopmentPlan["options"][number];
 type ResourceSet = DevelopmentCorpus["resourceSets"][number];
 type Issue = { code: string; evidenceRefs: Ref[] };
 export class DevelopmentPacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Development work blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which answer is meant, and the names that the task has. Never a value or a path. */
+		where = "",
+	) {
+		super(`Development work blocked: ${code}${where && ` (${where})`}`);
 	}
 }
 function deny(code: string): never {
@@ -972,5 +975,10 @@ export function buildDevelopmentPacket(plan: unknown, corpus: unknown, policy: u
 	const parsed = parseDevelopmentInputs(plan, corpus, policy);
 	const { questions, requiredEvidenceRefs } = parsed.plan;
 	const about = { questions, requiredEvidenceRefs, documents: parsed.corpus.documents };
-	return attachProposal(reconcileParsed(parsed), about, proposal, (code) => new DevelopmentPacketError(code));
+	return attachProposal(
+		reconcileParsed(parsed),
+		about,
+		proposal,
+		(code, where) => new DevelopmentPacketError(code, where),
+	);
 }

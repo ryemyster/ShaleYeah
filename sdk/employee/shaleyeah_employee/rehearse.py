@@ -91,6 +91,13 @@ def _steps(events: list[Any], started: float) -> list[dict[str, Any]]:
     return steps
 
 
+def _results(events: list[Any]) -> list[dict[str, Any]]:
+    """What each tool was asked, and what it returned. The question often explains a refusal."""
+    asked = {call.id: call.args for event in events for call in event.get_function_calls()}
+    replies = [reply for event in events for reply in event.get_function_responses()]
+    return [{"tool": reply.name, "arguments": asked.get(reply.id), "result": reply.response} for reply in replies]
+
+
 def recorded(runtime: type[RoleRuntime], tape: Tape) -> type[RoleRuntime]:
     """The same runtime, which also keeps what each turn saw."""
 
@@ -102,7 +109,7 @@ def recorded(runtime: type[RoleRuntime], tape: Tape) -> type[RoleRuntime]:
             tape.used = self.observed()
             if result["context"] is not None:
                 exchange = turn_exchange(text, result, "")
-                tape.results = [{"tool": item.tool, "result": item.result} for item in exchange.results]
+                tape.results = _results(result["events"])
                 tape.given = list(exchange.given)
             tape.steps = _steps(result["events"], started)
             tape.answer = last_answer(result["events"]) or ""

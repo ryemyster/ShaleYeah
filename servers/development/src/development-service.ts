@@ -6,6 +6,7 @@ import {
 	EvidencePacketService,
 	reviewJson,
 	type TaskSourceOptions,
+	withDecimals,
 	workIdentity,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
@@ -30,7 +31,7 @@ type Packet = EvidencePacket<SourceName, Inputs>;
 export class DevelopmentServiceError extends Error {
 	constructor(
 		public readonly code: string,
-		/** Which part is meant. Only numbers that the caller gave, never a value or a path. */
+		/** Which part is meant: its number, or the names of the task's own sections. Never a value or a path. */
 		where = "",
 	) {
 		super(`Development source work blocked: ${code}${where && ` (${where})`}`);
@@ -116,7 +117,7 @@ export class DevelopmentPacketService extends EvidencePacketService<SourceName, 
 			{
 				...this.sources.provenance(packet),
 				view: selected,
-				development: { ...common, publicRecordRefs: this.publicRecordRefs(packet), ...fields },
+				development: withDecimals({ ...common, publicRecordRefs: this.publicRecordRefs(packet), ...fields }),
 			},
 			signal,
 		);

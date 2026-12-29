@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { InfrastructurePacketService } from "../src/infrastructure-service.js";
-import { infrastructureFixture, now, ref, who } from "./fixtures/infrastructure.js";
+import { infrastructureFixture, now, ref, who, written } from "./fixtures/infrastructure.js";
 
 test("protected project inputs, original evidence and byte citations retain project/revision identity", async () => {
 	const f = infrastructureFixture();
@@ -176,4 +176,32 @@ test("each view says what its values do not show", async () => {
 		const { infrastructure } = await f.service.calculate(ref, view, who);
 		assert.equal(Reflect.get(infrastructure, name), "unknown", `${view}: ${name}`);
 	}
+});
+
+test("a section that does not exist is refused with the ones that do, so that nobody calls the document missing", async () => {
+	const f = infrastructureFixture();
+	const [document] = f.corpus.documents;
+	const { evidenceRef } = document;
+	const names = new RegExp(`${evidenceRef.id} ${evidenceRef.revision}: ${document.sections[0].sectionId}`);
+	const wrong = { evidenceRef: { id: "evidence.other", revision: "r1" }, sectionId: "basis" };
+	await assert.rejects(f.service.readEvidence(ref, wrong, who), names);
+	await assert.rejects(f.service.cite(ref, { ...wrong, quote: "Supplied" }, who), names);
+});
+
+test("an answer to a question that nobody asked is refused with the questions of the task", async () => {
+	const f = infrastructureFixture();
+	const draft = written(f.proposal);
+	draft.observations[0].questionId = "q1";
+	const names = new RegExp(`observation 1, the questions are ${f.plan.questions.map(({ id }) => id).join(", ")}`);
+	await assert.rejects(f.service.compose(ref, draft, "r1", who), names);
+});
+
+test("the employee reads the headroom as a decimal, and the packet for the reviewer keeps the exact fraction", async () => {
+	const { service, proposal } = infrastructureFixture();
+	const { infrastructure: read } = await service.calculate(ref, "facilities", who);
+	const { infrastructure: kept } = await service.draft(ref, proposal, "r1", who);
+	const [shown] = Reflect.get(read.options[0], "capacities");
+	const stored = kept.options[0].capacities.find((row) => row.kind === "facility");
+	assert.match(stored?.headroomExact ?? "", /^-?\d+\/1$/);
+	assert.equal(`${shown.headroomExact}/1`, stored?.headroomExact);
 });

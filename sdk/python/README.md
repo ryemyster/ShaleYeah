@@ -117,6 +117,8 @@ Transport/contract failures raise `MCPClientError`, a `RuntimeError` with stable
 and `effect_unknown`. Its message excludes raw exception text, headers,
 credentials and remote error prose. Tool content is retained as domain evidence;
 the employee's audit/export layer must apply its data/redaction policy.
+For `invalid_input`, `detail` names the argument and the rule of the tool's schema
+that it breaks, and never the value. Nothing was sent then.
 
 Only transient connection/setup/discovery failures before `tools/call` may retry.
 401/403, redirects, incompatible profiles/schemas and credential problems stop.

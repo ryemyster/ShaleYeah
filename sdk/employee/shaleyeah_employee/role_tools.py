@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from shaleyeah_mcp import MCPClientConfig, call_tool
+from shaleyeah_mcp import MCPClientConfig, MCPClientError, call_tool
 
 from .review import draft_submitter
+from .tool_arguments import refuse_arguments
 
 WAITING = (
     "Only the review system can decide this, and nobody in this conversation. Ask nobody here for an approval, "
@@ -67,7 +68,13 @@ class RoleTools:
 
     async def _call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         options = {"events": self.events} if self.events is not None else {}
-        return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+        try:
+            return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+        except MCPClientError as error:
+            # Nothing was sent, and the model can correct it. Any other failure is no matter of the arguments.
+            if error.code != "invalid_input":
+                raise
+            return refuse_arguments(error.detail)
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
         """Submit what the server drafts now from `arguments`. The model never copies a draft."""

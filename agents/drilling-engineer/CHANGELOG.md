@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1183: ten questions with what each answer needs, 14 answer cases, and `app/answer-rules.json` with what the Drilling Engineer may never claim: a safe operation, a low risk for an unknown hazard, or a cost of the well. The service checks every answer against them. `docs/EVALUATIONS.md` has the measured results, before and after, with every failure.
+
 - #1227: `docs/EVALUATIONS.md` lists each responsibility with its cases or the reason why there is none, and the measured time and size.
 
 - #1123: the documents name the skills, memory, policies and plain-language answers.

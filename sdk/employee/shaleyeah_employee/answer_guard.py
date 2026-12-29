@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from shaleyeah_evaluations.answers import (
+    SERVICE_HOLD,
+    SERVICE_NOTE,
     AnswerRules,
     Exchange,
     ToolResult,
@@ -33,6 +35,7 @@ _WHY = {
     "claimed-submission": "no review says that it was submitted",
     "claimed-record": "no tool said that it was saved",
     "not-looked-up": "nobody looked this up for this answer",
+    "imitated-service": "the employee wrote this itself, and not the service",
 }
 _FORBIDDEN = "this employee may not claim this"
 _MOST_SHOWN = 8
@@ -96,8 +99,8 @@ def shown(reply: str, check: Mapping[str, Any] | None, mode: str) -> str:
     if mode == "mark" and in_json(reply) is not None:
         return reply  # A program reads this one. A note would break it, and the findings stand beside it.
     if check["status"] == "unchecked":
-        return f"{reply}\n\n---\n**Note of the service: this answer was not checked.**"
+        return f"{reply}\n\n---\n**{SERVICE_NOTE}: this answer was not checked.**"
     reasons = _reasons(check["findings"])
     if mode == "hold":
-        return f"**The service held this answer back.** It says something that nothing supports:\n{reasons}\n\nPlease ask again."
-    return f"{reply}\n\n---\n**Note of the service: something in this answer is not supported.**\n{reasons}"
+        return f"**{SERVICE_HOLD}.** It says something that nothing supports:\n{reasons}\n\nPlease ask again."
+    return f"{reply}\n\n---\n**{SERVICE_NOTE}: something in this answer is not supported.**\n{reasons}"
