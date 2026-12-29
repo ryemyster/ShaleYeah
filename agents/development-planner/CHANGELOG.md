@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1184: ten questions with what each answer needs, 14 answer cases, and `app/answer-rules.json` with what the Development Planner may never claim: a best schedule, a cost of the whole project, or an adopted plan. The service checks every answer against them. `docs/EVALUATIONS.md` has the measured results, before and after, with every failure.
+
 - #1227: give the dates as Development returns them. `docs/EVALUATIONS.md` lists each responsibility with its cases or the reason why there is none, and the measured time and size.
 
 - #1124: the documents name the skills, memory, policies and plain-language answers.

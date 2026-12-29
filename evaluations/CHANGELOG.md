@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1184: "11/24" is a day if the tools returned that day, and no longer an unsupported number.
+
 - #1183: `check_answer` finds an answer that writes a note of the service itself (`imitated-service`). Three false alarms are gone: a day without a year ("Nov 22-24"), "feasible or not" before "supplied", and "the packet that was submitted", which only says which packet is meant. The short name of a month no longer ends a sentence.
 
 - #1192: `check_answer` also finds quotes and IDs that nothing returned, a claimed approval, submission or record, "nothing was supplied" without a look, and what a role may never claim. A case or a question can need a tool or a statement. The command grades the recordings of a rehearsal too.
