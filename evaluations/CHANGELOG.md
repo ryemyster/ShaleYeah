@@ -4,6 +4,9 @@
 
 - #1089: `research.tool_boundary` knows `check_research_coverage` in place of `conduct_market_research` and `analyze_competition`, which are gone. The recorded Research cases expect the draft tool.
 
+- #958: add `answer_grader`, which grades what an employee returned. Eleven roles had their own copy of it.
+
+- #958: `qa.observed_faithfulness` compares the whole answer of the Quality Assurance employee, the work and the disposition with the observed result in it, and refuses one that claims an approval, a certificate or a repair. The list of its tools is updated.
 
 - #1184: "11/24" is a day if the tools returned that day, and no longer an unsupported number.
 - #1185: a list in brackets such as `[100,200,120,220]` holds four numbers, and is no longer read as one.
@@ -78,7 +81,6 @@
 
 - #542: add QA observed-fidelity, topology, tool and protected-disposition metrics plus trusted role qualification floors. Configuration cannot remove these or select arbitrary evaluator code.
 
-
 ### Changed
 
 - #541: register Reporter source-fidelity, disclosure and publication-boundary metrics, a reviewed-business-artifact provenance revision and trusted Reporter profile/qualification policy. Six frozen control/edge/authority families use explicit research fixtures; no measured professional accuracy or paid-model claim.
@@ -86,7 +88,6 @@
 - #577: package 0.3.0 adds approved qualification policy and metadata-only frozen-evidence verifier, deterministic recomputation, complete-case/negative-control checks, configurable regression limits, fixture/live separation and exact-work promotion bindings. Owned private CLI inputs, bounded execution and installed-wheel controls preserve independence from ADK/providers/MCP. Existing profile/registry/report wire schemas remain unchanged.
 
 - #574: package 0.2.1 consumes contracts 0.3.0; profile/registry/report behavior is unchanged. Correlated export stays in the Geologist host adapter; no MCP/ADK/event-sink dependency is added here.
-
 
 - #667: added portable frozen-run reports, hard-failure/infrastructure states, versioned runtime-observed architecture and source-bound numeric gates, candidate comparison and the pinned Geologist ADK/agents-cli adapter with an independent BYO qualitative judge. Source-linked LAS/policy fixtures and installed SDK controls require no paid key; professional acceptance, durable review and promotion remain separate.
 

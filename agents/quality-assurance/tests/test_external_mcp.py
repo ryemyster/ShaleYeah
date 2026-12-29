@@ -9,19 +9,37 @@ from secrets import token_urlsafe
 import pytest
 from shaleyeah_mcp import FileBearerCredential, MCPClientConfig
 
-from app.qa_mcp import QATools
+from app.qa_mcp import QualityAssuranceTools
+
+WRITTEN = {
+    "action": "request_repair",
+    "reason": "rule.units failed: the unit is not the approved one",
+    "repair_owner": "data-owner",
+}
 
 
 @pytest.mark.asyncio
-async def test_actual_employee_tools_use_an_independent_compatible_external_service(tmp_path):
-    with socket.socket() as socket_probe:
-        socket_probe.bind(("127.0.0.1", 0))
-        port = socket_probe.getsockname()[1]
+async def test_the_employee_uses_an_independent_compatible_external_service(tmp_path):
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    token = token_urlsafe(32)
     token_file = tmp_path / "token"
-    token_file.write_text(token_urlsafe(32))
+    token_file.write_text(token)
     token_file.chmod(0o600)
     settings = tmp_path / "peer.json"
-    settings.write_text(json.dumps({"port": port, "tokenFile": str(token_file)}))
+    packet = json.loads(
+        (Path(__file__).parent / "eval/fixtures/observed-dispositions.json").read_text()
+    )["failure"]
+    sent = {
+        ("repairOwner" if key == "repair_owner" else key): value for key, value in WRITTEN.items()
+    }
+    analysis = {key: packet[key] for key in ("work", "disposition", "sourceArtifacts")}
+    settings.write_text(
+        json.dumps(
+            {"port": port, "tokenFile": str(token_file), "analysis": analysis, "written": sent}
+        )
+    )
     settings.chmod(0o600)
     log_file = tmp_path / "peer.log"
     with log_file.open("w") as log:
@@ -37,9 +55,9 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
         try:
             for _ in range(100):
                 if peer.poll() is not None:
-                    raise AssertionError("External fixture did not start")
+                    raise AssertionError("Independent QA fixture did not start")
                 try:
-                    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+                    _, writer = await asyncio.open_connection("127.0.0.1", port)
                     writer.close()
                     await writer.wait_closed()
                     break
@@ -47,21 +65,25 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
                     await asyncio.sleep(0.05)
             else:
                 raise AssertionError("External fixture readiness timeout")
-            tools = QATools(
+            tools = QualityAssuranceTools(
                 MCPClientConfig(
                     endpoint=f"http://127.0.0.1:{port}/mcp",
                     credential=FileBearerCredential(token_file),
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.run_quality_checks("task.qa", "r1", "profile.qa", "r1")
+            result = await tools.draft_disposition("task.qa", "r1", WRITTEN, "r1")
             assert result["isError"] is False
-            assert result["structuredContent"]["analysis"]["fixture"] == "compatible-external-mcp"
-            assert result["structuredContent"]["analysis"]["taskRef"] == {
-                "id": "task.qa",
-                "revision": "r1",
-            }
-            assert token_file.read_text() not in json.dumps(result)
+            actual = result["structuredContent"]["analysis"]
+            assert actual["fixture"] == "compatible-external-qa"
+            assert actual["taskRef"] == {"id": "task.qa", "revision": "r1"}
+            assert actual["disposition"]["observedReport"]["summary"]["status"] == "FAIL"
+            assert actual["disposition"]["sourceCorrection"] is False
+            assert len(actual["sourceArtifacts"]) == 4
+            assert token not in json.dumps(result)
+            token_file.write_text(token_urlsafe(32))
+            denied = await tools.draft_disposition("task.qa", "r1", WRITTEN, "r1")
+            assert denied["isError"] is True
         finally:
             peer.terminate()
             try:
@@ -69,3 +91,4 @@ async def test_actual_employee_tools_use_an_independent_compatible_external_serv
             except subprocess.TimeoutExpired:
                 peer.kill()
                 peer.wait(timeout=5)
+    assert token not in log_file.read_text()

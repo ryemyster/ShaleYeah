@@ -24,7 +24,7 @@ by hand: `gh workflow run ci.yml --ref develop`. The weekly run is in `weekly.ym
 it from the copy on `main`, so a change to that file counts after the next merge there.
 
 **A release** starts once, from its `v*` tag. It runs every role job of `reference-qualification.yml` end to end, then
-only the suites that none of them ran: the shared packages, all of Geowiz, and the QA server.
+only the suites that none of them ran: the shared packages and all of Geowiz.
 
 **Known vulnerabilities:** the weekly run also checks every locked library of `develop`, npm and Python,
 development tools included. Run the same check with `bash scripts/audit-libraries.sh`. To update a
@@ -276,7 +276,7 @@ pnpm test:sdlc
 | `prefix` | Start of the settings of its server tests, such as `MARKET` in `MARKET_TEST_PYTHON` |
 | `containers` | Whether it has an image to test |
 | `endToEnd` | Whether a change also runs it end to end |
-| `job` | Only for the Geologist, the Reporter and Quality Assurance, which have a job of their own |
+| `job` | Only for the Geologist and the Reporter, which have a job of their own |
 
 The tests fail if an agent in the repository has no row, if its job leaves out tests, or if an end-to-end step does not
 wait for its role.

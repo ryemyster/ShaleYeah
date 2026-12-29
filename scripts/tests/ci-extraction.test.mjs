@@ -45,7 +45,7 @@ test('every isolation check tests the wheel, and runs the server suite on the in
   let checked = 0;
   for (const file of files) {
     const own = await readFile(path.join(root, file), 'utf8');
-    // The Geologist, the Reporter and Quality Assurance have an isolation check of a different kind.
+    // The Geologist and the Reporter have an isolation check of a different kind.
     if (!/checkExtraction|testInstalledEmployee/.test(own)) continue;
     const text = own.includes('checkExtraction(') ? shared : own;
     assert.match(text, /await testInstalledEmployee\(/, file);
@@ -53,5 +53,5 @@ test('every isolation check tests the wheel, and runs the server suite on the in
     assert.match(text, /"--test-concurrency=1"/, file);
     checked++;
   }
-  assert.equal(checked, 11);
+  assert.equal(checked, 12);
 });

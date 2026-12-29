@@ -1,54 +1,17 @@
-# Install and connect QA
+# Deploy Quality Assurance employee
 
-Run the employee and QA tool server separately. The employee needs Python 3.12,
-its declared wheels and a privately configured model/provider. The server needs
-Node 26 or newer, its declared archives, private source/rule settings and explicit
-transport access policy. For protected disposition approval it also installs the
-portable evaluation verifier; it does not install the employee brain.
+The employee and the QA backend are separate units. `python -m app.service` runs the employee as a [service](../README.md#talk-to-it). `QUALITY_ASSURANCE_SERVICE_CONFIG_FILE` names the people, the tasks and the address. A host with its own identity service opens `QualityAssuranceRuntime` instead.
 
-For local development use `uv sync --locked` and `agents-cli run` from the employee
-package. Configure `QA_EMPLOYEE_MODEL_CONFIG_FILE`, `QA_SERVER_MCP_URL` and
-`QA_SERVER_MCP_ACCESS_TOKEN_FILE` as described in the README. Optional
-`QA_EMPLOYEE_EVENT_CONFIG_FILE` names the private settings for
-[employee events](../../../docs/employee-events.md). The host opens
-`QARuntime` with its own `ContextCatalog`, model configuration and backend adapter.
-A local operator, compatible external agent or another deployment can use the
-same server tools over MCP.
+The [Dockerfile](../Dockerfile) builds from the bundle of the extraction check below and starts the service as a user without rights. QA has [its own](../../../servers/qa-server/Dockerfile). Neither image holds source data or a secret. `python3 servers/qa-server/scripts/check-containers.py --bundle BUNDLE --report REPORT` tests both together and needs Docker.
 
-The server's `QA_CONFIG_FILE` contains the current canonical task, approved and
-sealed rule profile, source snapshots with actual bytes, scoped current grants,
-a private results directory and metadata-only audit sink. Its optional `review`
-section adds the separate review/disposition policies, enrolled local reviewer
-and trusted qualification configuration. The separately enrolled operator uses:
+Run the independently installed Python employee and QA MCP backend as separate units. Python >=3.11,<3.14 is declared; CI uses 3.12. Set explicit model profiles and private credential references, a reachable protected MCP URL, private event configuration and durable context storage. No provider or deployment target is hardcoded in employee reasoning.
 
-```bash
-node examples/review.mjs inspect REVIEW_ID NEW_PRIVATE_PACKET_FILE
-node examples/review.mjs decide REVIEW_ID PACKET_DIGEST \
-  approve PRIVATE_REASON_JSON
+The extraction check builds independent source exports, employee/helper wheels and backend/helper npm archives. It installs each unit with its declared dependencies and records artifact and lock hashes. The backend's qualification verifier installs contract/evaluation wheels without the employee implementation.
+
+```sh
+node servers/qa-server/scripts/check-extraction.mjs --bundle /absolute/empty/qa-bundle --report /absolute/private/extraction.json
 ```
 
-The model never receives that interface's human credentials. Approving a bounded
-exception does not change the observed result or authorize data repair, external
-publication or a company-wide release. A request for changes requires a new exact
-work revision. Production hosts can inject current enterprise source/identity
-providers instead of attested local exports.
+Run that command from the repository root. It requires dependency access and a host that permits the HTTP integration tests. The independent checks cover both offline provider adapters, source/review/context restart, exact qualified human approval, idempotent recording and source revocation. The server then starts from the installed archive with its production dependencies only.
 
-Operators may supply normalized exports from internal systems or openly licensed
-datasets. They must retain actual source hash/revision, scope, usage policy,
-provenance, units and current read/export rights. File fixtures do not prove a live
-third-party connector or permission to redistribute data. Native context references
-must use the canonical content-addressed source artifact identity.
-
-Build the employee wheel with `uv build --wheel`. For a clean export, remove the
-local `tool.uv.sources` authoring overrides and install declared helper wheels.
-The server's extraction checker creates independent source and production archive
-installations and tests actual protected native journeys outside the checkout:
-
-```bash
-node servers/qa-server/scripts/check-extraction.mjs \
-  --bundle /absolute/empty/qa-bundle --report /absolute/qa-extraction.json
-```
-
-Separate employee and tool Dockerfiles install hash-locked production dependencies
-and run as non-root users. Containers, VMs and other Python/Node hosts use the
-same configuration boundaries. No cloud project or warehouse is required.
+Install the employee wheel and its declared helper wheels in a dedicated Python environment. Install the backend archive and its declared helper archives separately. The employee receives a protected MCP endpoint and private credential references; the backend owns the operator-source bindings and private review/qualification files. Preserve context, review and audit state with their owner permissions and retention settings across restart. A different host, issuer or TLS setup needs its own qualification. Hosting adapters, professional correctness and real operator acceptance remain unverified until separately demonstrated.

@@ -144,12 +144,12 @@ To use one of these, see [import past events](../servers/risk-analysis/docs/PUBL
 
 ## Offshore wells, plans and pipelines
 
-Used by the Drilling Engineer (#915), the Development Planner (#925) and the Infrastructure Planner (#935). The Geologist,
+Used by the Drilling Engineer (#915), the Development Planner (#925), the Infrastructure Planner (#935) and the Quality Assurance employee (#955). The Geologist,
 Risk Analyst and Research Analyst can use them later. Read on 26 December 2026.
 
 | Source | What it has | How it is published | Terms, as the page states them | Decision |
 | --- | --- | --- | --- | --- |
-| [BSEE boreholes](https://www.data.bsee.gov/Main/RawData.aspx) | Every offshore well with spud date, total depth date, measured and true vertical depth, water depth and status | One zipped text table of 3.5 MB, written again often. No key | [Public information, may be copied](https://www.bsee.gov/site-page/disclaimer). BSEE asks to be named and gives no warranty. [Some errors may exist](https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer) | **Now**, for the Drilling Engineer |
+| [BSEE boreholes](https://www.data.bsee.gov/Main/RawData.aspx) | Every offshore well with spud date, total depth date, measured and true vertical depth, water depth and status | One zipped text table of 3.5 MB, written again often. No key | [Public information, may be copied](https://www.bsee.gov/site-page/disclaimer). BSEE asks to be named and gives no warranty. [Some errors may exist](https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer) | **Now**, for the Drilling Engineer and the Quality Assurance employee |
 | [BSEE plan submittals](https://www.data.bsee.gov/Main/RawData.aspx) | When exploration and development plans were received, counted as complete and decided | Five text tables in one zip of 5.8 MB. No key | As above | **Now**, for the Development Planner |
 | [BSEE pipeline segments](https://www.data.bsee.gov/Main/RawData.aspx) | Start, end, size, product, status and length of each offshore pipeline segment | Two text tables in one zip of 4.7 MB. No key | As above | **Now**, for the Infrastructure Planner |
 | BSEE drilling permits, directional surveys and weekly well reports, on the same page | Casing plans and geology of permits since 2001, bottom hole pressures, daily activity | Zipped text tables, up to 132 MB | As above | Next. The weekly reports are larger than the 8 MB that a source may have |
@@ -180,6 +180,10 @@ program, written separately, kept the same rows. No professional has judged the 
 To use one of these, see the guide of the [Drilling](../servers/drilling/docs/PUBLIC_DATA.md),
 [Development](../servers/development/docs/PUBLIC_DATA.md) or [Infrastructure](../servers/infrastructure/docs/PUBLIC_DATA.md)
 server.
+
+**As a reference for data checks:** the Quality Assurance employee (#955) compares an own list of wells with the boreholes. On 28 December 2026
+it kept 1,723 finished boreholes of Green Canyon, each number once. 25 have `*****` instead of a depth, because it is withheld. They stay
+in the table as unknown. The result was the same as that of a second program. To use it, see [import published wells](../servers/qa-server/docs/PUBLIC_DATA.md).
 
 ## Offshore lease bids
 

@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair and the Research Analyst run on the model that the operator configures: a vendor API, the
+The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner, the Infrastructure Planner, the Investment Chair, the Research Analyst and the Quality Assurance employee run on the model that the operator configures: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -443,8 +443,9 @@ QA adoption selects an explicit JSON-source artifact profile 0.2.0 for normalize
 operator exports. Existing LAS/CSV source and employee work/context profiles
 remain 0.1.0. Scope, exact-byte evidence, current source rights and human review
 retain their own boundaries; format metadata alone grants no access or parsing
-capability. The native QA unit uses installed helpers and independently qualified
-source/archive/container checks around that selected profile.
+capability. The Quality Assurance unit reads its rules, its policy and its data through the shared connector runtime
+(#954), also as CSV tables. See [the role specification](../agents/quality-assurance/.agents-cli-spec.md) and
+[input contract](../servers/qa-server/docs/INPUTS.md).
 
 Economist uses the existing CSV source profile for explicit operator net cash
 flows and all supporting financial basis inputs. The tool retains the qualified

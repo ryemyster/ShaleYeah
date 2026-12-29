@@ -37,6 +37,10 @@ export interface TaskSourceRole<Name extends string, Own extends object = object
 	formats: BoundSourceRole["formats"];
 	scopes: BoundSourceRole["scopes"];
 	refuse: (code: string) => Error;
+	/** The codes of a failed read that the role reports as a result of its own, such as `source_unavailable` for a
+	 * role that checks data. Such an input is listed in `unread`. The inputs in `references` are always needed, and a
+	 * missing right always stops the work. */
+	mayBeUnread?: readonly string[];
 	/** Settings of the role's own, beside the sources, such as declared scenarios. They are read again for every use. */
 	settings?: { [Key in keyof Own]: z.ZodType<Own[Key]> };
 	/** Refuse settings that do not fit the task. */
@@ -49,7 +53,10 @@ type Configuration<Name extends string, Own extends object = object> = Record<Na
 export interface TaskPacket<Name extends string, Own extends object = object> {
 	config: Configuration<Name, Own>;
 	snapshots: BoundSource[];
+	/** The inputs that gave nothing to work with, and why. Empty unless the role has `mayBeUnread`. */
+	unread: { ref: ExactRef; code: string }[];
 }
+const RIGHTS = new Set(["access_denied", "authority_denied", "source_use_denied", "scope_mismatch"]);
 
 export const sameRef = (a: ExactRef, b: ExactRef) => a.id === b.id && a.revision === b.revision;
 const isUnique = (values: readonly string[]) => new Set(values).size === values.length;
@@ -72,10 +79,11 @@ function createTaskSources<Name extends string, Own extends object>(
 	options: TaskSourceOptions,
 	role: TaskSourceRole<Name, Own>,
 ) {
-	const { references, maxSources = references.length, refuse } = role;
+	const { references, maxSources = references.length, mayBeUnread = [], refuse } = role;
 	const { contentGuard, maxSourceAgeSeconds, clock = () => new Date() } = options;
 	const age = wholeNumber.min(1).max(MAX_AGE_SECONDS);
 	const hooks = [options.current, options.fetchSource, contentGuard];
+	if (mayBeUnread.some((code) => RIGHTS.has(code))) throw refuse("configuration");
 	if (!age.safeParse(maxSourceAgeSeconds).success || hooks.some((hook) => typeof hook !== "function"))
 		throw refuse("configuration");
 	const read = createBoundSourceReader({ ...options, ...role });
@@ -110,6 +118,13 @@ function createTaskSources<Name extends string, Own extends object>(
 	const assertCurrent = async (config: Configuration<Name, Own>, signal?: AbortSignal) => {
 		if (reviewJson(config) !== reviewJson(await configuration())) throw refuse("revision_mismatch");
 		if (signal?.aborted) throw refuse("cancelled");
+	};
+	/** Why an input gave nothing to work with, if the role goes on without it. Throws for any other failure. */
+	const unreadCode = (error: unknown, input: ExactRef, config: Configuration<Name, Own>) => {
+		const code = error instanceof Error ? Reflect.get(error, "code") : undefined;
+		const isNeeded = references.some((name) => sameRef(input, config[name]));
+		if (typeof code !== "string" || isNeeded || !mayBeUnread.includes(code)) throw error;
+		return { ref: { id: input.id, revision: input.revision }, code };
 	};
 	/** Time passes while a server works, so a source that was fresh when it was read may no longer be. */
 	const assertFresh = (snapshots: readonly BoundSource[]) => {
@@ -147,15 +162,20 @@ function createTaskSources<Name extends string, Own extends object>(
 			if (!sameRef(ref, config.task)) throw refuse("revision_mismatch");
 			if (!(await contentGuard(reviewJson(config)))) throw refuse("unsafe_content");
 			const snapshots: BoundSource[] = [];
+			const unread: TaskPacket<Name, Own>["unread"] = [];
 			let size = 0;
 			for (const input of config.task.inputs) {
-				const snapshot = await read(input, config.task, who, use, signal);
-				size += snapshot.bytes.byteLength;
+				try {
+					snapshots.push(await read(input, config.task, who, use, signal));
+				} catch (error) {
+					unread.push(unreadCode(error, input, config));
+					continue;
+				}
+				size += snapshots.at(-1)?.bytes.byteLength ?? 0;
 				if (size > MAX_TOTAL_BYTES) throw refuse("source_limit");
-				snapshots.push(snapshot);
 			}
 			await assertCurrent(config, signal);
-			return { config, snapshots };
+			return { config, snapshots, unread };
 		},
 		/** What every result says about where it comes from. */
 		provenance({ config: { task }, snapshots }: TaskPacket<Name, Own>) {

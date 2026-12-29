@@ -515,6 +515,26 @@ Still open: the hardening issue ([#1186](https://github.com/ryemyster/ShaleYeah/
 ([#953](https://github.com/ryemyster/ShaleYeah/issues/953), with this [checklist](../agents/research-analyst/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#published-documents), and a scorecard baseline, which needs real decisions.
 
+### Quality Assurance (milestone 19)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#954](https://github.com/ryemyster/ShaleYeah/issues/954) | Sources through the shared connector runtime | [Sources](../servers/qa-server/docs/INPUTS.md#name-the-files) |
+| [#955](https://github.com/ryemyster/ShaleYeah/issues/955) | Tables as data, and the wells that BSEE publishes as a reference | [Import](../servers/qa-server/docs/PUBLIC_DATA.md) |
+| [#956](https://github.com/ryemyster/ShaleYeah/issues/956) | Any qualified model, with managed keys. The employee writes an action and a reason, and the server adds the result | [Choose your model](../agents/quality-assurance/README.md#choose-your-model) |
+| [#957](https://github.com/ryemyster/ShaleYeah/issues/957) | A service for chat clients and applications | [Talk to it](../agents/quality-assurance/README.md#talk-to-it) |
+| [#1007](https://github.com/ryemyster/ShaleYeah/issues/1007) | MCP servers that the owner attaches | [Give it more tools](../agents/quality-assurance/README.md#give-it-more-tools) |
+| [#958](https://github.com/ryemyster/ShaleYeah/issues/958) | Three skills, and answers in plain language | [What it knows how to do](../agents/quality-assurance/README.md#what-it-knows-how-to-do) |
+| [#959](https://github.com/ryemyster/ShaleYeah/issues/959) | Memory of approved dispositions, off by default | [Let it remember](../agents/quality-assurance/README.md#let-it-remember-approved-dispositions) |
+| [#960](https://github.com/ryemyster/ShaleYeah/issues/960) | Scorecards of real decisions | [See how it does](../agents/quality-assurance/README.md#see-how-it-does) |
+| [#961](https://github.com/ryemyster/ShaleYeah/issues/961) | Lessons from repeated corrections | [Let it learn](../agents/quality-assurance/README.md#let-it-learn-from-corrections) |
+| [#962](https://github.com/ryemyster/ShaleYeah/issues/962) | Owner's policies for private dispositions | [Autonomy](../servers/qa-server/docs/AUTONOMY.md) |
+
+Still open: the hardening issue ([#1187](https://github.com/ryemyster/ShaleYeah/issues/1187)), a live run with a real model and a named professional's judgment
+([#963](https://github.com/ryemyster/ShaleYeah/issues/963), with this [checklist](../agents/quality-assurance/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

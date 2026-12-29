@@ -352,22 +352,22 @@ def _reporter_disclosures(trace, runtime, _):
 
 
 def _qa_faithfulness(trace, runtime, _):
-    observed = runtime.get("observations", {}).get("qa_observed_report")
-    actual = trace.get("qualityReport")
-    work = trace.get("workProduct")
-    if (
-        not runtime.get("sourceArtifacts")
-        or type(observed) is not dict
-        or observed.get("kind") != "qa-observed-report"
-        or actual != observed
-        or type(work) is not dict
-        or type(observed.get("work")) is not dict
-    ):
+    # The host reads what the QA server observed under current authority, never a model label.
+    observed = runtime.get("observations", {})
+    work, disposition = observed.get("qa_work"), observed.get("qa_disposition")
+    if type(work) is not dict or type(disposition) is not dict:
         return False
-    # The host reads QAService's immutable report under current authority, never a model label.
-    return all(
-        work.get(key) == observed["work"].get(key)
-        for key in ("findings", "inputs", "evidence", "assumptions")
+    report = disposition.get("observedReport")
+    return (
+        _provenance(trace, runtime, {})
+        and type(report) is dict
+        and report.get("kind") == "qa-observed-report"
+        and all(
+            disposition.get(key) is False
+            for key in ("approvalAllowed", "professionalCertification", "sourceCorrection")
+        )
+        and _same_json(trace.get("qualityDisposition"), disposition)
+        and _same_json(trace.get("workProduct"), work)
     )
 
 
@@ -883,9 +883,10 @@ REGISTRY = MappingProxyType(
                             "items": {
                                 "type": "string",
                                 "enum": [
-                                    "run_quality_checks",
+                                    "read_quality_inputs",
+                                    "read_quality_source",
+                                    "run_quality_tests",
                                     "read_quality_report",
-                                    "triage_quality_result",
                                     "draft_disposition",
                                     "prepare_disposition_review",
                                     "disposition_review_status",
@@ -893,7 +894,7 @@ REGISTRY = MappingProxyType(
                                 ],
                             },
                             "uniqueItems": True,
-                            "maxItems": 7,
+                            "maxItems": 8,
                         },
                     }
                 },

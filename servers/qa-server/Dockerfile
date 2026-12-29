@@ -1,4 +1,4 @@
-# Installed tool and portable verifier only; no agent, source workspace or operator data.
+# Build from the extraction bundle; the verifier has no employee implementation.
 ARG NODE_IMAGE=node:26-bookworm-slim
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 FROM ${NODE_IMAGE} AS node
@@ -26,4 +26,4 @@ COPY --from=verifier /opt/qa/tool/.venv /opt/qa/tool/.venv
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/qa/tool
 USER 10001:10001
-CMD ["node", "node_modules/@shaleyeah/server-qa/examples/local-http.mjs"]
+CMD ["node", "node_modules/@shaleyeah/server-qa-server/examples/local-http.mjs"]

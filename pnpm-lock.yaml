@@ -434,12 +434,18 @@ importers:
 
   servers/qa-server:
     dependencies:
+      '@shaleyeah/connectors':
+        specifier: workspace:*
+        version: link:../../connectors
       '@shaleyeah/contracts':
         specifier: workspace:*
         version: link:../../contracts
       '@shaleyeah/sdk':
         specifier: workspace:*
         version: link:../../sdk
+      csv-parse:
+        specifier: 7.0.3
+        version: 7.0.3
       zod:
         specifier: ^4.6.7
         version: 4.6.7

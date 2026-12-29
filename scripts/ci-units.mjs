@@ -23,10 +23,10 @@ export const EMPLOYEE_UNITS = Object.freeze(parseAgents(readFileSync(new URL('./
     unit, agentDir: `agents/${agent}`, serverDir: `servers/${server}`, job, endToEnd: row.endToEnd,
     /** What the shared job needs to know, or null for an agent with its own job. */
     shared: job === SHARED_JOB ? Object.freeze({ unit, name: row.name, agent, server, prefix: row.prefix, containers: row.containers }) : null,
-    workflow: unit === 'qa' ? '.github/workflows/ci.yml' : '.github/workflows/reference-qualification.yml',
-    shapeGuard: `agents/${agent}/tests/${['reporter', 'economist', 'qa'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
-    serverPackage: `@shaleyeah/server-${unit === 'qa' ? 'qa' : server}`,
-    ownerScript: ['reporter', 'qa'].includes(unit) ? 'test:coverage' : 'test',
+    workflow: '.github/workflows/reference-qualification.yml',
+    shapeGuard: `agents/${agent}/tests/${['reporter', 'economist'].includes(unit) ? 'test_package_shape.py' : 'test_adk_project_shape.py'}`,
+    serverPackage: `@shaleyeah/server-${server}`,
+    ownerScript: unit === 'reporter' ? 'test:coverage' : 'test',
     ownsFullSuite: unit !== 'geologist',
   });
 }));

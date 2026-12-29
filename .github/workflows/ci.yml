@@ -63,60 +63,6 @@ jobs:
       e2e: ${{ needs.impact.outputs.e2e }}
       agents: ${{ needs.impact.outputs.agents }}
       end-to-end: ${{ needs.impact.outputs.end-to-end }}
-  qa-observed-qualification:
-    name: QA observed result qualification
-    needs: impact
-    if: contains(needs.impact.outputs.checks, ',qa,')
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-      with:
-        node-version-file: .nvmrc
-        cache: 'pnpm'
-    - run: pnpm install --frozen-lockfile
-    - uses: ./.github/actions/install-uv
-    - name: Native QA employee lint, coverage and frozen qualification
-      working-directory: agents/quality-assurance
-      env:
-        QUALIFICATION_CODE_REVISION: ${{ github.sha }}
-      run: |
-        uv run --locked ruff check app tests
-        uv run --locked pytest tests -q --cov=app --cov-fail-under=90
-        uv run --locked python tests/eval/run_fixture_evals.py --output /tmp/qa-employee-scorecard.json --code-revision "$QUALIFICATION_CODE_REVISION"
-    - run: pnpm --dir contracts build
-    - run: pnpm --dir sdk build
-    - run: pnpm --dir servers/qa-server build
-    - run: pnpm --dir servers/qa-server type-check
-    - run: pnpm --dir servers/qa-server lint
-    - run: pnpm --dir servers/qa-server test:coverage
-    - name: Configured observed-result scorecard
-      run: pnpm --dir servers/qa-server qualify --report /tmp/qa-scorecard.json
-    - name: Independent source and installed archive
-      if: contains(needs.impact.outputs.e2e, ',qa,')
-      run: node servers/qa-server/scripts/check-extraction.mjs --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-extraction.json
-    - name: Installed non-root Node container
-      if: contains(needs.impact.outputs.e2e, ',qa,')
-      run: node servers/qa-server/scripts/check-containers.mjs --report /tmp/qa-container.json
-    - name: Separate QA employee and tool images with protected review continuation
-      if: contains(needs.impact.outputs.e2e, ',qa,')
-      run: uv run --project evaluations --locked python servers/qa-server/scripts/check-employee-containers.py --bundle "$RUNNER_TEMP/qa-bundle" --report /tmp/qa-employee-containers.json
-    - name: Publish QA decision metadata
-      if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-      with:
-        name: qa-observed-qualification-${{ github.run_id }}-${{ github.run_attempt }}
-        path: |
-          /tmp/qa-scorecard.json
-          /tmp/qa-extraction.json
-          /tmp/qa-installed-http.json
-          /tmp/qa-container.json
-          /tmp/qa-employee-scorecard.json
-          /tmp/qa-employee-containers.json
-        if-no-files-found: error
-        retention-days: 14
   workspace:
     name: Workspace checks
     needs: impact
@@ -172,7 +118,7 @@ jobs:
   pr-checks:
     name: PR checks
     if: always()
-    needs: [impact, workspace, reference-qualification, qa-observed-qualification]
+    needs: [impact, workspace, reference-qualification]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
