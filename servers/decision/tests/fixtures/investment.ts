@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import type { SourcePrincipal } from "@shaleyeah/connectors";
+import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
-import { InvestmentPacketService, type InvestmentSource } from "../../src/investment-service.js";
+import { reviewJson } from "@shaleyeah/sdk";
+import { InvestmentPacketService } from "../../src/investment-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date(frozen.fixtureClock);
@@ -16,7 +17,35 @@ export const who: SourcePrincipal = {
 };
 export const ref = { id: scope.taskId, revision: "r1" };
 
-export function investmentFixture({ liveClock = false } = {}) {
+/** Two offshore leases in the layout that the importer makes of BOEM's table. The numbers are fictional. */
+export const LEASES = `LEASE_NUMBER,SALE_NUMBER,LEASE_EFFECTIVE_DATE,INITIAL_AREA,BID_AMOUNT
+G99901,259,20230701,5760.000000,1450123.00
+G99902,259,20230701,5760.000000,602500.00
+`;
+const recordUnits = [
+	{ field: "INITIAL_AREA", unit: "acre", origin: "operator-declared" as const },
+	{ field: "BID_AMOUNT", unit: "USD", origin: "operator-declared" as const },
+];
+
+type Proposed = {
+	questionId: string;
+	citations: { evidenceRef: { id: string; revision: string }; sectionId: string; quote: string }[];
+};
+/** What the employee writes for a complete proposal: which words answer which question. */
+export function written({ summary, observations }: { summary: string; observations: Proposed[] }) {
+	return {
+		summary,
+		observations: observations.map(({ questionId, citations: [{ evidenceRef, sectionId, quote }] }) => ({
+			questionId,
+			evidenceRef,
+			sectionId,
+			quote,
+		})),
+	};
+}
+
+export function investmentFixture({ liveClock = false, taskId = ref.id } = {}) {
+	const taskScope = { ...scope, taskId };
 	const { plan, corpus, policy: calculationPolicy } = structuredClone(frozen);
 	let clock = () => (liveClock ? new Date() : now);
 	const observedAt = clock().toISOString();
@@ -72,9 +101,9 @@ export function investmentFixture({ liveClock = false } = {}) {
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
-		id: ref.id,
+		id: taskId,
 		revision: ref.revision,
-		scope,
+		scope: taskScope,
 		outcome: "Prepare an advisory investment packet for a separately enrolled owner",
 		requiredCapabilities: ["investment.packet"],
 		inputs: [],
@@ -94,16 +123,17 @@ export function investmentFixture({ liveClock = false } = {}) {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
-	function fetched(id: string): InvestmentSource {
+	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence[.]/, ""),
 			text = texts.get(key);
 		if (text === undefined) throw new Error("source_unavailable");
 		const bytes = Buffer.from(text),
 			artifact = reference(key);
+		const record = text === LEASES;
 		const source = validateSourceContract({
-			contractVersion: "0.2.0",
+			contractVersion: record ? "0.1.0" : "0.2.0",
 			kind: "source-artifact",
-			scope,
+			scope: taskScope,
 			taskRevision: task.revision,
 			artifact,
 			evidence: {
@@ -119,16 +149,16 @@ export function investmentFixture({ liveClock = false } = {}) {
 			adapterRef: { id: "operator-file", version: "0.1.0" },
 			sourceKind: "operator-file",
 			retrievedAt: observedAt,
-			format: "json",
-			parserRef: { id: "json", version: "1" },
+			format: record ? "csv" : "json",
+			parserRef: record ? { id: "csv-parse", version: "7.0.3" } : { id: "json-shape", version: "0.1.0" },
 			jurisdiction: "fixture-only",
-			units: [],
+			units: record ? recordUnits : [],
 			byteLength: bytes.byteLength,
 			accessNotes: "Operator and enrolled investment reviewer only",
 			licenseNotes: "Synthetic fixture",
 			revisionOrigin: "operator-declared",
 		});
-		if (source.kind !== "source-artifact" || source.format !== "json") throw new Error("invalid_fixture");
+		if (source.kind !== "source-artifact") throw new Error("invalid_fixture");
 		return { bytes, artifact: source };
 	}
 	const fetchSource = async (
@@ -165,6 +195,24 @@ export function investmentFixture({ liveClock = false } = {}) {
 		bind,
 		fetched,
 		fetchSource,
+		/** The operator also supplies an agency's table, and attests the specialists' records as they are: a rehearsal gives
+		 * them other words. */
+		addPublicRecord(text = LEASES) {
+			for (const authority of calculationPolicy.reviewAuthorities) {
+				const record = corpus.specialists.find(({ roleId }: { roleId: string }) => roleId === authority.roleId);
+				for (const part of ["work", "request", "decision"])
+					authority[`${part}Sha256`] = createHash("sha256").update(reviewJson(record[part])).digest("hex");
+			}
+			texts.set("policy", JSON.stringify(calculationPolicy));
+			texts.set("lease-bids", text);
+			bind();
+		},
+		/** Nothing is left for a person: a policy may cover the packet. */
+		settle(dissent: string[] = []) {
+			for (const specialist of corpus.specialists) specialist.dissent = dissent;
+			texts.set("corpus", JSON.stringify(corpus));
+			bind();
+		},
 		quotes,
 		revoke: (id = "evidence.corpus") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

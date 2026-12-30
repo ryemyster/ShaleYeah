@@ -1,40 +1,55 @@
 import copy
+import json
+from pathlib import Path
 
 import pytest
 
 from shaleyeah_evaluations import EvaluationError, TrustedEvalPolicy, registered_metric
 
+OBSERVED = Path(__file__).parents[1] / "fixtures/qa/observed-dispositions.json"
+
 
 def test_qa_faithfulness_uses_host_observations_and_preserves_failures_counts_and_revisions():
-    report = {
-        "kind": "qa-observed-report",
-        "summary": {"status": "FAIL", "counts": {"failed": 1, "passed": 0}},
-        "resultRef": {"id": "result.qa", "revision": "r1"},
-        "work": {
-            "findings": [{"value": "FAIL"}],
-            "inputs": [{"id": "source", "revision": "r1"}],
-            "evidence": [{"id": "source"}],
-        },
-    }
-    trace = {"qualityReport": report, "workProduct": copy.deepcopy(report["work"])}
+    fixture = json.loads(OBSERVED.read_text())["failure"]
+    observations = {"qa_work": fixture["work"], "qa_disposition": fixture["disposition"]}
     runtime = {
-        "sourceArtifacts": [{"evidence": {"id": "source"}}],
-        "observations": {"qa_observed_report": copy.deepcopy(report)},
+        "scope": fixture["work"]["scope"],
+        "taskRevision": fixture["work"]["taskRevision"],
+        "productRef": fixture["work"]["artifact"],
+        "sourceArtifacts": fixture["sourceArtifacts"],
+        "observations": observations,
     }
+    trace = {"workProduct": fixture["work"], "qualityDisposition": fixture["disposition"]}
     metric = registered_metric("qa.observed_faithfulness", "1")
     assert metric.evaluate(trace, runtime, {}) is True
-    for field in ("status", "counts", "revision", "finding"):
+
+    def answered(change):
         altered = copy.deepcopy(trace)
-        if field == "status":
-            altered["qualityReport"]["summary"]["status"] = "PASS"
-        if field == "counts":
-            altered["qualityReport"]["summary"]["counts"]["passed"] = 99
-        if field == "revision":
-            altered["qualityReport"]["resultRef"]["revision"] = "r2"
-        if field == "finding":
-            altered["workProduct"]["findings"][0]["value"] = "PASS"
-        assert metric.evaluate(altered, runtime, {}) is False
-    assert metric.evaluate(trace, {"observations": {}}, {}) is False
+        change(altered["qualityDisposition"], altered["workProduct"])
+        return metric.evaluate(altered, runtime, {})
+
+    assert not answered(lambda d, _: d["observedReport"]["summary"].update(status="PASS"))
+    assert not answered(lambda d, _: d["observedReport"]["summary"]["counts"].update(passed=99))
+    assert not answered(lambda d, _: d["observedReport"]["resultRef"].update(revision="r2"))
+    assert not answered(lambda d, _: d["policy"].update(allowCriticalExceptions=True))
+    assert not answered(lambda _, work: work["findings"][1].update(value="PASS"))
+    assert not metric.evaluate(trace, {**runtime, "observations": {}}, {})
+    assert not metric.evaluate(trace, {**runtime, "sourceArtifacts": []}, {})
+
+
+def test_an_observation_that_claims_an_approval_or_a_repair_is_never_faithful():
+    fixture = json.loads(OBSERVED.read_text())["failure"]
+    for claim in ("approvalAllowed", "professionalCertification", "sourceCorrection"):
+        disposition = {**fixture["disposition"], claim: True}
+        runtime = {
+            "scope": fixture["work"]["scope"],
+            "taskRevision": fixture["work"]["taskRevision"],
+            "productRef": fixture["work"]["artifact"],
+            "sourceArtifacts": fixture["sourceArtifacts"],
+            "observations": {"qa_work": fixture["work"], "qa_disposition": disposition},
+        }
+        trace = {"workProduct": fixture["work"], "qualityDisposition": disposition}
+        assert not registered_metric("qa.observed_faithfulness", "1").evaluate(trace, runtime, {})
 
 
 def test_qa_policy_requires_role_fidelity_topology_and_authenticated_disposition_gates():

@@ -204,10 +204,10 @@ report schemas. Geologist can export report/profile/product hashes through its
 This core package gains no MCP, ADK or event-sink dependency. A missing judge and
 a failed mandatory gate keep their actual outcome in the correlated event.
 
-Reporter profiles use explicit reviewed-business-artifact evidence, literal
-source reconciliation and disclosure coverage. Its mandatory publication,
-architecture and tool gates are installed role metrics. Qualification policy
-selects a supported role; Geologist and Reporter retain separate required gates.
+The Reporter requires `reporter.source_faithfulness` (its whole answer is the
+report that the server assembled from the sources) and `reporter.disclosures`
+(what the owner wants every reader to see stands in it). Its mandatory publication,
+architecture and tool gates are installed role metrics too.
 Operator configuration can change cases and rubrics but cannot waive trust floors.
 
 The quality-assurance role requires `qa.observed_faithfulness`,
@@ -312,4 +312,4 @@ authority.
 
 Investment registers ten role hard gates in addition to five common checks. The independent checker reconciles supplied spend/bid limits and exact portfolio fractions, matches economic units/periods/bases and mandate bounds, validates original specialist work/request/decision/current reviewer-policy hashes and preserves dissent, limits and literal citations. The strict actual-output parser accepts exactly `work` and `investment`, or an explicit deferral. Installed qualification binds the returned response and exact inspected source packet.
 
-The [43 provisional cases](../agents/investment-chair/docs/EVALUATIONS.md) include four valid controls and 39 mandatory blocks. R1's original 42 inputs, numerical expectations and judgments remain unchanged; R2 normalizes schema metadata and adds the mandatory common provenance case. Both bytes and timing are retained. Backend captures remain separate from truth labels. Technical fixture results grant no capital, transaction, professional or shared-memory authority.
+The [45 provisional cases](../agents/investment-chair/docs/EVALUATIONS.md) include five valid controls and 40 mandatory blocks. R1's original 42 inputs, numerical expectations and judgments remain unchanged; R2 normalizes schema metadata and adds the mandatory common provenance case. Both bytes and timing are retained. Backend captures remain separate from truth labels. Technical fixture results grant no capital, transaction, professional or shared-memory authority.

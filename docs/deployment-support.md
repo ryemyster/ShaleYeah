@@ -18,7 +18,7 @@ format. Follow the [MVP plan](mvp-release-plan.md) for implementation order.
 | Choice | Current reference | Replacement boundary |
 | --- | --- | --- |
 | Employee authoring framework | Python ADK (Google Agent Development Kit) | Job/task/evidence/context/review records in [contracts/](../contracts/README.md) do not depend on ADK |
-| Model provider | Operator-chosen [model profiles](model-providers.md) for Geologist reasoning (seven provider families) and Geowiz synthesis (four). The Reservoir Engineer with Curve-smith and the Economist with Econobot have the same choice, and so has the reasoning of the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner; the employees whose milestone has not started use Gemini or Claude directly | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
+| Model provider | Operator-chosen [model profiles](model-providers.md) for the reasoning of all fourteen employees (seven provider families), and for the notes of Geowiz, Curve-smith and Econobot (four) | Offline conformance and role/HITL fixtures pass; real-model/domain quality and hosted execution remain separate gates |
 | Context and review storage | Geologist embedding runtime uses scoped SQLite catalog/native sessions; Geowiz uses a separate transactional review/finding store | Current grants, exact qualified human decisions, original expiry and durable state are required; development CLI sessions remain in memory |
 | Protocol adapter | Python MCP (Model Context Protocol) client and TypeScript MCP server using Streamable HTTP; server also has a stdio launch mode | Requests keep no session. Each one is checked for identity, scopes, schema and errors; the [reference packages](reference-packages.md) test the installed pair |
 | Data source location | Geowiz reads LAS files and [other formats](../servers/geowiz/docs/FORMATS.md) from an operator folder, HTTPS, SFTP or S3-compatible storage ([connectors](../connectors/README.md#read-from-a-network-location)) | Loopback tests, OpenSSH and one public HTTPS file pass; no operator data room or vendor service is qualified |
@@ -53,8 +53,7 @@ public image releases are supplied. Later role PRs prove their own units; source
 shape, health or an unexecuted recipe cannot expand this matrix's support claims.
 
 Reporter has its own [export and container qualification commands](reference-packages.md#reporter-employee-and-tools)
-and required CI job. It handles reviewed business artifacts with current sharing
-and separate evidence-metadata permissions. Its source/installed checks cover
+in the shared CI jobs. It reads work that the reviewers of other employees shared with it. Its source/installed checks cover
 source-backed native context and private publication review; container claims
 require its own passing image/journey report. It does not expand the geological
 raw-format or hosted-deployment support claims above.

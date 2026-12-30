@@ -1,19 +1,17 @@
-# Architecture
+# Research backend architecture
 
-Research MCP is an independent TypeScript/Node package. It executes source and
-review checks for the separate Python employee or another compatible MCP client.
-The optional host collection helper normalizes bounded HTML with a forward-only
-scan; the host owns its URL/network policy and the resulting export's source
-rights. Collection is separate from the model-visible reference-based tool API.
+Research is the deterministic source and review backend for a **Stand-alone Agent with Progressive Disclosure (Skills)**. It runs without the Python employee, with any MCP client. The shared SDK handles the protocol, identity, audit and execution boundary.
 
-The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. Native ADK owns reasoning and tool selection. Installed shared packages own model dispatch, bounded durable context, event records, actual-output evaluation and durable human-review transitions. The Research backend owns current source facts and citations.
+| File in `src` | What it holds |
+| --- | --- |
+| `research-packet.ts` | The rules of this role. Parses the three exports, finds quotes, and compares dates, coverage and repeated sections |
+| `research-service.ts` | The views and the drafted work. Reading a task's sources comes from `TaskSourceService` of the SDK |
+| `configuration.ts` | What is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
+| `employee-tools.ts` | 10 bounded tools. Without configuration none is offered |
+| `review-workflow.ts` | The names of the review and what always needs a person. `DraftedReviewWorkflow` of the SDK drafts the packet again and refuses any other |
+| `import-publications.ts` | The command that fetches [published documents](PUBLIC_DATA.md) |
+| `server.ts`, `index.ts` | The server, and the entry that starts it |
 
-Three exact JSON snapshots supply the research plan, source corpus and policy. Whole-file SourceArtifact hashes bind the exported bytes to the task/customer/asset/employee scope. Each citation separately hashes the exact decoded UTF-8 section and records quote byte offsets. The backend rejects malformed Unicode, ambiguous occurrences, fabricated spans/hashes, unsupported subjects and paraphrases presented as source-reported facts.
+The [shared connector runtime](../../../connectors/README.md) is the only way to read a source. Rights, bytes and age are checked again before a result leaves, and before a packet is recorded.
 
-Coverage uses the declared required source list. Original publication, data-as-of and retrieval dates remain distinct. Unknown publication dates are visible gaps; stale, future or missing required sources block readiness. Exact duplicate sections form explicit groups without creating corroboration. Known disagreements survive unchanged and interpretation remains unverified. This is not an automatic semantic contradiction detector or professional relevance judge.
-
-The independently installed Python employee retains private source/work identities, selected context and pending review references through `ResearchAnalystRuntime`. Current grants and source authority are checked on assembly, dispatch, restart and export. Changes require fresh work and review.
-
-`ResearchReviewWorkflow` specializes the installed `EmployeeReviewWorkflow`. It rebuilds canonical work from current sources before accepting a review candidate. A separately authenticated enrolled reviewer inspects exact bytes and chooses request-changes, reject or approve. Recording checks current rights, context, mandatory gates, installed qualification and the exact approved digest; retry is idempotent. Model confirmation cannot approve. No professional, publication, capital or shared-memory authority follows.
-
-The proposed summary carries `summaryStatus: "unverified"`; it is not a source-reported fact. A research as-of cut cannot be later than the current trusted clock.
+The enrolled research owner, or a [policy](AUTONOMY.md) that the owner wrote, must approve the exact currently qualified packet. Model tools cannot approve work. Nothing here shows that a report is true, that sources agree or that a document is relevant. A private record publishes nothing, approves no conclusion and gives no investment, legal or reserves advice.

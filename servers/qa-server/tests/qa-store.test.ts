@@ -17,12 +17,15 @@ test("result snapshots are immutable, scoped and durable across restart with rep
 		store.close();
 		store = new QAResultStore(path.join(directory, "state"), { clock: () => new Date("2026-10-13T00:00:00Z") });
 		assert.deepEqual(store.get(scope, ref), payload);
-		assert.throws(() => store!.get({ ...scope, customerId: "other" }, ref), /access_denied/);
+		assert.throws(() => store!.get({ ...scope, customerId: "other" }, ref), /unknown_result/);
 		const revised = store.put(scope, { ...payload, sourceRevision: "r2" }, "2026-10-13T01:00:00Z");
 		assert.notEqual(revised.id, ref.id);
+		assert.deepEqual(store.newest(scope), revised);
+		assert.equal(store.newest({ ...scope, taskId: "other" }), undefined);
 		assert.deepEqual(store.get(scope, ref), payload);
 		store.close();
 		store = new QAResultStore(path.join(directory, "state"), { clock: () => new Date("2026-10-13T02:00:00Z") });
+		assert.equal(store.newest(scope), undefined);
 		assert.throws(() => store!.get(scope, ref), /expired/);
 	} finally {
 		store?.close();
@@ -61,7 +64,7 @@ test("expired results are purged on store access and do not permanently consume 
 		instant = "2026-10-13T00:02:00Z";
 		const next = store.put(scope, { revision: "r2" }, "2026-10-13T00:03:00Z");
 		assert.deepEqual(store.get(scope, next), { revision: "r2" });
-		assert.throws(() => store.get(scope, old), /access_denied|expired/);
+		assert.throws(() => store.get(scope, old), /unknown_result|expired/);
 	} finally {
 		store.close();
 		rmSync(directory, { recursive: true });

@@ -1,86 +1,46 @@
-# Integration
+# QA tool and human review integration
 
-An independent MCP client can call the server. Its authenticated identity must
-match the customer's QA employee and approved subject, with `qa:read`,
-`qa:run` and `qa:report` scopes as needed. HTTP hosts use the shared SDK access
-adapter with a real bearer verifier, issuer/audience checks, explicit operation
-scopes and required audit. A local principal is for private stdio operation;
-it never substitutes for a missing HTTP identity.
+Configured MCP tools use host-derived identity. Callers cannot supply a principal, credential or output path in arguments. Source metadata and reads require current source/customer/asset/task/employee rights; drafting also requires export permission.
 
-Pin the MCP 2026-07-28 profile. The shared SDK serves self-contained HTTP
-requests and modern stdio messages; older initialization/session clients are
-rejected. Discover current input/output schemas through the maintained client.
-Result and task handles retain their own durable ownership and expiry.
+| Tools | Arguments / result |
+| --- | --- |
+| `read_quality_inputs` | Exact `taskRef`; the rules, the files, the files that cannot be read and why, and the disposition policy. Nothing is checked yet |
+| `read_quality_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the source |
+| `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
+| `run_quality_tests` | Exact `taskRef`; runs the rules and keeps the result under a `resultRef` |
+| `generate_quality_report` | `taskRef`, optional `resultRef`; the kept result again. Without a reference it is the newest one, and if there is none, the rules run now |
+| `draft_disposition` | `taskRef`, work `revision`, `action`, `reason`, `repairOwner`, optional `resultRef` and `expiresAt`; canonical `work`/`disposition` |
+| `prepare_review` | Exact candidate `work,disposition,context,evaluations`, expected previous digest or null |
+| `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
+| `record_disposition` | Exact `reviewId`, `packetDigest`, `grantId`; receipt of the private record |
 
-For a private operator export, run the fixture generator in the README, then
-read your owner-only `qa.json`. Build correlation metadata from its `correlation`,
-`task.scope`, `task.revision` and `qualification` fields:
+A result has a status for each rule, `counts`, `passRate` (of the rules that ran), `coverage` (of the rules that could be checked in full), the defects, the rows that could not be checked, and `unreadSources`. `dataIsRight` is always `unknown`: that the rules held is no proof.
 
-```json
-{
-  "org.shaleyeah/correlation": {
-    "context": {
-      "runId": "<configured runId>",
-      "traceId": "<configured 32-character hex traceId>",
-      "scope": "<the configured scope object>",
-      "taskRevision": "r1",
-      "qualification": "fixture"
-    },
-    "parentEventId": "client.qa.request",
-    "spanId": "1234567890abcdef"
-  }
-}
+Each place names its `location` in the file and the `wellId`. A comparison gives `observed`, `reference`, `unit`, `difference`, `tolerance` and `overTolerance`. `reference` is what the other source says, and not the right value because of that. `untestedRows` are no defect, and they did not pass. If a value is empty, `noValueIn` names the source.
+
+`draft_disposition` accepts `request_repair`, `defer` or `accept_exception`. QA adds the result as it was observed, the owner's policy, and `unsupportedNumbers`: numbers of the reason that stand in no result, so that the reviewer knows that nobody measured them. It refuses what the policy does not allow, and the message says what it does allow: `disposition_denied` or `exception_denied`. There is no exception for a rule that did not run. While a file of the task cannot be read, a draft is `blocked` and cannot be submitted, because the reviewer has to see every file. A refused tool returns `success: false` with a `blocker`.
+
+| Code | Meaning |
+| --- | --- |
+| `no_result` | A disposition needs a result, and the rules have not run for this task yet |
+| `unknown_result` | Nobody kept a result with this ID for this task |
+| `revision_mismatch` | The rules or a file changed since the result |
+| `expired` | The time to read the result is over |
+| `invalid_inputs` | The rules or the policy are written wrong. The message says which file |
+
+## Separate human workflow
+
+From the backend package, with `QA_CONFIG_FILE` selecting current operator/reviewer enrollment:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/new-packet.json
+node examples/review.mjs decide REVIEW_ID PACKET_DIGEST request_changes /absolute/private/reason.txt
 ```
 
-Pass that object as MCP request `_meta`; substitute the actual scope object,
-not the placeholder string. Correlation identifies a request, and grants no
-permissions. Missing or mismatched correlation is blocked when a host binds events.
+Inspection creates a new 0600 file, refuses overwrite/symlinks and prints only receipt metadata. Inspect the rules, the data, every defect, the proposed action, its reason and its end, and the installed evaluation evidence there. The private reason file holds your reason as plain text. A second private file with `{"humanReviewSeconds": 90, "corrections": 1}` is optional; the scorecards use it. `outcomes NEW_PRIVATE_FILE` lists the decisions for them. Choose `reject` or `approve` in the same command when appropriate.
 
-`run_quality_tests` accepts only:
+A change request does not edit sources. Correct the actual data or rules, issue current artifact/task revisions, run the rules again, redraft and prepare with the expected head. Approval is tied to the exact digest and current qualification/source/reviewer authority. A changed revision or revoked grant requires fresh review. The model tool list has no human approve/decide command.
 
-```json
-{"taskRef":{"id":"task.qa.fixture","revision":"r1"},"profileRef":{"id":"profile.qa.normalized","revision":"r1"}}
-```
+Install qualification evidence with the role's `tests/eval/run_fixture_evals.py --packet ... --observed ... --evidence-directory ... --output ... --code-revision ...`, using the inspected packet and actual output. Configure the private verifier with Python executable, evidence directory, policy file, tested revision and `caseId: "control_observed_pass"`. See the employee [evaluation guide](../../../agents/quality-assurance/docs/EVALUATIONS.md). The installed verifier rebuilds reports and binds exact output; a claimed passing label is insufficient.
 
-The successful MCP result is `structuredContent.analysis`, including
-`resultRef`, the canonical `work`, and detailed `payload`. Call
-`generate_quality_report` or `triage_quality_result` with
-`{"resultRef": <that exact returned reference>}`. Text and structured content
-carry the same serialized result. Tool failure sets `isError`; examine the
-shared error classification. A `FAIL` or `UNTESTED` data verdict is a successful
-execution of a check, with its status retained in the domain payload.
-
-For live integrations, inject `QAInputs.current(id, principal)` to resolve exact
-bytes, source metadata, projection and current scoped read/export grants. Inject
-`QAService.current()` for the canonical task, approved profile and current grant.
-Also supply a required audit sink and content guard. Connectors retain ownership
-of raw format parsing; normalize only after their rights and parsing checks.
-An internal artifact store can supply canonical work-product bytes through the
-same hook. Supply `service`, an SDK `http.access` verifier/policy, and bound
-`events` to `new QAServer(...)`. Host callbacks are trusted code, never tool args.
-
-Each profile grant seals `profileHash = sha256(reviewJson(qaProfileSchema.parse(profile)))`.
-The approval record must change with its profile content/revision. Tool callers
-cannot pass new rules, grants, thresholds, approval flags, output paths or scripts.
-Changing source content requires a new source revision/hash and task references;
-the resulting artifact has a new immutable reference. Previous artifacts are
-unchanged and cannot be exported under mismatched current authority.
-
-The standalone extraction check installs its independent MCP consumer from an
-explicit production dependency. It removes development packages and verifies
-the consumer can still import the maintained client before container checks.
-Test runners remain development dependencies. This qualifies the fixture
-connection environment; it does not add a client dependency to the tool server
-or replace its source and human-review boundaries.
-
-With review configured, `draft_disposition` takes an exact `resultRef`,
-`proposal: {action, reason, repairOwner, expiresAt}` and work `revision`. The
-backend returns a new unreviewed `work` and `disposition`; callers must preserve
-both exactly. Native QA supplies its host-owned context manifest during
-`prepare_review`, which takes `{candidate, expectedHead}`. The candidate binds
-work/context/evaluations/disposition. `get_review_status` returns the scoped
-checkpoint; `record_disposition` requires its exact reviewId/packetDigest/grantId
-under current `qa:review` and `qa:disposition` authority. A separate enrolled
-operator supplies the human decision through `examples/review.mjs`, never an
-MCP tool or approval boolean. Metadata-only context verification uses
-`get_context_source_metadata` under current task/profile/source read/export rights.
+`record_disposition` records the approved private disposition once. Restart/retry returns the same receipt; it is a private record only. The failed rule stays failed.

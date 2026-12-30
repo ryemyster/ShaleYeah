@@ -54,7 +54,7 @@ test("the enrolled human CLI inspects exact private bytes and requests changes w
 		const packetFile = path.join(f.root, "inspected.json");
 		const inspected = await f.run(["inspect", f.pending.reviewId, packetFile]);
 		assert.equal(JSON.parse(inspected.stdout).packetDigest, f.pending.packetDigest);
-		assert.ok(!inspected.stdout.includes("Préface"));
+		assert.ok(!inspected.stdout.includes("Élodie"));
 		const packetHandle = await fs.open(packetFile, constants.O_RDONLY | constants.O_NOFOLLOW);
 		try {
 			assert.equal((await packetHandle.stat()).mode & 0o077, 0);
@@ -67,11 +67,7 @@ test("the enrolled human CLI inspects exact private bytes and requests changes w
 		const reason = path.join(f.root, "reason.json");
 		await fs.writeFile(
 			reason,
-			JSON.stringify({
-				reason: "Clarify the quoted scope and reported status basis",
-				humanReviewSeconds: 12,
-				corrections: 1,
-			}),
+			JSON.stringify({ reason: "Clarify the declared declared share basis", humanReviewSeconds: 12, corrections: 1 }),
 			{ mode: 0o600 },
 		);
 		const changed = await f.run(["decide", f.pending.reviewId, f.pending.packetDigest, "request_changes", reason]);

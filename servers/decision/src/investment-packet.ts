@@ -1,38 +1,34 @@
 /** Conditional reconciliation of supplied investment diligence; never capital or transaction authority. */
 import { createHash } from "node:crypto";
 import { validateContract } from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+import {
+	calendarDay,
+	checkCitation,
+	evidenceValues,
+	exactRefSchema,
+	projectDocumentSchema,
+	quotedProposalSchema,
+	reviewJson,
+	unknownQuestion,
+} from "@shaleyeah/sdk";
 import { z } from "zod";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[A-Za-z0-9_.:/-]+$/);
-const text = z.string().min(1).max(8192);
+const { id, text } = evidenceValues;
 const decimal = z.string().regex(/^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/);
 const amount = z.string().regex(/^(0|[1-9][0-9]{0,11})\.[0-9]{2}$/);
 const currency = z.string().regex(/^[A-Z]{3}$/);
-const date = z.iso.date().refine((v) => {
-	try {
-		return new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
-	} catch {
-		return false;
-	}
-});
-export const investmentRefSchema = z.object({ id, revision: id }).strict();
-type Ref = z.infer<typeof investmentRefSchema>;
-const artifact = investmentRefSchema.extend({ uri: text }).strict();
+type Ref = z.infer<typeof exactRefSchema>;
+const artifact = exactRefSchema.extend({ uri: text }).strict();
 const scope = z.object({ customerId: id, assetId: id, taskId: id, employeeId: id }).strict();
-const basis = { evidenceRef: investmentRefSchema, sectionId: id };
-const refs = z.array(investmentRefSchema).max(128);
+const basis = { evidenceRef: exactRefSchema, sectionId: id };
+const refs = z.array(exactRefSchema).max(128);
 const metricBasis = { metricId: id, unit: id, period: id, basisId: id };
-export const investmentPlanSchema = z
+const investmentPlanSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		planRef: investmentRefSchema,
-		projectRef: investmentRefSchema,
-		asOfDate: date,
+		planRef: exactRefSchema,
+		projectRef: exactRefSchema,
+		asOfDate: calendarDay,
 		requiredEvidenceRefs: refs.min(1),
 		requiredSpecialists: z
 			.array(
@@ -42,8 +38,8 @@ export const investmentPlanSchema = z
 						scope,
 						taskRevision: id,
 						workRef: artifact,
-						requestRef: investmentRefSchema,
-						decisionRef: investmentRefSchema,
+						requestRef: exactRefSchema,
+						decisionRef: exactRefSchema,
 					})
 					.strict(),
 			)
@@ -56,30 +52,13 @@ export const investmentPlanSchema = z
 			.max(32),
 	})
 	.strict();
-export const investmentCorpusSchema = z
+const investmentCorpusSchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		corpusRef: investmentRefSchema,
-		projectRef: investmentRefSchema,
-		planRef: investmentRefSchema,
-		documents: z
-			.array(
-				z
-					.object({
-						evidenceRef: investmentRefSchema,
-						projectRef: investmentRefSchema,
-						planRef: investmentRefSchema,
-						asOfDate: date,
-						sourceStatus: z.enum(["operator-attested", "unverified"]),
-						kind: z.enum(["case", "specialists", "mandate", "portfolio"]),
-						sections: z
-							.array(z.object({ sectionId: id, text }).strict())
-							.min(1)
-							.max(128),
-					})
-					.strict(),
-			)
-			.max(128),
+		corpusRef: exactRefSchema,
+		projectRef: exactRefSchema,
+		planRef: exactRefSchema,
+		documents: z.array(projectDocumentSchema(["case", "specialists", "mandate", "portfolio"])).max(128),
 		specialists: z
 			.array(
 				z
@@ -99,11 +78,11 @@ export const investmentCorpusSchema = z
 		costs: z.array(z.object({ costId: id, amount: amount.nullable(), currency, ...basis }).strict()).max(64),
 		portfolio: z
 			.object({
-				portfolioRef: investmentRefSchema,
+				portfolioRef: exactRefSchema,
 				currency,
-				asOfDate: date,
+				asOfDate: calendarDay,
 				basisId: id,
-				assets: z.array(z.object({ assetRef: investmentRefSchema, group: id, amount }).strict()).max(256),
+				assets: z.array(z.object({ assetRef: exactRefSchema, group: id, amount }).strict()).max(256),
 				opportunityGroup: id,
 				opportunityAmount: amount.nullable(),
 				...basis,
@@ -116,12 +95,12 @@ export const investmentCorpusSchema = z
 			.max(128),
 	})
 	.strict();
-export const investmentPolicySchema = z
+const investmentPolicySchema = z
 	.object({
 		version: z.literal("0.1.0"),
-		policyRef: investmentRefSchema,
-		planRef: investmentRefSchema,
-		projectRef: investmentRefSchema,
+		policyRef: exactRefSchema,
+		planRef: exactRefSchema,
+		projectRef: exactRefSchema,
 		maxSourceAgeDays: z.number().int().min(1).max(3660),
 		reviewAuthorities: z
 			.array(
@@ -130,7 +109,7 @@ export const investmentPolicySchema = z
 						roleId: id,
 						reviewerIds: z.array(id).min(1).max(32),
 						policyRef: z.object({ id, version: id }).strict(),
-						expiresOn: date,
+						expiresOn: calendarDay,
 						revoked: z.boolean(),
 						workSha256: z.string().regex(/^[a-f0-9]{64}$/),
 						requestSha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -159,12 +138,17 @@ export const investmentPolicySchema = z
 	})
 	.strict();
 export class InvestmentPacketError extends Error {
-	constructor(public readonly code: string) {
-		super(`Investment packet blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		/** Which observation or question is meant. Never a value of a source. */
+		where = "",
+	) {
+		super(`Investment packet blocked: ${code}${where && ` (${where})`}`);
 	}
 }
-function deny(code: string): never {
-	throw new InvestmentPacketError(code);
+const refuse = (code: string, where?: string) => new InvestmentPacketError(code, where);
+function deny(code: string, where?: string): never {
+	throw refuse(code, where);
 }
 const equal = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
 const sameRef = (a: Ref, b: Ref) => a.id === b.id && a.revision === b.revision;
@@ -182,8 +166,8 @@ function ratio(n: bigint, d: bigint) {
 	while (b) [a, b] = [b, a % b];
 	return `${n / a}/${d / a}`;
 }
-const cents = (v: string) => BigInt(v.replace(".", ""));
-function money(v: bigint) {
+export const cents = (v: string) => BigInt(v.replace(".", ""));
+export function money(v: bigint) {
 	const absolute = v < 0n ? -v : v;
 	return `${v < 0n ? "-" : ""}${absolute / 100n}.${(absolute % 100n).toString().padStart(2, "0")}`;
 }
@@ -491,55 +475,6 @@ export function reconcileInvestment(planInput: unknown, corpusInput: unknown, po
 	};
 }
 
-export const investmentCitationSchema = z
-	.object({
-		evidenceRef: investmentRefSchema,
-		sectionId: id,
-		startByte: z.number().int().nonnegative(),
-		endByte: z.number().int().positive(),
-		quote: text,
-		sha256: z.string().regex(/^[a-f0-9]{64}$/),
-	})
-	.strict();
-const observationSchema = z
-	.object({
-		observationRef: investmentRefSchema,
-		questionId: id,
-		kind: z.literal("source_reported"),
-		statement: text,
-		citations: z.array(investmentCitationSchema).min(1).max(1),
-	})
-	.strict();
-export const investmentProposalSchema = z
-	.object({ version: z.literal("0.1.0"), summary: text, observations: z.array(observationSchema).max(128) })
-	.strict();
-export type InvestmentPlan = z.infer<typeof investmentPlanSchema>;
-export type InvestmentCorpus = z.infer<typeof investmentCorpusSchema>;
-export type InvestmentPolicy = z.infer<typeof investmentPolicySchema>;
-export type InvestmentProposal = z.infer<typeof investmentProposalSchema>;
-export function validateInvestmentCitation(corpusInput: unknown, citationInput: unknown) {
-	try {
-		const corpus = investmentCorpusSchema.parse(corpusInput),
-			citation = investmentCitationSchema.parse(citationInput);
-		const docs = corpus.documents.filter((d) => sameRef(d.evidenceRef, citation.evidenceRef));
-		if (docs.length !== 1) return false;
-		const sections = docs[0].sections.filter((s) => s.sectionId === citation.sectionId);
-		if (sections.length !== 1) return false;
-		const bytes = Buffer.from(sections[0].text),
-			quote = Buffer.from(citation.quote);
-		return (
-			bytes.toString("utf8") === sections[0].text &&
-			quote.toString("utf8") === citation.quote &&
-			citation.startByte < citation.endByte &&
-			citation.endByte <= bytes.byteLength &&
-			citation.endByte - citation.startByte === quote.byteLength &&
-			bytes.subarray(citation.startByte, citation.endByte).equals(quote) &&
-			createHash("sha256").update(quote).digest("hex") === citation.sha256
-		);
-	} catch {
-		return false;
-	}
-}
 export function buildInvestmentPacket(
 	planInput: unknown,
 	corpusInput: unknown,
@@ -547,39 +482,43 @@ export function buildInvestmentPacket(
 	proposalInput: unknown,
 ) {
 	const { plan, corpus, policy } = parseInvestmentInputs(planInput, corpusInput, policyInput);
-	let proposal: InvestmentProposal;
+	let proposal: z.infer<typeof quotedProposalSchema>;
 	try {
-		proposal = investmentProposalSchema.parse(proposalInput);
+		proposal = quotedProposalSchema.parse(proposalInput);
 	} catch {
 		return deny("invalid_proposal");
 	}
-	const seen = new Set<string>();
-	for (const observation of proposal.observations) {
-		if (seen.has(observation.observationRef.id)) deny("duplicate_observation");
-		seen.add(observation.observationRef.id);
-		const question = plan.questions.find((q) => q.id === observation.questionId);
-		if (
-			!question ||
-			observation.citations.some((c) => !question.requiredEvidenceRefs.some((ref) => sameRef(ref, c.evidenceRef)))
-		)
-			deny("question_revision_mismatch");
-		for (const citation of observation.citations)
-			if (!validateInvestmentCitation(corpus, citation)) deny("invalid_citation");
-		if (observation.statement !== observation.citations[0].quote) deny("source_statement_mismatch");
+	const { observations } = proposal;
+	if (new Set(observations.map(({ observationRef }) => observationRef.id)).size !== observations.length)
+		deny("duplicate_observation");
+	const unknown = unknownQuestion(
+		plan.questions.map((question) => question.id),
+		observations,
+	);
+	if (unknown) deny("question_revision_mismatch", unknown);
+	for (const [index, { questionId, statement, citations }] of observations.entries()) {
+		const required = plan.questions.find((question) => question.id === questionId)!.requiredEvidenceRefs;
+		const citation = checkCitation(corpus.documents, citations[0], refuse);
+		if (!required.some((ref) => sameRef(ref, citation.evidenceRef)))
+			deny(
+				"question_revision_mismatch",
+				`observation ${index + 1}, ${questionId} needs ${required.map((ref) => ref.id).join(", ")}`,
+			);
+		if (statement !== citation.quote) deny("source_statement_mismatch");
 	}
-	for (const q of plan.questions)
-		for (const ref of q.requiredEvidenceRefs)
-			if (
-				!proposal.observations.some(
-					(o) => o.questionId === q.id && o.citations.some((c) => sameRef(c.evidenceRef, ref)),
-				)
-			)
-				deny("missing_observation");
+	const quotes = (question: string, ref: Ref) =>
+		observations.some((item) => item.questionId === question && sameRef(item.citations[0].evidenceRef, ref));
+	const missing = plan.questions.flatMap(({ id: question, requiredEvidenceRefs }) =>
+		requiredEvidenceRefs
+			.filter((ref) => !quotes(question, ref))
+			.map((ref) => `${question} needs a quote from ${ref.id}`),
+	);
+	if (missing.length) deny("missing_observation", missing.join("; "));
 	return {
 		...reconcileInvestment(plan, corpus, policy),
 		summary: proposal.summary,
 		summaryStatus: "unverified" as const,
-		observations: proposal.observations,
+		observations,
 		coverage: {
 			requiredEvidenceRefs: plan.requiredEvidenceRefs,
 			availableEvidenceRefs: corpus.documents.map((d) => d.evidenceRef),

@@ -83,6 +83,11 @@ This project expects TDD and security coverage to travel together.
 - Add explicit audit, redaction, and approval behavior for sensitive flows.
 - Prefer small changes that can be verified independently.
 
+## Accessibility
+
+Follow the [rules for contributors](ACCESSIBILITY.md#for-contributors) in documents, commands and pages. In short: a text for
+each image and diagram, links that say where they lead, headings in order, and nothing that only color or a mouse can do.
+
 ## Pre-commit gate
 
 Run the checks that match the touched package boundary before every commit and
@@ -262,7 +267,7 @@ From `agents/geologist`, run a single Python file with
 
 ## Changelog
 
-Add an entry under `[Unreleased]` in the relevant package's `CHANGELOG.md` before opening a PR. Root `CHANGELOG.md` for workspace-level changes.
+Add an entry under `[Unreleased]` in the relevant package's `CHANGELOG.md` before opening a PR. The root `CHANGELOG.md` gets one only if a user notices the change: one sentence with its issue, at most 240 characters. `pnpm test:ci` checks its length.
 
 ## Security
 

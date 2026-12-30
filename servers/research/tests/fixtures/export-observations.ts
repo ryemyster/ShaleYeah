@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
-import { now, ref, researchFixture, who } from "./research.js";
+import { now, PUBLISHED, ref, researchFixture, who } from "./research.js";
 
 // Capture real backend calls independently of the frozen expected labels.
 const target = process.argv[2];
@@ -14,6 +14,8 @@ function change(input: Record<string, unknown>, item: Change) {
 }
 async function capture(label?: { inputChanges: Change[]; id: string }) {
 	const f = researchFixture();
+	const published = label?.id === "control_public_record";
+	if (published) f.addPublication();
 	const inputs = { plan: f.plan, documents: f.corpus.documents };
 	for (const item of label?.inputChanges ?? []) change(inputs, item);
 	f.texts.set("plan", JSON.stringify(f.plan));
@@ -58,11 +60,23 @@ async function capture(label?: { inputChanges: Change[]; id: string }) {
 					],
 				}
 			: f.proposal;
+	if (published) {
+		const [, { id: sectionId, text: quote }] = PUBLISHED.sections;
+		const documentRef = { id: PUBLISHED.id, revision: PUBLISHED.revision };
+		const { citation } = await f.service.cite(ref, { documentRef, sectionId, quote }, who);
+		proposal.findings.push({
+			id: "finding.published",
+			questionId: "q.activity",
+			subject: null,
+			statement: quote,
+			citation,
+		});
+	}
 	const output = await f.service.draft(ref, proposal, "r1", who);
 	return {
 		...output,
 		plan: f.plan,
-		corpus: f.corpus,
+		corpus: published ? { ...f.corpus, documents: [...f.corpus.documents, PUBLISHED] } : f.corpus,
 		policy: f.calculationPolicy,
 		proposal,
 		evaluatedAt: now.toISOString(),

@@ -127,7 +127,7 @@ export async function startHttpPeer({ unit, launcher, configurationEnv, bindingK
       const successes = events.filter((event) => event.eventType === 'tool' && event.status === 'succeeded');
       const wireAdditionalSuccesses = successes.length - probeSuccesses;
       assert.ok(wireAdditionalSuccesses > 0, 'Native work must reach HTTP beyond the initial generic catalog probe');
-      if (!['reporter', 'qa'].includes(unit)) assert.ok(successes.some((event) => typeof event.toolName === 'string'),
+      assert.ok(successes.some((event) => typeof event.toolName === 'string'),
         'The correlated role must emit an actual executing HTTP tool outcome');
       assert.ok(events.some((event) => event.eventType === 'tool' && event.status === 'blocked' && event.errorCode === 'access_denied'));
       await writeFile(observationFile, JSON.stringify({ unit, status: 'passed',

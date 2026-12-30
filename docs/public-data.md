@@ -104,6 +104,25 @@ and 204 have no text or no clear number.
 
 To use one of these, see [import federal regulations](../servers/legal/docs/PUBLIC_DATA.md).
 
+## Published documents
+
+Used by the Research Analyst (#945). Every other role can use them later. Read on 28 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [Federal Register](https://www.federalregister.gov/) | Rules, proposed rules and notices of all federal agencies, with title, abstract, action, dates and day of publication. About 1,100 mention oil and gas leasing | JSON for each document, no key | Not confirmed: its pages refuse automated reading | **Now** |
+| [USGS publications](https://pubs.usgs.gov/) | Reports, among them assessments of oil and gas resources, with abstract and year. 1,041 match "oil gas assessment" | JSON, no key. A search answered | [US public domain](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits), except third-party material | Next |
+| [OSTI](https://www.osti.gov/api/v1/docs) | Reports of research that the Department of Energy paid for, with title, authors and date | JSON, no key. A search answered | Some works have a copyright of their own, so each one has to be looked at | Next |
+| [EIA, Today in Energy](https://www.eia.gov/todayinenergy/) | Short articles on energy markets | A feed with the newest articles. It answered | [Public domain](https://www.eia.gov/about/copyrights_reuse.php). Name EIA and the date | Next. The feed changes daily, so its hash does too |
+| [SEC company filings](https://www.sec.gov/search-filings) | Annual reports, reserves and deals of listed companies | JSON and HTML | Its access page refused our request (403), and it asks programs to name a contact | Next. The operator has to decide which contact to give |
+| [Regulations.gov](https://www.regulations.gov/) | Comments on proposed rules | JSON, with a free key (403 without one) | Not confirmed | Later |
+| News and paid research | – | Each has its own licence | – | Not now: the operator supplies what the licence allows |
+
+**Live check on 28 December 2026:** `research` fetched the rule 2026-21346 and the notice 2026-13779. A second program, written separately, found the
+same words in all eight sections. The service answered twice with exactly the same bytes, so a hash holds. No research professional has judged the documents or their use.
+
+To use them, see [import published documents](../servers/research/docs/PUBLIC_DATA.md).
+
 ## Hazards and incidents
 
 Used by the Risk Analyst. The Drilling Engineer, Infrastructure Planner and Legal Analyst can use them later. Read on
@@ -125,12 +144,12 @@ To use one of these, see [import past events](../servers/risk-analysis/docs/PUBL
 
 ## Offshore wells, plans and pipelines
 
-Used by the Drilling Engineer (#915), the Development Planner (#925) and the Infrastructure Planner (#935). The Geologist,
+Used by the Drilling Engineer (#915), the Development Planner (#925), the Infrastructure Planner (#935) and the Quality Assurance employee (#955). The Geologist,
 Risk Analyst and Research Analyst can use them later. Read on 26 December 2026.
 
 | Source | What it has | How it is published | Terms, as the page states them | Decision |
 | --- | --- | --- | --- | --- |
-| [BSEE boreholes](https://www.data.bsee.gov/Main/RawData.aspx) | Every offshore well with spud date, total depth date, measured and true vertical depth, water depth and status | One zipped text table of 3.5 MB, written again often. No key | [Public information, may be copied](https://www.bsee.gov/site-page/disclaimer). BSEE asks to be named and gives no warranty. [Some errors may exist](https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer) | **Now**, for the Drilling Engineer |
+| [BSEE boreholes](https://www.data.bsee.gov/Main/RawData.aspx) | Every offshore well with spud date, total depth date, measured and true vertical depth, water depth and status | One zipped text table of 3.5 MB, written again often. No key | [Public information, may be copied](https://www.bsee.gov/site-page/disclaimer). BSEE asks to be named and gives no warranty. [Some errors may exist](https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer) | **Now**, for the Drilling Engineer and the Quality Assurance employee |
 | [BSEE plan submittals](https://www.data.bsee.gov/Main/RawData.aspx) | When exploration and development plans were received, counted as complete and decided | Five text tables in one zip of 5.8 MB. No key | As above | **Now**, for the Development Planner |
 | [BSEE pipeline segments](https://www.data.bsee.gov/Main/RawData.aspx) | Start, end, size, product, status and length of each offshore pipeline segment | Two text tables in one zip of 4.7 MB. No key | As above | **Now**, for the Infrastructure Planner |
 | BSEE drilling permits, directional surveys and weekly well reports, on the same page | Casing plans and geology of permits since 2001, bottom hole pressures, daily activity | Zipped text tables, up to 132 MB | As above | Next. The weekly reports are larger than the 8 MB that a source may have |
@@ -161,6 +180,30 @@ program, written separately, kept the same rows. No professional has judged the 
 To use one of these, see the guide of the [Drilling](../servers/drilling/docs/PUBLIC_DATA.md),
 [Development](../servers/development/docs/PUBLIC_DATA.md) or [Infrastructure](../servers/infrastructure/docs/PUBLIC_DATA.md)
 server.
+
+**As a reference for data checks:** the Quality Assurance employee (#955) compares an own list of wells with the boreholes. On 28 December 2026
+it kept 1,723 finished boreholes of Green Canyon, each number once. 25 have `*****` instead of a depth, because it is withheld. They stay
+in the table as unknown. The result was the same as that of a second program. To use it, see [import published wells](../servers/qa-server/docs/PUBLIC_DATA.md).
+
+## Offshore lease bids
+
+Used by the Investment Chair (#975). The Economist and the Market Analyst can use it later. Read on 28 December 2026.
+
+| Source | What it has | How it is published | Terms, as the page states them | Decision |
+| --- | --- | --- | --- | --- |
+| [BOEM lease data](https://www.data.boem.gov/Main/Leasing.aspx) | Every federal offshore lease with the winning bid, area, royalty rate, rent, term and status | One zipped text table of 1.1 MB without separators and without column names, written again every month. The [layout](https://www.data.boem.gov/Main/HtmlPage.aspx?page=leaseData) is on a web page. No key | Not confirmed: no terms were found on the data page | **Now** |
+| BOEM lease sale statistics | All bids of a sale, also the ones that lost | Files for each sale on its website. No file was tried | Not confirmed | Next |
+| Onshore federal and state lease sales | Bonus bids by parcel | Each agency differs. No table for programs was looked for yet | Not confirmed | Next |
+| Prices of private deals | – | No free source is known to us | – | Not now: the operator supplies a licensed export |
+
+**Measured on the real file:** 31,721 leases, none twice. 613 have no bid, and none has a bid of zero. 16 lines are one character shorter,
+because a blank at the end is missing; every column stands in its place. The definitions give the area in acres or hectares, but
+no unit for the water depth, and do not explain the codes for the status.
+
+**Live check on 28 December 2026:** `decision` fetched the file and kept 172 leases of Green Canyon from the sales 257, 259 and 261. A second program,
+written separately, kept the same rows. No investment professional has judged the data or its use.
+
+To use it, see [import published lease bids](../servers/decision/docs/PUBLIC_DATA.md).
 
 ## Leases and ownership
 
@@ -207,3 +250,9 @@ Used by the Geologist. Read on 22 December 2026, unless the last column says oth
 
 No state agency was found that publishes permits as an RSS or Atom feed. They publish files, so
 check those files again when you need them.
+
+## Roles that need no source of their own
+
+**The Reporter** (#965) writes only from work that other employees prepared and their reviewers approved. Public data reaches a
+report through the employee who examined it, with its author, its unit and its limits. A source of its own would let a value into
+a report that no specialist has looked at. See [how a reviewer shares work](../servers/reporter/docs/INPUTS.md#get-reviewed-work).

@@ -1,0 +1,2083 @@
+{
+  "pass": {
+    "taskRef": {
+      "id": "task.qa",
+      "revision": "r1"
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.rules",
+          "revision": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043",
+          "uri": "urn:sha256:fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043"
+        },
+        "evidence": {
+          "id": "evidence.rules",
+          "revision": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 705,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 208,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.qa",
+        "employeeId": "quality-assurance"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.quality.07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:quality:07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.rules",
+          "revision": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043",
+          "uri": "urn:sha256:fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.rules",
+          "revision": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "fd0e1f8720757ca0609597fc49ed7c44050434d71152068be6ffc5452e65b043"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.qa.ac53020694c03984a68d1441029a5a22",
+          "basis": "measured",
+          "value": "PASS",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.qa.ddf270da32c42911c73e378b3212b233",
+          "basis": "measured",
+          "value": "PASS",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.qa.23665117b6709f2c105e44da130a014b",
+          "basis": "measured",
+          "value": "PASS",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input",
+            "evidence.reference"
+          ],
+          "assumptionIds": []
+        }
+      ],
+      "assumptions": [],
+      "uncertainty": "Proposed request_repair; original observed QA status PASS remains unchanged. Exact owner review required. No repaired data, certification or release approval.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "disposition": {
+      "version": "0.1.0",
+      "proposal": {
+        "action": "request_repair",
+        "reason": "The producing owner confirmed that the file is in feet",
+        "repairOwner": "data-owner",
+        "expiresAt": "2026-12-28T12:30:00.000Z"
+      },
+      "unsupportedNumbers": [],
+      "policy": {
+        "version": "0.1.0",
+        "id": "policy.dispositions",
+        "revision": "r1",
+        "allowedActions": [
+          "request_repair",
+          "defer",
+          "accept_exception"
+        ],
+        "repairOwners": [
+          "data-owner"
+        ],
+        "maxTtlSeconds": 1800,
+        "allowCriticalExceptions": false
+      },
+      "observedReport": {
+        "schemaVersion": "0.1.0",
+        "kind": "qa-observed-report",
+        "resultRef": {
+          "id": "result.qa.fe8c26d67a1075739693842cc027af27e77dc639f7557431fd43d25afdc236f7",
+          "revision": "r1"
+        },
+        "evaluatedAt": "2026-12-28T12:00:00.000Z",
+        "profile": {
+          "id": "rules.normalized",
+          "revision": "r1",
+          "sha256": "18c4b8721fbf0bb18da42cc1f97d25ab56b5de398133c53a39c9856c29c2bb4d"
+        },
+        "summary": {
+          "status": "PASS",
+          "counts": {
+            "applicable": 3,
+            "errors": 0,
+            "evaluated": 3,
+            "failed": 0,
+            "notApplicable": 0,
+            "passed": 3,
+            "total": 3,
+            "untested": 0
+          },
+          "passRate": 1,
+          "coverage": 1,
+          "rateScale": "fraction"
+        },
+        "results": [
+          {
+            "assessmentComplete": true,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "all_applicable_assertions_held",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 0,
+              "passed": 1,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.complete",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "PASS",
+            "type": "completeness",
+            "untestedRows": []
+          },
+          {
+            "assessmentComplete": true,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "all_applicable_assertions_held",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 0,
+              "passed": 1,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.units",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "PASS",
+            "type": "units",
+            "untestedRows": []
+          },
+          {
+            "assessmentComplete": true,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input",
+              "evidence.reference"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "all_applicable_assertions_held",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 0,
+              "passed": 1,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.reference",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "PASS",
+            "type": "correctness",
+            "untestedRows": []
+          }
+        ],
+        "unreadSources": [],
+        "disclosures": [
+          "Observed configured data checks; no professional or regulatory certification"
+        ],
+        "dataIsRight": "unknown",
+        "statusMeaning": "PASS means that every rule that ran held. FAIL means that at least one did not. UNTESTED means that a rule could not run, because something is missing. ERROR means that a file could not be read. None of them says that the data is right.",
+        "placesMeaning": "defects are what a rule found wrong. untestedRows could not be checked: they are no defect, and they did not pass. noValueIn names the source that has no value there.",
+        "comparisonMeaning": "reference is what the other source says. A comparison shows that two sources differ, and not which of them is right.",
+        "unreadMeaning": "A source under unreadSources is part of the task and gave nothing to check: source_unavailable means that it could not be reached, revision_mismatch that it is not the approved file, and conflicting_evidence that it breaks its declared format."
+      },
+      "approvalAllowed": false,
+      "professionalCertification": false,
+      "sourceCorrection": false
+    },
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "failure": {
+    "taskRef": {
+      "id": "task.qa",
+      "revision": "r1"
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.rules",
+          "revision": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb",
+          "uri": "urn:sha256:c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb"
+        },
+        "evidence": {
+          "id": "evidence.rules",
+          "revision": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 704,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 208,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.qa",
+        "employeeId": "quality-assurance"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.quality.07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:quality:07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.rules",
+          "revision": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb",
+          "uri": "urn:sha256:c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.rules",
+          "revision": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c6ce7edca773483008609595afe99fb7230f37509adbb09424cfcc19977aadbb"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.qa.ac53020694c03984a68d1441029a5a22",
+          "basis": "measured",
+          "value": "PASS",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.qa.ddf270da32c42911c73e378b3212b233",
+          "basis": "measured",
+          "value": "FAIL",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input"
+          ],
+          "assumptionIds": []
+        },
+        {
+          "id": "finding.qa.23665117b6709f2c105e44da130a014b",
+          "basis": "measured",
+          "value": "PASS",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.input",
+            "evidence.reference"
+          ],
+          "assumptionIds": []
+        }
+      ],
+      "assumptions": [],
+      "uncertainty": "Proposed request_repair; original observed QA status FAIL remains unchanged. Exact owner review required. No repaired data, certification or release approval.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "disposition": {
+      "version": "0.1.0",
+      "proposal": {
+        "action": "request_repair",
+        "reason": "The producing owner confirmed that the file is in feet",
+        "repairOwner": "data-owner",
+        "expiresAt": "2026-12-28T12:30:00.000Z"
+      },
+      "unsupportedNumbers": [],
+      "policy": {
+        "version": "0.1.0",
+        "id": "policy.dispositions",
+        "revision": "r1",
+        "allowedActions": [
+          "request_repair",
+          "defer",
+          "accept_exception"
+        ],
+        "repairOwners": [
+          "data-owner"
+        ],
+        "maxTtlSeconds": 1800,
+        "allowCriticalExceptions": false
+      },
+      "observedReport": {
+        "schemaVersion": "0.1.0",
+        "kind": "qa-observed-report",
+        "resultRef": {
+          "id": "result.qa.fedf60ae38fb913286ea73964f3667194acd3722ada8a89aad681639566a571e",
+          "revision": "r1"
+        },
+        "evaluatedAt": "2026-12-28T12:00:00.000Z",
+        "profile": {
+          "id": "rules.normalized",
+          "revision": "r1",
+          "sha256": "33fea5350b3555bfa7b9a7f8134c2ca6bff8160ded87b4115e89881174a7933d"
+        },
+        "summary": {
+          "status": "FAIL",
+          "counts": {
+            "applicable": 3,
+            "errors": 0,
+            "evaluated": 3,
+            "failed": 1,
+            "notApplicable": 0,
+            "passed": 2,
+            "total": 3,
+            "untested": 0
+          },
+          "passRate": 0.6666666666666666,
+          "coverage": 1,
+          "rateScale": "fraction"
+        },
+        "results": [
+          {
+            "assessmentComplete": true,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "all_applicable_assertions_held",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 0,
+              "passed": 1,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.complete",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "PASS",
+            "type": "completeness",
+            "untestedRows": []
+          },
+          {
+            "assessmentComplete": true,
+            "defects": [
+              {
+                "expected": "m",
+                "location": "/rows/0/fields/netPay/unit",
+                "observed": "ft",
+                "reason": "unit_mismatch",
+                "wellId": "wellbore.1"
+              }
+            ],
+            "evidenceIds": [
+              "evidence.input"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "observed_defects",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 1,
+              "passed": 0,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.units",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "FAIL",
+            "type": "units",
+            "untestedRows": []
+          },
+          {
+            "assessmentComplete": true,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input",
+              "evidence.reference"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "all_applicable_assertions_held",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 0,
+              "passed": 1,
+              "total": 1,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.reference",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "PASS",
+            "type": "correctness",
+            "untestedRows": []
+          }
+        ],
+        "unreadSources": [],
+        "disclosures": [
+          "Observed configured data checks; no professional or regulatory certification"
+        ],
+        "dataIsRight": "unknown",
+        "statusMeaning": "PASS means that every rule that ran held. FAIL means that at least one did not. UNTESTED means that a rule could not run, because something is missing. ERROR means that a file could not be read. None of them says that the data is right.",
+        "placesMeaning": "defects are what a rule found wrong. untestedRows could not be checked: they are no defect, and they did not pass. noValueIn names the source that has no value there.",
+        "comparisonMeaning": "reference is what the other source says. A comparison shows that two sources differ, and not which of them is right.",
+        "unreadMeaning": "A source under unreadSources is part of the task and gave nothing to check: source_unavailable means that it could not be reached, revision_mismatch that it is not the approved file, and conflicting_evidence that it breaks its declared format."
+      },
+      "approvalAllowed": false,
+      "professionalCertification": false,
+      "sourceCorrection": false
+    },
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "missing-reference": {
+    "taskRef": {
+      "id": "task.qa",
+      "revision": "r1"
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.rules",
+          "revision": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231",
+          "uri": "urn:sha256:b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231"
+        },
+        "evidence": {
+          "id": "evidence.rules",
+          "revision": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 324,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 208,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.qa",
+        "employeeId": "quality-assurance"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.quality.07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:quality:07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.rules",
+          "revision": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231",
+          "uri": "urn:sha256:b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.rules",
+          "revision": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "b4c2aa8f8e8a5d64dc9e3afcef685d3e356150e6893f3ee5550438d6d6029231"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.qa.23665117b6709f2c105e44da130a014b",
+          "basis": "unknown",
+          "value": null,
+          "unit": "not_applicable",
+          "reason": "reference_unavailable",
+          "evidenceIds": [],
+          "assumptionIds": []
+        }
+      ],
+      "assumptions": [],
+      "uncertainty": "Proposed request_repair; original observed QA status UNTESTED remains unchanged. Exact owner review required. No repaired data, certification or release approval.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "disposition": {
+      "version": "0.1.0",
+      "proposal": {
+        "action": "request_repair",
+        "reason": "The producing owner confirmed that the file is in feet",
+        "repairOwner": "data-owner",
+        "expiresAt": "2026-12-28T12:30:00.000Z"
+      },
+      "unsupportedNumbers": [],
+      "policy": {
+        "version": "0.1.0",
+        "id": "policy.dispositions",
+        "revision": "r1",
+        "allowedActions": [
+          "request_repair",
+          "defer",
+          "accept_exception"
+        ],
+        "repairOwners": [
+          "data-owner"
+        ],
+        "maxTtlSeconds": 1800,
+        "allowCriticalExceptions": false
+      },
+      "observedReport": {
+        "schemaVersion": "0.1.0",
+        "kind": "qa-observed-report",
+        "resultRef": {
+          "id": "result.qa.3878c7c09fecd826dd1e818c8fe3d85530e53f13887d48b51196b76123464857",
+          "revision": "r1"
+        },
+        "evaluatedAt": "2026-12-28T12:00:00.000Z",
+        "profile": {
+          "id": "rules.normalized",
+          "revision": "r1",
+          "sha256": "fd0daa72186b14d339f0b3ac96496ee82de421a5a691079be8c30924270dab35"
+        },
+        "summary": {
+          "status": "UNTESTED",
+          "counts": {
+            "applicable": 1,
+            "errors": 0,
+            "evaluated": 0,
+            "failed": 0,
+            "notApplicable": 0,
+            "passed": 0,
+            "total": 1,
+            "untested": 1
+          },
+          "passRate": null,
+          "coverage": 0,
+          "rateScale": "fraction"
+        },
+        "results": [
+          {
+            "assessmentComplete": false,
+            "defects": [],
+            "evidenceIds": [
+              "evidence.input"
+            ],
+            "inspectedRows": 1,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "reference_unavailable",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 0,
+              "failed": 0,
+              "passed": 0,
+              "total": 0,
+              "untested": 0
+            },
+            "rule": {
+              "id": "rule.reference",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "UNTESTED",
+            "type": "correctness",
+            "untestedRows": []
+          }
+        ],
+        "unreadSources": [],
+        "disclosures": [
+          "Observed configured data checks; no professional or regulatory certification"
+        ],
+        "dataIsRight": "unknown",
+        "statusMeaning": "PASS means that every rule that ran held. FAIL means that at least one did not. UNTESTED means that a rule could not run, because something is missing. ERROR means that a file could not be read. None of them says that the data is right.",
+        "placesMeaning": "defects are what a rule found wrong. untestedRows could not be checked: they are no defect, and they did not pass. noValueIn names the source that has no value there.",
+        "comparisonMeaning": "reference is what the other source says. A comparison shows that two sources differ, and not which of them is right.",
+        "unreadMeaning": "A source under unreadSources is part of the task and gave nothing to check: source_unavailable means that it could not be reached, revision_mismatch that it is not the approved file, and conflicting_evidence that it breaks its declared format."
+      },
+      "approvalAllowed": false,
+      "professionalCertification": false,
+      "sourceCorrection": false
+    },
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  },
+  "public-record": {
+    "taskRef": {
+      "id": "task.qa",
+      "revision": "r1"
+    },
+    "sourceArtifacts": [
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.rules",
+          "revision": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956",
+          "uri": "urn:sha256:bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956"
+        },
+        "evidence": {
+          "id": "evidence.rules",
+          "revision": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 769,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        "evidence": {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 208,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.2.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        "evidence": {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "json",
+        "parserRef": {
+          "id": "json-shape",
+          "version": "0.1.0"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [],
+        "byteLength": 234,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.wells",
+          "revision": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf",
+          "uri": "urn:sha256:c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf"
+        },
+        "evidence": {
+          "id": "evidence.wells",
+          "revision": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf",
+          "uri": "urn:operator:wells",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [
+          {
+            "field": "TD_FT",
+            "unit": "ft",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 71,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      },
+      {
+        "contractVersion": "0.1.0",
+        "kind": "source-artifact",
+        "scope": {
+          "customerId": "operator-fixture",
+          "assetId": "well-1",
+          "taskId": "task.qa",
+          "employeeId": "quality-assurance"
+        },
+        "taskRevision": "r1",
+        "artifact": {
+          "id": "evidence.public-wells",
+          "revision": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03",
+          "uri": "urn:sha256:639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03"
+        },
+        "evidence": {
+          "id": "evidence.public-wells",
+          "revision": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03",
+          "uri": "urn:operator:public-wells",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        "connectorRef": {
+          "id": "connector.operator",
+          "revision": "r1"
+        },
+        "adapterRef": {
+          "id": "operator-file",
+          "version": "0.1.0"
+        },
+        "sourceKind": "operator-file",
+        "retrievedAt": "2026-12-28T12:00:00.000Z",
+        "format": "csv",
+        "parserRef": {
+          "id": "csv-parse",
+          "version": "7.0.3"
+        },
+        "jurisdiction": "fixture-only",
+        "units": [
+          {
+            "field": "BH_TOTAL_MD",
+            "unit": "ft",
+            "origin": "operator-declared"
+          }
+        ],
+        "byteLength": 66,
+        "accessNotes": "Operator and enrolled data owner only",
+        "licenseNotes": "Synthetic fixture",
+        "revisionOrigin": "operator-declared"
+      }
+    ],
+    "work": {
+      "contractVersion": "0.1.0",
+      "kind": "work-product",
+      "scope": {
+        "customerId": "operator-fixture",
+        "assetId": "well-1",
+        "taskId": "task.qa",
+        "employeeId": "quality-assurance"
+      },
+      "taskRevision": "r1",
+      "artifact": {
+        "id": "work.quality.07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4",
+        "revision": "r1",
+        "uri": "urn:shaleyeah:quality:07183e90edf45853151cb98738218076bae8a49eadf232b99fca1283d1997cf4:r1"
+      },
+      "status": "ready_for_review",
+      "inputs": [
+        {
+          "id": "evidence.rules",
+          "revision": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956",
+          "uri": "urn:sha256:bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956"
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:sha256:433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:sha256:4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+        },
+        {
+          "id": "evidence.wells",
+          "revision": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf",
+          "uri": "urn:sha256:c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf"
+        },
+        {
+          "id": "evidence.public-wells",
+          "revision": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03",
+          "uri": "urn:sha256:639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence.rules",
+          "revision": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956",
+          "uri": "urn:operator:rules",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "bc951f71f28032186ecc5c09dc825b76c6e484dbbccb5f4b618b7015d1251956"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.policy",
+          "revision": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8",
+          "uri": "urn:operator:policy",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "433662f265fe35b054488317a11aaa62929fdcd0035ca44f46c1d2a7e6d9a7a8"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.input",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:input",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.reference",
+          "revision": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be",
+          "uri": "urn:operator:reference",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "4e1fc6091de844aab6e8265c98f7f51364c2a1806669327e143cf0ddea59d5be"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.wells",
+          "revision": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf",
+          "uri": "urn:operator:wells",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "c63e13bbe1c0b0e1a1464cd5b4600cb6a00817f15f93fb87d9742f467ae43faf"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        },
+        {
+          "id": "evidence.public-wells",
+          "revision": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03",
+          "uri": "urn:operator:public-wells",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "639fe0508502c50432b0090fef895063b294ea7e6e7541910e492816de75dd03"
+          },
+          "asOf": "2026-12-28T00:00:00.000Z",
+          "accessClassification": "restricted",
+          "usagePolicy": {
+            "id": "policy.operator-data",
+            "version": "r1"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding.qa.95bf8798ad4e10deafc09ebaa53bd9fa",
+          "basis": "measured",
+          "value": "FAIL",
+          "unit": "not_applicable",
+          "evidenceIds": [
+            "evidence.wells",
+            "evidence.public-wells"
+          ],
+          "assumptionIds": []
+        }
+      ],
+      "assumptions": [],
+      "uncertainty": "Proposed request_repair; original observed QA status FAIL remains unchanged. Exact owner review required. No repaired data, certification or release approval.",
+      "blockers": [],
+      "review": {
+        "status": "unreviewed",
+        "decisionRefs": []
+      }
+    },
+    "disposition": {
+      "version": "0.1.0",
+      "proposal": {
+        "action": "request_repair",
+        "reason": "The producing owner confirmed that the file is in feet",
+        "repairOwner": "data-owner",
+        "expiresAt": "2026-12-28T12:30:00.000Z"
+      },
+      "unsupportedNumbers": [],
+      "policy": {
+        "version": "0.1.0",
+        "id": "policy.dispositions",
+        "revision": "r1",
+        "allowedActions": [
+          "request_repair",
+          "defer",
+          "accept_exception"
+        ],
+        "repairOwners": [
+          "data-owner"
+        ],
+        "maxTtlSeconds": 1800,
+        "allowCriticalExceptions": false
+      },
+      "observedReport": {
+        "schemaVersion": "0.1.0",
+        "kind": "qa-observed-report",
+        "resultRef": {
+          "id": "result.qa.04194c771f23a6a171c49c04f9054c1d3cc1b12261089e1cd4187eefb3ae6487",
+          "revision": "r1"
+        },
+        "evaluatedAt": "2026-12-28T12:00:00.000Z",
+        "profile": {
+          "id": "rules.normalized",
+          "revision": "r1",
+          "sha256": "134e75f75f6268677c357d34d634aeef1fd3377eb308eac627d776ab68fb3dc3"
+        },
+        "summary": {
+          "status": "FAIL",
+          "counts": {
+            "applicable": 1,
+            "errors": 0,
+            "evaluated": 1,
+            "failed": 1,
+            "notApplicable": 0,
+            "passed": 0,
+            "total": 1,
+            "untested": 0
+          },
+          "passRate": 0,
+          "coverage": 0,
+          "rateScale": "fraction"
+        },
+        "results": [
+          {
+            "assessmentComplete": false,
+            "defects": [
+              {
+                "difference": 90,
+                "location": "/records/1/TD_FT",
+                "observed": 24010,
+                "overTolerance": 65,
+                "reason": "reference_value_mismatch",
+                "reference": 24100,
+                "tolerance": 25,
+                "unit": "ft",
+                "wellId": "608111111111"
+              }
+            ],
+            "evidenceIds": [
+              "evidence.wells",
+              "evidence.public-wells"
+            ],
+            "inspectedRows": 2,
+            "omittedDefects": 0,
+            "omittedUntestedRows": 0,
+            "reason": "observed_defects",
+            "repairOwner": "data-owner",
+            "rowCounts": {
+              "evaluated": 1,
+              "failed": 1,
+              "passed": 0,
+              "total": 2,
+              "untested": 1
+            },
+            "rule": {
+              "id": "rule.depth",
+              "revision": "r1",
+              "version": "1"
+            },
+            "severity": "major",
+            "status": "FAIL",
+            "type": "correctness",
+            "untestedRows": [
+              {
+                "location": "/records/2/TD_FT",
+                "noValueIn": [
+                  "evidence.wells"
+                ],
+                "observed": null,
+                "reason": "comparison_observation_missing",
+                "reference": 18500,
+                "unit": "ft",
+                "wellId": "608122222222"
+              }
+            ]
+          }
+        ],
+        "unreadSources": [],
+        "disclosures": [
+          "Observed configured data checks; no professional or regulatory certification"
+        ],
+        "dataIsRight": "unknown",
+        "statusMeaning": "PASS means that every rule that ran held. FAIL means that at least one did not. UNTESTED means that a rule could not run, because something is missing. ERROR means that a file could not be read. None of them says that the data is right.",
+        "placesMeaning": "defects are what a rule found wrong. untestedRows could not be checked: they are no defect, and they did not pass. noValueIn names the source that has no value there.",
+        "comparisonMeaning": "reference is what the other source says. A comparison shows that two sources differ, and not which of them is right.",
+        "unreadMeaning": "A source under unreadSources is part of the task and gave nothing to check: source_unavailable means that it could not be reached, revision_mismatch that it is not the approved file, and conflicting_evidence that it breaks its declared format."
+      },
+      "approvalAllowed": false,
+      "professionalCertification": false,
+      "sourceCorrection": false
+    },
+    "evaluatedAt": "2026-12-28T12:00:00.000Z"
+  }
+}

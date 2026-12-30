@@ -10,6 +10,8 @@ const LOCAL = 0x04034b50;
 
 export const isZip = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
 
+/** Text tables, as agencies name them in an archive. */
+export const isTable = (name: string) => /\.(csv|txt|tsv|dat)$/i.test(name);
 /** `folder/wells.shp` is `wells`. */
 export const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "");
 

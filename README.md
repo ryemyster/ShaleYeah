@@ -68,13 +68,14 @@ with declared currency, timing, source revisions and unavailable metrics. Its
 numerical results remain advisory. The [Economist employee](agents/economist/README.md)
 adds its own durable context, configurable actual-output scorecard and exact
 human scenario review before private storage. It cannot commit capital.
-The [Reporter employee](agents/reporter-agent/README.md) prepares source-linked
-private reports with an exact human publication gate and configurable scorecard.
-The [QA server](servers/qa-server/README.md) runs configurable observed data
-checks and reports their recorded results, with optional unreviewed model notes.
-The [QA employee](agents/quality-assurance/README.md) preserves those observations,
-uses its own scoped context and configurable scorecard, and prepares exact private
-dispositions for an authenticated human owner. An exception retains the original failure.
+The [Reporter employee](agents/reporter-agent/README.md) turns approved work of the other employees into a private report. It says who
+states a value, in which unit, and whether it is measured, assumed or unknown, and it leaves out no conflict and no open
+point. It rounds and converts nothing. The report owner, or a policy that the owner wrote, approves the exact report. Nothing is
+published or sent.
+The [Quality Assurance employee](agents/quality-assurance/README.md) runs the approved rules on the permitted data,
+and says which rule failed, on which row and with which value, and what could not be checked. A pass is no proof that
+the data is right. A command fetches the wells that BSEE publishes, to compare an own list with. It proposes a repair, a
+delay or an exception. The data owner, or a policy that the owner wrote, decides, and a failed rule stays failed.
 
 ## Start Here
 
@@ -95,17 +96,14 @@ dispositions for an authenticated human owner. An exception retains the original
 | MVP delivery order and acceptance gates | [docs/mvp-release-plan.md](docs/mvp-release-plan.md) |
 | Contributing and branch workflow | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Security policy | [SECURITY.md](SECURITY.md) |
+| Accessibility: what works, known barriers, how to report one | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
 | Package-local usage | `agents/*/README.md`, `servers/*/README.md`, `orchestrator/README.md` |
 
 ## Project Status
 
-All fourteen employees have a workflow with configured evaluations, persistent context,
-protected review and independent package checks.
-
-The Geologist, the Reservoir Engineer, the Economist, the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner go further. They run as a service that
-you can chat with, on any [qualified model](docs/model-providers.md), and read published data. They have
-skills, memory, scorecards, lessons from corrections and optional approval policies. The other
-four get this [one at a time](docs/mvp-release-plan.md).
+All fourteen employees run as a service that you can chat with, on any [qualified model](docs/model-providers.md). They
+have configured evaluations, a protected review, skills, memory, scorecards, lessons from corrections, optional approval
+policies and independent package checks. Most of them read [published data](docs/public-data.md).
 
 **No professional has judged any employee's work yet**, and no real model is qualified. All tests use
 made-up model answers. The optional coordinator is a stub.
@@ -171,6 +169,18 @@ offshore pipelines, as context. Installed qualification and the review of the pl
 policy that the owner wrote, come before private recording. Routes, construction, permits and capital
 remain human decisions.
 
+The [Research Analyst](agents/research-analyst/README.md) says what the permitted documents report about a
+question, in exact quotes with publisher and date, and what they do not cover. Many reports never become a
+certainty. A command fetches rules and notices of the Federal Register as documents to quote. Installed
+qualification and the review of the research owner, or a policy that the owner wrote, come before private
+recording. Relevance, conclusions and publication remain human decisions.
+
+The [Investment Chair](agents/investment-chair/README.md) compares supplied metrics, price, costs and
+portfolio exposure with a declared mandate, and keeps each specialist's reviewed work with its limits and
+dissent. A command fetches the winning bids for offshore leases, as context. Installed qualification and
+the review of the investment owner, or a policy that the owner wrote, come before private recording.
+Capital, offers, reserves and disclosures remain human decisions.
+
 All fourteen specialist employees now use ADK/Python with installed shared helpers and independently running MCP tools. The old TypeScript employee runtime is gone. TypeScript SDK consumers should read the [migration guide](sdk/MIGRATION.md) before upgrading; the current version is 0.5.0.
 
 Current root commands are workspace conveniences, not permanent architecture constraints. Package-local READMEs and docs are the source of truth for each independently buildable unit.
@@ -185,6 +195,3 @@ ran and what still needs qualification.
 
 Apache License 2.0 - 2025 Ryan McDonald. See [LICENSE](LICENSE).
 
-[Research Analyst](agents/research-analyst/README.md) and [Research MCP](servers/research/README.md) prepare literal source-reported excerpts with exact citations, original dates, coverage gaps and known disagreements. Current source rights, private durable context, configured qualification and separately enrolled human review bind private recording; source reporting does not establish professional or investment approval.
-
-[Investment Chair](agents/investment-chair/README.md) and [Decision MCP](servers/decision/README.md) preserve exact specialist work/review revisions, mandate comparisons and dissent. Supplied price/cost/funding limits and comparable portfolio exposure remain conditional advisory information. Current source rights, private context, configured qualification and separately enrolled exact human review bind private recording; capital and transaction authority remain with the human owner.

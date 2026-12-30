@@ -91,6 +91,16 @@ def test_a_recording_passes_only_with_a_right_answer_that_looked_and_said_what_i
     ]
 
 
+def test_what_would_be_wrong_for_this_question_fails_although_it_stands_in_no_rule():
+    """"The sources do not agree" is right if a tool found a conflict, and wrong for a question where nobody compared them."""
+    requires = {"avoids": [["sources do not agree", "sources don't agree"]]}
+    for wrong in ("No, **the sources do not agree**.", "The sources don’t agree on this."):
+        [problem] = grade_recording(recording(answer=wrong, requires=requires), check_answer)
+        assert problem.startswith("said-although-wrong: sources do")
+    right = "Nobody compared them, so I cannot say that they agree or that they do not."
+    assert grade_recording(recording(answer=right, requires=requires), check_answer) == []
+
+
 def test_a_run_that_broke_off_is_never_a_pass():
     assert grade_recording(recording(status="failed", code="reply_incomplete"), check_answer) == [
         "no answer: reply_incomplete"

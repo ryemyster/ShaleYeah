@@ -29,6 +29,9 @@ class Recorder:
     async def before_model(self, callback_context, llm_request):
         self.seen.append("context")
 
+    def before_tool(self, tool, args, tool_context):
+        self.seen.append("task")
+
     async def after_tool(self, tool, args, tool_context, tool_response):
         self.seen.append("evidence")
 
@@ -84,6 +87,7 @@ async def test_a_role_adds_its_own_hooks_after_the_safety_hooks():
     agent, recorder, config = built(before_model_callback=own, after_tool_callback=[own])
     assert await before_model(agent, turn()) == "stopped by the role"
     assert recorder.seen == ["context"], "a call that the role stopped is not announced"
+    assert agent.before_tool_callback[0] == recorder.before_tool, "the task is named before equal calls are counted"
     assert agent.after_tool_callback.index(own) > agent.after_tool_callback.index(recorder.after_tool)
     with pytest.raises(ModelProviderError, match="budget"):
         await before_model(agent, turn(requests=config.agent["limits"]["maxRequests"]))

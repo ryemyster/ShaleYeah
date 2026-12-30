@@ -59,7 +59,7 @@ def _finish(turn: dict) -> int:
     if turn["status"] == "completed" and turn["reply"]:
         print(turn["reply"])
         return 0
-    print(f"No answer: {turn['status']} ({turn['code']})", file=sys.stderr)
+    print(turn["reply"] or f"No answer: {turn['status']} ({turn['code']})", file=sys.stderr)
     return 1
 
 

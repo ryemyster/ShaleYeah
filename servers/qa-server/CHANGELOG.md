@@ -1,6 +1,20 @@
-# Changelog — @shaleyeah/server-qa
+# Changelog — @shaleyeah/server-qa-server
 
 ## [Unreleased]
+
+- #1187: **a result says more with a third of the text.** A comparison returns `observed`, `reference`, `difference`, `tolerance`, `overTolerance` and `unit`, and each place names its `wellId`. A row that could not be checked stands under `untestedRows` and no longer among the defects, and `noValueIn` names the source without a value. **Breaking for other clients of QA:** a comparison has `reference` in place of `expected`, `results[].evidence` is `evidenceIds`, `profile` stands once at the top, and `work`, `review` and `reviewStatus` are gone from a result and from the inputs: a small model read them as the state of a review. A result ID that nobody kept is `unknown_result` and no longer `access_denied`. `generate_quality_report` runs the rules if there is no result yet. A disposition names the `unsupportedNumbers` of its reason: numbers that stand in no result.
+
+- #1090: **removed for other clients of QA:** `triage_quality_result`, which asked a second model for a note about a result, and `get_qa_status`, which returned a fixed text. Also gone are the package's own build, qualification and container scripts, its separate CI job and `pnpm qualify`: the 22 cases of that command are tests of the rules now. The package is called `@shaleyeah/server-qa-server`, like its folder. The package and container checks are the shared ones.
+
+- #962: an owner's policy may approve routine private dispositions, with limits, a daily maximum, a stop switch and an undo. Off by default. An exception, a critical defect and a rule that did not run always wait for a person. See `docs/AUTONOMY.md`.
+
+- #958: `read_quality_inputs` shows the rules, the files and what the owner allows before anything is checked. A result says what it does not show: `dataIsRight` is always `unknown`. A refused disposition says what the policy allows.
+
+- #956: **breaking for other clients of QA.** `run_quality_tests` and `generate_quality_report` take the `taskRef`, and no longer the reference of the rules. `draft_disposition` takes `action`, `reason` and `repairOwner`; without a `resultRef` it is about the newest result, and without `expiresAt` it lasts as long as the policy allows. A refused tool returns `success: false` with a `blocker` and its code, and no longer throws.
+
+- #955: check `csv` tables, whose columns the rules describe. Import published wells live, with `node dist/import-public-data.js`, and use them as the reference of a rule. A depth that the agency withholds is unknown.
+
+- #954: read every source through the shared connector runtime, also the rules and the disposition policy. **Breaking for operators:** the private binding has version 0.2.0 with `connectorConfiguration` in place of `profile`, `grant`, `sources` and `dispositionPolicy`; see `docs/INPUTS.md`. The scopes are `qa:read`, `qa:review`, `qa:record` and `source:read`. A file that is missing, changed or broken is part of the result, and a missing right stops the work. A result that was kept before cannot be read by this version.
 
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
@@ -12,7 +26,6 @@
 
 - #542: wire observed reports into a separate exact human disposition workflow and context metadata authority; installable qualification binds the packet, protected operator CLI stays outside MCP tools, and recorded failures remain immutable. Reject self approval, policy/source changes, expiry and post-timeout preparation. Correct canonical unknown finding evidence links so actual UNTESTED/ERROR reports preserve their reasons instead of failing record validation; rule algorithms and counts are unchanged.
 - Export the required independent protocol client explicitly and check its syntax before accepting a bundle. Native provider controls also resume the actual retained owner review, execute once, and preserve the original failure.
-
 
 - #722: keep the independently executed MCP fixture client in exported production dependencies and verify its import after development packages are removed, before separate container qualification.
 

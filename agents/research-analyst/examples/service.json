@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8101
+  },
+  "allowedHosts": [
+    "127.0.0.1:8101",
+    "localhost:8101"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/research-analyst",
+  "auditFile": "/absolute/private/research-analyst-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "research-analyst.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

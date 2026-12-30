@@ -4,6 +4,22 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #965: a reviewer can share saved work with one other employee (`share REVIEW_ID EMPLOYEE_ID NEW_FILE`, and `EmployeeReviewWorkflow.share`). The file holds the work, its task, the request and the decision, and says whether a person or a policy approved it. `parseSharedWork` reads it, and refuses work that was changed or that its decision does not approve.
+- #1187: `unsupportedNumbers` names the numbers of a text that stand nowhere in what is known, so that a reviewer sees them. The Reporter uses it too, in place of its own copy. A thousands separator changes no value.
+- #1186: a quote is found if only the white space differs, for example a line break that a model wrote as a space. What is kept is the text as the source has it, with its position and hash. Every word, letter and mark still has to be the same. This was the cause of 24 of 27 refused drafts in a rehearsal, and it reaches the seven servers that quote documents.
+
+- #954: a role can say with `mayBeUnread` which failed reads of its further inputs are a result of its own. `load` lists them in `unread`. A missing right and the inputs that the role names always stop the work. QA uses it.
+
+- #955: a table import can keep rows whose amount is blank or withheld, exactly as published (`keepUnreported`). For a role that checks data.
+
+- #974: add `projectDocumentSchema`, `quotedDraftSchema`, `quotedProposalSchema`, `calendarDay` and `quotedProposal` in `EvidencePacketService`, for roles that answer with quotes alone. Infrastructure and Decision had their own copies.
+
+- #974: a section whose text holds half a character is refused with `invalid_source_text`, and a citation of it with `invalid_citation`. Turned into UTF-8, it would become a replacement character, and a quote of that character would seem to stand in the source. The check came from Decision, and now protects every server that quotes documents.
+
+- #944: the check that keeps secrets out of sources and results also finds a key that is written with JSON escapes (`\u0061`) or percent signs (`%61`). It came from Research, and now protects every server that uses `openLocalBinding` or an import.
+
+- #944: `employeeEvidenceTools` takes the fields that name a section, so a server whose documents are no numbered evidence offers the same two tools. Research uses it.
+
 - #1183: add `withDecimals`, which writes the calculated values of a result as exact decimals for an employee who reads them.
 
 - #1183: a refusal says what there is. `evidence_unavailable` lists the documents and sections of the task, and `invalid_proposal` names the answer and the questions that the task has. Add `unknownQuestion` for a server with its own form of an answer. The codes are unchanged.
@@ -90,7 +106,6 @@ All notable changes to this package.
 
 - **Breaking 0.4 API (#692):** remove the complete unused custom employee runtime and its 66 exported values/types after native role adoption; publish the exact retirement/replacement list in MIGRATION.md. Remove displaced tests/worker and manifest script. Clean only this SDK output before compiling and inspect real packed artifacts; preserve supported MCP, model, domain, error, event, private-file and review APIs. No registry publication is performed.
 
-
 - #690: Retire the final Investment generic-wrapper test registry and bind it to required native-role ownership. Preserve shared stateless protocol, credentials, transport, events and result controls; role-specific named-tool/external-peer/review qualification belongs to Investment. No public SDK runtime API is removed here; #692 owns that disposition.
 
 - #689: Move Infrastructure from obsolete callable-wrapper parity to its employee-owned named-tool/external-peer qualification. Add a regression binding the remaining SDK wrapper registry to actual CI owners; preserve shared protocol/authentication controls.
@@ -103,7 +118,6 @@ All notable changes to this package.
 - #681: remove the last Reservoir-only TypeScript private-client access/no-replay matrices after migration to the installed Python client. Its credential, failed-result and no-replay regressions remain in the independently installed client tests. Shared compatibility runtime/API deletion remains #692.
 
 - #542: propagate optional prepare cancellation to source reads and reject a cancelled request before the review packet transaction. Existing callers retain the same signature behavior.
-
 
 - #722: delete the unsupported anonymous JSON-RPC job poller; retain an explicit failed default and trusted injected polling compatibility until #692.
 
@@ -118,7 +132,6 @@ All notable changes to this package.
 - #674: own TypeScript build configuration and allowlisted built/types/license runtime archive. Actual clean Geowiz source/installed consumers use versioned packed dependencies without SDK source symlinks or root configuration. Preserve public runtime APIs until their owning migration/deletion work.
 
 - #574: SDK 0.2.0 adds portable contract-backed event emitters, private JSONL settings/export, trusted native MCP correlation and truthful start/completion/failure events. Validate successful tool output before completion; keep stdio operational messages on stderr and remove raw thrown-error prose.
-
 
 ### Changed
 

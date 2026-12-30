@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "bind": {
+    "host": "127.0.0.1",
+    "port": 8103
+  },
+  "allowedHosts": [
+    "127.0.0.1:8103",
+    "localhost:8103"
+  ],
+  "allowedOrigins": [],
+  "stateDirectory": "/absolute/private/reporter",
+  "auditFile": "/absolute/private/reporter-audit.jsonl",
+  "contextPolicyFile": "/absolute/private/context-policy.json",
+  "tasksFile": "/absolute/private/tasks.json",
+  "signIn": {
+    "mode": "local",
+    "people": {
+      "reporter.jane": "file:/absolute/private/jane-token"
+    }
+  }
+}

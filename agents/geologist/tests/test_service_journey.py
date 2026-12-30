@@ -42,7 +42,7 @@ def scripted_model(requests):
         body = json.loads(request.content)
         requests.append(body)
         latest = body["contents"][-1]["parts"][-1]
-        if latest.get("text") == QUESTION:
+        if latest.get("text", "").startswith(QUESTION):  # A note of the service follows.
             tool = ("analyze_geowiz_formation", {"file_path": LAS})
             return httpx.Response(200, json=fixture_reply("gemini", tool=tool))
         return httpx.Response(200, json=fixture_reply("gemini", text=ANSWER))

@@ -7,12 +7,16 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { loadResearchBinding } from "../src/configuration.js";
+import { ResearchServer } from "../src/server.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
 import { runNativeChild } from "./fixtures/native-child.js";
-import { ref } from "./fixtures/research.js";
+import { PUBLISHED, ref, written } from "./fixtures/research.js";
+
+const python = process.env.RESEARCH_TEST_PYTHON ?? path.resolve("../../agents/research-analyst/.venv/bin/python");
+const codeRevision = process.env.RESEARCH_TEST_CODE_REVISION ?? "a".repeat(40);
 
 test("native Research employees return graded work and resume exact human-approved private packet storage across restart and revocation", async () => {
-	const f = await localBindingFixture({ liveClock: true });
+	const f = await localBindingFixture({ liveClock: true, publication: true });
 	const transport = process.env.RESEARCH_TEST_TRANSPORT ?? "baseline";
 	assert.ok(["baseline", "http"].includes(transport), "Unknown qualification transport");
 	let httpPeer:
@@ -26,14 +30,50 @@ test("native Research employees return graded work and resume exact human-approv
 	Object.assign(f.config.review, { qualificationConfigFile: qualificationFile });
 	await f.write();
 	const binding = await loadResearchBinding(f.file);
-	const python = process.env.RESEARCH_TEST_PYTHON ?? path.resolve("../../agents/research-analyst/.venv/bin/python");
-	const codeRevision = process.env.RESEARCH_TEST_CODE_REVISION ?? "a".repeat(40);
 	const human = (args: string[]) =>
 		promisify(execFile)(process.execPath, [path.resolve("examples/review.mjs"), ...args], {
 			env: { PATH: process.env.PATH ?? "", RESEARCH_CONFIG_FILE: f.file },
 			timeout: 30000,
 		});
+	const previousPort = process.env.PORT;
+	process.env.PORT = "0";
+	const tools = [
+		"read_research_inputs",
+		"read_research_source",
+		"get_context_source_metadata",
+		"read_research_evidence",
+		"check_research_coverage",
+		"draft_research_packet",
+		"prepare_review",
+		"get_review_status",
+		"record_research_packet",
+	];
+	const server = new ResearchServer({
+		...binding,
+		http: {
+			access: {
+				mode: "local",
+				principal: binding.localPrincipal,
+				accessToken: token,
+				bindHost: "127.0.0.1",
+				allowedHosts: ["127.0.0.1"],
+				allowedOrigins: [],
+				policy: {
+					id: "access.research",
+					version: "r1",
+					connectionScopes: ["research:read"],
+					resourceScopes: {},
+					toolScopes: Object.fromEntries(tools.map((name) => [name, ["research:read"]])),
+				},
+				audit: async () => {},
+			},
+		},
+	});
+	if (previousPort === undefined) delete process.env.PORT;
+	else process.env.PORT = previousPort;
 	try {
+		if (transport === "baseline") await server.initialize();
+
 		if (transport === "http") {
 			const module = process.env.QUALIFICATION_HTTP_PEER_MODULE;
 			assert.ok(module && path.isAbsolute(module), "Supply the exported qualification HTTP fixture");
@@ -54,20 +94,16 @@ test("native Research employees return graded work and resume exact human-approv
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.draft(ref, f.proposal, `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {
 				provider,
-				transport: transport === "http" ? "http" : "stdio",
-				stdioServer: path.resolve("dist/index.js"),
-				stdioBinding: f.file,
-				nodeExecutable: process.execPath,
 				tokenFile,
 				task: f.current.task,
 				draft,
 				plan: f.plan,
-				corpus: f.corpus,
+				corpus: { ...f.corpus, documents: [...f.corpus.documents, PUBLISHED] },
 				policy: f.calculationPolicy,
 				subjectId: binding.localPrincipal.subjectId,
 				contextDirectory: path.join(f.root, `${provider}-context`),
@@ -87,7 +123,7 @@ test("native Research employees return graded work and resume exact human-approv
 							path.resolve("../../agents/research-analyst/tests/fixtures/context-step.py"),
 						input,
 						destination,
-						httpPeer?.endpoint ?? "https://stdio-fixture.invalid/mcp",
+						httpPeer?.endpoint ?? `http://127.0.0.1:${server.httpPort()}/mcp`,
 					],
 					{ timeout: 60000 },
 				).then((result) => {
@@ -99,7 +135,7 @@ test("native Research employees return graded work and resume exact human-approv
 			assert.ok(!result.stdout.includes(token) && !result.stderr.includes(token));
 			const actual = JSON.parse(await fs.readFile(output, "utf8"));
 			assert.deepEqual(actual.work, draft.work);
-			assert.equal(actual.context.selectedEvidence.length, 3);
+			assert.equal(actual.context.selectedEvidence.length, 4);
 			assert.equal(actual.pending.state, "awaiting-review");
 			assert.equal(actual.grade.status, "passed");
 			assert.equal(actual.grade.candidate.model.provider, provider);
@@ -129,7 +165,7 @@ test("native Research employees return graded work and resume exact human-approv
 			);
 			const restored = JSON.parse(await fs.readFile(restoredFile, "utf8"));
 			assert.equal(restored.status, "ready");
-			assert.equal(restored.context.selectedEvidence.length, 3);
+			assert.equal(restored.context.selectedEvidence.length, 4);
 			assert.deepEqual(restored.pendingReviewRefs, [{ id: actual.pending.reviewId, revision: "r1" }]);
 			{
 				const directory = process.env.RESEARCH_TEST_TRACE_DIRECTORY ?? path.resolve("artifacts/native-traces");
@@ -144,7 +180,7 @@ test("native Research employees return graded work and resume exact human-approv
 									role: "user",
 									parts: [
 										{
-											text: "Read exact evidence, draft the cited Research packet and prepare human review",
+											text: "Read exact documents, draft the cited Research packet and prepare human review",
 										},
 									],
 								},
@@ -229,19 +265,20 @@ test("native Research employees return graded work and resume exact human-approv
 			assert.equal(resumed.outcome.stored, true);
 			assert.deepEqual(resumed.pendingReviewRefs, []);
 			assert.equal(binding.reviewWorkflow!.findingCount(), ++storedCount);
-			f.config.sourceGrant.revoked = true;
+			f.config.connectorConfiguration.grant.revoked = true;
 			await f.write();
 			await fs.writeFile(input, JSON.stringify({ ...settings, mode: "revoked" }), { mode: 0o600 });
 			const revokedFile = path.join(f.root, `${provider}-revoked.json`);
 			await execute(revokedFile);
 			assert.equal(JSON.parse(await fs.readFile(revokedFile, "utf8")).status, "blocked");
-			f.config.sourceGrant.revoked = false;
+			f.config.connectorConfiguration.grant.revoked = false;
 			await f.write();
 			await httpPeer?.restart();
 		}
 		await httpPeer?.finish();
 	} finally {
 		await httpPeer?.close();
+		await server.stop();
 		binding.close();
 		await f.close();
 	}

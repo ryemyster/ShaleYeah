@@ -181,6 +181,18 @@ GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
   node examples/review.mjs outcomes /absolute/private/reviews.json
 ```
 
+To give a saved result to one other employee, for example to the Reporter, share it. The file
+holds the approved work, its task and your decision, and neither the sources nor the rest of the
+packet. It names the one employee who may use it. Its hash finds a change, but it is no signature.
+
+```bash
+GEOWIZ_CONFIG_FILE=/absolute/private/geowiz.json \
+  node examples/review.mjs share REVIEW_ID EMPLOYEE_ID /absolute/private/geology.json
+```
+
+Every server's `examples/review.mjs` has this command. See
+[how the Reporter uses the file](../../reporter/docs/INPUTS.md#get-reviewed-work).
+
 Expired content is inaccessible. Run the operator cleanup periodically:
 
 ```bash

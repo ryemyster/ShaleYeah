@@ -1,11 +1,11 @@
-# Developing Reporter tools
+# Develop Reporter MCP
 
-Follow the sequential issue-to-develop workflow. Write failing source fidelity,
-authority and restart cases before changing behavior. Keep useful literal report
-assembly and remove unsupported defaults. Domain investment algorithms belong to
-their owning specialist; Reporter presents source conclusions.
+Follow the open issue and the repository's [delivery contract](../../../docs/sdlc.md). Use the package commands in the [README](../README.md). Write a failing test for sources, authority or a value first, and keep the frozen labels.
 
-Use package-local TypeScript build/lint/test commands. Shared review, private-file
-or qualification changes also require the Geowiz reference controls. Actor identity,
-source rights, audit and redaction belong to the executing code, with prompt
-instructions serving only as guidance. Model notes remain unreviewed.
+- The server writes values, and the caller writes words. Never let a value, a unit or an open point come from an argument.
+- Leave nothing out. If a source cannot be read, refuse the whole report instead of making a shorter one.
+- Draw no conclusion: no ranking, no average of two sources and no confidence of the Reporter's own. Domain rules belong to the specialist's server.
+- What several roles need belongs in the SDK: reading a task's sources and the format of shared work already are there.
+- Keep credentials and real operator data out of the tests.
+
+Passing tests are no professional acceptance.

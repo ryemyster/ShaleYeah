@@ -1,47 +1,62 @@
-import { createHash } from "node:crypto";
 import type { SourcePrincipal } from "@shaleyeah/connectors";
-import {
-	type ArtifactRef,
-	type PluggableSourceArtifact,
-	validateContract,
-	validateSourceContract,
-} from "@shaleyeah/contracts";
-import { reviewJson } from "@shaleyeah/sdk";
+import { draftedWork, exactRefSchema, sameRef, type TaskSourceOptions, TaskSourceService } from "@shaleyeah/sdk";
 import { z } from "zod";
 import {
 	buildResearchPacket,
 	citeResearch,
+	findSection,
+	firstWords,
 	inspectResearchSources,
+	joinCorpora,
+	otherDocuments,
 	parseResearchInputs,
-	researchRefSchema,
+	questionCoverage,
+	type ResearchCorpus,
+	researchDraftSchema,
+	type SourceGap,
 } from "./research-packet.js";
 
-const selectionSchema = z.object({ documentRef: researchRefSchema, sectionId: researchRefSchema.shape.id }).strict();
-const configSchema = z
-	.object({
-		task: z.unknown(),
-		authorityRevision: z.string().regex(/^[a-f0-9]{64}$/),
-		planSourceRef: researchRefSchema,
-		corpusSourceRef: researchRefSchema,
-		policySourceRef: researchRefSchema,
-	})
-	.strict();
-export interface ResearchSource {
-	bytes: Uint8Array;
-	artifact: PluggableSourceArtifact;
-}
-export interface ResearchServiceOptions {
-	current: () => Promise<unknown>;
-	fetchSource: (
-		reference: { id: string; revision: string },
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) => Promise<ResearchSource>;
-	contentGuard: (text: string) => Promise<boolean>;
-	maxSourceAgeSeconds: number;
-	clock?: () => Date;
-}
+/** The settings that name the plan, the documents and the policy. */
+export const references = ["planSourceRef", "corpusSourceRef", "policySourceRef"] as const;
+/** The plan, the documents and the policy, and up to 13 further files of documents, such as published ones. */
+const MAX_SOURCES = 16;
+/** Stands beside the coverage: what a reader could take it for, and what it does not show. */
+const COVERAGE_MEANING = {
+	sourcesAgree: "unknown",
+	agreementMeaning:
+		"Only disagreements that the operator declared are listed. Nobody has compared what the documents say.",
+	duplicateMeaning:
+		"The sections of a duplicate group have the same words. The same report twice is no second confirmation.",
+	ageMeaning: "ageInDays counts from publication to the date of the plan. Null means that the date is unknown.",
+	wordsMeaning:
+		"firstWords is only the start of a document. read_research_evidence has its words: read them before you say what it reports.",
+} as const;
+/** "partial" alone was read as "a document is missing". */
+const STATUS_MEANING = {
+	blocked: "A document that a question needs is missing, too old or wrongly dated. A packet cannot be submitted.",
+	partial: "Every document that a question needs is here. coverageGaps names something smaller that is open.",
+	"ready-for-review":
+		"Every document that a question needs is here, with its dates. This says nothing about whether they are right.",
+} as const;
+/** What is open, in words. A code alone was read as "this document is missing", although it was there. */
+const GAP_MEANING: Record<SourceGap, string> = {
+	required_source_unavailable: "This document was not supplied, and a question needs it.",
+	optional_source_unavailable: "This document was not supplied. No question needs it.",
+	publication_date_unknown: "The document is here. Only its date of publication is not stated.",
+	data_date_unknown: "The document is here. Only the date of its data is not stated.",
+	source_stale: "The document is here. It was published longer ago than the policy allows.",
+	future_publication: "The document is here. It is dated after the plan.",
+	future_data_date: "The document is here. Its data is dated after the plan.",
+	invalid_source_date: "The document is here. It was retrieved after the date of the plan, or before it was published.",
+};
+/** Stands beside every list of documents. */
+const DOCUMENTS_MEANING =
+	"Each listed document may be read and quoted, also for a question that is not in the plan. firstWords is only the start of a section: read_research_evidence has the rest.";
+/** How a call names a section of a document. */
+export const sectionFields = { documentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
+const sectionSchema = z.object(sectionFields).strict();
+type Packet = Awaited<ReturnType<ResearchPacketService["load"]>>;
+
 export class ResearchServiceError extends Error {
 	constructor(public readonly code: string) {
 		super(`Research source work blocked: ${code}`);
@@ -50,251 +65,145 @@ export class ResearchServiceError extends Error {
 function deny(code: string): never {
 	throw new ResearchServiceError(code);
 }
-const sameRef = (a: { id: string; revision: string }, b: { id: string; revision: string }) =>
-	a.id === b.id && a.revision === b.revision;
-const same = (a: unknown, b: unknown) => reviewJson(a) === reviewJson(b);
-function json(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return deny("invalid_content");
-	}
-}
-function pageBounds(offset: number, maxChars: number) {
-	if (
-		!Number.isSafeInteger(offset) ||
-		offset < 0 ||
-		!Number.isSafeInteger(maxChars) ||
-		maxChars < 1 ||
-		maxChars > 32000
-	)
-		deny("invalid_pagination");
-}
-function page(text: string, offset: number, maxChars: number) {
-	pageBounds(offset, maxChars);
-	const points = Array.from(text);
-	return {
-		text: points.slice(offset, offset + maxChars).join(""),
-		offset,
-		offsetUnit: "unicode-code-points" as const,
-		nextOffset: offset + maxChars < points.length ? offset + maxChars : null,
-	};
-}
 
 /** Current source bytes and read/export rights precede every useful Research result. */
-export class ResearchPacketService {
-	constructor(private readonly options: ResearchServiceOptions) {
-		if (
-			!Number.isSafeInteger(options.maxSourceAgeSeconds) ||
-			options.maxSourceAgeSeconds < 1 ||
-			options.maxSourceAgeSeconds > 31536000 ||
-			[options.current, options.fetchSource, options.contentGuard].some((fn) => typeof fn !== "function")
-		)
-			deny("configuration");
-	}
-	private fresh(asOf: string, retrievedAt: string) {
-		const timestamp = (this.options.clock?.() ?? new Date()).getTime();
-		if (Date.parse(retrievedAt) > timestamp) deny("future_source_date");
-		const age = timestamp - Date.parse(asOf);
-		if (!Number.isFinite(age) || age < 0 || age > this.options.maxSourceAgeSeconds * 1000) deny("stale_source");
-	}
-	private async configuration() {
-		const config = configSchema.parse(structuredClone(await this.options.current()));
-		const task = validateContract(config.task);
-		if (task.kind !== "task-assignment" || ["completed", "cancelled", "failed"].includes(task.status))
-			deny("task_unavailable");
-		const refs = [config.planSourceRef, config.corpusSourceRef, config.policySourceRef];
-		if (
-			task.inputs.length !== 3 ||
-			new Set(task.inputs.map((r) => r.id)).size !== 3 ||
-			new Set(refs.map((r) => r.id)).size !== 3 ||
-			refs.some((r) => !task.inputs.some((i) => sameRef(i, r)))
-		)
-			deny("source_binding_mismatch");
-		return { ...config, task };
-	}
-	private async assertCurrent(
-		config: Awaited<ReturnType<ResearchPacketService["configuration"]>>,
-		signal?: AbortSignal,
-	) {
-		if (!same(config, await this.configuration())) deny("revision_mismatch");
-		if (signal?.aborted) deny("cancelled");
-	}
-	private async fetchBound(
-		reference: ArtifactRef,
-		config: Awaited<ReturnType<ResearchPacketService["configuration"]>>,
-		who: SourcePrincipal,
-		operation: "read" | "export",
-		signal?: AbortSignal,
-	) {
-		if (signal?.aborted) deny("cancelled");
-		if (
-			who.customerId !== config.task.scope.customerId ||
-			who.employeeId !== config.task.scope.employeeId ||
-			!who.scopes.includes("research:read") ||
-			!who.scopes.includes("source:read")
-		)
-			deny("access_denied");
-		const fetched = await this.options.fetchSource(
-			{ id: reference.id, revision: reference.revision },
-			who,
-			operation,
-			signal,
-		);
-		const source = validateSourceContract(structuredClone(fetched.artifact), {
-			expectedScope: config.task.scope,
-			expectedTaskRevision: config.task.revision,
+export class ResearchPacketService extends TaskSourceService<(typeof references)[number]> {
+	private readonly now: () => number;
+	constructor(options: TaskSourceOptions) {
+		super(options, {
+			references,
+			maxSources: MAX_SOURCES,
+			formats: ["json"],
+			scopes: ["research:read", "source:read"],
+			refuse: (code) => new ResearchServiceError(code),
 		});
-		if (
-			source.kind !== "source-artifact" ||
-			source.format !== "json" ||
-			!same(source.artifact, reference) ||
-			!(fetched.bytes instanceof Uint8Array)
-		)
-			deny("source_binding_mismatch");
-		const bytes = Uint8Array.from(fetched.bytes);
-		if (
-			bytes.byteLength > 8_000_000 ||
-			bytes.byteLength !== source.byteLength ||
-			createHash("sha256").update(bytes).digest("hex") !== source.evidence.hash.value
-		)
-			deny("source_binding_mismatch");
-		let text: string;
-		try {
-			text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-		} catch {
-			return deny("invalid_content");
-		}
-		if (
-			(await this.options.contentGuard(text)) !== true ||
-			(await this.options.contentGuard(reviewJson(json(text)))) !== true ||
-			(await this.options.contentGuard(reviewJson(source))) !== true
-		)
-			deny("unsafe_content");
-		this.fresh(source.evidence.asOf, source.retrievedAt);
-		if (signal?.aborted) deny("cancelled");
-		return { source, bytes, text };
+		this.now = () => (options.clock?.() ?? new Date()).getTime();
 	}
-	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
-		if (signal?.aborted) deny("cancelled");
-		const ref = researchRefSchema.parse(reference),
-			config = await this.configuration();
-		if (!sameRef(ref, config.task)) deny("revision_mismatch");
-		const snapshots: Awaited<ReturnType<ResearchPacketService["fetchBound"]>>[] = [];
-		let size = 0;
-		for (const input of config.task.inputs) {
-			const snapshot = await this.fetchBound(input, config, who, operation, signal);
-			if ((size += snapshot.bytes.byteLength) > 8_000_000) deny("source_limit");
-			snapshots.push(snapshot);
-		}
-		const text = (ref: { id: string; revision: string }) =>
-			snapshots.find((s) => sameRef(s.source.artifact, ref))!.text;
-		const inputs = parseResearchInputs(
-			json(text(config.planSourceRef)),
-			json(text(config.corpusSourceRef)),
-			json(text(config.policySourceRef)),
-		);
-		if (Date.parse(inputs.plan.asOf) > (this.options.clock?.() ?? new Date()).getTime()) deny("future_research_date");
-		await this.assertCurrent(config, signal);
-		return { config, snapshots, ...inputs };
+	private async load(reference: unknown, who: SourcePrincipal, use: "read" | "export", signal?: AbortSignal) {
+		const packet = await this.sources.load(reference, who, use, signal);
+		if (packet.snapshots.some(({ source }) => Date.parse(source.retrievedAt) > this.now())) deny("future_source_date");
+		const named = (name: (typeof references)[number]) => this.sources.json(this.sources.named(packet, name));
+		const { planSourceRef, policySourceRef } = packet.config;
+		const files = packet.snapshots
+			.filter(({ source: { artifact } }) => ![planSourceRef, policySourceRef].some((ref) => sameRef(artifact, ref)))
+			.map((snapshot) => ({ source: snapshot.source, content: this.sources.json(snapshot) }));
+		const corpus = joinCorpora(files.map(({ content }) => content));
+		const inputs = parseResearchInputs(named("planSourceRef"), corpus, named("policySourceRef"));
+		if (Date.parse(inputs.plan.asOf) > this.now()) deny("future_research_date");
+		// The content was checked above, so every file has documents.
+		const holders = files.map(({ source, content }) => ({ source, documents: (content as ResearchCorpus).documents }));
+		return { ...packet, ...inputs, holders };
 	}
-	private publicPacket(packet: Awaited<ReturnType<ResearchPacketService["load"]>>) {
-		return {
-			taskRef: { id: packet.config.task.id, revision: packet.config.task.revision },
-			sourceArtifact: packet.snapshots.find((s) => sameRef(s.source.artifact, packet.config.corpusSourceRef))!.source,
-			sourceArtifacts: packet.snapshots.map((s) => s.source),
-		};
-	}
-	private async deliver<T>(packet: Awaited<ReturnType<ResearchPacketService["load"]>>, value: T, signal?: AbortSignal) {
-		if ((await this.options.contentGuard(reviewJson(value))) !== true) deny("unsafe_content");
-		await this.assertCurrent(packet.config, signal);
-		for (const snapshot of packet.snapshots) this.fresh(snapshot.source.evidence.asOf, snapshot.source.retrievedAt);
-		return value;
-	}
-	private evidence(packet: Awaited<ReturnType<ResearchPacketService["load"]>>, input: unknown) {
-		const ref = selectionSchema.parse(input);
-		const documents = packet.corpus.documents.filter((d) => sameRef(d, ref.documentRef));
-		const section = documents.length === 1 ? documents[0].sections.find((s) => s.id === ref.sectionId) : undefined;
-		if (!section) deny("evidence_unavailable");
-		return { document: documents[0], section };
-	}
+	/** The questions, and which documents there are and how each section begins. */
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		return this.deliver(
-			packet,
-			{
-				...this.publicPacket(packet),
-				plan: packet.plan,
-				policy: packet.policy,
-				research: inspectResearchSources(packet.plan, packet.corpus, packet.policy),
-				reviewStatus: "unreviewed",
-			},
-			signal,
-		);
+		const documents = packet.corpus.documents.map(({ version: _version, id, revision, sections, ...facts }) => ({
+			documentRef: { id, revision },
+			...facts,
+			sections: sections.map(({ id: sectionId, text }) => ({
+				sectionId,
+				byteLength: Buffer.byteLength(text),
+				firstWords: firstWords(text),
+			})),
+		}));
+		const { plan, policy } = packet;
+		const result = {
+			...this.sources.provenance(packet),
+			plan,
+			policy,
+			documents,
+			documentsMeaning: DOCUMENTS_MEANING,
+		};
+		return this.sources.deliver(packet, result, signal);
 	}
-	async calculate(reference: unknown, view: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = z.enum(["market", "competition"]).parse(view);
+	/** What the documents cover: for each question what is there and how old it is, and what is missing or repeated. */
+	async coverage(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		if (packet.plan.queryType !== selected) deny("query_type_mismatch");
-		return this.deliver(
-			packet,
-			{
-				...this.publicPacket(packet),
-				queryType: selected,
-				plan: packet.plan,
-				research: inspectResearchSources(packet.plan, packet.corpus, packet.policy),
-			},
-			signal,
-		);
+		const { plan, corpus, policy } = packet;
+		const { coverageGaps, duplicateGroups, status } = inspectResearchSources(plan, corpus, policy);
+		const research = {
+			status,
+			statusMeaning: STATUS_MEANING[status],
+			questions: questionCoverage(packet),
+			otherDocuments: otherDocuments(packet),
+			coverageGaps: coverageGaps.map((gap) => ({
+				...gap,
+				supplied: corpus.documents.some(({ id }) => id === gap.documentId),
+				meaning: GAP_MEANING[gap.code],
+			})),
+			duplicateGroups,
+			disagreements: plan.knownDisagreements,
+			...COVERAGE_MEANING,
+		};
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), research }, signal);
+	}
+	/** The file that a document came in. */
+	private holder({ holders }: Packet, document: ResearchCorpus["documents"][number]) {
+		const file = holders.find(({ documents }) => documents.some((item) => sameRef(item, document)));
+		return file?.source ?? deny("source_binding_mismatch");
 	}
 	async readEvidence(
 		reference: unknown,
 		selection: unknown,
 		who: SourcePrincipal,
 		offset = 0,
-		maxChars = 16000,
+		maxChars = 16_000,
 		signal?: AbortSignal,
 	) {
+		this.sources.checkPage(offset, maxChars);
+		const selected = sectionSchema.parse(selection);
 		const packet = await this.load(reference, who, "read", signal);
-		const { document, section } = this.evidence(packet, selection);
-		return this.deliver(
-			packet,
-			{
-				...this.publicPacket(packet),
-				documentRef: { id: document.id, revision: document.revision },
-				sectionId: section.id,
-				...page(section.text, offset, maxChars),
-			},
-			signal,
-		);
+		const { document, section } = findSection(packet.corpus, selected);
+		const { version: _version, id: _id, revision: _revision, sections: _sections, ...facts } = document;
+		const { task } = packet.config;
+		const result = {
+			taskRef: { id: task.id, revision: task.revision },
+			// One section comes from one file. The others would only fill the context of the employee.
+			sourceArtifact: this.holder(packet, document),
+			...selected,
+			...facts,
+			...this.sources.page(section.text, offset, maxChars),
+		};
+		return this.sources.deliver(packet, result, signal);
 	}
 	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		return this.deliver(
-			packet,
-			{ ...this.publicPacket(packet), citation: citeResearch(packet.corpus, selection) },
-			signal,
-		);
+		const citation = citeResearch(packet.corpus, selection);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), citation }, signal);
 	}
+	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const workRevision = researchRefSchema.shape.revision.parse(revision);
+		return this.drafted(await this.load(reference, who, "export", signal), proposal, revision, signal);
+	}
+	/** Draft from what the employee wrote. */
+	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
+		const { summary, findings, interpretation } = researchDraftSchema.parse(written);
 		const packet = await this.load(reference, who, "export", signal);
+		/** Whom a quote is about, if it names exactly one of the plan's subjects. */
+		const subjectOf = (quote: string) => {
+			const named = packet.plan.subjects.filter((subject) => quote.includes(subject));
+			return named.length === 1 ? named[0] : null;
+		};
+		const proposal = {
+			version: "0.1.0",
+			summary,
+			findings: findings.map(({ questionId, ...quotation }, index) => {
+				const citation = citeResearch(packet.corpus, quotation, `finding ${index + 1}`);
+				const { quote } = citation;
+				return { id: `finding.${index + 1}`, questionId, subject: subjectOf(quote), statement: quote, citation };
+			}),
+			interpretation: interpretation && { status: "unverified", ...interpretation },
+		};
+		return this.drafted(packet, proposal, revision, signal);
+	}
+	private drafted(packet: Packet, proposal: unknown, revision: unknown, signal?: AbortSignal) {
 		const research = buildResearchPacket(packet.plan, packet.corpus, packet.policy, proposal);
-		const evidenceIds = packet.snapshots.map((s) => s.source.evidence.id);
-		const identity = createHash("sha256").update(reviewJson(packet.config.task.scope)).digest("hex");
-		const work = validateContract({
-			contractVersion: "0.1.0",
-			kind: "work-product",
-			scope: packet.config.task.scope,
-			taskRevision: packet.config.task.revision,
-			artifact: {
-				id: `work.research.${identity}`,
-				revision: workRevision,
-				uri: `urn:shaleyeah:research:${identity}:${encodeURIComponent(workRevision)}`,
-			},
-			status: research.status !== "blocked" ? "ready_for_review" : "blocked",
-			inputs: packet.config.task.inputs,
-			evidence: packet.snapshots.map((s) => s.source.evidence),
+		const evidenceIds = packet.snapshots.map(({ source }) => source.evidence.id);
+		const work = draftedWork({
+			subject: "research",
+			task: packet.config.task,
+			revision: exactRefSchema.shape.revision.parse(revision),
+			evidence: packet.snapshots.map(({ source }) => source.evidence),
 			findings: research.findings.map((finding) => ({
 				id: finding.id,
 				basis: "measured",
@@ -314,42 +223,7 @@ export class ResearchPacketService {
 					message: `Research source coverage requires correction: ${gap.code}`,
 					references: [],
 				})),
-			review: { status: "unreviewed", decisionRefs: [] },
 		});
-		if (work.kind !== "work-product") deny("invalid_work");
-		return this.deliver(packet, { ...this.publicPacket(packet), work, research }, signal);
-	}
-	private async source(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		const ref = researchRefSchema.parse(reference),
-			config = await this.configuration();
-		const input = config.task.inputs.find((r) => sameRef(r, ref));
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.fetchBound(input, config, who, operation, signal);
-		await this.assertCurrent(config, signal);
-		this.fresh(snapshot.source.evidence.asOf, snapshot.source.retrievedAt);
-		return snapshot;
-	}
-	async readSource(reference: unknown, who: SourcePrincipal, offset = 0, maxChars = 16000, signal?: AbortSignal) {
-		pageBounds(offset, maxChars);
-		const snapshot = await this.source(reference, "read", who, signal);
-		return { sourceArtifact: snapshot.source, ...page(snapshot.text, offset, maxChars) };
-	}
-	async sourceMetadata(reference: unknown, operation: "read" | "export", who: SourcePrincipal, signal?: AbortSignal) {
-		z.enum(["read", "export"]).parse(operation);
-		return { sourceArtifact: (await this.source(reference, operation, who, signal)).source, operation };
-	}
-	async reviewSource(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		const config = await this.configuration(),
-			input = config.task.inputs.find((r) => r.id === id);
-		if (!input) deny("source_binding_mismatch");
-		const snapshot = await this.source({ id: input.id, revision: input.revision }, "export", who, signal);
-		return {
-			artifact: {
-				artifact: snapshot.source.artifact,
-				evidence: snapshot.source.evidence,
-				retrievedAt: snapshot.source.retrievedAt,
-			},
-			bytes: snapshot.bytes,
-		};
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), work, research }, signal);
 	}
 }

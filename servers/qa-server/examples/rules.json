@@ -1,0 +1,94 @@
+{
+	"schemaVersion": "0.1.0",
+	"id": "rules.wells",
+	"revision": "r1",
+	"rules": [
+		{
+			"id": "rule.wells-once",
+			"revision": "r1",
+			"type": "duplication",
+			"sourceId": "evidence.wells",
+			"severity": "major",
+			"repairOwner": "data-owner",
+			"applicable": true,
+			"keys": [
+				"wellId"
+			]
+		},
+		{
+			"id": "rule.depth-given",
+			"revision": "r1",
+			"type": "completeness",
+			"sourceId": "evidence.wells",
+			"severity": "critical",
+			"repairOwner": "data-owner",
+			"applicable": true,
+			"field": "measuredDepth"
+		},
+		{
+			"id": "rule.depth-in-feet",
+			"revision": "r1",
+			"type": "units",
+			"sourceId": "evidence.wells",
+			"severity": "critical",
+			"repairOwner": "data-owner",
+			"applicable": true,
+			"field": "measuredDepth",
+			"expectedUnit": "ft"
+		},
+		{
+			"id": "rule.depth-as-published",
+			"revision": "r1",
+			"type": "correctness",
+			"sourceId": "evidence.wells",
+			"severity": "major",
+			"repairOwner": "data-owner",
+			"applicable": true,
+			"field": "measuredDepth",
+			"referenceSourceId": "evidence.public-wells",
+			"tolerance": 25
+		}
+	],
+	"sources": [
+		{
+			"sourceId": "evidence.wells",
+			"columns": {
+				"assetId": {
+					"constant": "your-asset"
+				},
+				"wellId": {
+					"column": "API"
+				},
+				"period": {
+					"constant": "current"
+				}
+			},
+			"fields": {
+				"measuredDepth": {
+					"column": "TD_FT",
+					"basis": "measured"
+				}
+			}
+		},
+		{
+			"sourceId": "evidence.public-wells",
+			"columns": {
+				"assetId": {
+					"constant": "your-asset"
+				},
+				"wellId": {
+					"column": "API_WELL_NUMBER"
+				},
+				"period": {
+					"constant": "current"
+				}
+			},
+			"fields": {
+				"measuredDepth": {
+					"column": "BH_TOTAL_MD",
+					"basis": "measured"
+				}
+			}
+		}
+	]
+}

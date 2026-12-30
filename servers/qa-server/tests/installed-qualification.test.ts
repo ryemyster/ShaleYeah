@@ -1,138 +1,88 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { createQualificationGuard } from "@shaleyeah/sdk";
-import { QADispositionWorkflow } from "../src/review-workflow.js";
-import { fixture } from "./fixtures/disposition-fixture.js";
+import { loadQABinding } from "../src/configuration.js";
+import { improvementStep, scorecardPolicy } from "./fixtures/improvement.js";
+import { localBindingFixture } from "./fixtures/local-binding.js";
+import { checkedDraft, python, qualifyPacket, reviewCandidate } from "./fixtures/qualification.js";
 
-test("enrolled operator CLI and installed verifier qualify one exact disposition without converting FAIL to PASS", async () => {
-	const f = await fixture(true);
-	f.workflow.close();
-	const python = process.env.QA_TEST_PYTHON ?? path.resolve("../../agents/quality-assurance/.venv/bin/python");
-	const configFile = path.join(f.directory, "qa.json"),
-		settingsFile = path.join(f.directory, "qualification.json");
-	const directory = path.dirname(f.directory);
-	const config = {
-		version: "0.1.0",
-		sourceAuthority: "operator-attested-export",
-		qualification: "fixture",
-		correlation: { runId: "qa.native", traceId: "a".repeat(32) },
-		directory,
-		auditFile: path.join(directory, "events.jsonl"),
-		task: f.task,
-		profile: f.profile,
-		grant: f.grant,
-		sources: [
-			{
-				snapshot: {
-					...f.source.snapshot,
-					bytes: undefined,
-					bytesBase64: Buffer.from(f.source.snapshot.bytes).toString("base64"),
-				},
-				grant: f.source.grant,
-			},
-		],
-		localOperator: { uid: process.getuid!(), subjectId: f.requester.subjectId },
-		sensitiveFiles: [],
-		review: {
-			policy: f.policy,
-			dispositionPolicy: f.dispositionPolicy,
-			localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
-			qualificationConfigFile: settingsFile,
-		},
-	};
-	writeFileSync(configFile, JSON.stringify(config), { mode: 0o600 });
-	const workflow = new QADispositionWorkflow(f.directory, {
-		...f.options,
-		qualificationGuard: createQualificationGuard(settingsFile),
-	});
-	try {
-		const prepared = await workflow.prepare(f.candidate(), f.requester, null);
-		const packetFile = path.join(f.directory, "packet.json");
-		await promisify(execFile)(process.execPath, ["examples/review.mjs", "inspect", prepared.reviewId, packetFile], {
-			env: { ...process.env, QA_CONFIG_FILE: configFile },
+test("separate human CLI and installed QA verifier gate exact private QA packet storage", async () => {
+	const f = await localBindingFixture({ liveClock: true });
+	const settingsFile = path.join(f.root, "qualification.json");
+	Object.assign(f.config.review, { qualificationConfigFile: settingsFile });
+	await f.write();
+	let binding = await loadQABinding(f.file);
+	const human = (args: string[]) =>
+		promisify(execFile)(process.execPath, [path.resolve("examples/review.mjs"), ...args], {
+			env: { PATH: process.env.PATH ?? "", QA_CONFIG_FILE: f.file },
+			timeout: 30000,
 		});
-		const evidenceDirectory = path.join(f.directory, "evidence");
-		const code = process.env.QA_TEST_CODE_REVISION ?? "a".repeat(40);
-		try {
-			await promisify(execFile)(python, [
-				"-I",
-				process.env.QA_QUALIFICATION_SCRIPT ??
-					path.resolve("../../agents/quality-assurance/tests/eval/run_fixture_evals.py"),
-				"--packet",
-				packetFile,
-				"--evidence-directory",
-				evidenceDirectory,
-				"--output",
-				path.join(f.directory, "decision.json"),
-				"--code-revision",
-				code,
-			]);
-		} catch (error) {
-			if (!existsSync(path.join(f.directory, "decision.json"))) throw error;
-			const decision = JSON.parse(readFileSync(path.join(f.directory, "decision.json"), "utf8"));
-			const bundle = JSON.parse(readFileSync(path.join(evidenceDirectory, `${prepared.packetDigest}.json`), "utf8"));
-			throw new Error(
-				JSON.stringify({
-					failures: decision.failures,
-					cases: bundle.evidence.map((record: { report: { caseId: string; hardFailures: string[] } }) => ({
-						id: record.report.caseId,
-						failures: record.report.hardFailures,
-					})),
-				}),
-				{ cause: error },
-			);
-		}
-		const decision = JSON.parse(readFileSync(path.join(f.directory, "decision.json"), "utf8"));
+	try {
+		const draft = await checkedDraft(binding.service, f.proposal, binding.localPrincipal);
+		const candidate = reviewCandidate(draft, f.config.review.policy);
+		const prepared = await binding.reviewWorkflow!.prepare(candidate, binding.localPrincipal, null);
+		await assert.rejects(
+			binding.reviewWorkflow!.decide(
+				prepared.reviewId,
+				prepared.packetDigest,
+				"approve",
+				"An evaluation label alone is insufficient",
+				await binding.reviewer!(),
+			),
+			/verification_unavailable/,
+		);
+		assert.equal(
+			(await binding.reviewWorkflow!.status(prepared.reviewId, binding.localPrincipal)).state,
+			"awaiting-review",
+		);
+		const packetFile = path.join(f.root, "packet.json");
+		await human(["inspect", prepared.reviewId, packetFile]);
+		const { decision, evidenceDirectory } = await qualifyPacket(f.root, { packetFile, draft, settingsFile });
 		assert.equal(decision.status, "passed");
 		assert.equal(decision.professionalAcceptance, false);
-		writeFileSync(
-			settingsFile,
+		const reasonFile = path.join(f.root, "reason.json");
+		await fs.writeFile(
+			reasonFile,
 			JSON.stringify({
-				schemaVersion: "0.1.0",
-				pythonExecutable: python,
-				evidenceDirectory,
-				policyFile: path.join(evidenceDirectory, "policy.json"),
-				codeRevision: code,
-				caseId: "control_observed_pass",
+				reason: "Reviewed the bounded synthetic exception; the original FAIL remains",
 			}),
 			{ mode: 0o600 },
 		);
-		const reasonFile = path.join(f.directory, "reason.json");
-		writeFileSync(
-			reasonFile,
-			JSON.stringify({ reason: "Reviewed exact bounded exception; failed input remains failed" }),
-			{ mode: 0o600 },
+		const approved = await human(["decide", prepared.reviewId, prepared.packetDigest, "approve", reasonFile]);
+		assert.equal(JSON.parse(approved.stdout).state, "approved");
+		const status = await binding.reviewWorkflow!.status(prepared.reviewId, binding.localPrincipal);
+		const execution = { reviewId: status.reviewId, packetDigest: status.packetDigest, grantId: status.grantId };
+		const stored = await binding.reviewWorkflow!.execute(execution, binding.localPrincipal);
+		assert.equal(stored.stored, true);
+		assert.equal(binding.reviewWorkflow!.findingCount(), 1);
+		binding.close();
+		binding = await loadQABinding(f.file);
+		assert.deepEqual(await binding.reviewWorkflow!.execute(execution, binding.localPrincipal), stored);
+		assert.equal(binding.reviewWorkflow!.findingCount(), 1);
+		const approvedPacket = path.join(f.root, "approved.json"),
+			outcomes = path.join(f.root, "outcomes.json");
+		await human(["inspect", prepared.reviewId, approvedPacket]);
+		await human(["outcomes", outcomes]);
+		assert.deepEqual(
+			await improvementStep(python, f.root, {
+				scope: f.current.task.scope,
+				reviewer: "human-data-owner",
+				approved: approvedPacket,
+				outcomes,
+				scorecardPolicy: await scorecardPolicy(f.root),
+			}),
+			{ remembered: draft.work.artifact.id },
 		);
-		const approval = await promisify(execFile)(
-			process.execPath,
-			["examples/review.mjs", "decide", prepared.reviewId, prepared.packetDigest, "approve", reasonFile],
-			{ env: { ...process.env, QA_CONFIG_FILE: configFile } },
-		);
-		assert.equal(JSON.parse(approval.stdout).state, "approved");
-		const status = await workflow.status(prepared.reviewId, f.requester);
-		const result = await workflow.execute(
-			{ reviewId: status.reviewId, packetDigest: status.packetDigest, grantId: status.grantId },
-			f.requester,
-		);
-		assert.equal(result.stored, true);
-		assert.equal((await f.service.report(f.report.resultRef, f.principal)).summary.status, "FAIL");
-		const policy = JSON.parse(readFileSync(path.join(evidenceDirectory, "policy.json"), "utf8"));
-		policy.revision = "r2";
-		writeFileSync(path.join(evidenceDirectory, "policy.json"), JSON.stringify(policy));
-		await assert.rejects(
-			() =>
-				workflow.execute(
-					{ reviewId: status.reviewId, packetDigest: status.packetDigest, grantId: status.grantId },
-					f.requester,
-				),
-			/qualification/,
-		);
+		const policyFile = path.join(evidenceDirectory, "policy.json");
+		const policy = JSON.parse(await fs.readFile(policyFile, "utf8"));
+		policy.revision = "unreviewed-change";
+		await fs.writeFile(policyFile, JSON.stringify(policy));
+		await assert.rejects(binding.reviewWorkflow!.execute(execution, binding.localPrincipal), /qualification/);
 	} finally {
-		workflow.close();
-		f.close();
+		binding.close();
+		await f.close();
 	}
 });

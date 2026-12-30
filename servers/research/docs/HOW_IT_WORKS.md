@@ -1,23 +1,14 @@
-# How it works
+# How Research works
 
-The agent starts with a question and a permitted source inventory. It reads details only when needed, chooses literal excerpts and asks the backend to resolve citations. The backend returns exact source locations and checks the proposed packet against current source revisions.
+Research loads the exact plan, documents and policy under the current rights of the task. Published documents come in files of their own, and are read like the supplied ones. Then it checks:
 
-The packet shows what each source reported, where coverage is missing, which sections are identical and what known disagreements remain. An optional interpretation is marked unverified. The human research owner reviews applicability and chooses whether to record the exact private packet. Revisions and revoked access require fresh work and review.
+- **Coverage.** For each question, whether every required document is there and how old it was on the date of the plan.
+- **Dates.** Publication, data and retrieval dates stay apart. A document that is too old, dated after the plan or retrieved before it was published is a gap. An unknown date is shown as unknown.
+- **Repeated sections** with exactly the same words. They are listed, and count as one report.
+- **Disagreements** that the operator declared. Nobody here compares what documents say, so `sourcesAgree` is always `unknown`.
 
-## Host-selected HTML collection
+A gap in a required document blocks the packet. Other gaps stay visible.
 
-The separate collection utility converts host-selected HTML to plaintext. It
-reads each markup region forward instead of repeatedly searching the same
-remaining input with regular expressions. Comments, declarations and excluded
-script/style/form content are omitted; quoted `>` characters do not end a tag.
-Unterminated markup or excluded content suppresses its incomplete tail. Safe
-entities are decoded once, while angle-bracket entities remain encoded.
+The employee answers each question with exact quotes from the documents that it requires. Research finds each quote and computes its position and the hash of its section. The quote is the whole finding. The summary and an optional interpretation are in the employee's own words. Both are marked `unverified`, and an interpretation names the quoted documents that it rests on.
 
-This is conservative text extraction, not a browser DOM or a general HTML
-sanitizer. The host still owns URL/network policy, source rights and review of
-whether the extracted text is suitable evidence. The collection utility is not
-a model-visible fetching tool. Response bytes are capped at 1 MiB, normalized
-text at 64 KiB, and an oversized response produces an error rather than a
-successful truncated source. Retrieval time does not establish publication time.
-
-See [architecture](ARCHITECTURE.md) for the source/context/review boundaries and [local testing](LOCAL_TESTING.md) for executable controls.
+A separate enrolled research owner inspects exactly this revision, with its sources and qualification. Rights, revision and the one-time grant are checked again before the private record is kept. A restart or a repeated call returns the same receipt. Changed or withdrawn inputs need new work and a new review.

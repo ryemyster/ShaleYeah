@@ -1,0 +1,78 @@
+[
+  [
+    "customer.research-fixture",
+    "customer.mesa-operating"
+  ],
+  [
+    "asset.research-alpha",
+    "asset.piceance"
+  ],
+  [
+    "Préface 🛢️",
+    "Weekly note"
+  ],
+  [
+    "Synthetic operator note; no real field measurement is asserted.",
+    "The count is taken on the day of the note."
+  ],
+  [
+    "Source-reported rig activity in a synthetic basin",
+    "Rig activity in the Piceance Basin"
+  ],
+  [
+    "Synthetic basin",
+    "Piceance Basin"
+  ],
+  [
+    "Synthetic Acme operator",
+    "Acme Energy"
+  ],
+  [
+    "Synthetic public bulletin",
+    "Basin Activity Bulletin"
+  ],
+  [
+    "The two synthetic source reports disagree on the declared activity count.",
+    "The two reports give a different number of active rigs."
+  ],
+  [
+    "Synthetic Notice of Lease Sale",
+    "Notice of Lease Sale"
+  ],
+  [
+    "a synthetic lease sale",
+    "a lease sale"
+  ],
+  [
+    "synthetic-notice",
+    "notice-of-lease-sale"
+  ],
+  [
+    "urn:research-fixture:operator-note",
+    "urn:operator:weekly-note"
+  ],
+  [
+    "https://example.org/research-fixture/bulletin",
+    "https://example.org/bulletin"
+  ],
+  [
+    "research-analyst.fixture",
+    "research-analyst.run"
+  ],
+  [
+    "operator-fixture",
+    "mesa-operating"
+  ],
+  [
+    "fixture-only",
+    "US-CO"
+  ],
+  [
+    "Synthetic fixture",
+    "Supplied by the operator"
+  ],
+  [
+    "Fictional",
+    "Supplied"
+  ]
+]

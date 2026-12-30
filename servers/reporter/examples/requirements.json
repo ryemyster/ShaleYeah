@@ -1,0 +1,8 @@
+{
+	"version": "0.1.0",
+	"audience": "Asset team",
+	"purpose": "See what the reviewed work says about this asset, and what is still open",
+	"templateId": "private-review-v1",
+	"disclosures": ["Prepared from reviewed work of other employees. No reserves are certified"],
+	"maxEvidenceAgeDays": 365
+}

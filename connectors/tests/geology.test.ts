@@ -11,6 +11,7 @@ import { DatasetError } from "../src/geology/dataset.js";
 import {
 	delimitedFormat,
 	feedFormat,
+	fixedWidthTable,
 	geojsonFormat,
 	geologyFormats,
 	geopackageFormat,
@@ -160,6 +161,26 @@ test("Excel sheets give stored values, dates and gaps, and formulas are never ru
 	assert.equal(fieldOf(core, "Total").type, "empty", "a formula without a stored result has no value");
 	assert.equal(layerOf(book, "Tops").rows, 1);
 	assert.deepEqual(book.notRead, ["Empty (no data rows)"]);
+});
+
+test("a table without separators is read by the published layout, and a cut line is refused", () => {
+	const table = fixedWidthTable({ LEASE: [1, 6], BID: [8, 10], BLOCK: [19, 6] });
+	const text = "G00001  450000.25    63 \r\nG00002              128A\r\n";
+	assert.deepEqual(table.read(Buffer.from(text)), {
+		header: ["LEASE", "BID", "BLOCK"],
+		rows: [
+			{ LEASE: "G00001", BID: "450000.25", BLOCK: "63" },
+			{ LEASE: "G00002", BID: "", BLOCK: "128A" },
+		],
+	});
+	const units: SourceUnit[] = [{ field: "BID", unit: "USD", origin: "operator-declared" }];
+	const archive = zip({ name: "LEASES.DAT", content: text });
+	const [layer] = described(table.format, archive, units).layers;
+	assert.deepEqual([layer.name, layer.rows, fieldOf(layer, "BID").unit], ["LEASES", 2, "USD"]);
+	assert.equal(table.read(archive, "LEASES").rows.length, 2);
+	assert.throws(() => table.read(archive, "OTHER"), DatasetError);
+	refused(table.format, "G00001  450000.25\n", /shorter than the declared columns/);
+	refused(table.format, "\n", /needs data/);
 });
 
 test("agency text tables keep IDs, accept Windows text and name what they leave out", () => {

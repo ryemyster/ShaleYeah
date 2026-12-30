@@ -473,6 +473,92 @@ Still open: a live run with a real model and a named professional's judgment
 ([#943](https://github.com/ryemyster/ShaleYeah/issues/943), with this [checklist](../agents/infrastructure-planner/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-wells-plans-and-pipelines), and a scorecard baseline, which needs real decisions.
 
+### Investment Chair (milestone 21)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#974](https://github.com/ryemyster/ShaleYeah/issues/974) | Sources through the shared connector runtime | [Sources](../servers/decision/docs/INPUTS.md#name-the-three-files) |
+| [#975](https://github.com/ryemyster/ShaleYeah/issues/975) | Winning bids for offshore leases, as context | [Import](../servers/decision/docs/PUBLIC_DATA.md) |
+| [#976](https://github.com/ryemyster/ShaleYeah/issues/976) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and makes every comparison | [Choose your model](../agents/investment-chair/README.md#choose-your-model) |
+| [#977](https://github.com/ryemyster/ShaleYeah/issues/977) | A service for chat clients and applications | [Talk to it](../agents/investment-chair/README.md#talk-to-it) |
+| [#1009](https://github.com/ryemyster/ShaleYeah/issues/1009) | MCP servers that the owner attaches | [Give it more tools](../agents/investment-chair/README.md#give-it-more-tools) |
+| [#978](https://github.com/ryemyster/ShaleYeah/issues/978) | Three skills, and answers in plain language | [What it knows how to do](../agents/investment-chair/README.md#what-it-knows-how-to-do) |
+| [#979](https://github.com/ryemyster/ShaleYeah/issues/979) | Memory of approved packets, off by default | [Let it remember](../agents/investment-chair/README.md#let-it-remember-approved-packets) |
+| [#980](https://github.com/ryemyster/ShaleYeah/issues/980) | Scorecards of real decisions | [See how it does](../agents/investment-chair/README.md#see-how-it-does) |
+| [#981](https://github.com/ryemyster/ShaleYeah/issues/981) | Lessons from repeated corrections | [Let it learn](../agents/investment-chair/README.md#let-it-learn-from-corrections) |
+| [#982](https://github.com/ryemyster/ShaleYeah/issues/982) | Owner's policies for private packets | [Autonomy](../servers/decision/docs/AUTONOMY.md) |
+| [#1189](https://github.com/ryemyster/ShaleYeah/issues/1189) | Checks of what the employee says, measured with a small model | [Results](../agents/investment-chair/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
+
+Still open: a live run with a real model and a named professional's judgment
+([#983](https://github.com/ryemyster/ShaleYeah/issues/983), with this [checklist](../agents/investment-chair/docs/TRIAL.md)), the maintainer's
+view on the [list of sources](public-data.md#offshore-lease-bids), and a scorecard baseline, which needs real decisions.
+
+### Research Analyst (milestone 18)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#944](https://github.com/ryemyster/ShaleYeah/issues/944) | Sources through the shared connector runtime | [Sources](../servers/research/docs/INPUTS.md#name-the-three-files) |
+| [#945](https://github.com/ryemyster/ShaleYeah/issues/945) | Rules and notices of the Federal Register, as documents to quote | [Import](../servers/research/docs/PUBLIC_DATA.md) |
+| [#946](https://github.com/ryemyster/ShaleYeah/issues/946) | Any qualified model, with managed keys. The employee writes words, and the server finds each quote and adds dates and coverage | [Choose your model](../agents/research-analyst/README.md#choose-your-model) |
+| [#947](https://github.com/ryemyster/ShaleYeah/issues/947) | A service for chat clients and applications | [Talk to it](../agents/research-analyst/README.md#talk-to-it) |
+| [#1006](https://github.com/ryemyster/ShaleYeah/issues/1006) | MCP servers that the owner attaches | [Give it more tools](../agents/research-analyst/README.md#give-it-more-tools) |
+| [#948](https://github.com/ryemyster/ShaleYeah/issues/948) | Three skills, and answers in plain language | [What it knows how to do](../agents/research-analyst/README.md#what-it-knows-how-to-do) |
+| [#949](https://github.com/ryemyster/ShaleYeah/issues/949) | Memory of approved packets, off by default | [Let it remember](../agents/research-analyst/README.md#let-it-remember-approved-packets) |
+| [#950](https://github.com/ryemyster/ShaleYeah/issues/950) | Scorecards of real decisions | [See how it does](../agents/research-analyst/README.md#see-how-it-does) |
+| [#951](https://github.com/ryemyster/ShaleYeah/issues/951) | Lessons from repeated corrections | [Let it learn](../agents/research-analyst/README.md#let-it-learn-from-corrections) |
+| [#952](https://github.com/ryemyster/ShaleYeah/issues/952) | Owner's policies for private packets | [Autonomy](../servers/research/docs/AUTONOMY.md) |
+| [#1186](https://github.com/ryemyster/ShaleYeah/issues/1186) | Checks of what the employee says, measured with a small model | [Results](../agents/research-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
+
+Still open: a live run with a real model and a named professional's judgment
+([#953](https://github.com/ryemyster/ShaleYeah/issues/953), with this [checklist](../agents/research-analyst/docs/TRIAL.md)), the maintainer's
+view on the [list of sources](public-data.md#published-documents), and a scorecard baseline, which needs real decisions.
+
+### Quality Assurance (milestone 19)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#954](https://github.com/ryemyster/ShaleYeah/issues/954) | Sources through the shared connector runtime | [Sources](../servers/qa-server/docs/INPUTS.md#name-the-files) |
+| [#955](https://github.com/ryemyster/ShaleYeah/issues/955) | Tables as data, and the wells that BSEE publishes as a reference | [Import](../servers/qa-server/docs/PUBLIC_DATA.md) |
+| [#956](https://github.com/ryemyster/ShaleYeah/issues/956) | Any qualified model, with managed keys. The employee writes an action and a reason, and the server adds the result | [Choose your model](../agents/quality-assurance/README.md#choose-your-model) |
+| [#957](https://github.com/ryemyster/ShaleYeah/issues/957) | A service for chat clients and applications | [Talk to it](../agents/quality-assurance/README.md#talk-to-it) |
+| [#1007](https://github.com/ryemyster/ShaleYeah/issues/1007) | MCP servers that the owner attaches | [Give it more tools](../agents/quality-assurance/README.md#give-it-more-tools) |
+| [#958](https://github.com/ryemyster/ShaleYeah/issues/958) | Three skills, and answers in plain language | [What it knows how to do](../agents/quality-assurance/README.md#what-it-knows-how-to-do) |
+| [#959](https://github.com/ryemyster/ShaleYeah/issues/959) | Memory of approved dispositions, off by default | [Let it remember](../agents/quality-assurance/README.md#let-it-remember-approved-dispositions) |
+| [#960](https://github.com/ryemyster/ShaleYeah/issues/960) | Scorecards of real decisions | [See how it does](../agents/quality-assurance/README.md#see-how-it-does) |
+| [#961](https://github.com/ryemyster/ShaleYeah/issues/961) | Lessons from repeated corrections | [Let it learn](../agents/quality-assurance/README.md#let-it-learn-from-corrections) |
+| [#962](https://github.com/ryemyster/ShaleYeah/issues/962) | Owner's policies for private dispositions | [Autonomy](../servers/qa-server/docs/AUTONOMY.md) |
+| [#1187](https://github.com/ryemyster/ShaleYeah/issues/1187) | Checks of what the employee says, measured with a small model | [Results](../agents/quality-assurance/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
+
+Still open: a live run with a real model and a named professional's judgment
+([#963](https://github.com/ryemyster/ShaleYeah/issues/963), with this [checklist](../agents/quality-assurance/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
+
+### Reporter (milestone 20)
+
+Built on 28 December 2026, with one pull request for all its issues.
+
+| Issue | What it adds | Read more |
+| --- | --- | --- |
+| [#964](https://github.com/ryemyster/ShaleYeah/issues/964) | Sources through the shared connector runtime | [Sources](../servers/reporter/docs/INPUTS.md#name-the-files) |
+| [#965](https://github.com/ryemyster/ShaleYeah/issues/965) | Approved work of any other employee, which its reviewer shares with one command | [Get reviewed work](../servers/reporter/docs/INPUTS.md#get-reviewed-work) |
+| [#966](https://github.com/ryemyster/ShaleYeah/issues/966) | Any qualified model, with managed keys. The employee writes a summary, and the server writes every value | [Choose your model](../agents/reporter-agent/README.md#choose-your-model) |
+| [#967](https://github.com/ryemyster/ShaleYeah/issues/967) | A service for chat clients and applications | [Talk to it](../agents/reporter-agent/README.md#talk-to-it) |
+| [#1008](https://github.com/ryemyster/ShaleYeah/issues/1008) | MCP servers that the owner attaches | [Give it more tools](../agents/reporter-agent/README.md#give-it-more-tools) |
+| [#968](https://github.com/ryemyster/ShaleYeah/issues/968) | Three skills, and answers in plain language | [What it knows how to do](../agents/reporter-agent/README.md#what-it-knows-how-to-do) |
+| [#969](https://github.com/ryemyster/ShaleYeah/issues/969) | Memory of approved reports, off by default | [Let it remember](../agents/reporter-agent/README.md#let-it-remember-approved-reports) |
+| [#970](https://github.com/ryemyster/ShaleYeah/issues/970) | Scorecards of real decisions | [See how it does](../agents/reporter-agent/README.md#see-how-it-does) |
+| [#971](https://github.com/ryemyster/ShaleYeah/issues/971) | Lessons from repeated corrections | [Let it learn](../agents/reporter-agent/README.md#let-it-learn-from-corrections) |
+| [#972](https://github.com/ryemyster/ShaleYeah/issues/972) | Owner's policies for private reports | [Autonomy](../servers/reporter/docs/AUTONOMY.md) |
+| [#1188](https://github.com/ryemyster/ShaleYeah/issues/1188) | Checks of what the employee says, measured with a small model | [Results](../agents/reporter-agent/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
+
+Still open: a live run with a real model and a report owner's judgment
+([#973](https://github.com/ryemyster/ShaleYeah/issues/973), with this [checklist](../agents/reporter-agent/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
+
 ### Later MVP work
 
 These issues remain tracked after the technical refactor. Selecting the optional

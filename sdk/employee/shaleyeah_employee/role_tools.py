@@ -23,6 +23,17 @@ NOTHING_SUBMITTED = (
     "inputs, write the draft and submit it now. This says nothing about the reviewer: do not say that one is missing."
 )
 
+DRAFTED = (
+    "This is only a draft. Nothing was submitted, and nobody has seen it. If the person asked you to submit it, do that now "
+    "with the tool that prepares the review and the same arguments. It needs no further permission or input, because the "
+    "reviewer decides afterwards. Only that tool's result has a reviewId."
+)
+
+NOT_THERE = (
+    "These words do not stand in that section. Read the section again and copy them from there, without quotation marks "
+    "or other signs of your own. The same words again will be refused again."
+)
+
 
 def without_text_copy(result: dict[str, Any]) -> dict[str, Any]:
     """A tool result as the model should get it. A server sends a success twice, as data and as text, and the
@@ -52,6 +63,15 @@ def explain_refusal(result: dict[str, Any], code: str, meaning: str) -> dict[str
     return {**result, "structuredContent": {**payload, "whatNow": meaning}}
 
 
+def _explain_draft(result: dict[str, Any]) -> dict[str, Any]:
+    """A small model took its own draft for a submission. The note stands before the draft, which can be long and stays as
+    it is."""
+    payload = result.get("structuredContent")
+    if type(payload) is not dict or payload.get("success") is not True:
+        return result
+    return {**result, "structuredContent": {"success": True, "submitted": False, "whatNow": DRAFTED, **payload}}
+
+
 class RoleTools:
     """The connection of a role's tools to its server. ADK reads the public methods of a subclass as tools."""
 
@@ -69,7 +89,9 @@ class RoleTools:
     async def _call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         options = {"events": self.events} if self.events is not None else {}
         try:
-            return without_text_copy(await call_tool(self.backend, name, arguments, **options))
+            result = without_text_copy(await call_tool(self.backend, name, arguments, **options))
+            result = explain_refusal(result, "quote_unavailable", NOT_THERE)
+            return _explain_draft(result) if name == self.draft_tool[0] else result
         except MCPClientError as error:
             # Nothing was sent, and the model can correct it. Any other failure is no matter of the arguments.
             if error.code != "invalid_input":
@@ -77,8 +99,8 @@ class RoleTools:
             return refuse_arguments(error.detail)
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
-        """Submit what the server drafts now from `arguments`. The model never copies a draft."""
-        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head))
+        """Submit what the server drafts now from `arguments`. The model never copies a draft. An empty head is none."""
+        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head or None))
         return explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:

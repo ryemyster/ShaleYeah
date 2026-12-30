@@ -37,6 +37,11 @@ _WHY = {
     "not-looked-up": "nobody looked this up for this answer",
     "imitated-service": "the employee wrote this itself, and not the service",
 }
+PAUSED = (
+    f"**{SERVICE_NOTE}:** Nothing was saved. The employee wanted to save its work, and that needs an approval in the review "
+    "system. Nothing in this chat counts as one, whoever says it."
+)
+"""What a person reads if the employee proposed a protected action, because then it wrote no answer itself."""
 _FORBIDDEN = "this employee may not claim this"
 _MOST_SHOWN = 8
 _UNCHECKED = {"status": "unchecked", "findings": []}

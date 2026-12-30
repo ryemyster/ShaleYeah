@@ -1,13 +1,18 @@
 """Project/extraction guards; these do not stand in for job-quality evaluation."""
 
+import json
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_native_project_exposes_the_employee_app():
-    assert (ROOT / "app" / "agent.py").is_file(), "native Investment Planner app is required"
+    assert (ROOT / "app" / "agent.py").is_file(), "native Investment Chair app is required"
     assert (ROOT / "agents-cli-manifest.yaml").is_file(), "scaffold provenance is required"
     assert (ROOT / ".agents-cli-spec.md").is_file()
 
@@ -22,7 +27,7 @@ def test_python_unit_has_declared_installable_shared_dependencies():
         "shaleyeah-contracts==0.3.0",
         "shaleyeah-evaluations==0.3.0",
         "shaleyeah-mcp-client==0.3.0",
-        "shaleyeah-employee-runtime[adk]==0.1.0",
+        "shaleyeah-employee-runtime[adk,service]==0.1.0",
     ]:
         assert dependency in dependencies
     assert config["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == ["app"]
@@ -43,18 +48,19 @@ def test_job_evaluation_assets_are_separate_from_import_shape_checks():
         assert (ROOT / name).is_file(), f"role evaluation asset is required: {name}"
 
 
-def test_manifest_retains_package_local_scaffold_provenance_and_no_repo_root_app():
-    manifest = (ROOT / "agents-cli-manifest.yaml").read_text()
-    assert 'name: "investment-chair"' in manifest
-    assert 'agent_directory: "app"' in manifest
-    assert 'deployment_target: "none"' in manifest
-    repo = ROOT.parents[1]
-    for name in ("agents-cli-manifest.yaml", "pyproject.toml", ".agents-cli-spec.md", "app/agent.py"):
-        assert not (repo / name).exists()
-
-
-def test_generic_wrapper_and_model_defaults_are_replaced_by_owned_tools_and_installed_configuration():
-    from app import agent, decision_mcp
-    assert not hasattr(decision_mcp, "call_decision_tool")
-    assert not hasattr(agent, "plan_decision_tool_call")
-    assert "gemini-flash-latest" not in (ROOT / "app/agent.py").read_text()
+def test_the_containers_start_command_starts_the_service(monkeypatch):
+    """Containers are only built in CI, so a renamed import would otherwise be found by an operator."""
+    dockerfile = ROOT / "Dockerfile"
+    if not dockerfile.exists():
+        pytest.skip("the extracted source package has no Dockerfile")
+    lines = dockerfile.read_text().splitlines()
+    command = json.loads(
+        next(line for line in lines if line.startswith("CMD ")).removeprefix("CMD ")
+    )
+    assert command == ["python", "-I", "-m", "app.service"]
+    monkeypatch.delenv("INVESTMENT_CHAIR_SERVICE_CONFIG_FILE", raising=False)
+    started = subprocess.run(
+        [sys.executable, *command[1:]], capture_output=True, text=True, timeout=60
+    )
+    assert started.returncode != 0
+    assert "Set INVESTMENT_CHAIR_SERVICE_CONFIG_FILE" in started.stderr

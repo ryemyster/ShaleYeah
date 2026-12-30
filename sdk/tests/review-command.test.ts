@@ -33,6 +33,7 @@ function person(t: TestContext) {
 	const workflow = {
 		inspect: record("inspect", packet),
 		decide: record("decide", { reviewId: "r-1", state: "approved", grantId: "secret-grant" }),
+		share: record("share", { approvedBy: "person", work: { artifact: { id: "work.one" } }, decision: "private" }),
 		outcomes: record("outcomes", { reviews: [1, 2] }),
 		setAutonomy: record("setAutonomy", { policies: 1 }),
 		reviewLater: record("reviewLater", []),
@@ -63,6 +64,16 @@ test("the packet goes to a new private file, and only its identity is shown", as
 	assert.equal(await p.run("outcomes", path.join(p.root, "outcomes.json")), 0);
 	assert.deepEqual(JSON.parse(p.printed[1]), { reviews: 2 });
 	assert.equal(p.closed(), 3, "the configuration is closed, also after a failure");
+});
+
+test("shared work goes to a new private file for one named employee", async (t) => {
+	const p = person(t);
+	const target = path.join(p.root, "shared.json");
+	assert.equal(await p.run("share", "r-1", "reporter", target), 0);
+	assert.deepEqual(p.calls[0], ["share", "r-1", "reporter", reviewer]);
+	assert.match(readFileSync(target, "utf8"), /private/);
+	assert.ok(!p.printed.join().includes("private"));
+	assert.equal(await p.run("share", "r-1", target), 1, "without a recipient nothing is shared");
 });
 
 test("a reason is plain text or JSON, with what the reviewer measured", async (t) => {

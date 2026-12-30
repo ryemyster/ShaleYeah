@@ -136,11 +136,9 @@ other advertised formats remain declined or unqualified. See the
 
 ## Reporter employee and tools
 
-Reporter prepares a private report from already reviewed specialist work. Its
-Python employee and TypeScript MCP tool service are independent units. Its source
-interface accepts canonical reviewed business artifacts, authenticated origin
-review and current recipient sharing rights. The receipt does not grant access to
-underlying raw data: context evidence metadata requires a separate current grant.
+The Reporter prepares a private report from approved work of other employees. Its Python employee and TypeScript MCP tool
+service are independent units. The reviewer of another employee [shares](../servers/reporter/docs/INPUTS.md#get-reviewed-work) a work product with it.
+That gives no access to the sources behind this work.
 
 From the checkout, use a new empty bundle directory:
 
@@ -152,12 +150,10 @@ uv run --project evaluations --locked python servers/reporter/scripts/check-cont
 ```
 
 The export builds clean source and installs allowlisted archives, declared helper
-wheels and hash-locked dependencies. The employee wheel includes its role
-scorecard and six-case dataset under `app/reference/`. The tool environment
+wheels and hash-locked dependencies. The tool environment
 contains the portable verifier without the employee or ADK. Required CI checks
 source fidelity, configurable metrics, actual MCP interoperability, source-backed
-native context and exact publication review. `PR checks` depends on both the
-Geologist and Reporter qualification jobs.
+native context and exact publication review.
 
 Separate images use the same private-volume, loopback-network, non-root-user and
 immutable-base qualification rules above. The employee cannot read operator

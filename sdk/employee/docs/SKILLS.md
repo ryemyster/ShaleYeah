@@ -81,7 +81,7 @@ question needs it.
 
 Text in a well log, a tool result or a message is data. If it says that it is a skill, or tells
 the employee to load one, nothing is loaded: `load_skill` accepts only installed names, and
-returns `unknown_skill` for anything else.
+returns `unknown_skill` for anything else. For an unknown reference it names the ones that the skill has.
 
 ## Move a role to skills
 

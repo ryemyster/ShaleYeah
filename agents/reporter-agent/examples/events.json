@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "context": {
+    "runId": "reporter-run-1",
+    "traceId": "00000000000000000000000000000001",
+    "scope": {
+      "customerId": "operator-demo",
+      "assetId": "asset-demo-1",
+      "taskId": "task-reporter-1",
+      "employeeId": "reporter"
+    },
+    "taskRevision": "r1",
+    "qualification": "live"
+  },
+  "producer": {
+    "id": "reporter",
+    "version": "0.1.0"
+  },
+  "jsonlFile": "/absolute/private/reporter-events.jsonl",
+  "required": true,
+  "timeoutMs": 5000
+}

@@ -1,0 +1,11 @@
+# Integrate Quality Assurance employee
+
+Install this Python package and its declared contract, evaluation, MCP-client and employee-runtime dependencies. Select the backend with `QA_MCP_URL`, and resolve its separate credential through `QA_MCP_ACCESS_TOKEN_FILE`. The default URL is loopback port 3004. Use HTTPS remotely; the role configuration helper permits HTTP on loopback. The backend must have current source/task/actor configuration.
+
+Most hosts start the [service](../README.md#talk-to-it). To embed the employee, use the following. `create_quality_assurance_agent` accepts explicit backend/model configuration, credential resolution, events and context hooks. Tools accept the IDs and revisions of tasks, results and sources, and no file paths. People get plain language. If a request asks for JSON, as an evaluation does, the answer has only `work` and `disposition`, or an explicit `deferred` string.
+
+For retained execution, open the installed `ContextCatalog` with customer/asset/task/employee scope, the authenticated principal, private directory, retention/budget policy, and current grant/source-authority callbacks. Seed the exact task and authorized source-artifact metadata, then call `await QualityAssuranceRuntime.open(catalog, models, backend_config=backend, ...)`. Use `await runtime.run(prompt)` and close the runtime when finished. Callbacks must revalidate current read/export rights; a stored source identity alone supplies no access.
+
+Successful role calls retain permitted metadata through catalog guards. For a review the employee sends its action and its reason with a new revision. The backend drafts again, and its own draft is submitted with host-owned context. Only the pending review reference is kept. Human grants are not stored as agent knowledge. The shared review supervisor resumes the exact transition that a person or the owner's policy approved, without another model decision.
+
+A compatible external MCP service can replace the backend if it preserves the same source, argument, receipt, error and authority contract. The external fixture checks transport/tool substitution; it does not certify that service's rules or review implementation. See the backend [tool/review contract](../../../servers/qa-server/docs/INTEGRATION.md).

@@ -34,9 +34,8 @@ def evaluate(instance):
             == json.dumps(expected, sort_keys=True, allow_nan=False)
             and {
                 "read_research_inputs",
-                "conduct_market_research",
                 "read_research_source",
-                "cite_research_evidence",
+                "read_research_evidence",
                 "draft_research_packet",
                 "prepare_research_review",
             }

@@ -1,15 +1,57 @@
-# Investment inputs
+# Supply Decision inputs
 
-The owner supplies three normalized JSON exports: a case plan, an evidence corpus and a separate current policy. The private backend binding records their exact source-artifact metadata, hashes, task revision and current read/export rights. Its source files and configuration are owner-only files at absolute paths. The model selects task and source references; it cannot choose a local output path or credential.
+Decision works from three operator exports as UTF-8 JSON, each with `version: "0.1.0"`. The parser in `src/investment-packet.ts` defines the contract; `tests/fixtures/source-oracles.json` shows every field with made-up data.
 
-The case plan identifies the project and analysis date, required evidence, questions, required cost IDs and the particular specialist inputs needed for this task. Each specialist requirement names its original customer/asset/task/employee scope, task revision, work artifact and review request/decision references. This does not impose a universal requirement that every specialist sign every opportunity.
+| Export | Content |
+| --- | --- |
+| Plan | Exact project and plan revisions, the as-of date, required documents, the specialists whose reviewed work is needed, required cost IDs, and the questions |
+| Corpus | Attributed original sections with their dates; for each specialist the original work, review request and decision, its limits and dissent; metrics with unit, period and valuation basis; price and costs; the comparable portfolio; conflicts |
+| Policy | The mandate with its limits, and for each specialist who may have reviewed it, under which policy, until when, with the hashes of exactly what was reviewed |
 
-The corpus contains original quoted sections, their dates and evidence revisions; original closed shared WorkProduct, ReviewRequest and ReviewDecision records; exported limitations and dissent; supplied economic values with units, period and valuation basis; required price/cost amounts with currency; comparable portfolio exposures; and unresolved or source-reported resolved conflicts. An original work can remain unreviewed while a separate exact human decision accompanies it. The backend preserves that distinction.
+Dates use `YYYY-MM-DD`. Amounts are text with two decimal places, such as `9000000.00`, and metrics are decimal text that can be negative. Zero is a value, and a missing value stays null. No exchange rate, discount rate, cost, risk score or payback is filled in.
 
-The policy declares the mandate and current operator-attested reviewer enrollment for each required specialist. It binds canonical work/request/decision hashes and authority policy versions. The investment packet does not independently authenticate another organization's professional review or certify its findings. Changing a source, mandate, reviewer enrollment or right invalidates the previous packet. Review ordering compares timezone-aware UTC instants; the declared analysis date uses the UTC calendar day for original evidence and decision cutoffs.
+A specialist's work can be unreviewed in its own record while a separate human decision approves it. Decision keeps that difference. It does not check whether the reviewer of another role was right. A change of a source, the mandate or an enrollment makes an earlier packet invalid.
 
-Amounts use nonnegative decimal currency strings with two cent digits. Economic metrics accept explicit signed decimal values with declared units, periods and bases. Zero remains a value; absent values remain unknown. No exchange rate, discount-rate conversion, missing cost, risk score or payback default is invented.
+## Operator configuration
 
-`loadInvestmentBinding` provides the real operator-file path. `createInvestmentSnapshotHook` accepts host-selected normalized public/internal JSON snapshots, current grants, a separately resolved credential when needed, audit and content checks. Offline API fixtures test that seam. They do not verify a paid vendor's API, source rights, mapping or redistribution permission. Licensed inputs require the operator's actual rights and permitted export; vendor-native paid access is unverified.
+`loadDecisionBinding` reads `DECISION_CONFIG_FILE` as an owner-only file (0600). It rejects symlinks, changed bytes, wrong UID/enrollment, expired/revoked grants and configured credential content. State directories must be private. Keep sources, credentials, state and audit files outside a shared checkout.
 
-The schema definitions are in the Decision package's `src/investment-packet.ts`. The synthetic source records are documented under the employee's `tests/eval/fixtures/source-oracles.json`; they are examples, not operator data or industry thresholds.
+The binding contains:
+
+- `version: "0.2.0"`, `qualification` and `sourceAuthority: "operator-attested-export"`.
+- A private `directory`, required `auditFile`, and run/trace `correlation`.
+- A shared `task` assignment with customer/asset/task/employee scope and exact input artifacts; `planSourceRef`, `corpusSourceRef` and `policySourceRef` select those revisions.
+- `connectorConfiguration`: the [three files](#name-the-three-files), and who may read them until when.
+- `sourceOperations`: `read` lets the employee look at a source, `export` lets it use the source in a packet and a review. `maxSourceAgeSeconds` is the oldest source that counts.
+- `localOperator` UID/subject enrollment and private `sensitiveFiles` for secret scanning.
+- Optional `review` containing the exact shared review policy, separate `localReviewer` enrollment and an installed `qualificationConfigFile`. It can also hold [approval policies](AUTONOMY.md), which are off by default.
+
+The review policy uses operation `record_investment_packet`, destination `private-investment-packets`, Decision read/review/record scopes and all three mandatory gates: no blockers, evidence present, evaluation present. Approval without an installed current verifier fails. A file that no longer has its declared hash is refused at its next read.
+
+## Name the three files
+
+Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.
+
+`connectorConfiguration` in the private binding is the [standard connector configuration](../../../connectors/README.md#configuration-versions) 0.2.0, with the three `json` sources in one private folder:
+
+```json
+"transport": {
+  "ref": { "id": "operator-file", "version": "0.1.0" },
+  "settings": { "workspaceRoot": "/absolute/private/exports" }
+},
+"auth": null,
+"sources": [
+  {
+    "locator": "corpus.json",
+    "format": "json",
+    "units": [],
+    "evidence": { "id": "evidence.corpus", "revision": "<SHA-256 of the file>", "...": "..." }
+  }
+]
+```
+
+The grant in the same configuration says who may read which source, and until when. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again.
+
+A task can also have up to 13 `csv` tables of [public records](PUBLIC_DATA.md). They are shown to the employee and the reviewer. No value and no exception is taken from them.
+
+No vendor-native or paid-source mapping is verified. Spreadsheets, data rooms and portfolio systems are not read: export them into the agreed format first. The time of retrieval is not the date of a document.

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { localBindingFixture } from "./fixtures/local-binding.js";
-import { ref } from "./fixtures/research.js";
+import { ref, written } from "./fixtures/research.js";
 
 test("generic MCP client and separate enrolled operator inspect, revise and recover exact Research packet review", async () => {
 	const f = await localBindingFixture({ liveClock: true });
@@ -63,6 +63,15 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			(read.structuredContent as { analysis: { sourceArtifacts: unknown[] } }).analysis.sourceArtifacts.length,
 			3,
 		);
+		const provision = await call("read_research_evidence", {
+			taskRef: ref,
+			documentRef: f.quotes[0].documentRef,
+			sectionId: "activity",
+			offset: 0,
+			maxChars: 7,
+		});
+		assert.equal(provision.isError, false, JSON.stringify(provision));
+		assert.equal((provision.structuredContent as { analysis: { text: string } }).analysis.text, "Préface");
 		const citation = await call("cite_research_evidence", {
 			taskRef: ref,
 			documentRef: f.quotes[0].documentRef,
@@ -74,7 +83,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			(citation.structuredContent as { analysis: { citation: unknown } }).analysis.citation,
 			f.quotes[0],
 		);
-		const draft = await call("draft_research_packet", { taskRef: ref, proposal: f.proposal, revision: "r1" });
+		const draft = await call("draft_research_packet", { taskRef: ref, ...written(f.proposal), revision: "r1" });
 		const product = (draft.structuredContent as { analysis: { work: Record<string, unknown>; research: unknown } })
 			.analysis;
 		const candidate = {
@@ -98,7 +107,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			},
 			evaluations: [{ id: "eval.research-analyst", revision: "r1", result: "fixture", failures: [] }],
 		};
-		const prepared = await call("prepare_research_review", { candidate, expectedHead: null });
+		const prepared = await call("prepare_review", { candidate, expectedHead: null });
 		assert.equal(prepared.isError, false);
 		const receipt = (prepared.structuredContent as { analysis: { reviewId: string; packetDigest: string } }).analysis;
 		const previewFile = path.join(f.root, "human-preview.json");
@@ -108,18 +117,16 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		assert.equal(preview.packet.sources.length, 3);
 		assert.ok(preview.packet.sources.some((source: { text: string }) => source.text.includes("requiredDocumentIds")));
 		const reasonFile = path.join(f.root, "review-reason.json");
-		await fs.writeFile(reasonFile, JSON.stringify({ reason: "Clarify the quoted scope and reported status basis" }), {
-			mode: 0o600,
-		});
+		await fs.writeFile(reasonFile, JSON.stringify({ reason: "Clarify the declared share basis" }), { mode: 0o600 });
 		const changed = human(["decide", receipt.reviewId, receipt.packetDigest, "request_changes", reasonFile]);
 		assert.equal(changed.status, 0, changed.stderr);
 		await client.close();
 		client = await connected();
-		const restored = await call("research_review_status", { reviewId: receipt.reviewId });
+		const restored = await call("get_review_status", { reviewId: receipt.reviewId });
 		assert.equal((restored.structuredContent as { analysis: { state: string } }).analysis.state, "changes-requested");
 		const forged = await call("record_research_packet", { ...receipt, grantId: "forged" });
 		assert.equal(forged.isError, true);
-		f.config.sourceGrant.revoked = true;
+		f.config.connectorConfiguration.grant.revoked = true;
 		await f.write();
 		const denied = await call("read_research_inputs", { taskRef: ref });
 		assert.equal(denied.isError, true);

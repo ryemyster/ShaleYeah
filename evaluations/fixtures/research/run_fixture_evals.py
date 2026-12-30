@@ -165,7 +165,7 @@ def cases(current=None):
         _apply(packet, label["packetChanges"])
         _apply(work, label["workChanges"])
         _apply(runtime, label["runtimeChanges"])
-        call = "analyze_competition" if name == "control_competition" else "conduct_market_research"
+        call = "draft_research_packet"
         trace = {
             "eval_case_id": name,
             "agent_data": {

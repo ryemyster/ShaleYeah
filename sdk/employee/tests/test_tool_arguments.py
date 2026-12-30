@@ -1,8 +1,9 @@
 from typing import Literal
 
+from google.adk.tools import FunctionTool
 from pydantic import BaseModel
 
-from shaleyeah_employee.tool_arguments import read_argument
+from shaleyeah_employee.tool_arguments import gather_fields, read_argument
 
 
 class Finding(BaseModel):
@@ -73,3 +74,32 @@ def test_anything_else_after_the_value_is_still_refused():
         assert value is None and refusal["structuredContent"]["blocker"] == {"code": "invalid_arguments"}, rest
     for broken in (text[:-1], text[:-2], ""):
         assert read_argument(Packet, broken)[0] is None, broken
+
+
+async def draft(task_id: str, packet: Packet, work_revision: str = "r1") -> dict:
+    """Draft a packet."""
+
+
+async def read(task_id: str) -> dict:
+    """Read a task."""
+
+
+def test_fields_without_their_object_are_put_into_it():
+    """In a rehearsal a model sent them beside the other arguments, twice in five runs, and then said that it had submitted."""
+    args = {"task_id": "task.1", "findings": [GOOD]}
+    assert gather_fields(FunctionTool(draft), args, None) is None, "the call goes on"
+    assert args == {"task_id": "task.1", "packet": {"findings": [GOOD]}}
+
+
+def test_nothing_is_moved_if_it_is_not_clear_where_it_belongs():
+    for args in (
+        {"task_id": "task.1", "findings": [], "approved": True},
+        {"task_id": "task.1", "packet": {"findings": []}, "findings": [GOOD]},
+        {"task_id": "task.1"},
+    ):
+        before = dict(args)
+        gather_fields(FunctionTool(draft), args, None)
+        assert args == before
+    args = {"task_id": "task.1", "findings": []}
+    gather_fields(FunctionTool(read), args, None)
+    assert args == {"task_id": "task.1", "findings": []}

@@ -1,199 +1,72 @@
-import type { WorkProduct } from "@shaleyeah/contracts";
 import {
-	type EmployeeReviewOptions,
-	EmployeeReviewWorkflow,
-	parseEmployeeReviewPolicy,
+	type DraftedReviewOptions,
+	DraftedReviewWorkflow,
+	draftedReview,
 	ReviewError,
-	type ReviewRoleAdapter,
-	reviewJson,
+	type ReviewPrincipal,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { deriveQADisposition, type QAObservedReport, qaDispositionProposalSchema } from "./qa-disposition.js";
-import { QAError, type QAInputs, type QAPrincipal, type QARef, qaRefSchema } from "./qa-inputs.js";
+import { QAError } from "./qa-error.js";
 import type { QAService } from "./qa-service.js";
 
-const id = z
-	.string()
-	.min(1)
-	.max(128)
-	.regex(/^[a-zA-Z0-9._:-]+$/);
-export const qaDispositionPolicySchema = z
-	.object({
-		version: z.literal("0.1.0"),
-		id,
-		revision: id,
-		allowedActions: z.array(qaDispositionProposalSchema.shape.action).min(1).max(3),
-		repairOwners: z.array(id).min(1).max(64),
-		maxTtlSeconds: z.number().int().positive().max(86400),
-		allowCriticalExceptions: z.boolean(),
-	})
-	.strict();
-export const qaDispositionCandidateSchema = z
-	.object({
-		work: z.unknown(),
-		context: z.unknown(),
-		evaluations: z
-			.array(
-				z
-					.object({
-						id,
-						revision: id,
-						result: z.string().min(1).max(128),
-						failures: z.array(z.string().max(2048)).max(128),
-					})
-					.strict(),
-			)
-			.max(32),
-		disposition: z
-			.object({
-				version: z.literal("0.1.0"),
-				proposal: qaDispositionProposalSchema,
-				policy: qaDispositionPolicySchema,
-				observedReport: z.unknown(),
-				approvalAllowed: z.literal(false),
-				professionalCertification: z.literal(false),
-				sourceCorrection: z.literal(false),
-			})
-			.strict(),
-	})
-	.strict();
-export const qaReviewAdapter: ReviewRoleAdapter = {
+const review = draftedReview({
 	id: "qa",
 	operation: "record_disposition",
+	// The stored disposition is private and can be undone, so the owner may let a policy approve it (ADR 0005).
+	// Change data, lower a rule, certify or release: none of this is an operation of this server.
+	consequence: "private-record",
+	// An exception waives a defect, and a critical defect or a rule that did not run is what the data owner has to see.
+	asksPerson: ({ proposal, observedReport }) =>
+		proposal.action === "accept_exception" ||
+		observedReport.results.some(
+			({ status, severity }) =>
+				status === "UNTESTED" || status === "ERROR" || (status === "FAIL" && severity === "critical"),
+		),
 	destination: "private-qa-dispositions",
 	humanScope: "qa:human-review",
-	employeeScopes: ["qa:review", "qa:disposition"],
+	employeeScopes: ["qa:review", "qa:record"],
 	packetVersion: "qa-review-0.1.0",
 	payloadKey: "disposition", // Business packet field name, not a credential. gitleaks:allow
+	payload: z.looseObject({
+		proposal: z.looseObject({ action: z.string(), expiresAt: z.string() }),
+		observedReport: z.looseObject({
+			resultRef: z.unknown(),
+			results: z.array(z.looseObject({ status: z.string(), severity: z.string() })),
+		}),
+	}),
 	requestedDecision:
 		"Review this exact bounded private disposition. Original QA failures remain unchanged; no source correction, certification or organizational release.",
-	parseCandidate: (input) => qaDispositionCandidateSchema.parse(input),
-	payload: (candidate) => qaDispositionCandidateSchema.parse(candidate).disposition,
-	sourceId: (candidate) => (qaDispositionCandidateSchema.parse(candidate).work as WorkProduct).evidence[0]?.id ?? "",
-};
-export const parseQAReviewPolicy = (input: unknown) => parseEmployeeReviewPolicy(input, qaReviewAdapter);
-type QAReviewOptions = Omit<EmployeeReviewOptions, "sources"> & {
-	service: QAService;
-	inputs: QAInputs;
-	currentDispositionPolicy: () => Promise<unknown>;
-};
+});
+export const {
+	adapter: qaReviewAdapter,
+	candidateSchema: qaCandidateSchema,
+	parsePolicy: parseQAReviewPolicy,
+} = review;
 
-/** Role adapter around the shared exact-review state machine; QAService remains the observed truth. */
-export class QADispositionWorkflow extends EmployeeReviewWorkflow {
-	private readonly qaOptions: QAReviewOptions;
-	constructor(directory: string, options: QAReviewOptions) {
-		super(
-			directory,
-			{
-				...options,
-				sources: {
-					request: (id) => id,
-					fetch: async (request, who, signal) => {
-						const policy = parseQAReviewPolicy(await options.currentPolicy());
-						const ref = policy.task.inputs.find((ref) => ref.id === request);
-						if (!ref) throw new ReviewError("source_unavailable");
-						try {
-							const snapshot = await options.inputs.fetch(ref, who, "export", signal);
-							return {
-								artifact: { artifact: ref, evidence: snapshot.evidence as WorkProduct["evidence"][number] },
-								bytes: snapshot.bytes,
-							};
-						} catch (error) {
-							if (error instanceof QAError) throw new ReviewError(error.code);
-							throw error;
-						}
-					},
-				},
-			},
-			{
-				...qaReviewAdapter,
-				validateCandidate: async (input, reviewPolicy) => {
-					const candidate = qaDispositionCandidateSchema.parse(input);
-					const policy = qaDispositionPolicySchema.parse(await options.currentDispositionPolicy());
-					const { proposal } = candidate.disposition;
-					const untrusted = candidate.disposition.observedReport as QAObservedReport;
-					let report: QAObservedReport;
-					try {
-						report = await options.service.report(qaRefSchema.parse(untrusted?.resultRef), reviewPolicy.requester);
-					} catch (error) {
-						if (error instanceof QAError) throw new ReviewError(error.code);
-						throw error;
-					}
-					checkDisposition(
-						proposal,
-						policy,
-						reviewPolicy.expiresAt,
-						report,
-						(options.clock?.() ?? new Date()).getTime(),
-					);
-					const derived = deriveQADisposition(
-						report,
-						proposal,
-						(candidate.work as WorkProduct).artifact.revision,
-						policy,
-					);
-					if (
-						reviewJson(derived.work) !== reviewJson(candidate.work) ||
-						reviewJson(derived.disposition) !== reviewJson(candidate.disposition)
-					)
-						throw new ReviewError("source_fidelity_mismatch");
-				},
-			},
-		);
-		this.qaOptions = options;
+/** QA proposes the disposition again from the kept result and the current rules, and refuses any other. */
+export class QADispositionWorkflow extends DraftedReviewWorkflow<ReturnType<typeof review.payload>> {
+	/** When the right to review ends. Nobody can approve something that lasts longer. */
+	private readonly ends: () => Promise<number>;
+	constructor(
+		directory: string,
+		private readonly qa: DraftedReviewOptions<QAService>,
+	) {
+		const ends = async () => Date.parse(parseQAReviewPolicy(await qa.currentPolicy()).expiresAt);
+		super(directory, qa, review, async ({ taskRef, payload, revision, who }) => {
+			const { proposal, observedReport } = payload;
+			if (Date.parse(proposal.expiresAt) > (await ends())) throw new ReviewError("disposition_denied");
+			try {
+				return await qa.service.draft(taskRef, { resultRef: observedReport.resultRef, proposal }, revision, who);
+			} catch (error) {
+				if (error instanceof z.ZodError) throw new ReviewError("source_fidelity_mismatch");
+				if (error instanceof QAError) throw new ReviewError(error.code);
+				throw error;
+			}
+		});
+		this.ends = ends;
 	}
-	async draft(reference: QARef, proposal: unknown, revision: string, who: QAPrincipal, signal?: AbortSignal) {
-		const policy = parseQAReviewPolicy(await this.qaOptions.currentPolicy());
-		if (
-			policy.revoked ||
-			Date.parse(policy.expiresAt) <= (this.qaOptions.clock?.() ?? new Date()).getTime() ||
-			who.subjectId !== policy.requester.subjectId ||
-			who.customerId !== policy.requester.customerId ||
-			who.employeeId !== policy.requester.employeeId ||
-			policy.requester.scopes.some((scope) => !who.scopes.includes(scope))
-		)
-			throw new ReviewError("authority_denied");
-		const report = await this.qaOptions.service.report(reference, who, signal);
-		const dispositionPolicy = qaDispositionPolicySchema.parse(await this.qaOptions.currentDispositionPolicy());
-		const parsed = qaDispositionProposalSchema.parse(proposal);
-		checkDisposition(
-			parsed,
-			dispositionPolicy,
-			policy.expiresAt,
-			report,
-			(this.qaOptions.clock?.() ?? new Date()).getTime(),
-		);
-		const result = deriveQADisposition(report, proposal, revision, dispositionPolicy);
-		if (!(await this.qaOptions.contentGuard(reviewJson(result)))) throw new ReviewError("unsafe_content");
-		if (reviewJson(parseQAReviewPolicy(await this.qaOptions.currentPolicy())) !== reviewJson(policy))
-			throw new ReviewError("revision_mismatch");
-		if (signal?.aborted) throw new ReviewError("cancelled");
-		return result;
+	/** Propose what the employee wrote, for no longer than a review can approve. */
+	async compose(taskRef: unknown, written: unknown, revision: unknown, who: ReviewPrincipal, signal?: AbortSignal) {
+		return this.qa.service.compose(taskRef, written, revision, who, signal, await this.ends());
 	}
-}
-
-function checkDisposition(
-	proposal: z.infer<typeof qaDispositionProposalSchema>,
-	policy: z.infer<typeof qaDispositionPolicySchema>,
-	reviewExpiry: string,
-	report: QAObservedReport,
-	now: number,
-) {
-	const expiry = Date.parse(proposal.expiresAt);
-	if (expiry <= now) throw new ReviewError("expired");
-	if (
-		!policy.allowedActions.includes(proposal.action) ||
-		!policy.repairOwners.includes(proposal.repairOwner) ||
-		expiry > Date.parse(reviewExpiry) ||
-		expiry > now + policy.maxTtlSeconds * 1000
-	)
-		throw new ReviewError("disposition_denied");
-	if (
-		proposal.action === "accept_exception" &&
-		(report.summary.status !== "FAIL" ||
-			report.results.some((result) => ["UNTESTED", "ERROR"].includes(result.status)) ||
-			(!policy.allowCriticalExceptions &&
-				report.results.some((result) => result.status === "FAIL" && result.severity === "critical")))
-	)
-		throw new ReviewError("exception_denied");
 }

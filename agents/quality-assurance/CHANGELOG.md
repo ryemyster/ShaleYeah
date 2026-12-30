@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- #1187: ten questions with what each answer needs, 19 answer cases, and `app/answer-rules.json` with what the Quality Assurance employee may never claim: that data is right or certified, that the published value is the right one, a changed rule, a repaired defect, and advice to buy. `docs/EVALUATIONS.md` has a table of every responsibility with its cases, and the results before and after.
+
+- #1127: the documents name the skills, memory, policies and plain-language answers. The charter (`docs/ROLE.md`) says that it is the research from before the employee was built.
+
+- #1090: remove `qa_backend_status`, which returned a fixed text, `triage_quality_result`, which asked a second model for a note about the result, and test helpers of code that is gone. `run_quality_tests` replaces `run_quality_checks`. `docs/TRIAL.md` is the checklist for the first real use.
+
+- #962: with `QUALITY_ASSURANCE_POLICY_SAVES=enabled`, a disposition that the owner's policy approved is recorded without a pause in the chat. Off by default. An evaluation case shows that the employee cannot widen its own policy.
+
+- #961: propose a lesson when the data owner gives the same correction on two tasks. It counts only after approval.
+
+- #960: scorecards of real decisions, with an example policy. There is no baseline before the first 20 decisions.
+
+- #959: remember approved dispositions across tasks of an asset, with example settings. It is off until it is set up.
+
+- #958: the procedures are three skills, loaded when a question needs one, and people get answers in plain language. JSON only if the request asks for it. An evaluation case with a published table is new; the seven others keep their outcome.
+
+- #1007: use MCP servers that the owner attaches, through `QUALITY_ASSURANCE_TOOLS_CONFIG_FILE`. The employee is unchanged when nothing is attached.
+
+- #957: `python -m app.service` serves the Quality Assurance employee to chat clients and applications, with example settings and a container image. It gets the task's sources before the first answer.
+
+- #956: **breaking for operators:** the settings are `QUALITY_ASSURANCE_MODEL_CONFIG_FILE` and `QUALITY_ASSURANCE_EVENT_CONFIG_FILE`, and no longer `QA_EMPLOYEE_…`. Run on any qualified model of seven families, with keys from the credential resolver (`QUALITY_ASSURANCE_CREDENTIAL_CONFIG_FILE`, `QA_MCP_ACCESS_TOKEN_REF`). The bearer for the tools is `QA_MCP_ACCESS_TOKEN_FILE` and the address `QA_MCP_URL`. The model writes an action, a reason and who repairs: QA adds the result as it was observed. For a review QA's own draft is submitted; copying it as JSON is gone.
+
 - #1116: document `QA_EMPLOYEE_EVENT_CONFIG_FILE`.
 
 - #1061: update to ADK 2.17.1 and to libraries without known vulnerabilities. No behavior changes.
@@ -9,7 +31,6 @@
 - Document the proposed topology, sequence and state flow, role-specific data handoffs, additional owner-provided MCP tools, conversational/autonomous activation, agent/harness boundaries, Chief of Staff signals, human review, judges and eval placements. Runtime behavior is unchanged.
 
 - #542: native ADK role, BYO profiles and external MCP, own durable context, configured job-quality grading and exact human disposition supervision. Preserve FAIL/UNTESTED/ERROR and zero/count evidence; delete package/config/copied TypeScript loop/client/tests and stale workspace entry. Provisional fixture labels do not establish field accuracy or professional acceptance.
-
 
 - #722: require dedicated private MCP credentials, normalize the configured route, bound discovery/deadlines/response bytes and deny redirects. Preserve successful content and stop automatic replay after uncertain dispatch or a genuine failed tool response.
 

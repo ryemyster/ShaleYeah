@@ -2,11 +2,18 @@ import { createHash } from "node:crypto";
 import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { reviewJson } from "@shaleyeah/sdk";
-import { QAError, type QARef, qaRefSchema, qaScopeSchema } from "./qa-inputs.js";
-import type { QAScope } from "./tools/qa-rules.js";
+import { exactRefSchema, reviewJson } from "@shaleyeah/sdk";
+import type { z } from "zod";
+import { QAError } from "./qa-error.js";
+import type { QAInput } from "./qa-rules.js";
+
+type QARef = z.infer<typeof exactRefSchema>;
+type QAScope = QAInput["scope"];
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+/** Results of another customer, asset, task or employee do not exist for this one. */
+const namespaceOf = ({ customerId, assetId, taskId, employeeId }: QAScope) =>
+	hash(reviewJson({ customerId, assetId, taskId, employeeId }));
 interface Stored {
 	id: string;
 	namespace: string;
@@ -86,14 +93,14 @@ export class QAResultStore {
 	}
 	put(scope: QAScope, payload: unknown, expiresAt: string): QARef {
 		this.check();
-		const namespace = hash(reviewJson(qaScopeSchema.parse(scope))),
+		const namespace = namespaceOf(scope),
 			body = reviewJson(payload);
 		if (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= this.now())
 			throw new QAError("invalid_expiry");
 		if (Buffer.byteLength(body) > (this.options.maxBytes ?? 8_000_000)) throw new QAError("artifact_limit");
 		const digest = hash(body),
 			id = `result.qa.${hash(reviewJson({ namespace, digest }))}`;
-		const ref = { id, revision: "r1", uri: `urn:qa:result:${digest}` };
+		const ref = { id, revision: "r1" };
 		this.db.exec("BEGIN IMMEDIATE");
 		try {
 			this.db
@@ -120,21 +127,28 @@ export class QAResultStore {
 	}
 	get(scope: QAScope, reference: QARef): unknown {
 		this.check();
-		const ref = qaRefSchema.parse(reference),
-			namespace = hash(reviewJson(qaScopeSchema.parse(scope)));
+		const ref = exactRefSchema.parse(reference),
+			namespace = namespaceOf(scope);
 		const stored = this.db.prepare("SELECT * FROM results WHERE id=?").get(ref.id) as unknown as Stored | undefined;
-		if (!stored || stored.namespace !== namespace) throw new QAError("access_denied");
+		// The same answer for a result of somebody else and for one that never was, so that it gives nothing away.
+		if (!stored || stored.namespace !== namespace)
+			throw new QAError("unknown_result", "without an ID it is the newest result");
 		if (Date.parse(stored.expires) <= this.now()) {
 			this.db.prepare("DELETE FROM results WHERE id=? AND namespace=?").run(ref.id, namespace);
 			throw new QAError("expired");
 		}
-		if (
-			hash(stored.body) !== stored.digest ||
-			ref.revision !== "r1" ||
-			(ref.uri !== undefined && ref.uri !== `urn:qa:result:${stored.digest}`)
-		)
-			throw new QAError("artifact_conflict");
+		if (hash(stored.body) !== stored.digest || ref.revision !== "r1") throw new QAError("artifact_conflict");
 		return JSON.parse(stored.body);
+	}
+	/** The result that was kept last and can still be read. */
+	newest(scope: QAScope): QARef | undefined {
+		this.check();
+		const found = this.db
+			.prepare(
+				"SELECT id FROM results WHERE namespace=? AND julianday(expires)>julianday(?) ORDER BY rowid DESC LIMIT 1",
+			)
+			.get(namespaceOf(scope), new Date(this.now()).toISOString());
+		return found && { id: String(found.id), revision: "r1" };
 	}
 	close() {
 		if (!this.closed) {

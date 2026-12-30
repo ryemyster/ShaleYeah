@@ -1,27 +1,13 @@
-# Reporter architecture
+# Reporter employee architecture
 
-The primary mode is **Stand-alone Agent with Progressive Disclosure (Skills)**.
-One native ADK employee uses bounded tools; it has no child employees. The tool
-server owns source authority and deterministic human-review transitions.
+Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK employee loads current reviewed work and writes the summary of a report. The installed employee runtime owns native execution, context selection and current-authority checks. No child specialists or custom reasoning loop are added.
 
-`app/agent.py` defines the role. `app/reporter_mcp.py` maps its tools to the
-installed Python MCP client. `app/context_runtime.py` supplies the role factory
-to the shared employee runtime. Context is scoped to the customer, asset, task,
-revision, employee and authenticated operator. The trusted embedding host supplies
-current task/source/review grants, retention and context budgets. Native SQLite
-sessions and checkpoint recovery revalidate these grants before model access.
+`app/agent.py` holds the role: its instruction, its tools and its `EmployeeRole`. The shared runtime connects the model, keys, limits, events and context. `app/reporter_mcp.py` maps typed role arguments through the installed MCP client. `app/context_runtime.py` binds the role to the shared runtime, which keeps its sources, work and pending review references. `app/evaluation.py` parses the actual final response and calls the installed evaluation runner. `app/skills` holds the three procedures, each with a version and a hash. `app/service.py` starts the shared service host with this role.
 
-The host uses the shared `ContextCatalog` to retain its task, permitted reviewed
-shared work, private drafts and pending-review references. Raw model output is
-not promoted into shared knowledge. Report evidence uses explicit reviewed
-business-artifact references; it does not claim raw LAS/CSV connector support.
+The model writes a summary and names the findings that come first. The backend writes every value, assumption, open point and disclosure from the sources, and refuses a number that no source has.
 
-The owner reviews inputs and exact outputs, can request changes, and approves the
-new qualified revision. The executing backend binds that decision to the report,
-context, source bytes, task and configured private destination. Edits, revocation,
-expiry or changed qualification invalidate continuation. Retries return the same
-private stored report. ADK confirmation is an interaction aid, not authority.
+The independent Reporter backend owns the sources, the assembly and durable consequential state. An enrolled report owner inspects the exact report before it is kept, unless the owner wrote a [policy](../../../servers/reporter/docs/AUTONOMY.md) for routine ones. Installed qualification is needed either way. Model confirmation does not approve work. Changed/revoked sources invalidate continuation; retained context grants no authority.
 
-Model assistance can produce an optional unreviewed cited note. It cannot change
-measurements, approve publication or replace the source-linked report. Credentials
-and credential references are excluded from model context and metadata exports.
+A [memory](../../../sdk/employee/docs/MEMORY.md) across tasks is off until the owner sets it up. Only the enrolled report owner puts something into it, never model output.
+
+The simple ADK CLI app follows its host's session lifecycle. Durable guarantees require `ReporterRuntime.open` with an operator-owned catalog and current source callbacks. No warehouse, orchestrator, cloud host or vector service is required. See [integration](INTEGRATION.md) and [deployment](DEPLOYMENT.md).

@@ -26,9 +26,8 @@ def test_cli_metric_checks_returned_work_and_required_native_calls():
                                     {"function_call": {"name": name}}
                                     for name in (
                                         "read_research_inputs",
-                                        "conduct_market_research",
                                         "read_research_source",
-                                        "cite_research_evidence",
+                                        "read_research_evidence",
                                         "draft_research_packet",
                                         "prepare_research_review",
                                     )

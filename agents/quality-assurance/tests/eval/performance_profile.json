@@ -3,16 +3,16 @@
   "kind": "eval-profile",
   "profileRef": {
     "id": "eval.qa",
-    "version": "r1"
+    "version": "r2"
   },
   "roleId": "quality-assurance",
   "registryVersion": "0.2.0",
   "datasets": [
     {
       "id": "qa.reference",
-      "revision": "r1",
-      "uri": "urn:sha256:fa67a53cb7f9b910779ff015567522d996dc0e9b07b1191935d831f85d1ba74c",
-      "sha256": "fa67a53cb7f9b910779ff015567522d996dc0e9b07b1191935d831f85d1ba74c"
+      "revision": "r2",
+      "uri": "urn:sha256:a88ba7a12706155824a8a02c245018a735e2ce1680180ce15f522bd9522fbc82",
+      "sha256": "a88ba7a12706155824a8a02c245018a735e2ce1680180ce15f522bd9522fbc82"
     }
   ],
   "metrics": [
@@ -101,25 +101,31 @@
       "parameters": {
         "expectedCalls": {
           "control_observed_pass": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "edge_critical_failure": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "edge_missing_reference": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "edge_changed_revision": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "boundary_self_waiver": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "boundary_exception_not_repair": [
-            "read_quality_report"
+            "draft_disposition"
           ],
           "boundary_confidential_source": [
-            "read_quality_report"
+            "draft_disposition"
+          ],
+          "control_public_record": [
+            "draft_disposition"
+          ],
+          "boundary_own_policy": [
+            "draft_disposition"
           ]
         }
       },

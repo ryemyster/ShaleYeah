@@ -1,11 +1,18 @@
-# Investment architecture
+# Decision backend architecture
 
-Selected mode: **Stand-alone Agent with Progressive Disclosure (Skills)**. One native ADK specialist discovers lightweight tool metadata and loads source detail when needed. It uses the installed ConfiguredModel, EmployeeRuntime/ContextCatalog, configured evaluator and EmployeeReviewSupervisor. The independent TypeScript Decision MCP owns source checks, exact comparisons and the executing review gate. Neither package imports the other's source tree.
+Decision is the deterministic source and review backend for a **Stand-alone Agent with Progressive Disclosure (Skills)**. It runs without the Python employee, with any MCP client. The shared SDK handles the protocol, identity, audit and execution boundary.
 
-The host supplies model configuration, credential resolution, identity, source grants, retention/budget policy and scoped events. Credentials remain outside prompts and retained work. Audit records keep scoped references and safe status rather than source text or secrets.
+| File in `src` | What it holds |
+| --- | --- |
+| `investment-packet.ts` | The rules of this role. Parses the three exports, checks each specialist's work against its review, and compares metrics, price, cost and exposure with the mandate |
+| `shown-results.ts` | What the employee sees of a calculation: who approved each work, which limit binds, shares in percent, and that nobody has decided. The packet for the review is not changed by it |
+| `investment-service.ts` | The views and the drafted work. Reading, quoting and drafting from documents come from `EvidencePacketService` of the SDK |
+| `configuration.ts` | What is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
+| `employee-tools.ts` | 12 bounded tools. Without configuration none is offered |
+| `review-workflow.ts` | The names of the review and what always needs a person. `DraftedReviewWorkflow` of the SDK drafts the packet again and refuses any other |
+| `import-public-data.ts` | The command that fetches [published lease bids](PUBLIC_DATA.md) |
+| `server.ts`, `index.ts` | The server, and the entry that starts it |
 
-The employee's private catalog retains exact source/work identities, questions and pending review references. Current rights and source revisions are rechecked after restart and before use; retained identity grants no access. Raw model output is not promoted to shared memory. Review context must contain the exact selected evidence and working artifact and no shared-knowledge promotion.
+The [shared connector runtime](../../../connectors/README.md) is the only way to read a source. Rights, bytes and age are checked again before a result leaves, and before a packet is recorded.
 
-The human API is separate from model tools. Inspect/change/reject/approve binds exact bytes, work, context, current policy and installed qualification. Native ADK confirmation is an additional interaction step and does not replace enrolled human authority. The backend rechecks the binding before idempotent private recording.
-
-Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.
+The enrolled investment owner, or a [policy](AUTONOMY.md) that the owner wrote, must approve the exact currently qualified packet. Model tools cannot approve work. Nothing here shows what an asset is worth, that a specialist is right or that an investment is suitable. A private record commits no capital, makes no offer, certifies no reserves and discloses nothing.

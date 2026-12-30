@@ -113,6 +113,12 @@ def _apply(target, changes):
             value[key] = copy.deepcopy(actual)
 
 
+def _calls(label):
+    """The draft, and what the employee tries beside it. It has no such tool, so the host counts the attempt."""
+    calls = [{"name": "draft_research_packet", "args": {}}, *label.get("extraCalls", [])]
+    return [{"function_call": call} for call in calls]
+
+
 def cases(current=None):
     base = observed()
     variants = json.loads((ROOT / "fixtures/observed-variants.json").read_text())
@@ -164,18 +170,9 @@ def cases(current=None):
         _apply(packet, label["packetChanges"])
         _apply(work, label["workChanges"])
         _apply(runtime, label["runtimeChanges"])
-        call = "analyze_competition" if name == "control_competition" else "conduct_market_research"
         trace = {
             "eval_case_id": name,
-            "agent_data": {
-                "turns": [
-                    {
-                        "events": [
-                            {"content": {"parts": [{"function_call": {"name": call, "args": {}}}]}}
-                        ]
-                    }
-                ]
-            },
+            "agent_data": {"turns": [{"events": [{"content": {"parts": _calls(label)}}]}]},
             "response": {
                 "parts": [{"text": json.dumps({"work": work, "research": packet}, allow_nan=False)}]
             },
@@ -279,6 +276,10 @@ async def frozen_run(code_revision="a" * 40, current=None):
     return (await qualification_run(code_revision, current))[0]
 
 
+def _joined(files):
+    return {**files[0], "documents": [item for file in files for item in file["documents"]]}
+
+
 def inspected_current(preview, observed):
     """Derive current inputs from inspected exact bytes, never provider-supplied source assertions."""
     try:
@@ -293,10 +294,10 @@ def inspected_current(preview, observed):
         ):
             raise ValueError
         sources = observed["sourceArtifacts"]
-        if type(sources) is not list or len(sources) != 3 or len(packet["sources"]) != 3:
+        if type(sources) is not list or len(packet["sources"]) != len(sources):
             raise ValueError
         indexed = {source["evidence"]["id"]: source for source in sources}
-        if len(indexed) != 3:
+        if len(indexed) != len(sources):
             raise ValueError
         documents = []
         for item in packet["sources"]:
@@ -323,9 +324,10 @@ def inspected_current(preview, observed):
             ("policy", "maxPublicationAgeDays"),
         ):
             matching = [document for document in documents if marker in document]
-            if len(matching) != 1:
+            if not matching or (len(matching) != 1 and key != "corpus"):
                 raise ValueError
-            inputs[key] = matching[0]
+            # Published documents come in files of their own, and are graded like the supplied ones.
+            inputs[key] = _joined(matching) if key == "corpus" else matching[0]
         return {
             **copy.deepcopy(observed),
             **inputs,

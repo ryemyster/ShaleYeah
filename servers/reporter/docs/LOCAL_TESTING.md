@@ -1,25 +1,19 @@
-# Testing Reporter tools
+# Test Reporter MCP
 
-Run `pnpm test` in this directory. The controls exercise literal assembly, zero
-and absent values, IRR scales, conflicting findings, required disclosures, current
-review/sharing receipts, private configuration, human edits, exact approval,
-restart and replay. Security controls deny employee self-approval, stale/revoked
-rights, fabricated publication prose and caller-selected output paths.
+From this package:
 
-State-machine unit tests use an explicitly trusted qualification verifier double.
-They test durable transitions, not professional accuracy or installed qualification.
-The employee scorecard separately uses the installed portable evaluator with
-versioned source/authority counterexamples. Initial research review defines these
-fixture expectations; real operator truth, live model quality and review effort
-remain separately measured outcomes.
+```sh
+pnpm build
+pnpm type-check
+pnpm lint
+pnpm test
+node scripts/check-extraction.mjs --bundle NEW_EMPTY_BUNDLE_DIRECTORY --report EXTRACTION_REPORT
+python3 scripts/check-containers.py --bundle VERIFIED_BUNDLE_DIRECTORY --report CONTAINER_REPORT
+```
 
-`pnpm test:extraction` builds clean exports and checks the installed employee/tool
-pair. Archive controls allow the SDK's root `MIGRATION.md` as a regular file only
-when both its archive and package identity match the SDK. Fault controls first
-require an accepted unmodified bundle, then reject private files, links, changed
-dataset bytes, authoring paths, foreign-package guides, nested content, directory
-substitutions and a spoofed SDK archive name. These archive controls do not
-establish professional accuracy or independently qualify a deployment.
+Tests use real temporary private source files and review stores, exact frozen synthetic inputs and offline model responses. The generic MCP test uses the compiled stdio entry and separate human CLI. Installed qualification checks actual packet/source/output evidence. Full native HTTP and compatible external-service checks require loopback binding.
+
+The package test command requires 90% source line coverage. Extraction checks isolated source compilation, archive contents, wheel/production installation, generic and external clients, native review/restart/revocation and actual output grading. After `npm ci --omit=dev`, the server starts from the installed archive with its production dependencies only. The check deletes earlier builds first, so that no old file enters an archive. The container check needs Docker and runs the employee and the server as two separate containers: submission, a forged save, approval, restart and withdrawal. Failed or unexecuted checks do not establish a technical or professional pass.
 
 ## Installed HTTP qualification
 

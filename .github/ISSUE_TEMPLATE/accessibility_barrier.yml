@@ -1,0 +1,34 @@
+name: Accessibility barrier
+description: Something is hard or impossible to use, read or decide
+title: "[Accessibility] "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. Short answers are fine. You do not need to know the cause, and you do not need to say anything about your health.
+        If you do not want to write in public, use the e-mail address in ACCESSIBILITY.md.
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What did you want to do, and what stopped you?
+      placeholder: "I wanted to approve a review, and could not find out which code belongs to it."
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where did it happen?
+      description: A page, a command or a file. A link is enough.
+    validations:
+      required: true
+
+  - type: input
+    id: tools
+    attributes:
+      label: Which system or assistive technology do you use, if it matters?
+      description: "Optional. For example: Linux and a screen reader, a voice control, a large font."
+    validations:
+      required: false

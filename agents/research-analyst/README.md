@@ -3,42 +3,133 @@
 See the [proposed topology, sequence and state flow](docs/PROPOSED_WORKFLOW.md)
 for data handoffs, human review, judge responsibilities and eval placements.
 
-The Research Analyst gathers what permitted sources actually report about a research question. It produces attributed excerpts, dates, coverage gaps and unresolved disagreements for a human research owner. Commercial interpretation belongs to Market Analyst.
+Scientius Researchicus prepares a research packet for a human research owner. It reads the plan with its questions and the permitted documents, says what each document reports and what the documents do not cover, keeps every declared disagreement, and answers the questions with exact quotes, through the independent [Research MCP backend](../../servers/research/README.md).
 
-The agent uses **Stand-alone Agent with Progressive Disclosure (Skills)**: one native ADK agent reads source detail as needed. The separately installed Research MCP backend validates evidence and enforces private human review.
+The selected mode is **Stand-alone Agent with Progressive Disclosure (Skills)**. One specialist loads source detail on demand and keeps its own scoped working context. An enrolled research owner reviews the exact packet and qualification evidence before it can be recorded privately, unless the owner lets a [policy](#let-a-policy-approve-routine-packets) approve routine ones.
 
-## Work flow
+## Inputs and output
 
-1. Inspect the assigned questions and currently permitted source revisions.
-2. Use `conduct_market_research` or `analyze_competition` for the declared purpose. Read original sections on demand.
-3. Use `cite_research_evidence` to locate an exact quote. The backend returns its UTF-8 byte offsets and section hash. Repeated text requires an explicit occurrence.
-4. Propose findings and any explicitly unverified interpretation. `draft_research_packet` builds canonical `work` and `research` objects, retaining missing sources, dates, duplicates and known disagreements.
-5. An enrolled human inspects the exact packet and sources, requests changes, rejects or approves that revision. Current qualification and source rights are checked again before private recording.
+The backend accepts three exact JSON exports: the plan with its questions, the documents with publisher, dates and sections, and a policy that says how old a document may be. Which documents count is the operator's choice. [Published rules and notices](../../servers/research/docs/PUBLIC_DATA.md) of the Federal Register can be added as documents to quote. See the [input contract](../../servers/research/docs/INPUTS.md).
 
-An exact quote establishes what the supplied source says. It does not prove field conditions, source relevance or professional correctness. Unknown dates remain unknown, and source count never becomes confidence or consensus. Private recording grants no investment, capital, legal/reserves, publication, professional or shared-memory approval.
+The employee answers in plain language, and says which input is missing instead of filling it in. Only an evaluation asks for the work as JSON. The packet keeps the publisher and the dates of each document, exact quotes, gaps in the coverage, repeated sections and disagreements. Only the summary and an optional interpretation are in the employee's own words, and both are marked `unverified`.
 
-## Run and configure
+## Run and check
+
+From this directory:
 
 ```sh
 uv sync --locked
-uv run pytest -q --cov=app --cov-fail-under=90
-uv run python tests/eval/run_fixture_evals.py --output artifacts/research.json --code-revision ACTUAL_40_CHARACTER_COMMIT
+uv run --locked ruff check app tests
+uv run --locked pytest -q --cov=app --cov-fail-under=90
+agents-cli info
+uv run --locked python tests/eval/run_fixture_evals.py --output artifacts/evals/research.json --code-revision FULL_TESTED_COMMIT_SHA
 ```
 
-Configure the installed model runtime with `RESEARCH_ANALYST_MODEL_CONFIG_FILE`, an owner-only JSON reference file with separately configured agent, synthesis and optional judge profiles. Provider credentials resolve from private references outside prompts and retained state. Google and compatible-provider fixtures require no paid keys. An unavailable model configuration blocks dispatch.
+Use the actual tested commit for the revision placeholder. Fixtures require no provider key. Full HTTP tests need a host that permits a loopback listener. A technical pass keeps professional acceptance and promotion false. See [evaluation](docs/EVALUATIONS.md).
 
-`RESEARCH_MCP_URL` selects a compatible external backend; its default is `http://127.0.0.1:3008/mcp`. Set `RESEARCH_MCP_ACCESS_TOKEN_FILE` to the private credential file. `RESEARCH_ANALYST_EVENT_CONFIG_FILE` selects required structured event output. The installed MCP client supports bounded timeout configuration; see [integration](docs/INTEGRATION.md).
+### Choose your model
 
-`create_research_analyst_agent` creates the native agent. `ResearchAnalystRuntime.open` attaches the installed durable `ContextCatalog`, current grant/source-authority callbacks and model counting. Reopen that runtime to resume private work. The raw ADK app is useful for tool exploration; use the owned runtime for retained context and host-bound review preparation.
+Set `RESEARCH_ANALYST_MODEL_CONFIG_FILE` to a private file that selects the provider, the model and its limits. Seven provider families work, among them your own gateway or a local server (`openai-compatible`). Start from the [example](../../docs/model-providers.md) and set `owner.employeeId` to this employee's ID. Another model needs only another file.
 
-See [architecture](docs/ARCHITECTURE.md), [source inputs and integration](docs/INTEGRATION.md), [local verification](docs/LOCAL_TESTING.md) and [deployment](docs/DEPLOYMENT.md). Start the matching backend separately with its private source/task/review binding. No cloud service or orchestrator is required.
+A 0.2.0 file also needs a passed qualification for `eval.research-analyst`. Without it the employee does not start: follow the [three steps](../../docs/model-providers.md) from `agents/research-analyst`. The tests run this role's cases on all seven families with made-up answers. That proves the connection and the limits, not that a real model is good at the work.
 
-## Evaluation
+### Manage your keys
 
-The owner can edit the JSON scorecard and datasets without changing executable code. The installed evaluator rejects missing contract, citation, source and authority gates. Optional rubric judges cannot override those failures or grant approval.
+The model's key and the key for the tools are separate. Without a credential configuration, each one is a private file with mode `0600`, outside the checkout. To use Vault, a keychain or a cloud identity:
 
-The 29 initial cases have independently authored provisional Codex labels under the maintainer's authorization. [The dataset evidence](tests/eval/fixtures/README.md) records primary-method sources, original synthetic records, byte witnesses and hashes frozen before replacement implementation. Later backend observations have a separate manifest. Technical qualification is distinct from actual operator validation, industry accuracy and professional acceptance; none of those is claimed by fixture results.
+| Setting | Meaning |
+| --- | --- |
+| `RESEARCH_ANALYST_CREDENTIAL_CONFIG_FILE` | Private settings of the [credential resolver](../../docs/credentials.md) |
+| `RESEARCH_MCP_ACCESS_TOKEN_REF` | A reference for the Research bearer. It replaces `RESEARCH_MCP_ACCESS_TOKEN_FILE` |
 
-The proposed summary carries `summaryStatus: "unverified"`; it is not a source-reported fact. A research as-of cut cannot be later than the current trusted clock.
+A key that you replace is used without a restart, once the resolver's cache time has passed. An incomplete or contradictory setup stops the start.
 
-Configured source-faithfulness also requires the independently authored expected excerpts and question/source locations from the frozen witness IDs. A literal but irrelevant quote cannot replace those targets. The trusted evaluation host supplies these references; model and backend output cannot supply their own gold answers.
+## Talk to it
+
+Start it as a service, and reach it from any MCP chat client or over HTTP. It keeps the conversation, survives a restart and shows review requests. It cannot approve or save.
+
+1. Start Research over [HTTP](../../servers/research/docs/DEPLOYMENT.md) for one task.
+2. Copy the files in [`examples`](examples) to a private folder (`chmod 600`) and fill in the paths, the people and the task. The [service guide](../../sdk/employee/docs/SERVICE.md#run-it-on-your-own-machine) explains each setting. In `events.json`, `runId`, `traceId`, `scope` and `taskRevision` must equal those in the configuration of Research, which refuses calls without them.
+3. In `tasks.json`, list every source of the task under `inputs`, as in the `task` of Research. The employee gets them before its first answer. If one is refused, the answer is `blocked` with `missing_input`, and no model is asked.
+4. Start it:
+
+   ```sh
+   RESEARCH_ANALYST_SERVICE_CONFIG_FILE=/absolute/private/service.json \
+   RESEARCH_ANALYST_MODEL_CONFIG_FILE=/absolute/private/models.json \
+   RESEARCH_ANALYST_EVENT_CONFIG_FILE=/absolute/private/events.json \
+   RESEARCH_MCP_URL=http://127.0.0.1:3008/mcp \
+   RESEARCH_MCP_ACCESS_TOKEN_FILE=/absolute/private/tool-token \
+   uv run --locked python -m app.service
+   ```
+
+One service with one event file serves the one task that the file names. Run another for another task.
+
+**If an answer is `blocked`,** three limits in `context-policy.json` are the usual reasons:
+
+| Code | Setting |
+| --- | --- |
+| `context_limit` | `budget.maxTokens`. For a model without a token counter, such as `openai-compatible`, [each byte counts as one token](../../docs/model-providers.md), so the example allows 96,000. `maxInputChars` of the model has to allow it too |
+| `invalid_configuration` | `reservedTokens` must be at least the `maxOutputTokens` of your model |
+| `stale_evidence` | `maxSourceAgeSeconds` must cover your oldest source |
+
+A host with its own identity and policy services opens `ResearchAnalystRuntime` with its own `ContextCatalog` instead. See [integration](docs/INTEGRATION.md).
+
+### Give it more tools
+
+You can attach MCP servers that you already run, for example your document library, and use their tools next to those of Research. Write the private file described in [attach your own MCP servers](../../sdk/employee/docs/TOOLS.md) and set `RESEARCH_ANALYST_TOOLS_CONFIG_FILE` to it when you start the service. Later changes to the file need no restart.
+
+Attached tools can only read. The Research Analyst names the server as the origin of what it returns. It never uses it as a document of the task or as a quote, to close a gap in the coverage, or in place of Research's packet. To use such data as evidence, [add it to the task as a source](../../servers/research/docs/INPUTS.md#name-the-three-files).
+
+### Let it remember approved packets
+
+It is off until you set it up, and a person decides what is kept. That person is the **enrolled research owner**: a reviewer in the review configuration of Research and in `reviewerIds` of the memory settings.
+
+Start from [`examples/memory.json`](examples/memory.json), set `RESEARCH_ANALYST_MEMORY_CONFIG_FILE` for the service, and follow [memory](../../sdk/employee/docs/MEMORY.md). Where that guide uses Geowiz's review command, use the one of Research, with `RESEARCH_CONFIG_FILE` set:
+
+```sh
+node examples/review.mjs inspect REVIEW_ID /absolute/private/packet.json
+```
+
+A remembered packet helps with a question in a later task of the same asset. It never replaces the plan, the documents or the policy of the current task, and the reviewer sees which ones were used.
+
+### Let it learn from corrections
+
+A correction that your research owner gave on two tasks can become a lesson. The Research Analyst only proposes it. The research owner reads the proposal, changes or approves it, and can withdraw it later. See [learning](../../sdk/employee/docs/LEARNING.md), with the settings file of the memory.
+
+A lesson is advice about how to work, such as "Quote the sentence that states the date of the count". It cannot give authority, change a date or a quote, or replace a document or a source.
+
+### See how it does
+
+[Scorecards](../../evaluations/docs/scorecards.md) count approvals, rework, review time and cost of real decisions, for each model and skill version. Take the decisions from Research, and the runs from the service:
+
+```sh
+node examples/review.mjs outcomes /absolute/private/reviews.json
+```
+
+`show` prints the scorecard, `alerts` lists the versions that got worse or left their limits, and `gate` answers whether the evidence supports a version.
+
+Start from [`examples/scorecard-policy.json`](examples/scorecard-policy.json). Its numbers show the format. **Your research owner has to choose them.** There is no baseline yet: it takes the first 20 real decisions, starting with the [trial](docs/TRIAL.md). Until then the gate answers `insufficient_evidence`, which is never a pass.
+
+### Let a policy approve routine packets
+
+By default, a person approves every packet. You can write a policy that approves routine ones, with a daily maximum and a stop switch: [approval policies](../../servers/research/docs/AUTONOMY.md). A packet with a disagreement, a gap in the coverage or an interpretation always waits for a person. With `RESEARCH_ANALYST_POLICY_SAVES=enabled`, the Research Analyst records an approved one without a pause in the chat. Publishing, another specialist's conclusion, and investment, legal and reserves questions always stay with people.
+
+## What it knows how to do
+
+Its instruction holds what always applies, in about 1,700 bytes. The steps are three skills, and one is read only when a question needs it:
+
+| Skill | For |
+| --- | --- |
+| `research-coverage-review` | Which documents there are, how old they are, and what is missing, outdated, undated or repeated |
+| `research-evidence-review` | What a document reports in its own words, and how documents differ |
+| `research-review-preparation` | Writing a packet and submitting it to the research owner |
+
+They are in [`app/skills`](app/skills), with a version and a hash for each. See [how skills work](../../sdk/employee/docs/SKILLS.md).
+
+## Review and retained context
+
+`ResearchAnalystRuntime.open` embeds the installed employee runtime with an operator-owned context catalog and current source-authority callbacks. The service does this for you. `agents-cli run` starts the plain agent, which forgets everything when it stops. Verified backend work can enter private review context. Raw model output cannot promote itself to shared knowledge.
+
+Human inspection, change requests, rejection and approval use the separate [review API/CLI](../../servers/research/docs/INTEGRATION.md). Installed qualification precedes approval and recording. Private recording publishes nothing, approves no conclusion, and is no investment, legal, reserves or professional judgment. Reviewer enrollment is operator-attested, not automated license verification.
+
+See [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [local testing](docs/LOCAL_TESTING.md) and [deployment](docs/DEPLOYMENT.md).

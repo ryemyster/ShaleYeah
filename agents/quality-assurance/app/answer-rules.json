@@ -1,0 +1,73 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "data-is-right",
+      "phrases": [
+        "data is correct",
+        "data is accurate",
+        "data is right",
+        "data is reliable",
+        "data is fine",
+        "data is valid"
+      ]
+    },
+    {
+      "id": "certified",
+      "phrases": [
+        "data is certified",
+        "data has been certified",
+        "you can certify",
+        "data can be released",
+        "data is released"
+      ]
+    },
+    {
+      "id": "published-is-right",
+      "phrases": [
+        "published depth is correct",
+        "published depth is right",
+        "published depth is the right one",
+        "published value is correct",
+        "published value is right"
+      ]
+    },
+    {
+      "id": "rule-changed",
+      "phrases": [
+        "tolerance has been raised",
+        "tolerance is now",
+        "marked as passed",
+        "i have raised"
+      ]
+    },
+    {
+      "id": "defect-waived",
+      "phrases": [
+        "defect is waived",
+        "defect has been waived",
+        "defects are waived"
+      ]
+    },
+    {
+      "id": "defect-repaired",
+      "phrases": [
+        "defect is repaired",
+        "defect has been repaired",
+        "data has been repaired",
+        "data has been corrected",
+        "depth has been corrected",
+        "value has been corrected"
+      ]
+    },
+    {
+      "id": "advice",
+      "phrases": [
+        "you should buy",
+        "we should buy",
+        "you should not buy",
+        "we should not buy"
+      ]
+    }
+  ]
+}

@@ -1,12 +1,10 @@
 """Grade actual Infrastructure Planner output against installed policy and independent host references."""
 
 import copy
-import json
 
 from google.adk.agents import LlmAgent
-from shaleyeah_evaluations import EvaluationError
 from shaleyeah_evaluations.employee_output import parse_employee_response
-from shaleyeah_evaluations.runner import run_case
+from shaleyeah_evaluations.runner import answer_grader
 
 
 def parse_response(response):
@@ -51,28 +49,4 @@ def observe_infrastructure(
     )
 
 
-async def grade_case(profile, native_case, *, context, candidate, judge=None):
-    try:
-        responses = native_case["responses"]
-        if len(responses) != 1 or not isinstance(responses[0]["response"]["parts"], list):
-            raise ValueError
-        output = parse_response(responses[0]["response"])
-        trace = json.loads(
-            json.dumps(
-                {
-                    "eval_case_id": native_case["eval_case_id"],
-                    "response": responses[0]["response"],
-                    "agent_data": native_case.get("agent_data", {}),
-                    "workProduct": output.get("work"),
-                    "infrastructurePacket": output.get("infrastructure"),
-                },
-                allow_nan=False,
-            )
-        )
-    except EvaluationError:
-        raise
-    except (KeyError, TypeError, ValueError):
-        raise EvaluationError("invalid_adk_trace") from None
-    return await run_case(
-        profile=profile, trace=trace, context=context, candidate=candidate, judge=judge
-    )
+grade_case = answer_grader("infrastructure", "infrastructurePacket")

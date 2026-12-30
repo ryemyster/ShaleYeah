@@ -7,7 +7,7 @@ from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 from test_restore import opened, seeded
 
-from shaleyeah_employee.context import LOOK_AGAIN, ContextError
+from shaleyeah_employee.context import ContextError, look_up
 
 
 def request(text="And what about the second one?"):
@@ -48,10 +48,14 @@ async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidenc
             ("model", "answer 1"),
             ("user", "question 2"),
             ("model", "answer 2"),
-            ("user", "And what about the second one?" + LOOK_AGAIN),
+            ("user", "And what about the second one?" + look_up(packet["task"], again=True)),
         ]
         header = packet["request"].contents[0].parts[0].text
         assert work["artifact"]["id"] in header and "answer 1" not in header
+        assert packet["task"]["status"] == "assigned"
+        assert "assigned" not in header, "a model read it as: nobody has checked this yet"
+        assert packet["task"]["reviewDecisionRefs"] == []
+        assert "reviewDecisionRefs" not in header, "a model read an empty list as: nobody approved the sources"
         refs = {ref["id"] for ref in packet["manifest"]["workingArtifactRefs"]}
         assert {"turn.000001", "turn.000002"} <= refs, "the manifest must show what was selected"
         await catalog.authorize_packet(packet)
@@ -67,10 +71,13 @@ async def test_a_follow_up_tells_the_model_to_look_again_and_the_persons_words_s
     try:
         asked = request("Is the route clear?")
         first = await catalog.assemble(asked, small)
-        assert said(first) == [("user", "Is the route clear?")], "nothing to look at again"
+        note = look_up(first["task"], again=False)
+        assert said(first) == [("user", "Is the route clear?" + note)]
+        assert "task.reporter, revision r1" in note, "a model asked the person to confirm the ID"
+        assert "not of the person" in note, "a model took the note for an instruction of the person, and answered to that"
         await turns(catalog, 1)
         later = await catalog.assemble(asked, small)
-        assert said(later)[-1] == ("user", "Is the route clear?" + LOOK_AGAIN)
+        assert said(later)[-1] == ("user", "Is the route clear?" + look_up(later["task"], again=True))
         assert asked.contents[0].parts[0].text == "Is the route clear?"
         call = types.Part(function_call=types.FunctionCall(name="read_map", args={}))
         found = types.Part(function_response=types.FunctionResponse(name="read_map", response={}))
@@ -79,7 +86,7 @@ async def test_a_follow_up_tells_the_model_to_look_again_and_the_persons_words_s
             types.Content(role="model", parts=[call]), types.Content(role="user", parts=[found]),
         ]
         contents = (await catalog.assemble(working, small))["request"].contents
-        assert contents[-3].parts[0].text.endswith(LOOK_AGAIN)
+        assert contents[-3].parts[0].text.endswith(look_up(later["task"], again=True))
         assert contents[-1].parts == [found], "a tool result is never changed"
     finally:
         await catalog.close()

@@ -29,6 +29,10 @@ _REFUSED_WORDS = {
         "You named a document or a section that does not exist. The error lists the ones that do: take one of them, and "
         "submit again. No document is missing."
     ),
+    "missing_observation": (
+        "You write the quotes yourself, and nobody has to supply anything. For each question that the error names, read the "
+        "section of that document with the tool for evidence, copy a sentence from it into an observation, and submit again now."
+    ),
 }
 """What a refused quotation means. In rehearsals models told the person that the operator had left something out."""
 

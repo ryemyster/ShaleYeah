@@ -1,44 +1,22 @@
-# How checks work
+# How QA works
 
-A rule is an explicit statement such as “every row has a net-pay measurement in
-feet.” A profile is a reviewed collection of those rules. Net pay here is simply
-a field name in the synthetic examples; the tool does not interpret geology.
+QA loads the approved rules, the owner's policy and the data under the current rights of the task. Then it runs every rule on every row:
 
-1. The host binds a task, its input references and an approved profile version/hash.
-2. A verified caller requests those exact task/profile references.
-3. The service reads authorized source bytes and checks their revision and hash.
-4. The evaluator validates the input schema and runs applicable rules.
-5. It saves a private draft containing the observed results and a canonical work
-   product. Reporting requires that exact result reference and current export rights.
-6. The human data/producing owner reviews defects and unresolved inputs.
-
-| Rule | What is actually checked |
+| Kind of rule | It fails if |
 | --- | --- |
-| Completeness | A configured field has an explicit non-null known value; zero remains valid data |
-| Correctness | Same asset, well, period, unit and basis agree with a supplied reference within the configured tolerance |
-| Units | The field's stated unit equals the approved unit; no silent conversion |
-| Identity | The stated asset and well identifiers exactly equal the approved identifiers |
-| Duplication | Configured composite keys identify unique rows; missing keys remain untested |
-| Freshness | Observation time is present, not in the future and within the configured age |
-| Provenance | Source bytes match their hash and supplied provenance is complete |
-| Contradiction | Same-identity observations from different role sources disagree beyond the configured tolerance |
+| `completeness` | a value is missing or unknown. A zero is there |
+| `correctness` | a value differs from the same well and period in another file by more than the tolerance |
+| `contradiction` | the same, between the work of two specialists |
+| `units` | the declared unit is another one |
+| `identity` | a row belongs to another asset or well |
+| `duplication` | the same key appears a second time |
+| `freshness` | a row is older than allowed, has no date or lies in the future |
+| `provenance` | the file is not the one that the operator approved |
 
-Missing sources or required comparisons remain `UNTESTED`; malformed data is
-`ERROR`. Confirmed defects remain `FAIL` even when other rows cannot be tested.
-All excluded rules are `NOT_APPLICABLE`, and zero checks never produce `PASS`.
-Rules record inspected/evaluated/passed/failed/untested rows and whether their
-assessment is complete. At most 100 defect details per rule are returned; total
-row counts and `omittedDefects` preserve what was not included in that detail.
+**What cannot be checked is never a pass.** Two values are compared only if the well, the period and the kind of value are the same, and the other file has exactly one such row. Otherwise the row is untested. A file that cannot be read makes its rules UNTESTED, and a broken or changed one ERROR.
 
-`passRate = passed rules / evaluated pass-or-fail rules`. Coverage is the number
-of fully assessed applicable rules divided by all applicable rules. Inspect
-status, incomplete assessments and row counts alongside these fractions. A
-partial successful subset can have passRate 1 while the whole run is untested.
-Neither rate is a probability that the underlying petroleum assessment is right.
+The result lists each defect with its place in the file as it was supplied, such as `/records/12/TD_FT`, and what was asked for. It names at most a hundred places for each rule, and counts all of them. It is kept under a reference and never changes. If the rules or a file change, it no longer counts, and the rules have to run again.
 
-The design draws on [dbt's configurable assertions and failing records](https://docs.getdbt.com/docs/build/data-tests)
-and [Great Expectations' observed counts and bounded result detail](https://docs.greatexpectations.io/docs/core/trigger_actions_based_on_results/choose_a_result_format/).
-[PPDM describes business data rules independently of a particular data model](https://ppdm.org/ppdm/PPDM/Collaboration/Committees/Rules_WG/PPDM/Data_Rules.aspx).
-These are design references, not runtime integrations. No licensed PPDM rule
-corpus is copied or certified. The synthetic labels check declared behavior;
-professional correctness and severity judgments remain a separate review.
+The employee then proposes what to do about a result: ask the producing owner to repair the data, decide later, or accept an exception for a limited time. The owner's policy says which of these are allowed, who can repair, for how long, and whether a critical defect can be an exception. **The result stays what it was.** An accepted FAIL is still a FAIL.
+
+A separate enrolled data owner inspects exactly this revision, with its sources and qualification. Rights, revision and the one-time grant are checked again before the private record is kept. A restart or a repeated call returns the same receipt. Changed or withdrawn inputs need a new result and a new review.

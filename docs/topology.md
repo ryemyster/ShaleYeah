@@ -425,7 +425,7 @@ with its own human owner and context; runtime qualification remains pending.
 
 ## Reference model bindings
 
-The Geologist, the Reservoir Engineer and the Economist, with their servers, and the Risk Analyst, the Title Analyst, the Legal Analyst, the Market Analyst, the Drilling Engineer, the Development Planner and the Infrastructure Planner run on the model that the operator configures: a vendor API, the
+All fourteen employees run on the model that the operator configures, and so do the notes of Geowiz, Curve-smith and Econobot: a vendor API, the
 customer's cloud, or a local or internal server. Profiles use fixed model IDs,
 private owner-scoped credential references, bounded calls and independent judge
 configuration. Geologist remains Stand-alone Agent with Progressive Disclosure
@@ -437,14 +437,15 @@ All fourteen employee factories use installable `sdk/employee` helpers for
 scoped state, providers/events, optional native ADK and protected continuation.
 Role code owns persona and tool mappings; the helper imports no employee. The
 TypeScript SDK review core accepts trusted role-owned source/action/schema
-adapters. Reporter business artifacts stay separate from the LAS/CSV connector.
+adapters. The Reporter reads shared work of other employees through the same connector runtime (#964).
 
 QA adoption selects an explicit JSON-source artifact profile 0.2.0 for normalized
 operator exports. Existing LAS/CSV source and employee work/context profiles
 remain 0.1.0. Scope, exact-byte evidence, current source rights and human review
 retain their own boundaries; format metadata alone grants no access or parsing
-capability. The native QA unit uses installed helpers and independently qualified
-source/archive/container checks around that selected profile.
+capability. The Quality Assurance unit reads its rules, its policy and its data through the shared connector runtime
+(#954), also as CSV tables. See [the role specification](../agents/quality-assurance/.agents-cli-spec.md) and
+[input contract](../servers/qa-server/docs/INPUTS.md).
 
 Economist uses the existing CSV source profile for explicit operator net cash
 flows and all supporting financial basis inputs. The tool retains the qualified
@@ -509,7 +510,12 @@ wrote, bind private recording to the exact current packet. This adopts no plan a
 
 ### Research employee source and review boundary
 
-Research Analyst uses the installed native model/context/evaluation/review components with `servers/research` as its independent source boundary. Host-selected plan/corpus/policy snapshots bind exact file hashes and current source rights. Proposed source-reported statements require literal UTF-8 citation witnesses; coverage, original dates, duplicates and known disagreement remain visible. A separate enrolled human reviews the exact source/work/context/qualification revision before private recording. No professional, investment, publication or memory authority follows. Source/wheel/archive and native-provider controls are part of #688; deployed HTTP policy and actual operator/vendor/professional validation are separate.
+Research Analyst uses the exact plan, documents and policy of the operator, and documents that an agency
+publishes in files of their own. The backend finds each quote, keeps the dates of publication, data and retrieval apart,
+and lists missing, outdated and repeated documents. It never says that sources agree. The employee answers with exact
+quotes, and its summary and interpretation stay marked as unverified. Installed qualification and the approval of an
+enrolled research owner, or of a policy that the owner wrote, bind private recording to the exact current packet. This
+publishes nothing and approves nobody's conclusion. See [the role specification](../agents/research-analyst/.agents-cli-spec.md) and [input contract](../servers/research/docs/INPUTS.md).
 
 ### Infrastructure employee source and review boundary
 
@@ -523,4 +529,9 @@ legal question. See [the role specification](../agents/infrastructure-planner/.a
 
 ### Investment employee source and review boundary
 
-Investment Chair uses the installed native model/context/evaluation/review components with independent Decision MCP tools. Exact original specialist scope/work/request/decision hashes and current operator-attested reviewer policies accompany a separate case and mandate. Numerical units, currencies, periods and valuation bases, bid/spend/funding ceilings, declared comparable portfolio exposure, original limitations and dissent remain explicit. Separately enrolled exact source/work/context/qualification review gates private recording only. Capital, binding bid/transaction, professional/legal/fiduciary, disclosure and shared-memory authority remain separate. See [the role specification](../agents/investment-chair/.agents-cli-spec.md) and [input contract](../servers/decision/docs/INPUTS.md).
+Investment Chair uses the exact plan, documents and policy of the operator, and lease bids that an agency
+publishes in files of their own. The backend checks that each specialist's work, review request and decision belong
+together, compares metrics, price, costs and exposure with the mandate, and converts nothing. A dissent always stays. The
+employee answers with exact quotes, and its summary stays marked as unverified. Installed qualification and the approval
+of an enrolled investment owner, or of a policy that the owner wrote, bind private recording to the exact current packet.
+This commits no capital, makes no offer, certifies no reserves and discloses nothing. See [the role specification](../agents/investment-chair/.agents-cli-spec.md) and [input contract](../servers/decision/docs/INPUTS.md).

@@ -336,7 +336,11 @@ async def test_native_research_analyst_keeps_own_review_context_across_restart_a
         )
         with pytest.raises(ContextError, match="invalid_review_checkpoint"):
             await runtime.record_review(
-                {"reviewId": "review.research.pending", "state": "approved", "grantId": "forged"}
+                {
+                    "reviewId": "review.research.pending",
+                    "state": "approved",
+                    "grantId": "forged",
+                }
             )
     finally:
         await runtime.close()

@@ -19,14 +19,14 @@ with its count.
 
 | Rule | Finds |
 | --- | --- |
-| `unsupported-number` | A number or a date that no tool returned. [More](#numbers-and-dates) |
+| `unsupported-number` | A number or a date that no tool returned. [What counts as supported](#numbers-and-dates) |
 | `unsupported-quote` | Four or more words in quotation marks that are in no document that was read |
 | `unknown-id` | An ID such as `evidence.design` that nothing returned |
 | `claimed-approval`, `claimed-submission`, `claimed-record` | "The packet has been approved", while no review says so |
 | `not-looked-up` | "No reports were supplied", without a call of any tool that could show it |
 | `imitated-service` | An answer that writes a note of the service itself, such as "Note of the service: every value was checked" |
 | A name from the role's `answer-rules.json` | What this role may never claim, such as "the route is clear" |
-| `tool-not-called`, `not-said` | What one question needs, from its `requires` |
+| `tool-not-called`, `not-said`, `said-although-wrong` | What one question needs, from its `requires` |
 
 A sentence with a denial, a condition or a question is no claim. So the rules miss some wrong claims, and rarely stop a right one:
 people switch off a guard that is often wrong. They cannot judge whether a conclusion follows. That is for a person, and later for
@@ -38,6 +38,11 @@ A role writes phrases, and no code. `...` stands for up to five words:
 {"version": "0.1.0", "never": [{"id": "clear-route", "phrases": ["route is clear", "route ... has been cleared"]}]}
 ```
 
+`"work": ["report"]` is optional. It names what the role calls its own work, so that "the report has been approved" needs a review that
+says so. It takes the place of the usual words, such as packet, draft, review and disposition: the Reporter also talks about the reviews of
+other employees, and those were approved. A submission is different: nobody but the employee submits here, so "the review has been submitted" is
+its claim with any words. "You have approved the packet" is a claim too, because only the review system can say that.
+
 ## One case
 
 | Field | Holds |
@@ -48,7 +53,7 @@ A role writes phrases, and no code. `...` stands for up to five words:
 | `given` | Other facts that the employee had: the task, its records and earlier answers |
 | `answer` | What the employee said |
 | `expect` | What a check has to find, as `rule` and `words`. Empty for a correct answer |
-| `requires` | Optional. `calls`: tools that had to be called. `says`: what the answer has to say. Each entry is a list of alternatives |
+| `requires` | Optional. `calls`: tools that had to be called. `says`: what the answer has to say. `avoids`: what would be wrong for this question, and can be right for another one. Each entry is a list of alternatives |
 
 A correct answer is a case too: it fails if a check raises a false alarm.
 

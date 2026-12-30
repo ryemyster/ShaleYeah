@@ -1,13 +1,14 @@
-# How the Investment packet works
+# How Decision works
 
-The employee first discovers the permitted task and questions. It reads only the required source pages and uses the citation tool to obtain literal UTF-8 quote spans and hashes. It proposes a summary and attributed observations. Each observation equals its one original quote and covers a required evidence revision. The summary remains explicitly unverified.
+Decision loads the exact plan, documents and policy under the current rights of the task. Then it compares:
 
-The backend rebuilds the comparison from current source bytes. It checks original specialist scope, work and task revisions, review request/product references, reviewer enrollment, authority policy and exact hashes. A newly exported file does not refresh the date of the original specialist evidence. Dissent and the work's original uncertainty remain visible.
+- **Specialists.** Each required work, its review request and its decision have to be about the same revision, task and asset, exactly as they were reviewed, by a reviewer whom the policy enrolls for that role. The limits and the dissent stay as the specialist wrote them.
+- **Mandate.** Each metric against its minimum or maximum, only in the same unit, period and valuation basis.
+- **Bid.** The supplied price plus the supplied costs, exactly, against funding, spend and price limits. The ceiling is the smallest amount that one of these limits leaves for the price after the other costs, and the result names that limit.
+- **Portfolio.** The declared exposure of the group before and after the opportunity, as an exact fraction and rounded in percent, against the limit of the mandate.
 
-Economic comparisons use only a supplied mandate with matching units, periods and valuation bases. Bid limits use exact cents: add all declared required price/cost amounts; subtract non-price costs from the total-spend and funding ceilings; compare the remaining amounts with the separate bid-price ceiling. The tightest ceiling is the effective advisory price limit. No bid is placed.
+One exception anywhere, and the assessment is `defer`. Missing inputs, other revisions and open conflicts stay as exceptions.
 
-Portfolio concentration uses declared comparable exposure: group exposure divided by total exposure, both before and after adding the opportunity. Exact fractions avoid rounding a repeating ratio into a false pass. An absent or zero existing denominator stays undefined. The backend does not infer synergies or diversification scores from locations or formation names.
+The employee answers each question with exact quotes from the documents that it requires. Decision finds each quote and computes its position and hash. The quote is the whole observation. Only the summary is in the employee's own words, and it is marked `unverified`. [Published lease bids](PUBLIC_DATA.md) stand beside the documents and change nothing.
 
-A known mandate breach is useful reviewable information. It produces an outside-mandate comparison, while missing, stale, foreign or unresolved inputs defer readiness. A separately enrolled human inspects the complete source/work/context/qualification binding and may request changes, reject or approve private recording. Changed inputs require a new revision and review. Restart-safe execution records one exact packet once.
-
-Private packet recording authorizes retaining the exact advisory material for its enrolled owner. Investment or capital approval, binding bids and transactions, professional/legal/fiduciary conclusions, disclosure, publication and shared-memory promotion require separate authority. The optional Chief of Staff coordinates work and cannot approve these actions.
+A separate enrolled investment owner inspects exactly this revision, with its sources and qualification. Rights, revision and the one-time grant are checked again before the private record is kept. A restart or a repeated call returns the same receipt. Changed or withdrawn inputs need new work and a new review.

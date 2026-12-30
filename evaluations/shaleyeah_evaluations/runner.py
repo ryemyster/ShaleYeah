@@ -18,6 +18,7 @@ from . import (
     evaluate_metric,
     summarize_scores,
 )
+from .employee_output import parse_employee_response
 
 REPORT_SCHEMA = json.loads(
     files("shaleyeah_evaluations").joinpath("schemas/eval-report-0.1.0.schema.json").read_text()
@@ -347,3 +348,39 @@ def compare_reports(reports):
             for r in reports
         ],
     }
+
+
+def answer_grader(payload_key, trace_key):
+    """The `grade_case` of a role whose employee answers with a work product and one part of its own.
+
+    `payload_key` names that part in the answer, and `trace_key` in the trace that the role's metrics read. Only what
+    the employee returned is graded: neither a draft of its server nor an expected result can stand in for it.
+    """
+
+    async def grade_case(profile, native_case, *, context, candidate, judge=None):
+        try:
+            responses = native_case["responses"]
+            if len(responses) != 1 or not isinstance(responses[0]["response"]["parts"], list):
+                raise ValueError
+            output = parse_employee_response(responses[0]["response"], payload_key)
+            trace = json.loads(
+                json.dumps(
+                    {
+                        "eval_case_id": native_case["eval_case_id"],
+                        "response": responses[0]["response"],
+                        "agent_data": native_case.get("agent_data", {}),
+                        "workProduct": output.get("work"),
+                        trace_key: output.get(payload_key),
+                    },
+                    allow_nan=False,
+                )
+            )
+        except EvaluationError:
+            raise
+        except (KeyError, TypeError, ValueError):
+            raise EvaluationError("invalid_adk_trace") from None
+        return await run_case(
+            profile=profile, trace=trace, context=context, candidate=candidate, judge=judge
+        )
+
+    return grade_case

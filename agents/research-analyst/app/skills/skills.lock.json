@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "skills": {
+    "research-coverage-review": {
+      "version": "1.0.0",
+      "sha256": "6cbda83090a91c514e7f35781dfeae0df9da2d7f6f5f7e7a48c9c1660394a072"
+    },
+    "research-evidence-review": {
+      "version": "1.0.0",
+      "sha256": "5c649aa6d9b077adc674f69b4a45378d1190568d103b90645e272f95ebd0512d"
+    },
+    "research-review-preparation": {
+      "version": "1.0.0",
+      "sha256": "8b1ac21e98497d9bf3126e6842e0642cb32b87d511dfba8796a32697725dae70"
+    }
+  }
+}
