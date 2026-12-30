@@ -267,7 +267,7 @@ From `agents/geologist`, run a single Python file with
 
 ## Changelog
 
-Add an entry under `[Unreleased]` in the relevant package's `CHANGELOG.md` before opening a PR. Root `CHANGELOG.md` for workspace-level changes.
+Add an entry under `[Unreleased]` in the relevant package's `CHANGELOG.md` before opening a PR. The root `CHANGELOG.md` gets one only if a user notices the change: one sentence with its issue, at most 240 characters. `pnpm test:ci` checks its length.
 
 ## Security
 
