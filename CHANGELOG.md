@@ -64,6 +64,7 @@ issue "live run and reviewer sign-off" of each role.
 - CI checks only what a change can affect, and everything once a week and before a release (#1041, #1052, #1210)
 - A change cannot make code more complex, add an explicit `any` or copy ten lines without a maintainer's word (#984)
 - Every library is checked for known vulnerabilities each week (#1061)
+- The HTTP library of the tool servers and the tool that runs our TypeScript are updated, which removes two known vulnerabilities (#1372)
 - [ACCESSIBILITY.md](ACCESSIBILITY.md) says what works, which barriers are known, and how to report one (#1232)
 
 ### Removed
