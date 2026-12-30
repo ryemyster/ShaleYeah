@@ -41,7 +41,7 @@ its declared package; the ShaleYeah SDK does not re-export it. See the actual
 [generic-client test](../tests/http-access.test.ts).
 
 Discovery advertises actual schemas. Preserve `isError`, structured evidence,
-matching text and partial domain status; protocol completion does not accept
+matching text and `synthesis.status`; protocol completion does not accept
 employee work. The shared [result contract](../../../sdk/docs/ARCHITECTURE.md#tool-contracts-and-result-compatibility)
 and [confidence semantics](../../../sdk/docs/confidence-metadata.md) apply.
 
@@ -55,10 +55,11 @@ It does not use the retired TypeScript LocalAgentRuntime or a fixed employee por
 Files resolve on the tool host under separately configured source/workspace
 controls. The initial [LAS review contract](LAS_REVIEW.md) returns exact-byte
 provenance, observed completeness and explicit missing evidence. Preserve its
-nullable measurements, assumptions, packet revision and unreviewed status.
+unknowns, assumptions and packet revision. A name that is no source
+of the task is refused with `unknown_source` and the IDs that the caller can read.
 Optional formation annotation uses the configured model runtime; see
-[provider setup](../../../docs/model-providers.md). Outages yield a marked
-partial result; they do not fabricate geological measurements.
+[provider setup](../../../docs/model-providers.md). After an outage only the note
+is missing, and `synthesis.status` says why. No measurement is made up in its place.
 
 Without a [review](HUMAN_REVIEW.md) in the private configuration, nothing can be submitted or saved. To submit, call
 `draft_finding` with your finding and send the returned `work` and `finding` to `prepare_review` with your context.

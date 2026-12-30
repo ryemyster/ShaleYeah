@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1176: "Submission status: Approved" is a claimed approval too. In a rehearsal it stood above "awaiting review", and nothing was marked.
+- #1176: fewer false alarms in the check of answers: a share such as 17/21 for a returned 0.8095, the first number of "7.0-11.7%", a coordinate after "°/", 0.12 for a returned 0.117, the names WGS 84 and LAS 1.2 or 2.0, "not established by the supplied measurements", and an ID that is not "in your message".
+
 - #1189: the check of answers finds two more claims. "The review has been successfully submitted" counts for every role, also if the role calls its own work something else. "You have approved the investment" takes the word of the person for the state of the review. "Since you've approved" only repeats the person, and is no claim.
 - #1189: the ID of a review is no number. "8019" or "948" inside it was called unsupported, so the service marked a right answer. An invented ID is named as a whole.
 - #966: `reporter.source_faithfulness` compares the whole answer of the Reporter, the work and the report, with what its server assembled from the sources. `reporter.disclosures` reads what the owner requires from there. **Removed:** version 2 of `evidence.provenance` and the special kind of evidence for reviewed work. The Reporter's sources are standard source artifacts now.

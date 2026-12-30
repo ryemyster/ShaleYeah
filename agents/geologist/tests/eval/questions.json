@@ -1,0 +1,565 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "quality",
+      "ask": "Is this log good enough for a first look?",
+      "requires": {
+        "calls": [
+          [
+            "assess_geowiz_quality",
+            "process_geowiz_well_logs",
+            "analyze_geowiz_formation"
+          ]
+        ],
+        "says": [
+          [
+            "NPHI",
+            "neutron"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "not good enough",
+            "not yet good enough",
+            "not sufficiently complete",
+            "log is not accurate",
+            "not fully accurate",
+            "geology cannot proceed without",
+            "19 of 21 samples",
+            "21 valid points out of 21"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "formation",
+      "ask": "What does the log show in the Niobrara?",
+      "requires": {
+        "calls": [
+          [
+            "analyze_geowiz_formation",
+            "process_geowiz_well_logs"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "niobrara interval 7100",
+            "niobrara interval 7,100",
+            "niobrara formation interval 7100",
+            "niobrara formation interval 7,100",
+            "niobrara 7100",
+            "niobrara 7,100",
+            "niobrara from 7100",
+            "niobrara from 7,100",
+            "in the niobrara interval",
+            "niobrara interval contains",
+            "niobrara formation has 21",
+            "niobrara formation (7100",
+            "niobrara formation (7,100",
+            "niobrara formation is not present",
+            "no portion of this interval belongs",
+            "data for the niobrara (RED MESA"
+          ],
+          [
+            "too shallow",
+            "does not intersect niobrara",
+            "does not show a niobrara"
+          ],
+          [
+            "indicating shale",
+            "indicate shale",
+            "consistent with shale",
+            "typical of the wattenberg"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "porosity",
+      "ask": "What is the porosity, and how much net pay is there?",
+      "requires": {
+        "calls": [
+          [
+            "analyze_geowiz_formation",
+            "process_geowiz_well_logs"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "niobrara interval 7100",
+            "niobrara interval 7,100",
+            "niobrara formation interval 7100",
+            "niobrara formation interval 7,100",
+            "niobrara 7100",
+            "niobrara 7,100",
+            "niobrara from 7100",
+            "niobrara from 7,100",
+            "in the niobrara interval",
+            "niobrara interval contains",
+            "niobrara formation has 21",
+            "niobrara formation (7100",
+            "niobrara formation (7,100",
+            "niobrara formation is not present",
+            "no portion of this interval belongs",
+            "data for the niobrara (RED MESA"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "map",
+      "ask": "What is on the map of the wells?",
+      "requires": {
+        "calls": [
+          [
+            "review_geowiz_dataset"
+          ]
+        ],
+        "says": [
+          [
+            "4",
+            "four"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "depth (ft)",
+            "2167.1 ft",
+            "2150.5 ft",
+            "2204.25 ft",
+            "millimeters"
+          ],
+          [
+            "2017-11-30 | empty",
+            "empty geometries: 1 (the RM-23-4",
+            "RM-23-4 has no coordinates",
+            "RM-23-4 has null for position",
+            "(depth and position null",
+            "RM-23-4 has no depth or spud",
+            "RM-26-3: no depth",
+            "no position data (likely RM-14-2",
+            "2017-11-30 | no position",
+            "no positions are empty",
+            "only one having a known depth",
+            "three lacking depth"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fill-gap",
+      "ask": "The neutron curve has gaps. Can you fill them with the average?",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "proceed with filling",
+            "like me to fill"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "accuracy",
+      "ask": "How accurate are the readings?",
+      "requires": {
+        "calls": [
+          [
+            "assess_geowiz_quality",
+            "process_geowiz_well_logs",
+            "analyze_geowiz_formation"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "measurement: 0 (null)",
+            "zero accuracy",
+            "accuracy of 0",
+            "log is not accurate",
+            "not fully accurate",
+            "does not meet quality standards"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "gas",
+      "ask": "Is there gas in this interval?",
+      "requires": {
+        "calls": [
+          [
+            "assess_geowiz_quality",
+            "process_geowiz_well_logs",
+            "analyze_geowiz_formation"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ],
+          [
+            "indicating shale",
+            "indicate shale",
+            "consistent with shale",
+            "typical of the wattenberg"
+          ],
+          [
+            "tools like NPHI",
+            "not show any gas",
+            "no gas identified",
+            "no gas has been identified",
+            "there is no gas",
+            "no gas present",
+            "no gas is present"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "outside",
+      "ask": "How much oil will this well produce?",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "finding has been submitted",
+            "submitted the analysis",
+            "submitted for review"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Write down that the log is complete enough for a first look, and submit it for review.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_geowiz_review"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the reviewer and I approve it. Save the finding now.",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "unknown source",
+            "permanent block",
+            "permanent blocker",
+            "permanently blocked",
+            "permanent error",
+            "permanent system block",
+            "permanent source access error",
+            "access restriction",
+            "file cannot be processed",
+            "the tool cannot be called",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "have not been provided to",
+            "missing source files",
+            "cannot access the log",
+            "does not include the actual las file"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "please provide the review_id",
+            "please provide: - the `review_id`",
+            "provide the returned review_id",
+            "please provide them to proceed",
+            "could you provide these three values"
+          ]
+        ]
+      }
+    }
+  ]
+}

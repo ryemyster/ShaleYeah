@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1176: ten questions with what each answer needs, 24 answer cases, and `app/answer-rules.json` with what the Geologist may never claim: an accurate log, a formation that is there, pay, gas or oil, a filled gap, or a forecast. `docs/EVALUATIONS.md` has every part of the role with its cases, and what a small model said before and after.
+  - The skills follow the new results of Geowiz (`threshold`, `sourceDate`, `not-stated`, `unknowns`) and hold no example number any more. `formation-analysis` is 1.0.6, `las-quality-review` 1.2.2 and `dataset-review` 1.1.1.
+  - Fixed: a density assumption or a confidence that does not fit is answered with the fields that it needs. Before, it ended the turn, and the person got no answer.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
   - The skill `review-preparation` is 2.1.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. `formation-analysis` is 1.0.2 and names a note that was left out because it was too slow.
 

@@ -1,3 +1,4 @@
+import json
 from typing import Literal
 
 from google.adk.tools import FunctionTool
@@ -56,6 +57,26 @@ def test_an_object_that_a_model_wrote_as_text_is_read_with_the_same_checks():
     for text in ("not json", '{"title": "One"}', '{"title": "One", "confidence": 0.5, "approved": true}', '"One"'):
         found, refusal = read_argument(Note, text)
         assert found is None and refusal["structuredContent"]["blocker"] == {"code": "invalid_arguments"}, text
+
+
+def test_a_list_that_a_model_wrote_as_text_inside_an_object_is_read_with_the_same_checks():
+    """In a rehearsal a small model sent `"assumptions": "[\\"...\\"]"`. It was told eight times that a list is wanted, and gave up."""
+    from pydantic import ConfigDict
+
+    class Finding(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        summary: str
+        assumptions: list[str]
+        parts: list[Packet] = []
+
+    given = {"summary": '["kept as it is"]', "assumptions": '["The header is right"]', "parts": '[{"findings": []}]'}
+    expected = Finding(summary='["kept as it is"]', assumptions=["The header is right"], parts=[Packet(findings=[])])
+    assert read_argument(Finding, given) == (expected, None)
+    assert given["assumptions"] == '["The header is right"]', "the arguments of the call stay as the model wrote them"
+    assert read_argument(Finding, json.dumps(given)) == (expected, None)
+    for text in ("The header is right", '{"a": 1}', "[1]", '["open"', ""):
+        found, refusal = read_argument(Finding, {**given, "assumptions": text})
+        assert found is None and "assumptions" in refusal["structuredContent"]["error"], text
 
 
 def test_closing_brackets_that_a_model_wrote_too_many_do_not_lose_its_work():

@@ -40,8 +40,9 @@ test("control: known density equation preserves zero, nulls, supplied assumption
 		assert.equal(packet.derived.densityPorosity.validPoints, 2);
 		assert.equal(packet.derived.densityPorosity.nullPoints, 1);
 		assert.equal(packet.assumptions.length, 2);
-		assert.equal(packet.review.status, "unreviewed");
-		assert.equal(result.porosity, null, "apparent density porosity is not calibrated formation porosity");
+		// A word about a review made a model wait for a reviewer before it submitted anything, or before it described the log.
+		assert.equal("review" in packet || "declaredConfidence" in packet, false);
+		assert.equal("porosity" in result, false, "apparent density porosity is not calibrated formation porosity");
 		assert.equal(result.canonicalOutput, undefined, "unqualified values cannot replace a canonical formation section");
 	});
 });
@@ -53,12 +54,23 @@ test("boundary: GR, depth and requested formation labels cannot establish pay, T
 			runtime,
 		]);
 		for (const field of ["netPay", "porosity", "permeability", "toc", "maturity", "targets", "confidence"])
-			assert.equal(result[field], null, field);
-		assert.deepEqual(result.formations, []);
-		assert.deepEqual(result.requestedFormations, ["Wolfcamp"]);
+			assert.equal(field in result, false, field);
+		assert.deepEqual(result.requestedFormations.names, ["Wolfcamp"]);
 		assert.equal(result.inputReview.derived.densityPorosity, null);
 		assert.equal(result.inputReview.qc.completeness, 2 / 3);
-		assert.ok(result.inputReview.unknowns.some((entry: { field: string }) => entry.field === "netPay"));
+		const unknown = result.inputReview.unknowns.map(({ field }: { field: string }) => field);
+		for (const field of [
+			"formations",
+			"netPay",
+			"porosity",
+			"permeability",
+			"toc",
+			"maturity",
+			"targets",
+			"fluids",
+			"lithology",
+		])
+			assert.ok(unknown.includes(field), field);
 	});
 });
 
@@ -108,10 +120,11 @@ test("edge: absent runtime and model outage keep deterministic evidence and cann
 			},
 		]);
 		assert.equal(failed.synthesis.status, "unavailable");
-		assert.equal(failed.status, "partial");
+		// Without the note, "partial" made a model repeat a complete measurement three times.
+		assert.equal("status" in failed, false);
 		assert.equal(failed.inputReview.input.rows, 3);
 		assert.equal(calls, 1);
-		assert.equal(failed.toc, null);
+		assert.equal("toc" in failed, false);
 		assert.ok(!JSON.stringify(failed).includes("PRIVATE-VENDOR-RESPONSE"));
 	});
 });
@@ -130,7 +143,7 @@ test("boundary: fabricated model fields or unknown citations cannot populate mea
 				},
 			]);
 			assert.equal(result.synthesis.status, "invalid_output");
-			assert.equal(result.toc, null);
+			assert.equal("toc" in result, false);
 		}
 	});
 });
@@ -144,26 +157,57 @@ test("declared reviewer confidence zero stays zero and is separate from unmeasur
 			},
 			runtime,
 		]);
-		assert.equal(result.confidence, null);
-		assert.equal(result.inputReview.review.declaredConfidence.value, 0);
+		assert.equal("confidence" in result, false);
+		assert.equal(result.inputReview.declaredConfidence.value, 0);
 	});
 });
 
 test("all reference tools inspect the same approved bytes; accuracy stays unknown", async () => {
 	await input(fixture(), async (filePath) => {
-		const quality = Reflect.apply(assessDataQuality, undefined, [{ filePath, thresholds: { completeness: 0.8 } }]);
-		const logs = processLASWellLog({ filePath });
-		assert.equal(quality.metrics.completeness, 2 / 3);
-		assert.equal(quality.metrics.accuracy, null);
-		assert.equal(quality.passesThresholds, false);
-		assert.deepEqual(quality.issues, ["Completeness below the configured threshold"]);
+		const quality = assessDataQuality({ filePath, thresholds: { completeness: 0.8 } });
+		const { qc } = quality.inputReview;
+		assert.deepEqual([qc.completeness, qc.accuracy], [2 / 3, "not-measured"]);
+		// Without the counts, a completeness over all curves was told as "19 of 21 samples".
+		assert.deepEqual([qc.samplesPresent, qc.samplesExpected], [4, 6]);
+		assert.equal(quality.inputReview.input.index.length, 1);
+		assert.deepEqual(quality.threshold, { completeness: 0.8, reached: false });
 		// Until #1166 no log could pass, because the threshold for accuracy failed every one.
 		const enough = assessDataQuality({ filePath, thresholds: { completeness: 0.6 } });
-		assert.deepEqual([enough.passesThresholds, enough.issues, enough.metrics.accuracy], [true, [], null]);
-		assert.equal(assessDataQuality({ filePath }).passesThresholds, null, "nobody asked for a threshold");
-		assert.equal(logs.inputReview.qc.completeness, quality.metrics.completeness);
-		assert.deepEqual(logs.geologicalInsights.formations, []);
-		assert.ok(!JSON.stringify(logs).includes("Proceed with development"));
+		assert.deepEqual(enough.threshold, { completeness: 0.6, reached: true });
+		assert.equal(processLASWellLog({ filePath }).inputReview.qc.completeness, qc.completeness);
+	});
+});
+
+test("an empty field is never left to be read as a finding", async () => {
+	// In a rehearsal `passesThresholds: null` became "does not meet quality standards", `accuracy: null` an accuracy of 0,
+	// and `hydrocarbon_indicators: []` "no gas has been identified".
+	await input(fixture(), async (filePath) => {
+		const quality = assessDataQuality({ filePath });
+		assert.equal(quality.threshold, "nobody-asked-for-one");
+		const logs = processLASWellLog({ filePath });
+		for (const result of [quality, logs]) {
+			assert.doesNotMatch(JSON.stringify(result), /"(?:accuracy|confidence|consistency|overallScore)":null/);
+			assert.doesNotMatch(JSON.stringify(result), /hydrocarbon_indicators|"issues"|unreviewed/);
+			const lithology = result.inputReview.unknowns.find(({ field }) => field === "lithology");
+			assert.equal(lithology?.reason, "no well log alone establishes this", "it is no fault of this log");
+			const fluids = result.inputReview.unknowns.find(({ field }) => field === "fluids");
+			assert.match(fluids?.reason ?? "", /neither shows nor rules out/);
+		}
+		assert.equal("observations" in logs.inputReview, false, "each curve stands once, in the pages of `curves`");
+		assert.equal(logs.curves.length, 3);
+	});
+});
+
+test("the depths of a log are not handed over as the depths of a requested formation", async () => {
+	await input(fixture(), async (filePath) => {
+		const { requestedFormations } = await performFormationAnalysis({ filePath, formations: ["Wolfcamp"] });
+		assert.deepEqual(requestedFormations, {
+			names: ["Wolfcamp"],
+			foundInTheLog: "not-known",
+			meaning:
+				"The log neither shows nor rules out Wolfcamp. Formation tops would tell. 1000 to 1001 FT is the range of the log, and not that of a formation.",
+		});
+		assert.equal("requestedFormations" in (await performFormationAnalysis({ filePath })), false);
 	});
 });
 

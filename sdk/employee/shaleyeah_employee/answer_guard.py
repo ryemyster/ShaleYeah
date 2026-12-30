@@ -7,6 +7,7 @@ result. The answer itself is stored as the model wrote it, with the result of th
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -51,8 +52,13 @@ def _supported_part(reply: str, check: Mapping[str, Any] | None) -> str:
     """An unsupported value must not become a fact by being repeated. An answer that was not checked supports nothing."""
     if not check or check["status"] == "unchecked":
         return ""
+    # A finding names its first sentence only. The same words can stand in another one.
+    words = "|".join(sorted((re.escape(item["words"]) for item in check["findings"]), key=len, reverse=True))
     wrong = {item["sentence"] for item in check["findings"]}
-    return "\n".join(sentence for sentence in sentences(reply) if sentence not in wrong)
+    repeated = re.compile(rf"(?<![\w.,])(?:{words})(?!\w|[.,]\d)") if words else None
+    return "\n".join(
+        sentence for sentence in sentences(reply) if sentence not in wrong and not (repeated and repeated.search(sentence))
+    )
 
 
 def _given(records: Iterable[Mapping[str, Any]]) -> list[Any]:

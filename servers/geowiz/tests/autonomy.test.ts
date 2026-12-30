@@ -7,7 +7,7 @@ import type { AutonomySettings, AutonomyStop } from "@shaleyeah/contracts/autono
 import { EmployeeReviewWorkflow, type ReviewError } from "@shaleyeah/sdk";
 import { loadGeologyBinding } from "../src/configuration.js";
 import { geowizReviewAdapter, type ReviewWorkflow } from "../src/review-workflow.js";
-import { localBindingFixture } from "./fixtures/local-binding.js";
+import { operatorFiles } from "./fixtures/operator-files.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 
 const passed = { status: "passed", policy: { id: "policy.scorecard", revision: "r1" } };
@@ -355,7 +355,7 @@ test("the owner works with private files and commands, and the scorecard answer 
 		policy: f.policy,
 		localReviewer: { uid: process.getuid?.(), subjectId: f.reviewer.subjectId },
 	};
-	const local = localBindingFixture(f.config, review);
+	const local = operatorFiles(f.config, review);
 	const file = local.privateFile;
 	const stop = (stopAll: boolean) =>
 		file("stop.json", { version: "0.1.0", kind: "autonomy-stop", stopAll, stoppedEmployees: [] });

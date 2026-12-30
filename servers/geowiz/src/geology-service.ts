@@ -2,7 +2,7 @@
  * a reviewer sees. The Geologist adds its own words. It never supplies a measurement or evidence. */
 import type { ConnectorRuntime, FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import type { TaskAssignment, WorkProduct } from "@shaleyeah/contracts";
-import { draftedWork, exactRefSchema, reviewJson, type SourceUse, sameRef } from "@shaleyeah/sdk";
+import { draftedWork, exactRefSchema, reviewJson, type SourceUse, sameRef, unmeasuredNumbers } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { parseLASFile } from "./tools/las-parse.js";
 import { reviewLAS } from "./tools/las-review.js";
@@ -25,11 +25,18 @@ export const findingSchema = z
 	.strict();
 
 export class GeologyError extends Error {
-	constructor(public readonly code: string) {
-		super(`Geology work blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		message = `Geology work blocked: ${code}`,
+	) {
+		super(message);
 		this.name = "GeologyError";
 	}
 }
+
+/** Named in a refusal at most. A task with more sources has them in its record. */
+const MOST_NAMED = 12;
+const MOST_NUMBERS = 20;
 
 export interface GeologyServiceOptions {
 	/** The task and a value that changes with the rights to its sources. Asked again for every use. */
@@ -45,6 +52,17 @@ const OWN_WORDS = {
 	statement: "The title, summary, confidence and uncertainty are the Geologist's own words. Geowiz did not check them.",
 };
 
+/** Tells the reviewer which numbers the writer brought along. It stops nothing: a number can come from the person's question. */
+function unmeasured({ title, summary }: z.infer<typeof findingSchema>, shown: string): string[] {
+	const numbers = unmeasuredNumbers(`${title}\n${summary}`, shown);
+	const more = numbers.length > MOST_NUMBERS ? ` and ${numbers.length - MOST_NUMBERS} more` : "";
+	return numbers.length
+		? [
+				`These numbers in the title or the summary stand in no measurement of the source: ${numbers.slice(0, MOST_NUMBERS).join(", ")}${more}.`,
+			]
+		: [];
+}
+
 export class GeologyService {
 	constructor(private readonly options: GeologyServiceOptions) {}
 
@@ -54,16 +72,26 @@ export class GeologyService {
 		const input = task.inputs.find(({ id, uri }) => name === id || name === uri);
 		return this.readById(input?.id ?? this.located(name), who, signal);
 	}
+	/** The ID behind a configured location. Any other name stays as it is, and is refused as unknown. */
 	private located(location: string) {
 		try {
 			return this.options.sources.requestForPath(location).sourceRef.id;
 		} catch {
-			// Not a question of rights, and it says nothing about what else exists.
-			throw new GeologyError("source_not_supplied");
+			return location;
 		}
 	}
 	async readById(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		return this.options.fetchSource(await this.input(id), who, "read", signal);
+		return this.options.fetchSource(await this.input(id, who, signal), who, "read", signal);
+	}
+	/** Says which sources this caller can read right now, and nothing about any other. A model that was only told
+	 * "not supplied" took a mistyped name for missing data, and said so to the person. */
+	private async unknown(task: TaskAssignment, who: SourcePrincipal, signal?: AbortSignal) {
+		const readable = (await this.options.sources.permitted(who, signal))
+			.filter(({ id }) => task.inputs.some((input) => input.id === id))
+			.slice(0, MOST_NAMED)
+			.map(({ id, format }) => `${id} (${format})`);
+		const there = readable.length ? ` These are there and can be read, by their ID: ${readable.join(", ")}.` : "";
+		return new GeologyError("unknown_source", `Geowiz knows no source of this task by that name.${there}`);
 	}
 	/** Give a parser a private copy of exactly the bytes that were read. */
 	parse<T>(source: FetchedSource, who: SourcePrincipal, run: (file: string) => Promise<T>, signal?: AbortSignal) {
@@ -73,26 +101,26 @@ export class GeologyService {
 		return this.options.sources.describe(source, who, signal);
 	}
 	async health(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		await this.input(id);
+		await this.input(id, who, signal);
 		const { sources } = this.options;
 		return sources.health({ ...sources.request(id), operation: "health" }, who, signal);
 	}
 
 	/** Confirm an exact source of the task without its content. */
 	async sourceMetadata(reference: ExactRef, operation: SourceUse, who: SourcePrincipal, signal?: AbortSignal) {
-		if (!sameRef(await this.input(reference.id), reference)) throw new GeologyError("source_not_supplied");
+		if (!sameRef(await this.input(reference.id, who, signal), reference)) throw new GeologyError("revision_mismatch");
 		const { artifact } = await this.options.fetchSource(reference, who, operation, signal);
 		return { sourceArtifact: artifact, operation };
 	}
 	/** What the review stores beside the work, so that a reviewer sees the exact source. */
 	async reviewSource(id: string, who: SourcePrincipal, signal?: AbortSignal) {
-		return this.options.fetchSource(await this.input(id), who, "export", signal);
+		return this.options.fetchSource(await this.input(id, who, signal), who, "export", signal);
 	}
 	/** Work can only be reviewed on the task's own sources, so nothing else is read. */
-	private async input(id: string) {
+	private async input(id: string, who: SourcePrincipal, signal?: AbortSignal) {
 		const { task } = await this.options.current();
 		const input = task.inputs.find((item) => item.id === id);
-		if (!input) throw new GeologyError("source_not_supplied");
+		if (!input) throw await this.unknown(task, who, signal);
 		return input;
 	}
 
@@ -106,8 +134,10 @@ export class GeologyService {
 		const read: FetchedSource[] = [];
 		for (const input of task.inputs) read.push(await this.options.fetchSource(input, who, "export", signal));
 		const source = read.find(({ artifact }) => artifact.evidence.id === finding.dataSource);
-		if (!source) throw new GeologyError("source_not_supplied");
-		const work = this.work(task, finding, revision, read, await this.facts(source, who, signal));
+		if (!source) throw await this.unknown(task, who, signal);
+		const { facts, shown } = await this.facts(source, who, signal);
+		const assumed = [...unmeasured(finding, shown), ...finding.assumptions];
+		const work = this.work(task, { ...finding, assumptions: assumed }, revision, read, facts);
 		if (!(await this.options.contentGuard(reviewJson({ work, finding })))) throw new GeologyError("unsafe_content");
 		if (reviewJson(before) !== reviewJson(await this.options.current())) throw new GeologyError("revision_mismatch");
 		return { work, finding, sourceArtifacts: read.map(({ artifact }) => artifact) };
@@ -149,8 +179,12 @@ export class GeologyService {
 		return work;
 	}
 
-	/** What the source itself shows, and for a log also what it cannot show. */
-	private async facts(source: FetchedSource, who: SourcePrincipal, signal?: AbortSignal): Promise<Finding[]> {
+	/** What the source itself shows, and for a log also what it cannot show. `shown` is everything that was measured in it. */
+	private async facts(
+		source: FetchedSource,
+		who: SourcePrincipal,
+		signal?: AbortSignal,
+	): Promise<{ facts: Finding[]; shown: string }> {
 		const measured = (id: string, value: number, unit: string): Finding => ({
 			id: `finding.${id}`,
 			basis: "measured",
@@ -159,12 +193,24 @@ export class GeologyService {
 			evidenceIds: [source.artifact.evidence.id],
 			assumptionIds: [],
 		});
+		// Never the time of this read: the review writes the same work again later, and compares it.
+		const { asOf } = source.artifact.evidence;
 		if (source.artifact.format !== "las") {
 			const { layers } = await this.describe(source, who, signal);
-			return [measured("layers", layers.length, "layers")];
+			return {
+				facts: [measured("layers", layers.length, "layers")],
+				shown: JSON.stringify([layers.length, layers, asOf]),
+			};
 		}
-		const { input, unknowns } = await this.parse(source, who, async (file) => reviewLAS(parseLASFile(file)), signal);
-		return [
+		const review = await this.parse(source, who, async (file) => reviewLAS(parseLASFile(file)), signal);
+		// The digits of a hash measure nothing.
+		const {
+			revision: _hash,
+			input: { contentHash: _bytes, ...input },
+			...measurements
+		} = review;
+		const { unknowns, observations } = measurements;
+		const facts = [
 			measured("depth.start", input.index.start, input.index.unit),
 			measured("depth.stop", input.index.stop, input.index.unit),
 			...unknowns.map(
@@ -180,5 +226,6 @@ export class GeologyService {
 				}),
 			),
 		];
+		return { facts, shown: JSON.stringify([observations.length, input, measurements, asOf]) };
 	}
 }

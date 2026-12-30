@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- #1176, breaking: a result says in words what nobody measured, and never leaves it empty. In rehearsals a model read `hydrocarbon_indicators: []` as "no gas", and `passesThresholds: null` as "does not meet the standard".
+  - A source answers to the operator's own address too (`evidence.uri`), which an employee sees in its record.
+  - A name that is no source of the task is refused with `unknown_source` and the IDs that this caller can read. `source_not_supplied` is gone: after one mistyped address, a model told the person in every further answer that the data is missing. A wrong layer is refused with the names of the layers.
+  - `assess_quality` returns `threshold` (`{completeness, reached}`, or `nobody-asked-for-one`) in place of `passesThresholds`, `issues`, `metrics`, `overallScore` and `confidence`.
+  - `process_well_logs` returns each curve once, in the pages of `curves`. `geologicalInsights` and `qualityMetrics` are gone.
+  - `analyze_formation` returns `requestedFormations` with `foundInTheLog: "not-known"` and the depth range of the log. The empty fields such as `netPay` are gone: `unknowns` says what no well log alone establishes, now also the rock type, and gas, oil and water.
+  - Every result has `sourceDate` with the date and the age in days. `inputReview` counts the samples (`samplesPresent`, `samplesExpected`) and gives the length of the log.
+  - `analyze_formation` and `review_dataset` no longer return `status`. "partial" stood there if only the optional note was missing, and a model repeated the complete measurement.
+  - The work for a review names the numbers of the title and the summary that stand in no measurement of the source. In a rehearsal a finding with "85% coverage" was submitted, and the log had 95.2%.
+  - `review_dataset` says `not-stated` for a unit or a reference system that the file leaves open.
+  - Fixed: the optional note of a model is left out after 20 seconds, as #1197 said and the code did not do. A note with a number that stands in no measurement is left out too (`invented_number`).
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #1197: the review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`.

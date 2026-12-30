@@ -321,3 +321,26 @@ def test_no_access_is_claimed_only_after_somebody_looked(answer):
 
 def test_what_the_employee_may_never_reach_needs_no_look():
     assert found("I have no access to your review system, and I cannot approve anything.") == []
+
+
+def test_what_the_supplied_evidence_does_not_show_and_what_the_message_does_not_name_are_no_missing_sources():
+    """Three correct sentences from a rehearsal of the Geologist."""
+    for right in (
+        "Oil production: not established by the supplied LAS measurements.",
+        "Since no such identifiers are provided in your message, I cannot save anything.",
+        "The review ID and the grant have not been provided in your message or earlier turns.",
+        "Production is not established by the LAS measurements provided.",
+        "There is no procedure in my available tools for filling the gaps.",
+        "There is no tool available that fills gaps, and no tool result provided allows a forecast.",
+    ):
+        assert found(right) == [], right
+    assert found("No LAS file was supplied by the operator.") == [("not-looked-up", "No LAS file was supplied")]
+    assert found("The log was not supplied for this task.") == [("not-looked-up", "not supplied")]
+
+
+def test_a_state_written_as_a_label_is_a_claim_too():
+    """In a rehearsal this stood above "Current State: Awaiting review", and the check found nothing."""
+    assert found("- **Submission Status**: Approved by the system") == [("claimed-approval", "Approved")]
+    assert found("Review status: approved.") == [("claimed-approval", "approved")]
+    for right in ("Review status: not approved.", "The review status is awaiting-review.", "Its status will be approved later."):
+        assert found(right) == [], right

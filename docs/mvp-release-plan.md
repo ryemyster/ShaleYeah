@@ -286,6 +286,7 @@ needs and proves it on the Geologist. Other employees adopt each piece in their 
 | [#852](https://github.com/ryemyster/ShaleYeah/issues/852) | Maps, tables, databases and feeds | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
 | [#1034](https://github.com/ryemyster/ShaleYeah/issues/1034) | Older LAS versions, DLIS, WITSML and SEG-Y | [Formats and public data](../servers/geowiz/docs/FORMATS.md) |
 | [#1166](https://github.com/ryemyster/ShaleYeah/issues/1166) | The structure of the later employees, and submission in the model's own words | [Human review](../servers/geowiz/docs/HUMAN_REVIEW.md) |
+| [#1176](https://github.com/ryemyster/ShaleYeah/issues/1176) | Checks of what the employee says, measured with a small model | [Results](../agents/geologist/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Tests here use offline stand-ins for models and invented or public data. A live run and a named
 geologist or petrophysicist's sign-off are still open in [#853](https://github.com/ryemyster/ShaleYeah/issues/853); passing tests are not

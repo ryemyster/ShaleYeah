@@ -135,7 +135,7 @@ async def main(options):
             result = await tools.assess_geowiz_quality(source)
             elapsed = time.monotonic() - started
             assert result["isError"] is False
-            assert result["structuredContent"]["analysis"]["metrics"]["completeness"] > 0
+            assert result["structuredContent"]["analysis"]["inputReview"]["qc"]["completeness"] > 0
             assert token not in repr(result)
             # Without the right to review, a save never reaches the tool.
             try:

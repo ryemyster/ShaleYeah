@@ -9,7 +9,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import type { MCPHttpAccessConfig, MCPHttpSecurityEvent } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
 import { geologyService } from "./fixtures/geology-service.js";
-import { localBindingFixture } from "./fixtures/local-binding.js";
+import { operatorFiles } from "./fixtures/operator-files.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const sample = new URL("sample-files/sample.las", import.meta.url).pathname;
@@ -51,8 +51,8 @@ async function control(url: URL, token: string) {
 			arguments: { filePath: sample },
 		});
 		assert.equal(result.isError, false, JSON.stringify(result.structuredContent));
-		const { analysis } = result.structuredContent as { analysis: { metrics: Record<string, number | null> } };
-		assert.ok((analysis.metrics.completeness ?? 0) > 0);
+		const { analysis } = result.structuredContent as { analysis: { inputReview: { qc: { completeness: number } } } };
+		assert.ok(analysis.inputReview.qc.completeness > 0);
 		const denied = await fetch(url, {
 			method: "POST",
 			headers: {
@@ -135,7 +135,7 @@ test("real Geowiz enforces configured ingress for an external MCP client", async
 /** Everything that an operator writes to start the launcher. */
 async function launcherFiles() {
 	const token = randomUUID();
-	const files = localBindingFixture(await sourceConfig(sample, localPolicy(token, () => {}).principal));
+	const files = operatorFiles(await sourceConfig(sample, localPolicy(token, () => {}).principal));
 	const tokenFile = files.privateFile("credential", token);
 	files.value.sensitiveFiles.push(tokenFile);
 	files.write();

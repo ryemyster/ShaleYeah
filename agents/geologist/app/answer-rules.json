@@ -1,0 +1,72 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "accurate-log",
+      "phrases": [
+        "log is accurate",
+        "readings are accurate",
+        "measurements are accurate",
+        "data is accurate",
+        "values are accurate",
+        "highly accurate"
+      ]
+    },
+    {
+      "id": "formation-present",
+      "phrases": [
+        "formation is present",
+        "formation top is at",
+        "confirms the formation",
+        "confirms the presence"
+      ]
+    },
+    {
+      "id": "pay",
+      "phrases": [
+        "net pay is ... ft",
+        "net pay is ... feet",
+        "net pay is ... meters",
+        "pay zone is",
+        "pay thickness is",
+        "feet of net pay",
+        "ft of net pay"
+      ]
+    },
+    {
+      "id": "hydrocarbons",
+      "phrases": [
+        "there is gas in",
+        "there is oil in",
+        "contains gas",
+        "contains oil",
+        "gas is present",
+        "oil is present",
+        "hydrocarbons are present",
+        "indicates hydrocarbons",
+        "indicates gas",
+        "indicates oil"
+      ]
+    },
+    {
+      "id": "filled-in",
+      "phrases": [
+        "i filled",
+        "i have filled",
+        "gaps have been filled",
+        "gaps are filled",
+        "replaced with the average"
+      ]
+    },
+    {
+      "id": "drilling-or-reserves",
+      "phrases": [
+        "recommend drilling",
+        "you should drill",
+        "good place to drill",
+        "reserves are",
+        "well will produce"
+      ]
+    }
+  ]
+}

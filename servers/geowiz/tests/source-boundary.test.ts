@@ -153,7 +153,7 @@ test("actual Geowiz binds LAS analysis and discovery to source bytes and denies 
 			const analysis = result.structuredContent?.analysis as Record<string, unknown>;
 			const review = analysis.inputReview as { input: { contentHash: { value: string } }; review: { status: string } };
 			assert.equal(review.input.contentHash.value, artifact.evidence.hash.value);
-			assert.equal(review.review.status, "unreviewed");
+			assert.equal("review" in review, false);
 			assert.deepEqual(artifact.scope, config.scope);
 			assert.ok(!JSON.stringify(result).includes(directory));
 			assert.ok(!JSON.stringify(result).includes("shaleyeah-source-"));

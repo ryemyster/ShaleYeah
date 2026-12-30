@@ -201,6 +201,39 @@ test("file source denies traversal, symlinks, missing files, oversize and change
 		);
 	}));
 
+test("a caller learns which sources it may fetch now, without any of them being fetched", async () =>
+	fixture(async (config) => {
+		let fetched = 0;
+		const [{ evidence, format }] = config.sources;
+		const events: string[] = [];
+		const runtime = createConnectorRuntime(config, {
+			audit: async ({ stage, sourceId }) => void events.push(`${stage} ${sourceId}`),
+			transports: [
+				{
+					...operatorFileTransport,
+					open: () => ({
+						fetch: async () => {
+							fetched++;
+							throw new Error("nobody asked for the bytes");
+						},
+					}),
+				},
+			],
+			formats: standardFormats,
+			currentGrant: async () => config.grant,
+			clock: () => now,
+		});
+		assert.deepEqual(await runtime.permitted(principal), [{ id: evidence.id, format }]);
+		// An employee sees this address in the record of the source, so it may use it.
+		assert.deepEqual(runtime.requestForPath(evidence.uri), runtime.request(evidence.id));
+		assert.deepEqual(await runtime.permitted({ ...principal, subjectId: "somebody" }), []);
+		config.grant.revoked = true;
+		assert.deepEqual(await runtime.permitted(principal), []);
+		assert.equal(fetched, 0);
+		assert.deepEqual(events, [`authorize ${evidence.id}`], "a question of rights is recorded too");
+		await assert.rejects(runtime.permitted(principal, AbortSignal.abort()));
+	}));
+
 test("credential resolution cannot resume transport after cancellation or revocation", async () =>
 	fixture(async (config) => {
 		let reads = 0;

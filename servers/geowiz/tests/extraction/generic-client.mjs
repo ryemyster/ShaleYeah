@@ -53,7 +53,7 @@ try {
 		arguments: { filePath: settings.sourceFile },
 	});
 	assert.equal(result.isError, false, JSON.stringify(result));
-	assert.equal(result.structuredContent.analysis.metrics.accuracy, null);
+	assert.equal(result.structuredContent.analysis.inputReview.qc.accuracy, "not-measured");
 	const denied = await client.callTool({
 		name: "save_finding",
 		arguments: { reviewId: "review.forged", packetDigest: "a".repeat(64), grantId: "grant.forged" },

@@ -137,7 +137,9 @@ test("feeds give entries with positions, from RSS and from Atom", () => {
 		empty: 1,
 		extent: { minX: -105, minY: 40, maxX: -104, maxY: 42.5 },
 	});
-	assert.deepEqual(entries.sample[0], { id: "urn:example:1", title: "New survey", link: "https://example.invalid/1" });
+	const survey = { id: "urn:example:1", title: "New survey", link: "https://example.invalid/1" };
+	assert.deepEqual(entries.sample[0], { ...survey, "(position)": "in the file" });
+	assert.equal(entries.sample.filter((row) => row["(position)"] === "no position in the file").length, 1);
 	assert.equal(entries.sample[2].title, "Plain <b>text</b>", "markup stays text");
 });
 
@@ -318,7 +320,7 @@ test("GeoJSON covers every shape and an older reference system, and refuses othe
 	};
 	const map = described(geojsonFormat, JSON.stringify(collection));
 	assert.equal(map.title, "leases");
-	assert.deepEqual(map.layers[0].sample[0], { id: 7, tags: '["a"]', open: true });
+	assert.deepEqual(map.layers[0].sample[0], { id: 7, tags: '["a"]', open: true, "(position)": "in the file" });
 	assert.deepEqual(map.layers[0].positions, {
 		crs: "urn:ogc:def:crs:EPSG::26713",
 		geometries: { Polygon: 1, GeometryCollection: 1 },

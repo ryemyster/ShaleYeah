@@ -20,3 +20,40 @@ test("the published synthesis schema is exactly the one that Geowiz sends", asyn
 	assert.equal((await annotateLAS(review, runtime)).status, "unreviewed");
 	assert.deepEqual(sent?.schema, published);
 });
+
+const measured = {
+	evidenceId: "curve:NPHI",
+	curve: "NPHI",
+	unit: "",
+	validPoints: 17,
+	nullPoints: 4,
+	statistics: { min: 0.117, max: 0.142, mean: 0.1315 },
+};
+const review = { observations: [measured] } as unknown as LASReview;
+const writes = (note: string) =>
+	({
+		generate: async () => ({ output: { note, evidenceIds: ["curve:NPHI"] }, metadata: {} }),
+	}) as unknown as ModelRuntime;
+
+test("a note with a number that nobody measured is left out", async () => {
+	// Both sentences are from a rehearsal. An employee reads the note as a result, and so does the check of its answer.
+	for (const note of ["NPHI is missing 4 points (75% valid).", "Coverage is limited to 71,000 ft."])
+		assert.deepEqual(await annotateLAS(review, writes(note)), {
+			status: "invalid_output",
+			errorCode: "invented_number",
+		});
+	const fine = await annotateLAS(review, writes("NPHI has 17 valid points and 4 gaps, between 0.117 and 0.142."));
+	assert.equal(fine.status, "unreviewed");
+});
+
+test("a note that takes too long is left out, and the caller's own stop still stops the analysis", async () => {
+	const slow = {
+		generate: ({ signal }: ModelInput) =>
+			new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(new Error("stopped")))),
+	} as unknown as ModelRuntime;
+	assert.deepEqual(await annotateLAS(review, slow, undefined, 5), { status: "too_slow" });
+	const caller = new AbortController();
+	const running = annotateLAS(review, slow, caller.signal, 60_000);
+	caller.abort();
+	await assert.rejects(running, { code: "cancelled" });
+});

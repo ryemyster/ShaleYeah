@@ -6,10 +6,13 @@ offering interpretation. It does not turn a sparse log into a reservoir model.
 
 ## What the tools return
 
-`analyze_formation`, `assess_quality`, and `process_well_logs` return
-`analysisVersion: "0.2.0"` and an `inputReview` packet, version `0.1.0`.
-The names in `formations` come back as labels: the log is not searched for them. An input that a
-tool does not know is refused.
+`analyze_formation`, `assess_quality`, and `process_well_logs` return an `analysisVersion`, an
+`inputReview` packet, and `sourceDate` with the date of the log and its age in days.
+The names in `formations` come back under `requestedFormations` with `foundInTheLog: "not-known"`: the log is not
+searched for them, and its depth range is not theirs. An input that a tool does not know is refused.
+
+A field that nobody measured says so in words, such as `accuracy: "not-measured"`. It is never empty: in a rehearsal a
+model read `accuracy: null` as an accuracy of zero, and an empty list of hydrocarbon indicators as "no gas".
 
 The packet contains:
 
@@ -17,8 +20,13 @@ The packet contains:
 - each curve's observed/null counts, sample minimum, maximum and mean;
 - sample completeness, separate from unmeasured accuracy and confidence;
 - supplied density assumptions and any apparent density porosity calculation;
-- unavailable geological conclusions and the additional evidence they need;
-- an `unreviewed` status and content-derived packet revision.
+- `unknowns`: what the log does not establish, with the evidence that would. Gas, oil and water (`fluids`) are neither
+  shown nor ruled out;
+- `declaredConfidence`, if a person stated one, and a content-derived packet revision. The packet says nothing about a review:
+  measuring and describing a log needs none.
+
+`process_well_logs` gives each curve once, in the pages of `curves`. `assess_quality` answers a `completeness` threshold
+with `threshold: {completeness, reached}`. Without one it says `nobody-asked-for-one`.
 
 MCP calls also carry the separately authorized `sourceArtifact`: customer,
 asset, task, employee, source revision, access/license notes and retrieval
@@ -88,15 +96,15 @@ declared reviewer assessment and does not replace unmeasured confidence.
 Gamma ray alone does not establish formation identity or hydrocarbon net pay.
 Depth alone does not establish maturity or TOC (total organic carbon).
 Uncalibrated log responses do not establish permeability, qualified formation
-porosity or drilling targets. Those legacy top-level fields are now explicitly
-null; `formations` is empty. Requested formation names remain request labels.
+porosity or drilling targets. They stand in `unknowns`, and nowhere as an empty field.
 No unqualified values populate the shared canonical formation section.
 
 A configured model may add a short `synthesis` note
 with observation IDs and its actual provider/model receipt. The note is
 unreviewed prose and cannot write numeric measurements or approval. Missing
-configuration yields `not_configured`; outages yield `unavailable`; invalid
-fields/citations yield `invalid_output`. Deterministic observations remain
+configuration yields `not_configured`; outages yield `unavailable`; a note that takes
+longer than 20 seconds yields `too_slow`; invalid fields, invalid citations and a number that
+stands in no measurement (`invented_number`) yield `invalid_output`. Deterministic observations remain
 available. Cancellation, ownership and credential failures remain errors.
 The configured Geologist pair still checks its selected model binding.
 
