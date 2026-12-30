@@ -68,7 +68,7 @@ issue "live run and reviewer sign-off" of each role.
 
 ### Removed
 
-- The TypeScript employees and their runtime, the anonymous HTTP access, and every tool that returned made-up demo data (#692, #668, #813)
+- The TypeScript employees and their runtime, the anonymous HTTP access, and every tool that returned made-up demo data (#692, #678, #813)
 - The coordinator does nothing yet. It comes with [milestone 22](https://github.com/ryemyster/ShaleYeah/milestone/29)
 
 ## Before the rebuild — 2026-04-17
