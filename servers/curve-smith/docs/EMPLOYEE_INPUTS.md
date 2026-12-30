@@ -54,6 +54,10 @@ declared daily-rate/time conversion. There is no calibrated uncertainty model;
 uncertainty stays unavailable. Full assumptions and limitations remain in the
 forecast packet, with source-linked summaries in the work product.
 
+The tools for reading show the same results with names that say what they are: `stillToCome` with the sum
+of all wells, `sinceFirstMeasurement` with the average of one well, the name of the decline, and the errors
+in percent. They are rounded. Only the draft holds the exact values, and only the draft is reviewed.
+
 ## Local operator exports
 
 Build with `pnpm build` in this package. The independent entrypoint accepts

@@ -30,7 +30,7 @@ def exchange_of(record: Mapping[str, Any]) -> Exchange:
         question, answer = record["question"], record["answer"]
         if not all(isinstance(text, str) for text in (question, answer, *(item.tool for item in results))):
             raise TypeError
-        return Exchange(question, results, answer, tuple(record.get("given", ())))
+        return Exchange(question, results, answer, tuple(record.get("given", ())), str(record.get("instruction", "")))
     except (KeyError, TypeError):
         raise EvaluationError("invalid_answer_case") from None
 

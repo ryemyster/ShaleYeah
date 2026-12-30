@@ -2,7 +2,7 @@
 name: production-history-review
 description: Check what a well's production history covers and whether it can carry a decline forecast. Use for questions about rates, volumes, units, dates, gaps, shut-ins, producing days or data quality.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Review a production history
@@ -19,8 +19,8 @@ metadata:
 
 - For each well: its reference, the product, the rate unit, the first and the last observation, and
   how many there are.
-- What the history holds. `instantaneous-rate` are measured rates. With `periods` in the result, the
-  rates come from monthly volumes: say so, and name the first and last month used.
+- Where the rates come from (`rates`): measured, or from monthly volumes. With `periods` in the result, name the
+  first and last month used.
 - Every month in `excluded`, with its reason in plain words:
 
   | Reason | Meaning |

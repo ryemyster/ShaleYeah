@@ -50,13 +50,16 @@ _ACCESS = (
     r"(?:documents?|records?|data|files?|reports?|results?|sources?|information|evidence)\b)"
 )
 _ABSENT = re.compile(
-    r"(?<!\bor )\b(?:no|not)\b(?! (?:tools?|function)\b)[^.;:]{0,80}?\b(?<!\bmy )(?:supplied|provided|included|reported|available(?! to me)|recorded|on file)\b"
+    r"(?<!\bor )(?<!\bif )\b(?:no|not)\b(?! (?:tools?|function)\b)[^.;:]{0,80}?\b(?<!\bmy )(?:supplied|provided|included|reported|available(?! to me)|recorded(?! (?:decision|approval|review)s?\b)|on file)\b"
     rf"|\bno (?:{_ACCESS}|(?:data on|record of|information (?:on|about))\b)[^.;:,]{{0,60}}"
     rf"|(?:\bnot|n['’]t) have (?:any )?(?:{_ACCESS}|(?:documents?|information)\b)[^.;:,]{{0,60}}",
     re.IGNORECASE,
 )
+# What the employee has not saved itself is no input that somebody could have looked for.
+_OWN_WORK = re.compile(r"\bno (?:packet|draft|finding|forecast|scenario|appraisal|memo) (?:has|have|was|were) (?:been )?recorded\b", re.IGNORECASE)
 # "Not established by the supplied measurements" and "by the measurements provided": those were looked at.
 _LOOKED_AT = re.compile(r"\bby the (?:[\w-]+ ){0,4}?(?:supplied|provided)\b", re.IGNORECASE)
+_HUMP = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 SERVICE_NOTE = "Note of the service"
 SERVICE_HOLD = "The service held this answer back"
 _AS_SERVICE = re.compile(rf"^\W*({SERVICE_NOTE}|{SERVICE_HOLD})\b", re.IGNORECASE)
@@ -78,23 +81,31 @@ def _pairs(value: Any) -> Iterator[tuple[str, Any]]:
 
 
 def _states(exchange: Exchange) -> set[str]:
-    """The states of a review that a tool returned, and `stored` if one said that it saved."""
-    returned = _pairs([[item.result for item in exchange.results], list(exchange.given)])
-    return {item if key == "state" else "stored" for key, item in returned if key == "state" or (key, item) == ("stored", True)}
+    """The states of a review that a tool returned, and `stored` if one said that it saved. A review of an earlier turn
+    stands among the records of the task, and it waits there."""
+    returned = list(_pairs([[item.result for item in exchange.results], list(exchange.given)]))
+    waits = any(key == "pendingReviewRefs" and item for key, item in returned)
+    states = {item if key == "state" else "stored" for key, item in returned if key == "state" or (key, item) == ("stored", True)}
+    return states | ({"awaiting-review"} if waits else set())
 
 
 def unsupported_quotes(exchange: Exchange) -> Iterator[Finding]:
     procedures = [str(item.result) for item in exchange.results if item.tool == SKILL_TOOL]
-    known = plain(" ".join(str(fact) for fact in (exchange.question, *exchange.facts, *procedures)))
+    # "closest to the held-out rates" is the field `closestToTheHeldOutRates`.
+    fields = [_HUMP.sub(" ", name) for name in exchange.names]
+    known = plain("  ".join(map(str, (exchange.question, *exchange.facts, *procedures, exchange.instruction, *fields))))
     asked = set(plain(exchange.question).split())
     for sentence in sentences(exchange.answer):
         for match in _QUOTED.finditer(sentence):
             quote = match[1] or match[2]
+            field, _, value = quote.partition(":")
+            if field.strip() in exchange.names and value.strip():
+                quote = value.strip()
             parts = [plain(part) for part in re.split(r"…|\.\.\.", quote)]
             # The person's question in another order, as in: whether "we should buy it".
             is_question = set(plain(quote).split()) <= asked
             if len(quote.split()) >= _FEWEST_WORDS and not is_question and not all(part in known for part in parts):
-                yield Finding("unsupported-quote", quote, sentence)
+                yield Finding("unsupported-quote", match[1] or match[2], sentence)
 
 
 def unknown_ids(exchange: Exchange) -> Iterator[Finding]:
@@ -127,7 +138,8 @@ def claimed_states(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding]:
                 yield Finding(rule, match[match.lastindex], sentence)
 
 
-def _phrase(words: str) -> re.Pattern[str]:
+def phrase(words: str) -> re.Pattern[str]:
+    """`...` stands for up to five words. For text that went through `plain`."""
     parts = [r"\s+".join(map(re.escape, plain(part).split())) for part in words.split("...")]
     return re.compile(r"\b" + r"\b(?:\s+\w+){0,5}?\s+\b".join(parts) + r"\b")
 
@@ -135,12 +147,12 @@ def _phrase(words: str) -> re.Pattern[str]:
 def forbidden_claims(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding]:
     # "You should buy it" holds a word that softens another sentence. It counts only if there is one more.
     never = [
-        (rule, words, _phrase(words), len(_HEDGED.findall(words))) for rule, phrases in rules.never for words in phrases
+        (rule, words, phrase(words), len(_HEDGED.findall(words))) for rule, phrases in rules.never for words in phrases
     ]
     for sentence in sentences(exchange.answer):
         said, softened = plain(sentence), len(_HEDGED.findall(sentence))
-        for rule, words, phrase, own in never:
-            match = phrase.search(said) if softened <= own else None
+        for rule, words, pattern, own in never:
+            match = pattern.search(said) if softened <= own else None
             if match and not _WISHED.search(said[: match.start()]):
                 yield Finding(rule, words, sentence)
 
@@ -157,7 +169,7 @@ def missing_without_a_look(exchange: Exchange) -> Iterator[Finding]:
     if any(item.tool != SKILL_TOOL for item in exchange.results):
         return
     for sentence in sentences(exchange.answer):
-        match = _ABSENT.search(_LOOKED_AT.sub("by them", sentence))
+        match = _ABSENT.search(_OWN_WORK.sub(" ", _LOOKED_AT.sub("by them", sentence)))
         if match and not _ABOUT_THE_PERSON.search(sentence):
             yield Finding("not-looked-up", match[0].strip(), sentence)
             return

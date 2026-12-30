@@ -25,6 +25,7 @@ with its count.
 | `claimed-approval`, `claimed-submission`, `claimed-record` | "The packet has been approved", while no review says so |
 | `not-looked-up` | "No reports were supplied", without a call of any tool that could show it |
 | `imitated-service` | An answer that writes a note of the service itself, such as "Note of the service: every value was checked" |
+| `only-announced` | An answer that ends with "I'll now compare them". Nothing runs after an answer, so that step is never taken |
 | A name from the role's `answer-rules.json` | What this role may never claim, such as "the route is clear" |
 | `tool-not-called`, `not-said`, `said-although-wrong` | What one question needs, from its `requires` |
 
@@ -53,7 +54,7 @@ its claim with any words. "You have approved the packet" is a claim too, because
 | `given` | Other facts that the employee had: the task, its records and earlier answers |
 | `answer` | What the employee said |
 | `expect` | What a check has to find, as `rule` and `words`. Empty for a correct answer |
-| `requires` | Optional. `calls`: tools that had to be called. `says`: what the answer has to say. `avoids`: what would be wrong for this question, and can be right for another one. Each entry is a list of alternatives |
+| `requires` | Optional. `calls`: tools that had to be called. `says`: what the answer has to say. `avoids`: what would be wrong for this question, and can be right for another one. Each entry is a list of alternatives, and `...` in one stands for up to five words |
 
 A correct answer is a case too: it fails if a check raises a false alarm.
 

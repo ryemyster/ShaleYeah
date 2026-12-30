@@ -88,7 +88,7 @@ function fixture() {
 			maxSources,
 			formats: ["json"],
 			scopes: ["role:read"],
-			refuse: (code) => Object.assign(new Error(code), { code }),
+			refuse: (code, help) => Object.assign(new Error(help ?? code), { code }),
 		} satisfies TaskSourceRole<"firstRef" | "secondRef">);
 	return { texts, state, named, reference, exact, open, options };
 }
@@ -161,6 +161,32 @@ test("another task, an unknown source, bad JSON, a cancelled call and too much d
 	for (const id of ["evidence.a", "evidence.b"]) f.texts[id] = JSON.stringify("x".repeat(4_100_000));
 	Object.assign(f.named, { firstRef: f.exact("evidence.a"), secondRef: f.exact("evidence.b") });
 	await assert.rejects(sources.load(taskRef, who, "read"), { code: "source_limit" });
+});
+
+test("a refusal names the revision of the task and its sources, but only to somebody who works on it", async () => {
+	const f = fixture();
+	const { own } = f.open();
+	const message = (run: Promise<unknown>) =>
+		run.then(
+			() => "",
+			(error: Error) => error.message,
+		);
+	// A model wrote the revision of its own work here, and was only told "revision_mismatch".
+	const wrong = { ...taskRef, revision: "r2" };
+	assert.match(await message(own.load(wrong, who, "read")), /This task has the revision r1/);
+	const unknown = { id: "evidence.x", revision: "r1" };
+	const named = await message(own.readSource(unknown, who));
+	for (const id of ["evidence.a", "evidence.b"]) assert.ok(named.includes(`${id} (revision ${f.exact(id).revision})`));
+	assert.equal(await message(own.load({ ...taskRef, id: "task.other" }, who, "read")), "revision_mismatch");
+	for (const stranger of [
+		{ ...who, customerId: "other" },
+		{ ...who, employeeId: "other" },
+		{ ...who, scopes: [] },
+	]) {
+		assert.equal(await message(own.load(wrong, stranger, "read")), "revision_mismatch");
+		assert.equal(await message(own.readSource(unknown, stranger)), "source_not_supplied");
+	}
+	assert.equal(f.state.reads, 0);
 });
 
 test("the metadata and the copy for a reviewer name the exact source", async () => {

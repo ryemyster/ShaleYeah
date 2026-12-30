@@ -2,16 +2,16 @@
   "version": "0.1.0",
   "skills": {
     "forecast-comparison": {
-      "version": "1.1.0",
-      "sha256": "dcf9a7ed48554251fad5fdff1a43e4bc1d44829f1050e2bcfcb39f432cee2da5"
+      "version": "1.2.2",
+      "sha256": "de194252ecfb6a4d9715c4eddd83e07d55c635b7f0c7e723d6ded1eac9215214"
     },
     "forecast-review-preparation": {
       "version": "2.1.0",
       "sha256": "0f56ba8c2c3ecd87512c083c80515917e23ba1d3168c2ec62c437b58d0394ac2"
     },
     "production-history-review": {
-      "version": "1.0.0",
-      "sha256": "7f437f5e961aabb0e60e91d06dcd8b8be0b92423094dbf7fed72679c80afffbf"
+      "version": "1.1.0",
+      "sha256": "a8171cd3ea304076db0b346ae962e69718cd52a1b262ad180c434d75175ef5c6"
     }
   }
 }

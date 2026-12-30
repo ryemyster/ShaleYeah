@@ -112,6 +112,44 @@ export function forecastFixture() {
 			current[`${key}SourceRef`] = { id: reference(key).id, revision: reference(key).revision };
 	}
 	bind();
+	/** Published monthly volumes of three wells, in place of the synthetic rates. A rehearsal needs real gaps, and more than one well. */
+	function publish(published: { wells: { wellRef: { id: string; revision: string } }[]; [key: string]: unknown }) {
+		const { formation, product, rateUnit, timeBasis, timeConvention, wells } = published;
+		const months = { formation, product, rateUnit, timeBasis, timeConvention, sourceGrain: "well" };
+		const declared = (id: string, bFactor: number) => ({
+			...definition(id, bFactor),
+			horizon: 120,
+			economicLimitRate: 5,
+			forecastTimes: [0, 12, 24, 36, 60, 120],
+			fitUntil: 24,
+			minimumTrainingObservations: 12,
+			minimumHoldoutObservations: 3,
+			maxFitRelativeRmse: 0.1,
+		});
+		texts.set("history", JSON.stringify(published));
+		texts.set(
+			"basis",
+			JSON.stringify({
+				version: "0.1.0",
+				...months,
+				wells: wells.map(({ wellRef }) => wellRef),
+				operatingBasis: "Reported monthly volumes. Nobody has checked choke, lift or workovers",
+				periodBasis: {
+					method: "volume-per-producing-day",
+					position: "middle-of-month",
+					minimumDaysProduced: 15,
+					maximumExcludedMonths: 8,
+				},
+				limitations: ["The reports do not say why a well was shut in", "No pressure or fluid data"],
+			}),
+		);
+		texts.set(
+			"assumptions",
+			JSON.stringify({ version: "0.1.0", forecasts: [declared("steady-b0", 0), declared("flattening-b1", 1)] }),
+		);
+		historyUnits = [{ field: "wells.periods.volume", unit: "bbl", origin: "operator-declared" }];
+		bind();
+	}
 	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
@@ -184,6 +222,7 @@ export function forecastFixture() {
 		bind,
 		fetched,
 		fetchSource,
+		publish,
 		revoke: (id = "evidence.history") => revoked.add(id),
 		setUnits: (value: SourceUnit[]) => {
 			historyUnits = value;

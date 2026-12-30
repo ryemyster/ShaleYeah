@@ -55,6 +55,9 @@ _NOT_A_VALUE = [
 ]
 # "14-2H" is the name of a well if a tool returned it, and "12-24h" a number of hours if none did.
 _WELL = re.compile(r"(?<![\w.,/])\d{1,4}-\d{1,4}[a-z]{1,2}\b", re.IGNORECASE)
+# "05-123-45970" is the number that an agency gave a well. A tool may return it with a word before it.
+_LONG_PART = 4
+_LONG_NAME = re.compile(r"(?<![\d-])\d{1,5}(?:-\d{1,5}){2,}(?![\d-])")
 # "11/24" is November 24 if that day was returned, and a share of something if not.
 _SLASHED = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
 # "07:11:30" and "7:11 AM". The time that a tool returned stands behind a T.
@@ -168,6 +171,7 @@ class _Known:
         self.values: set[Fraction] = set()
         self.days: set[date] = set()
         self.wells: set[str] = set()
+        self.short: set[str] = set()
         self.times: set[tuple[int, int]] = set()
         for fact in (exchange.question, *exchange.facts):
             self._add(fact)
@@ -188,7 +192,10 @@ class _Known:
         self.times.update((int(hour), int(minute)) for hour, minute in _RETURNED_TIME.findall(text))
         found, rest = _take_dates(text)
         self.days.update(day for _, days in found for day in days)
-        self.wells.update(name.lower() for name in _WELL.findall(rest))
+        long = _LONG_NAME.findall(rest)
+        self.wells.update(name.lower() for name in [*_WELL.findall(rest), *long])
+        # "Well 45970" is short for it. A part with fewer digits could be any number.
+        self.short.update(part for name in long for part in name.split("-") if len(part) >= _LONG_PART)
         for number in _read(rest):
             self.values.add(number.value)
             if number.percent:
@@ -208,6 +215,8 @@ class _Known:
         )
 
     def supports(self, number: _Number) -> bool:
+        if number.words in self.short:
+            return True
         digits = len(re.sub(r"^[0.]+|\D", "", number.words)) if re.search(r"\.\d", number.words) else 0
         if self._near(number.value, number.step, digits):
             return True
@@ -237,7 +246,8 @@ def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
     yield from (words for words, days in dates if not days & known.days)
     yield from (match[0].strip() for match in _TIME.finditer(rest) if _minute(match) not in known.times)
     short, rest = _take_days(_TIME.sub(" ", rest))
-    rest = _WELL.sub(lambda name: " " if name[0].lower() in known.wells else name[0], rest)
+    for names in (_WELL, _LONG_NAME):
+        rest = names.sub(lambda name: " " if name[0].lower() in known.wells else name[0], rest)
     in_a_year = {(day.month, day.day) for day in known.days}
     yield from (words for words, days in short if not days <= in_a_year)
     rest = _SLASHED.sub(lambda day: " " if (int(day[1]), int(day[2])) in in_a_year else day[0], rest)
