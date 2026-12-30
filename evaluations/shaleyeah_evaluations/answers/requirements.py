@@ -1,4 +1,4 @@
-"""What one question needs: the tools that have to be called, and what the answer has to say."""
+"""What one question needs: the tools that have to be called, what the answer has to say, and what would be wrong here."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 from .exchange import Exchange, Finding
 from .statements import plain
 
-KINDS = {"calls", "says"}
+KINDS = {"calls", "says", "avoids"}
 
 
 def valid_requirements(value: Any) -> bool:
@@ -28,3 +28,6 @@ def unmet(exchange: Exchange, requires: Mapping[str, Any]) -> Iterator[Finding]:
     for phrases in requires.get("says", ()):
         if not any(f" {plain(phrase)} " in said for phrase in phrases):
             yield Finding("not-said", " or ".join(phrases), "")
+    for phrases in requires.get("avoids", ()):
+        if wrong := next((phrase for phrase in phrases if f" {plain(phrase)} " in said), None):
+            yield Finding("said-although-wrong", wrong, "")

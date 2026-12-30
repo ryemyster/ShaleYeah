@@ -14,7 +14,7 @@ from shaleyeah_mcp import MCPClientConfig
 from test_models import configuration
 
 from shaleyeah_employee.agent import build_agent
-from shaleyeah_employee.context import LOOK_AGAIN
+from shaleyeah_employee.context import _NOTE
 from shaleyeah_employee.models import native_adapter, parse_reference_config
 from shaleyeah_employee.native import EmployeeRuntime
 
@@ -43,7 +43,7 @@ class FixtureEmployee:
 
     def _reply(self, contents):
         part = contents[-1]["parts"][-1]
-        text = part.get("text", "").removesuffix(LOOK_AGAIN)
+        text = part.get("text", "").partition(_NOTE)[0]
         if text.startswith("use "):
             self._chosen = text.split(" ", 2)[1:]
             self._left = self.repeat

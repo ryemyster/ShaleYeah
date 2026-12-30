@@ -1,5 +1,7 @@
 """Native Reporter employee; the Reporter server owns every value, the open points and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -72,6 +74,7 @@ REPORTER = EmployeeRole(
         "Never use an attached tool's result as a value of the report or as reviewed work, and never to "
         "fill a gap in the sources."
     ),
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = REPORTER.configured_agent()

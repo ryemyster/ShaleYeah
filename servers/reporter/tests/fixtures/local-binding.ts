@@ -4,9 +4,10 @@ import path from "node:path";
 import { now, reportFixture, who } from "./report.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string; publicRecord?: boolean } = {},
 ) {
-	const f = reportFixture({ taskId: options.taskId, liveClock: options.liveClock }),
+	const { taskId, liveClock, publicRecord } = options;
+	const f = reportFixture({ taskId, liveClock, publicRecord }),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "reporter-binding-")));
 	const inputs = path.join(root, "inputs"),
 		state = path.join(root, "state"),

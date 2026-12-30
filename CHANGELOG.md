@@ -6,6 +6,8 @@ requests and [previous full changelog](https://github.com/ryemyster/ShaleYeah/bl
 
 ## [Unreleased]
 
+- **The Reporter is measured on what it says (#1188):** ten questions with a small model gave 24 right answers of 50 before, twice, and 36 and 35 at the end. `agents/reporter-agent/docs/EVALUATIONS.md` lists every failure, also what did not get better. An answer that claims a release or a submission without a tool gets a note, for every employee.
+
 - **A page about accessibility (#1232):** `ACCESSIBILITY.md` says what works with text and keyboard, which barriers are known, and how to report one, with a short form for it. It claims no conformance: as far as we know, nobody who uses assistive technology has tested the project yet. `pnpm test:ci` checks that images have a text, links say where they lead, and headings skip no level. Two links that said "here" and "More" have a real name now.
 
 - **The Reporter is a full employee, as the last of the fourteen (#1244, with #964 to #972, #1008, #1091 and #1128):** it runs as its own service that you can chat with, on any qualified model, with keys from a secret manager. It has skills, memory, scorecards, lessons from corrections, your own read-only tools and optional approval policies. The memory and the policies are off by default. The reviewer of any other employee can share approved work with it, with the new command `share`. The server writes every value from these files, and the employee writes only the summary: a number that no source has is refused. **Breaking:** the private settings of `servers/reporter` have version 0.2.0, `draft_report` takes a summary and highlights, and the note of a second model (`synthesize_report`) is gone.

@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import Field
 from shaleyeah_employee.evidence_tools import Written, exact
-from shaleyeah_employee.role_tools import RoleTools, explain_refusal
+from shaleyeah_employee.role_tools import NOTHING_SUBMITTED, RoleTools, explain_refusal
 from shaleyeah_employee.tool_arguments import read_argument
 from shaleyeah_mcp import load_mcp_config
 
@@ -13,6 +13,23 @@ _NOT_A_SOURCE = (
     "No source of this task has this ID and revision. This does not mean that the operator left something out. Take "
     "both from read_report_inputs. A finding inside a reviewed work is no source itself: read it with read_reviewed_work."
 )
+
+_CORRECT_IT = (
+    "Nothing was submitted. You can correct this yourself: `error` has the exact words that there are. Take them from there, and "
+    "call this tool again now with the whole report, before you answer. Ask nobody for an ID or a value."
+)
+"""What to do after a refusal of the report's words. The words that there are stand in the message of the server."""
+
+_NO_REPORT_YET = (
+    f"{NOTHING_SUBMITTED} This is about your own report only. Whose reviewed work there is, and who approved it, "
+    "stands in read_report_inputs."
+)
+
+
+def _correctable(result: dict[str, Any]) -> dict[str, Any]:
+    for code in ("unknown_highlight", "source_not_supplied", "unsupported_number"):
+        result = explain_refusal(result, code, _CORRECT_IT)
+    return result
 
 
 def backend_config():
@@ -74,7 +91,7 @@ class ReporterTools(RoleTools):
         )
 
     async def check_report_sources(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Get what a reader has to know first: conflicts, unknown values and old evidence. Whether the sources agree stays unknown."""
+        """Get what a reader has to know first: conflicts, unknown values and old evidence. Nobody has compared the works as a whole."""
         return await self._call("check_report_sources", exact("taskRef", task_id, task_revision))
 
     def _arguments(
@@ -95,7 +112,7 @@ class ReporterTools(RoleTools):
     ) -> dict[str, Any]:
         """Draft the private report. The server writes every value from the sources, and refuses a number that no source has."""
         arguments, refusal = self._arguments((task_id, task_revision), report, work_revision)
-        return refusal or await self._call("draft_report", arguments)
+        return refusal or _correctable(await self._call("draft_report", arguments))
 
     async def prepare_report_review(
         self,
@@ -112,11 +129,11 @@ class ReporterTools(RoleTools):
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """
         arguments, refusal = self._arguments((task_id, task_revision), report, work_revision)
-        return refusal or await self._submit(arguments, expected_head)
+        return refusal or _correctable(await self._submit(arguments, expected_head))
 
     async def report_review_status(self, review_id: str | None = None) -> dict[str, Any]:
         """Read where the review stands. Without review_id it is the current one: never ask a person for the ID."""
-        return await self._status(review_id)
+        return explain_refusal(await self._status(review_id), "review_unavailable", _NO_REPORT_YET)
 
     async def release_report(
         self, review_id: str, packet_digest: str, grant_id: str

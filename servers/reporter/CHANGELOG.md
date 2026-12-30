@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1188: `read_report_inputs` lists what each work states, with value, unit and basis (`stated`, up to 40 findings). `read_reviewed_work` does the same for the other works (`otherWorks`), because a value is often looked for in the wrong one. `check_report_sources` says that it lists only what is open, and where the values stand (`openPointsMeaning`). A refusal names all wrong highlights at once with every finding that there is, and says "write `finding.irr`" to somebody who wrote `irr`, and a refused number the nearest value of a source. A rounded number is still refused. **For other clients of the Reporter:** a highlight of an unknown source is `source_not_supplied`, and no longer `unknown_highlight`. `sourcesAgree: "unknown"` is `agreement: "nobody-compared-them"`, because a model read "unknown" as "no" and reported a conflict that nobody had found.
+
 - #1187: a number of the summary may have a thousands separator that the source does not have: `9,850` is `9850`. Any other difference is still refused.
 
 - #1091: **removed for other clients of the Reporter:** `synthesize_report`, which asked a second model for a note, `get_model_profile`, and `get_reporter_status`, which returned a fixed text. Also gone are the package's own build and container scripts, its archive controls and its separate CI job. The package and container checks are the shared ones.

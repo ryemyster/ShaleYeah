@@ -64,15 +64,25 @@ const literal = (value: unknown) =>
 		.replaceAll("<", "&lt;")
 		.replace(/[\r\n]+/g, " ");
 
+/** The percentage of a rate of return that the source states as a fraction. No other value gets one. */
+const percentOf = ({ id, value, unit }: Finding & { value?: unknown; unit?: unknown }) =>
+	id.toLowerCase().includes("irr") && unit === "fraction" && typeof value === "number"
+		? Number((value * 100).toPrecision(12))
+		: undefined;
 /** A value with its unit and its basis. A rate of return as a fraction also gets its percentage. */
 function rendered(finding: Finding): string {
 	if (finding.basis === "unknown") return `unavailable (${literal(finding.reason)})`;
-	const { id, value, unit, basis } = finding;
-	const isRate = id.toLowerCase().includes("irr") && unit === "fraction" && typeof value === "number";
-	return isRate
-		? `${Number((value * 100).toPrecision(12))}% (source: ${value} fraction; ${basis})`
+	const { value, unit, basis } = finding;
+	const percent = percentOf(finding);
+	return percent !== undefined
+		? `${percent}% (source: ${value} fraction; ${basis})`
 		: `${literal(value)} ${literal(unit)} (${basis})`;
 }
+/** So many findings of one work stand in a list. The work itself has all of them. */
+export const MAX_STATED = 40;
+/** What a work states, in the words of the report: each finding with its value, unit and basis. */
+export const statedFindings = ({ shared }: ReportSource): Record<string, string> =>
+	Object.fromEntries(shared.work.findings.slice(0, MAX_STATED).map((finding) => [finding.id, rendered(finding)]));
 const findingLine = (finding: Finding) => `- ${literal(finding.id)}: ${rendered(finding)}`;
 
 /** Findings with the same ID and another value. Only these are compared, and no other two. */
@@ -147,18 +157,62 @@ function openSection({ conflicts, unknown, oldEvidence }: OpenPoints): string[] 
 	];
 }
 
+/** The value of a source that somebody may have rounded, so that a refusal can say how it has to be written. */
+function nearestValue(written: string, sources: readonly ReportSource[]): string {
+	const values = sources.flatMap(({ shared }) =>
+		shared.work.findings.flatMap((finding) =>
+			[finding.value, percentOf(finding)].filter((value) => typeof value === "number"),
+		),
+	);
+	const apart = (value: number) => Math.abs(value - Number(written));
+	const [nearest] = values.filter((value) => apart(value) <= Math.abs(value) / 100).sort((a, b) => apart(a) - apart(b));
+	return nearest === undefined ? "" : `. The nearest is ${nearest}: write it like this, or leave the number out`;
+}
 /** Every number of the summary has to stand in the report. Otherwise it would come from nowhere. */
-function checkNumbers(summary: string, body: string) {
+function checkNumbers(summary: string, body: string, sources: readonly ReportSource[]) {
 	// The digits in the hash of a work are no value.
 	const [invented] = unsupportedNumbers(summary, body.replace(/^Work: .*$/gm, ""));
-	if (invented !== undefined) deny("unsupported_number", `${invented} stands in no source`);
+	if (invented !== undefined)
+		deny("unsupported_number", `${invented} stands in no source${nearestValue(invented, sources)}`);
 }
-function highlighted({ highlights }: Written, sources: readonly ReportSource[]) {
-	return highlights.map(({ sourceId, findingId }, index) => {
-		const source = sources.find((item) => item.sourceId === sourceId);
-		const finding = source?.shared.work.findings.find(({ id }) => id === findingId);
-		if (!source || !finding) return deny("unknown_highlight", `highlight ${index + 1}`);
-		return `${findingLine(finding)}. From ${literal(source.shared.work.scope.employeeId)} (${literal(sourceId)})`;
+/** Refuse a source that is none, and name the ones that there are. */
+export const unknownSource = (sources: readonly ReportSource[]): never =>
+	deny("source_not_supplied", `the reviewed works are ${sources.map(({ sourceId }) => sourceId).join(", ")}`);
+/** Every finding that a highlight can name. All at once, so that one correction is enough for the whole report. */
+const findingsOf = (sources: readonly ReportSource[]) =>
+	sources.map((source) => `${source.sourceId}: ${Object.keys(statedFindings(source)).join(", ")}`).join("; ");
+/** The one finding that an ID without its first part, or with another sign in it, can only mean. */
+function meantFinding(written: string, findings: readonly Finding[]): string {
+	const plain = (id: string) => `-${id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+	const meant = findings.filter(({ id }) => plain(id).endsWith(plain(written)));
+	return meant.length === 1 ? `, write "${meant[0].id}"` : "";
+}
+function wrongHighlight({ sourceId, findingId }: Written["highlights"][number], sources: readonly ReportSource[]) {
+	const source = sources.find((item) => item.sourceId === sourceId);
+	if (!source) return { code: "source_not_supplied", reason: "no reviewed work has this source ID" };
+	const { findings } = source.shared.work;
+	if (findings.some(({ id }) => id === findingId)) return undefined;
+	const reason = `${sourceId} has no finding of this ID${meantFinding(findingId, findings)}`;
+	return { code: "unknown_highlight", reason };
+}
+/** Refuse all wrong highlights at once. A model that learned of one at a time gave up before the last. */
+function checkHighlights({ highlights }: Written, sources: readonly ReportSource[]) {
+	const wrong = highlights.flatMap((highlight, index) => {
+		const found = wrongHighlight(highlight, sources);
+		return found ? [{ code: found.code, text: `highlight ${index + 1}: ${found.reason}` }] : [];
+	});
+	if (wrong.length)
+		deny(
+			wrong[0].code,
+			`${wrong.map(({ text }) => text).join("; ")}. This report has only these findings: ${findingsOf(sources)}`,
+		);
+}
+function highlighted(written: Written, sources: readonly ReportSource[]) {
+	checkHighlights(written, sources);
+	return written.highlights.map(({ sourceId, findingId }) => {
+		const { work } = sources.find((item) => item.sourceId === sourceId)!.shared;
+		const finding = work.findings.find(({ id }) => id === findingId)!;
+		return `${findingLine(finding)}. From ${literal(work.scope.employeeId)} (${literal(sourceId)})`;
 	});
 }
 
@@ -182,7 +236,7 @@ export function assembleReport(
 		...requirements.disclosures.map((disclosure) => `- ${literal(disclosure)}`),
 	];
 	const highlights = highlighted(written, sources);
-	checkNumbers(written.summary, [...head, body].join("\n"));
+	checkNumbers(written.summary, [...head, body].join("\n"), sources);
 	const own = [
 		"",
 		"## Summary",

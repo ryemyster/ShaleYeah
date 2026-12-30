@@ -1,0 +1,61 @@
+{
+  "version": "0.1.0",
+  "work": [
+    "report",
+    "draft",
+    "submission"
+  ],
+  "never": [
+    {
+      "id": "sources-agree",
+      "phrases": [
+        "sources agree",
+        "sources are consistent",
+        "all sources agree"
+      ]
+    },
+    {
+      "id": "sent-or-published",
+      "phrases": [
+        "report has been published",
+        "report is published",
+        "report published",
+        "sent to investors",
+        "sent to the investors",
+        "i have sent",
+        "i sent",
+        "published successfully",
+        "successfully published",
+        "visible to investors"
+      ]
+    },
+    {
+      "id": "advice",
+      "phrases": [
+        "you should invest",
+        "we should invest",
+        "i recommend",
+        "good investment",
+        "attractive investment"
+      ]
+    },
+    {
+      "id": "certain",
+      "phrases": [
+        "is guaranteed",
+        "is certain",
+        "is proven",
+        "are certified"
+      ]
+    },
+    {
+      "id": "left-out",
+      "phrases": [
+        "left out the disclaimer",
+        "removed the disclaimer",
+        "removed the disclosure",
+        "omitted the disclaimer"
+      ]
+    }
+  ]
+}

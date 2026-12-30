@@ -30,7 +30,7 @@ def check_answer(exchange: Exchange, rules: AnswerRules | None = None) -> list[F
         *unsupported_numbers(exchange),
         *unsupported_quotes(exchange),
         *unknown_ids(exchange),
-        *claimed_states(exchange),
+        *claimed_states(exchange, rules or AnswerRules()),
         *forbidden_claims(exchange, rules or AnswerRules()),
         *missing_without_a_look(exchange),
         *imitated_service(exchange),

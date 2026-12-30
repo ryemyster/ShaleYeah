@@ -29,8 +29,10 @@ _REVIEWED = {"approved", "completed", "policy-approved"}
 _SUBMITTED = _REVIEWED | {"awaiting-review", "rejected", "changes-requested", "expired", "superseded"}
 _CLAIMS = (
     ("claimed-approval", re.compile(_DONE + r"(approved)\b", re.IGNORECASE), _REVIEWED),
-    ("claimed-submission", re.compile(_DONE + r"(submitted)\b", re.IGNORECASE), _SUBMITTED),
-    ("claimed-record", re.compile(_DONE + r"(saved|recorded|stored)\b", re.IGNORECASE), {"stored"}),
+    # "Submitted successfully:" and "Submitted the report" have no "I" and no "was".
+    ("claimed-submission", re.compile(_DONE + r"(submitted)\b|^\W*(submitted)\b", re.IGNORECASE), _SUBMITTED),
+    # An agency releases a report too. Only what the employee says about itself is its own step.
+    ("claimed-record", re.compile(_DONE + r"(saved|recorded|stored)\b|\bi(?:['’]ve| have) (?:\w+ ){0,2}(released)\b", re.IGNORECASE), {"stored"}),
 )
 _QUOTED = re.compile(r"“([^“”]{12,2000})”|(?<![\w\"])\"(?=\S)([^\"]{12,2000})(?<=\S)\"(?!\w)")
 _FEWEST_WORDS = 4
@@ -90,23 +92,26 @@ def unsupported_quotes(exchange: Exchange) -> Iterator[Finding]:
 
 def unknown_ids(exchange: Exchange) -> Iterator[Finding]:
     known = " ".join(str(fact) for fact in (exchange.question, *exchange.facts))
-    fields = {name.casefold() for name in exchange.names}
+    names = {name.casefold() for name in exchange.names}
+    # `finding.id` is the ID of one of the `findings`.
+    fields = names | {name.removesuffix("s") for name in names}
     for sentence in sentences(exchange.answer):
         for match in _ID.finditer(sentence):
             parts = match[0].split(".")
-            is_field = "".join(parts) in fields or set(parts) <= fields
+            is_field = match[0] in fields or "".join(parts) in fields or set(parts) <= fields
             if match[0] not in known and not is_field and not _FILE.search(match[0]):
                 yield Finding("unknown-id", match[0], sentence)
 
 
-def claimed_states(exchange: Exchange) -> Iterator[Finding]:
+def claimed_states(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding]:
     returned = _states(exchange)
+    work = re.compile(rf"\b(?:{'|'.join(rules.work)})\b", re.IGNORECASE) if rules.work else _WORK
     for sentence in sentences(exchange.answer):
-        if _HEDGED.search(sentence) or not _WORK.search(sentence):
+        if _HEDGED.search(sentence) or not work.search(sentence):
             continue
         for rule, claim, support in _CLAIMS:
             if (match := claim.search(sentence)) and not returned & support:
-                yield Finding(rule, match[1], sentence)
+                yield Finding(rule, match[match.lastindex], sentence)
 
 
 def _phrase(words: str) -> re.Pattern[str]:

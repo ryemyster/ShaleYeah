@@ -14,7 +14,7 @@
 5. **The employee writes two things:** a summary, and which findings a reader should see first. The Reporter adds all the rest from the sources, word for word.
 6. **The owner reviews exactly this report.** Rights, revision and the one-time grant are checked again before it goes into the private place. A changed source needs a new draft and a new review.
 
-**Only findings with the same ID are compared.** Two employees usually name the same thing differently, and nobody has compared that. So the Reporter never says that the sources agree.
+**Only findings with the same ID are compared.** Two employees usually name the same thing differently, and nobody has compared that. So the Reporter never says that the sources agree. Without a conflict, it does not say that they disagree either.
 
 **A number in the summary has to stand in a source exactly like that,** with its sign. A rounded number is refused, also a correct one, because the Reporter must not decide how exact a value is. A rate of return that a source gives as a fraction, such as 0.12, is shown as 12% too.
 

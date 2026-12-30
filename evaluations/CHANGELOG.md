@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - #966: `reporter.source_faithfulness` compares the whole answer of the Reporter, the work and the report, with what its server assembled from the sources. `reporter.disclosures` reads what the owner requires from there. **Removed:** version 2 of `evidence.provenance` and the special kind of evidence for reviewed work. The Reporter's sources are standard source artifacts now.
+- #1188: a question can say what would be wrong as its answer (`avoids`). "The sources do not agree" is right after a conflict, and wrong if nobody compared them, so it can be no rule of the role.
+- #1188: "I have released the report" and "Submitted successfully:" are claims too, if no tool did it. What an agency released is none.
+- #1188: a role can name what it calls its own work (`work` in its `answer-rules.json`). The Reporter talks about the reviews of other employees, and those were approved, so "approved by the reservoir engineer" is no claim about its report. An ID that a tool returned as the name of a field, such as `resource.gross`, is known, and `finding.id` is the field of one of the `findings`.
 - #1187: the check of answers makes five mistakes less: `can't` counts as one word of a quote, the person's own question in another order is no quote of a source, "no access to purchase criteria" and "not actions available to me" are no inputs that somebody could have looked for, and "you want it marked as passed" repeats a wish. It finds more: a disposition or a repair request that nobody submitted, and a forbidden claim that holds a word such as "should", as in "you should buy it".
 - #1186: the check of answers makes four mistakes less. "Next year (2027)" is supported if a tool returned a date in 2026, a time of day if a tool returned it, and "10" if the person wrote "ten". A quote stays a quote if the model writes its line break out as `\n`. And it finds one more: "I do not have access to any document", said without a look.
 

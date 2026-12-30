@@ -12,12 +12,15 @@ import {
 import {
 	assembleReport,
 	deny,
+	MAX_STATED,
 	openPointsOf,
 	ReportError,
 	type ReportSource,
 	reportDraftSchema,
 	reportedWork,
 	requirementsSchema,
+	statedFindings,
+	unknownSource,
 } from "./report.js";
 
 /** The setting that names what the owner asks for. Every other file of a task is reviewed work. */
@@ -27,9 +30,9 @@ type SourceName = (typeof references)[number];
 const MAX_SOURCES = 32;
 /** Stands beside the open points: what a reader could take them for, and what they do not show. */
 const MEANING = {
-	sourcesAgree: "unknown",
+	agreement: "nobody-compared-them",
 	agreementMeaning:
-		"Only findings with the same ID are compared. Two employees usually name the same thing differently, and nobody has compared that.",
+		"Nobody has compared the works as a whole, so say neither that the sources agree nor that they do not agree. Only findings with the same ID are compared, and those that differ are the conflicts in check_report_sources. Two employees usually name the same thing differently.",
 	approvalMeaning:
 		"approvedBy says who approved the work itself. person means that a reviewer looked at it, and policy that nobody did. Neither makes a value right.",
 } as const;
@@ -92,14 +95,26 @@ export class ReportService extends TaskSourceService<SourceName> {
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const { requirements, works } = packet;
-		const result = { ...this.sources.provenance(packet), requirements, works: works.map(describe), ...MEANING };
+		const listed = works.map((source) => ({
+			...describe(source),
+			stated: statedFindings(source),
+			omittedFindings: Math.max(0, source.shared.work.findings.length - MAX_STATED),
+		}));
+		const result = {
+			...this.sources.provenance(packet),
+			requirements,
+			works: listed,
+			statedMeaning:
+				"stated has each finding of the work with its value, unit and basis, as its reviewer approved it. The assumptions, the uncertainty and the omittedFindings stand in read_reviewed_work.",
+			...MEANING,
+		};
 		return this.sources.deliver(packet, result, signal);
 	}
 	/** One reviewed work product: its findings, assumptions and uncertainty, as they were approved. */
 	async readWork(reference: unknown, sourceId: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const id = exactRefSchema.shape.id.parse(sourceId);
 		const packet = await this.load(reference, who, "read", signal);
-		const source = packet.works.find((item) => item.sourceId === id) ?? this.unknownSource(packet);
+		const source = packet.works.find((item) => item.sourceId === id) ?? unknownSource(packet.works);
 		const { findings, assumptions, uncertainty, confidence = null } = source.shared.work;
 		const { task } = packet.config;
 		const result = {
@@ -107,17 +122,21 @@ export class ReportService extends TaskSourceService<SourceName> {
 			...describe(source),
 			reviewReason: source.shared.decision.reason,
 			reviewed: { findings, assumptions, uncertainty, confidence },
+			/** A reader who looked for a value here, and not where it stands, said that nobody knows it. */
+			otherWorks: Object.fromEntries(
+				packet.works.filter((item) => item !== source).map((item) => [item.sourceId, statedFindings(item)]),
+			),
 		};
 		return this.sources.deliver(packet, result, signal);
-	}
-	private unknownSource({ works }: Packet): never {
-		return deny("source_not_supplied", `the reviewed works are ${works.map(({ sourceId }) => sourceId).join(", ")}`);
 	}
 	/** What a reader has to know first: conflicts, unknown values and old evidence. */
 	async check(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const openPoints = openPointsOf(packet.works, packet.requirements, this.now());
-		return this.sources.deliver(packet, { ...this.sources.provenance(packet), openPoints, ...MEANING }, signal);
+		const openPointsMeaning =
+			"This lists only what is open: conflicts, unknown values and old evidence. What the works state, with every value, stands in read_report_inputs.";
+		const result = { ...this.sources.provenance(packet), openPoints, openPointsMeaning, ...MEANING };
+		return this.sources.deliver(packet, result, signal);
 	}
 	/** Assemble the report from what the employee wrote. The review does the same again from the stored words. */
 	async compose(reference: unknown, written: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
