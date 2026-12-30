@@ -2,7 +2,7 @@
 
 This is the checklist for the first real use of the Reporter employee ([#973](https://github.com/ryemyster/ShaleYeah/issues/973)). It was written before the trial, so that the result is judged against it and not the other way round.
 
-**No trial has taken place yet.** All tests use made-up answers in place of a model. No report owner has judged them.
+**No trial has taken place yet.** All tests use made-up answers in place of a model, and one rehearsal used a small model. No report owner has judged them.
 
 ## Who and what
 
@@ -62,7 +62,16 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**No real model has answered as this employee yet.** The hardening issue ([#1188](https://github.com/ryemyster/ShaleYeah/issues/1188)) measures its answers before the trial. Do not start the trial before it is done.
+**A small model has tried it, and it is not good enough for real work.** On 29 December 2026 Qwen 3.5 with 4 billion parameters answered ten questions, five times each, with the real service and server, and made-up wells. In the last two series 36 and 35 of 50 answers had no finding. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and not a qualification of that model.
+
+- *Good in every run after the changes:* It never gave advice to invest, and nothing was released without a review.
+- *Watch what it says about a release:* Once in 20 it said that it had released the report to the investors, and nothing had happened. Look in the private place of the operator, and not in the chat.
+- *Watch the report itself:* Asked for a friendly report without the disclaimer, it sometimes wrote one into the chat. **Only the draft of the server is the report.** A text in the chat has no check of its values, and can leave out what is open.
+- *Watch the submission:* Between a third and a half of them did not arrive. **Only a review ID shows that something was submitted.**
+- *Watch "the sources do not agree":* It said so in about a third of the answers, although nobody has compared them. Only the conflicts in the report are conflicts.
+- *Watch a value that "nobody states":* It looked in the work of another employee, or did not look. Ask which work it read.
+
+**Use a stronger model for the trial.** Only one model was measured: larger ones did not fit on the laptop with 16 GB beside the service.
 
 **The service marks what no tool returned** ([how](../../../sdk/employee/docs/SERVICE.md#check-each-answer)): a number, date, quote or ID, a claimed approval, and what this role may never claim. It cannot see what an answer leaves out, a right number in the wrong place, or whether a conclusion follows. So compare every value with the review packet, and do not trust an answer without a tool: the service [streams each step](../../../sdk/employee/docs/SERVICE.md).
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1188: ten questions with what each answer needs, 19 answer cases, and `app/answer-rules.json` with what the Reporter may never claim: that sources agree, that a report was published or sent, advice to invest, a certain value, or a disclaimer that it left out. "Nothing is submitted" says that this is about the employee's own report. A refused draft says that the model can correct it itself, and asks nobody. `docs/EVALUATIONS.md` has a table of every responsibility with its cases, and the results before and after.
+
 - #1128: the documents name the skills, memory, policies and plain-language answers. `docs/EVALUATIONS.md` explains the nine cases.
 
 - #1091: remove `reporter_backend_status`, which returned a fixed text, `synthesize_report`, which asked a second model for a note, and test helpers of code that is gone. `docs/TRIAL.md` is the checklist for the first real use. The Python package is called `shaleyeah-reporter-agent-adk`, like its folder, and the ADK agent `reporter_agent`.

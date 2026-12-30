@@ -34,7 +34,10 @@ test("the employee sees what the owner asks for and whose work there is, and eac
 			["evidence.economics", "economist", "person", 0],
 		],
 	);
-	assert.equal(inputs.sourcesAgree, "unknown");
+	// "unknown" was read as "no" in 20 of 50 rehearsed answers, and a conflict that nobody found was reported.
+	assert.equal(inputs.agreement, "nobody-compared-them");
+	for (const result of [inputs, await f.service.check(ref, who)])
+		assert.match(result.agreementMeaning, /neither that the sources agree nor that they do not agree/);
 	const geology = await f.service.readWork(ref, "evidence.geology", who);
 	assert.deepEqual(geology.reviewed.findings, f.works.geology.work.findings);
 	assert.equal(geology.reviewReason, "Checked against the source");
@@ -101,6 +104,86 @@ test("a return in percent is not multiplied again, and a missing confidence stay
 	assert.doesNotMatch(publication.markdown, /1200/);
 });
 
+test("the list of the works states what each one has, so that nobody looks for a value in the wrong one", async () => {
+	const f = reportFixture({ publicRecord: true });
+	const { works, statedMeaning } = await f.service.inspect(ref, who);
+	const listed = Object.fromEntries(works.map(({ sourceId, stated }) => [sourceId, stated]));
+	assert.deepEqual(listed["evidence.geology"], {
+		"finding.net-pay": "0 ft (measured)",
+		"finding.depth": "9850 ft (measured)",
+		"finding.porosity": "unavailable (No log of this interval was supplied)",
+	});
+	assert.deepEqual(listed["evidence.reservoir"], { "base.modeled-volume": "153418.93048486576 bbl (assumed)" });
+	assert.match(statedMeaning, /read_reviewed_work/, "the assumptions stand there");
+	const { otherWorks } = await f.service.readWork(ref, "evidence.economics", who);
+	assert.deepEqual(otherWorks, {
+		"evidence.geology": listed["evidence.geology"],
+		"evidence.reservoir": listed["evidence.reservoir"],
+	});
+});
+
+test("a long work is listed in part, and the list says how much it leaves out", async () => {
+	const f = reportFixture();
+	f.works.drilling = sharedWork(
+		"driller",
+		Array.from({ length: 45 }, (_, index) => measured(`finding.depth-${index}`, index, "ft")),
+	);
+	f.bind();
+	const { works } = await f.service.inspect(ref, who);
+	const drilling = works.find(({ sourceId }) => sourceId === "evidence.drilling");
+	assert.deepEqual([Object.keys(drilling!.stated).length, drilling!.omittedFindings, drilling!.findings], [40, 5, 45]);
+});
+
+test("a refusal names what there is, and a rounded number stays refused", async () => {
+	const f = reportFixture({ publicRecord: true });
+	const highlights = [{ sourceId: "evidence.reservoir", findingId: "finding.production" }];
+	// All at once: a model corrected one highlight, and was then refused for the next.
+	const all =
+		/has only these findings: .*evidence[.]geology: finding[.]net-pay.*evidence[.]reservoir: base[.]modeled-volume/;
+	await assert.rejects(drafted(f, { highlights }), (error: Error & { code?: string }) => {
+		assert.equal(error.code, "unknown_highlight");
+		assert.match(error.message, /highlight 1: evidence[.]reservoir has no finding of this ID/);
+		assert.match(error.message, all);
+		return true;
+	});
+	// A model wrote "irr" for "finding.irr" four times, with the list before it. So the refusal says which one it meant.
+	const meant = [
+		{ sourceId: "evidence.geology", findingId: "net-pay" },
+		{ sourceId: "evidence.reservoir", findingId: "base-modeled-volume" },
+		{ sourceId: "evidence.geology", findingId: "finding.production" },
+	];
+	await assert.rejects(drafted(f, { highlights: meant }), (error: Error) => {
+		assert.match(error.message, /highlight 1: evidence[.]geology has no finding of this ID, write "finding[.]net-pay"/);
+		assert.match(
+			error.message,
+			/highlight 2: evidence[.]reservoir has no finding of this ID, write "base[.]modeled-volume"/,
+		);
+		assert.match(error.message, /highlight 3: evidence[.]geology has no finding of this ID[.] This/);
+		return true;
+	});
+	const unknown = [{ sourceId: "evidence.oil", findingId: "x" }];
+	await assert.rejects(drafted(f, { highlights: unknown }), { code: "source_not_supplied", message: all });
+	await assert.rejects(f.service.readWork(ref, "evidence.oil", who), /the reviewed works are evidence[.]geology/);
+	const right = [{ sourceId: "evidence.reservoir", findingId: "base.modeled-volume" }];
+	await assert.rejects(
+		drafted(f, { summary: "About 153,419 bbl.", highlights: right }),
+		/153419 stands in no source[.] The nearest is 153418[.]93048486576/,
+	);
+	await assert.rejects(drafted(f, { summary: "A return of 40%.", highlights: right }), /40 stands in no source\)/);
+});
+
+test("the nearest value of a share is given in percent, as the report writes it", async () => {
+	const f = reportFixture();
+	f.works.economics = sharedWork("economist", [assumed("finding.irr", 0.07, "fraction")]);
+	f.bind();
+	const highlights = [{ sourceId: "evidence.economics", findingId: "finding.irr" }];
+	await assert.rejects(
+		drafted(f, { summary: "A return of 7.02%.", highlights }),
+		/The nearest is 7: write it like this/,
+	);
+	assert.equal((await drafted(f, { summary: "A return of 7%.", highlights })).work.status, "ready_for_review");
+});
+
 test("a number that no source has cannot come in through the summary", async () => {
 	const f = reportFixture();
 	for (const [summary, number] of [
@@ -142,7 +225,8 @@ test("two sources that disagree are both shown, and the report cannot be submitt
 	const f = reportFixture();
 	f.works.drilling = sharedWork("driller", [measured("finding.net-pay", 14, "ft")]);
 	f.bind();
-	const { openPoints } = await f.service.check(ref, who);
+	const { openPoints, openPointsMeaning } = await f.service.check(ref, who);
+	assert.match(openPointsMeaning, /read_report_inputs/, "a model took this list for all that the sources state");
 	assert.deepEqual(openPoints.conflicts, [
 		{
 			findingId: "finding.net-pay",

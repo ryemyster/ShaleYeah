@@ -4,22 +4,23 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 
 | Tools | Arguments / result |
 | --- | --- |
-| `read_report_inputs` | Exact `taskRef`; the owner's requirements, and for each reviewed work its `sourceId`, who prepared and approved it, and how many findings are unknown |
+| `read_report_inputs` | Exact `taskRef`; the owner's requirements, and for each reviewed work its `sourceId`, who prepared and approved it, how many findings are unknown, and `stated`: up to 40 findings with value, unit and basis |
 | `read_report_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; a page of the file |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
-| `read_reviewed_work` | `taskRef`, `sourceId`; findings, assumptions, uncertainty and confidence as they were approved, and the reviewer's reason |
+| `read_reviewed_work` | `taskRef`, `sourceId`; findings, assumptions, uncertainty and confidence as they were approved, the reviewer's reason, and what the other works state |
 | `check_report_sources` | Exact `taskRef`; `openPoints` with `conflicts`, `unknown` and `oldEvidence` |
 | `draft_report` | `taskRef`, work `revision`, `summary`, `highlights` (each a `sourceId` and a `findingId`); canonical `work`/`publication` |
 | `prepare_review` | Exact candidate `work,publication,context,evaluations`, expected previous digest or null |
 | `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
 | `release_report` | Exact `reviewId`, `packetDigest`, `grantId`; receipt of the private record |
 
-`publication.markdown` is the report. `publication` also holds the caller's words, the requirements, the sources and the open points as data. `publicationAllowed` is always `false`, and `sourcesAgree` is always `unknown`. A refused tool returns `success: false` with a `blocker`:
+`publication.markdown` is the report. `publication` also holds the caller's words, the requirements, the sources and the open points as data. `publicationAllowed` is always `false`, and `agreement` is always `nobody-compared-them`. A refused tool returns `success: false` with a `blocker`:
 
 | Code | Meaning |
 | --- | --- |
-| `unsupported_number` | The summary has a number that no source has. The message names it |
-| `unknown_highlight` | No source has this finding |
+| `unsupported_number` | The summary has a number that no source has. The message names it, and the nearest value within one percent. A rounded number is refused too |
+| `unknown_highlight` | The source does not have this finding. The message names all wrong highlights and every finding of every work, and the one that was probably meant |
+| `source_not_supplied` | No reviewed work has this source ID. The message names the ones that there are, and for a highlight their findings too |
 | `not_shared` | The work was shared with another employee |
 | `source_scope` | The work is about another customer or asset |
 | `invalid_shared_work`, `approval_required` | The file is no shared work, was changed, or its decision approves something else |

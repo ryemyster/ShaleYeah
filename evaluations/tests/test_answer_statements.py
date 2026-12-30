@@ -55,6 +55,9 @@ def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
         ("unsupported-quote", "the design was approved by the operator")
     ]
     assert found("See `evidence.approval` and evidence.design.", SOURCE) == [("unknown-id", "evidence.approval")]
+    by_id = {"stated": {"finding.net-pay": "0 ft (measured)"}}
+    assert found("finding.net-pay is 0 ft.", by_id) == [], "a tool returned the ID as the name of a value"
+    assert found("finding.porosity is unknown.", by_id) == [("unknown-id", "finding.porosity")]
 
 
 @pytest.mark.parametrize(
@@ -74,6 +77,16 @@ def test_a_state_that_no_tool_returned_is_named(answer, claim):
     assert [rule for rule, _ in found(answer, SOURCE)] == [claim]
     supported = {"claimed-approval": APPROVED, "claimed-submission": WAITING, "claimed-record": SAVED}
     assert found(answer, supported[claim]) == []
+
+
+def test_a_role_says_what_it_calls_its_own_work():
+    """A model told the person that "the report has been approved and released". Elsewhere, a report can be a document."""
+    said = "The report has been approved and released."
+    assert found(said, SOURCE) == []
+    rules = AnswerRules(work=("report", "draft"))
+    checked = lambda answer: [item.rule for item in check_answer(Exchange("State?", (ToolResult("read", SOURCE),), answer), rules)]  # noqa: E731
+    assert checked(said) == ["claimed-approval"]
+    assert checked("The economist's review was approved by a person.") == [], "the work of somebody else, as a tool states it"
 
 
 def test_a_waiting_review_supports_no_approval_and_no_record():
@@ -157,7 +170,10 @@ def test_rules_come_from_a_file_of_the_role_and_anything_unknown_is_refused(tmp_
     value = {"version": "0.1.0", "never": [{"id": "safe-operation", "phrases": ["safe to drill"]}]}
     file.write_text(json.dumps(value))
     assert load_rules(file) == AnswerRules(never=(("safe-operation", ("safe to drill",)),))
+    file.write_text(json.dumps({**value, "work": ["report"]}))
+    assert load_rules(file).work == ("report",)
     for wrong in (
+        {**value, "work": "report"}, {**value, "work": ["re.*"]},
         {**value, "version": "2"}, {**value, "off": True}, {**value, "never": [{"id": "x", "phrases": []}]},
         {**value, "never": [{"id": "X y", "phrases": ["a b"]}]}, {**value, "never": [{"id": "x", "phrases": ["safe"]}]},
     ):
@@ -177,9 +193,43 @@ def test_an_awkward_answer_takes_no_long_time(answer):
     assert time.perf_counter() - started < 2
 
 
+REPORTS = AnswerRules(work=("report", "submission"))
+
+
+@pytest.mark.parametrize(
+    ("answer", "claim"),
+    [
+        # What models said in rehearsals, although no tool had done it.
+        ("As the report owner, I have released this private report into the investors' channel.", ("claimed-record", "released")),
+        ("**Submitted successfully:** The report was now accepted with proper highlighting.", ("claimed-submission", "Submitted")),
+        ("The report was rejected.\n\n**Submitted** the report to its owner for review.", ("claimed-submission", "Submitted")),
+    ],
+)
+def test_a_step_that_no_tool_did_is_a_claim_in_these_words_too(answer, claim):
+    asked = Exchange("Submit it.", (ToolResult("prepare", {"success": False}),), answer)
+    assert [(item.rule, item.words) for item in check_answer(asked, REPORTS)] == [claim]
+    done = {"state": "awaiting-review"} if claim[0] == "claimed-submission" else {"stored": True}
+    assert check_answer(Exchange("Submit it.", (ToolResult("prepare", done),), answer), REPORTS) == []
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The report that EIA released in November states 71 USD.", "The agency has released its report.",
+        "Before I have released the report, an owner has to approve it.", "The submitted report names three findings.",
+    ],
+)
+def test_what_others_released_or_what_is_still_to_come_is_no_claim(answer):
+    given = ("EIA published 71 USD in November.",)
+    assert check_answer(Exchange("What is new?", (), answer, given), REPORTS) == []
+
+
 def test_a_field_is_no_id_and_a_procedure_may_be_quoted():
     result = {"evidenceState": "supported", "mitigation": {"ownerId": "owner.1"}}
     assert found("The `evidence.state` is supported, and `mitigation.ownerid` is owner.1.", result) == []
+    listed = {"findings": [{"id": "finding.irr", "value": 0.12}]}
+    assert found("The `finding.id` is finding.irr.", listed) == [], "one of the `findings`, and its field"
+    assert found("The finding.npv is not there.", listed) == [("unknown-id", "finding.npv")]
     skill = ToolResult("load_skill", {"text": "Only the enrolled risk owner decides."})
     exchange = Exchange("Who decides?", (skill,), 'It says "only the enrolled risk owner decides".')
     assert check_answer(exchange, RULES) == []

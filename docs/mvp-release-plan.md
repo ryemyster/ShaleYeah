@@ -553,8 +553,9 @@ Built on 28 December 2026, with one pull request for all its issues.
 | [#970](https://github.com/ryemyster/ShaleYeah/issues/970) | Scorecards of real decisions | [See how it does](../agents/reporter-agent/README.md#see-how-it-does) |
 | [#971](https://github.com/ryemyster/ShaleYeah/issues/971) | Lessons from repeated corrections | [Let it learn](../agents/reporter-agent/README.md#let-it-learn-from-corrections) |
 | [#972](https://github.com/ryemyster/ShaleYeah/issues/972) | Owner's policies for private reports | [Autonomy](../servers/reporter/docs/AUTONOMY.md) |
+| [#1188](https://github.com/ryemyster/ShaleYeah/issues/1188) | Checks of what the employee says, measured with a small model | [Results](../agents/reporter-agent/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
-Still open: the hardening issue ([#1188](https://github.com/ryemyster/ShaleYeah/issues/1188)), a live run with a real model and a report owner's judgment
+Still open: a live run with a real model and a report owner's judgment
 ([#973](https://github.com/ryemyster/ShaleYeah/issues/973), with this [checklist](../agents/reporter-agent/docs/TRIAL.md)), and a scorecard baseline, which needs real decisions.
 
 ### Later MVP work

@@ -2,7 +2,7 @@
 name: report-drafting
 description: Write or change a private report from reviewed work. Use when the user wants a report, a summary, a one-page overview, highlights, a shorter or a friendlier version, or a text for a certain audience.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Draft a report
@@ -20,8 +20,8 @@ metadata:
 
 | Code | What to do |
 | --- | --- |
-| `unsupported_number` | The message names the number. Take it out, or write it exactly as the source does |
-| `unknown_highlight` | No source has this finding. Take both IDs from `read_reviewed_work` |
+| `unsupported_number` | The message names the number, and the nearest value if a source has one. Write it exactly like that, or take it out |
+| `unknown_highlight`, `source_not_supplied` | The message names the findings or the sources that there are |
 | `not_shared` | The reviewer shared this work with somebody else. Only they can share it again |
 | `missing_sources`, `invalid_requirements` | The operator has to supply reviewed work, or correct the requirements |
 

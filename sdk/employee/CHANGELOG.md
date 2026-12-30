@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1188: the note that goes with a question says that it comes from the service and not from the person, names the task, and goes with the first question too. In rehearsals a model answered to the note, or asked the person to confirm the ID of the task. Empty lists of a task are not shown to the model, because it read an empty list of decisions as "nobody has decided about the sources".
+
+- #1188: a call that leaves out `task_id` or `task_revision` gets those of the conversation. In a rehearsal a model left out the revision three times, and then told the person that it is not known. A task that it does name is passed on as before, and the server refuses any other one. Tools that an owner attached are not changed.
+
 - #1187: a draft whose fields stand beside the other arguments, and not inside their object, is put together before the tool runs. The answer of ADK did not help a small model: it sent the same call again, and told the person that it had submitted. Nothing is moved unless it is clear where it belongs, and every field is checked as before.
 
 - #1187: a draft says that a submission needs no further permission if the person asked for one. The model no longer sees the `status` of its task, because it read `assigned` as "nobody has checked this yet". An unknown reference of a skill names the ones that there are. An empty `expected_head` is none.

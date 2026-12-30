@@ -107,6 +107,21 @@ async def test_a_finding_is_no_source_and_the_answer_says_so(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("code", ["unknown_highlight", "source_not_supplied", "unsupported_number"])
+async def test_a_refused_report_can_be_corrected_without_the_person(monkeypatch, code):
+    """In 12 of 15 rehearsed submissions a model stopped after such a refusal, although the message had the right IDs."""
+
+    async def client(config, name, arguments, **kwargs):
+        return {"isError": True, "structuredContent": {"success": False, "blocker": {"code": code}, "error": "blocked"}}
+
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    tools = reporter_mcp.ReporterTools(BACKEND)
+    for tool in (tools.draft_report, tools.prepare_report_review):
+        told = (await tool("task.report", "r1", ITEM))["structuredContent"]["whatNow"]
+        assert "Nothing was submitted" in told and "call this tool again" in told and "Ask nobody" in told
+
+
+@pytest.mark.asyncio
 async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(monkeypatch):
     work = {"artifact": {"id": "product.report", "revision": "r2"}}
     draft = {"work": work, "publication": {"publicationAllowed": False}, "sourceArtifacts": []}
@@ -160,3 +175,16 @@ async def test_an_approved_report_is_released_once_through_the_shared_supervisor
     supervisor = ReviewSupervisor(BACKEND, client=client)
     assert (await supervisor.resume("review.report"))["state"] == "completed"
     assert calls == ["get_review_status", "release_report"]
+
+
+@pytest.mark.asyncio
+async def test_no_submitted_report_does_not_mean_that_there_is_no_reviewed_work(monkeypatch):
+    """Asked who approved the sources, a model read the state of its own report, and said that nothing was approved."""
+
+    async def client(config, name, arguments, **kwargs):
+        refused = {"success": False, "blocker": {"code": "review_unavailable"}}
+        return {"isError": True, "structuredContent": refused, "content": []}
+
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    answer = (await reporter_mcp.ReporterTools(BACKEND).report_review_status())["structuredContent"]
+    assert "your own report only" in answer["whatNow"] and "read_report_inputs" in answer["whatNow"]

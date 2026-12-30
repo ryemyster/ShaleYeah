@@ -79,7 +79,7 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
         "on_model_error_callback": [
             *shared(observer, "model_error"), *own("on_model_error_callback"),
         ],
-        "before_tool_callback": [gather_fields, repeated.before_tool, *own("before_tool_callback")],
+        "before_tool_callback": [*shared(context, "before_tool"), gather_fields, repeated.before_tool, *own("before_tool_callback")],
         "after_tool_callback": [
             *shared(context, "after_tool"),
             *shared(observer, "after_tool"),

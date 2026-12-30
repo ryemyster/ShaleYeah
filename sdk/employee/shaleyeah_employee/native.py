@@ -29,6 +29,7 @@ from .models import (
     resolve_profile_secrets,
 )
 from .skills import EmployeeSkills
+from .tool_arguments import about_task, name_task
 
 _DEFAULT_CREDENTIAL_GUARD = object()
 _MAX_SOURCES = 16
@@ -424,6 +425,12 @@ class EmployeeRuntime:
         if self._packet is None or _request_hash(request) != self._sealed_request:
             raise ContextError("revision_mismatch")
         await self.catalog.authorize_packet(self._packet)
+
+    def before_tool(self, tool, args, tool_context):
+        """The conversation is about one task, and the runtime knows which."""
+        del tool_context
+        if self._packet is not None and tool.name in about_task(self.agent.tools):
+            name_task(args, self._packet["task"])
 
     async def after_tool(self, tool, args, tool_context, tool_response):
         """Keep the source, or every source, that a successful tool result rests on."""

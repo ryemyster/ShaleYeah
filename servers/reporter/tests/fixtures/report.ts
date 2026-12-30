@@ -139,8 +139,12 @@ export const unknown = (id: string, reason: string) => ({
 	assumptionIds: [],
 });
 
-/** What a geologist and an economist gave to the Reporter, and what the owner of the report asks for. */
-export function reportFixture({ liveClock = false, taskId = ref.id } = {}) {
+/** What a geologist and an economist gave to the Reporter, and what the owner of the report asks for. With `publicRecord`
+ * there is also the forecast from published volumes, and a value that the geologist does not know. */
+export function reportFixture({ liveClock = false, taskId = ref.id, publicRecord = false } = {}) {
+	const noPorosity = unknown("finding.porosity", "No log of this interval was supplied");
+	const depths = [measured("finding.net-pay", 0, "ft"), measured("finding.depth", 9850, "ft")];
+	const forecast = sharedForecast();
 	const requirements = {
 		version: "0.1.0",
 		audience: "Asset owner",
@@ -150,8 +154,10 @@ export function reportFixture({ liveClock = false, taskId = ref.id } = {}) {
 		maxEvidenceAgeDays: liveClock ? 3650 : 365,
 	};
 	const works = {
-		geology: sharedWork("geologist", [measured("finding.net-pay", 0, "ft"), measured("finding.depth", 9850, "ft")]),
+		geology: sharedWork("geologist", publicRecord ? [...depths, noPorosity] : depths),
 		economics: sharedWork("economist", [assumed("finding.irr", 0.12, "fraction")]),
+		// The hash again, because a rehearsal gives the customer another name.
+		...(publicRecord && { reservoir: { ...forecast, workSha256: workSha256(forecast.work) } }),
 	} as Record<string, SharedWork>;
 	const texts = new Map<string, string>();
 	const unreadable = new Map<string, string>();
