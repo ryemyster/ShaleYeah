@@ -21,8 +21,10 @@ test("configured employee tools expose current sources, calculations and exact p
 		const inputs = await run("read_forecast_inputs", { taskRef: ref });
 		assert.equal(inputs.analysis.sourceArtifacts.length, 3);
 		const result = await run("calculate_forecast", { taskRef: ref, forecastRef: { id: "base", revision: "r1" } });
-		assert.ok(
-			Math.abs(result.analysis.calculation.modeled.cumulativeProduction.value! / (365000 * Math.log(1.5)) - 1) < 1e-8,
+		assert.equal(
+			result.analysis.calculation.sinceFirstMeasurement.averagePerWell,
+			Math.round(365000 * Math.log(1.5)),
+			"rounded here, and exact in the packet",
 		);
 		const source = await run("read_forecast_source", { sourceRef: f.current.historySourceRef });
 		assert.match(source.analysis.text, /observations/);
@@ -38,6 +40,8 @@ test("configured employee tools expose current sources, calculations and exact p
 		const draft = await run("draft_forecast", { taskRef: ref, forecastIds: ["base"], revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.forecast.authorizesReserves, false);
+		const exact = draft.analysis.forecast.forecasts[0].modeled.cumulativeProduction.value;
+		assert.ok(Math.abs(exact / (365000 * Math.log(1.5)) - 1) < 1e-8);
 		const prepared = await run("prepare_review", { candidate: await f.candidate(), expectedHead: null });
 		assert.equal(prepared.analysis.state, "awaiting-review");
 		assert.equal(

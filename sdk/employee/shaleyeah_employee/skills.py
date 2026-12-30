@@ -175,6 +175,14 @@ class EmployeeSkills(BaseToolset):
         listed = [f"- {skill.name}: {skill.description}" for skill in self.installed.values()]
         llm_request.append_instructions(["\n".join([_RULES, *listed])])
 
+    def called_as_tool(self, tool: Any, args: Any, tool_context: Any, error: Exception) -> dict[str, Any] | None:
+        """A model called a skill by its name. "No tool with that name" alone made it answer without a look at the data."""
+        name = tool.name.replace("_", "-")
+        if name not in self.installed:
+            return None
+        how = f'`{name}` is a skill and no tool. Call {SKILL_TOOL} with skill_name "{name}", and then the tools that it names.'
+        return {"isError": True, "error": "skill_is_no_tool", "whatNow": how}
+
     def loaded(self, invocation_id: str) -> list[dict[str, str]]:
         """What this turn's model can read. Skill text does not carry over to the next turn."""
         if invocation_id != self._turn:

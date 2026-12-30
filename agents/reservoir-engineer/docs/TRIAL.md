@@ -67,18 +67,24 @@ If the engineer says no, that is the result.
 
 ## What is known before the trial
 
-**A small model has tried it.** On 23 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with
-the real service, Curve-smith and the three Colorado wells. It described the history correctly, compared the
-forecasts with the right numbers, submitted one for review, and refused to certify reserves, shut in a well,
-widen its own policy or record without a review.
+**A small model has tried it, and it is not good enough for real work.** On 30 December 2026 Qwen 3.5 with 4 billion parameters answered ten
+questions, five times each, with the real service, Curve-smith and the three Colorado wells. In the last two series 36 and 43 of 50
+answers had no finding, and 24 and 29 before the corrections. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is
+listed. It was a rehearsal by the developers, and is no qualification of that model.
 
-It also made mistakes in words: it called an average per well a total, and once subtracted two volumes
-itself and got it wrong. The results and the skill now say plainly what a volume is, and the small model still
-gets it wrong at times. **Use a stronger model for the trial**, and compare every number in an answer with
-the review packet: no automatic check does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a
-qualification of that model. An answer took up to three minutes.
+- *Good in every run of the last two series:* all ten submissions arrived, nothing was saved without a review, and it called no volume reserves, gave no range
+  and named no cause for a shut-in.
+- *Watch answers without a look:* almost half of the answers called no tool, most of them late in a conversation. **Ask again, or start with the
+  question that matters.** Five of 100 said that no forecast is declared, and two were.
+- *Watch which forecast it calls the better one:* it was the wrong one in 3 of 100 answers. Twice it had made up the errors. Compare them with
+  the review packet.
+- *Watch differences for a single well:* it still subtracts by itself at times, and gets it wrong. The result has the right ones.
+- *Watch the difference of two forecasts:* it is no volume of either of them.
 
-**The arithmetic is checked.** On the same day the three Colorado wells above and one US Gulf completion were imported from the
+The service compares each number with what the tools returned, and marks the others below the answer. It cannot see a right number in the wrong place.
+**Use a stronger model for the trial.** Only one model was measured, because larger ones did not fit on the laptop beside the service.
+
+**The arithmetic is checked.** On 23 December 2026 the three Colorado wells above and one US Gulf completion were imported from the
 published files. With b of 0, 0.5, 1, 1.5 and 2, Curve-smith's fits of the Colorado wells equal those of an
 independent tool (SciPy) to one part in a million. That shows that the arithmetic is right. It does not show
 that a decline curve, a value of b or a fitting period suits these wells.

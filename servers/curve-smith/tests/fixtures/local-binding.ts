@@ -3,8 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { forecastFixture, now, who } from "./forecast.js";
 
+const COLORADO = new URL("colorado-wells.json", import.meta.url);
+
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; tables?: boolean; taskId?: string } = {},
 ) {
 	const f = forecastFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "curve-smith-binding-")));
@@ -14,7 +16,8 @@ export async function localBindingFixture(
 		secretFile = path.join(root, "access-key");
 	await fs.mkdir(inputs, { mode: 0o700 });
 	await fs.mkdir(state, { mode: 0o700 });
-	if (options.liveClock) {
+	if (options.tables) f.publish(JSON.parse(await fs.readFile(COLORADO, "utf8")).history);
+	else if (options.liveClock) {
 		const end = Date.now() - 3600000;
 		for (const well of f.history.wells) {
 			const origin = end - well.observations.at(-1)!.elapsedTime * f.history.timeBasis.daysPerUnit * 86400000;
@@ -114,7 +117,8 @@ export async function localBindingFixture(
 		sourceOperations: ["read", "export"],
 		localOperator: { uid: process.getuid!(), subjectId: who.subjectId },
 		sensitiveFiles: [secretFile],
-		maxObservationAgeSeconds: 604800,
+		// The published months end in 2025.
+		maxObservationAgeSeconds: options.tables ? 315_360_000 : 604800,
 		maxSourceAgeSeconds: 86400,
 		review: { policy, localReviewer: { uid: process.getuid!(), subjectId: "human-owner" } },
 	};

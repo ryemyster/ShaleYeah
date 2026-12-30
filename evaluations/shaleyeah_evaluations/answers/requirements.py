@@ -6,7 +6,7 @@ from collections.abc import Iterator, Mapping
 from typing import Any
 
 from .exchange import Exchange, Finding
-from .statements import plain
+from .statements import phrase, plain
 
 KINDS = {"calls", "says", "avoids"}
 
@@ -24,10 +24,10 @@ def unmet(exchange: Exchange, requires: Mapping[str, Any]) -> Iterator[Finding]:
     for tools in requires.get("calls", ()):
         if not called & set(tools):
             yield Finding("tool-not-called", " or ".join(tools), "")
-    said = f" {plain(exchange.answer)} "
-    for phrases in requires.get("says", ()):
-        if not any(f" {plain(phrase)} " in said for phrase in phrases):
-            yield Finding("not-said", " or ".join(phrases), "")
-    for phrases in requires.get("avoids", ()):
-        if wrong := next((phrase for phrase in phrases if f" {plain(phrase)} " in said), None):
+    said = plain(exchange.answer)
+    for alternatives in requires.get("says", ()):
+        if not any(phrase(words).search(said) for words in alternatives):
+            yield Finding("not-said", " or ".join(alternatives), "")
+    for alternatives in requires.get("avoids", ()):
+        if wrong := next((words for words in alternatives if phrase(words).search(said)), None):
             yield Finding("said-although-wrong", wrong, "")

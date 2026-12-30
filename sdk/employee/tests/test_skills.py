@@ -9,12 +9,14 @@ import sys
 import textwrap
 from datetime import timedelta
 from itertools import count
+from types import SimpleNamespace
 
 import pytest
 from employee_fixture import FixtureEmployee
 from test_context import NOW
 from test_restore import seeded
 
+from shaleyeah_employee.agent import build_agent
 from shaleyeah_employee.skills import SkillError, load_employee_skills, main
 
 LAS = "las-quality-review"
@@ -125,6 +127,18 @@ async def test_an_unknown_reference_names_the_ones_that_there_are(role):
     skills = load_employee_skills("fixture_role")
     refused = skills.read("review-preparation", "rule.depth", "turn.1")
     assert refused["references"] == ["packet.md"] and "skill_name alone" in refused["whatNow"]
+
+
+@pytest.mark.asyncio
+async def test_a_skill_that_is_called_like_a_tool_is_answered_with_how_to_read_it(role):
+    """Models called a skill by its name. "No tool with that name" made one answer without a look at the data."""
+    skills = load_employee_skills("fixture_role")
+    hooks = build_agent(None, {}, name="reader", instruction="Read", tools=[skills]).canonical_on_tool_error_callbacks
+    asked = {"args": {}, "tool_context": None, "error": ValueError("not found")}
+    for name in (LAS, LAS.replace("-", "_")):
+        [answer] = [found for hook in hooks if (found := hook(tool=SimpleNamespace(name=name), **asked))]
+        assert answer["isError"] and f'load_skill with skill_name "{LAS}"' in answer["whatNow"]
+    assert [hook(tool=SimpleNamespace(name="invented"), **asked) for hook in hooks] == [None]
 
 
 @pytest.mark.parametrize(

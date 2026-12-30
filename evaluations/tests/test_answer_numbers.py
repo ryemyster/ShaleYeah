@@ -179,6 +179,10 @@ def test_the_name_of_a_well_is_no_number_if_it_was_returned():
     results = {"wellRef": "well.red-mesa-14-2h"}
     assert found("The well is Red Mesa 14-2H.", results=results) == []
     assert found("The well is Red Mesa 15-3H.", results=results) == ["15", "3"]
+    api = {"wellRef": {"id": "api.05-123-45970"}}
+    assert found("Well API 05-123-45970 was shut in.", results=api) == []
+    assert found("Well API 05-123-45971 was shut in.", results=api) == ["05", "123", "45971"]
+    assert found("Well 45970 was shut in, and 123 days later 45971.", results=api) == ["123", "45971"]
     assert found("It takes 12-24h.", results=results) == ["12", "24"]
 
 

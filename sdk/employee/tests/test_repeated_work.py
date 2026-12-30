@@ -111,3 +111,17 @@ async def test_a_used_up_limit_says_so_and_the_next_question_works(tmp_path):
         assert (await rehearsal.ask(running, "Only one, please"))["reply"] == "Short answer."
     finally:
         await running.close()
+
+
+@pytest.mark.asyncio
+async def test_a_person_reads_that_a_step_was_only_announced(tmp_path):
+    """In 49 of 2,686 recorded answers a model wrote "I'll now submit both" and stopped. Nothing runs after an answer. Asking the
+    model once more in the same turn was tried and dropped: it invented a table."""
+    tool, calls = depth_tool([FOUND])
+    rehearsal = Rehearsal(tmp_path, assignment())
+    running, model = started(rehearsal, ["I'll now read the depth."], tool)
+    try:
+        turn = await rehearsal.ask(running, "How deep is it?")
+        assert "only announced" in turn["reply"] and (calls, len(model.requests)) == ([], 1)
+    finally:
+        await running.close()

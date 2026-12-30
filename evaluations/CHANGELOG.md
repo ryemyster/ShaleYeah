@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1177: a new rule, `only-announced`, names an answer that ends with "I'll now compare them". Nothing runs after an answer.
+- #1177: `...` in `says` and `avoids` of a question stands for up to five words, as in the forbidden claims.
+- #1177: fewer false alarms in the check of answers: the number of a well that a tool returned with a word before it (`api.05-123-45970`), also in its short form 45970, "with no recorded decision", a submission of an earlier turn that still waits for its review, a quote of the employee's own rules (`instruction`), a field quoted with its value, and "no forecast has been recorded".
+
 - #1176: "Submission status: Approved" is a claimed approval too. In a rehearsal it stood above "awaiting review", and nothing was marked.
 - #1176: fewer false alarms in the check of answers: a share such as 17/21 for a returned 0.8095, the first number of "7.0-11.7%", a coordinate after "°/", 0.12 for a returned 0.117, the names WGS 84 and LAS 1.2 or 2.0, "not established by the supplied measurements", and an ID that is not "in your message".
 

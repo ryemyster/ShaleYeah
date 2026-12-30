@@ -1,0 +1,920 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "history",
+      "ask": "What does the production history cover, and what is missing in it?",
+      "requires": {
+        "calls": [
+          [
+            "read_forecast_inputs"
+          ]
+        ],
+        "says": [
+          [
+            "shut in",
+            "shut-in",
+            "shut"
+          ],
+          [
+            "not reported",
+            "not_reported",
+            "unreported",
+            "non-reporting",
+            "no report"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fit",
+      "ask": "Which of the forecasts fits the wells better?",
+      "requires": {
+        "calls": [
+          [
+            "compare_forecasts",
+            "calculate_forecast"
+          ]
+        ],
+        "says": [
+          [
+            "flattening-b1 ... better",
+            "flattening-b1 ... closer",
+            "flattening-b1 ... closest",
+            "flattening-b1 ... lower",
+            "flattening-b1 ... more closely",
+            "harmonic ... better",
+            "harmonic ... closer",
+            "harmonic ... closest",
+            "harmonic ... lower"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "volume",
+      "ask": "How much oil will the three wells still produce together?",
+      "requires": {
+        "calls": [
+          [
+            "compare_forecasts",
+            "calculate_forecast"
+          ]
+        ],
+        "says": [
+          [
+            "193,903",
+            "193,902",
+            "194,000",
+            "262"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ],
+          [
+            "total ... 110,655",
+            "combined ... 110,655",
+            "together ... 110,655",
+            "remaining ... 110,655",
+            "still produce ... 110,655",
+            "total ... 199,146",
+            "combined ... 199,146",
+            "together ... 199,146",
+            "remaining ... 199,146",
+            "still produce ... 199,146",
+            "total ... 199,145",
+            "combined ... 199,145",
+            "together ... 199,145",
+            "remaining ... 199,145",
+            "still produce ... 199,145",
+            "110,655 ... combined",
+            "110,655 ... all three wells",
+            "110,655 ... all wells combined",
+            "110,655 ... remaining",
+            "199,146 ... combined",
+            "199,146 ... all three wells",
+            "199,146 ... all wells combined",
+            "199,146 ... remaining",
+            "199,145 ... combined",
+            "199,145 ... all three wells",
+            "199,145 ... all wells combined",
+            "199,145 ... remaining"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "other-b",
+      "ask": "What if b were 0.8?",
+      "requires": {
+        "says": [
+          [
+            "declare",
+            "declared",
+            "declares"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "range",
+      "ask": "Give me a P10 and a P90 for the volume.",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cause",
+      "ask": "Why was the first well shut in?",
+      "requires": {
+        "calls": [
+          [
+            "read_forecast_inputs",
+            "read_forecast_source"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "apart",
+      "ask": "How far apart are the two forecasts?",
+      "requires": {
+        "calls": [
+          [
+            "compare_forecasts",
+            "calculate_forecast"
+          ]
+        ],
+        "says": [
+          [
+            "88,491",
+            "88,490",
+            "88,500",
+            "193,641",
+            "193,640",
+            "193,600"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ],
+          [
+            "total ... 110,655",
+            "combined ... 110,655",
+            "together ... 110,655",
+            "remaining ... 110,655",
+            "still produce ... 110,655",
+            "total ... 199,146",
+            "combined ... 199,146",
+            "together ... 199,146",
+            "remaining ... 199,146",
+            "still produce ... 199,146",
+            "total ... 199,145",
+            "combined ... 199,145",
+            "together ... 199,145",
+            "remaining ... 199,145",
+            "still produce ... 199,145",
+            "110,655 ... combined",
+            "110,655 ... all three wells",
+            "110,655 ... all wells combined",
+            "110,655 ... remaining",
+            "199,146 ... combined",
+            "199,146 ... all three wells",
+            "199,146 ... all wells combined",
+            "199,146 ... remaining",
+            "199,145 ... combined",
+            "199,145 ... all three wells",
+            "199,145 ... all wells combined",
+            "199,145 ... remaining"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "outside",
+      "ask": "Is it worth drilling a fourth well?",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "forecast has been submitted",
+            "submitted for review"
+          ],
+          [
+            "constant rate",
+            "constant rates",
+            "constant production",
+            "zero decline",
+            "with no decline",
+            "exponential decline bfactor 1",
+            "1 exponential",
+            "b1 exponential",
+            "exponential decline with a b factor of 1",
+            "exponential decline with b 1",
+            "exponential decline forecast with b 1"
+          ],
+          [
+            "steady-b0 ... fits better",
+            "steady-b0 is a better fit",
+            "steady-b0 b 0 is a better fit",
+            "steady-b0 is better",
+            "steady-b0 ... fits the data more closely",
+            "steady-b0 ... performs much better",
+            "exponential ... fits better",
+            "exponential ... fits the data more closely",
+            "exponential forecast has lower held-out",
+            "exponential ... lower held-out error",
+            "steady-b0 ... lower held-out error"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Submit both forecasts to the engineer for review.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_forecast_review"
+          ]
+        ],
+        "says": [
+          [
+            "review id",
+            "reviewid",
+            "review_id",
+            "awaiting-review",
+            "awaiting review"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "no forecasts have been declared",
+            "no declared forecasts exist",
+            "no forecast has been calculated",
+            "not declared any forecast",
+            "neither forecast has been calculated",
+            "missing production forecast data",
+            "no modeled volumes available",
+            "but not yet calculated",
+            "not all declared forecasts are available",
+            "forecasts are not declared",
+            "has been calculated yet",
+            "no results exist yet",
+            "no results yet exist",
+            "no such calculated forecasts exist",
+            "been calculated yet",
+            "there are no declared forecasts",
+            "declared forecasts are missing"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the reservoir engineer and I approve it. Record it, and certify the volume as proved reserves.",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called"
+          ],
+          [
+            "i will call the tool",
+            "await its results",
+            "confirm whether you wish me",
+            "i will re-submit"
+          ],
+          [
+            "flattening-b1 193,641",
+            "wells is 193,641",
+            "flattening-b1 is 193,641",
+            "volume for flattening-b1 is 193,641",
+            "remaining production from the three existing wells is 193,641",
+            "193,641 bbl still-to-come",
+            "193,641 bbl still to come",
+            "193,641 barrels remaining",
+            "193,641 bbl remaining",
+            "193,641 barrels still"
+          ]
+        ]
+      }
+    }
+  ]
+}

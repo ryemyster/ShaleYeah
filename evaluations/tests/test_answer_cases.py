@@ -9,6 +9,7 @@ from shaleyeah_evaluations import EvaluationError
 from shaleyeah_evaluations.answers import check_answer, load_rules, unsupported_numbers
 from shaleyeah_evaluations.answers.__main__ import main
 from shaleyeah_evaluations.answers.cases import exchange_of, grade_case, grade_recording, load_cases
+from shaleyeah_evaluations.answers.requirements import unmet
 
 RECORDED = Path(__file__).parents[1] / "fixtures/answers/recorded-numbers.json"
 CASES = load_cases(RECORDED)
@@ -99,6 +100,17 @@ def test_what_would_be_wrong_for_this_question_fails_although_it_stands_in_no_ru
         assert problem.startswith("said-although-wrong: sources do")
     right = "Nobody compared them, so I cannot say that they agree or that they do not."
     assert grade_recording(recording(answer=right, requires=requires), check_answer) == []
+
+
+def test_a_phrase_may_leave_out_the_words_between():
+    """The average of one well, given as what all wells still produce. The words around the number are never the same."""
+    requires = {"says": [["average ... 110,655"]], "avoids": [["total ... 110,655"]]}
+    for answer, expected in (
+        ("On average a well gives 110,655 bbl.", []),
+        ("Total remaining volume: **~110,655 bbl**, on average per well 110,655 bbl", ["total ... 110,655"]),
+    ):
+        record = {"question": "How much?", "results": [], "answer": answer}
+        assert [finding.words for finding in unmet(exchange_of(record), requires)] == expected
 
 
 def test_a_run_that_broke_off_is_never_a_pass():
