@@ -11,6 +11,8 @@ from typing import Any
 
 SKILL_TOOL = "load_skill"
 """Returns a procedure of the role and no fact of the task. A number in it supports nothing."""
+RECORD_ID = re.compile(r"(?<![\w-])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![\w-])", re.IGNORECASE)
+"""What a server gives a review or a grant. Some of its parts are digits alone, and it is no number."""
 # "Nov. 22" goes on after its point.
 _MONTHS = "".join(rf"(?<!\b{month})" for month in ("Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))
 _END = re.compile(_MONTHS + r"([.!?][\"”’)*_]*)\s+(?=[\"“(*_]*[A-ZÀ-Þ0-9$])")

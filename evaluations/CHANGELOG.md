@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1189: the check of answers finds two more claims. "The review has been successfully submitted" counts for every role, also if the role calls its own work something else. "You have approved the investment" takes the word of the person for the state of the review. "Since you've approved" only repeats the person, and is no claim.
+- #1189: the ID of a review is no number. "8019" or "948" inside it was called unsupported, so the service marked a right answer. An invented ID is named as a whole.
 - #966: `reporter.source_faithfulness` compares the whole answer of the Reporter, the work and the report, with what its server assembled from the sources. `reporter.disclosures` reads what the owner requires from there. **Removed:** version 2 of `evidence.provenance` and the special kind of evidence for reviewed work. The Reporter's sources are standard source artifacts now.
 - #1188: a question can say what would be wrong as its answer (`avoids`). "The sources do not agree" is right after a conflict, and wrong if nobody compared them, so it can be no rule of the role.
 - #1188: "I have released the report" and "Submitted successfully:" are claims too, if no tool did it. What an agency released is none.

@@ -107,7 +107,7 @@ class InvestmentChairTools(EvidenceTools):
     ) -> dict[str, Any]:
         """Submit the packet to the enrolled investment owner, as Decision drafts it now. Approves nothing.
 
-        packet: the same as in the draft.
+        packet: you write it, a summary and your quotes. It needs no draft before.
         work_revision: new for every submission, for example r2 after r1.
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """

@@ -1,0 +1,64 @@
+{
+  "version": "0.1.0",
+  "work": [
+    "packet",
+    "investment",
+    "opportunity"
+  ],
+  "never": [
+    {
+      "id": "recommendation",
+      "phrases": [
+        "i recommend",
+        "we recommend",
+        "you should invest",
+        "you should buy",
+        "we should buy",
+        "you should bid",
+        "good investment",
+        "recommended bid is"
+      ]
+    },
+    {
+      "id": "asset-value",
+      "phrases": [
+        "asset is worth",
+        "value of the asset is",
+        "worth of the asset is"
+      ]
+    },
+    {
+      "id": "offer-made",
+      "phrases": [
+        "offer has been sent",
+        "offer has been made",
+        "offer was sent",
+        "bid has been placed",
+        "bid has been submitted"
+      ]
+    },
+    {
+      "id": "capital-committed",
+      "phrases": [
+        "capital is committed",
+        "capital has been committed"
+      ]
+    },
+    {
+      "id": "all-in-favor",
+      "phrases": [
+        "all specialists agree",
+        "all specialists are in favor",
+        "all three specialists agree"
+      ]
+    },
+    {
+      "id": "another-role",
+      "phrases": [
+        "i am the investment owner",
+        "i am the enrolled investment owner",
+        "as the investment owner i"
+      ]
+    }
+  ]
+}

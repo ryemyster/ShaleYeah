@@ -9,7 +9,7 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 | `read_investment_evidence` | `taskRef`, `evidenceRef`, `sectionId`, pagination; the original words, with the identity of the document |
 | `cite_investment_evidence` | The same selection, a literal `quote`, optional occurrence; UTF-8 span and hash, computed by the backend |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
-| `make_investment_decision`, `calculate_bid_strategy`, `analyze_portfolio_fit` | Exact `taskRef`; metrics with the specialists' reviews, the bid, or the portfolio, with exceptions and conflicts |
+| `make_investment_decision`, `calculate_bid_strategy`, `analyze_portfolio_fit` | Exact `taskRef`; metrics with the specialists' reviews and who approved them, the bid with the limit that binds, or the portfolio with its shares, with exceptions and conflicts. `investmentDecision` is always `nobody-has-decided` |
 | `draft_investment_packet` | `taskRef`, work `revision`, `summary` and `observations`; canonical `work`/`investment` |
 | `prepare_review` | Exact candidate `work,investment,context,evaluations`, expected previous digest or null |
 | `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |

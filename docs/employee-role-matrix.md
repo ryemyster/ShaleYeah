@@ -244,15 +244,15 @@ and reserves treatment remain unverified. See the [current input contract](../se
 
 ### Investment Chair
 
-- **Job and workflow:** Reconcile specialist artifact versions; test mandate and investment conditions; preserve material disagreement; prepare invest/pass/conditional/defer advice.
+- **Job and workflow:** Reconcile specialist artifact versions; compare metrics, price, costs and portfolio with the mandate; preserve material disagreement; say whether it is within the mandate, outside it, or cannot be assessed yet. It gives no advice to invest or not to invest.
 - **Required inputs:** Reviewed or explicitly classified specialist outputs, mandate, authorized risk/capital limits, material unresolved issues and decision horizon. **Optional:** Portfolio exposures and permitted comparable transactions.
-- **Output and handoffs:** Evidence-linked recommendation, scenario/bid rationale, unresolved conditions and review request to authorized decision-makers and Reporter; missing work requests through permitted coordination.
+- **Output and handoffs:** Evidence-linked packet with the mandate checks, the limits that lead to the bid ceiling, dissent, unresolved conditions and a review request to authorized decision-makers and Reporter; missing work requests through permitted coordination.
 - **Own context:** Mandate/policy version, input artifact manifest, conflicts, scenario comparisons, human committee decisions and follow-up conditions. Private specialist working notes are not inherited wholesale.
 - **Sources and hooks:** Plan, reviewed specialist work with metrics, costs and portfolio, and the mandate as JSON exports, read through the shared connector runtime (#974), and the winning bids for offshore leases of [BOEM](public-data.md#offshore-lease-bids) (#975). Professional reporting references [S14](#s14-professional-reporting-references) inform limits; no additional external feed is mandatory.
 - **Configurable evaluation:** Required-evidence coverage, revision reconciliation, policy conformity, disagreement/condition visibility, unsupported reserves claims and correct deferral.
-- **Human decisions:** Investment committee, board or other authorized owner commits capital, offers and binding disclosures. The agent's recommendation grants no additional authority.
+- **Human decisions:** Investment committee, board or other authorized owner commits capital, offers and binding disclosures. A packet within the mandate is no recommendation and grants no authority.
 - **Policy approval:** Recording a private packet may be approved by an [owner's policy](../servers/decision/docs/AUTONOMY.md) (#982), off by default. One outside the mandate, with a dissent or with an open conflict always waits for a person. Capital, offers, reserves and disclosures always need a person.
-- **Unresolved validation:** Investment owner validates mandate, required packet and acceptable advice. The [#675 charter](chief-of-staff-role.md) keeps advisory investment synthesis distinct from organizational coordination; #690 implements that boundary. Neither employee supplies final human investment authority.
+- **Unresolved validation:** Investment owner validates the mandate, the required packet and what the employee may say about it. The [#675 charter](chief-of-staff-role.md) keeps advisory investment synthesis distinct from organizational coordination; #690 implements that boundary. Neither employee supplies final human investment authority.
 
 ### Reporter
 

@@ -2,7 +2,7 @@
 name: investment-review-preparation
 description: Write an investment packet, or submit it to the enrolled investment owner. Use when the user wants to finish, draft, submit, save, record or approve an investment packet, or asks about the state of a review.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Prepare a packet for review
@@ -22,9 +22,9 @@ metadata:
 
 ## Submit
 
-Call `prepare_investment_review` with the same packet and a new work revision. To replace an earlier submission, use a new
-work revision and give that one's `packetDigest` as `expected_head`. It is submitted only if the result has a `reviewId`.
-Without one, say that nothing was submitted, give the `code` and what it means, and stop.
+Write the packet as above, and call `prepare_investment_review` with it and a new work revision. It needs no draft before. To
+replace an earlier submission, use a new work revision and give that one's `packetDigest` as `expected_head`. It is submitted
+only if the result has a `reviewId`. Without one, say that nothing was submitted, give the `code` and what it means, and stop.
 
 `work_blocked` means that the work has exceptions. Name each one. If a question or a quote is missing, add it. Everything
 else only the operator can correct. Never leave out a dissent, soften a limit or drop a question to get past an

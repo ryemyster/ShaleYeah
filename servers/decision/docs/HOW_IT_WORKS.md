@@ -4,8 +4,8 @@ Decision loads the exact plan, documents and policy under the current rights of 
 
 - **Specialists.** Each required work, its review request and its decision have to be about the same revision, task and asset, exactly as they were reviewed, by a reviewer whom the policy enrolls for that role. The limits and the dissent stay as the specialist wrote them.
 - **Mandate.** Each metric against its minimum or maximum, only in the same unit, period and valuation basis.
-- **Bid.** The supplied price plus the supplied costs, exactly, against funding, spend and price limits. The ceiling is the lowest price that these limits leave after the other costs.
-- **Portfolio.** The declared exposure of the group before and after the opportunity, as an exact fraction, against the limit of the mandate.
+- **Bid.** The supplied price plus the supplied costs, exactly, against funding, spend and price limits. The ceiling is the smallest amount that one of these limits leaves for the price after the other costs, and the result names that limit.
+- **Portfolio.** The declared exposure of the group before and after the opportunity, as an exact fraction and rounded in percent, against the limit of the mandate.
 
 One exception anywhere, and the assessment is `defer`. Missing inputs, other revisions and open conflicts stay as exceptions.
 

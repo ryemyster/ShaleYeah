@@ -40,7 +40,8 @@ A role writes phrases, and no code. `...` stands for up to five words:
 
 `"work": ["report"]` is optional. It names what the role calls its own work, so that "the report has been approved" needs a review that
 says so. It takes the place of the usual words, such as packet, draft, review and disposition: the Reporter also talks about the reviews of
-other employees, and those were approved.
+other employees, and those were approved. A submission is different: nobody but the employee submits here, so "the review has been submitted" is
+its claim with any words. "You have approved the packet" is a claim too, because only the review system can say that.
 
 ## One case
 

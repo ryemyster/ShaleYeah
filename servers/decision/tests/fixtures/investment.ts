@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
+import { reviewJson } from "@shaleyeah/sdk";
 import { InvestmentPacketService } from "../../src/investment-service.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
@@ -194,8 +195,15 @@ export function investmentFixture({ liveClock = false, taskId = ref.id } = {}) {
 		bind,
 		fetched,
 		fetchSource,
-		/** The operator also supplies an agency's table. */
+		/** The operator also supplies an agency's table, and attests the specialists' records as they are: a rehearsal gives
+		 * them other words. */
 		addPublicRecord(text = LEASES) {
+			for (const authority of calculationPolicy.reviewAuthorities) {
+				const record = corpus.specialists.find(({ roleId }: { roleId: string }) => roleId === authority.roleId);
+				for (const part of ["work", "request", "decision"])
+					authority[`${part}Sha256`] = createHash("sha256").update(reviewJson(record[part])).digest("hex");
+			}
+			texts.set("policy", JSON.stringify(calculationPolicy));
 			texts.set("lease-bids", text);
 			bind();
 		},

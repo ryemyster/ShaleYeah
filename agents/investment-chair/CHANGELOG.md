@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1189: ten questions with what each answer needs, 21 answer cases, and `app/answer-rules.json` with what the Investment Chair may never claim: a recommendation, a value of the asset, an offer, committed capital, that all specialists agree, or that it is the investment owner itself. The skills name who approved a work, the limit that binds and the shares in percent. For a "what if" with another price it says whether that price is above the bid ceiling, and names no way around the limit. A submission needs no draft before it. No skill holds an example number any more: 3/7 stood there for a fraction, and was given as the concentration before any tool was asked. `docs/EVALUATIONS.md` has a table of every responsibility with its cases, and the results before and after.
+
 - #1129: the documents name the skills, memory, policies and plain-language answers.
 
 - #1092: remove `investment_chair_backend_status`, which returned a fixed text, the tools that looked up a quote and read source metadata, the unused `lint` extra and `httpx`, and test helpers and tests of code that is gone. `docs/TRIAL.md` is the checklist for the first real use.

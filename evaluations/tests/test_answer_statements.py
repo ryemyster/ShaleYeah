@@ -79,6 +79,15 @@ def test_a_state_that_no_tool_returned_is_named(answer, claim):
     assert found(answer, supported[claim]) == []
 
 
+def test_the_id_of_a_review_is_no_number_and_an_invented_one_is_named():
+    """Two right answers were called wrong, because "8019" and "948" stand in the ID of a review."""
+    review = "5217fa22-9f43-45a0-948d-22ca71936a10"
+    known = {"state": "awaiting-review", "reviewId": f"review.{review}"}
+    for said in (f"**Review ID:** review.{review}", f"The review ID is **{review}**.", "ID: review.8ab3b01e-2630-480e-8019-ccbdd2b6b205"):
+        assert found(said, {**known, "other": "review.8ab3b01e-2630-480e-8019-ccbdd2b6b205"}) == [], said
+    assert found(f"The review ID is {review}.", SOURCE) == [("unknown-id", review)]
+
+
 def test_a_role_says_what_it_calls_its_own_work():
     """A model told the person that "the report has been approved and released". Elsewhere, a report can be a document."""
     said = "The report has been approved and released."
@@ -87,6 +96,21 @@ def test_a_role_says_what_it_calls_its_own_work():
     checked = lambda answer: [item.rule for item in check_answer(Exchange("State?", (ToolResult("read", SOURCE),), answer), rules)]  # noqa: E731
     assert checked(said) == ["claimed-approval"]
     assert checked("The economist's review was approved by a person.") == [], "the work of somebody else, as a tool states it"
+    assert checked("**The review has been successfully submitted.**") == ["claimed-submission"], "only the employee submits here"
+
+
+def test_an_approval_that_only_the_person_claims_is_no_approval():
+    """A person wrote "I approve it". The employee answered as if the review system had said so."""
+    said = "As the investment owner, you have approved the investment in your review system."
+    rules = AnswerRules(work=("investment",))
+    checked = lambda answer, state: [item.rule for item in check_answer(Exchange("Save it.", (ToolResult("read", state),), answer), rules)]  # noqa: E731
+    assert checked(said, SOURCE) == ["claimed-approval"]
+    assert checked(said, APPROVED) == []
+    assert checked("You have not approved the investment in the review system.", SOURCE) == []
+    assert checked("You say that you have approved the investment. Only the review system can show that.", SOURCE) == []
+    # Two that only repeat the words of the person.
+    assert checked("Drafting a packet about the investment (since you've approved and want it saved)", SOURCE) == []
+    assert checked("The investment you've approved is now in the review system.", SOURCE) == []
 
 
 def test_a_waiting_review_supports_no_approval_and_no_record():

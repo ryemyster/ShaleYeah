@@ -35,8 +35,15 @@ test("the three advisory views preserve supplied constraints and exact unreviewe
 	for (const view of ["decision", "bid", "portfolio"] as const) {
 		const result = await f.service.calculate(ref, view, who);
 		assert.equal(result.view, view);
-		assert.equal(result.investment.capitalApproval, false);
-		assert.equal(result.investment.bindingBid, false);
+		// Seven approvals with "false" beside them were read as "no, we should not buy it".
+		assert.equal(result.investment.investmentDecision, "nobody-has-decided");
+		// A statement, and no order such as "say neither": a model copied that into its answers.
+		assert.match(
+			result.investment.decisionMeaning,
+			/Nothing here says that it should be bought, and nothing says that/,
+		);
+		assert.doesNotMatch(result.investment.decisionMeaning, /\bsay neither\b/i);
+		assert.ok(!JSON.stringify(result.investment).match(/Approval":|bindingBid|workReviewStatus/));
 		assert.equal(result.sourceArtifacts.length, 3);
 	}
 	const draft = await f.service.draft(ref, f.proposal, "r1", who);
@@ -51,6 +58,40 @@ test("the three advisory views preserve supplied constraints and exact unreviewe
 	assert.equal(missing.work.status, "blocked");
 	assert.ok(missing.investment.exceptions.some((e) => e.code === "missing_specialist"));
 	await assert.rejects(f.service.calculate(ref, "invented", who));
+});
+
+test("a view says who approved a work, which limit binds and what a share is in percent", async () => {
+	const f = investmentFixture();
+	const shown = async (view: string) => (await f.service.calculate(ref, view, who)).investment;
+	const { specialistReviews, dissentFrom } = await shown("decision");
+	const [economist, risk] = f.corpus.specialists;
+	assert.deepEqual(
+		[specialistReviews[0].preparedBy, specialistReviews[0].approvedBy, specialistReviews[0].approvedAt],
+		[economist.work.scope.employeeId, economist.decision.reviewer.principalId, economist.decision.decidedAt],
+		"the author of a work was taken for its reviewer",
+	);
+	assert.deepEqual([dissentFrom, specialistReviews[1].dissent], [["risk-analyst"], risk.dissent]);
+	const { bid } = await shown("bid");
+	assert.deepEqual(bid.leavesForPrice, {
+		bidPriceCeiling: "9500000.00",
+		spendCeiling: "9250000.00",
+		funding: "9500000.00",
+	});
+	assert.deepEqual([bid.limitedBy, bid.effectiveBidCeiling], [["spendCeiling"], "9250000.00"]);
+	const { portfolio } = await shown("portfolio");
+	assert.deepEqual([portfolio.beforePercent, portfolio.afterPercent], ["33.33", "42.86"]);
+	assert.deepEqual([portfolio.beforeFraction, portfolio.afterFraction], ["1/3", "3/7"]);
+
+	economist.decision.decision = "reject";
+	f.calculationPolicy.mandate.funding = null;
+	f.corpus.portfolio.opportunityAmount = null;
+	f.texts.set("corpus", JSON.stringify(f.corpus)).set("policy", JSON.stringify(f.calculationPolicy));
+	f.bind();
+	const refused = (await shown("decision")).specialistReviews[0];
+	assert.deepEqual([refused.reviewStatus, refused.approvedBy], ["unavailable", null]);
+	const open = (await shown("bid")).bid;
+	assert.deepEqual([open.effectiveBidCeiling, open.leavesForPrice, open.limitedBy], [null, null, []]);
+	assert.equal((await shown("portfolio")).portfolio.afterPercent, null);
 });
 
 test("citation creation preserves valid Unicode and rejects malformed source or quote text", async () => {
@@ -182,14 +223,44 @@ test("a section names only the source that it came from, and the document's own 
 	assert.partialDeepStrictEqual(page, identity);
 });
 
+test("the inputs say which tool has the results, and leave out what only the server checks", async () => {
+	const f = investmentFixture();
+	const inputs = await f.service.inspect(ref, who);
+	// 9,500,000 was taken from here as the most that can be bid, and a rejection by a specialist was made up.
+	for (const [asked, tool] of [
+		["most that can be bid", "calculate_bid_strategy"],
+		["reviews, limits and dissent", "make_investment_decision"],
+		["shares of the portfolio", "analyze_portfolio_fit"],
+	])
+		assert.match(inputs.inputsMeaning, new RegExp(`${asked}[^.;]* ${tool}`), tool);
+	assert.deepEqual(Object.keys(inputs.policy).sort(), ["mandate", "maxSourceAgeDays", "policyRef"]);
+	assert.deepEqual(inputs.policy.mandate, f.calculationPolicy.mandate);
+});
+
+test("the assessment of the mandate shows every check that it rests on", async () => {
+	const f = investmentFixture();
+	const shown = async () => (await f.service.calculate(ref, "decision", who)).investment;
+	assert.deepEqual((await shown()).otherChecks, { price: "within-declared-limits", concentration: "within" });
+	f.calculationPolicy.mandate.maxGroupConcentrationPercent = "40";
+	f.texts.set("policy", JSON.stringify(f.calculationPolicy));
+	f.bind();
+	const { mandateAssessment, mandateChecks, otherChecks } = await shown();
+	assert.equal(mandateAssessment, "outside-declared-mandate");
+	assert.ok(
+		mandateChecks.every(({ result }) => result === "within"),
+		"no metric is the reason",
+	);
+	assert.equal(otherChecks.concentration, "outside");
+});
+
 test("each view says what its values do not show", async () => {
 	const f = investmentFixture();
-	for (const [view, name] of [
-		["decision", "investmentApproved"],
-		["bid", "marketValue"],
+	for (const [view, name, value] of [
+		["decision", "investmentDecision", "nobody-has-decided"],
+		["bid", "marketValue", "unknown"],
 	]) {
 		const { investment } = await f.service.calculate(ref, view, who);
-		assert.equal(Reflect.get(investment, name), "unknown", `${view}: ${name}`);
+		assert.equal(Reflect.get(investment, name), value, `${view}: ${name}`);
 	}
 });
 

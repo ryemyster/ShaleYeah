@@ -11,28 +11,10 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { buildInvestmentPacket, parseInvestmentInputs, reconcileInvestment } from "./investment-packet.js";
+import { shownInputs, shownViews } from "./shown-results.js";
 
 /** The settings that name the plan, the documents and the policy. */
 export const references = ["planSourceRef", "corpusSourceRef", "policySourceRef"] as const;
-/** Stands next to the values of a view: what a reader could take them for, and what they do not show. */
-const MEANINGS = {
-	decision: {
-		investmentApproved: "unknown",
-		mandateMeaning:
-			"The assessment compares supplied numbers with the declared mandate. It is no advice to invest and no approval.",
-		reviewMeaning:
-			"approved-private-diligence says that the specialist's own reviewer approved that work for private use. Its limits and its dissent still stand.",
-	},
-	bid: {
-		marketValue: "unknown",
-		bidMeaning:
-			"The ceiling is the highest price that the declared limits leave after the other costs. It is no value of the asset, no recommended bid and no offer.",
-	},
-	portfolio: {
-		portfolioMeaning:
-			"A share of the declared amounts, on the one valuation basis that the operator named. It says nothing about risk, synergy or a market price.",
-	},
-} as const;
 const PUBLIC_RECORDS_MEANING =
 	"Each public record is a lease with the bid that an agency lists. It is no comparable that a specialist has judged, no value of this opportunity, and no result here uses it.";
 type SourceName = (typeof references)[number];
@@ -79,22 +61,16 @@ export class InvestmentPacketService extends EvidencePacketService<SourceName, I
 		return packet;
 	}
 	inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const shown = ({ plan, policy }: Inputs) => ({ plan, policy, publicRecordsMeaning: PUBLIC_RECORDS_MEANING });
+		const shown = (inputs: Inputs) => ({ ...shownInputs(inputs), publicRecordsMeaning: PUBLIC_RECORDS_MEANING });
 		return this.overview(reference, who, shown, signal);
 	}
 	async calculate(reference: unknown, view: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const selected = z.enum(["decision", "bid", "portfolio"]).parse(view);
 		const packet = await this.load(reference, who, "read", signal);
-		const { bid, portfolio, mandateAssessment, mandateChecks, specialistReviews, ...common } = reconcileInvestment(
-			packet.plan,
-			packet.corpus,
-			packet.policy,
-		);
-		const parts = {
-			decision: { mandateAssessment, mandateChecks, specialistReviews },
-			bid: { bid },
-			portfolio: { portfolio },
-		};
+		const inputs = { plan: packet.plan, corpus: packet.corpus, policy: packet.policy };
+		const result = reconcileInvestment(inputs.plan, inputs.corpus, inputs.policy);
+		const { version, planRef, projectRef, policyRef, status, comparisonBasis, conflicts, exceptions } = result;
+		const common = { version, planRef, projectRef, policyRef, status, comparisonBasis, conflicts, exceptions };
 		return this.sources.deliver(
 			packet,
 			{
@@ -103,8 +79,7 @@ export class InvestmentPacketService extends EvidencePacketService<SourceName, I
 				investment: withDecimals({
 					...common,
 					publicRecordRefs: this.publicRecordRefs(packet),
-					...MEANINGS[selected],
-					...parts[selected],
+					...shownViews[selected](result, inputs),
 				}),
 			},
 			signal,

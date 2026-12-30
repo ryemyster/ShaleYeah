@@ -178,6 +178,10 @@ test("a refusal names the answer or the question that it means", () => {
 		(p) => (p.observations[1].questionId = "q2"),
 		/question_revision_mismatch \(observation 2, the questions are /,
 	);
-	refuse((p) => p.observations.pop(), /missing_observation \(\S+ needs a quote from evidence\./);
+	// All at once. A model that was told of one missing quote asked the person for it.
+	refuse(
+		(p) => p.observations.splice(0, 2),
+		/missing_observation \(\S+ needs a quote from evidence\.\S+; \S+ needs a quote from evidence\./,
+	);
 	refuse((p) => p.observations.push(p.observations[0]), /duplicate_observation/);
 });

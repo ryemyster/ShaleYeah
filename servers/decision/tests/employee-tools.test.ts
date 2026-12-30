@@ -33,7 +33,7 @@ test("configured Investment tools read actual documents, compute source facts an
 			"Préface",
 		);
 		for (const name of ["make_investment_decision", "calculate_bid_strategy", "analyze_portfolio_fit"])
-			assert.equal((await run(name, { taskRef: ref })).analysis.investment.capitalApproval, false);
+			assert.equal((await run(name, { taskRef: ref })).analysis.investment.investmentDecision, "nobody-has-decided");
 		const draft = await run("draft_investment_packet", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.investment.bid.totalSpend, "10500000.00");
