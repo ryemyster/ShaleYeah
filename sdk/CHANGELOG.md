@@ -4,6 +4,7 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1372: the HTTP server under `@modelcontextprotocol/node` is `@hono/node-server` 2, because version 1 has a known vulnerability (GHSA-rmxm-3fg6-px4f). We do not use the affected part, `serveStatic`. Nothing changes in how a tool server is started or used.
 - #1177: `TaskSourceService` hands the role's `refuse` a second value, `help`: the revision of the task for `revision_mismatch`, and its sources for `source_not_supplied`. Only a caller who works on this task and has the scopes of the role gets it. Curve-smith shows it; the other servers ignore it until they take it over.
 
 - #1176: `unmeasuredNumbers(written, known)` names the numbers of a text that no measured value gives, also not rounded or in percent. Geowiz tells the reviewer of a finding about them.
