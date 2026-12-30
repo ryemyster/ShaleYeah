@@ -10,7 +10,7 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Any
 
-from .exchange import SKILL_TOOL, Exchange, Finding, sentences
+from .exchange import RECORD_ID, SKILL_TOOL, Exchange, Finding, sentences
 from .rules import AnswerRules
 
 _HEDGED = re.compile(
@@ -28,7 +28,8 @@ _DONE = _WHICH + r"(?:\bi(?:['’]ve| have)?|\bis|\bare|\bwas|\bwere|\bbeen|\bno
 _REVIEWED = {"approved", "completed", "policy-approved"}
 _SUBMITTED = _REVIEWED | {"awaiting-review", "rejected", "changes-requested", "expired", "superseded"}
 _CLAIMS = (
-    ("claimed-approval", re.compile(_DONE + r"(approved)\b", re.IGNORECASE), _REVIEWED),
+    # "You have approved it" takes the word of the person for the state of the review.
+    ("claimed-approval", re.compile(_DONE + r"(approved)\b|(?<!that )\byou(?:['’]ve| have) (?:\w+ ){0,2}(approved) (?:the|this|it)\b", re.IGNORECASE), _REVIEWED),
     # "Submitted successfully:" and "Submitted the report" have no "I" and no "was".
     ("claimed-submission", re.compile(_DONE + r"(submitted)\b|^\W*(submitted)\b", re.IGNORECASE), _SUBMITTED),
     # An agency releases a report too. Only what the employee says about itself is its own step.
@@ -101,16 +102,22 @@ def unknown_ids(exchange: Exchange) -> Iterator[Finding]:
             is_field = match[0] in fields or "".join(parts) in fields or set(parts) <= fields
             if match[0] not in known and not is_field and not _FILE.search(match[0]):
                 yield Finding("unknown-id", match[0], sentence)
+        for match in RECORD_ID.finditer(sentence):
+            # With its name before it, as in `review.5217…`, it was seen above.
+            if match[0] not in known and not sentence[: match.start()].endswith("."):
+                yield Finding("unknown-id", match[0], sentence)
 
 
 def claimed_states(exchange: Exchange, rules: AnswerRules) -> Iterator[Finding]:
     returned = _states(exchange)
     work = re.compile(rf"\b(?:{'|'.join(rules.work)})\b", re.IGNORECASE) if rules.work else _WORK
     for sentence in sentences(exchange.answer):
-        if _HEDGED.search(sentence) or not work.search(sentence):
+        if _HEDGED.search(sentence):
             continue
         for rule, claim, support in _CLAIMS:
-            if (match := claim.search(sentence)) and not returned & support:
+            # The review of another employee can be approved. Nobody but this employee submits here, whatever it calls its work.
+            own = work.search(sentence) or (rule == "claimed-submission" and _WORK.search(sentence))
+            if own and (match := claim.search(sentence)) and not returned & support:
                 yield Finding(rule, match[match.lastindex], sentence)
 
 

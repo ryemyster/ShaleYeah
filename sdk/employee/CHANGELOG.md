@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1189: a draft that lacks a quote (`missing_observation`) says that the employee writes the quotes itself. In a rehearsal a model asked the operator for them.
+
 - #1188: the note that goes with a question says that it comes from the service and not from the person, names the task, and goes with the first question too. In rehearsals a model answered to the note, or asked the person to confirm the ID of the task. Empty lists of a task are not shown to the model, because it read an empty list of decisions as "nobody has decided about the sources".
 
 - #1188: a call that leaves out `task_id` or `task_revision` gets those of the conversation. In a rehearsal a model left out the revision three times, and then told the person that it is not known. A task that it does name is passed on as before, and the server refuses any other one. Tools that an owner attached are not changed.

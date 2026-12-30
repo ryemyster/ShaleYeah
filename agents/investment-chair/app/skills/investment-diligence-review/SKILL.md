@@ -2,7 +2,7 @@
 name: investment-diligence-review
 description: Go through the specialists' reviewed work, its limits, dissent and conflicts, and the documents. Use for questions about who reviewed what, missing or outdated reviews, disagreement, open conditions, public or published lease bids, the words of a document, exceptions, or why an input is blocked.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Review the diligence and the documents
@@ -19,8 +19,9 @@ Call the tools before you answer, also if an earlier answer in this conversation
 ## Report
 
 - **Each specialist** by `roleId`: which exact work and revision, `reviewStatus`, `limits` and every entry of `dissent`, in
-  the specialist's own words. `approved-private-diligence` means that the specialist's reviewer approved that work for
-  private use. It approves no investment, and nobody here has checked the conclusion.
+  the specialist's own words. `preparedBy` wrote the work, and `approvedBy` is the person who reviewed it: never call the
+  specialist the reviewer. `approved-private-diligence` means that this person approved the work for private use. It approves
+  no investment, and nobody here has checked the conclusion. `dissentFrom` names everybody with a dissent.
   `unavailable` means that the review is missing or does not fit: say why.
 - **Dissent stays.** Never soften it, average it or leave it out because the numbers fit the mandate.
 - **Conflicts.** Show both sides, and choose none. An unresolved one blocks the work.

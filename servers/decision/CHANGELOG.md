@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1189: the three views say more plainly what a value is. A specialist's review has `preparedBy`, `approvedBy` and `approvedAt`, and `dissentFrom` lists who dissents. The bid has `leavesForPrice`, what each limit leaves for the price, and `limitedBy`, the smallest of them. The portfolio has `beforePercent` and `afterPercent`, rounded to two decimals, beside the exact fractions. The decision has `otherChecks`: before, a price or a concentration outside the limits made the whole assessment "outside" and stood nowhere in this view. The inputs say which tool has which result, and leave out the hashes and names that only the server compares. `missing_observation` names every missing quote at once. The calculation and the packet for the review are unchanged.
+  - **For other clients of Decision:** the views no longer repeat seven approvals with `false`, and `investmentApproved: "unknown"`. In their place stands `investmentDecision: "nobody-has-decided"`, because a model read them as "no, we should not buy it". `workReviewStatus` is only in the packet.
+
 - #1092: remove exports that nobody used, the package's own build script, the second run of the package check (`test:extraction`), `test:coverage`, which measured nothing, and the plain JavaScript client test that the installed package check repeats. The package and container checks are the shared ones.
 
 - #982: an owner's policy may approve routine private packets, with limits, a daily maximum, a stop switch and an undo. Off by default. A packet outside the mandate, with a dissent or with an open conflict always waits for a person. See `docs/AUTONOMY.md`.

@@ -489,8 +489,9 @@ Built on 28 December 2026, with one pull request for all its issues.
 | [#980](https://github.com/ryemyster/ShaleYeah/issues/980) | Scorecards of real decisions | [See how it does](../agents/investment-chair/README.md#see-how-it-does) |
 | [#981](https://github.com/ryemyster/ShaleYeah/issues/981) | Lessons from repeated corrections | [Let it learn](../agents/investment-chair/README.md#let-it-learn-from-corrections) |
 | [#982](https://github.com/ryemyster/ShaleYeah/issues/982) | Owner's policies for private packets | [Autonomy](../servers/decision/docs/AUTONOMY.md) |
+| [#1189](https://github.com/ryemyster/ShaleYeah/issues/1189) | Checks of what the employee says, measured with a small model | [Results](../agents/investment-chair/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
-Still open: the hardening issue ([#1189](https://github.com/ryemyster/ShaleYeah/issues/1189)), a live run with a real model and a named professional's judgment
+Still open: a live run with a real model and a named professional's judgment
 ([#983](https://github.com/ryemyster/ShaleYeah/issues/983), with this [checklist](../agents/investment-chair/docs/TRIAL.md)), the maintainer's
 view on the [list of sources](public-data.md#offshore-lease-bids), and a scorecard baseline, which needs real decisions.
 

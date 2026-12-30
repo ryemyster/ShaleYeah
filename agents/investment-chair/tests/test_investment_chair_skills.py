@@ -18,6 +18,7 @@ from test_service import OWNER, SCOPE, assignment
 
 from app.agent import INSTRUCTION, root_agent
 from app.context_runtime import InvestmentChairRuntime
+from app.decision_mcp import InvestmentChairTools
 
 SKILLS = load_employee_skills("app").installed
 TASK = {"task_id": SCOPE["taskId"], "task_revision": "r1"}
@@ -36,7 +37,8 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
         "investment-review-preparation",
     }
     for rule in (
-        "Never calculate one, not even for a question that starts with 'what if'",
+        "Never calculate one. For a 'what if' with another price, say only whether it is above the bid ceiling, "
+        "and so outside the limits. Name no way around a limit",
         "Always name the currency, unit, period and valuation basis",
         "it is no value of the asset and no recommended bid",
         "Being within the mandate is no reason to invest",
@@ -51,6 +53,30 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
         r"\w+_investment\w*|investment_\w+|calculate_bid_strategy|analyze_portfolio_fit",
         INSTRUCTION,
     ), "steps that name tools belong in a skill"
+
+
+def test_no_skill_holds_a_number_that_could_be_taken_for_a_fact():
+    """A skill gave 3/7 as an example of a fraction. In a rehearsal that became the concentration, before any tool was asked."""
+    for name, skill in SKILLS.items():
+        for text in texts(skill):
+            # The number of a step, and "observation 2", the place that a refusal names, are no facts of a task.
+            steps = re.sub(r"^\s*\d+\. |\bobservation \d", "", text, flags=re.MULTILINE)
+            assert not re.findall(r"\d[\d.,/]*", steps), name
+
+
+def test_nobody_is_told_that_a_supplied_price_or_more_funding_gets_past_a_limit():
+    """In a rehearsal "the operator has to supply it for more" became "supply a higher price to go beyond the ceiling"."""
+    said = " ".join([INSTRUCTION, *texts(SKILLS["investment-mandate-review"])])
+    assert "supply it for more" not in said and "has to supply the price" not in said
+    assert "Suggest no way around the limit" in " ".join(texts(SKILLS["investment-mandate-review"]))
+
+
+def test_a_submission_needs_no_draft_before_it():
+    """In a rehearsal a model did not submit, because the packet "as in the draft" did not exist."""
+    submit = InvestmentChairTools.prepare_investment_review.__doc__
+    described = " ".join([submit, *texts(SKILLS["investment-review-preparation"])])
+    assert "same as in the draft" not in described and "same packet" not in described
+    assert described.count("needs no draft before") == 2
 
 
 def test_a_skill_names_only_tools_skills_and_references_that_exist():

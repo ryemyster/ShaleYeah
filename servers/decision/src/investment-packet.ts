@@ -166,8 +166,8 @@ function ratio(n: bigint, d: bigint) {
 	while (b) [a, b] = [b, a % b];
 	return `${n / a}/${d / a}`;
 }
-const cents = (v: string) => BigInt(v.replace(".", ""));
-function money(v: bigint) {
+export const cents = (v: string) => BigInt(v.replace(".", ""));
+export function money(v: bigint) {
 	const absolute = v < 0n ? -v : v;
 	return `${v < 0n ? "-" : ""}${absolute / 100n}.${(absolute % 100n).toString().padStart(2, "0")}`;
 }
@@ -508,9 +508,12 @@ export function buildInvestmentPacket(
 	}
 	const quotes = (question: string, ref: Ref) =>
 		observations.some((item) => item.questionId === question && sameRef(item.citations[0].evidenceRef, ref));
-	for (const { id: question, requiredEvidenceRefs } of plan.questions)
-		for (const ref of requiredEvidenceRefs)
-			if (!quotes(question, ref)) deny("missing_observation", `${question} needs a quote from ${ref.id}`);
+	const missing = plan.questions.flatMap(({ id: question, requiredEvidenceRefs }) =>
+		requiredEvidenceRefs
+			.filter((ref) => !quotes(question, ref))
+			.map((ref) => `${question} needs a quote from ${ref.id}`),
+	);
+	if (missing.length) deny("missing_observation", missing.join("; "));
 	return {
 		...reconcileInvestment(plan, corpus, policy),
 		summary: proposal.summary,

@@ -5,6 +5,7 @@ Decision is the deterministic source and review backend for a **Stand-alone Agen
 | File in `src` | What it holds |
 | --- | --- |
 | `investment-packet.ts` | The rules of this role. Parses the three exports, checks each specialist's work against its review, and compares metrics, price, cost and exposure with the mandate |
+| `shown-results.ts` | What the employee sees of a calculation: who approved each work, which limit binds, shares in percent, and that nobody has decided. The packet for the review is not changed by it |
 | `investment-service.ts` | The views and the drafted work. Reading, quoting and drafting from documents come from `EvidencePacketService` of the SDK |
 | `configuration.ts` | What is particular to this role: its three source references, its scopes and its formats. `openLocalBinding` of the SDK reads the private file, the current rights and the enrolled people |
 | `employee-tools.ts` | 12 bounded tools. Without configuration none is offered |

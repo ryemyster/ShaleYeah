@@ -1,5 +1,7 @@
 """Native Investment Chair employee; Decision owns the comparisons and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -17,9 +19,9 @@ INSTRUCTION = (
     "first load the skill that fits and look the facts up again with the tools that it names. An "
     "earlier answer is no source. Never say that something is missing, not supplied or not known "
     "before a tool showed it for this question. Take every metric, limit, price, cost, exposure and "
-    "review from Decision's tool results. Never calculate one, not even for a question that starts "
-    "with 'what if': say that the operator has to supply it, and give no number. Always name the "
-    "currency, unit, period and valuation basis. The bid ceiling is what the declared limits leave: "
+    "review from Decision's tool results. Never calculate one. For a 'what if' with another price, say "
+    "only whether it is above the bid ceiling, and so outside the limits. Name no way around a limit. "
+    "Always name the currency, unit, period and valuation basis. The bid ceiling is what the declared limits leave: "
     "it is no value of the asset and no recommended bid. Being within the mandate is no reason to "
     "invest. A specialist's approved review counts for private use only: always give its limits and "
     "its dissent. All of it rests on metrics, amounts, limits and reviews that the operator supplied "
@@ -79,6 +81,7 @@ INVESTMENT_CHAIR = EmployeeRole(
         "Never use an attached tool's result as a metric, a limit, a price, a cost or a review, "
         "to close a gap in the diligence, or in place of Decision's packet."
     ),
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = INVESTMENT_CHAIR.configured_agent()

@@ -125,7 +125,7 @@ async def test_a_document_that_was_asked_for_as_a_source_is_not_called_missing(m
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("code", ["quote_unavailable", "ambiguous_quote", "evidence_unavailable"])
+@pytest.mark.parametrize("code", ["quote_unavailable", "ambiguous_quote", "evidence_unavailable", "missing_observation"])
 async def test_a_refused_quotation_says_that_the_words_are_wrong_and_nothing_is_missing(monkeypatch, code):
     """In a rehearsal `quote_unavailable` became "the quotes for option A are missing", as if a price were meant."""
     refusal = {"success": False, "error": f"blocked: {code} (observation 1)", "blocker": {"code": code}}

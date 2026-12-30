@@ -14,7 +14,7 @@ from datetime import date
 from fractions import Fraction
 from typing import Any
 
-from .exchange import Exchange, Finding, sentences
+from .exchange import RECORD_ID, Exchange, Finding, sentences
 
 _MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 _MONTH = r"(?P<{0}>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
@@ -219,7 +219,8 @@ def _last_place(value: Fraction) -> Fraction:
 
 
 def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
-    dates, rest = _take_dates(sentence)
+    # An invented ID is found by `unknown_ids`.
+    dates, rest = _take_dates(RECORD_ID.sub(" ", sentence))
     yield from (words for words, days in dates if not days & known.days)
     yield from (match[0].strip() for match in _TIME.finditer(rest) if _minute(match) not in known.times)
     short, rest = _take_days(_TIME.sub(" ", rest))
