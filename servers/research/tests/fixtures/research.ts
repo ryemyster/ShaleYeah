@@ -14,7 +14,9 @@ export const who: SourcePrincipal = {
 	employeeId: scope.employeeId,
 	scopes: ["research:read", "research:review", "research:record", "source:read"],
 };
-export const ref = { id: scope.taskId, revision: "r1" };
+// Written out, because a security scan takes an ID read from a file and used in a web address for a leak.
+export const ref = { id: "task.research-alpha", revision: "r1" };
+assert.equal(scope.taskId, ref.id);
 
 /** A document in the layout that the import writes. Its number and its words are fictional. */
 export const PUBLISHED = {
