@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1372: the HTTP server under `@modelcontextprotocol/node` is `@hono/node-server` 2, because version 1 has a known vulnerability (GHSA-rmxm-3fg6-px4f). We do not use the affected part, `serveStatic`. Nothing changes in how a tool server is started or used.
+
 - #1176: `unmeasuredNumbers(written, known)` names the numbers of a text that no measured value gives, also not rounded or in percent. Geowiz tells the reviewer of a finding about them.
 
 - #965: a reviewer can share saved work with one other employee (`share REVIEW_ID EMPLOYEE_ID NEW_FILE`, and `EmployeeReviewWorkflow.share`). The file holds the work, its task, the request and the decision, and says whether a person or a policy approved it. `parseSharedWork` reads it, and refuses work that was changed or that its decision does not approve.
