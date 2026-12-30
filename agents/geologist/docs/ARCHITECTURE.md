@@ -27,10 +27,10 @@ What the model is sent, in bytes. Each provider counts tokens in its own way, so
 
 | Text | Before #820 | Now |
 | --- | ---: | ---: |
-| Instruction, always sent | 556 | 632 |
-| Names and purposes of the skills, always sent | 0 | 906 |
-| One skill, sent only when loaded | 0 | 1,280–2,222 |
-| If every procedure were always sent instead | – | 5,570 |
+| Instruction, always sent | 556 | 724 |
+| Names and purposes of the skills, always sent | 0 | 883 |
+| One skill, sent only when loaded | 0 | 1,543–2,254, and its reference |
+| If every procedure were always sent instead | – | 7,461 |
 
 The Geologist now sends more than before, because it had no written procedures before. Loading a skill also takes one extra model request, so allow for it in `maxRequests`.
 

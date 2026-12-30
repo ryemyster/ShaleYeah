@@ -16,6 +16,7 @@ const MAX_FIELDS = 512;
 export const MAX_ROWS = 1_000_000;
 const MAX_TEXT = 200;
 export const SAMPLE_ROWS = 5;
+const POSITION = "(position)";
 
 /** The file does not match its declared format, or is larger than a review can hold. */
 export class DatasetError extends Error {}
@@ -72,6 +73,8 @@ export class LayerBuilder {
 	private rows = 0;
 	private readonly geometries: Record<string, number> = {};
 	private empty = 0;
+	/** Which of the first rows have no position. */
+	private readonly unplaced = new Set<number>();
 	private extent = [Infinity, Infinity, -Infinity, -Infinity];
 
 	constructor(
@@ -103,10 +106,11 @@ export class LayerBuilder {
 			row[name] = shown(rows[index][name]);
 		});
 	}
-	/** One feature's shape, by type and outer bounds. Positions stay in the file. */
+	/** The shape of the row that was added last, by type and outer bounds. Positions stay in the file. */
 	locate(type: string | null, bounds?: readonly number[]): void {
 		if (type === null || !bounds) {
 			this.empty++;
+			if (this.rows <= SAMPLE_ROWS) this.unplaced.add(this.rows - 1);
 			return;
 		}
 		if (!bounds.every(Number.isFinite) || bounds[0] > bounds[2] || bounds[1] > bounds[3])
@@ -137,7 +141,10 @@ export class LayerBuilder {
 		if (crs === undefined) return layer;
 		const [minX, minY, maxX, maxY] = this.extent;
 		const extent = Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
-		return { ...layer, positions: { crs, geometries: this.geometries, empty: this.empty, extent } };
+		// The count alone made a reader name the wrong row.
+		const place = (index: number) => (this.unplaced.has(index) ? "no position in the file" : "in the file");
+		const sample = this.sample.map((row, index) => (this.unplaced.size ? { ...row, [POSITION]: place(index) } : row));
+		return { ...layer, sample, positions: { crs, geometries: this.geometries, empty: this.empty, extent } };
 	}
 }
 

@@ -7,6 +7,7 @@ import type { AnyConnectorConfiguration } from "@shaleyeah/contracts";
 import { credentialResolverFromConfig } from "@shaleyeah/sdk";
 import { loadGeologyBinding } from "../src/configuration.js";
 import { localBindingFixture } from "./fixtures/local-binding.js";
+import { operatorFiles } from "./fixtures/operator-files.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
@@ -15,7 +16,7 @@ const operator = { subjectId: "operator", customerId: "fixture", employeeId: "ge
 
 async function fixture(t: TestContext) {
 	const connector: AnyConnectorConfiguration = await sourceConfig(sample, operator);
-	const f = localBindingFixture(connector);
+	const f = operatorFiles(connector);
 	t.after(f.close);
 	return { ...f, connector, id: connector.sources[0].evidence.id };
 }
@@ -94,7 +95,7 @@ test("a source that the task does not name is not read", async (t) => {
 	f.value.task.inputs = [];
 	f.write();
 	const { service, localPrincipal } = await open(t, f.file);
-	const refused = { code: "source_not_supplied" };
+	const refused = { code: "unknown_source" };
 	await assert.rejects(service.readById(f.id, localPrincipal), refused);
 	await assert.rejects(service.readPath(sample, localPrincipal), refused);
 	await assert.rejects(service.health(f.id, localPrincipal), refused);
@@ -109,9 +110,19 @@ test("a source answers to its ID, its address in the task and its path, and anyt
 		const { artifact } = await service.readPath(name, localPrincipal);
 		assert.equal(artifact.artifact.revision, revision, name);
 	}
-	// "Access denied" sent a model in a rehearsal looking for a permission that was not missing.
-	for (const name of [`urn:sha256:${"0".repeat(64)}`, `${sample}.other`, "../sample.las"])
-		await assert.rejects(service.readPath(name, localPrincipal), { code: "source_not_supplied" });
+	// "Access denied" sent a model in a rehearsal looking for a permission that was not missing. Later, "source not supplied"
+	// for a mistyped address made it tell the person, in every further answer, that the data is missing.
+	const there = `Geowiz knows no source of this task by that name. These are there and can be read, by their ID: ${f.id} (las).`;
+	for (const name of [`urn:sha256:${"0".repeat(64)}`, `${sample}.other`, "../sample.las", f.value.task.id]) {
+		await assert.rejects(service.readPath(name, localPrincipal), { code: "unknown_source", message: there });
+		await assert.rejects(service.readById(name, localPrincipal), { code: "unknown_source", message: there });
+	}
+	// Somebody who may read nothing learns nothing.
+	const stranger = { ...localPrincipal, subjectId: "somebody" };
+	await assert.rejects(service.readPath("another.las", stranger), (error: Error) => {
+		assert.ok(!error.message.includes(f.id));
+		return error.message.includes("no source of this task by that name");
+	});
 });
 
 test("a source credential resolves as the source's own employee and is audited without its value", async (t) => {
@@ -179,7 +190,7 @@ test("the reviewer is the enrolled user of this machine, and no secret passes th
 		policy: r.policy,
 		localReviewer: { uid: process.getuid?.() ?? 0, subjectId: r.reviewer.subjectId },
 	};
-	const f = localBindingFixture(r.config, review);
+	const f = operatorFiles(r.config, review);
 	t.after(f.close);
 	const { reviewWorkflow: workflow, reviewer } = await open(t, f.file);
 	assert.ok(workflow && reviewer);
@@ -198,4 +209,27 @@ test("the reviewer is the enrolled user of this machine, and no secret passes th
 	review.localReviewer.subjectId = r.requester.subjectId;
 	f.write();
 	await assert.rejects(reviewer());
+});
+
+test("the log and the map of a rehearsal can be read, and work for its reviewer can be written", async (t) => {
+	const f = await localBindingFixture();
+	t.after(f.close);
+	const { service, reviewWorkflow, localPrincipal } = await open(t, f.file);
+	assert.ok(reviewWorkflow);
+	const [log, map] = f.current.task.inputs;
+	assert.equal((await service.readById(log.id, localPrincipal)).artifact.format, "las");
+	const { layers } = await service.describe(await service.readById(map.id, localPrincipal), localPrincipal);
+	assert.equal(layers.length, 1);
+	const words = {
+		findingType: "quality-assessment",
+		title: "The log has gaps in one curve",
+		summary: "Four samples of NPHI are missing",
+		confidence: 0.5,
+		dataSource: log.id,
+		assumptions: [],
+		uncertainty: "Nobody measured the accuracy",
+	};
+	const { work } = await service.draft(f.current.task, words, "r1", localPrincipal);
+	assert.deepEqual([work.blockers, work.review.status], [[], "unreviewed"]);
+	assert.equal(await reviewWorkflow.findingCount(), 0);
 });

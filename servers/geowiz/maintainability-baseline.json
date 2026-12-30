@@ -1,16 +1,10 @@
 {
 	"entries": [
 		{
-			"file": "src/formation-synthesis.ts",
-			"rule": "noExcessiveCognitiveComplexity",
-			"symbol": "annotateLAS",
-			"score": 17
-		},
-		{
 			"file": "src/tools/las-review.ts",
 			"rule": "noExcessiveCognitiveComplexity",
 			"symbol": "reviewLAS",
-			"score": 62
+			"score": 58
 		}
 	]
 }

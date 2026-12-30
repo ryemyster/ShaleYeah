@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
-- #975: add `fixedWidthTable`, which reads a published table without separators by the layout that the agency gives, alone or in a zip archive. A line that is too short is refused. `publicTableRuntime` takes the formats of an import as a third argument.
+- #1176: `requestForPath` also takes the operator's own address of a source (`evidence.uri`).
+- #1176: `permitted(principal)` names the configured sources that a caller may fetch now, and fetches none of them. A server can so tell an employee which sources exist after a wrong name.
+- #1176: if a row of a map has no position, each row of the sample says whether it has one (`"(position)": "no position in the file"`). The number of such rows alone made a model name the wrong well.
 
+- #975: add `fixedWidthTable`, which reads a published table without separators by the layout that the agency gives, alone or in a zip archive. A line that is too short is refused. `publicTableRuntime` takes the formats of an import as a third argument.
 
 - #1221: `readTableRows` can read one table of an archive with several different ones. Add `readPublishedTable`, its rows together with the column names, and `publicTableRuntime`, what an import needs to fetch such files.
 
@@ -28,7 +31,6 @@
 - #815: document the SDK resolver for `resolveCredential`. No runtime behavior changes.
 
 - #542: keep the implemented LAS/CSV producer explicitly bound to source profile 0.1.0 when shared validation also recognizes JSON-source 0.2.0. Existing parsing and source authority are preserved.
-
 
 - #671: classify verified bytes with invalid declared format as permanent conflicting evidence rather than a retryable source outage. Provenance, current-grant rechecks, private snapshots, source rights and audit behavior are unchanged.
 

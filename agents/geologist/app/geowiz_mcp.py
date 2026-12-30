@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from shaleyeah_employee.role_tools import RoleTools
-from shaleyeah_employee.tool_arguments import read_argument
+from shaleyeah_employee.tool_arguments import read_argument, refuse_arguments
 from shaleyeah_mcp import MCPClientError, load_mcp_config
 
 EVALUATION = "eval.geologist"
@@ -52,8 +52,15 @@ def _given(**options: Any) -> dict[str, Any]:
     return {name: value for name, value in options.items() if value is not None}
 
 
+_DENSITIES = (
+    "density_assumptions_json: a JSON object with matrixDensity, fluidDensity, unit (g/cm3 or kg/m3) and basis, as the person "
+    "gave them. Leave it out to use the densities in the log's header."
+)
+_CONFIDENCE = "review_confidence_json: a JSON object with value (0 to 1) and basis, from a person. Leave it out if nobody gave one."
+
+
 def _review_input(text: str, *, density: bool) -> dict[str, Any]:
-    """Validate explicit scenario fields before any credential resolution."""
+    """Validate explicit scenario fields before any credential resolution. The model can correct what does not fit."""
     try:
         if len(text) > 2048:
             raise ValueError
@@ -81,7 +88,7 @@ def _review_input(text: str, *, density: bool) -> dict[str, Any]:
             raise ValueError
         return value
     except (ValueError, TypeError, OverflowError, RecursionError):
-        raise MCPClientError("invalid_assumptions", "user_action") from None
+        raise ValueError(_DENSITIES if density else _CONFIDENCE) from None
 
 
 class GeologistTools(RoleTools):
@@ -108,7 +115,7 @@ class GeologistTools(RoleTools):
         density_assumptions_json: str | None = None,
         review_confidence_json: str | None = None,
     ) -> dict[str, Any]:
-        """Review approved LAS observations; geology and model notes remain unreviewed.
+        """Measure an approved LAS log, and name what it does not establish, such as pay, porosity or fluids.
 
         file_path: The `id` of a source of the task, or the file name or path that the user gave.
         formations: Names from the request. They label the answer; the log is not searched for them.
@@ -118,12 +125,15 @@ class GeologistTools(RoleTools):
             model confidence. Never substitute a default for missing calibration.
         """
         density, confidence = density_assumptions_json, review_confidence_json
-        arguments = _given(
-            filePath=file_path,
-            formations=formations,
-            densityAssumptions=density and _review_input(density, density=True),
-            reviewConfidence=confidence and _review_input(confidence, density=False),
-        )
+        try:
+            arguments = _given(
+                filePath=file_path,
+                formations=formations,
+                densityAssumptions=density and _review_input(density, density=True),
+                reviewConfidence=confidence and _review_input(confidence, density=False),
+            )
+        except ValueError as error:
+            return refuse_arguments(str(error))
         await self._require_expected_model()
         return await self._call("analyze_formation", arguments)
 

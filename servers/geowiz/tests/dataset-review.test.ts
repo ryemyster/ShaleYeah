@@ -17,7 +17,6 @@ interface Answer {
 	sourceError?: { code: string };
 	inputError?: { code: string };
 	analysis: {
-		status: string;
 		interpretation: null;
 		dataset: Record<string, unknown>;
 		layers: { data: DatasetLayer[]; hasMore: boolean; totalCount: number; cursor?: string };
@@ -47,7 +46,7 @@ test("a GeoPackage is described with its layers, units, coverage and source", as
 	const { content } = await call("review_dataset");
 	const { analysis } = content;
 	assert.equal(content.success, true);
-	assert.deepEqual([analysis.status, analysis.interpretation], ["needs_review", null]);
+	assert.deepEqual(["status" in analysis, analysis.interpretation], [false, null]);
 	assert.deepEqual(analysis.dataset, { format: "geopackage", kind: "map", title: null, layerCount: 3, notRead: [] });
 	const wells = analysis.layers.data.find((layer) => layer.name === "wells");
 	assert.equal(wells?.positions?.crs, "EPSG:32613");
@@ -70,6 +69,8 @@ test("one layer or one page can be read, and an unknown layer is an input error"
 	const missing = await call("review_dataset", { layer: "pay zones" });
 	assert.equal(missing.isError, true);
 	assert.deepEqual(missing.content.inputError, { code: "unknown_layer" });
+	// A model took the title of a map for its layer, was refused without a name, and gave up.
+	assert.match(String(missing.content.error), /no layer with that name\. It has: remarks, units, wells/);
 });
 
 test("a log is not a dataset, a dataset is not a log, and an uninstalled format is refused at start", async (t) => {
@@ -120,4 +121,26 @@ test("a finding can rest on a map database, and a changed map blocks the save", 
 	await assert.rejects(f.workflow.execute(save, f.requester), /verification_unavailable/);
 	writeFileSync(file, bytes);
 	assert.equal((await f.workflow.execute(save, f.requester)).stored, true);
+});
+
+test("a map says which wells have no position, what has no unit, and how old it is", async (t) => {
+	// In a rehearsal `unit: null` became feet and metres, and `empty: 1` was told of the wrong well.
+	const { content } = await (await review(t, "wells.geojson", "geojson")).call("review_dataset");
+	const { analysis } = content as unknown as {
+		analysis: { layers: { data: DatasetLayer[] }; sourceDate: { asOf: string; ageInDays: number } };
+	};
+	const [layer] = analysis.layers.data;
+	assert.deepEqual(new Set(layer.fields.map(({ unit }) => unit)), new Set(["not-stated"]));
+	const place = "in the file";
+	assert.deepEqual(
+		layer.sample.map((row) => [row.well_id, row["(position)"]]),
+		[
+			["00101", place],
+			["00102", place],
+			["00103", place],
+			["00104", "no position in the file"],
+		],
+	);
+	assert.match(analysis.sourceDate.asOf, /^\d{4}-\d{2}-\d{2}$/);
+	assert.equal(analysis.sourceDate.ageInDays, 0);
 });

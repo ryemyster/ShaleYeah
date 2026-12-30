@@ -189,10 +189,15 @@ async def test_declared_assumptions_are_forwarded_and_wrong_ones_stop_before_geo
     assert calls[-1][1]["densityAssumptions"] == density
     assert calls[-1][1]["reviewConfidence"] == confidence
     calls.clear()
-    for text in ('{"matrixDensity":2.65}', "not-json", "[]", '{"matrixDensity":NaN}'):
-        with pytest.raises(MCPClientError) as error:
-            await tools.analyze_geowiz_formation("approved.las", density_assumptions_json=text)
-        assert error.value.code == "invalid_assumptions"
+    # Before #1176 this ended the turn, and the person got no answer.
+    for text in ('{"matrixDensity":2.65}', "not-json", "[]", '{"matrixDensity":NaN}', "x" * 3000):
+        refusal = await tools.analyze_geowiz_formation("approved.las", density_assumptions_json=text)
+        answer = refusal["structuredContent"]
+        assert refusal["isError"] and answer["blocker"] == {"code": "invalid_arguments"}, text
+        assert "matrixDensity, fluidDensity, unit" in answer["error"] and "Leave it out" in answer["error"]
+        assert text not in answer["error"]
+    refusal = await tools.analyze_geowiz_formation("approved.las", review_confidence_json='{"value": 7, "basis": "x"}')
+    assert "review_confidence_json" in refusal["structuredContent"]["error"]
     assert calls == []
 
 

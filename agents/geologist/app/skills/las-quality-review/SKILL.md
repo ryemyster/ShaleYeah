@@ -2,7 +2,7 @@
 name: las-quality-review
 description: Check whether a LAS well log is complete and consistent enough for first-pass geology. Use for questions about data quality, coverage, missing samples, curves, units or depth range.
 metadata:
-  version: "1.2.0"
+  version: "1.2.2"
 ---
 
 # Review the quality of a LAS well log
@@ -20,15 +20,15 @@ metadata:
 
 - The well name, depth range, depth unit and number of rows, exactly as returned. Measured depth
   is not true vertical depth.
-- The date of the log (`asOf` in its source). If it is more than a year old, say how old, and that
-  tools and standards have changed since. Age alone does not make a measurement wrong.
+- The date and the age of the log (`sourceDate`). If it is more than a year old, say that tools and
+  standards have changed since. Age alone does not make a measurement wrong.
 - `completeness`, as the share of samples that are present. It says nothing about accuracy.
 - Every curve that is empty, has missing samples, or declares no unit.
 - Each warning code, in plain words.
 
-`passesThresholds` says only whether the log is complete enough for the threshold that was asked
-for. Without one it is empty. A log alone cannot measure accuracy: say that accuracy is unmeasured,
-also when the log passes. Do not say that the data is accurate or inaccurate.
+`threshold` says only whether the log is complete enough for the share that the user asked for. A log
+alone cannot measure accuracy: say that accuracy is unmeasured, also when the threshold is reached.
+That is true of every log, so it is no reason against a first look. Do not say that the data is accurate or inaccurate.
 
 ## Finish
 

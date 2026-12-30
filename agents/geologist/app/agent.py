@@ -1,5 +1,7 @@
 """Native Geologist employee; Geowiz owns the measurements and exact human review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -65,6 +67,7 @@ GEOLOGIST = EmployeeRole(
     backend=configured_backend,
     supervisor=ReviewSupervisor,
     attached_rules="Never use an attached tool's result to fill a missing LAS value, unit or depth.",
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = GEOLOGIST.configured_agent()

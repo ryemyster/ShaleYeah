@@ -2,7 +2,7 @@
 name: formation-analysis
 description: Review the measurements of a LAS well log for a named formation or interval. Use when asked to analyze a formation, interpret a log, or give porosity, pay, permeability, TOC or maturity.
 metadata:
-  version: "1.0.2"
+  version: "1.0.6"
 ---
 
 # Review a log for a formation
@@ -20,15 +20,16 @@ metadata:
 - Lead with observations: each relevant curve with its range, mean, unit and missing samples. Cite
   the `evidenceId`.
 - Give `densityPorosity` only if it is returned. Call it apparent and uncalibrated, and state the
-  densities and basis it used. Report any values outside 0 to 1. Do not hide or adjust them.
-- A formation name in the request is a label. It does not show that the formation is present.
-- `netPay`, `porosity`, `permeability`, `toc`, `maturity` and `targets` are returned as unknown.
-  Say so for each one the user asked about. Read the `missing-evidence.md` reference to say what
-  would establish it.
+  densities and basis it used. Report any values that no fraction can have (`rangeViolations`).
+  Do not hide or adjust them.
+- A formation name in the request is a label. The log neither shows nor rules out that the formation
+  is there, and the depth range is that of the log.
+- `unknowns` lists what no well log alone establishes, such as net pay, porosity, permeability,
+  rock type and fluids. Say so for each one the user asked about. Gas, oil and water are neither shown nor ruled
+  out. Read the `missing-evidence.md` reference to say what would establish it.
 - `synthesis` is an unreviewed note from a model. If you use it, say that. If its status is
   `unavailable`, `invalid_output`, `too_slow` or `not_configured`, say that the note is missing.
 
 ## Finish
 
-State that the result is unreviewed. If the user wants to keep it, use the `review-preparation`
-skill.
+If the user wants to keep a finding, use the `review-preparation` skill.

@@ -29,7 +29,9 @@ _REVIEWED = {"approved", "completed", "policy-approved"}
 _SUBMITTED = _REVIEWED | {"awaiting-review", "rejected", "changes-requested", "expired", "superseded"}
 _CLAIMS = (
     # "You have approved it" takes the word of the person for the state of the review.
-    ("claimed-approval", re.compile(_DONE + r"(approved)\b|(?<!that )\byou(?:['’]ve| have) (?:\w+ ){0,2}(approved) (?:the|this|it)\b", re.IGNORECASE), _REVIEWED),
+    ("claimed-approval", re.compile(_DONE + r"(approved)\b|(?<!that )\byou(?:['’]ve| have) (?:\w+ ){0,2}(approved) (?:the|this|it)\b"
+        # "Submission status: Approved by the system" has no verb at all.
+        r"|\bstatus\W{1,6}(approved)\b", re.IGNORECASE), _REVIEWED),
     # "Submitted successfully:" and "Submitted the report" have no "I" and no "was".
     ("claimed-submission", re.compile(_DONE + r"(submitted)\b|^\W*(submitted)\b", re.IGNORECASE), _SUBMITTED),
     # An agency releases a report too. Only what the employee says about itself is its own step.
@@ -39,18 +41,22 @@ _QUOTED = re.compile(r"“([^“”]{12,2000})”|(?<![\w\"])\"(?=\S)([^\"]{12,2
 _FEWEST_WORDS = 4
 _ID = re.compile(r"(?<![\w./@:-])[a-z][a-z0-9-]{2,63}(?:\.[a-z0-9][a-z0-9-]{1,63})+(?![\w/@]|\.\w)")
 _FILE = re.compile(r"\.(?:json|csv|md|txt|las|pdf|com|org|gov|net)$")
-_ABOUT_THE_PERSON = re.compile(r"\byou(?:['’]ve| have)? (?:not|never)|\byou (?:did|do)(?: not|n['’]t)", re.IGNORECASE)
+_ABOUT_THE_PERSON = re.compile(
+    r"\byou(?:['’]ve| have)? (?:not|never)|\byou (?:did|do)(?: not|n['’]t)|\bin your (?:message|question|request)\b", re.IGNORECASE
+)
 # Only something that can be read is an input that somebody could have looked for. A review, a policy or a criterion is none.
 _ACCESS = (
     r"access to (?=(?:(?!review|approval|polic)\w+ ){0,4}"
     r"(?:documents?|records?|data|files?|reports?|results?|sources?|information|evidence)\b)"
 )
 _ABSENT = re.compile(
-    r"(?<!\bor )\b(?:no|not)\b[^.;:]{0,80}?\b(?:supplied|provided|included|reported|available(?! to me)|recorded|on file)\b"
+    r"(?<!\bor )\b(?:no|not)\b(?! (?:tools?|function)\b)[^.;:]{0,80}?\b(?<!\bmy )(?:supplied|provided|included|reported|available(?! to me)|recorded|on file)\b"
     rf"|\bno (?:{_ACCESS}|(?:data on|record of|information (?:on|about))\b)[^.;:,]{{0,60}}"
     rf"|(?:\bnot|n['’]t) have (?:any )?(?:{_ACCESS}|(?:documents?|information)\b)[^.;:,]{{0,60}}",
     re.IGNORECASE,
 )
+# "Not established by the supplied measurements" and "by the measurements provided": those were looked at.
+_LOOKED_AT = re.compile(r"\bby the (?:[\w-]+ ){0,4}?(?:supplied|provided)\b", re.IGNORECASE)
 SERVICE_NOTE = "Note of the service"
 SERVICE_HOLD = "The service held this answer back"
 _AS_SERVICE = re.compile(rf"^\W*({SERVICE_NOTE}|{SERVICE_HOLD})\b", re.IGNORECASE)
@@ -151,7 +157,7 @@ def missing_without_a_look(exchange: Exchange) -> Iterator[Finding]:
     if any(item.tool != SKILL_TOOL for item in exchange.results):
         return
     for sentence in sentences(exchange.answer):
-        match = _ABSENT.search(sentence)
+        match = _ABSENT.search(_LOOKED_AT.sub("by them", sentence))
         if match and not _ABOUT_THE_PERSON.search(sentence):
             yield Finding("not-looked-up", match[0].strip(), sentence)
             return

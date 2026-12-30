@@ -428,14 +428,34 @@ export function createConnectorRuntime(value: unknown, options: ConnectorOptions
 		});
 	}
 
+	/** The configured sources that this principal may fetch now. None of them is fetched. An employee that names a source
+	 * wrongly gets these names, and learns nothing about any other. */
+	async function permitted(
+		principal: SourcePrincipal,
+		signal?: AbortSignal,
+	): Promise<{ id: string; format: SourceDescriptor["format"] }[]> {
+		const execution = within(signal);
+		const found = [];
+		for (const { evidence, format } of config.sources) {
+			try {
+				await authorize(accessFor(request(evidence.id), principal), execution);
+				found.push({ id: evidence.id, format });
+			} catch {
+				cancelled(execution);
+			}
+		}
+		return found;
+	}
+
 	/** Match a tool's path argument to a configured source; it can never name anything else. */
 	function requestForPath(locator: string): SourceFetchRequest {
 		const source = config.sources.find(
-			(item) => item.evidence.id === locator || item.locator === locator || transport.names?.(item, locator),
+			(item) =>
+				[item.evidence.id, item.evidence.uri, item.locator].includes(locator) || transport.names?.(item, locator),
 		);
 		return request((source ?? reject("access_denied")).evidence.id);
 	}
 
-	return { request, requestForPath, fetch: fetchSource, list, health, withSnapshot, describe };
+	return { request, requestForPath, permitted, fetch: fetchSource, list, health, withSnapshot, describe };
 }
 export type ConnectorRuntime = ReturnType<typeof createConnectorRuntime>;

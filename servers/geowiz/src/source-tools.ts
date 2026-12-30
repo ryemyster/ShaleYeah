@@ -24,6 +24,15 @@ export class OtherToolError extends SourceAccessError {
 	}
 }
 
+/** What the caller can do about a refusal. Everything else is permanent. */
+const ERROR_TYPES: Record<string, string> = {
+	access_denied: "auth_required",
+	authority_denied: "auth_required",
+	scope_mismatch: "auth_required",
+	source_unavailable: "retryable",
+	unknown_source: "user_action",
+};
+
 export async function withSourceErrors<T>(run: () => Promise<T>) {
 	try {
 		return await run();
@@ -34,20 +43,22 @@ export async function withSourceErrors<T>(run: () => Promise<T>) {
 			success: false,
 			error: error.message,
 			sourceError: { code: error.code },
-			error_type:
-				error.code === "access_denied" || error.code === "authority_denied" || error.code === "scope_mismatch"
-					? "auth_required"
-					: error.code === "source_unavailable"
-						? "retryable"
-						: "permanent",
+			error_type: ERROR_TYPES[error.code] ?? "permanent",
 		};
 	}
+}
+
+const DAY_MS = 86_400_000;
+/** How old the source was when it was read. Models that had only the date worked it out wrong. */
+export function sourceDate({ evidence: { asOf }, retrievedAt }: FetchedSource["artifact"]) {
+	const ageInDays = Math.floor((Date.parse(retrievedAt) - Date.parse(asOf)) / DAY_MS);
+	return { asOf: asOf.slice(0, 10), ageInDays };
 }
 
 /** An analysis names the source that it rests on, also when the source turns out to be unusable. */
 async function withSource<T extends object>(sourceArtifact: FetchedSource["artifact"], analyze: () => Promise<T>) {
 	try {
-		return { ...(await analyze()), sourceArtifact };
+		return { ...(await analyze()), sourceDate: sourceDate(sourceArtifact), sourceArtifact };
 	} catch (error) {
 		if (error instanceof LASInputError) return { ...inputFailure(error), sourceArtifact };
 		if (error instanceof ModelProviderError) throw error;

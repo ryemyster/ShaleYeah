@@ -10,6 +10,21 @@ const numbersIn = (words: string) =>
 			.match(/(?:(?<![\p{L}\p{N}])-)?\d+(?:[-.,:/]\d+)*/gu) ?? [],
 	);
 
+/** The numbers of `written` that no measured value in `known` gives, also not rounded or in percent. A date or a name with digits has to
+ * stand there as it is. */
+export function unmeasuredNumbers(written: string, known: string): string[] {
+	const measured = [...numbersIn(known)].map(Number).filter(Number.isFinite);
+	return unsupportedNumbers(written, known).filter((number) => {
+		if (!/^-?\d+(?:\.\d+)?$/.test(number)) return true;
+		const half = 0.5 / 10 ** (number.split(".")[1]?.length ?? 0) + Number.EPSILON;
+		// 0.12 is a rounded 0.117, and 3 is no rounded 3.4: one digit alone may lie far from the value.
+		const rounded = /\.\d/.test(number) && number.replace(/^[-0.]+|\./g, "").length > 1;
+		const gives = (value: number) =>
+			Math.abs(Number(number) - value) <= (rounded ? half : Math.min(half, Math.abs(value) * 0.02));
+		return !measured.some((value) => gives(value) || gives(value * 100));
+	});
+}
+
 /** The numbers of `written` that stand nowhere in `known`, each once. */
 export function unsupportedNumbers(written: string, known: string): string[] {
 	const supported = numbersIn(known);

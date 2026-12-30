@@ -221,3 +221,43 @@ def test_a_number_that_the_person_wrote_as_a_word_may_be_repeated_in_digits():
     assert found("No document has a figure between 10 and 11.", asked) == []
     assert found("The average is 10.5.", asked) == ["10.5"]
     assert found("No document has 12.", asked) == ["12"]
+
+
+LOG = {"min": 0.07017543859649118, "max": 0.11695906432748526, "validPoints": 17, "points": 21, "coverage": 17 / 21, "step": 0.5, "minX": -104.7893, "maxY": 40.3255, "crs": "OGC:CRS84"}
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "NPHI has 17/21 valid points, a coverage of 80.95%.",
+        "The map reaches from -104.7893°/40.3255° to the south.",
+        "The positions use OGC:CRS84 (WGS 84).",
+        "The density porosity is 0.07 to 0.12.",
+        "The coverage is 0.809, and the density porosity starts at 7.01%.",
+        "I can only analyze LAS 1.2 or LAS 2.0 well logs.",
+        "The density porosity is 7.02–11.7%, or 7.0% to 11.7%, or 7.0 - 11.7 percent.",
+        "That does not follow from the LAS 1.2/2.0 standard.",
+    ],
+)
+def test_a_share_a_pair_of_coordinates_and_the_name_of_a_standard_are_no_invented_numbers(answer):
+    """False alarms in a rehearsal of the Geologist."""
+    assert found(answer, results=LOG) == []
+
+
+@pytest.mark.parametrize(
+    ("answer", "words"),
+    [
+        ("NPHI has 17/22 valid points.", ["17/22"]),
+        ("The density porosity is 8.01–11.7%.", ["8.01"]),
+        ("The values are 7.02 and 11.7%.", ["7.02"]),
+        ("The density porosity is 0.07 to 0.13.", ["0.13"]),
+        ("The coverage is 0.9 at most.", ["0.9"]),
+        ("The coverage is 0.808.", ["0.808"]),
+        ("The map reaches 104.7893°/41.3255°.", ["41.3255"]),
+        ("The positions use WGS 72.", ["72"]),
+        ("The log is LAS 3.0.", ["3.0"]),
+        ("The interval is 1.2 ft long.", ["1.2"]),
+    ],
+)
+def test_the_same_forms_with_another_number_are_still_found(answer, words):
+    assert found(answer, results=LOG) == words

@@ -165,13 +165,19 @@ async function oneRun(run: number) {
 		await load(path.join(server, "src/index.ts")),
 		/^[A-Z]\w+Server$/,
 	);
+	const folder = path.join(fixture.root, "service");
+	const files = await privateFiles(folder, fixture);
 	const token = randomBytes(32).toString("hex");
 	const source = await fs.readFile(path.join(server, "examples/local-http.mjs"), "utf8");
 	const tools = [...source.matchAll(/"([a-z]+(?:_[a-z]+)+)"/g)].map((match) => match[1]);
 	const scope = [`${binding.localPrincipal.scopes.find((name) => name.endsWith(":read"))}`];
 	const toolScopes = Object.fromEntries([...tools, "prepare_review", "get_review_status"].map((name) => [name, scope]));
+	// Some servers write a note with the operator's model. The Geologist refuses a server that has another one than itself.
+	const { loadHostModels } = await load(path.join(root, "sdk/dist/index.js"));
+	const { modelRuntime } = await loadHostModels("REHEARSAL", { REHEARSAL_MODEL_CONFIG_FILE: files.MODEL });
 	const running = new Server({
 		...binding,
+		modelRuntime,
 		http: {
 			access: {
 				mode: "local",
@@ -187,8 +193,6 @@ async function oneRun(run: number) {
 	});
 	try {
 		await running.initialize();
-		const folder = path.join(fixture.root, "service");
-		const files = await privateFiles(folder, fixture);
 		const tokenFile = path.join(folder, "tool-token");
 		await fs.writeFile(tokenFile, token, { mode: 0o600 });
 		const backend = { URL: `http://127.0.0.1:${running.httpPort()}/mcp`, ACCESS_TOKEN_FILE: tokenFile };

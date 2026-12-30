@@ -49,6 +49,8 @@ _NOT_A_VALUE = [
         r"(?<![\w$€£])(?!(?:USD|EUR|GBP|CAD)\d)(?=[\w.-]{0,128}\d)[A-Za-z_]\w*(?:[._-]\w+)*"
     ),
     re.compile(r"\b[A-Z]{2,}:\d+\b"),
+    # Standards that carry a number in their name: the datum of most maps, and the two versions of a well log that can be read.
+    re.compile(r"\bWGS 84\b|\bLAS (?:1\.2|2\.0)(?:\s?/\s?2\.0)?(?![\d.]\d)"),
     re.compile(r"(?<![\w.,/])\d+[a-z]+\d\w*", re.IGNORECASE),
 ]
 # "14-2H" is the name of a well if a tool returned it, and "12-24h" a number of hours if none did.
@@ -61,8 +63,10 @@ _RETURNED_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})")
 # "[100,200,120,220]" holds four numbers, such as the extent of a map layer.
 _LIST = re.compile(r"\[\s*\d[\d.,\s-]*\]")
 _NUMBER = re.compile(
-    r"(?<![\d/])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
-    r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?(?P<percent>\s?(?:%|percent\b|per cent\b))?"
+    r"(?<!\d)(?<!\d[/.])(?P<whole>\d{1,3}(?:,\d{3})+|\d+)(?:\.(?P<decimals>\d+))?(?:/(?P<divisor>[1-9]\d*)(?![\d/]))?"
+    r"(?P<scale>\s?(?:thousand|million|billion|MM|k|K|M|B)\b)?"
+    # "7.0-11.7%" holds two percentages.
+    r"(?P<percent>\s?(?:%|percent\b|per cent\b)|(?=\s?(?:-|–|—|to)\s?\d+(?:\.\d+)?\s?(?:%|percent\b)))?"
 )
 _SCALES = {"thousand": 3, "k": 3, "K": 3, "million": 6, "MM": 6, "M": 6, "billion": 9, "B": 9}
 _IN_WORDS = {word: value for value, word in enumerate(
@@ -74,6 +78,8 @@ _ABOUT = re.compile(
 )
 _CLOSE = Fraction(2, 100)
 """How far a rounded value may lie from the returned one, so that 3 does not stand for 3.4."""
+_SAME = Fraction(1, 10**9)
+"""How exactly a fraction has to give a returned decimal number."""
 _MOST_COUNTED = 50
 _NUMBERED = re.compile(r"[a-zA-Z]{1,3}(\d{1,2})")
 """The name of a value that is a number itself, such as `p90`."""
@@ -145,7 +151,7 @@ def _read(text: str) -> Iterator[_Number]:
             value, step = value / int(match["divisor"]), Fraction(0)
         about = bool(_ABOUT.search(text[max(0, match.start() - _LONGEST) : match.start()]))
         yield _Number(
-            match[0].strip(), value, step, bool(match["percent"]), about, bool(match["divisor"])
+            match[0].strip(), value, step, match["percent"] is not None, about, bool(match["divisor"])
         )
 
 
@@ -188,18 +194,25 @@ class _Known:
             if number.percent:
                 self.values.add(number.value / 100)
 
-    def _near(self, value: Fraction, step: Fraction) -> bool:
+    def _near(self, value: Fraction, step: Fraction, digits: int = 0) -> bool:
+        """`digits` of a decimal number: with two of them 0.12 is a rounded 0.117, and 3 is no rounded 3.4."""
+        rounded, cut = digits > 1, digits > 2
         return any(
             value == known
-            or (abs(value - known) <= step / 2 and abs(value - known) <= _CLOSE * known)
+            # 17/21 for a returned 0.8095238095238095.
+            or (not step and abs(value - known) <= _SAME * abs(known))
+            or (abs(value - known) <= step / 2 and (rounded or abs(value - known) <= _CLOSE * known))
+            # Cut off in place of rounded: 0.809 for 0.8095238.
+            or (cut and 0 <= known - value < step)
             for known in self.values
         )
 
     def supports(self, number: _Number) -> bool:
-        if self._near(number.value, number.step):
+        digits = len(re.sub(r"^[0.]+|\D", "", number.words)) if re.search(r"\.\d", number.words) else 0
+        if self._near(number.value, number.step, digits):
             return True
         if number.percent:
-            return self._near(number.value / 100, number.step / 100)
+            return self._near(number.value / 100, number.step / 100, digits)
         if (
             number.about
             and number.value
