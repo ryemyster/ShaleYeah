@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { ProductionForecastService } from "./forecast-service.js";
 import { ProductionForecastError } from "./production-error.js";
 import { forecastCandidateSchema, type ProductionForecastWorkflow } from "./review-workflow.js";
+import { shownCalculation, shownComparison, shownInputs } from "./shown-forecasts.js";
 
 export interface ForecastEmployeeOptions {
 	service?: ProductionForecastService;
@@ -44,7 +45,7 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			"read_forecast_inputs",
 			"Read the current permitted forecast inputs and every production source identity. Use read_forecast_source for bounded evidence detail; these assumptions remain unreviewed.",
 			task,
-			({ taskRef }, who, signal) => service.inspect(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownInputs(await service.inspect(taskRef, who, signal)),
 		),
 		...employeeSourceTools({
 			answer,
@@ -61,13 +62,15 @@ export function forecastEmployeeTools(options: ForecastEmployeeOptions): ServerT
 			"calculate_forecast",
 			"Calculate an exact operator forecast from current authorized production histories and operating basis; preserve unavailable uncertainty and declared units. No reserves approval.",
 			z.object({ taskRef: exactRefSchema, forecastRef: exactRefSchema }).strict(),
-			({ taskRef, forecastRef }, who, signal) => service.calculate(taskRef, forecastRef, who, signal),
+			async ({ taskRef, forecastRef }, who, signal) =>
+				shownCalculation(await service.calculate(taskRef, forecastRef, who, signal)),
 		),
 		tool(
 			"compare_forecasts",
 			"Compare explicit authorized forecasts with declared units, operating basis and fit/held-out diagnostics. No inferred b or reserves authority.",
 			task.extend({ forecastIds: z.array(z.string().min(1).max(64)).min(1).max(100) }),
-			({ taskRef, forecastIds }, who, signal) => service.compare(taskRef, forecastIds, who, signal),
+			async ({ taskRef, forecastIds }, who, signal) =>
+				shownComparison(await service.compare(taskRef, forecastIds, who, signal)),
 		),
 		tool(
 			"draft_forecast",

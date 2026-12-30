@@ -81,6 +81,8 @@ class Exchange:
     results: tuple[ToolResult, ...]
     answer: str
     given: tuple[Any, ...] = field(default=())
+    instruction: str = ""
+    """The rules of the employee. It may quote them, and they hold no fact of the task."""
 
     @cached_property
     def facts(self) -> tuple[Any, ...]:

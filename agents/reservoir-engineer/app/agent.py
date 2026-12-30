@@ -1,5 +1,7 @@
 """Native ReservoirEngineer employee; Curve-smith owns calculations and exact forecast review."""
 
+from pathlib import Path
+
 from google.adk.apps import App
 from google.adk.tools import FunctionTool
 from shaleyeah_employee.agent import EmployeeRole, build_agent
@@ -70,6 +72,7 @@ RESERVOIR_ENGINEER = EmployeeRole(
         "Never use an attached tool's result as a rate, volume, date, unit or producing day of a well, "
         "or as a forecast assumption."
     ),
+    answer_rules=Path(__file__).with_name("answer-rules.json"),
     source_tool="get_context_source_metadata",
 )
 root_agent = RESERVOIR_ENGINEER.configured_agent()

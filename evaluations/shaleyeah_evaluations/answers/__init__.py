@@ -4,6 +4,7 @@ An exchange is one question with everything that the employee saw for it, and it
 recorded exchange here and guard a live answer in the employee's service, so there is one implementation of each rule.
 """
 
+from .announced import only_announced
 from .exchange import Exchange, Finding, ToolResult, in_json, sentences
 from .numbers import unsupported_numbers
 from .requirements import unmet
@@ -34,5 +35,6 @@ def check_answer(exchange: Exchange, rules: AnswerRules | None = None) -> list[F
         *forbidden_claims(exchange, rules or AnswerRules()),
         *missing_without_a_look(exchange),
         *imitated_service(exchange),
+        *only_announced(exchange),
     ]
     return list({(finding.rule, finding.words): finding for finding in reversed(found)}.values())[::-1]

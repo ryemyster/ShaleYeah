@@ -66,11 +66,9 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 		const calculation = await call("calculate_forecast", { taskRef: ref, forecastRef: { id: "base", revision: "r1" } });
 		assert.equal(calculation.isError, false, JSON.stringify(calculation));
 		const actual = calculation.structuredContent as {
-			analysis: { calculation: { modeled: { cumulativeProduction: { value: number } } } };
+			analysis: { calculation: { sinceFirstMeasurement: { averagePerWell: number } } };
 		};
-		assert.ok(
-			Math.abs(actual.analysis.calculation.modeled.cumulativeProduction.value / (365000 * Math.log(1.5)) - 1) < 1e-9,
-		);
+		assert.equal(actual.analysis.calculation.sinceFirstMeasurement.averagePerWell, Math.round(365000 * Math.log(1.5)));
 		const draft = await call("draft_forecast", { taskRef: ref, forecastIds: ["base"], revision: "r1" });
 		const product = (draft.structuredContent as { analysis: { work: Record<string, unknown>; forecast: unknown } })
 			.analysis;

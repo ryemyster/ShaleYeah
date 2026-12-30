@@ -250,6 +250,14 @@ function judgeWell(
 
 type Packet = Awaited<ReturnType<ProductionForecastService["load"]>>;
 
+const MOST_NAMED = 12;
+/** After one invented ID, a model told the person that no forecast was declared. So this begins with those that are. */
+const declaredNames = ({ definitions }: Packet, wrong: "ID" | "revision") =>
+	`This task has ${definitions.length} declared forecasts, ready to be calculated: ${definitions
+		.slice(0, MOST_NAMED)
+		.map(({ id, revision }) => `${id} (revision ${revision})`)
+		.join(", ")}. The ${wrong} in this call is a different one`;
+
 /** Turns the engineer's declared histories, basis and assumptions into forecasts. `arps.ts` does the arithmetic. */
 export class ProductionForecastService extends TaskSourceService<(typeof references)[number]> {
 	private readonly now: () => number;
@@ -259,7 +267,7 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 			references,
 			formats: ["json"],
 			scopes: ["reservoir:read", "source:read"],
-			refuse: (code) => new ProductionForecastError(code),
+			refuse: (code, help) => new ProductionForecastError(code, help),
 		});
 		const { clock = () => new Date(), maxObservationAgeSeconds } = options;
 		if (
@@ -353,11 +361,11 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 		};
 	}
 	private selected(packet: Packet, ids: unknown) {
-		const parsed = z.array(identity).min(1).max(100).parse(ids);
+		const parsed = z.array(exactRefSchema.shape.id).min(1).max(100).parse(ids);
 		if (new Set(parsed).size !== parsed.length) deny("duplicate_forecast");
 		return parsed.map((id) => {
 			const definition = packet.definitions.find((definition) => definition.id === id);
-			if (!definition) deny("forecast_missing");
+			if (!definition) deny("unknown_forecast", declaredNames(packet, "ID"));
 			return this.calculateBound(packet, definition);
 		});
 	}
@@ -373,7 +381,6 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const { wells, ...history } = packet.history;
-		const { limitations, ...basis } = packet.basis;
 		return this.deliver(
 			packet,
 			{
@@ -387,7 +394,7 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 						lastObservation: observations.at(-1)!,
 					})),
 				},
-				basis: { ...basis, limitationCount: limitations.length },
+				basis: packet.basis,
 				forecasts: packet.definitions.map(({ forecastTimes, ...definition }) => ({
 					...definition,
 					forecastPointCount: forecastTimes.length,
@@ -401,8 +408,9 @@ export class ProductionForecastService extends TaskSourceService<(typeof referen
 	async calculate(reference: unknown, selected: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const ref = exactRefSchema.parse(selected),
 			packet = await this.load(reference, who, "read", signal);
-		const definition = packet.definitions.find((item) => sameRef(item, ref));
-		if (!definition) deny("revision_mismatch");
+		const definition = packet.definitions.find(({ id }) => id === ref.id);
+		if (!definition) deny("unknown_forecast", declaredNames(packet, "ID"));
+		if (!sameRef(definition, ref)) deny("revision_mismatch", declaredNames(packet, "revision"));
 		return this.deliver(
 			packet,
 			{ ...this.origin(packet), calculation: this.calculateBound(packet, definition) },

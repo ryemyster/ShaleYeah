@@ -185,6 +185,9 @@ turn, before a person reads it. No model takes part, and it takes a few millisec
 - With the check on, the live steps hold back the model's words until the answer is checked.
 - The audit file says that the check found something, and by which rule. It holds none of the words.
 
+**An answer that only announces a step.** A small model sometimes writes "I'll now submit both", and stops. Nothing runs after an answer.
+The note below it says that the step was not taken, so that the person can ask again.
+
 `supported` means that the check found nothing. It does not mean that the answer is right: a right number can stand in the wrong place. The
 check approves nothing and replaces no review.
 

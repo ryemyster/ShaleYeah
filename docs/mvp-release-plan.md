@@ -308,6 +308,7 @@ The first employee built from the Geologist's pattern.
 | [#859](https://github.com/ryemyster/ShaleYeah/issues/859) | Memory of approved forecasts, with [#860](https://github.com/ryemyster/ShaleYeah/issues/860) scorecards and [#861](https://github.com/ryemyster/ShaleYeah/issues/861) lessons | [Remember, learn and be measured](../agents/reservoir-engineer/README.md#let-it-remember-learn-and-be-measured) |
 | [#862](https://github.com/ryemyster/ShaleYeah/issues/862) | Owner's policies for private forecasts | [Autonomy](../servers/curve-smith/docs/AUTONOMY.md) |
 | [#1068](https://github.com/ryemyster/ShaleYeah/issues/1068) | Decline fits that work on real shale wells | [Calculation](../servers/curve-smith/docs/HOW_IT_WORKS.md) |
+| [#1177](https://github.com/ryemyster/ShaleYeah/issues/1177) | Checks of what the employee says, measured with a small model | [Results](../agents/reservoir-engineer/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named reservoir engineer's judgment
 ([#863](https://github.com/ryemyster/ShaleYeah/issues/863), with this [checklist](../agents/reservoir-engineer/docs/TRIAL.md)), and

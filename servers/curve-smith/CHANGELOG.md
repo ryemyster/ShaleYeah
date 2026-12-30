@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- #1177, breaking: `read_forecast_inputs`, `calculate_forecast` and `compare_forecasts` return a view for reading (`src/shown-forecasts.ts`). In rehearsals a model gave the average of one well as the total of three, called b = 0 a constant rate, and read an error of 0.027 as 27%. The draft, and so the packet for the review, still holds every value as it was calculated.
+  - `stillToCome` holds what each well still produces, and `allWellsTogether` their sum. Nothing had that sum before. It also says when a curve ends before the last measured rate.
+  - `sinceFirstMeasurement` holds the average of one well, and says that it is no total and not what is left. Both take the place of `modeled` and `remaining`.
+  - `decline` names the decline: exponential, harmonic or hyperbolic.
+  - `errors` holds both errors in percent beside their limits, in place of `validation` and `quality`.
+  - A comparison adds `differences` (`otherMinusFirst`), and `closestToTheHeldOutRates` in words. Volumes are rounded to whole units, and rates to four digits.
+  - The inputs hold the limitations of the operating basis, and no longer only their number. They say that the rates come from monthly volumes, and how to get the results (`howToGetTheirResults`). `reviewStatus` is gone: it was read as "not calculated yet".
+  - An ID that nobody declared is refused with `unknown_forecast` and the declared ones, also in `calculate_forecast`. The code `forecast_missing` is gone: after one invented ID, a model told the person that no forecast had been declared. `revision_mismatch` names the declared ones too. A wrong revision of the task is answered with the right one.
+
 - #1197: use the shared parts of the later servers.
   - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A caller needs the scopes `reservoir:read` and `source:read` for every use. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
   - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. Breaking: a review policy has to name all three `requiredGates`.

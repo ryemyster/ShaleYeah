@@ -33,7 +33,10 @@ class ReservoirEngineerTools(RoleTools):
     async def calculate_forecast(
         self, task_id: str, task_revision: str, forecast_id: str, forecast_revision: str
     ) -> dict[str, Any]:
-        """Calculate current source-linked production histories; unavailable uncertainty stays unavailable."""
+        """Calculate one declared forecast: what the wells still produce, the average per well, and the errors.
+
+        forecast_id, forecast_revision: from read_forecast_inputs. Look them up instead of asking the user.
+        """
         return await self._call(
             "calculate_forecast",
             {
@@ -58,7 +61,7 @@ class ReservoirEngineerTools(RoleTools):
     async def compare_forecasts(
         self, task_id: str, task_revision: str, forecast_ids: list[str]
     ) -> dict[str, Any]:
-        """Compare explicit operator forecasts; preserve declared units, time basis, grain and configured diagnostics.
+        """Compare declared forecasts: what the wells still produce, the errors, and the differences between them.
 
         forecast_ids: from read_forecast_inputs. Look them up instead of asking the user.
         """
@@ -93,6 +96,7 @@ class ReservoirEngineerTools(RoleTools):
         """Submit these forecasts to the enrolled reviewer, as Curve-smith drafts them now. Approves nothing.
 
         forecast_ids: from read_forecast_inputs. Look them up instead of asking the user.
+        task_revision: that of the task. It stays the same for every submission.
         work_revision: new for every submission, for example r2 after r1.
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """

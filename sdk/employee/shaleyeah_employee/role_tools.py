@@ -72,6 +72,11 @@ def _explain_draft(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "structuredContent": {"success": True, "submitted": False, "whatNow": DRAFTED, **payload}}
 
 
+def _named(value: str | None) -> str | None:
+    """An ID, or nothing. A small model writes "None" as a word where it means that there is none."""
+    return None if value is None or value.strip().lower() in ("", "none", "null") else value
+
+
 class RoleTools:
     """The connection of a role's tools to its server. ADK reads the public methods of a subclass as tools."""
 
@@ -91,6 +96,8 @@ class RoleTools:
         try:
             result = without_text_copy(await call_tool(self.backend, name, arguments, **options))
             result = explain_refusal(result, "quote_unavailable", NOT_THERE)
+            if name == "prepare_review":
+                result = explain_refusal(result, "revision_mismatch", NOT_CURRENT)
             return _explain_draft(result) if name == self.draft_tool[0] else result
         except MCPClientError as error:
             # Nothing was sent, and the model can correct it. Any other failure is no matter of the arguments.
@@ -99,12 +106,11 @@ class RoleTools:
             return refuse_arguments(error.detail)
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
-        """Submit what the server drafts now from `arguments`. The model never copies a draft. An empty head is none."""
-        submitted = _explain_waiting(await self._draft_and_submit(arguments, expected_head or None))
-        return explain_refusal(submitted, "revision_mismatch", NOT_CURRENT)
+        """Submit what the server drafts now from `arguments`. The model never copies a draft."""
+        return _explain_waiting(await self._draft_and_submit(arguments, _named(expected_head)))
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:
-        arguments = {"reviewId": review_id} if review_id else {}
+        arguments = {"reviewId": name} if (name := _named(review_id)) else {}
         status = _explain_waiting(await self._call("get_review_status", arguments))
         return explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
 

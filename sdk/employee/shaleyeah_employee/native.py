@@ -470,7 +470,7 @@ class EmployeeRuntime:
             answer = last_answer(result["events"])
             if answer is None:
                 return {**reply, "code": "empty_answer"}
-            check = check_turn(text, result, answer, self.answer_rules) if checks else None
+            check = check_turn(text, result, answer, self.answer_rules, self.agent.instruction) if checks else None
             if checks and on_progress:
                 await on_progress({"type": "message", "text": shown(answer, check, self.answer_check)})
             kept = await self.catalog.put_turn(

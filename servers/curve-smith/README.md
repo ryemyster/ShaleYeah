@@ -12,7 +12,8 @@ is one client; compatible external clients can use the same tools.
 | `generate_type_curve` | Fit caller-supplied daily-rate histories with a declared fixed b, or calculate an explicit parameter scenario; retain source/synthetic labels and unavailable uncertainty |
 | `calculate_eur` | Calculate finite modeled volume over a declared interval/cutoff; the historical tool name does not certify ultimate recovery or reserves |
 | `read_forecast_inputs`, `read_forecast_source` | Discover current source identities and coverage, then retrieve bounded exact evidence pages |
-| `calculate_forecast`, `compare_forecasts`, `draft_forecast` | Use the authorized task's history, operating basis and assumptions; preserve real diagnostics and blocked work |
+| `calculate_forecast`, `compare_forecasts` | Calculate declared forecasts from the authorized task's history: what the wells still produce, the average per well, the errors beside their limits, and the differences. Rounded for reading |
+| `draft_forecast` | Write the work for the review from the same sources, with every value as calculated, real diagnostics and blockers |
 | `get_context_source_metadata` | Recheck exact source access for retained employee context |
 | `prepare_review`, `get_review_status`, `record_forecast` | Persist an exact unreviewed checkpoint, read current review state, and save only its qualified human-approved private forecast |
 
