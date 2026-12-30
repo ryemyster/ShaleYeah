@@ -30,4 +30,4 @@ SDLC-Base: (the issue's baseSha from `pnpm sdlc status`)
 - [ ] Root/workspace checks were run only if shared workspace files or cross-package contracts changed
 - [ ] Required package-local checks are listed in the PR body
 - [ ] Documentation updated (if applicable)
-- [ ] CHANGELOG.md updated
+- [ ] `CHANGELOG.md` of the package updated, and the one in the root if a user notices the change

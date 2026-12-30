@@ -34,6 +34,14 @@ for (const [rule, find, wrong, right] of [
   });
 }
 
+test('the changelog says in one short sentence each what a user notices, and links the rest', () => {
+  const text = readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.ok(text.length <= 8000, `${text.length} characters. Details belong in the changelog of the package`);
+  const entries = text.split('\n').filter((line) => line.startsWith('- '));
+  assert.deepEqual(entries.filter((entry) => entry.length > 240).map((entry) => `${entry.length}: ${entry.slice(0, 60)}`), []);
+  assert.match(text, /blob\/[0-9a-f]{40}\/CHANGELOG\.md/);
+});
+
 test('the page about accessibility is where GitHub and a reader look for it', () => {
   const page = readFileSync(path.join(root, 'ACCESSIBILITY.md'), 'utf8');
   for (const heading of ['What we aim for', 'Where it works', 'Known barriers', 'Report a barrier', 'For contributors', 'Who looks after this page'])
