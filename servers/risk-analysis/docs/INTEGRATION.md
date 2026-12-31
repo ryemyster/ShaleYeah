@@ -13,7 +13,7 @@ A trusted host may construct `RiskAssessmentService`, `RiskReviewWorkflow` and `
 The task's inputs must match all three exact source references. The grant, the three source references and the review policy may change while the server runs, and count at once. Any other change stops it until it is started again. Changing byte identity or required authority invalidates earlier results. Start a new bound revision for changed sources. See [schemas and limits](INPUTS.md).
 
 ## MCP calls
-A calculation takes `{taskRef: {id, revision}, modelId}`. A comparison takes `modelIds`. `read_risk_inputs` lists them, and the task binds the exact file that defines them; a draft adds its work `revision`. Discovery returns model summaries; source text is paged separately. The selected MCP profile is 2026-07-28.
+`compare_risk_scenarios` takes `{taskRef: {id, revision}, modelIds}`. One name calculates one model, and none every declared one. `read_risk_inputs` lists them, and the task binds the exact file that defines them; a draft adds its work `revision`. The tools for reading return [rounded values in words](INPUTS.md#what-the-tools-show); source text is paged separately. The selected MCP profile is 2026-07-28.
 
 ## Enrolled human review
 The host calls `prepare_review` with exact work, risk, context, evaluation references and expected current head. The backend rederives work and sources; claimed eval labels cannot replace installed qualification.

@@ -15,7 +15,6 @@ def test_native_risk_analyst_owns_its_tools_and_exact_risk_review_boundary():
     assert not agent.sub_agents
     names = {getattr(tool, "__name__", getattr(tool, "name", "")) for tool in agent.tools}
     assert names >= {
-        "calculate_risk",
         "compare_risk_scenarios",
         "draft_risk",
         "prepare_risk_review",

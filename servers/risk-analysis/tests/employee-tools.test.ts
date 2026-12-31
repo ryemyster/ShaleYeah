@@ -14,7 +14,7 @@ test("risk tools discover exact inputs, compare declared states and record only 
 			assert.ok(tool, `Missing risk tool: ${name}`);
 			return tool.handler(tool.inputSchema.parse(args));
 		};
-		assert.equal(tools.length, 9);
+		assert.equal(tools.length, 8);
 		assert.ok(!tools.some((tool) => /approve|decide|inspect/.test(tool.name)));
 		assert.equal((await run("read_risk_inputs", { taskRef: ref })).analysis.sourceArtifacts.length, 3);
 		const source = await run("read_risk_source", { sourceRef: f.current.scenariosSourceRef, maxChars: 80 });
@@ -23,14 +23,13 @@ test("risk tools discover exact inputs, compare declared states and record only 
 		assert.deepEqual(metadata.analysis.sourceArtifact, source.analysis.sourceArtifact);
 		assert.ok(!Object.hasOwn(metadata.analysis, "text"));
 		const modelId = "joint.fixture";
-		assert.equal((await run("calculate_risk", { taskRef: ref, modelId })).analysis.risk.summary.expectedLoss, 80);
 		const compared = await run("compare_risk_scenarios", {
 			taskRef: ref,
 			modelIds: ["joint.fixture", "joint.stress"],
 		});
 		assert.deepEqual(
-			compared.analysis.analyses.map((item) => item.summary.expectedLoss),
-			[80, 160],
+			compared.analysis.models.map(({ loss }: { loss: { expected: string } }) => loss.expected.split(".")[0]),
+			["80 USD", "160 USD"],
 		);
 		const drafted = await run("draft_risk", { taskRef: ref, modelId, revision: "r2" });
 		assert.equal(drafted.analysis.work.artifact.revision, "r2");
@@ -41,7 +40,7 @@ test("risk tools discover exact inputs, compare declared states and record only 
 		const forged = await run("record_risk_assessment", { reviewId, packetDigest, grantId: "forged" });
 		assert.deepEqual([forged.success, forged.blocker], [false, { code: "approval_required" }]);
 		const missing = await run("compare_risk_scenarios", { taskRef: ref, modelIds: ["joint.invented"] });
-		assert.deepEqual([missing.success, missing.blocker], [false, { code: "model_unavailable" }]);
+		assert.deepEqual([missing.success, missing.blocker], [false, { code: "wrong_model_name" }]);
 		const approved = await f.workflow.decide(
 			prepared.reviewId,
 			prepared.packetDigest,

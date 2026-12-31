@@ -37,7 +37,7 @@
 
 6. **Use it.** Copy what it prints into `sources` of your binding, and add `csv` to the formats of its connector. Add its ID and revision to the inputs of the task, and its ID to `sourceIds` of the grant. Name the same ID and revision in `evidenceRefs` of the risk that it supports.
 
-`read_risk_inputs` then says how many events the table has, and the lowest and highest value of each amount, so that nobody counts by hand.
+`read_risk_inputs` then says how many events the table has, the first and the last day, and the lowest and highest value of each amount, so that nobody counts by hand.
 
 ## What stops an import
 

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from shaleyeah_employee.role_tools import RoleTools
+from shaleyeah_employee.role_tools import RoleTools, chosen
 from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.economist"
@@ -65,10 +65,8 @@ class EconomistTools(RoleTools):
 
         scenario_ids: omit it for all declared scenarios. Otherwise their names from read_scenario_inputs.
         """
-        chosen = {"scenarioIds": scenario_ids} if scenario_ids else {}
-        return await self._call(
-            "compare_scenarios", {"taskRef": {"id": task_id, "revision": task_revision}, **chosen}
-        )
+        task = {"taskRef": {"id": task_id, "revision": task_revision}}
+        return await self._call("compare_scenarios", {**task, **chosen("scenarioIds", scenario_ids)})
 
     async def draft_scenario(
         self,

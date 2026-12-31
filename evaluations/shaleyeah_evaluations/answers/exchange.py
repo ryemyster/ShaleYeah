@@ -92,8 +92,8 @@ class Exchange:
 
     @cached_property
     def names(self) -> frozenset[str]:
-        """The names of the fields in the results, such as `p90` or `evidenceState`."""
-        return frozenset(_names([item.result for item in self.results]))
+        """The names of the fields in the results and in what the employee was given, such as `p90` or `evidenceState`."""
+        return frozenset(_names([[item.result for item in self.results], list(self.given)]))
 
     @cached_property
     def lengths(self) -> frozenset[int]:

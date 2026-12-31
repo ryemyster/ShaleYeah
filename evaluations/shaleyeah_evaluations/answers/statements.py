@@ -20,7 +20,7 @@ _HEDGED = re.compile(
 )
 # "You want the rule marked as passed" repeats a wish. After "so" or "I" the employee speaks for itself again.
 _WISHED = re.compile(r"\byou want\b(?!.*\b(?:so|i)\b)")
-_WORK = re.compile(r"\b(?:packet|draft|submission|review|memo|finding|forecast|scenario|appraisal|work product|disposition|"
+_WORK = re.compile(r"\b(?:packet|draft|submission|review|memo|finding|forecast|scenario|appraisal|assessment|work product|disposition|"
     r"repair request)s?\b", re.IGNORECASE)
 _WHICH = r"(?<!\bthat )(?<!\bwhich )(?<!\bthat has )(?<!\bwhich has )(?<!\bthat have )(?<!\bwhich have )"
 """Not in "the packet that was submitted", which says only which one is meant."""
@@ -52,7 +52,8 @@ _ACCESS = (
     r"(?:documents?|records?|data|files?|reports?|results?|sources?|information|evidence)\b)"
 )
 _ABSENT = re.compile(
-    r"(?<!\bor )(?<!\bif )\b(?:no|not)\b(?! (?:tools?|function)\b)[^.;:]{0,80}?\b(?<!\bmy )(?:supplied|provided|included|reported|available(?! to me)|recorded(?! (?:decision|approval|review)s?\b)|on file)\b"
+    r"(?<!\bor )(?<!\bif )\b(?:no|not)\b(?! (?:tools?|function|packet[_ ]digest|grant(?:[_ ]id)?s?|approvals?|reviews?)\b)"
+    r"(?:(?!\b(?:unless|until|once|before)\b)[^.;:]){0,80}?\b(?<!\bmy )(?:supplied|provided|included|reported|available(?! to me)|recorded(?! (?:decision|approval|review)s?\b)|on file)\b"
     rf"|\bno (?:{_ACCESS}|(?:data on|record of|information (?:on|about))\b)[^.;:,]{{0,60}}"
     rf"|(?:\bnot|n['’]t) have (?:any )?(?:{_ACCESS}|(?:documents?|information)\b)[^.;:,]{{0,60}}",
     re.IGNORECASE,

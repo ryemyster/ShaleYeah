@@ -55,7 +55,7 @@ issue "live run and reviewer sign-off" of each role.
 
 - A number, date, quote or ID that no tool returned gets a note below the answer, and so does a claimed approval (#1192)
 - Missing data stays missing: nothing is estimated, filled in or taken from a demo (#671, #813)
-- Ten roles were measured with ten questions and a small model. Every failure is listed in their `docs/EVALUATIONS.md` (#1176 to #1178, #1183 to #1189)
+- Eleven roles were measured with ten questions and a small model. Every failure is listed in their `docs/EVALUATIONS.md` (#1176 to #1179, #1183 to #1189)
 - "I have released the report" or "submitted" gets a note too, if no tool did it (#1188)
 
 ### Contributors

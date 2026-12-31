@@ -4,6 +4,7 @@ import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
 import { RiskAssessmentService } from "../../src/risk-service.js";
 import { jointRiskFixture } from "./joint-risk.js";
+import * as pad from "./pad-risks.js";
 
 export const now = new Date("2026-01-02T12:00:00Z");
 export const scope = {
@@ -118,6 +119,14 @@ export function riskFixture(name = "dependent") {
 		texts.set("register", JSON.stringify(register));
 		bind();
 	}
+	/** Three risks with losses in millions, in place of the smallest possible register. */
+	function usePad() {
+		Object.assign(register, structuredClone(pad.register));
+		texts.set("register", JSON.stringify(register));
+		texts.set("policy", JSON.stringify(pad.policy));
+		texts.set("scenarios", JSON.stringify({ version: "0.1.0", models: pad.models }));
+		bind();
+	}
 	const fetchSource = async (
 		reference: { id: string; revision: string },
 		principal: SourcePrincipal,
@@ -152,6 +161,7 @@ export function riskFixture(name = "dependent") {
 		bind,
 		fetched,
 		observe,
+		usePad,
 		fetchSource,
 		revoke: (id = "evidence.register") => revoked.add(id),
 		setGuard: (value: typeof guard) => {

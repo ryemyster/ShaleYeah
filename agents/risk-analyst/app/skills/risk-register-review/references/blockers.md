@@ -10,7 +10,7 @@
 | `unit_mismatch` | The currency of the losses is not declared, or is another one | Declare the unit of the source |
 | `duplicate_identity`, `duplicate_model` | Two risks, states or models have the same name | A corrected export |
 | `invalid_content` | A file does not have the agreed layout | A corrected export |
-| `model_unavailable` | No scenario model has this ID | An ID from `read_risk_inputs` |
+| `wrong_model_name` | No scenario model has this name. The refusal lists the declared ones | Call again with one of them |
 | `source_not_supplied`, `source_binding_mismatch` | This source is not part of the task | Nothing, if the operator only names it. Otherwise, add it to the task |
 | `revision_mismatch`, `configuration_changed` | A file or setting changed since it was registered | Register the new version |
 | `access_denied`, `authority_denied`, `source_use_denied` | The right to read has ended or was never given | The owner of the data |

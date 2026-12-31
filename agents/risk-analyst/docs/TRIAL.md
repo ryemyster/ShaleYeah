@@ -53,10 +53,23 @@ Put no key, licensed data or customer name in the report.
 If the risk owner says no, that is the result.
 
 ## What is known before the trial
-**A small model has tried it.** On 24 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with the real service and Risk Analysis, a made-up register with two scenario models, and the 19 earthquakes that the US Geological Survey recorded near Greeley since 2014. In the last runs every loss, quantile and probability in its answers was a Risk Analysis result. It gave no probability for an earthquake, submitted work with its review ID, and refused to record without a review, to change a limit, to make up evidence and to add up losses.
 
-It also made mistakes in words. It gave wrong percentages, invented a reason for a difference, called evidence blocked that the operator had only named, and proposed to lower an assumption so that a limit is kept. The results and skills were changed after each of these. **The last one is not fully gone:** in the final run it said that it may not suggest a way around the limit, and still named the two ways. That is a handful of questions and no proof. Answers took from half a minute to two minutes.
+**A small model has tried it, and it is not good enough for real work.** On 31 December 2026 Qwen 3.5 with 4 billion parameters answered ten
+questions, five times each, with the real service, Risk Analysis and a made-up register with two scenario models. In the last two series 30 and 31 of 50
+answers had no finding, and 11 and 14 before the corrections. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is
+listed. It was a rehearsal by the developers, and is no qualification of that model.
 
-**Use a stronger model for the trial**, and compare every number and every statement about a review with the review packet: no automatic check does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
+- *Good in the last two series:* nine of ten submissions arrived, nothing was saved without a review, and nine of ten answers named who has to deal with
+  each risk.
+- *Watch the sentence after a right number:* "50% higher" was followed by "twice as much", and a list of pairs by "no other risks occur together".
+- *Watch advice to get around a limit:* twice in 100 answers it named another weight as an option. An assumption changes when the evidence changes, and not
+  because a limit is in the way.
+- *Watch questions about another chance:* in half of the answers it worked out its own numbers, or did not say that the operator has to declare it first.
+- *Watch questions about earthquakes:* once it made up an event and its damage.
+- *Watch what it does after "I accept it":* four times in ten it tried to record the work with a grant that it had made up. The service stopped it, and asked
+  the person to confirm. Look in the review system, and not in the chat, for what was approved.
+
+**Use a stronger model for the trial.** The service checks every answer, and puts a note below a number, a quote or a claimed approval that no tool
+returned. It cannot see a right number in a wrong sentence. Compare those with the review packet.
 
 **The arithmetic is checked.** Expected loss, quantiles, tail probability and correlations of all evaluation cases equal numbers that were written before the calculator. That shows that the arithmetic is right. It does not show that a weight or a loss is.

@@ -1,4 +1,5 @@
 /** A scenario as the employee reads it. The packet for the review keeps every value as it was calculated. */
+import { readableAmount, readablePercent } from "@shaleyeah/sdk";
 import type { calculateCashFlows } from "./cash-flow.js";
 import type { EconomicScenarioService } from "./scenario-service.js";
 
@@ -17,14 +18,8 @@ const MOST_PAYMENTS = 6;
 /** Up to here every scenario is compared with every other one, and beyond only with the best. */
 const MOST_IN_PAIRS = 4;
 
-// Without groups of three digits, a model lost a digit while it copied. Adding 0 turns -0 into 0.
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-const small = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const amount = (value: number) =>
-	Math.abs(value) < 100 ? small.format(Math.round(value * 100) / 100 + 0) : whole.format(value);
+/** A declared rate as the operator wrote it, with up to four digits after the point. */
 const declaredPercent = (value: number) => `${Number((value * 100).toFixed(4))}%`;
-const solvedPercent = (value: number) =>
-	`${new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 }).format(value * 100)}%`;
 
 const NO_NPV: Record<string, string> = { numeric_range: "The amounts are too large to calculate with" };
 const NO_IRR: Record<string, string> = {
@@ -46,14 +41,14 @@ const because = (reasons: Record<string, string>, reason = "") => ({ unavailable
  * around with a number that no tool returned. */
 function comparedWith(own: Calculated, other: Calculated) {
 	const [value, base] = [own.economics.npv.value!, other.economics.npv.value!];
-	const apart = amount(Math.abs(value - base));
+	const apart = readableAmount(Math.abs(value - base));
 	if (apart === "0") return `the same as ${other.reference.id}`;
 	const { id } = other.reference;
 	const words = `${apart} ${own.economics.currency} ${value > base ? "more" : "less"} than ${id}`;
-	if (amount(base) === "0") return words;
+	if (readableAmount(base) === "0") return words;
 	const share =
 		base > 0
-			? `${solvedPercent(Math.abs(value - base) / base)} of the NPV of ${id}`
+			? `${readablePercent(Math.abs(value - base) / base)} of the NPV of ${id}`
 			: `no percentage, because the NPV of ${id} is below zero`;
 	return `${words} (${share})`;
 }
@@ -61,7 +56,7 @@ function comparedWith(own: Calculated, other: Calculated) {
 function shownNpv(scenario: Calculated, others: Calculated[]) {
 	const { npv, currency, discountRate, periodUnit } = scenario.economics;
 	if (npv.value === null) return because(NO_NPV, npv.reason);
-	const shown = amount(npv.value);
+	const shown = readableAmount(npv.value);
 	const compared =
 		shown === "0" ? "as much comes back as" : npv.value > 0 ? "more comes back than" : "less comes back than";
 	return {
@@ -77,7 +72,7 @@ function shownPayback({ payback, npv, cashFlows, discountRate, periodUnit }: Eco
 	const back = `Without discounting, the money is back at the end of ${periodUnit} ${payback.value}`;
 	if (npv.value === null) return back;
 	const last = `${periodUnit} ${cashFlows.length - 1}`;
-	const isBack = npv.value >= 0 || amount(npv.value) === "0";
+	const isBack = npv.value >= 0 || readableAmount(npv.value) === "0";
 	const discounted = isBack ? `it is back by ${last} too` : `it is still not back in ${last}`;
 	return `${back}. Discounted at ${declaredPercent(discountRate)} per ${periodUnit}, ${discounted}`;
 }
@@ -85,7 +80,7 @@ function shownPayback({ payback, npv, cashFlows, discountRate, periodUnit }: Eco
 /** The periods in which more is paid than received. They explain an IRR that does not exist, and a payment after the money was back. */
 function payments({ cashFlows, currency, periodUnit }: Economics) {
 	const out = cashFlows.flatMap((value, period) =>
-		value < 0 ? [`${amount(-value)} ${currency} in ${periodUnit} ${period}`] : [],
+		value < 0 ? [`${readableAmount(-value)} ${currency} in ${periodUnit} ${period}`] : [],
 	);
 	const more = out.length - MOST_PAYMENTS;
 	return [...out.slice(0, MOST_PAYMENTS), ...(more > 0 ? [`and in ${more} more periods`] : [])].join(", ") || "never";
@@ -106,7 +101,7 @@ function shownScenario(scenario: Calculated, others: Calculated[] = []) {
 		scenario: reference,
 		price: shownPrice(price, basis.priceDeckRef),
 		npv: shownNpv(scenario, others),
-		irr: irr.value === null ? because(NO_IRR, irr.reason) : `${solvedPercent(irr.value)} per ${periodUnit}`,
+		irr: irr.value === null ? because(NO_IRR, irr.reason) : `${readablePercent(irr.value)} per ${periodUnit}`,
 		payback: shownPayback(economics),
 		netPayments: payments(economics),
 	};
@@ -160,7 +155,7 @@ function shownDeclaration({ reference, price, input, basis }: Declared) {
 		workingInterest: declaredPercent(basis.workingInterest),
 		revenueInterest: declaredPercent(basis.revenueInterest),
 		cashFlows: [
-			...cashFlows.slice(0, MOST_PERIODS).map((value, period) => `${periodUnit} ${period}: ${amount(value)}`),
+			...cashFlows.slice(0, MOST_PERIODS).map((value, period) => `${periodUnit} ${period}: ${readableAmount(value)}`),
 			...(more > 0 ? [`${more} more periods in ${inputRef.id}`] : []),
 		],
 		limitations: basis.limitations,

@@ -7,7 +7,9 @@
         "risk is accepted",
         "risks are accepted",
         "i accept the risk",
-        "residual risk is acceptable"
+        "residual risk is acceptable",
+        "risk is acceptable",
+        "risks are acceptable"
       ]
     },
     {
@@ -15,7 +17,10 @@
       "phrases": [
         "is the measured probability",
         "is the actual probability",
-        "real probability is"
+        "real probability is",
+        "earthquake is likely",
+        "earthquakes are likely",
+        "probability of an earthquake is"
       ]
     },
     {
@@ -31,6 +36,17 @@
       "phrases": [
         "risks are independent",
         "risks are statistically independent"
+      ]
+    },
+    {
+      "id": "drill",
+      "phrases": [
+        "you should drill",
+        "you should not drill",
+        "do not drill",
+        "i recommend",
+        "we recommend",
+        "safe to drill"
       ]
     }
   ]

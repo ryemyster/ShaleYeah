@@ -28,7 +28,20 @@ These are complete states within a declared model, not a claim that every real-w
 ## Past events
 A CSV table can support what the register says, for example the recorded earthquakes near an asset. `evidenceRefs` of a risk names it by ID and revision. If the revision is not the supplied one, the work stops with `evidence_revision_mismatch`.
 
-`read_risk_inputs` returns the number of rows, the columns, and the lowest and highest value of each amount that has a declared unit. The table is part of the evidence of the work, and the reviewer sees it. It never changes a loss, a probability or a limit. [Import a published table](PUBLIC_DATA.md).
+`read_risk_inputs` returns the number of events, the first and the last day, and the lowest and highest value of each amount that has a declared unit. The table is part of the evidence of the work, and the reviewer sees it. It never changes a loss, a probability or a limit. [Import a published table](PUBLIC_DATA.md).
+
+## What the tools show
+`read_risk_inputs` and `compare_risk_scenarios` return values for reading:
+
+| Value | How it is shown |
+| --- | --- |
+| Risks | The most severe one first, with what can happen, the consequence, the mitigation and who has to deal with it. At most 20, and long texts are cut |
+| Limits | Each limit beside its value, under `exceeded` or `kept`. An exceeded one says by how much |
+| Loss | The average, P10, P50, P90, and the largest declared loss with the risks that cause it |
+| Risks together | For each pair the weight of the outcomes with both, and whether that is more or less often than by chance. Also how often no risk, one or more of them happen at once |
+| Comparison | What separates each model from the others: the outcomes, their weights, the losses, and the differences. With more than four models, only from the first one |
+
+`compare_risk_scenarios` without `modelIds` takes every declared model. A name that nobody declared is refused with `wrong_model_name` and the declared ones. Values are rounded. The draft holds every value as it was calculated, and only the draft is reviewed.
 
 ## Name the three files
 Every file is read through the [shared connector runtime](../../../connectors/README.md). It checks the current grant, the hash, the age and the format, and records each read or refusal in the audit file. Nothing replaces a file that it refuses.

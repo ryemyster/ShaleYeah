@@ -73,8 +73,9 @@ export const jointScenariosSchema = z
 			.max(512),
 	})
 	.strict();
-type RiskRegister = z.infer<typeof riskRegisterSchema>;
-type RiskPolicy = z.infer<typeof riskPolicySchema>;
+export type RiskRegister = z.infer<typeof riskRegisterSchema>;
+export type RiskPolicy = z.infer<typeof riskPolicySchema>;
+export type JointModel = z.infer<typeof jointScenariosSchema>;
 export class JointRiskError extends Error {
 	constructor(public readonly code: string) {
 		super(`Joint risk appraisal blocked: ${code}`);

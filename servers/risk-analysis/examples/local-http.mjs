@@ -13,7 +13,6 @@ await serveLocalHttp({
 			"read_risk_inputs",
 			"read_risk_source",
 			"get_context_source_metadata",
-			"calculate_risk",
 			"compare_risk_scenarios",
 		],
 		"risk:assess": ["draft_risk", "record_risk_assessment"],

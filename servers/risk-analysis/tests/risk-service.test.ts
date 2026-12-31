@@ -17,15 +17,11 @@ test("all exact sources drive risk work, actual quantities, comparisons and unre
 	assert.equal(result.sourceArtifacts.length, 3);
 	const comparison = await f.service.compare(ref, ["joint.fixture", "joint.stress"], who);
 	assert.deepEqual(
-		comparison.analyses.map((item) => item.summary.expectedLoss),
+		comparison.analyses.map(({ risk }) => risk.summary.expectedLoss),
 		[80, 160],
 	);
-	const [base, stress] = comparison.comparison;
-	assert.deepEqual([base.expectedLoss, stress.expectedLoss, base.minusFirstModel], [80, 160, null]);
-	const minusFirst = { expectedLoss: 80, p10: 0, p50: 0, p90: 200, probabilityLossAtOrAbove: 0.1 };
-	assert.deepEqual(stress.minusFirstModel, minusFirst, "0.1, and not 0.09999999999999998");
 	await assert.rejects(() => f.service.compare(ref, ["joint.fixture", "joint.fixture"], who));
-	await assert.rejects(() => f.service.calculate(ref, { id: "missing", revision: "r1" }, who));
+	await assert.rejects(() => f.service.compare(ref, ["missing"], who));
 });
 
 test("missing evidence and policy failures remain explicit blockers without invented risk probabilities", async () => {
@@ -62,7 +58,7 @@ test("source hashes, scope, current task and grants remain authoritative at fina
 	]) {
 		const f = riskFixture();
 		change(f);
-		await assert.rejects(() => f.service.calculate(ref, "joint.fixture", who));
+		await assert.rejects(() => f.service.compare(ref, ["joint.fixture"], who));
 	}
 	const f = riskFixture();
 	let calls = 0;
@@ -80,7 +76,7 @@ test("source hashes, scope, current task and grants remain authoritative at fina
 			return fetched;
 		},
 	});
-	await assert.rejects(() => service.calculate(ref, "joint.fixture", who));
+	await assert.rejects(() => service.compare(ref, ["joint.fixture"], who));
 });
 
 test("unit and revision ambiguity, secret content and actor mismatch cannot reach a useful result", async () => {
@@ -88,7 +84,7 @@ test("unit and revision ambiguity, secret content and actor mismatch cannot reac
 	f.scenarios.models[0].currency = "CAD";
 	f.texts.set("scenarios", JSON.stringify(f.scenarios));
 	f.bind();
-	await assert.rejects(() => f.service.calculate(ref, "joint.fixture", who));
+	await assert.rejects(() => f.service.compare(ref, ["joint.fixture"], who));
 	const g = riskFixture();
 	g.setGuard(async () => false);
 	await assert.rejects(() => g.service.inspect(ref, who));
@@ -99,9 +95,8 @@ test("unit and revision ambiguity, secret content and actor mismatch cannot reac
 test("bounded discovery, source detail and permission metadata retain current identities", async () => {
 	const f = riskFixture();
 	const inputs = await f.service.inspect(ref, who);
-	assert.equal(inputs.register.entryCount, 2);
-	assert.equal(inputs.models.length, 2);
-	assert.ok(inputs.models.every((model) => !Object.hasOwn(model, "states")));
+	assert.equal(inputs.register.length, 2);
+	assert.equal(inputs.analyses.length, 2);
 	const page = await f.service.readSource(f.current.scenariosSourceRef, who, 0, 40);
 	assert.equal(page.text.length, 40);
 	assert.equal(page.nextOffset, 40);
@@ -119,6 +114,6 @@ test("a model identity must leave room for canonical derived finding identifiers
 		f.scenarios.models[0].modelRef.id = id;
 		f.texts.set("scenarios", JSON.stringify(f.scenarios));
 		f.bind();
-		await assert.rejects(() => f.service.calculate(ref, f.scenarios.models[0].modelRef, who));
+		await assert.rejects(() => f.service.compare(ref, undefined, who));
 	}
 });

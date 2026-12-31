@@ -21,12 +21,11 @@ Set `RISK_ANALYSIS_CONFIG_FILE` to an owner-only private binding with the task, 
 ## Tools
 | Tool | Purpose |
 | --- | --- |
-| `read_risk_inputs` | Discover permitted register, policy, scenario models, past events and exact source identities |
+| `read_risk_inputs` | Read each risk with its severity, owner, consequence and mitigation, the limits of the policy, the models, past events and exact source identities |
 | `read_risk_source` | Read bounded source detail |
 | `get_context_source_metadata` | Revalidate source access without returning text |
-| `calculate_risk` | Calculate one exact joint model |
-| `compare_risk_scenarios` | Compare several models: key figures, differences and exceeded limits |
-| `draft_risk` | Derive canonical unreviewed work and risk packet |
+| `compare_risk_scenarios` | Calculate one, several or all declared models: the losses, each limit beside its value, the chances, which risks happen together, and what separates the models. [Rounded, in words](docs/INPUTS.md#what-the-tools-show) |
+| `draft_risk` | Derive canonical unreviewed work and risk packet, with every value as calculated |
 | `prepare_review` | Persist the exact proposed review revision |
 | `get_review_status` | Read its durable scoped checkpoint |
 | `record_risk_assessment` | Record the currently qualified and approved private appraisal once |

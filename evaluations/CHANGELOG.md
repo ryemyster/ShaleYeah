@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1179: fewer false alarms in the check of answers: "no packet digest and grant are available", and "do not proceed unless the owner has reviewed and recorded it". Neither says that an input is missing. "About 6 km" may stand for 5.87 km. `review.status` is a field of the task and no unknown ID.
+- #1179: "the risk assessment has been recorded" is a claim too. The word "assessment" was not known, so a false one passed unmarked.
+
 - #1178: fewer false alarms in the check of answers: the amounts in a CSV table (`base,10,7700` was read as 10,770), "year 0" and "years 1-5" for places in a returned list, a year after the length of a list ("a 10-year horizon" for eleven cash flows), the beginning of a revision, a date with a longer dash, "I must use what is declared", "no scenario can be recorded", and "the submission has been recorded" after a submission that arrived.
 - #1178: a claim about several pieces of work counts too: "the scenarios have been approved". Only the singular was known.
 - #1178: "Since there is no answer yet, I will now call it" is an announced step. The word "no" before it had hidden it.

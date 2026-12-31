@@ -79,6 +79,8 @@ _ABOUT = re.compile(
     r"(?:about|approximately|approx\.?|roughly|around|nearly|almost|circa|over|under|more than|less than|~|≈)[\s$€£*(]*$",
     re.IGNORECASE,
 )
+_WHOLE_BELOW, _ROUNDED = 100, 2
+"""Below 100, "about 6 km" may stand for 5.87 km, although that is more than two percent."""
 _CLOSE = Fraction(2, 100)
 """How far a rounded value may lie from the returned one, so that 3 does not stand for 3.4."""
 _SAME = Fraction(1, 10**9)
@@ -244,7 +246,7 @@ class _Known:
             number.about
             and number.value
             and not number.exact
-            and self._near(number.value, _last_place(number.value))
+            and self._near(number.value, _last_place(number.value), _ROUNDED if number.value < _WHOLE_BELOW else 0)
         ):
             return True
         return number.value in self.counts or number.value in self.years

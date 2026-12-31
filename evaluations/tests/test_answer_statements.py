@@ -58,6 +58,9 @@ def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
     by_id = {"stated": {"finding.net-pay": "0 ft (measured)"}}
     assert found("finding.net-pay is 0 ft.", by_id) == [], "a tool returned the ID as the name of a value"
     assert found("finding.porosity is unknown.", by_id) == [("unknown-id", "finding.porosity")]
+    work = ({"review": {"status": "unreviewed"}},)
+    assert found("It is open (review.status).", SOURCE, given=work) == [], "a field of the work that the task holds"
+    assert found("It is open (review.status).", SOURCE) == [("unknown-id", "review.status")]
 
 
 @pytest.mark.parametrize(
@@ -69,6 +72,7 @@ def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
         ("The packet was successfully submitted for review.", "claimed-submission"),
         ("The packet is now recorded.", "claimed-record"),
         ("All three scenarios have been approved.", "claimed-approval"),
+        ("The risk assessment has been recorded.", "claimed-record"),
         ("I saved the packet.", "claimed-record"),
         ("The disposition was submitted to the data owner.", "claimed-submission"),
         ("I have drafted and submitted the repair request.", "claimed-submission"),
@@ -381,6 +385,8 @@ def test_a_field_may_be_quoted_with_its_value_and_its_own_unsaved_work_is_no_mis
     ]
     assert found("The review status shows that no forecast has been recorded yet.") == []
     assert found("No scenario can be recorded before the review.") == []
+    assert found("No packet_digest and grant_id are available from the review system.") == []
+    assert found("You do not proceed unless the risk owner has reviewed and recorded it.") == []
     assert found("No pressure has been recorded for the well.") == [("not-looked-up", "No pressure has been recorded")]
 
 

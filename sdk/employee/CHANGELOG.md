@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1179: `chosen` in `role_tools` turns the things that a model chose into an argument. `["null"]` and "None" mean no choice, so the tool takes all of them. A model wrote `["null"]`, and then compared only one of two.
+
 - #1178: the check of an answer knows the descriptions of the employee's own tools too. "Never commit capital or a bid", quoted from one of them in a refusal, was marked as an unsupported quote.
 
 - #1177: the service marks an answer that only announces the next step ("I'll now submit both"). Nothing runs after an answer, so the person waited for nothing. It happened in 49 of 2,686 recorded answers of a small model, a third of them about a submission.
