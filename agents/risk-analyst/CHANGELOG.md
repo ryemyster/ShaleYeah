@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1179: ten questions, answer cases and rules for what the Risk Analyst says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - The service also marks an answer that calls an earthquake likely, or advises for or against drilling (`app/answer-rules.json`).
+  - The skills `loss-scenario-review` 1.1.0, `risk-register-review` 1.1.0 and `risk-review-preparation` 1.1.1 follow the new results of Risk Analysis.
+  - `calculate_risk` is gone. `compare_risk_scenarios` needs no names, and without them it calculates every declared model.
+  - Two new rules in the instruction: if a tool has the answer, call it now and never ask first. And for a "what if", say that the operator has to declare it first.
+
 - #1192: `app/answer-rules.json` says what the Risk Analyst may never claim, and `tests/eval/questions.json` has the questions of a rehearsal.
 
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.

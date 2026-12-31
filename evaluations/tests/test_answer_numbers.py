@@ -37,6 +37,7 @@ def found(answer, question="What does it cost?", results=COSTS, given=()):
         "The share is 1/8, which is 12.5%.",
         "The volume is 87,488 bbl, or roughly 87,000 bbl.",
         "The volume is ~87.5 thousand bbl.",
+        "It takes about 13 days.",
         "It has 1,500 bbl/d too little (-1,500, or −1,500).",
         "It ends on 2026-11-29.",
         "It ends on 2026–11-29, or 2026–11–29.",

@@ -189,3 +189,11 @@ async def test_a_refused_quote_says_how_to_get_the_words(server):
     answers["draft_note"] = {"isError": True, "structuredContent": refusal}
     refused = (await NoteTools("backend")._call("draft_note", {}))["structuredContent"]
     assert "copy them from there" in refused["whatNow"] and refused["error"] == refusal["error"]
+
+
+def test_no_choice_means_all_and_the_word_none_is_no_name():
+    """A model wrote ["null"] where it meant every declared model, and then compared only one of them."""
+    from shaleyeah_employee.role_tools import chosen
+
+    assert [chosen("modelIds", value) for value in (None, [], ["null"], ["None"], "None")] == [{}] * 5
+    assert chosen("modelIds", ["base", "null"]) == {"modelIds": ["base"]}

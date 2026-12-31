@@ -12,6 +12,7 @@ import { z } from "zod";
 import { JointRiskError } from "./joint-scenarios.js";
 import { type RiskReviewWorkflow, riskCandidateSchema } from "./review-workflow.js";
 import { RiskAssessmentError, type RiskAssessmentService } from "./risk-service.js";
+import { shownComparison, shownInputs } from "./shown-risks.js";
 
 export interface RiskEmployeeOptions {
 	service?: RiskAssessmentService;
@@ -43,9 +44,9 @@ export function riskEmployeeTools(options: RiskEmployeeOptions): ServerTemplate[
 	return [
 		tool(
 			"read_risk_inputs",
-			"Read the current permitted risk appraisal inputs, every source identity, and what tables of past events hold (counts, lowest and highest values). Past events are not probabilities. Use read_risk_source for bounded evidence detail; these assumptions remain unreviewed.",
+			"Read what the operator declared: each risk with its severity, owner, consequence, mitigation and evidence, the limits of the policy, the models, and what tables of past events hold. Past events are not probabilities. Use read_risk_source for a detail of a source.",
 			task,
-			({ taskRef }, who, signal) => service.inspect(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownInputs(await service.inspect(taskRef, who, signal)),
 		),
 		...employeeSourceTools({
 			answer,
@@ -59,16 +60,11 @@ export function riskEmployeeTools(options: RiskEmployeeOptions): ServerTemplate[
 			},
 		}),
 		tool(
-			"calculate_risk",
-			"Calculate an exact operator risk appraisal from current authorized joint scenarios and operator risk policy; preserve unavailable uncertainty and declared units. No residual risk acceptance or capital approval.",
-			task.extend({ modelId }),
-			({ taskRef, modelId }, who, signal) => service.calculate(taskRef, modelId, who, signal),
-		),
-		tool(
 			"compare_risk_scenarios",
-			"Compare explicit authorized risk appraisals with declared units, operating basis and joint dependence, coverage and limits. No inferred field probabilities or risk acceptance.",
-			task.extend({ modelIds: z.array(modelId).min(1).max(32) }),
-			({ taskRef, modelIds }, who, signal) => service.compare(taskRef, modelIds, who, signal),
+			"Calculate the declared models: how much could be lost, each limit of the policy beside its value, the chance of each risk, which risks happen together, and what separates one model from another. Without modelIds, all of them. No inferred field probabilities or risk acceptance.",
+			task.extend({ modelIds: z.array(modelId).min(1).max(32).optional() }),
+			async ({ taskRef, modelIds }, who, signal) =>
+				shownComparison(await service.compare(taskRef, modelIds, who, signal)),
 		),
 		tool(
 			"draft_risk",

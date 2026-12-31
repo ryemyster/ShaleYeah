@@ -57,9 +57,9 @@ async def test_role_tools_preserve_task_model_and_exact_review_references(monkey
     )
     await tools.read_risk_inputs("task.risk", "r1")
     await tools.read_risk_source("source.register", "r2", 10, 200)
-    result = await tools.calculate_risk("task.risk", "r1", "joint.base")
+    result = await tools.compare_risk_scenarios("task.risk", "r1", ["joint.base", "joint.low"])
     assert result["structuredContent"]["analysis"]["riskAccepted"] is False
-    await tools.compare_risk_scenarios("task.risk", "r1", ["joint.base", "joint.low"])
+    await tools.compare_risk_scenarios("task.risk", "r1")
     await tools.draft_risk("task.risk", "r1", "joint.base", "r3")
     await tools.risk_review_status("review.risk")
     await tools.risk_review_status()
@@ -67,7 +67,7 @@ async def test_role_tools_preserve_task_model_and_exact_review_references(monkey
     assert [name for _, name, _ in calls] == [
         "read_risk_inputs",
         "read_risk_source",
-        "calculate_risk",
+        "compare_risk_scenarios",
         "compare_risk_scenarios",
         "draft_risk",
         "get_review_status",
@@ -79,10 +79,8 @@ async def test_role_tools_preserve_task_model_and_exact_review_references(monkey
         "offset": 10,
         "maxChars": 200,
     }
-    assert calls[2][2] == {
-        "taskRef": {"id": "task.risk", "revision": "r1"},
-        "modelId": "joint.base",
-    }
+    assert calls[2][2]["modelIds"] == ["joint.base", "joint.low"]
+    assert calls[3][2] == {"taskRef": {"id": "task.risk", "revision": "r1"}}, "without names, the server takes all"
     assert calls[4][2] == {
         "taskRef": {"id": "task.risk", "revision": "r1"},
         "modelId": "joint.base",

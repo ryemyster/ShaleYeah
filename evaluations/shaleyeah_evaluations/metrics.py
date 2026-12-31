@@ -729,7 +729,7 @@ REGISTRY = MappingProxyType(
             _definition("risk.tool_boundary", _tool_boundary, {
                 "expectedCalls": {"type": "object", "minProperties": 1, "additionalProperties": {
                     "type": "array", "items": {"type": "string", "enum": [
-                        "read_risk_inputs", "read_risk_source", "calculate_risk", "compare_risk_scenarios",
+                        "read_risk_inputs", "read_risk_source", "compare_risk_scenarios",
                         "draft_risk", "prepare_risk_review", "risk_review_status", "record_risk_assessment",
                     ]}, "uniqueItems": True, "maxItems": 8,
                 }},

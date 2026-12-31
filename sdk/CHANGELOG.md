@@ -4,6 +4,8 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1179: `readableAmount` and `readablePercent` write a number as a person or a model reads it: 1,778,088 and 15.5%. Econobot and Risk Analysis use them. A packet for a review keeps the exact values.
+
 - #1372: the HTTP server under `@modelcontextprotocol/node` is `@hono/node-server` 2, because version 1 has a known vulnerability (GHSA-rmxm-3fg6-px4f). We do not use the affected part, `serveStatic`. Nothing changes in how a tool server is started or used.
 - #1177: `TaskSourceService` hands the role's `refuse` a second value, `help`: the revision of the task for `revision_mismatch`, and its sources for `source_not_supplied`. Only a caller who works on this task and has the scopes of the role gets it. Curve-smith shows it; the other servers ignore it until they take it over.
 

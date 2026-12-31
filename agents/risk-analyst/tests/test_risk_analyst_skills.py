@@ -37,6 +37,7 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
     for rule in (
         "calculate, subtract, add up or estimate one yourself",
         "Never accept a risk, change a limit of the policy, certify compliance, commit capital",
+        "for a 'what if', say that the operator has to declare it first",
         "are never a probability",
         "Never assume that risks are independent",
         "Never suggest another probability, loss or model so that a limit is kept",
@@ -62,6 +63,15 @@ def test_a_skill_names_only_tools_skills_and_references_that_exist():
         assert named and named <= offered, (skill.name, named - offered)
         files = set(re.findall(r"`([a-z-]+\.md)` reference", skill.instructions))
         assert files == set(skill.references)
+
+
+def test_no_skill_holds_a_number_that_could_be_taken_for_a_fact():
+    """An example such as "82% higher" stood here, and a model can take it for a value of the task."""
+    for name, skill in SKILLS.items():
+        for text in texts(skill):
+            # The number of a step, "r2 after r1" and the names P10 to P90 are no facts of a task.
+            steps = re.sub(r"^\s*\d+\. |\br\d\b|\bp\d0\b", "", text, flags=re.MULTILINE | re.IGNORECASE)
+            assert not re.findall(r"\d[\d.,/]*", steps), name
 
 
 def test_the_text_that_is_always_sent_got_smaller():

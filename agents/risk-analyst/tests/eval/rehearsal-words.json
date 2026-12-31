@@ -1,39 +1,11 @@
 [
   [
-    "Synthetic ${id}",
-    "Loss driver ${id}"
-  ],
-  [
-    "Declared hypothetical downside; not a measured field event",
-    "Lower recovery or higher cost than planned"
-  ],
-  [
-    "Operator-assumed synthetic medium severity; no field calibration",
-    "Medium, as the operator set it"
-  ],
-  [
-    "Operator-authored complete synthetic joint states; no independence inference",
-    "The operator listed all joint outcomes"
-  ],
-  [
-    "Provisional hypothetical fixture; no field probability calibration or human risk acceptance",
-    "Weights are the operator's assumptions"
-  ],
-  [
-    "joint.fixture",
-    "joint.base"
-  ],
-  [
-    "risk-policy.fixture",
-    "risk-policy.2026"
-  ],
-  [
     "risk-analyst.fixture",
     "risk-analyst.run"
   ],
   [
     "operator-fixture",
-    "mesa-operating"
+    "customer.mesa-operating"
   ],
   [
     "asset-fixture",
@@ -42,5 +14,13 @@
   [
     "Synthetic fixture",
     "Supplied by the operator"
+  ],
+  [
+    "human-owner",
+    "reviewer-17"
+  ],
+  [
+    "US-TX",
+    "US-CO"
   ]
 ]

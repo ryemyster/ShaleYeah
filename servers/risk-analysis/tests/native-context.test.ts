@@ -39,7 +39,6 @@ test("native risk employees return graded work and resume exact human-approved p
 		"read_risk_inputs",
 		"read_risk_source",
 		"get_context_source_metadata",
-		"calculate_risk",
 		"compare_risk_scenarios",
 		"draft_risk",
 		"prepare_review",

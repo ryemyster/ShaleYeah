@@ -6,7 +6,7 @@ import { riskFixture, who } from "./fixtures/risk.js";
 test("the public entry exposes only configured source-bound employee tools", () => {
 	const f = riskFixture();
 	const template = api.createRiskAnalysisTemplate({ service: f.service, localPrincipal: who });
-	assert.equal(template.tools.length, 9);
+	assert.equal(template.tools.length, 8);
 	assert.equal(template.tools.filter((tool) => tool.type === "command").length, 2);
 	assert.ok(
 		!template.tools.some((tool) => /assess_investment_risk|monte_carlo_simulation|approve|decide/.test(tool.name)),
@@ -25,12 +25,12 @@ test("unconfigured tools cannot manufacture analysis or accept arbitrary output 
 	const f = riskFixture();
 	const tool = api
 		.createRiskAnalysisTemplate({ service: f.service, localPrincipal: who })
-		.tools.find((tool) => tool.name === "calculate_risk");
+		.tools.find((tool) => tool.name === "compare_risk_scenarios");
 	assert.ok(tool);
 	assert.throws(() =>
 		tool.inputSchema.parse({
 			taskRef: { id: "task.risk", revision: "r1" },
-			modelId: "joint.fixture",
+			modelIds: ["joint.fixture"],
 			outputPath: "/tmp/model-selected.json",
 		}),
 	);

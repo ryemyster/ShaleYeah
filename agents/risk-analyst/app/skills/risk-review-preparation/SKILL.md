@@ -2,7 +2,7 @@
 name: risk-review-preparation
 description: Submit a risk appraisal to the enrolled risk owner, or draft it. Use when the user wants to finish, submit, save, record or accept a risk appraisal, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Prepare a risk appraisal for review
@@ -14,8 +14,8 @@ metadata:
 2. The work is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give the
    `code` and what it means, and stop.
 
-`work_blocked` means that evidence is missing or a limit of the policy is exceeded. Call `calculate_risk`, and take from its
-`coverage` which risk or limit it is. Name each one. Only the operator can
+`work_blocked` means that evidence is missing or a limit of the policy is exceeded. Call `compare_risk_scenarios`, and take from its
+`limits` which risk or limit it is. Name each one. Only the operator can
 supply the evidence, and only the owner of the policy can change a limit. Never suggest a
 lower probability, a smaller loss or another model to get past a limit: an assumption changes when the evidence changes,
 and not because a limit is in the way. An exceeded limit is the result that the risk owner has to see.

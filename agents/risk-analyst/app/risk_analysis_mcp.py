@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from shaleyeah_employee.role_tools import RoleTools
+from shaleyeah_employee.role_tools import RoleTools, chosen
 from shaleyeah_mcp import load_mcp_config
 
 EVALUATION = "eval.risk-analyst"
@@ -21,22 +21,13 @@ class RiskAnalystTools(RoleTools):
     draft_tool = ("draft_risk", ("work", "risk"))
 
     async def read_risk_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Read the register, the policy, the declared scenario models and any past events of this task.
+        """Read what the operator declared: each risk with its severity, consequence, mitigation and who has to deal with it.
 
-        It lists the ID of every scenario model, which the other tools ask for.
+        It also has the limits of the policy, the models, and what tables of past events recorded.
         """
         return await self._call(
             "read_risk_inputs", {"taskRef": {"id": task_id, "revision": task_revision}}
         )
-
-    async def calculate_risk(
-        self, task_id: str, task_revision: str, model_id: str
-    ) -> dict[str, Any]:
-        """Calculate losses, tail probability, dependence and policy coverage of one declared model.
-
-        model_id: from read_risk_inputs. Look them up instead of asking the user.
-        """
-        return await self._call("calculate_risk", _appraisal(task_id, task_revision, model_id))
 
     async def read_risk_source(
         self, source_id: str, source_revision: str, offset: int = 0, max_chars: int = 16000
@@ -52,16 +43,15 @@ class RiskAnalystTools(RoleTools):
         )
 
     async def compare_risk_scenarios(
-        self, task_id: str, task_revision: str, model_ids: list[str]
+        self, task_id: str, task_revision: str, model_ids: list[str] | None = None
     ) -> dict[str, Any]:
-        """Calculate several declared scenario models side by side; units, horizon and limits stay as declared.
+        """Calculate how much could be lost: each declared model with its limits, which risks happen together, and what separates
+        the models.
 
-        model_ids: from read_risk_inputs. Look them up instead of asking the user.
+        model_ids: omit it for all declared models. Otherwise their names from read_risk_inputs.
         """
-        return await self._call(
-            "compare_risk_scenarios",
-            {"taskRef": {"id": task_id, "revision": task_revision}, "modelIds": model_ids},
-        )
+        task = {"taskRef": {"id": task_id, "revision": task_revision}}
+        return await self._call("compare_risk_scenarios", {**task, **chosen("modelIds", model_ids)})
 
     async def draft_risk(
         self,
@@ -84,7 +74,8 @@ class RiskAnalystTools(RoleTools):
     ) -> dict[str, Any]:
         """Submit this appraisal to the enrolled risk owner, as Risk Analysis drafts it now. Approves nothing.
 
-        model_id: from read_risk_inputs. Look them up instead of asking the user.
+        model_id: one model, from read_risk_inputs. Look it up instead of asking the user.
+        task_revision: that of the task. It stays the same for every submission.
         work_revision: new for every submission, for example r2 after r1.
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """
@@ -101,5 +92,6 @@ class RiskAnalystTools(RoleTools):
         """Record only the exact approved private appraisal; never accept a risk or commit capital.
 
         Take all three values from risk_review_status once it says approved. Never take or ask them from a person.
+        grant_id: exists only after an approval in the review system. Without one, call risk_review_status and not this tool.
         """
         return await self._save("record_risk_assessment", review_id, packet_digest, grant_id)

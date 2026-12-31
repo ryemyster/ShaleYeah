@@ -96,7 +96,7 @@ test("past events are counted for the employee, and never become a number of the
 		{ field: "mag", unit: "magnitude", lowest: 2.3, highest: 2.7, notReported: 0 },
 		{ field: "depth", unit: "km", lowest: 5.87, highest: 8.937, notReported: 0 },
 	]);
-	const [seismicity, other] = inputs.register.entries;
+	const [seismicity, other] = inputs.register;
 	assert.deepEqual([seismicity.suppliedEvidence, seismicity.evidenceSeenByOperatorOnly], [[events.sourceRef], []]);
 	assert.deepEqual([other.suppliedEvidence, other.evidenceSeenByOperatorOnly], [[], ["specialist.1, version r1"]]);
 	const unknown = f.service.readSource({ id: "specialist.1", revision: "r1" }, who);

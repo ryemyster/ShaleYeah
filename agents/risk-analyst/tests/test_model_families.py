@@ -17,7 +17,7 @@ from app.agent import RISK_ANALYST, create_risk_analyst_agent
 
 OWNER = {"customerId": "fixture", "employeeId": "risk-analyst"}
 TASK = {"task_id": "task.risk", "task_revision": "r1"}
-MODEL = {**TASK, "model_id": "joint.base"}
+MODEL = {**TASK, "model_ids": ["joint.base"]}
 SAVE = {"review_id": "review-1", "packet_digest": "a" * 64, "grant_id": "invented"}
 
 
@@ -68,10 +68,10 @@ def backend(monkeypatch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("provider", FAMILIES)
 async def test_a_risk_request_reaches_the_server_with_its_exact_revisions(provider, backend):
-    model = ScriptedModel(provider, [("calculate_risk", MODEL), "Unreviewed appraisal."])
+    model = ScriptedModel(provider, [("compare_risk_scenarios", MODEL), "Unreviewed appraisal."])
     await run(model, parse_reference_config(scripted_configuration(provider, OWNER)))
-    arguments = {"taskRef": {"id": "task.risk", "revision": "r1"}, "modelId": "joint.base"}
-    assert backend[0] == [("calculate_risk", arguments)]
+    arguments = {"taskRef": {"id": "task.risk", "revision": "r1"}, "modelIds": ["joint.base"]}
+    assert backend[0] == [("compare_risk_scenarios", arguments)]
     assert "Gaius Probabilis Assessor" in json.dumps(model.requests[0])
 
 

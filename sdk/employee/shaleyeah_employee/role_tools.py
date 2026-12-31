@@ -77,6 +77,12 @@ def _named(value: str | None) -> str | None:
     return None if value is None or value.strip().lower() in ("", "none", "null") else value
 
 
+def chosen(name: str, values: list[str] | None) -> dict[str, list[str]]:
+    """The argument for the things that a model chose, or none for all of them. It writes `["null"]` for "no choice"."""
+    named = [value for value in ([values] if isinstance(values, str) else values or []) if _named(value)]
+    return {name: named} if named else {}
+
+
 class RoleTools:
     """The connection of a role's tools to its server. ADK reads the public methods of a subclass as tools."""
 

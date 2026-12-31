@@ -10,7 +10,13 @@ import {
 	TaskSourceService,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { calculateJointRisk, jointScenariosSchema, parseJointRiskInputs, riskBlockers } from "./joint-scenarios.js";
+import {
+	calculateJointRisk,
+	type JointModel,
+	jointScenariosSchema,
+	parseJointRiskInputs,
+	riskBlockers,
+} from "./joint-scenarios.js";
 import { describeObservations } from "./observed-evidence.js";
 
 const scenariosSchema = z
@@ -18,25 +24,22 @@ const scenariosSchema = z
 	.strict();
 /** The settings that name the risk register, the policy and the declared scenarios. */
 export const references = ["registerSourceRef", "policySourceRef", "scenariosSourceRef"] as const;
+/** A safe refusal: the code, or in words what the caller may know to correct the call. Never a path, a credential or a source value. */
 export class RiskAssessmentError extends Error {
-	constructor(public readonly code: string) {
-		super(`Risk assessment blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		help?: string,
+	) {
+		super(help ?? `Risk assessment blocked: ${code}`);
 	}
 }
-function deny(code: string): never {
-	throw new RiskAssessmentError(code);
+function deny(code: string, help?: string): never {
+	throw new RiskAssessmentError(code, help);
 }
 /** The register, the policy and the scenarios, and up to 13 tables or documents of evidence. */
 const MAX_SOURCES = 16;
 
-type Appraisal = ReturnType<typeof calculateJointRisk>;
-/** The figures of one model that people compare. The full appraisal has many more. */
-function keyFigures({ summary }: Appraisal) {
-	const { expectedLoss, lossQuantiles, probabilityLossAtOrAbove } = summary;
-	return { expectedLoss, ...lossQuantiles, probabilityLossAtOrAbove };
-}
-/** Without the noise of binary fractions: 0.15 minus 0.05 is 0.1. */
-const difference = (value: number, other: number) => Number((value - other).toPrecision(12));
+const namesOf = (models: JointModel[]) => models.map(({ modelRef }) => modelRef.id);
 
 type Packet = Awaited<ReturnType<RiskAssessmentService["load"]>>;
 
@@ -48,7 +51,7 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 			maxSources: MAX_SOURCES,
 			formats: ["json", "csv"],
 			scopes: ["risk:read", "source:read"],
-			refuse: (code) => new RiskAssessmentError(code),
+			refuse: (code, help) => new RiskAssessmentError(code, help),
 		});
 	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: SourceUse, signal?: AbortSignal) {
@@ -73,11 +76,18 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 		if (!units.some((unit) => reviewJson(unit) === reviewJson(declared))) deny("unit_mismatch");
 		return { ...packet, evidence, register, policy, models: parsed.map((p) => p.model) };
 	}
-	/** An ID is enough: the task binds the exact scenarios file, and each model in it has its own ID. */
-	private calculation(packet: Packet, modelId: unknown) {
-		const model = packet.models.find((m) => m.modelRef.id === exactRefSchema.shape.id.parse(modelId));
-		if (!model) deny("model_unavailable");
-		return calculateJointRisk(packet.register, packet.policy, model);
+	/** An ID is enough: the task binds the exact scenarios file, and each model in it has its own ID. The outcomes stand beside the
+	 * appraisal, because it holds only what was calculated from them. */
+	private calculation({ models, register, policy }: Packet, modelId: unknown) {
+		// Any name, so that a wrong one is answered with the declared ones. After a bare code, a model asked the person for the IDs.
+		const name = z.string().min(1).max(128).parse(modelId);
+		const model = models.find(({ modelRef }) => modelRef.id === name);
+		if (!model)
+			deny(
+				"wrong_model_name",
+				`Call again with the exact name. These models are declared: ${namesOf(models).join(", ")}`,
+			);
+		return { risk: calculateJointRisk(register, policy, model), states: model.states };
 	}
 	/** The operator names most evidence without supplying it. Only what is supplied is given as a reference to read. */
 	private namedEvidence(packet: { evidence: BoundSource[] }, references: { id: string; revision: string }[]) {
@@ -94,68 +104,37 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 			packet,
 			{
 				...this.sources.provenance(packet),
-				register: {
-					entryCount: packet.register.entries.length,
-					currency: packet.register.currency,
-					horizon: packet.register.horizon,
-					entries: packet.register.entries.map((e) => ({
-						riskRef: e.riskRef,
-						category: e.category,
-						evidenceState: e.evidenceState,
-						severity: e.severity,
-						...this.namedEvidence(packet, e.evidenceRefs),
-					})),
-				},
+				register: packet.register.entries.map((entry) => ({
+					...entry,
+					...this.namedEvidence(packet, entry.evidenceRefs),
+				})),
+				registerSource: packet.config.registerSourceRef.id,
 				observedEvidence: packet.evidence.map(({ source, text }) => describeObservations(source, text)),
 				policy: packet.policy,
-				models: packet.models.map((m) => ({
-					modelRef: m.modelRef,
-					method: m.method,
-					stateCount: m.states.length,
-					totalWeight: m.totalWeight,
-				})),
+				analyses: namesOf(packet.models).map((name) => this.calculation(packet, name)),
 				reviewStatus: "unreviewed",
 				riskAccepted: false,
 			},
 			signal,
 		);
 	}
-	async calculate(reference: unknown, modelId: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const packet = await this.load(reference, who, "read", signal);
-		return this.sources.deliver(
-			packet,
-			{ ...this.sources.provenance(packet), risk: this.calculation(packet, modelId) },
-			signal,
-		);
-	}
+	/** Without `modelIds`, every declared model. */
 	async compare(reference: unknown, modelIds: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const ids = z.array(exactRefSchema.shape.id).min(1).max(32).parse(modelIds);
-		if (new Set(ids).size !== ids.length) deny("duplicate_model");
 		const packet = await this.load(reference, who, "read", signal);
+		const ids = z
+			.array(z.string())
+			.min(1)
+			.max(32)
+			.parse(modelIds ?? namesOf(packet.models));
+		if (new Set(ids).size !== ids.length) deny("duplicate_model");
 		const analyses = ids.map((id) => this.calculation(packet, id));
-		const first = keyFigures(analyses[0]);
-		const comparison = analyses.map((analysis, index) => {
-			const { definition, limitations, coverage } = analysis;
-			const figures = keyFigures(analysis);
-			const names = Object.keys(figures) as (keyof typeof figures)[];
-			return {
-				modelRef: definition.modelRef,
-				...figures,
-				lossThreshold: definition.lossThreshold,
-				currency: definition.currency,
-				exceeded: riskBlockers(coverage, packet.policy),
-				limitations,
-				/** So that nobody has to subtract. */
-				minusFirstModel:
-					index === 0 ? null : Object.fromEntries(names.map((name) => [name, difference(figures[name], first[name])])),
-			};
-		});
 		return this.sources.deliver(
 			packet,
 			{
 				...this.sources.provenance(packet),
-				comparison,
 				analyses,
+				policy: packet.policy,
+				register: packet.register.entries,
 				reviewStatus: "unreviewed",
 				riskAccepted: false,
 			},
@@ -165,7 +144,7 @@ export class RiskAssessmentService extends TaskSourceService<(typeof references)
 	async draft(reference: unknown, modelId: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const workRevision = exactRefSchema.shape.revision.parse(revision),
 			packet = await this.load(reference, who, "export", signal);
-		const risk = this.calculation(packet, modelId),
+		const { risk } = this.calculation(packet, modelId),
 			// The loss comes from the operator's three files alone. Observed events support the register, not a number.
 			evidenceIds = packet.snapshots.filter((s) => !packet.evidence.includes(s)).map((s) => s.source.evidence.id);
 		const assumptionId = `${risk.definition.modelRef.id}.basis`;

@@ -346,6 +346,7 @@ scorecard baseline, which needs real decisions.
 | [#878](https://github.com/ryemyster/ShaleYeah/issues/878) | Procedures as skills | [What it knows how to do](../agents/risk-analyst/README.md#what-it-knows-how-to-do) |
 | [#879](https://github.com/ryemyster/ShaleYeah/issues/879) | Memory of approved appraisals, with [#880](https://github.com/ryemyster/ShaleYeah/issues/880) scorecards and [#881](https://github.com/ryemyster/ShaleYeah/issues/881) lessons | [Remember](../agents/risk-analyst/README.md#let-it-remember-approved-appraisals) |
 | [#882](https://github.com/ryemyster/ShaleYeah/issues/882) | Owner's policies for private appraisals | [Autonomy](../servers/risk-analysis/docs/AUTONOMY.md) |
+| [#1179](https://github.com/ryemyster/ShaleYeah/issues/1179) | Checks of what the employee says, measured with a small model | [Results](../agents/risk-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named risk owner's judgment
 ([#883](https://github.com/ryemyster/ShaleYeah/issues/883), with this [checklist](../agents/risk-analyst/docs/TRIAL.md)),

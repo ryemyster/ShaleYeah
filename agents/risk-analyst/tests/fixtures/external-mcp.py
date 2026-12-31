@@ -18,17 +18,17 @@ server = MCPServer("independent-risk-fixture")
 
 
 @server.tool(structured_output=True)
-def calculate_risk(taskRef: dict[str, Any], modelId: str, ctx: Context) -> dict[str, Any]:
+def compare_risk_scenarios(taskRef: dict[str, Any], modelIds: list[str], ctx: Context) -> dict[str, Any]:
     assert ctx.headers.get("authorization") == "Bearer " + token
     assert taskRef == {"id": "task.risk", "revision": "r1"}
-    assert modelId == "joint.fixture"
+    assert modelIds == ["joint.fixture"]
     return {
         "success": True,
         "analysis": {
             **settings["analysis"],
             "fixture": "compatible-external-risk",
             "taskRef": taskRef,
-            "modelId": modelId,
+            "modelIds": modelIds,
         },
     }
 

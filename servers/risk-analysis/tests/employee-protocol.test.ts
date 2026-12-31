@@ -55,7 +55,7 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 	try {
 		client = await connected();
 		const names = (await client.listTools()).tools.map((tool) => tool.name);
-		assert.ok(names.includes("record_risk_assessment") && names.includes("calculate_risk"));
+		assert.ok(names.includes("record_risk_assessment") && names.includes("compare_risk_scenarios"));
 		assert.ok(!names.some((name) => /decide|approve/.test(name)));
 		const read = await call("read_risk_inputs", { taskRef: ref });
 		assert.equal(read.isError, false, JSON.stringify(read));
@@ -63,13 +63,10 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			(read.structuredContent as { analysis: { sourceArtifacts: unknown[] } }).analysis.sourceArtifacts.length,
 			3,
 		);
-		const calculation = await call("calculate_risk", {
-			taskRef: ref,
-			modelId: "joint.fixture",
-		});
+		const calculation = await call("compare_risk_scenarios", { taskRef: ref, modelIds: ["joint.fixture"] });
 		assert.equal(calculation.isError, false, JSON.stringify(calculation));
-		const actual = calculation.structuredContent as { analysis: { risk: { summary: { expectedLoss: number } } } };
-		assert.equal(actual.analysis.risk.summary.expectedLoss, 80);
+		const actual = calculation.structuredContent as { analysis: { models: { loss: { expected: string } }[] } };
+		assert.match(actual.analysis.models[0].loss.expected, /^80 USD/);
 		const draft = await call("draft_risk", {
 			taskRef: ref,
 			modelId: "joint.fixture",

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- #1179, breaking: `read_risk_inputs` and `compare_risk_scenarios` return a view for reading (`src/shown-risks.ts`). In rehearsals a model said that nobody owns a risk, took the difference to another model for the distance to a limit, and called higher losses a higher chance. The draft, and so the packet for the review, still holds every value as it was calculated.
+  - Each risk has its statement, consequence, reason for the severity, mitigation and owner. Before, they were only in the text of the register. The most severe risk comes first.
+  - Each limit stands beside its value, under `exceeded` or `kept`, in place of `coverage` and `exceeded` with codes.
+  - The largest declared loss is there, with the risks that cause it. Nothing had it before.
+  - `together` says in words how often two risks happen together, and how often no risk, one or two of them happen at once. A correlation alone was read as "they usually happen together".
+  - `comparedWithOthers` says what separates two models: the outcomes, their weights and the losses. It takes the place of `minusFirstModel`. Both sides give the same percentage, because "33.3% lower" here and "50% higher" there were mixed up.
+  - `whatCanBeDone` names the open mitigations and who has to deal with them. A model proposed other weights, so that a limit is kept.
+  - Tables of past events have their first and last day, and say that they are no chance and no forecast.
+  - `calculate_risk` is gone. `compare_risk_scenarios` calculates one model, several, or all if `modelIds` is left out. A model called the tool for a single one with an invented name, and stopped at the refusal.
+  - A name that nobody declared is refused with `wrong_model_name` and the declared ones, in place of `model_unavailable`. A model asked the person for the names. A wrong revision and a wrong source say what exists.
+  - `reviewStatus` and `riskAccepted` are gone from these results.
+
 - #1197: use the shared parts of the later servers.
   - Its sources are read and checked by the shared `TaskSourceService`, as in Title. A source outside the task is refused with `source_not_supplied`; before, it was `source_binding_mismatch`. A page counts whole characters. IDs and revisions may hold only letters, digits and `_ . : / -`.
   - The review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.

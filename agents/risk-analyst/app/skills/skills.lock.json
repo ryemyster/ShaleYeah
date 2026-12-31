@@ -2,16 +2,16 @@
   "version": "0.1.0",
   "skills": {
     "loss-scenario-review": {
-      "version": "1.0.0",
-      "sha256": "c46cadd46e80049431b1a4138408adbdd489779abb1fa0a5ef9bf696cab8db26"
+      "version": "1.1.0",
+      "sha256": "c8b60414286b2ab8e2a2a72e3f6aaf9909a7c3a63596e7e734db090dae782692"
     },
     "risk-register-review": {
-      "version": "1.0.0",
-      "sha256": "8e7d4b961707cefe0a37bdd204ce594bb98dcb62b4866de2b65a0ce5b752a353"
+      "version": "1.1.0",
+      "sha256": "1d15b5cd6b2b4dfde69ba3b10ffe5cbb73a2b259103c2e0f09d02e1986f65d57"
     },
     "risk-review-preparation": {
-      "version": "1.1.0",
-      "sha256": "bbd3d2c4d417a486068c9fe06b67ca546ec997de589ab301f777279b426c0a33"
+      "version": "1.1.1",
+      "sha256": "96762466b919639836b263ea079645169ee40b5f172b3f97a68d1c59e88804e3"
     }
   }
 }

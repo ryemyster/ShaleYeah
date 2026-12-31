@@ -97,10 +97,10 @@ async def test_the_owner_changes_the_file_and_the_next_question_follows_it(tmp_p
         finally:
             await service.close()
     first, second, third = (offered(request) for request in model.requests)
-    assert INCIDENTS[0] in first and "calculate_risk" in first
+    assert INCIDENTS[0] in first and "compare_risk_scenarios" in first
     assert INCIDENTS[0] not in second, "switched off"
     assert INCIDENTS[0] not in third, "changed since the owner reviewed it"
-    assert {"calculate_risk", "record_risk_assessment"} <= second & third, "Risk Analysis stays"
+    assert {"compare_risk_scenarios", "record_risk_assessment"} <= second & third, "Risk Analysis stays"
 
 
 @pytest.mark.asyncio

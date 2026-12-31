@@ -1,27 +1,20 @@
-# What the results mean
+# What a blocker of the work means
 
-## Limits and gaps in `coverage`
+`draft_risk` and `prepare_risk_review` name these. The result of `compare_risk_scenarios` says the same in words, under `limits`.
 
-| Blocker of the work | Field | Meaning |
-| --- | --- | --- |
-| `missing-category` | `missingCategories` | The policy requires a category that no risk has |
-| `unsupported-evidence` | `unsupportedRiskIds` | A risk has no supporting evidence |
-| `conflicting-evidence` | `conflictingRiskIds` | The evidence of a risk disagrees |
-| `unknown-severity` | `unknownSeverityRiskIds` | Nobody has declared how severe a risk is |
-| `unmitigated-severe-risk-limit` | `unmitigatedSevereRiskIds` | More severe risks without a verified mitigation than the policy allows |
-| `expected-loss-limit` | `expectedLossWithinLimit` | The expected loss is above `maxExpectedLoss` |
-| `tail-probability-limit` | `tailProbabilityWithinLimit` | A loss at or above the threshold is more probable than `maxTailProbability` |
+| Blocker | Meaning |
+| --- | --- |
+| `missing-category` | The policy requires a category that no risk has |
+| `unsupported-evidence` | A risk has no supporting evidence |
+| `conflicting-evidence` | The evidence of a risk disagrees |
+| `unknown-severity` | Nobody has declared how severe a risk is |
+| `unmitigated-severe-risk-limit` | More severe risks without a verified mitigation than the policy allows |
+| `expected-loss-limit` | The expected loss is above the limit of the policy |
+| `tail-probability-limit` | A large loss is more probable than the policy allows |
 
-One severe risk without a verified mitigation is listed even if the policy allows one. It is a blocker only above the
-allowed number. A severe risk is listed even if its declared weight is zero.
-
-## Values that are not there
-
-| Value | Reason | Meaning |
-| --- | --- | --- |
-| correlation | `zero_variance` | One of the risks occurs in every declared state, or in none. There is nothing to compare. It is not a correlation of zero |
+A severe risk counts even if its declared weight is zero.
 
 ## What the method cannot say
 
-- It lists complete declared states. A real year can bring something that no state describes.
+- It lists complete declared outcomes. A real year can bring something that no outcome describes.
 - It does not simulate random years, and it has no net present value, rate of return or confidence.

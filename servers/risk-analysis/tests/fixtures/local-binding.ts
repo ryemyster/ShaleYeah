@@ -4,7 +4,7 @@ import path from "node:path";
 import { now, riskFixture, who } from "./risk.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string; observed?: boolean } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; tables?: boolean; taskId?: string; observed?: boolean } = {},
 ) {
 	const f = riskFixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "risk-binding-")));
@@ -20,6 +20,7 @@ export async function localBindingFixture(
 		f.texts.set("register", JSON.stringify(f.register));
 		f.bind();
 	}
+	if (options.tables) f.usePad();
 	if (options.observed) f.observe();
 	const locator = (key: string) => `${key}.${f.fetched(`evidence.${key}`).artifact.format}`;
 	await fs.writeFile(secretFile, secret, { mode: 0o600 });
