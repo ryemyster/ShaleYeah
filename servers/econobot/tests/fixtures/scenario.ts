@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
 import { EconomicScenarioService } from "../../src/scenario-service.js";
+import { interest, scenarioIds, tenYears } from "./ten-years.js";
 
 export const now = new Date("2026-10-19T12:00:00Z");
 export const scope = {
@@ -109,6 +110,17 @@ export function fixture() {
 			});
 	}
 	bind();
+	/** Three scenarios over ten years and a table of market prices, in place of the smallest possible ones. */
+	function useTenYears() {
+		for (const [key, text] of Object.entries(tenYears)) texts.set(key, text);
+		Object.assign(basis, {
+			workingInterest: interest.working,
+			revenueInterest: interest.revenue,
+			limitations: ["No fiscal adviser has checked the tax", "The volumes come from one declared forecast"],
+		});
+		current.scenarios = scenarioIds.map(definition);
+		bind();
+	}
 	function fetched(id: string): FetchedSource {
 		const key = id.replace(/^evidence\./, ""),
 			text = texts.get(key);
@@ -180,6 +192,7 @@ export function fixture() {
 		},
 		texts,
 		bind,
+		useTenYears,
 		revoke: (id = "evidence.cash-flows") => revoked.add(id),
 	};
 }

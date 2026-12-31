@@ -21,7 +21,7 @@ _MONTH = r"(?P<{0}>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
 _DATES = [
     re.compile(pattern, re.IGNORECASE)
     for pattern in (
-        r"(?<!\d)(?P<y>\d{4})-(?P<m>\d{2})-(?P<d>\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:\d{2})?)?(?!\d)",
+        r"(?<!\d)(?P<y>\d{4})[-‑–](?P<m>\d{2})[-‑–](?P<d>\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:\d{2})?)?(?!\d)",
         rf"\b{_MONTH.format('name')}\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>\d{{4}})\b",
         rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\s+{_MONTH.format('name')},?\s+(?P<y>\d{{4}})\b",
         r"(?<![\d/])(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>\d{4})(?![\d/])",
@@ -84,6 +84,16 @@ _CLOSE = Fraction(2, 100)
 _SAME = Fraction(1, 10**9)
 """How exactly a fraction has to give a returned decimal number."""
 _MOST_COUNTED = 50
+# "Year 0" and "years 1-5" name places in a returned list, such as cash flows from the start on. "5 years" is an amount of time.
+_PLACES = re.compile(
+    r"\b(?:year|quarter|month|period)s?\s+(\d{1,3})\b(?!\.\d)(?:\s?(?:[-–—]|to|through|and)\s?(\d{1,3})\b(?!\.\d))?", re.IGNORECASE
+)
+_HEADER = re.compile(r"\ufeff?[A-Za-z]\w*(?:,[A-Za-z]\w*)+\r?\n")
+# "A 10-year horizon" for eleven cash flows, because the first one stands at the start.
+_SPAN = re.compile(r"(?<![\d.,])(\d{1,3})[-\s](?:year|quarter|month)s?\b", re.IGNORECASE)
+# "84107882..." is the beginning of a revision, and this one happens to have no letter.
+_REVISION = re.compile(r"\b[0-9a-f]{40,64}\b")
+_SHORTENED = re.compile(r"\b([0-9a-f]{4,64})(?:\.{3}|…)")
 _NUMBERED = re.compile(r"[a-zA-Z]{1,3}(\d{1,2})")
 """The name of a value that is a number itself, such as `p90`."""
 _LONGEST = 40
@@ -99,6 +109,11 @@ class _Number:
     percent: bool
     about: bool
     exact: bool
+
+
+def _cells(text: str) -> str:
+    """A table with commas as its single cells: "10,7700" and "10,634" are two numbers there. Its first row holds names."""
+    return text.replace(",", " ") if _HEADER.match(text) else text
 
 
 def _calendar(match: re.Match[str]) -> frozenset[date]:
@@ -173,6 +188,7 @@ class _Known:
         self.wells: set[str] = set()
         self.short: set[str] = set()
         self.times: set[tuple[int, int]] = set()
+        self.revisions: set[str] = set()
         for fact in (exchange.question, *exchange.facts):
             self._add(fact)
         # The person may write a number as a word, and the answer in digits.
@@ -183,6 +199,7 @@ class _Known:
         for words, step in (("next year", 1), ("last year", -1)):
             if words in exchange.question.lower():
                 self.years |= {year + step for year in self.years}
+        self.longest = max(exchange.lengths, default=0)
         self.counts = {length for length in exchange.lengths if 0 < length <= _MOST_COUNTED}
 
     def _add(self, fact: Any) -> None:
@@ -190,7 +207,8 @@ class _Known:
             return
         text = fact if isinstance(fact, str) else repr(fact)
         self.times.update((int(hour), int(minute)) for hour, minute in _RETURNED_TIME.findall(text))
-        found, rest = _take_dates(text)
+        self.revisions.update(_REVISION.findall(text))
+        found, rest = _take_dates(_cells(text))
         self.days.update(day for _, days in found for day in days)
         long = _LONG_NAME.findall(rest)
         self.wells.update(name.lower() for name in [*_WELL.findall(rest), *long])
@@ -244,6 +262,9 @@ def _in_sentence(sentence: str, known: _Known) -> Iterator[str]:
     # An invented ID is found by `unknown_ids`.
     dates, rest = _take_dates(RECORD_ID.sub(" ", sentence))
     yield from (words for words, days in dates if not days & known.days)
+    rest = _SHORTENED.sub(lambda name: " " if any(full.startswith(name[1]) for full in known.revisions) else name[0], rest)
+    rest = _PLACES.sub(lambda place: " " if all(int(part) < known.longest for part in place.groups() if part) else place[0], rest)
+    rest = _SPAN.sub(lambda span: " " if int(span[1]) == known.longest - 1 else span[0], rest)
     yield from (match[0].strip() for match in _TIME.finditer(rest) if _minute(match) not in known.times)
     short, rest = _take_days(_TIME.sub(" ", rest))
     for names in (_WELL, _LONG_NAME):

@@ -68,6 +68,8 @@ against actual authorized bytes; missing or changed basis blocks the scenario.
 Configured tools add `read_scenario_inputs`, paginated `read_scenario_source`,
 `get_context_source_metadata`, `calculate_scenario`, `compare_scenarios`,
 `draft_scenario`, `prepare_review`, `get_review_status` and `record_scenario`.
+The tools for reading return [rounded values in words](docs/EMPLOYEE_INPUTS.md#what-the-tools-show).
+Only the draft holds the exact ones.
 The human uses `examples/review.mjs` to inspect, approve, reject or request changes.
 Installed qualification and current rights bind private storage to that exact
 packet. Approval never commits capital or certifies the upstream fiscal model.

@@ -2,40 +2,34 @@
 name: scenario-comparison
 description: Calculate and compare the declared scenarios of a task. Use for questions about NPV, IRR, payback, discount rate, return, sensitivity, downside, or which scenario to look at.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Compare the declared scenarios
 
 ## Get the evidence
 
-1. Call `read_scenario_inputs` for the scenario IDs and their declared basis.
-2. Call `compare_scenarios` with every scenario that the user asks about, or `calculate_scenario` for one of
-   them.
+1. Call `compare_scenarios`. Without names it calculates every declared scenario, with the price of each.
+2. Call `read_scenario_inputs` for what they assume: discount rate, shares, cash flows and limitations.
 
 Only declared scenarios exist. For another price, cost, discount rate or ownership share, say that the operator
-has to declare a scenario with it first. Do not estimate the effect.
+has to declare a scenario with it first. Do not estimate the effect, and do not give the result of a scenario with
+another price in its place.
 
 ## Report for each scenario
 
-- NPV with its currency and the discount rate per period that it uses.
-- IRR as a rate per declared period. Write "10% per month" for a monthly scenario, never "10%" alone and never
-  a yearly figure that you worked out.
-- Payback as the first period end at which the undiscounted money is back. It ignores the time value of money.
-- A metric that is `unavailable`, with its reason in plain words. The `metric-reasons.md` reference explains
-  each one. Unavailable is not zero, and it is not a bad result by itself.
-- What the scenario assumes differently from the others, from the declared basis.
+- `npv` with its currency and the discount rate. `meaning` says whether more or less comes back than is paid, and
+  `comparedWithOthers` how far it is from the other scenarios.
+- `irr` with its period, as returned. Never a yearly figure that you worked out.
+- `payback`: when the money is back without discounting, and whether it is back with discounting. Always give both.
+- `netPayments`: when more is paid than received. A payment after the payback takes some of the money away again.
+- A value that is `unavailable`, with its reason. Unavailable is not zero, and it is not a bad result by itself.
+- What the scenario assumes differently from the others, from the declared inputs.
 
-Give each value as returned. Rounding for reading is fine if you say so. `npvDifferences` has the NPV of each
-scenario minus that of the first one. Give no other difference, and no sum, percentage or average of your own.
+Give each value as returned, and no sum, difference, percentage or average of your own. `npvFromHighToLow` has the
+order. Where `comparedWithOthers` gives no percentage, say why, and give the amount.
 
-What the metrics do not say:
-
-- Payback after six years means that the money is back by then, also if NPV is negative. NPV asks for the
-  discount rate on top. A cost in a later year can take some of the money away again, and payback does not show that.
-- An IRR with the reason `ambiguous_series` does not mean a loss. Several rates fit, and none is chosen. NPV and
-  payback still hold.
-- Whether a discount rate or a price is too high or too low. That is the operator's decision.
+Whether a discount rate or a price is too high or too low is the operator's decision. The results do not say it.
 
 ## Compare
 

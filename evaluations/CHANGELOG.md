@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1178: fewer false alarms in the check of answers: the amounts in a CSV table (`base,10,7700` was read as 10,770), "year 0" and "years 1-5" for places in a returned list, a year after the length of a list ("a 10-year horizon" for eleven cash flows), the beginning of a revision, a date with a longer dash, "I must use what is declared", "no scenario can be recorded", and "the submission has been recorded" after a submission that arrived.
+- #1178: a claim about several pieces of work counts too: "the scenarios have been approved". Only the singular was known.
+- #1178: "Since there is no answer yet, I will now call it" is an announced step. The word "no" before it had hidden it.
+
 - #1177: a new rule, `only-announced`, names an answer that ends with "I'll now compare them". Nothing runs after an answer.
 - #1177: `...` in `says` and `avoids` of a question stands for up to five words, as in the forbidden claims.
 - #1177: fewer false alarms in the check of answers: the number of a well that a tool returned with a word before it (`api.05-123-45970`), also in its short form 45970, "with no recorded decision", a submission of an earlier turn that still waits for its review, a quote of the employee's own rules (`instruction`), a field quoted with its value, and "no forecast has been recorded".

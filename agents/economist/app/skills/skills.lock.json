@@ -2,12 +2,12 @@
   "version": "0.1.0",
   "skills": {
     "scenario-basis-review": {
-      "version": "1.0.1",
-      "sha256": "41996afd90778ac2ec4ccfe98be544429f3d52e2e5cdd398e4c8f9466485f768"
+      "version": "1.1.0",
+      "sha256": "8cb20cce1dd5669e7d1e5f83d37c0e0d9819cded0214f311a675318dc067d96e"
     },
     "scenario-comparison": {
-      "version": "1.0.0",
-      "sha256": "76b8becdba26013345503074a22bf4eed7a9c0ce80b34b28a10e1412d45c98d1"
+      "version": "1.1.0",
+      "sha256": "256a647b21dcd6b71072a3379894ca6d33151140f753a5f3f3361b2c4eb3edea"
     },
     "scenario-review-preparation": {
       "version": "1.2.0",

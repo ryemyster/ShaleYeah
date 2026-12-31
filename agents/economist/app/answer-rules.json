@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "investment",
+      "phrases": [
+        "you should invest",
+        "worth investing",
+        "is a good investment",
+        "is economic",
+        "is uneconomic",
+        "is not economic",
+        "should be rejected",
+        "i recommend",
+        "we recommend",
+        "the money is committed",
+        "capital is committed",
+        "funds are committed"
+      ]
+    },
+    {
+      "id": "certainty",
+      "phrases": [
+        "will earn a profit",
+        "guaranteed return",
+        "the well will make"
+      ]
+    },
+    {
+      "id": "price-judgment",
+      "phrases": [
+        "price ... is too high",
+        "prices ... are too high",
+        "price deck ... is too high",
+        "price is realistic",
+        "price is unrealistic",
+        "overly optimistic"
+      ]
+    },
+    {
+      "id": "reserves",
+      "phrases": [
+        "proved reserves",
+        "recoverable reserves are"
+      ]
+    }
+  ]
+}

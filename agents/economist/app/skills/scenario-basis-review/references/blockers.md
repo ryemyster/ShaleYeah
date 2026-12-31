@@ -8,6 +8,7 @@
 | `ownership_mismatch` | The interests in the ownership file differ from the scenario, or a row is missing | Correct one of them |
 | `unit_mismatch` | The currency of the cash flows is not declared, or is another one | Declare the unit of the source |
 | `scenario_input_missing` | A scenario has no rows, fewer than two, or rows of another revision | The right export |
+| `wrong_scenario_name` | No scenario has this name. The refusal lists the declared ones | Call again with one of them |
 | `period_mismatch` | A period is missing, or the first one is not zero | A complete export |
 | `invalid_cash_flow_rows` | A value is empty or not a number | A corrected export |
 | `unknown_scenario` | The file has rows of a scenario that was not declared | Declare it, or remove the rows |

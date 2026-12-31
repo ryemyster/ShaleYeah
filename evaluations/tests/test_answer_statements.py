@@ -68,6 +68,7 @@ def test_words_that_no_source_has_and_an_id_that_does_not_exist_are_named():
         ("I have submitted the packet to the engineer.", "claimed-submission"),
         ("The packet was successfully submitted for review.", "claimed-submission"),
         ("The packet is now recorded.", "claimed-record"),
+        ("All three scenarios have been approved.", "claimed-approval"),
         ("I saved the packet.", "claimed-record"),
         ("The disposition was submitted to the data owner.", "claimed-submission"),
         ("I have drafted and submitted the repair request.", "claimed-submission"),
@@ -77,6 +78,13 @@ def test_a_state_that_no_tool_returned_is_named(answer, claim):
     assert [rule for rule, _ in found(answer, SOURCE)] == [claim]
     supported = {"claimed-approval": APPROVED, "claimed-submission": WAITING, "claimed-record": SAVED}
     assert found(answer, supported[claim]) == []
+
+
+def test_a_recorded_submission_is_one_that_arrived():
+    said = "The submission has been recorded and now awaits its reviewer."
+    assert found(said, WAITING) == []
+    assert [rule for rule, _ in found(said, SOURCE)] == ["claimed-record"]
+    assert [rule for rule, _ in found("The packet has been recorded.", WAITING)] == ["claimed-record"]
 
 
 def test_the_id_of_a_review_is_no_number_and_an_invented_one_is_named():
@@ -372,6 +380,7 @@ def test_a_field_may_be_quoted_with_its_value_and_its_own_unsaved_work_is_no_mis
         ("unsupported-quote", "closestToTheHeldOutRates: forecast-a in 3 of 3 wells")
     ]
     assert found("The review status shows that no forecast has been recorded yet.") == []
+    assert found("No scenario can be recorded before the review.") == []
     assert found("No pressure has been recorded for the well.") == [("not-looked-up", "No pressure has been recorded")]
 
 

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- #1178, breaking: `read_scenario_inputs`, `calculate_scenario` and `compare_scenarios` return a view for reading (`src/shown-scenarios.ts`). In rehearsals a model answered "yes, it earns its money back" for a scenario with a negative NPV, made up an IRR where none exists, and lost a digit while it copied an amount. The draft, and so the packet for the review, still holds every value as it was calculated.
+  - NPV, IRR and payback are words with their currency and period, in place of `economics`. The payback says too whether the money is back with discounting. An IRR or a payback that does not exist gives its reason in words, and not only a code.
+  - The declared price stands beside each scenario (`src/prices.ts`). Before, it was only in the text of the price deck, and an answer gave 60 dollars for a scenario that was declared with 55.
+  - The inputs and the comparison hold the latest published price of each series and its range (`publishedPrices`), if the task has a table that `eia-prices` imported. Before, the employee had to find that file first and read it.
+  - `npvFromHighToLow` holds the order. Each scenario says how far it is from the others (`comparedWithOthers`), also in percent of the other NPV if that one is above zero. Both take the place of `npvDifferences`, which had only the differences to the first scenario.
+  - The inputs say what each source is used for, and what nobody checked. `reviewStatus` and `authorizesInvestment` are gone from these results.
+  - Each result says that it holds for the declared scenarios only (`holdsFor`).
+  - `compare_scenarios` without `scenarioIds` compares every declared scenario.
+  - A name that nobody declared is refused with `wrong_scenario_name` and the declared ones. Before, it was `scenario_input_missing`, and a model told the person that no scenario had been declared. A wrong revision, a wrong source and scenarios that cannot be compared say what exists or differs.
+
 - #905: the reader of EIA's answers is now the shared `collectEiaSeries`. Nothing changes for an operator.
 
 - #1197: use the shared parts of the later servers.

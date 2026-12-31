@@ -1,0 +1,26 @@
+[
+  [
+    "operator-fixture",
+    "customer.mesa-operating"
+  ],
+  [
+    "asset-fixture",
+    "asset.weld-pad"
+  ],
+  [
+    "economist.fixture",
+    "economist.run"
+  ],
+  [
+    "Synthetic fixture; no vendor data",
+    "Supplied by the operator"
+  ],
+  [
+    "human-owner",
+    "reviewer-17"
+  ],
+  [
+    "US-TX",
+    "US-CO"
+  ]
+]

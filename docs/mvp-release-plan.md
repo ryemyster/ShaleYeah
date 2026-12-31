@@ -327,6 +327,7 @@ a scorecard baseline, which needs real decisions. Canada and the other US basins
 | [#868](https://github.com/ryemyster/ShaleYeah/issues/868) | Procedures as skills | [Economist](../agents/economist/README.md) |
 | [#869](https://github.com/ryemyster/ShaleYeah/issues/869) | Memory of approved scenarios, with [#870](https://github.com/ryemyster/ShaleYeah/issues/870) scorecards and [#871](https://github.com/ryemyster/ShaleYeah/issues/871) lessons | [Remember](../agents/economist/README.md#let-it-remember-approved-scenarios) |
 | [#872](https://github.com/ryemyster/ShaleYeah/issues/872) | Owner's policies for private scenarios | [Autonomy](../servers/econobot/docs/AUTONOMY.md) |
+| [#1178](https://github.com/ryemyster/ShaleYeah/issues/1178) | Checks of what the employee says, measured with a small model | [Results](../agents/economist/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named economist's judgment
 ([#873](https://github.com/ryemyster/ShaleYeah/issues/873), with this [checklist](../agents/economist/docs/TRIAL.md)),

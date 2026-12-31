@@ -17,7 +17,7 @@ test("configured employee tools expose current sources, calculations and exact p
 		const inputs = await run("read_scenario_inputs", { taskRef: ref });
 		assert.equal(inputs.analysis.sourceArtifacts.length, 7);
 		const result = await run("calculate_scenario", { taskRef: ref, scenarioRef: { id: "base", revision: "r1" } });
-		assert.ok(Math.abs(result.analysis.economics.irr.value! - 0.1) < 1e-8);
+		assert.equal(result.analysis.scenario.irr, "10% per year");
 		const source = await run("read_scenario_source", { sourceRef: f.basis.forecastRef });
 		assert.match(source.analysis.text, /oilVolume/);
 		const metadata = await run("get_context_source_metadata", {
