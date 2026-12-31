@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- #1178: ten questions, answer cases and rules for what the Economist says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - The service marks an answer that advises an investment, promises a profit, judges a price or claims reserves (`app/answer-rules.json`).
+  - The skills `scenario-comparison` 1.1.0 and `scenario-basis-review` 1.1.0 follow the new results of Econobot. The reasons for a missing IRR stand in the result now, so the reference `metric-reasons.md` is gone.
+  - `compare_scenarios` needs no names any more. Without them it compares every declared scenario.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
   - The skill `scenario-review-preparation` is 1.2.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. `scenario-basis-review` is 1.0.1 and names the code `source_not_supplied`.
 

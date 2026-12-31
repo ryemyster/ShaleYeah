@@ -56,6 +56,15 @@ def test_a_skill_names_only_tools_skills_and_references_that_exist():
         assert files == set(skill.references)
 
 
+def test_no_skill_holds_a_number_that_could_be_taken_for_a_fact():
+    """An example such as "10% per month" stood here, and the declared discount rate is ten percent too."""
+    for name, skill in SKILLS.items():
+        for text in texts(skill):
+            # The number of a step, and "r2 after r1", are no facts of a task.
+            steps = re.sub(r"^\s*\d+\. |\br\d\b", "", text, flags=re.MULTILINE)
+            assert not re.findall(r"\d[\d.,/]*", steps), name
+
+
 def test_the_text_that_is_always_sent_got_smaller():
     """Bytes, not tokens: each provider counts tokens its own way."""
     listed = sum(len(f"{skill.name}{skill.description}".encode()) for skill in SKILLS.values())

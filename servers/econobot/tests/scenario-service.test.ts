@@ -10,10 +10,11 @@ test("all financial basis sources are resolved and visible in source-linked work
 	const inspected = await service.inspect(ref, who);
 	assert.equal(inspected.sourceArtifacts.length, 7);
 	const result = await service.calculate(ref, { id: "base", revision: "r1" }, who);
-	assert.ok(Math.abs(result.economics.npv.value!) < 1e-8);
-	assert.ok(Math.abs(result.economics.irr.value! - 0.1) < 1e-8);
-	assert.equal(result.economics.authorizesInvestment, false);
-	assert.deepEqual(result.basis, basis);
+	const { economics } = result.scenario;
+	assert.ok(Math.abs(economics.npv.value!) < 1e-8);
+	assert.ok(Math.abs(economics.irr.value! - 0.1) < 1e-8);
+	assert.equal(economics.authorizesInvestment, false);
+	assert.deepEqual(result.scenario.basis, basis);
 	const comparison = await service.compare(ref, ["base", "low"], who);
 	assert.ok(comparison.scenarios[1].economics.npv.value! < comparison.scenarios[0].economics.npv.value!);
 	const draft = await service.draft(ref, ["base", "low"], "r1", who);
@@ -103,17 +104,6 @@ test("malformed values, missing rows and irregular periods fail content validati
 		bind();
 		await assert.rejects(service.calculate(ref, { id: "base", revision: "r1" }, who), blocked(code));
 	}
-});
-
-test("a comparison gives the NPV difference to the first scenario, so that nobody has to subtract", async () => {
-	const f = fixture();
-	const { scenarios, npvDifferences } = await f.service.compare(ref, ["low", "base"], who);
-	const [low, base] = scenarios.map(({ economics }) => economics.npv.value!);
-	const [difference, ...rest] = npvDifferences;
-	assert.equal(rest.length, 0);
-	assert.deepEqual([difference.scenario.id, difference.comparedWith.id], ["base", "low"]);
-	assert.ok(Math.abs(difference.value! - (base - low)) < 1e-9 && difference.value! > 18);
-	assert.deepEqual((await f.service.compare(ref, ["base"], who)).npvDifferences, []);
 });
 
 test("a result names each source once", async () => {

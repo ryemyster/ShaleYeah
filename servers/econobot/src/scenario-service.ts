@@ -13,6 +13,7 @@ import {
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import { calculateCashFlows, cashFlowInputSchema } from "./cash-flow.js";
+import { priceReader, publishedPrices } from "./prices.js";
 
 const id = z
 	.string()
@@ -59,13 +60,17 @@ interface EconomicScenarioOptions extends TaskSourceOptions {
 }
 /** The cash flows and what they rest on: assumptions, forecast, prices, costs, ownership and taxes. */
 const MAX_SOURCES = 16;
+/** A safe refusal: the code, or in words what the caller may know to correct the call. Never a path, a credential or a source value. */
 export class EconomicScenarioError extends Error {
-	constructor(public readonly code: string) {
-		super(`Economic scenario blocked: ${code}`);
+	constructor(
+		public readonly code: string,
+		help?: string,
+	) {
+		super(help ?? `Economic scenario blocked: ${code}`);
 	}
 }
-function deny(code: string): never {
-	throw new EconomicScenarioError(code);
+function deny(code: string, help?: string): never {
+	throw new EconomicScenarioError(code, help);
 }
 const same = (left: unknown, right: unknown) => reviewJson(left) === reviewJson(right);
 const basisKeys = [
@@ -87,20 +92,12 @@ function number(value: string) {
 	return Number(value);
 }
 
-/** How much more or less NPV each scenario has than the first one. Everyone asks, and a model that subtracts
- * by itself gets it wrong. */
-function npvDifferences(
-	scenarios: { reference: { id: string; revision: string }; economics: ReturnType<typeof calculateCashFlows> }[],
-) {
-	const [first, ...others] = scenarios;
-	const from = first.economics.npv.value;
-	return others.map(({ reference, economics: { npv, currency } }) => ({
-		scenario: reference,
-		comparedWith: first.reference,
-		...(from === null || npv.value === null
-			? { status: "unavailable", value: null, reason: "npv_unavailable" }
-			: { status: "available", value: npv.value - from, currency }),
-	}));
+const MOST_NAMED = 20;
+/** After one wrong name, a model told the person that no scenario had been declared. */
+function namesOf(scenarios: { reference: { id: string; revision: string } }[]) {
+	const names = scenarios.slice(0, MOST_NAMED).map(({ reference: { id, revision } }) => `${id} (${revision})`);
+	const more = scenarios.length - names.length;
+	return `Call again with the exact name. These scenarios are declared: ${names.join(", ")}${more > 0 ? `, and ${more} more` : ""}`;
 }
 
 /** Every scenario once, and each part of its basis is a source of the task. */
@@ -155,6 +152,14 @@ function checkOwnership({ text }: BoundSource, { id, basis }: ScenarioDefinition
 		deny("ownership_mismatch");
 }
 
+/** The tables of published prices among the sources of the task. */
+function publishedIn({ snapshots }: { snapshots: BoundSource[] }) {
+	return snapshots.flatMap(({ source: { artifact }, text }) => {
+		const prices = publishedPrices(text);
+		return prices.length ? [{ source: artifact.id, prices }] : [];
+	});
+}
+
 type Packet = Awaited<ReturnType<EconomicScenarioService["load"]>>;
 
 /** Turns the operator's declared scenarios into inputs of the cash-flow calculator, which does the arithmetic. */
@@ -169,7 +174,7 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 			check: checkScenarios,
 			formats: ["csv"],
 			scopes: ["economics:read", "source:read"],
-			refuse: (code) => new EconomicScenarioError(code),
+			refuse: (code, help) => new EconomicScenarioError(code, help),
 		});
 		const { clock = () => new Date(), maxPriceAgeSeconds } = options;
 		if (!Number.isSafeInteger(maxPriceAgeSeconds) || maxPriceAgeSeconds < 1 || maxPriceAgeSeconds > 31536000)
@@ -188,6 +193,7 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 		{ source }: BoundSource,
 		rows: string[][],
 		definition: ScenarioDefinition,
+		priceOf: ReturnType<typeof priceReader>,
 	) {
 		const { id, revision, currency, periodUnit, discountRate, basis } = definition;
 		const cashFlows = cashFlowsOf(definition, rows);
@@ -195,7 +201,8 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 		if (!source.units.some((unit) => same(unit, declared))) deny("unit_mismatch");
 		const basisSource = (key: (typeof basisKeys)[number]) =>
 			snapshots.find((item) => sameRef(item.source.artifact, basis[key]))!;
-		this.checkPrices(basisSource("priceDeckRef"), definition);
+		const deck = basisSource("priceDeckRef");
+		this.checkPrices(deck, definition);
 		checkOwnership(basisSource("ownershipRef"), definition);
 		const input = cashFlowInputSchema.parse({
 			contractVersion: "0.1.0",
@@ -206,65 +213,73 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 			inputRef: { id: source.artifact.id, revision: source.artifact.revision },
 			assumptionRefs: basisKeys.map((key) => basis[key]),
 		});
-		return { reference: { id, revision }, input, basis };
+		return { reference: { id, revision }, price: priceOf(deck.text, id, periodUnit), input, basis };
 	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: SourceUse, signal?: AbortSignal) {
 		const packet = await this.sources.load(reference, who, operation, signal);
 		const primary = this.sources.named(packet, "cashFlowSourceRef");
 		const { scenarios } = packet.config;
 		const rows = cashFlowRows(primary, scenarios);
-		return { ...packet, scenarios: scenarios.map((definition) => this.scenario(packet, primary, rows, definition)) };
+		const priceOf = priceReader();
+		return {
+			...packet,
+			scenarios: scenarios.map((definition) => this.scenario(packet, primary, rows, definition, priceOf)),
+		};
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const { scenarios } = packet;
 		return this.sources.deliver(
 			packet,
-			{ ...this.sources.provenance(packet), scenarios, reviewStatus: "unreviewed", authorizesInvestment: false },
+			{
+				...this.sources.provenance(packet),
+				scenarios,
+				published: publishedIn(packet),
+				reviewStatus: "unreviewed",
+				authorizesInvestment: false,
+			},
 			signal,
 		);
 	}
 	async calculate(reference: unknown, selected: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const ref = exactRefSchema.parse(selected);
 		const packet = await this.load(reference, who, "read", signal);
-		const scenario = packet.scenarios.find((item) => sameRef(item.reference, ref));
-		if (!scenario) deny("revision_mismatch");
-		const { input, ...named } = scenario;
-		return this.sources.deliver(
-			packet,
-			{ ...this.sources.provenance(packet), ...named, economics: calculateCashFlows(input) },
-			signal,
-		);
+		const named = packet.scenarios.find((item) => item.reference.id === ref.id);
+		if (named && !sameRef(named.reference, ref)) deny("revision_mismatch", namesOf(packet.scenarios));
+		const [scenario] = this.selected(packet, [ref.id]);
+		return this.sources.deliver(packet, { ...this.sources.provenance(packet), scenario }, signal);
 	}
 	private selected(packet: Packet, ids: unknown) {
-		const selected = z.array(id).min(1).max(100).parse(ids);
+		// Any name, so that a wrong one is answered with the declared ones, and not as an invalid argument.
+		const selected = z.array(z.string().min(1).max(64)).min(1).max(100).parse(ids);
 		if (new Set(selected).size !== selected.length) deny("duplicate_scenario");
 		const scenarios = selected.map((id) => {
 			const scenario = packet.scenarios.find((item) => item.reference.id === id);
-			if (!scenario) deny("scenario_input_missing");
-			return { reference: scenario.reference, basis: scenario.basis, economics: calculateCashFlows(scenario.input) };
+			if (!scenario) deny("wrong_scenario_name", namesOf(packet.scenarios));
+			const { input, ...declared } = scenario;
+			return { ...declared, economics: calculateCashFlows(input) };
 		});
-		if (
-			scenarios.some(
-				(item) =>
-					item.economics.currency !== scenarios[0].economics.currency ||
-					item.economics.periodUnit !== scenarios[0].economics.periodUnit ||
-					item.basis.nominalReal !== scenarios[0].basis.nominalReal ||
-					item.basis.startDate !== scenarios[0].basis.startDate,
-			)
-		)
-			deny("scenario_basis_mismatch");
+		const basisOf = ({ economics, basis }: (typeof scenarios)[number]) =>
+			[economics.currency, economics.periodUnit, basis.startDate, basis.nominalReal].join(", ");
+		if (new Set(scenarios.map(basisOf)).size > 1) {
+			const each = scenarios.slice(0, MOST_NAMED).map((item) => `${item.reference.id}: ${basisOf(item)}`);
+			deny(
+				"scenario_basis_mismatch",
+				`Only scenarios with the same currency, period, start and nominal or real money can be compared. ${each.join(". ")}`,
+			);
+		}
 		return scenarios;
 	}
+	/** Without `ids`, every declared scenario. */
 	async compare(reference: unknown, ids: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		const scenarios = this.selected(packet, ids);
+		const scenarios = this.selected(packet, ids ?? packet.scenarios.map((item) => item.reference.id));
 		return this.sources.deliver(
 			packet,
 			{
 				...this.sources.provenance(packet),
 				scenarios,
-				npvDifferences: npvDifferences(scenarios),
+				published: publishedIn(packet),
 				reviewStatus: "unreviewed",
 				authorizesInvestment: false,
 			},
@@ -274,7 +289,8 @@ export class EconomicScenarioService extends TaskSourceService<(typeof reference
 	async draft(reference: unknown, ids: unknown, revision: string, who: SourcePrincipal, signal?: AbortSignal) {
 		exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal),
-			scenarios = this.selected(packet, ids);
+			// The price is for reading. The reviewer sees the deck itself.
+			scenarios = this.selected(packet, ids).map(({ price: _, ...calculated }) => calculated);
 		const scenario = {
 			version: "0.1.0",
 			taskRef: this.sources.provenance(packet).taskRef,

@@ -64,12 +64,8 @@ test("generic MCP client and separate enrolled operator inspect, revise and reco
 			7,
 		);
 		const calculation = await call("calculate_scenario", { taskRef: ref, scenarioRef: { id: "base", revision: "r1" } });
-		assert.ok(
-			Math.abs(
-				(calculation.structuredContent as { analysis: { economics: { irr: { value: number } } } }).analysis.economics
-					.irr.value - 0.1,
-			) < 1e-8,
-		);
+		const { scenario } = (calculation.structuredContent as { analysis: { scenario: { irr: string } } }).analysis;
+		assert.equal(scenario.irr, "10% per year");
 		const draft = await call("draft_scenario", { taskRef: ref, scenarioIds: ["base", "low"], revision: "r1" });
 		const product = (draft.structuredContent as { analysis: { work: Record<string, unknown>; scenario: unknown } })
 			.analysis;

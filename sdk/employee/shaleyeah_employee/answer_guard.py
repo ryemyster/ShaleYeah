@@ -6,12 +6,14 @@ result. The answer itself is stored as the model wrote it, with the result of th
 
 from __future__ import annotations
 
+import inspect
 import logging
 import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+from google.adk.tools import FunctionTool
 from shaleyeah_evaluations.answers import (
     SERVICE_HOLD,
     SERVICE_NOTE,
@@ -72,6 +74,18 @@ def _given(records: Iterable[Mapping[str, Any]]) -> list[Any]:
         elif body.get("kind") != "employee-lesson":  # Advice on how to work holds no fact of the task.
             facts.append(body)
     return facts
+
+
+def own_words(agent: Any) -> str:
+    """The rules of the employee and the descriptions of its own tools. It may quote both, and they hold no fact of the task."""
+    instruction = agent.instruction if isinstance(agent.instruction, str) else ""
+    # A tool set, such as the skills or an attached server, describes itself elsewhere.
+    described = [
+        tool.description if isinstance(tool, FunctionTool) else inspect.getdoc(tool)
+        for tool in agent.tools
+        if isinstance(tool, FunctionTool) or inspect.isroutine(tool)
+    ]
+    return "\n".join([instruction, *filter(None, described)])
 
 
 def turn_exchange(question: str, result: Mapping[str, Any], answer: str, instruction: Any = "") -> Exchange:

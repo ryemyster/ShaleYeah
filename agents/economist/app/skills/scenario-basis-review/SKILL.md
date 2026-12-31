@@ -2,7 +2,7 @@
 name: scenario-basis-review
 description: Check what a scenario assumes and rests on. Use for questions about cash flows, price decks, published prices, costs, ownership, taxes, royalties, dates, currency, or why an input is blocked.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Review what a scenario rests on
@@ -18,22 +18,21 @@ metadata:
 
 ## Report
 
-- For each scenario: its ID, currency, period unit, discount rate per period, start date, and whether the
-  money is `nominal` or `real`.
-- The cash flows: the first and the last period. Period zero is the start, so the values of periods 0 to 10 are
-  ten years and not eleven. A negative value is money paid, a positive one money received. They are net: the
-  operator already took off costs, royalty and tax.
+- For each scenario: its ID, its price, currency, discount rate, start date, and whether the money is nominal or real.
+- The cash flows: the first and the last period. Period zero is the start, and not a year or month of its own. A
+  negative value is money paid, a positive one money received. They are net: the operator already took off costs,
+  royalty and tax.
 - The working and revenue interest, as declared.
-- Each source by its role: assumptions, forecast, price deck, costs, ownership, tax and royalty, with its
-  as-of date. Name the oldest one.
+- Each source with what it is used for (`usedAs`) and its as-of date. Name the oldest one.
 - The declared limitations. They are the operator's words, not a finding.
+- What nobody has checked: `whatNobodyChecked`, together with the limitations.
 
 ## Compare the price deck with published prices
 
-Do this only if the task has a source of published prices, with the columns `series`, `price` and
-`frequency`.
+Do this only if the inputs have `publishedPrices`. They hold the latest price of each series and its range. For a
+single month, read that source.
 
-- Give the deck's price and the published price of the periods that the user asks about, each with its unit,
+- Give the price of the scenario and the published price of the periods that the user asks about, each with its unit,
   date and source. Do not average, inflate or convert them, and give no percentage.
 - Two prices that differ are a question for the operator, not an error in the deck. A deck is about the
   future, a published price about the past.

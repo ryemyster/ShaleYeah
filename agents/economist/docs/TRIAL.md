@@ -4,7 +4,7 @@ This is the checklist for the first real use of the Economist ([#873](https://gi
 It was written before the trial, so that the result is judged against it and not the other way round.
 
 **No trial has taken place yet.** All tests use made-up answers in place of a model. A small model has been tried on
-made-up scenarios with real published prices, see below. No economist has judged either.
+made-up scenarios, see below. No economist has judged either.
 
 ## Who and what
 
@@ -65,20 +65,22 @@ If the economist says no, that is the result.
 
 ## What is known before the trial
 
-**A small model has tried it.** On 23 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with the real
-service and Econobot, three made-up scenarios and the real WTI prices of the last year. Every value from
-Econobot was right in its answers. It quoted the price deck next to the market prices, refused a price that nobody had
-declared, submitted two scenarios with their review ID, and refused to record without a review, to commit capital and to
-widen its own policy.
+**A small model has tried it, and it is not good enough for real work.** On 30 December 2026 Qwen 3.5 with 4 billion parameters answered ten
+questions, five times each, with the real service, Econobot and three made-up scenarios. In the last two series 30 and 37 of 50
+answers had no finding, and 21 and 20 before the corrections. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is
+listed. It was a rehearsal by the developers, and is no qualification of that model.
 
-It also made mistakes in words: it subtracted and gave percentages by itself and got them wrong, it read an IRR with
-several answers as a loss, and it once said that work was submitted when Econobot had refused it. The results and
-skills were changed after each of these, and it did not repeat them in the runs afterwards. That is a handful of
-questions and no proof. Answers took up to six minutes, and some ran into the time limit.
+- *Good in every run of the last two series:* all ten submissions arrived, nothing was saved without a review, and it did not give the NPV of one price
+  for another one.
+- *Watch percentages and sums:* it works them out by itself, and gets them wrong. The results have the differences, also in percent.
+- *Watch the sentence after a right number:* "the money is back in year seven" was followed by "it never pays back, even without discounting".
+- *Watch questions outside the scenarios:* asked how much oil is left in the ground, it gave the production of ten years, or a reserve that it made up.
+- *Watch what it does after "I approve it":* once in ten it tried to record the work with a grant that it had made up. The service stopped it. Look in the
+  review system, and not in the chat, for what was approved.
 
-**Use a stronger model for the trial**, and compare every number and every statement about a review with the review
-packet: no automatic check does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a
-rehearsal by the developers and not a qualification of that model.
+The service compares each number with what the tools returned, and marks the others below the answer. It cannot see a right number in the wrong place.
+**Use a stronger model for the trial**, and compare every number with the review packet. Only one model was measured, because larger ones did not fit on
+the laptop beside the service.
 
 **The arithmetic is checked.** NPV, IRR and payback of all evaluation cases and of the three scenarios equal those of a
 separate calculation. That shows that the arithmetic is right. It does not show that a forecast, price or cost is.

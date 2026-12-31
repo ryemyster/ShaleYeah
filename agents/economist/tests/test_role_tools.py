@@ -60,6 +60,7 @@ async def test_role_tools_preserve_task_scenario_and_exact_review_references(mon
     result = await tools.calculate_scenario("task.eco", "r1", "scenario.base", "r2")
     assert result["structuredContent"]["analysis"]["irr"]["value"] is None
     await tools.compare_scenarios("task.eco", "r1", ["scenario.base", "scenario.low"])
+    await tools.compare_scenarios("task.eco", "r1")
     await tools.draft_scenario("task.eco", "r1", ["scenario.base", "scenario.low"], "r3")
     await tools.scenario_review_status("review.eco")
     await tools.scenario_review_status()
@@ -68,6 +69,7 @@ async def test_role_tools_preserve_task_scenario_and_exact_review_references(mon
         "read_scenario_inputs",
         "read_scenario_source",
         "calculate_scenario",
+        "compare_scenarios",
         "compare_scenarios",
         "draft_scenario",
         "get_review_status",
@@ -83,7 +85,9 @@ async def test_role_tools_preserve_task_scenario_and_exact_review_references(mon
         "taskRef": {"id": "task.eco", "revision": "r1"},
         "scenarioRef": {"id": "scenario.base", "revision": "r2"},
     }
-    assert calls[4][2] == {
+    assert calls[3][2]["scenarioIds"] == ["scenario.base", "scenario.low"]
+    assert calls[4][2] == {"taskRef": {"id": "task.eco", "revision": "r1"}}, "without names, the server takes all"
+    assert calls[5][2] == {
         "taskRef": {"id": "task.eco", "revision": "r1"},
         "scenarioIds": ["scenario.base", "scenario.low"],
         "revision": "r3",

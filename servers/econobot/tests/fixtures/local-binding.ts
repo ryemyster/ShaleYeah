@@ -4,7 +4,7 @@ import path from "node:path";
 import { fixture, now, who } from "./scenario.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; tables?: boolean; taskId?: string } = {},
 ) {
 	const f = fixture(),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "econobot-binding-")));
@@ -15,6 +15,7 @@ export async function localBindingFixture(
 	await fs.mkdir(inputs, { mode: 0o700 });
 	await fs.mkdir(state, { mode: 0o700 });
 	const secret = "synthetic-access-value-only";
+	if (options.tables) f.useTenYears();
 	if (options.unsafeSource) {
 		f.texts.set("assumptions", `category,statement\nprivate,${secret}\n`);
 		f.bind();

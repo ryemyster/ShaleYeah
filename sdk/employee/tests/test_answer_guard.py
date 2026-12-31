@@ -2,12 +2,14 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from google.adk.tools import FunctionTool
 from test_repeated_work import DEPTH, FOUND, assignment, depth_tool, started
 
 from shaleyeah_employee import answer_guard
-from shaleyeah_employee.answer_guard import check_turn, shown
+from shaleyeah_employee.answer_guard import check_turn, own_words, shown
 from shaleyeah_employee.service.conversations import Caller
 from shaleyeah_employee.service.rehearsal import Rehearsal
 
@@ -168,3 +170,22 @@ async def test_an_invented_value_supports_nothing_later_wherever_the_answer_repe
     script = [DEPTH, first, DEPTH, "It is 85% complete."]
     turns, *_ = await talk(tmp_path, script, "How deep is it? It has 185 ft of casing.", "How complete is it?")
     assert [turn["answerCheck"]["findings"] for turn in turns] == [[{"rule": "unsupported-number", "words": "85%"}]] * 2
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_may_quote_the_description_of_a_tool_but_no_value_from_it(tmp_path):
+    quoted = 'My tool only says: "Read the depth of a well."'
+    [right, wrong], _, _, _ = await talk(tmp_path, [quoted, 'It says: "Read the depth of every well at once."'], "What may you do?", "And now?")
+    assert right["reply"] == quoted
+    assert NOTE in wrong["reply"]
+
+
+def test_only_the_tools_of_the_role_describe_themselves():
+    class Toolset:
+        """Words of an attached server."""
+
+    def read_depth():
+        """Read the depth of a well."""
+
+    agent = SimpleNamespace(instruction="Never drill.", tools=[read_depth, FunctionTool(read_depth), Toolset()])
+    assert own_words(agent) == "Never drill.\nRead the depth of a well.\nRead the depth of a well."

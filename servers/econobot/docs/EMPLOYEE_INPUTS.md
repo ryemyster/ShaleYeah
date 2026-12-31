@@ -47,6 +47,36 @@ interest describes its declared share of revenue. The service checks that these
 values match the scenario definition. It preserves the remaining source exports
 for review and does not recreate proprietary fiscal models.
 
+The price deck may have any columns. With these five, the tools show the price beside its scenario:
+
+```csv
+scenarioId,period,price,currency,unit
+base,1,68,USD,bbl
+```
+
+No calculation uses that price. The net cash flows already hold it. A deck with other columns, or with a period that is
+missing or there twice, blocks nothing. The tools then name the file to read.
+
+## What the tools show
+
+`read_scenario_inputs`, `calculate_scenario` and `compare_scenarios` return values for reading:
+
+| Value | How it is shown |
+| --- | --- |
+| NPV | The rounded amount with its currency, and whether more or less comes back than is paid at the declared discount rate |
+| IRR | In percent, with its period. If there is none, the reason in words |
+| Payback | The period in which the money is back without discounting, and whether it is back by the last period with discounting |
+| Price | The declared price with its unit, and its first, last, lowest and highest value if it changes |
+| Comparison | The order by NPV, and how far each scenario is from the others. In percent of the other NPV too, if that one is above zero. With more than four scenarios, each is compared with the best one only |
+| Published prices | The latest price of each series and its range, if the task has an [imported table](PUBLIC_DATA.md) of them |
+| Sources | What each file is used for |
+
+`compare_scenarios` without `scenarioIds` takes every declared scenario. A name that nobody declared is refused
+with `wrong_scenario_name` and the declared ones. The draft holds every value as it was calculated, and only the
+draft is reviewed.
+
+## Work and review
+
 The agent can read source identities first, request a bounded page of source
 text, calculate or compare scenarios, and prepare exact work for review. These
 calls do not authorize capital spending. The enrolled human uses the separate

@@ -22,9 +22,9 @@ class EconomistTools(RoleTools):
     draft_tool = ("draft_scenario", ("work", "scenario"))
 
     async def read_scenario_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Read permitted scenario inputs and financial assumptions for this exact task revision.
+        """Read what the operator declared: each scenario with its price, discount rate, shares, cash flows and limitations.
 
-        It lists the ID of every declared scenario, which the other tools ask for.
+        It also has the published market prices, if the task has some, and what every source is used for.
         """
         return await self._call(
             "read_scenario_inputs", {"taskRef": {"id": task_id, "revision": task_revision}}
@@ -33,7 +33,10 @@ class EconomistTools(RoleTools):
     async def calculate_scenario(
         self, task_id: str, task_revision: str, scenario_id: str, scenario_revision: str
     ) -> dict[str, Any]:
-        """Calculate current source-linked cash flows; unavailable metrics stay unavailable."""
+        """Calculate one declared scenario: NPV, IRR and payback, and why one of them does not exist.
+
+        scenario_id, scenario_revision: from read_scenario_inputs. Look them up instead of asking the user.
+        """
         return await self._call(
             "calculate_scenario",
             {
@@ -56,18 +59,15 @@ class EconomistTools(RoleTools):
         )
 
     async def compare_scenarios(
-        self, task_id: str, task_revision: str, scenario_ids: list[str]
+        self, task_id: str, task_revision: str, scenario_ids: list[str] | None = None
     ) -> dict[str, Any]:
-        """Compare explicit operator scenarios; do not invent prices or convert periods/currencies.
+        """Calculate the declared scenarios with the price of each: NPV, IRR, payback, their order and the differences.
 
-        scenario_ids: from read_scenario_inputs. Look them up instead of asking the user.
+        scenario_ids: omit it for all declared scenarios. Otherwise their names from read_scenario_inputs.
         """
+        chosen = {"scenarioIds": scenario_ids} if scenario_ids else {}
         return await self._call(
-            "compare_scenarios",
-            {
-                "taskRef": {"id": task_id, "revision": task_revision},
-                "scenarioIds": scenario_ids,
-            },
+            "compare_scenarios", {"taskRef": {"id": task_id, "revision": task_revision}, **chosen}
         )
 
     async def draft_scenario(
@@ -92,7 +92,8 @@ class EconomistTools(RoleTools):
     ) -> dict[str, Any]:
         """Submit these scenarios to the enrolled reviewer, as Econobot drafts them now. Approves nothing.
 
-        scenario_ids: from read_scenario_inputs. Look them up instead of asking the user.
+        scenario_ids: all of them in one call, from read_scenario_inputs. Look them up instead of asking the user.
+        task_revision: that of the task. It stays the same for every submission.
         work_revision: new for every submission, for example r2 after r1.
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """

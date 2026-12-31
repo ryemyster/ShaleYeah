@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1178: the check of an answer knows the descriptions of the employee's own tools too. "Never commit capital or a bid", quoted from one of them in a refusal, was marked as an unsupported quote.
+
 - #1177: the service marks an answer that only announces the next step ("I'll now submit both"). Nothing runs after an answer, so the person waited for nothing. It happened in 49 of 2,686 recorded answers of a small model, a third of them about a submission.
 - #1177: a submission of an earlier turn that still waits for its review is known to the check. "It was submitted" was marked as a false claim.
 - #1177: a skill that a model calls like a tool is answered with how to load it. "No tool with that name" made one model answer without a look at the data.

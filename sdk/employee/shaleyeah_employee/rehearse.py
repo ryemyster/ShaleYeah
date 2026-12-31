@@ -30,7 +30,7 @@ from shaleyeah_evaluations.answers.cases import RECORDINGS, VERSION, summary
 from shaleyeah_evaluations.answers.requirements import valid_requirements
 
 from .agent import RoleRuntime
-from .answer_guard import turn_exchange
+from .answer_guard import own_words, turn_exchange
 from .context import private_file
 from .model_profiles import parse_reference_config, read_private_json
 from .native import last_answer
@@ -109,7 +109,7 @@ def recorded(runtime: type[RoleRuntime], tape: Tape) -> type[RoleRuntime]:
             result = await super()._turn(text, on_progress)
             tape.used = self.observed()
             if result["context"] is not None:
-                exchange = turn_exchange(text, result, "", self.agent.instruction)
+                exchange = turn_exchange(text, result, "", own_words(self.agent))
                 tape.instruction = exchange.instruction
                 tape.results = _results(result["events"])
                 tape.given = list(exchange.given)

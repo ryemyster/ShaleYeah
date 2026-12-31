@@ -19,7 +19,7 @@ from google.adk.sessions.base_session_service import GetSessionConfig, ListSessi
 from google.genai import types
 from shaleyeah_mcp import MCPClientError
 
-from .answer_guard import check_turn, shown
+from .answer_guard import check_turn, own_words, shown
 from .context import LESSON, SKILL_PREFIX, ContextError, _guard, canonical, private_file
 from .events import EmployeeEvents, skill_references
 from .models import (
@@ -470,7 +470,7 @@ class EmployeeRuntime:
             answer = last_answer(result["events"])
             if answer is None:
                 return {**reply, "code": "empty_answer"}
-            check = check_turn(text, result, answer, self.answer_rules, self.agent.instruction) if checks else None
+            check = check_turn(text, result, answer, self.answer_rules, own_words(self.agent)) if checks else None
             if checks and on_progress:
                 await on_progress({"type": "message", "text": shown(answer, check, self.answer_check)})
             kept = await self.catalog.put_turn(

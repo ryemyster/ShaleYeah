@@ -39,6 +39,7 @@ def found(answer, question="What does it cost?", results=COSTS, given=()):
         "The volume is ~87.5 thousand bbl.",
         "It has 1,500 bbl/d too little (-1,500, or −1,500).",
         "It ends on 2026-11-29.",
+        "It ends on 2026–11-29, or 2026–11–29.",
         "It ends on November 29, 2026.",
         "It ends on 29 November 2026, in 2026.",
         "The agency decided on December 22, 2021.",
@@ -265,3 +266,37 @@ def test_a_share_a_pair_of_coordinates_and_the_name_of_a_standard_are_no_invente
 )
 def test_the_same_forms_with_another_number_are_still_found(answer, words):
     assert found(answer, results=LOG) == words
+
+
+TABLE = "scenarioId,period,netCashFlow\nbase,9,101318\nbase,10,634\nbase,11,7700\n"
+
+
+def test_the_cells_of_a_table_are_single_numbers():
+    """From a rehearsal of the Economist: "10,634" is a period and an amount there, and no 10,634."""
+    results = {"text": TABLE}
+    assert found("In period 10 it is 634, then 7,700, after 101,318.", results=results) == []
+    assert found("It is 10,634.", results=results) == ["10,634"]
+    # The last row of a page can be cut off.
+    assert found("It is 7,700.", results={"text": TABLE + "base,1"}) == []
+    # A sentence with commas is no table.
+    assert found("It is 234.", results={"text": "It costs 1,234, and no more.\nNothing else."}) == ["234"]
+
+
+FLOWS = {"cashFlows": [-3400000, 1778088, 977514, 651240, 469153]}
+
+
+@pytest.mark.parametrize("answer", ["A 4-year horizon.", "It covers 4 years after the start.", "Year 0 costs 3.4 million.", "It grows in years 1–4.", "From year 1 to 3 it falls.", "**Period 2** is lower."])
+def test_a_period_names_a_place_in_a_returned_list(answer):
+    assert found(answer, results=FLOWS) == []
+
+
+@pytest.mark.parametrize(("answer", "words"), [("Year 6 is the last.", ["6"]), ("In years 1 through 7 it falls.", ["7"]), ("It takes 3 years.", ["3"]), ("It ends after 14 years.", ["14"])])
+def test_a_period_after_the_end_of_the_list_and_a_number_of_years_are_still_found(answer, words):
+    assert found(answer, results=FLOWS) == words
+
+
+def test_the_beginning_of_a_revision_is_no_number():
+    results = {"revision": "84107882" + "52cf84503d2b8958952136e74f064b058e16b0d0a999f6c16610d9e4"}
+    assert found("The costs (revision 84107882...) are declared.", results=results) == []
+    assert found("The costs (84107…) are declared.", results=results) == []
+    assert found("The costs (revision 84107883…) are declared.", results=results) == ["84107883"]
