@@ -72,6 +72,27 @@ test("control: Geowiz measures the log itself and labels the Geologist's words a
 	assert.deepEqual([work.uncertainty, work.confidence], ["Nobody has compared the log with core.", 0.1]);
 });
 
+test("the reviewer is told which numbers of a finding stand in no measurement", async (t) => {
+	// In a rehearsal a finding with "85% sample coverage" was submitted. The log has 100%.
+	const { config, taskRef, sourceId } = await workspace(t);
+	const statements = async (title: string, summary: string) => {
+		const finding = { ...words(sourceId), title, summary };
+		const { work } = await geologyService(config).draft(taskRef, finding, "r1", who);
+		return work.assumptions.map(({ statement }) => statement);
+	};
+	const wrong = await statements("The log is 85% complete", "It has 7 curves down to 8,410 ft, and a gap of 33 ft.");
+	assert.equal(wrong[1], "These numbers in the title or the summary stand in no measurement of the source: 85, 33.");
+	const right = await statements("The log is 100% complete", "It has 7 curves down to 8,410 ft.");
+	assert.ok(!right.some((statement) => statement.includes("no measurement")));
+	const many = Array.from({ length: 2000 }, (_, index) => 90000 + index).join(" ");
+	const [, named] = await statements("Many numbers", many);
+	assert.match(named, /90000, .+, 90019 and 1980 more\.$/, "the work stays within the limits of the contract");
+	// The digits of a hash measure nothing.
+	const [digits] = /\d{4,}/.exec(config.sources[0].evidence.hash.value) ?? [""];
+	const [, hashed] = await statements("The log", `Its hash holds ${digits}`);
+	assert.ok(hashed.endsWith(`: ${digits}.`), hashed);
+});
+
 test("control: the same words and sources always give the same work, and a new revision a new artifact", async (t) => {
 	const { config, taskRef, sourceId } = await workspace(t);
 	const service = geologyService(config);
@@ -133,7 +154,7 @@ test("edge: a source outside the task, another task or a missing word is refused
 	const service = geologyService(config);
 	const code = async (args: object) =>
 		(await call(service, "draft_finding", { taskRef, finding: words(sourceId), revision: "r1", ...args })).blocker;
-	assert.deepEqual(await code({ finding: words("evidence.other") }), { code: "source_not_supplied" });
+	assert.deepEqual(await code({ finding: words("evidence.other") }), { code: "unknown_source" });
 	assert.deepEqual(await code({ taskRef: { ...taskRef, revision: "r9" } }), { code: "revision_mismatch" });
 	const { uncertainty: _missing, ...incomplete } = words(sourceId);
 	assert.deepEqual(await code({ finding: incomplete }), { code: "invalid_arguments" });
@@ -194,5 +215,5 @@ test("a source of the task is confirmed without its text, and only in the revisi
 	const { sourceArtifact, operation } = found.analysis as { sourceArtifact: { evidence: object }; operation: string };
 	assert.deepEqual([sourceArtifact.evidence, operation], [config.sources[0].evidence, "read"]);
 	const other = await call(service, "get_context_source_metadata", { sourceRef: { id, revision: "b".repeat(64) } });
-	assert.deepEqual(other.blocker, { code: "source_not_supplied" });
+	assert.deepEqual(other.blocker, { code: "revision_mismatch" });
 });

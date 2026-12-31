@@ -54,8 +54,8 @@ checks the backend's public effective profile. The HTTP ingress supplies the
 verified customer/employee and scopes. The synthesis boundary checks ownership,
 fetches an independently permitted LAS snapshot, performs curve checks, and invokes its private native SDK runtime.
 Structured output is validated and returned with provider/model revisions.
-Model outage/invalid output produces a marked partial result with deterministic
-evidence retained. Missing runtime configuration leaves annotation unconfigured;
+After a model outage, a slow note or an invalid one, `synthesis.status` says so. The measurements are complete all the
+same. Missing runtime configuration leaves annotation unconfigured;
 ownership, credential and cancellation failures remain errors. The configured
 employee pair still requires and verifies its selected synthesis binding.
 

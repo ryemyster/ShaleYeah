@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Iterable, Mapping
+from functools import reduce
 from inspect import signature
+from operator import getitem
 from typing import Any, get_type_hints
 
 from google.adk.tools.base_toolset import BaseToolset
@@ -12,6 +15,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 _MAX_REASONS = 5
 _SURPLUS = frozenset("]} \t\r\n")
+_WANTS_A_LIST_OR_OBJECT = frozenset({"list_type", "dict_type", "model_type", "model_attributes_type"})
 
 
 def _plain(value: Any) -> Any:
@@ -82,18 +86,48 @@ def refuse_arguments(reasons: str) -> dict[str, Any]:
     return {"isError": True, "structuredContent": refusal}
 
 
+def _with_written_lists(data: Any, error: ValidationError) -> Any:
+    """`data` with each list or object that the model wrote as JSON text inside it. Raises the same error if there is none."""
+    data, found = copy.deepcopy(data), False
+    for problem in error.errors(include_url=False, include_context=False):
+        if problem["type"] not in _WANTS_A_LIST_OR_OBJECT or not isinstance(problem["input"], str):
+            continue
+        try:
+            *way, last = problem["loc"]
+            reduce(getitem, way, data)[last] = json.loads(_without_surplus(problem["input"]))
+            found = True
+        except (ValueError, LookupError, TypeError, RecursionError):
+            continue  # The refusal names this field.
+    if not found:
+        raise error
+    return data
+
+
+def _read(wanted: TypeAdapter, value: Any) -> Any:
+    if isinstance(value, str):
+        text = _without_surplus(value)
+        try:
+            return wanted.validate_json(text)
+        except ValidationError as error:
+            if any(problem["type"] == "json_invalid" for problem in error.errors()):
+                raise
+            return wanted.validate_json(json.dumps(_with_written_lists(json.loads(text), error)))
+    data = _plain(value)
+    try:
+        return wanted.validate_python(data)
+    except ValidationError as error:
+        return wanted.validate_python(_with_written_lists(data, error))
+
+
 def read_argument(kind: Any, value: Any) -> tuple[Any, dict[str, Any] | None]:
     """The argument as `kind`, a model or a list of models. Or an answer for the model that says which fields are
     wrong, so that it can correct them.
 
     ADK converts such an argument too, but hands it over unchecked when something in it does not fit. A small model
-    may write the whole object as JSON text; that is read too, and checked in the same way.
+    may write the whole object, or a list in it, as JSON text; that is read too, and checked in the same way.
     """
     try:
-        wanted = TypeAdapter(kind)
-        if isinstance(value, str):
-            return wanted.validate_json(_without_surplus(value)), None
-        return wanted.validate_python(_plain(value)), None
+        return _read(TypeAdapter(kind), value), None
     except ValidationError as error:
         # Names of fields and what they may hold. The value itself is not repeated.
         problems = error.errors(include_url=False, include_context=False, include_input=False)

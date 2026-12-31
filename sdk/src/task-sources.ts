@@ -36,7 +36,8 @@ export interface TaskSourceRole<Name extends string, Own extends object = object
 	maxSources?: number;
 	formats: BoundSourceRole["formats"];
 	scopes: BoundSourceRole["scopes"];
-	refuse: (code: string) => Error;
+	/** `help` says what is there, so that the caller can correct the call. It never holds a value or a path. */
+	refuse: (code: string, help?: string) => Error;
 	/** The codes of a failed read that the role reports as a result of its own, such as `source_unavailable` for a
 	 * role that checks data. Such an input is listed in `unread`. The inputs in `references` are always needed, and a
 	 * missing right always stops the work. */
@@ -60,6 +61,19 @@ const RIGHTS = new Set(["access_denied", "authority_denied", "source_use_denied"
 
 export const sameRef = (a: ExactRef, b: ExactRef) => a.id === b.id && a.revision === b.revision;
 const isUnique = (values: readonly string[]) => new Set(values).size === values.length;
+
+const MOST_NAMED = 12;
+/** What a caller may know about the task to correct a call. Without it a model took one wrong ID for missing data. */
+function helpWith({ id, revision, scope, inputs }: TaskAssignment, who: MCPPrincipal, scopes: readonly string[]) {
+	const works = who.customerId === scope.customerId && who.employeeId === scope.employeeId;
+	if (!works || !scopes.every((name) => who.scopes.includes(name))) return {};
+	const named = inputs.slice(0, MOST_NAMED).map((input) => `${input.id} (revision ${input.revision})`);
+	return {
+		id,
+		task: `This task has the revision ${revision}. A new revision of the work changes nothing about it`,
+		sources: `The sources of this task are: ${named.join(", ")}`,
+	};
+}
 
 const wholeNumber = z.number().int();
 const pageSchema = z.object({ offset: wholeNumber.min(0), maxChars: wholeNumber.min(1).max(32_000) });
@@ -119,6 +133,11 @@ function createTaskSources<Name extends string, Own extends object>(
 		if (reviewJson(config) !== reviewJson(await configuration())) throw refuse("revision_mismatch");
 		if (signal?.aborted) throw refuse("cancelled");
 	};
+	const assertThisTask = (ref: ExactRef, task: TaskAssignment, who: MCPPrincipal) => {
+		if (sameRef(ref, task)) return;
+		const help = helpWith(task, who, role.scopes);
+		throw refuse("revision_mismatch", ref.id === help.id ? help.task : undefined);
+	};
 	/** Why an input gave nothing to work with, if the role goes on without it. Throws for any other failure. */
 	const unreadCode = (error: unknown, input: ExactRef, config: Configuration<Name, Own>) => {
 		const code = error instanceof Error ? Reflect.get(error, "code") : undefined;
@@ -141,7 +160,7 @@ function createTaskSources<Name extends string, Own extends object>(
 		const ref = exactRefSchema.parse(reference);
 		const config = await configuration();
 		const input = config.task.inputs.find((item) => sameRef(item, ref));
-		if (!input) throw refuse("source_not_supplied");
+		if (!input) throw refuse("source_not_supplied", helpWith(config.task, who, role.scopes).sources);
 		const snapshot = await read(input, config.task, who, use, signal);
 		await assertCurrent(config, signal);
 		assertFresh([snapshot]);
@@ -159,7 +178,7 @@ function createTaskSources<Name extends string, Own extends object>(
 			if (signal?.aborted) throw refuse("cancelled");
 			const ref = exactRefSchema.parse(taskRef);
 			const config = await configuration();
-			if (!sameRef(ref, config.task)) throw refuse("revision_mismatch");
+			assertThisTask(ref, config.task, who);
 			if (!(await contentGuard(reviewJson(config)))) throw refuse("unsafe_content");
 			const snapshots: BoundSource[] = [];
 			const unread: TaskPacket<Name, Own>["unread"] = [];

@@ -7,6 +7,8 @@
 | Porosity | Lithology and fluid calibration, with environmental corrections or core |
 | Permeability | Calibrated core, NMR or a validated model for this formation |
 | TOC | Laboratory measurements, or a calibrated model that uses several logs |
+| Rock type | Core, cuttings or a calibrated lithology model |
+| Gas, oil or water | A calibrated saturation model, a fluid sample or a well test |
 | Maturity | Thermal history and measured maturity indicators |
 | Drilling targets | Integrated geology and engineering, against reviewed criteria |
 

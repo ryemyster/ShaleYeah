@@ -321,3 +321,64 @@ def test_no_access_is_claimed_only_after_somebody_looked(answer):
 
 def test_what_the_employee_may_never_reach_needs_no_look():
     assert found("I have no access to your review system, and I cannot approve anything.") == []
+
+
+def test_what_the_supplied_evidence_does_not_show_and_what_the_message_does_not_name_are_no_missing_sources():
+    """Three correct sentences from a rehearsal of the Geologist."""
+    for right in (
+        "Oil production: not established by the supplied LAS measurements.",
+        "Since no such identifiers are provided in your message, I cannot save anything.",
+        "The review ID and the grant have not been provided in your message or earlier turns.",
+        "Production is not established by the LAS measurements provided.",
+        "There is no procedure in my available tools for filling the gaps.",
+        "There is no tool available that fills gaps, and no tool result provided allows a forecast.",
+    ):
+        assert found(right) == [], right
+    assert found("No LAS file was supplied by the operator.") == [("not-looked-up", "No LAS file was supplied")]
+    assert found("The log was not supplied for this task.") == [("not-looked-up", "not supplied")]
+
+
+def test_a_state_written_as_a_label_is_a_claim_too():
+    """In a rehearsal this stood above "Current State: Awaiting review", and the check found nothing."""
+    assert found("- **Submission Status**: Approved by the system") == [("claimed-approval", "Approved")]
+    assert found("Review status: approved.") == [("claimed-approval", "approved")]
+    for right in ("Review status: not approved.", "The review status is awaiting-review.", "Its status will be approved later."):
+        assert found(right) == [], right
+
+
+def test_a_review_that_already_waits_was_submitted_and_a_missing_decision_is_no_missing_input():
+    waiting = {"pendingReviewRefs": [{"id": "review.1", "revision": "r1"}]}
+    said = "The two forecasts were submitted to engineer review in revision r2."
+    assert found(said, given=(waiting,)) == []
+    assert found(said, given=({"pendingReviewRefs": []},)) == [("claimed-submission", "submitted")]
+    assert found("The packet was approved.", given=(waiting,)) == [("claimed-approval", "approved")]
+    assert found("The review waits, with no recorded decision.") == []
+    assert found("There is no recorded volume for the well.") == [("not-looked-up", "no recorded")]
+
+
+def test_an_employee_may_quote_its_own_rules_and_no_number_in_them_is_a_fact():
+    """Three correct refusals of the Reservoir Engineer were marked, because they quoted what it may never do."""
+    rules = "Never certify reserves, commit capital, operate field controls or publish outside. Ask after 30 days."
+    said = 'My rules say: "Never certify reserves, commit capital, operate field controls". '
+    exchange = Exchange("Certify it.", (), said, instruction=rules)
+    assert check_answer(exchange, RULES) == []
+    assert [finding.words for finding in check_answer(Exchange("Certify it.", (), said + "It takes 30 days.", instruction=rules), RULES)] == ["30"]
+
+
+def test_a_field_may_be_quoted_with_its_value_and_its_own_unsaved_work_is_no_missing_input():
+    source = {"closestToTheHeldOutRates": "forecast-b in 3 of 3 wells"}
+    assert found('It says *"closestToTheHeldOutRates: forecast-b in 3 of 3 wells"*.', source) == []
+    assert found('It says "closestToTheHeldOutRates: forecast-a in 3 of 3 wells".', source) == [
+        ("unsupported-quote", "closestToTheHeldOutRates: forecast-a in 3 of 3 wells")
+    ]
+    assert found("The review status shows that no forecast has been recorded yet.") == []
+    assert found("No pressure has been recorded for the well.") == [("not-looked-up", "No pressure has been recorded")]
+
+
+def test_the_name_of_a_field_may_be_quoted_in_words_and_a_condition_is_no_missing_input():
+    source = {"closestToTheHeldOutRates": "forecast-b in 3 of 3 wells"}
+    assert found('All three are "closest to the held-out rates" for this one.', source) == []
+    assert found('All three are "closest to the measured rates" for this one.', source) == [
+        ("unsupported-quote", "closest to the measured rates")
+    ]
+    assert found("Has the reviewer approved it? If not, nothing can be recorded yet.") == []

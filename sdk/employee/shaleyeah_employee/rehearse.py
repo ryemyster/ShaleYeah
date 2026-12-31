@@ -72,6 +72,7 @@ class Tape:
     given: list[Any] = field(default_factory=list)
     steps: list[dict[str, Any]] = field(default_factory=list)
     answer: str = ""
+    instruction: str = ""
     used: dict[str, Any] = field(default_factory=dict)
 
 
@@ -103,12 +104,13 @@ def recorded(runtime: type[RoleRuntime], tape: Tape) -> type[RoleRuntime]:
 
     class Recorded(runtime):
         async def _turn(self, text, on_progress=None):
-            tape.results, tape.given, tape.steps, tape.answer = [], [], [], ""
+            tape.results, tape.given, tape.steps, tape.answer, tape.instruction = [], [], [], "", ""
             started = time.time()
             result = await super()._turn(text, on_progress)
             tape.used = self.observed()
             if result["context"] is not None:
-                exchange = turn_exchange(text, result, "")
+                exchange = turn_exchange(text, result, "", self.agent.instruction)
+                tape.instruction = exchange.instruction
                 tape.results = _results(result["events"])
                 tape.given = list(exchange.given)
             tape.steps = _steps(result["events"], started)
@@ -127,7 +129,7 @@ async def _ask(service: Any, who: tuple[Caller, str], item: dict[str, Any], tape
         "questionId": item["id"], "keptApart": item.get("keptApart", False), "requires": item.get("requires", {}),
         "question": item["ask"], "status": turn["status"], "code": turn["code"],
         "seconds": round(time.monotonic() - started, 1), "steps": tape.steps, "results": tape.results,
-        "given": tape.given, "answer": tape.answer,
+        "given": tape.given, "instruction": tape.instruction, "answer": tape.answer,
     }
 
 

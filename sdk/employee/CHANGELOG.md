@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- #1177: the service marks an answer that only announces the next step ("I'll now submit both"). Nothing runs after an answer, so the person waited for nothing. It happened in 49 of 2,686 recorded answers of a small model, a third of them about a submission.
+- #1177: a submission of an earlier turn that still waits for its review is known to the check. "It was submitted" was marked as a false claim.
+- #1177: a skill that a model calls like a tool is answered with how to load it. "No tool with that name" made one model answer without a look at the data.
+- #1177: the words "None" and "null" as the ID of a review, or as the submission to replace, count as none. In a rehearsal a submission was refused for it, and the model said that it had submitted.
+- #1177: the note about an earlier submission comes only if the review refuses a submission. It also came when the draft named a wrong revision of the task, and pointed in the wrong direction.
+- #1177: the check of an answer knows the employee's own rules. A refusal that quoted them was marked as an unsupported quote.
+
+- #1176: the model no longer sees `requiredCapabilities` of its task, which it took for tools that it lacks, nor an address that only repeats the revision of a source. It used the address in place of the ID, and copied its 64 characters wrong.
+- #1176: an invented value supports nothing later, wherever the answer repeats it. Before, only the first sentence with it was left out of what the employee knows.
+- #1176: a list that a model writes as JSON text inside an object is read, and checked like any other. In a rehearsal a model was told eight times that `assumptions` has to be a list, and gave up.
+
 - #1189: a draft that lacks a quote (`missing_observation`) says that the employee writes the quotes itself. In a rehearsal a model asked the operator for them.
 
 - #1188: the note that goes with a question says that it comes from the service and not from the person, names the task, and goes with the first question too. In rehearsals a model answered to the note, or asked the person to confirm the ID of the task. Empty lists of a task are not shown to the model, because it read an empty list of decisions as "nobody has decided about the sources".

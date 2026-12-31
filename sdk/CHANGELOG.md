@@ -4,6 +4,11 @@ All notable changes to this package.
 
 ## [Unreleased]
 
+- #1372: the HTTP server under `@modelcontextprotocol/node` is `@hono/node-server` 2, because version 1 has a known vulnerability (GHSA-rmxm-3fg6-px4f). We do not use the affected part, `serveStatic`. Nothing changes in how a tool server is started or used.
+- #1177: `TaskSourceService` hands the role's `refuse` a second value, `help`: the revision of the task for `revision_mismatch`, and its sources for `source_not_supplied`. Only a caller who works on this task and has the scopes of the role gets it. Curve-smith shows it; the other servers ignore it until they take it over.
+
+- #1176: `unmeasuredNumbers(written, known)` names the numbers of a text that no measured value gives, also not rounded or in percent. Geowiz tells the reviewer of a finding about them.
+
 - #965: a reviewer can share saved work with one other employee (`share REVIEW_ID EMPLOYEE_ID NEW_FILE`, and `EmployeeReviewWorkflow.share`). The file holds the work, its task, the request and the decision, and says whether a person or a policy approved it. `parseSharedWork` reads it, and refuses work that was changed or that its decision does not approve.
 - #1187: `unsupportedNumbers` names the numbers of a text that stand nowhere in what is known, so that a reviewer sees them. The Reporter uses it too, in place of its own copy. A thousands separator changes no value.
 - #1186: a quote is found if only the white space differs, for example a line break that a model wrote as a space. What is kept is the text as the source has it, with its position and hash. Every word, letter and mark still has to be the same. This was the cause of 24 of 27 refused drafts in a rehearsal, and it reaches the seven servers that quote documents.

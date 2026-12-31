@@ -43,6 +43,13 @@ def test_a_skill_names_only_tools_and_skills_that_exist():
         assert files == set(skill.references), "Every reference is named, and every name exists"
 
 
+def test_no_skill_holds_a_number_that_could_be_taken_for_a_fact():
+    """An example number in a skill of another employee was given to the person before any tool was asked."""
+    for name, skill in SKILLS.items():
+        for text in texts(skill):
+            assert not re.findall(r"\d[\d.,/]*", re.sub(r"^\s*\d+\. ", "", text, flags=re.MULTILINE)), name
+
+
 def test_one_loaded_skill_costs_less_than_every_procedure_at_once():
     """Bytes, not tokens: each provider counts tokens its own way. See the README for the numbers."""
     sizes = {name: sum(len(text.encode()) for text in texts(skill)) for name, skill in SKILLS.items()}

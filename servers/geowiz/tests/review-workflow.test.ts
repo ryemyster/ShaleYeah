@@ -9,7 +9,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { createQualificationGuard, type QualificationInput, ReviewError } from "@shaleyeah/sdk";
 import { GeowizServer } from "../src/index.js";
 import { ReviewWorkflow } from "../src/review-workflow.js";
-import { localBindingFixture } from "./fixtures/local-binding.js";
+import { operatorFiles } from "./fixtures/operator-files.js";
 import { reviewFixture } from "./fixtures/review-fixture.js";
 
 const executeRequest = (receipt: { reviewId: string; packetDigest: string }, grantId: string | undefined) => ({
@@ -187,7 +187,7 @@ test("real MCP command cannot bypass the separately enrolled local human review 
 		policy: f.policy,
 		localReviewer: { uid: process.getuid!(), subjectId: f.reviewer.subjectId },
 	};
-	const local = localBindingFixture(f.config, review);
+	const local = operatorFiles(f.config, review);
 	const privateWrite = local.privateFile;
 	const tokenFile = privateWrite("worker-token", token);
 	const evidenceDirectory = local.inside("qualification");

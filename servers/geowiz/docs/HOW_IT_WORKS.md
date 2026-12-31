@@ -8,7 +8,7 @@ You give Geowiz a permitted file and choose an operation. Formation analysis
 checks numeric LAS 1.2 and 2.0 and returns source-linked observations,
 supplied density assumptions and missing-evidence requests. An explicitly
 configured model may add an unreviewed note with its provider receipt. Model
-outages preserve the measured packet and mark the result partial. Unsupported
+outages leave only the note out, and `synthesis.status` says why. Unsupported
 geological conclusions stay unknown. See [LAS input review](LAS_REVIEW.md).
 
 Geowiz exposes three LAS tools, one tool for other files, source and profile discovery, and the review tools. It keeps

@@ -2,13 +2,30 @@
 import type { Dataset } from "@shaleyeah/connectors";
 import { paginateArray, ServerFactory } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { authorized, OtherToolError, type SourceBinding, withSourceErrors } from "./source-tools.js";
+import { authorized, OtherToolError, type SourceBinding, sourceDate, withSourceErrors } from "./source-tools.js";
 
 const LAYERS_PER_PAGE = 5;
+const NOT_STATED = "not-stated";
+const MOST_NAMED = 20;
+
+/** Says "not-stated" where the file leaves a unit or the reference system open. A model filled in what was only empty. */
+function stated({ fields, positions, ...layer }: Dataset["layers"][number]) {
+	return {
+		...layer,
+		fields: fields.map((field) => ({ ...field, unit: field.unit ?? NOT_STATED })),
+		...(positions ? { positions: { ...positions, crs: positions.crs ?? NOT_STATED } } : {}),
+	};
+}
+
+const named = (layers: Dataset["layers"]) =>
+	layers
+		.slice(0, MOST_NAMED)
+		.map(({ name }) => name)
+		.join(", ");
 
 function pageOf(dataset: Dataset, args: { layer?: string; cursor?: string; pageSize?: number }) {
 	const layers = args.layer === undefined ? dataset.layers : dataset.layers.filter(({ name }) => name === args.layer);
-	return paginateArray(layers, { cursor: args.cursor, pageSize: args.pageSize ?? LAYERS_PER_PAGE });
+	return paginateArray(layers.map(stated), { cursor: args.cursor, pageSize: args.pageSize ?? LAYERS_PER_PAGE });
 }
 
 export function createDatasetTool(binding: SourceBinding) {
@@ -35,7 +52,7 @@ export function createDatasetTool(binding: SourceBinding) {
 				if (args.layer !== undefined && !dataset.layers.some(({ name }) => name === args.layer))
 					return {
 						success: false,
-						error: "The source has no layer with that name",
+						error: `The source has no layer with that name. It has: ${named(dataset.layers)}`,
 						inputError: { code: "unknown_layer" },
 						error_type: "permanent",
 						sourceArtifact: result.artifact,
@@ -43,12 +60,12 @@ export function createDatasetTool(binding: SourceBinding) {
 				const { kind, title, notRead, layers } = dataset;
 				return {
 					analysisVersion: "0.1.0",
-					status: "needs_review",
 					dataset: { format: result.artifact.format, kind, title, layerCount: layers.length, notRead },
 					layers: pageOf(dataset, args),
 					interpretation: null,
 					recommendation:
 						"Check the reference system, units, dates and gaps with the source's publisher before using these records.",
+					sourceDate: sourceDate(result.artifact),
 					sourceArtifact: result.artifact,
 				};
 			}),

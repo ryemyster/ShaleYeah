@@ -7,6 +7,7 @@ result. The answer itself is stored as the model wrote it, with the result of th
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,7 @@ _WHY = {
     "claimed-record": "no tool said that it was saved",
     "not-looked-up": "nobody looked this up for this answer",
     "imitated-service": "the employee wrote this itself, and not the service",
+    "only-announced": "this step was only announced, and not taken. Nothing happens after an answer, so ask again",
 }
 PAUSED = (
     f"**{SERVICE_NOTE}:** Nothing was saved. The employee wanted to save its work, and that needs an approval in the review "
@@ -51,8 +53,13 @@ def _supported_part(reply: str, check: Mapping[str, Any] | None) -> str:
     """An unsupported value must not become a fact by being repeated. An answer that was not checked supports nothing."""
     if not check or check["status"] == "unchecked":
         return ""
+    # A finding names its first sentence only. The same words can stand in another one.
+    words = "|".join(sorted((re.escape(item["words"]) for item in check["findings"]), key=len, reverse=True))
     wrong = {item["sentence"] for item in check["findings"]}
-    return "\n".join(sentence for sentence in sentences(reply) if sentence not in wrong)
+    repeated = re.compile(rf"(?<![\w.,])(?:{words})(?!\w|[.,]\d)") if words else None
+    return "\n".join(
+        sentence for sentence in sentences(reply) if sentence not in wrong and not (repeated and repeated.search(sentence))
+    )
 
 
 def _given(records: Iterable[Mapping[str, Any]]) -> list[Any]:
@@ -67,18 +74,22 @@ def _given(records: Iterable[Mapping[str, Any]]) -> list[Any]:
     return facts
 
 
-def turn_exchange(question: str, result: Mapping[str, Any], answer: str) -> Exchange:
+def turn_exchange(question: str, result: Mapping[str, Any], answer: str, instruction: Any = "") -> Exchange:
     """What the employee saw for one question. `result` is what the runtime kept of the turn."""
     replies = [reply for event in result["events"] for reply in event.get_function_responses()]
     context = result["context"]
-    given = (*_given(context["records"].values()), context.get("task") or {})
-    return Exchange(question, tuple(ToolResult(reply.name, reply.response) for reply in replies), answer, given)
+    # Work of an earlier turn that still waits for its review was submitted, although no tool said so in this one.
+    waits = {"pendingReviewRefs": (context.get("checkpoint") or {}).get("pendingReviewRefs") or []}
+    given = (*_given(context["records"].values()), context.get("task") or {}, waits)
+    return Exchange(question, tuple(ToolResult(reply.name, reply.response) for reply in replies), answer, given, instruction if isinstance(instruction, str) else "")
 
 
-def check_turn(question: str, result: Mapping[str, Any], answer: str, rules: Path | None) -> dict[str, Any]:
+def check_turn(
+    question: str, result: Mapping[str, Any], answer: str, rules: Path | None, instruction: Any = ""
+) -> dict[str, Any]:
     """The result of the check, as it is stored with the turn."""
     try:
-        exchange = turn_exchange(question, result, answer)
+        exchange = turn_exchange(question, result, answer, instruction)
         found = check_answer(exchange, load_rules(rules) if rules else AnswerRules())
         return {
             "status": "unsupported" if found else "supported",

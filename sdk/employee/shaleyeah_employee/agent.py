@@ -10,7 +10,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
@@ -33,6 +33,7 @@ from .models import ConfiguredModel, begin_model_budget, enforce_model_budget, r
 from .native import EmployeeRuntime
 from .repeated_calls import RepeatedCalls
 from .review import EmployeeReviewSupervisor
+from .skills import EmployeeSkills
 from .tool_arguments import gather_fields
 from .tool_bindings import attach_tools
 
@@ -50,7 +51,9 @@ def _model(profile: Any, runtime: Mapping[str, Any], context: Any) -> Configured
     return ConfiguredModel(profile, **options)
 
 
-def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Callable) -> dict[str, Any]:
+def _hooks(
+    profile: Any, context: Any, observer: EmployeeEvents | None, own: Callable, tools: Iterable[Any]
+) -> dict[str, Any]:
     """ADK calls the hooks of one kind in order and stops at the first that answers or fails."""
 
     def check_budget(callback_context, llm_request):
@@ -85,7 +88,11 @@ def _hooks(profile: Any, context: Any, observer: EmployeeEvents | None, own: Cal
             *shared(observer, "after_tool"),
             *own("after_tool_callback"),
         ],
-        "on_tool_error_callback": [*shared(observer, "tool_error"), *own("on_tool_error_callback")],
+        "on_tool_error_callback": [
+            *shared(observer, "tool_error"),
+            *[tool.called_as_tool for tool in tools if isinstance(tool, EmployeeSkills)],
+            *own("on_tool_error_callback"),
+        ],
     }
 
 
@@ -107,7 +114,7 @@ def build_agent(config: Any, runtime: Mapping[str, Any], **role: Any) -> Agent:
         hooks = role.pop(name, None) or []
         return hooks if isinstance(hooks, list) else [hooks]
 
-    hooks = _hooks(profile, context, observer, own)
+    hooks = _hooks(profile, context, observer, own, role.get("tools") or ())
     return Agent(
         model=_model(profile, runtime, context),
         # With a runtime, the context catalog chooses what the model sees of earlier turns.

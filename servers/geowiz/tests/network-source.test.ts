@@ -17,7 +17,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { credentialResolverFromConfig } from "@shaleyeah/sdk";
 import { loadGeologyBinding } from "../src/configuration.js";
 import { GeowizServer } from "../src/index.js";
-import { localBindingFixture } from "./fixtures/local-binding.js";
+import { operatorFiles } from "./fixtures/operator-files.js";
 import { sourceConfig } from "./fixtures/source-config.mjs";
 
 const sample = fileURLToPath(new URL("sample-files/sample.las", import.meta.url));
@@ -77,7 +77,7 @@ test("the Geologist's quality review reads a LAS file from object storage with p
 	};
 	await fs.writeFile(inside("key"), `${objectKey}\n`, { mode: 0o600 });
 	await fs.writeFile(inside("credentials.json"), JSON.stringify({ version: "0.1.0" }), { mode: 0o600 });
-	const local = localBindingFixture(config);
+	const local = operatorFiles(config);
 	t.after(local.close);
 	const credentials = await credentialResolverFromConfig(inside("credentials.json"));
 	const binding = await loadGeologyBinding(local.file, { credentials });

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1177: ten questions, answer cases and rules for what the Reservoir Engineer says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - The service marks an answer that claims reserves, a range, a cause of a shut-in or a recommendation (`app/answer-rules.json`).
+  - The skills `forecast-comparison` 1.2.2 and `production-history-review` 1.1.0 follow the new results of Curve-smith. The names of the declines stand in the result now, and no longer in the skill.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
   - The skill `forecast-review-preparation` is 2.1.0: when someone approves in the chat, it saves nothing and asks nobody for a grant. It submits without drafting first, and says that nothing was submitted when there is no review ID.
 

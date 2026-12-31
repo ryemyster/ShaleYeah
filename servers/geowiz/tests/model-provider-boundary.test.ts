@@ -26,7 +26,7 @@ test("formation analysis without an explicit model runtime returns observations 
 	await withoutAmbientProvider(async () => {
 		const result = await performFormationAnalysis({ filePath: sample });
 		assert.equal(result.synthesis.status, "not_configured");
-		assert.equal(result.toc, null);
+		assert.equal("toc" in result, false);
 	});
 });
 
@@ -45,7 +45,7 @@ test("formation analysis observes the injected Gemini synthesis runtime", async 
 		};
 		const result = await Reflect.apply(performFormationAnalysis, undefined, [{ filePath: sample }, runtime]);
 		assert.equal(calls.length, 1, "the selected synthesis runtime must receive the model call");
-		assert.equal(result.toc, null);
+		assert.equal("toc" in result, false);
 		assert.equal(result.synthesis.status, "unreviewed");
 		assert.equal(result.modelMetadata.provider, "gemini");
 		assert.equal(result.modelMetadata.model, "gemini-fixture-001");
@@ -64,7 +64,7 @@ test("injected provider failure is a marked partial result without fabricated in
 		};
 		const result = await Reflect.apply(performFormationAnalysis, undefined, [{ filePath: sample }, runtime]);
 		assert.equal(result.synthesis.status, "unavailable");
-		assert.equal(result.toc, null);
+		assert.equal("toc" in result, false);
 		assert.equal(calls, 1, "a failed model call must not be repeated through a fallback path");
 	});
 });
@@ -196,5 +196,7 @@ test("formation processing forwards the executing request cancellation to its pr
 		},
 	};
 	await Reflect.apply(performFormationAnalysis, undefined, [{ filePath: sample }, runtime, controller.signal]);
-	assert.equal(observed, controller.signal);
+	assert.equal(observed?.aborted, false);
+	controller.abort();
+	assert.equal(observed?.aborted, true);
 });

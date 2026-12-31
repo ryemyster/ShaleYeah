@@ -60,9 +60,27 @@ const requiredEvidence: Record<string, string[]> = {
 	permeability: ["calibrated core, NMR or a validated formation-specific model"],
 	toc: ["laboratory TOC or a calibrated multi-log TOC model"],
 	maturity: ["thermal history and measured maturity indicators"],
+	lithology: ["core, cuttings or a calibrated lithology model"],
+	fluids: ["a calibrated saturation model, a fluid sample or a well test"],
 	targets: ["integrated geology, engineering and reviewed target criteria"],
 	confidence: ["a qualified assessment with an explicit basis; completeness is not confidence"],
 };
+const unknowns = Object.entries(requiredEvidence).map(([field, requiredEvidence]) => ({
+	field,
+	reason:
+		field === "fluids"
+			? "a well log alone neither shows nor rules out gas, oil or water"
+			: "no well log alone establishes this",
+	requiredEvidence,
+}));
+
+/** The confidence that a person stated. Without one there is no such field. */
+function declared(confidence: LASReviewOptions["reviewConfidence"]) {
+	if (confidence === undefined) return {};
+	const { success, data } = reviewConfidenceSchema.safeParse(confidence);
+	if (!success) throw new LASInputError("invalid_assumptions");
+	return { declaredConfidence: data };
+}
 
 export function reviewLAS(las: LASData, options: LASReviewOptions = {}) {
 	const observations = las.curves.map((curve) => {
@@ -178,10 +196,6 @@ export function reviewLAS(las: LASData, options: LASReviewOptions = {}) {
 	if (!rhob) warnings.push({ code: "missing_density_curve" });
 	else if (scale === undefined) warnings.push({ code: "unsupported_density_unit", curve: "RHOB" });
 	if (matrix === undefined || fluid === undefined) warnings.push({ code: "missing_density_assumptions" });
-	const confidence =
-		options.reviewConfidence === undefined ? null : reviewConfidenceSchema.safeParse(options.reviewConfidence);
-	if (confidence && !confidence.success) throw new LASInputError("invalid_assumptions");
-	const declaredConfidence = confidence?.data ?? null;
 	const packet = {
 		version: "0.1.0",
 		input: {
@@ -201,6 +215,8 @@ export function reviewLAS(las: LASData, options: LASReviewOptions = {}) {
 				unit: las.depth_unit,
 				start: las.depth_start,
 				stop: las.depth_stop,
+				// Rounded, because 7110.4 - 7100.1 is no exact number for a computer.
+				length: Number(Math.abs(las.depth_stop - las.depth_start).toPrecision(12)),
 				step: las.depth_step,
 				sampling: las.depth_step === 0 ? "irregular" : "regular",
 				basis: "declared LAS index; no inferred true vertical depth",
@@ -209,13 +225,17 @@ export function reviewLAS(las: LASData, options: LASReviewOptions = {}) {
 		observations,
 		assumptions,
 		derived: { densityPorosity },
-		qc: { completeness: total ? valid / total : null, accuracy: null, confidence: null, warnings },
-		unknowns: Object.entries(requiredEvidence).map(([field, requiredEvidence]) => ({
-			field,
-			reason: "not established by the supplied LAS measurements",
-			requiredEvidence,
-		})),
-		review: { required: true, status: "unreviewed", declaredConfidence },
+		qc: {
+			completeness: total ? valid / total : null,
+			samplesPresent: valid,
+			samplesExpected: total,
+			accuracy: "not-measured",
+			accuracyMeaning:
+				"Accuracy cannot be measured from a log alone. That is true of every log, and no fault of this one. Completeness only counts the samples that are present, in all curves together and without the depth.",
+			warnings,
+		},
+		unknowns,
+		...declared(options.reviewConfidence),
 	};
 	return { ...packet, revision: `sha256:${createHash("sha256").update(JSON.stringify(packet)).digest("hex")}` };
 }

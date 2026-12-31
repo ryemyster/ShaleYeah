@@ -49,12 +49,14 @@ with zipfile.ZipFile(
     )
     # Skills are the only text that the employee follows, so each file must belong to a locked one.
     skills = json.loads(wheel.read("app/skills/skills.lock.json"))["skills"]
+    assert json.loads(wheel.read("app/answer-rules.json"))["never"]
     assert all(f"app/skills/{skill}/SKILL.md" in wheel.namelist() for skill in skills)
     for name in wheel.namelist():
         if name.startswith("app/skills/") and name.endswith(".md"):
             assert name.split("/")[2] in skills, name
         elif name.startswith("app/"):
             assert name.endswith(".py") or name in {
+                "app/answer-rules.json",
                 "app/skills/skills.lock.json",
                 "app/reference/performance_profile.json",
                 "app/reference/geologist-performance.json",

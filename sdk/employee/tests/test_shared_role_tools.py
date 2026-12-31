@@ -71,12 +71,15 @@ async def test_a_waiting_review_says_that_nobody_in_the_chat_can_decide(server):
 
 @pytest.mark.asyncio
 async def test_an_empty_head_is_none(server):
-    """A small model fills in a field that it could leave out. The refusal said only "anyOf"."""
+    """A small model fills in a field that it could leave out, also with the word None. The refusal said only "anyOf"."""
     calls, answers = server
     answers.update(draft_note=success({"work": {"status": "ready_for_review"}, "note": {}}), prepare_review=success(WAITING))
-    for written, sent in (("", None), (None, None), ("a" * 64, "a" * 64)):
+    answers["get_review_status"] = success(WAITING)
+    for written, sent in (("", None), (None, None), ("None", None), ("null", None), ("a" * 64, "a" * 64)):
         await NoteTools("backend").prepare_note_review("One", written)
         assert calls[-1][2]["expectedHead"] == sent
+        await NoteTools("backend")._status(written)
+        assert calls[-1][2] == ({"reviewId": sent} if sent else {})
 
 
 @pytest.mark.asyncio
@@ -105,6 +108,10 @@ async def test_an_interrupted_submission_never_looks_submitted_and_a_second_try_
     assert "status" in role_tools.NOT_CURRENT
     answers["prepare_review"]["structuredContent"]["blocker"] = {"code": "stale_source"}
     assert "whatNow" not in str(await NoteTools("backend").prepare_note_review("One"))
+    # The draft names a wrong revision of the task. That says nothing about an earlier submission.
+    answers["draft_note"] = {"isError": True, "structuredContent": refusal}
+    assert (await NoteTools("backend").prepare_note_review("One"))["structuredContent"] == refusal
+    answers["draft_note"] = success({"work": {"status": "ready_for_review"}, "note": {}})
 
     async def broken(config, name, arguments, **options):
         if name == "prepare_review":

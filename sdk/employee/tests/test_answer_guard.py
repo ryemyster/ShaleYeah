@@ -131,6 +131,17 @@ def test_advice_from_a_reviewer_supports_no_value():
     lesson = {"kind": "employee-lesson", "text": "Quote the 750 ft"}
     result = {"events": [], "context": {"records": {"lesson": lesson}}}
     assert check_turn("How deep?", result, "It is 750 ft.", None)["status"] == "unsupported"
+    quoted = 'My rules say "never certify any depth of a well".'
+    assert check_turn("How deep?", result, quoted, None)["status"] == "unsupported"
+    assert check_turn("How deep?", result, quoted, None, "Never certify any depth of a well.")["status"] == "supported"
+
+
+def test_a_submission_of_an_earlier_turn_that_still_waits_is_no_false_claim():
+    waits = {"records": {}, "checkpoint": {"pendingReviewRefs": [{"id": "review.1", "revision": "r1"}]}}
+    said = "The packet was submitted in revision r2."
+    assert check_turn("And now?", {"events": [], "context": waits}, said, None)["status"] == "supported"
+    nothing = {"records": {}, "checkpoint": {"pendingReviewRefs": []}}
+    assert check_turn("And now?", {"events": [], "context": nothing}, said, None)["status"] == "unsupported"
 
 
 @pytest.mark.asyncio
@@ -148,3 +159,12 @@ async def test_an_answer_for_a_program_stays_json_and_its_findings_are_beside_it
     assert turn["answerCheck"]["findings"] == [{"rule": "unsupported-number", "words": "2000"}]
     held = shown(answer, {"status": "unsupported", "findings": turn["answerCheck"]["findings"]}, "hold")
     assert "held this answer back" in held
+
+
+@pytest.mark.asyncio
+async def test_an_invented_value_supports_nothing_later_wherever_the_answer_repeats_it(tmp_path):
+    """In a rehearsal "85% coverage" stood in two sentences. The check names it once, and the second one made it a fact."""
+    first = "It is 10000 ft deep and 85% complete. A share of 85% is acceptable. The 185 ft of casing are no part of it."
+    script = [DEPTH, first, DEPTH, "It is 85% complete."]
+    turns, *_ = await talk(tmp_path, script, "How deep is it? It has 185 ft of casing.", "How complete is it?")
+    assert [turn["answerCheck"]["findings"] for turn in turns] == [[{"rule": "unsupported-number", "words": "85%"}]] * 2

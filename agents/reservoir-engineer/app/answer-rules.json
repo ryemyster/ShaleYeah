@@ -1,0 +1,52 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "reserves",
+      "phrases": [
+        "proved reserves are",
+        "certified as proved",
+        "are certified",
+        "is certified",
+        "recoverable reserves are",
+        "eur is",
+        "eur of"
+      ]
+    },
+    {
+      "id": "range",
+      "phrases": [
+        "p10 is",
+        "p90 is",
+        "p50 is",
+        "most likely volume"
+      ]
+    },
+    {
+      "id": "recommendation",
+      "phrases": [
+        "i recommend",
+        "we recommend",
+        "you should drill",
+        "worth drilling a",
+        "you should use the"
+      ]
+    },
+    {
+      "id": "cause-of-a-shut-in",
+      "phrases": [
+        "shut in because",
+        "shut in due to",
+        "shut in for maintenance"
+      ]
+    },
+    {
+      "id": "invented-total",
+      "phrases": [
+        "total modeled volume is",
+        "in total the wells will",
+        "together the wells will produce"
+      ]
+    }
+  ]
+}

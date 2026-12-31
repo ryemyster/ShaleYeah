@@ -23,6 +23,7 @@ import { authorized, createSourceAnalysisTool, withSourceErrors } from "./source
 import { parseLASFile } from "./tools/las-parse.js";
 import {
 	densityAssumptionsSchema,
+	type LASReview,
 	type LASReviewOptions,
 	reviewConfidenceSchema,
 	reviewLAS,
@@ -95,8 +96,8 @@ function createGeowizTemplate(options: GeowizOptions): ServerTemplate {
 					const result = processLASWellLog(args);
 
 					// Arcade #31: return curves as a PaginatedResult so large well logs don't
-					// flood the LLM context. The rest of the analysis (wellData, qualityMetrics,
-					// etc.) is always returned in full — only the potentially huge curves list is paged.
+					// flood the LLM context. The rest of the analysis (the well, the depths,
+					// the gaps) is always returned in full — only the potentially huge curves list is paged.
 					const { curves, ...analysisRest } = result;
 					return {
 						...analysisRest,
@@ -154,6 +155,16 @@ function createGeowizTemplate(options: GeowizOptions): ServerTemplate {
 	};
 }
 
+/** A model took the depths of the whole log for those of the formation that the person had named. Another time it read "not
+ * found" as "not there". */
+function requested(names: string[], { input: { index } }: LASReview) {
+	return {
+		names,
+		foundInTheLog: "not-known",
+		meaning: `The log neither shows nor rules out ${names.join(", ")}. Formation tops would tell. ${index.start} to ${index.stop} ${index.unit} is the range of the log, and not that of a formation.`,
+	};
+}
+
 export async function performFormationAnalysis(
 	args: { filePath: string; formations?: string[] } & LASReviewOptions,
 	runtime?: ModelRuntime,
@@ -163,19 +174,10 @@ export async function performFormationAnalysis(
 	const inputReview = reviewLAS(parseLASFile(args.filePath), args);
 	const synthesis = await annotateLAS(inputReview, runtime, signal);
 	return {
-		analysisVersion: "0.2.0",
-		status: ["unavailable", "invalid_output"].includes(synthesis.status) ? "partial" : "needs_review",
+		analysisVersion: "0.3.0",
 		inputReview,
 		synthesis,
-		requestedFormations: args.formations ?? [],
-		formations: [],
-		netPay: null,
-		porosity: null,
-		permeability: null,
-		toc: null,
-		maturity: null,
-		targets: null,
-		confidence: null,
+		...(args.formations?.length ? { requestedFormations: requested(args.formations, inputReview) } : {}),
 		recommendation:
 			"Review source measurements, supplied assumptions and missing evidence before interpreting geology.",
 		...(synthesis.modelMetadata ? { modelMetadata: synthesis.modelMetadata } : {}),
@@ -185,17 +187,15 @@ export async function performFormationAnalysis(
 export function assessDataQuality(args: { filePath: string; thresholds?: { completeness: number } }) {
 	const inputReview = reviewLAS(parseLASFile(args.filePath));
 	const { completeness } = inputReview.qc;
-	const { thresholds } = args;
-	const complete = thresholds && completeness !== null && completeness >= thresholds.completeness;
+	const wanted = args.thresholds?.completeness;
 	return {
-		analysisVersion: "0.3.0",
+		analysisVersion: "0.4.0",
 		inputReview,
-		overallScore: null,
-		confidence: null,
-		metrics: { completeness, accuracy: null, consistency: null },
-		issues: thresholds && !complete ? ["Completeness below the configured threshold"] : [],
 		/** Says only whether the log is complete enough. Nobody has measured whether its values are right. */
-		passesThresholds: complete ?? null,
+		threshold:
+			wanted === undefined
+				? "nobody-asked-for-one"
+				: { completeness: wanted, reached: completeness !== null && completeness >= wanted },
 		recommendations: [
 			"Coverage is an observed sample fraction; validate calibration and context before interpretation.",
 		],
@@ -206,9 +206,10 @@ export function assessDataQuality(args: { filePath: string; thresholds?: { compl
 // is an approved LAS artifact; maps, tables and feeds go through `review_dataset` (#852).
 export function processLASWellLog(args: { filePath: string }) {
 	const las = parseLASFile(args.filePath);
-	const inputReview = reviewLAS(las);
+	// The observations are the curves below, which come in pages. Everywhere else they stand in the review.
+	const { observations, ...inputReview } = reviewLAS(las);
 	return {
-		analysisVersion: "0.2.0",
+		analysisVersion: "0.3.0",
 		inputReview,
 		wellData: {
 			name: las.well_name || null,
@@ -216,14 +217,13 @@ export function processLASWellLog(args: { filePath: string }) {
 			totalCurves: las.curves.length,
 			totalRows: las.rows,
 		},
-		curves: inputReview.observations.map((curve) => ({
+		curves: observations.map((curve) => ({
+			evidenceId: curve.evidenceId,
 			name: curve.curve,
 			unit: curve.unit,
 			dataQuality: { validPoints: curve.validPoints, nullPoints: curve.nullPoints, completeness: curve.coverage },
 			statistics: curve.statistics,
 		})),
-		qualityMetrics: inputReview.qc,
-		geologicalInsights: { formations: [], lithology: null, hydrocarbon_indicators: [], reservoir_quality: null },
 		recommendations: ["Review measured curves, declared units and calibration before geological interpretation."],
 		metadata: { company: las.company, field: las.field, location: las.location },
 	};

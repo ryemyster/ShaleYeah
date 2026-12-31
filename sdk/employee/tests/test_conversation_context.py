@@ -56,6 +56,12 @@ async def test_earlier_turns_reach_the_model_in_order_as_messages_not_as_evidenc
         assert "assigned" not in header, "a model read it as: nobody has checked this yet"
         assert packet["task"]["reviewDecisionRefs"] == []
         assert "reviewDecisionRefs" not in header, "a model read an empty list as: nobody approved the sources"
+        [capability] = packet["task"]["requiredCapabilities"]
+        assert capability not in header, "a model took it for an ability that it lacks, and declined its own job"
+        # A model copied the address in place of the ID, and lost two of its 64 characters.
+        source = next(body for body in packet["records"].values() if body["kind"] == "source-artifact")
+        assert source["artifact"]["uri"] == "urn:sha256:" + source["artifact"]["revision"]
+        assert source["artifact"]["id"] in header and source["artifact"]["uri"] not in header
         refs = {ref["id"] for ref in packet["manifest"]["workingArtifactRefs"]}
         assert {"turn.000001", "turn.000002"} <= refs, "the manifest must show what was selected"
         await catalog.authorize_packet(packet)

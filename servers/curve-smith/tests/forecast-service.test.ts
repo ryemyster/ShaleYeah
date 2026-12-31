@@ -232,7 +232,7 @@ test("input discovery gives identities and actual coverage while full history is
 	assert.ok(!("observations" in packet.history.wells[0]));
 	assert.equal(packet.forecasts[0].forecastPointCount, 4);
 	assert.ok(!("forecastTimes" in packet.forecasts[0]));
-	assert.equal(packet.basis.limitationCount, 1);
+	assert.equal(packet.basis.limitations.length, 1);
 	const detail = await f.service.readSource(f.current.historySourceRef, who, 0, 32000);
 	assert.deepEqual(JSON.parse(detail.text), f.history);
 });
