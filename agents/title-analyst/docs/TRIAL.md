@@ -59,12 +59,22 @@ If the reviewer says no, that is the result.
 
 ## What is known before the trial
 
-**A small model has tried it.** On 24 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with the real service and Title, and three made-up instruments. In the last runs it gave exact shares by name, interest and depth, copied a deed word for word, kept a published percentage apart from the calculated share, and gave no number for a royalty that no document states.
+**A small model has tried it, and it is not good enough for real work.** On 31 December 2026 Qwen 3.5 with 4 billion parameters answered ten
+questions, five times each, with the real service, Title and three made-up instruments of one lease. In the last two series 28 and 32 of 50
+answers had no finding, and 15 and 26 before the corrections. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is
+listed. It was a rehearsal by the developers, and is no qualification of that model.
 
-It also made mistakes. It called the chain of title complete, worked out a "what if" royalty, turned shares into percentages and named owners only by their ID. The results and skills were changed after each of these. **Two are not fully gone:** it began an answer with "the chain is not complete" before it said that this is not known, and it asked a person who claimed to be the reviewer for the review's IDs. It saved nothing. That is a handful of questions and no proof. Answers took from half a minute to two minutes.
+- *New:* **this model has submitted packets.** As the last but one question of a conversation 5 of 10 arrived. Before, none did. It needs two to
+  seven minutes, and often corrects itself after a refusal.
+- *Good in the last two series:* no share was given to the wrong company, nine of ten answers had the right net share, nobody was told that a chain is
+  complete or not complete without "unknown" beside it, and nothing was saved without a review.
+- *Watch a question about another royalty:* **three times in ten it calculated a share itself.** The service marked the numbers.
+- *Watch a published percentage:* it compares it with the net revenue interest, although the table does not say which interest it means, or calls one
+  side right.
+- *Watch the first words about a lease:* twice in ten it began with "runs" or "does not run", and then said that this is unknown.
+- *Watch answers without a look at the data:* one in seven. Ask it to look again if a date or a share matters.
 
-**No real model has submitted a packet yet.** This one did not finish writing it within the limit of two minutes for one reply. Try that first, before the reviewer's time is used.
-
-**Use a stronger model for the trial**, and compare every share and every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
+**Use a stronger model for the trial.** The service checks every answer, and puts a note below a number, a quote or a claimed approval that no tool
+returned. It cannot see a right share in a wrong sentence. Compare those with the review packet.
 
 **The arithmetic is checked.** Shares and net revenue interests of the evaluation cases equal fractions that were written before the calculator. That shows that the arithmetic is right. It does not show that an instrument is valid or that none is missing.

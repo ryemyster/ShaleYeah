@@ -2,34 +2,31 @@
 name: title-review-preparation
 description: Write a title packet, or submit it to the enrolled title reviewer. Use when the user wants to finish, draft, submit, save, record or approve a title packet, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prepare a title packet for review
 
-## Write it
+## Write and submit it
 
-1. Call `read_title_inputs` for the questions and the required instruments.
-2. Call `read_title_instrument` once for each section that you will quote. That is enough: Title adds the shares, the
-   burdens, the lease terms, the chain and the exceptions itself, so call no other tool for them.
-3. Write at least one observation for every question, and quote at least once from every required instrument. Copy the
-   words exactly. Give no position and no hash.
+1. Call `read_title_inputs`. It has the questions, the instruments, and the words of each section. That is enough: Title adds
+   the shares, the burdens, the lease terms, the chain and the exceptions itself.
+2. Call `prepare_title_review` with observations that you write: one for every question, and at least one from
+   every required instrument. Each one has the name of the question, your statement, the instrument, the section, and words copied from
+   it. Give no position and no hash. `kind` is
    - `observation`: what the quoted words or the results say.
    - `exception`: what is missing or conflicts.
    - `question`: what the reviewer has to decide.
-4. Call `draft_title_packet` if the user wants to see it first. A refusal names the place, such as "observation 2,
-   citation 1": read that section again and correct the quote.
+3. If it is refused, the refusal says which observation is wrong and what exists. Correct it and submit again.
 
-Do not put a share in a statement that no tool returned.
+It is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give the `code` and what it
+means, and stop. Use `draft_title_packet` only if the user wants to see the packet first. A draft is not submitted.
 
-## Submit
+Use a new work revision for every submission. To replace an earlier one, give its `packetDigest` as `expected_head`. Do not put
+a share in a statement that no tool returned.
 
-Call `prepare_title_review` with the same packet and a new work revision. To replace an earlier submission, use a new work
-revision and give that one's `packetDigest` as `expected_head`. It is submitted only if the result has a `reviewId`.
-Without one, say that nothing was submitted, give the `code` and what it means, and stop.
-
-`work_blocked` means that the work has exceptions. Name each one. If a question or a quote is missing, add it. Everything
-else only the operator can correct. Never leave out an instrument, change a share or drop a question to get past an
+`work_blocked` means that the work is not complete. If a question or a quote is missing, add it yourself. An exception only the
+operator can correct: name each one. Never leave out an instrument, change a share or drop a question to get past an
 exception: it is the result that the reviewer has to see.
 
 ## Say what happens next

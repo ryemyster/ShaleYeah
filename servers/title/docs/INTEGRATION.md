@@ -4,18 +4,18 @@ Configured MCP tools use host-derived identity. Callers cannot supply a principa
 
 | Tools | Arguments / result |
 | --- | --- |
-| `read_title_inputs` | Exact `taskRef`; source inventory, examination and policy |
+| `read_title_inputs` | Exact `taskRef`; questions, instruments with the words of their sections, parties, depths and published tables |
 | `read_title_source` | Exact `sourceRef`, code-point `offset`/`maxChars`; bounded JSON source page |
 | `read_title_instrument` | `taskRef`, `instrumentRef`, `sectionId`, pagination; original text and recording/scope identity |
 | `cite_title_instrument` | Same selection, literal `quote`, optional occurrence; backend-computed UTF-8 span/hash |
 | `get_context_source_metadata` | `sourceRef`, `operation` read/export; current permitted metadata without text |
-| `examine_ownership`, `trace_chain_of_title`, `check_burdens`, `analyze_lease` | Exact `taskRef`; selected source-derived view and exceptions |
-| `draft_title_packet` | `taskRef`, work `revision`, `title` and `observations`; canonical `work`/`title` |
+| `examine_ownership`, `trace_chain_of_title`, `check_burdens`, `analyze_lease` | Exact `taskRef`; [names and words](INPUTS.md#what-the-tools-show) for one part of the examination, and its exceptions |
+| `draft_title_packet` | `taskRef`, work `revision`, `observations` and an optional `title`; canonical `work`/`title` |
 | `prepare_review` | Exact candidate `work,title,context,evaluations`, expected previous digest or null |
 | `get_review_status` | Optional scoped `reviewId`; durable current checkpoint |
 | `record_title_packet` | Exact `reviewId`, `packetDigest`, `grantId`; qualified private recording receipt |
 
-Each observation has a `questionId`, a `kind` (observation/exception/question), a statement and citations: an instrument, a section and the quoted words. Title finds the words, computes their UTF-8 span and SHA-256, and gives each observation its identity. If words are missing or appear more than once, the refusal says which observation and citation is meant. A refused tool returns `success: false` with a `blocker`. All requested questions and required instruments need citation coverage. Syntax/byte validity does not establish semantic legal entailment; proposed interpretation remains for the human reviewer.
+Each observation has a `questionId`, a `kind` (observation/exception/question), a statement and citations: an instrument, a section and the quoted words. The revision of the instrument is optional if only one was supplied. Title finds the words, computes their UTF-8 span and SHA-256, and gives each observation its identity. If words are missing or appear more than once, the refusal says which observation and citation is meant, and what exists. A refused tool returns `success: false` with a `blocker`. All requested questions and required instruments need citation coverage. Syntax/byte validity does not establish semantic legal entailment; proposed interpretation remains for the human reviewer.
 
 ## Separate human workflow
 

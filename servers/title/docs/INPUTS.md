@@ -12,6 +12,24 @@ Every normalized fact names its original section. Interest kinds are `record-tit
 
 The current method requires complete supplied opening balances for each interest kind and examination band. An omitted share leaves an unknown holder and blocks completion. The method uses declared sequence/predecessors, not inferred legal priority. Duplicate identities/recordings, future or wrong-tract instruments, unknown parties, over-conveyance, conflicting claims, incomplete coverage and unknown post-term holding status cannot establish a ready packet. Primary-term dates are supplied facts, not legal expiry decisions.
 
+## What the tools show
+
+The tools for reading return names and words. The draft holds every value as it was calculated, and only the draft is reviewed.
+
+| Value | How it is shown |
+| --- | --- |
+| Shares | For each depth the holders by name, separately for record title and operating rights. Exact fractions. "Only" stands before the holder of the whole |
+| Net revenue | Whose it is, at which depth, and what is left of the whole. The draft holds each part of the calculation |
+| Burdens | Whether a royalty is a part of the working interest or of the whole |
+| Chain | Whether it is complete: that this is unknown, or no with the required instruments that are missing. The instruments in their order, and who conveyed what to whom |
+| Lease | That it is unknown whether the lease still runs, when the primary term ends, whether it had ended on the day of the examination, and what nobody examined |
+| Exceptions | What is wrong in words, with the code, the instrument, the holder and the depth |
+| Sections | The words of a section up to 600 characters. A longer one is read with `read_title_instrument` |
+| Published tables | The rows, up to 20, each beside what the same name holds here. It is unknown which one is right, and the table proves no share |
+
+A name that does not exist is refused with `wrong_instrument_name` or `wrong_question_name` and the ones that do. A refusal
+never holds the text of a source. The revision of an instrument may be left out if only one was supplied.
+
 ## Operator configuration
 
 `loadTitleBinding` reads `TITLE_CONFIG_FILE` as an owner-only file (0600). It rejects symlinks, changed bytes, wrong UID/enrollment, expired/revoked grants and configured credential content. State directories must be private. Keep sources, credentials, state and audit files outside a shared checkout.

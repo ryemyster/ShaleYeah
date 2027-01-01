@@ -188,6 +188,15 @@ async def test_incomplete_work_names_the_questions_and_documents_that_are_left_o
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("name", ["missingCitedEvidenceRefs", "missingCitedInstrumentRefs"])
+async def test_a_quote_that_is_missing_is_the_employees_part_whatever_a_server_calls_its_documents(name):
+    coverage = {name: [{"id": "instrument.burdens", "revision": "r1"}]}
+    blocked = {"work": {"id": "w", "status": "blocked", "blockers": []}, "report": {"coverage": coverage}}
+    _, result = await submitted(drafted={"structuredContent": {"success": True, "analysis": blocked}})
+    assert "operator" not in result["structuredContent"]["whatNow"]
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("left_out", [{}, {"missingQuestionIds": ["costs"]}])
 async def test_what_only_the_operator_can_supply_is_named_to_the_person(left_out):
     coverage = {**left_out, "missingOffsetRefs": [{"id": "offset.one", "revision": "r1"}]}

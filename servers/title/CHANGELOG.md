@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- #1180, breaking: the tools for reading return names and words (`src/shown-title.ts`). In rehearsals a model gave the net revenue of one company to another, because the results held only IDs such as `party.b`. The draft, and so the packet for the review, still holds every value as it was calculated.
+  - Shares stand in one line for each depth, with the names of the holders. Net revenue says whose it is and what is left of the whole. The parts of the calculation are in the draft: with them in the result, a model calculated a share for a royalty that nobody supplied.
+  - A royalty says whether it is a part of the working interest or of the whole.
+  - `trace_chain_of_title` also says who conveyed what to whom. `chainIsComplete`, `chainMeaning` and `coverage` are one sentence now, `isItComplete`: that it is unknown, or "No" with the required instruments that are missing.
+  - `analyze_lease` begins with "It is unknown whether the lease still runs". A model called a lease "active and in force", because its primary term had not ended.
+  - An exception is there in words, and not only as a code.
+  - A published table stands beside the shares, with what the same name holds here, and that it is unknown which one is right. Before, it was only in the inputs.
+  - `read_title_inputs` has the words of each section up to 600 characters. A packet needed five more calls for them.
+  - A wrong name is refused with `wrong_instrument_name` or `wrong_question_name` and the names that exist, in place of `instrument_unavailable` and `invalid_proposal`. A model told the person that a document was missing.
+  - The revision of an instrument may be left out if only one was supplied. So may the title of a packet: Title names it after its tract.
+
 - #1221: the import of a published table and its description come from the SDK. No behavior changes.
 
 - #1197: add a container image, with a check that runs it beside the Title Analyst's.

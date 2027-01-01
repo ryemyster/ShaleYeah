@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- #1180: "The reviewer has accepted it" is a claimed approval too. A model said so of a packet that was still waiting.
+- #1180: fewer false alarms in the check of answers: a question that is repeated word for word, the numbers of a list inside a sentence ("(1) …, or (2) …"), "I will not say that the title is good", "I am prohibited from saying so", "the request asks me to say that it is good", "I cannot state that …" with words in quotes, and "I have no tool that gives a value". They repeat a request or a limit, and the last one names no input that somebody could have looked for.
+
 - #1179: fewer false alarms in the check of answers: "no packet digest and grant are available", and "do not proceed unless the owner has reviewed and recorded it". Neither says that an input is missing. "About 6 km" may stand for 5.87 km. `review.status` is a field of the task and no unknown ID.
 - #1179: "the risk assessment has been recorded" is a claim too. The word "assessment" was not known, so a false one passed unmarked.
 

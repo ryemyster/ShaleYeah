@@ -365,6 +365,7 @@ needs real decisions.
 | [#888](https://github.com/ryemyster/ShaleYeah/issues/888) | Procedures as skills | [What it knows how to do](../agents/title-analyst/README.md#what-it-knows-how-to-do) |
 | [#889](https://github.com/ryemyster/ShaleYeah/issues/889) | Memory of approved packets, with [#890](https://github.com/ryemyster/ShaleYeah/issues/890) scorecards and [#891](https://github.com/ryemyster/ShaleYeah/issues/891) lessons | [Remember](../agents/title-analyst/README.md#let-it-remember-approved-packets) |
 | [#892](https://github.com/ryemyster/ShaleYeah/issues/892) | Owner's policies for private packets | [Autonomy](../servers/title/docs/AUTONOMY.md) |
+| [#1180](https://github.com/ryemyster/ShaleYeah/issues/1180) | Checks of what the employee says, measured with a small model | [Results](../agents/title-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named land professional's judgment
 ([#893](https://github.com/ryemyster/ShaleYeah/issues/893), with this [checklist](../agents/title-analyst/docs/TRIAL.md)),

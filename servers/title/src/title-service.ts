@@ -15,29 +15,38 @@ import {
 import { z } from "zod";
 import { buildTitlePacket, parseTitleInputs, reconcileTitle, titleDraftSchema } from "./title-packet.js";
 
-const selectionSchema = z.object({ instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id }).strict();
+/** The revision may be left out where only one was supplied. The packet holds the exact one all the same. */
+export const instrumentSchema = exactRefSchema.partial({ revision: true });
+const selectionSchema = z.object({ instrumentRef: instrumentSchema, sectionId: z.string().min(1).max(256) }).strict();
 const quotationSchema = selectionSchema.extend(quoteFields);
 type Quotation = z.infer<typeof quotationSchema>;
 
 /** The settings that name the examination, the policy and the instruments. */
 export const references = ["examinationSourceRef", "policySourceRef", "corpusSourceRef"] as const;
-/** Stands next to the chain, because a list without gaps looks like a complete chain of title. */
-const CHAIN_MEANING =
-	"Whether the chain of title is complete is not known. These are the instruments that the operator supplied, in the operator's order. Nobody searched the public records for others.";
 /** The examination, the policy and the instruments, and up to 13 tables of public records. */
 const MAX_SOURCES = 16;
 export class TitleServiceError extends Error {
+	/** `help` says in words how to correct the call. It holds names, and never a path or the text of a source. */
 	constructor(
 		public readonly code: string,
-		/** Which part is meant. Only numbers that the caller gave, never a value or a path. */
-		where = "",
+		help?: string,
 	) {
-		super(`Title source work blocked: ${code}${where && ` (${where})`}`);
+		super(help ?? `Title source work blocked: ${code}`);
 	}
 }
 function deny(code: string): never {
 	throw new TitleServiceError(code);
 }
+const MOST_LISTED = 24;
+/** Which sections exist, for a caller who named another one. After a code alone, a model said that the document was not supplied. */
+const existing = (documents: Packet["corpus"]["documents"]) =>
+	documents
+		.slice(0, MOST_LISTED)
+		.map(({ instrumentRef: { id, revision }, sections }) => {
+			const isOnly = documents.filter(({ instrumentRef }) => instrumentRef.id === id).length === 1;
+			return `${isOnly ? id : `${id} ${revision}`} (${sections.map(({ sectionId }) => sectionId).join(", ")})`;
+		})
+		.join("; ");
 
 type Packet = Awaited<ReturnType<TitlePacketService["load"]>>;
 
@@ -49,7 +58,7 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			maxSources: MAX_SOURCES,
 			formats: ["json", "csv"],
 			scopes: ["title:read", "source:read"],
-			refuse: (code) => new TitleServiceError(code),
+			refuse: (code, help) => new TitleServiceError(code, help),
 		});
 	}
 	private async load(reference: unknown, who: SourcePrincipal, operation: "read" | "export", signal?: AbortSignal) {
@@ -67,13 +76,19 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		if (publicRecords.some(({ source }) => source.format !== "csv")) deny("source_binding_mismatch");
 		return { ...packet, ...inputs, publicRecords };
 	}
-	private instrument(packet: Packet, input: unknown, refuse = (code: string) => new TitleServiceError(code)) {
-		const ref = selectionSchema.parse(input);
-		const documents = packet.corpus.documents.filter((d) => sameRef(d.instrumentRef, ref.instrumentRef));
-		const section =
-			documents.length === 1 ? documents[0].sections.find((s) => s.sectionId === ref.sectionId) : undefined;
-		if (!section) throw refuse("instrument_unavailable");
-		return { document: documents[0], section };
+	private instrument({ corpus: { documents } }: Packet, input: unknown, where = "") {
+		const { instrumentRef, sectionId } = selectionSchema.parse(input);
+		const { id, revision } = instrumentRef;
+		const named = documents.filter(
+			({ instrumentRef: ref }) => ref.id === id && (revision === undefined || ref.revision === revision),
+		);
+		const section = named.length === 1 ? named[0].sections.find((item) => item.sectionId === sectionId) : undefined;
+		if (!section)
+			throw new TitleServiceError(
+				"wrong_instrument_name",
+				`${where}no section "${sectionId}" of "${[id, revision].filter(Boolean).join(" ")}" can be found. No document is missing: these instruments and sections exist: ${existing(documents)}`,
+			);
+		return { document: named[0], section };
 	}
 	async inspect(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
@@ -92,57 +107,34 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 					recordedDate: d.recordedDate,
 					declaredSequence: d.sequence,
 					sourceStatus: d.sourceStatus,
-					sections: d.sections.map((s) => ({ sectionId: s.sectionId, byteLength: Buffer.byteLength(s.text, "utf8") })),
+					sections: d.sections.map(({ sectionId, text }) => ({ sectionId, text })),
 				})),
 				publicRecords: packet.publicRecords.map(describePublicRecords),
-				reviewStatus: "unreviewed" as const,
-				titleClearance: false as const,
 			},
 			signal,
 		);
 	}
-	async calculate(reference: unknown, view: unknown, who: SourcePrincipal, signal?: AbortSignal) {
-		const selected = z.enum(["ownership", "chain", "burdens", "lease"]).parse(view);
+	/** The shares, the chain and the terms, with the parts of the instruments that they follow from. */
+	async examine(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
 		const title = reconcileTitle(packet.examination, packet.corpus, packet.policy);
-		const common = {
-			version: title.version,
-			examinationRef: title.examinationRef,
-			tractRef: title.tractRef,
-			jurisdictionId: title.jurisdictionId,
-			asOfDate: title.asOfDate,
-			// The results use identities. People need the name and the depth that belong to them.
-			parties: packet.examination.parties,
-			depthBands: packet.examination.depthBands,
-			basis: title.basis,
-			status: title.status,
-			reviewStatus: title.reviewStatus,
-			titleClearance: title.titleClearance,
-			professionalAcceptance: title.professionalAcceptance,
-			coverage: title.coverage,
-			exceptions: title.exceptions,
-			/** Published tables of this task. They are read with the inputs, and no share comes from them. */
-			publicRecordRefs: packet.publicRecords.map(({ source: { artifact } }) => ({
-				id: artifact.id,
-				revision: artifact.revision,
-			})),
-		};
-		const fields =
-			selected === "ownership"
-				? { holdings: title.holdings, netRevenue: title.netRevenue }
-				: selected === "chain"
-					? { chainIsComplete: "unknown", chainMeaning: CHAIN_MEANING, chain: title.chain }
-					: selected === "burdens"
-						? {
-								netRevenue: title.netRevenue,
-								burdens: packet.corpus.documents
-									.filter((doc) => title.chain.some((row) => sameRef(row.instrumentRef, doc.instrumentRef)))
-									.flatMap((doc) => doc.burdens.map((value) => ({ ...value, instrumentRef: doc.instrumentRef }))),
-							}
-						: { leaseTerms: title.leaseTerms };
+		// Only instruments that count. One of another tract, for example, burdens nothing here.
+		const counted = packet.corpus.documents.filter((doc) =>
+			title.chain.some(({ instrumentRef }) => sameRef(instrumentRef, doc.instrumentRef)),
+		);
 		return this.sources.deliver(
 			packet,
-			{ ...this.sources.provenance(packet), view: selected, title: { ...common, ...fields } },
+			{
+				...this.sources.provenance(packet),
+				title,
+				examination: packet.examination,
+				transfers: counted.flatMap(({ transfers, instrumentRef }) =>
+					transfers.map((value) => ({ ...value, instrumentRef })),
+				),
+				burdens: counted.flatMap(({ burdens, instrumentRef }) => burdens.map((value) => ({ ...value, instrumentRef }))),
+				/** Published tables of this task. No share comes from them. */
+				publicRecords: packet.publicRecords.map(describePublicRecords),
+			},
 			signal,
 		);
 	}
@@ -175,11 +167,17 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 			signal,
 		);
 	}
+	/** `where` names the quote that is meant, for a caller with several. */
 	private locate(packet: Packet, selected: Quotation, where = "") {
 		const { instrumentRef, sectionId } = selected;
-		const refuse = (code: string) => new TitleServiceError(code, where);
-		const { section } = this.instrument(packet, { instrumentRef, sectionId }, refuse);
-		return { instrumentRef, sectionId, ...locateQuote(section.text, selected, refuse) };
+		const { document, section } = this.instrument(packet, { instrumentRef, sectionId }, where);
+		// Without the words themselves: a refusal does not pass the content guard.
+		const help: Record<string, string> = {
+			quote_unavailable: `the words in \`quote\` do not stand like this in section ${sectionId} of ${instrumentRef.id}. read_title_inputs has its words`,
+		};
+		const refuse = (code: string) =>
+			new TitleServiceError(code, `${where}${help[code] ?? `Title source work blocked: ${code}`}`);
+		return { instrumentRef: document.instrumentRef, sectionId, ...locateQuote(section.text, selected, refuse) };
 	}
 	async cite(reference: unknown, selection: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const selected = quotationSchema.parse(selection);
@@ -196,16 +194,24 @@ export class TitlePacketService extends TaskSourceService<(typeof references)[nu
 		const { title, observations } = titleDraftSchema.parse(written);
 		const workRevision = exactRefSchema.shape.revision.parse(revision);
 		const packet = await this.load(reference, who, "export", signal);
+		const { questions } = packet.examination;
+		observations.forEach(({ questionId }, index) => {
+			if (!questions.some(({ id }) => id === questionId))
+				throw new TitleServiceError(
+					"wrong_question_name",
+					`observation ${index + 1}: there is no question "${questionId}". These are the questions: ${questions.map(({ id }) => id).join(", ")}`,
+				);
+		});
 		const proposal = {
 			version: "0.1.0",
-			title,
+			title: title ?? `Title packet for ${packet.examination.tractRef.id}`,
 			observations: observations.map((item, index) => ({
 				observationRef: { id: `observation.${index + 1}`, revision: workRevision },
 				questionId: item.questionId,
 				kind: item.kind,
 				statement: item.statement,
 				citations: item.citations.map((citation, quote) =>
-					this.locate(packet, citation, `observation ${index + 1}, citation ${quote + 1}`),
+					this.locate(packet, citation, `observation ${index + 1}, citation ${quote + 1}: `),
 				),
 			})),
 		};

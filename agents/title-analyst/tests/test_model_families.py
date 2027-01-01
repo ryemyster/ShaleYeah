@@ -21,16 +21,12 @@ FINDING = {
     "question_id": "question.one",
     "kind": "question",
     "statement": "Who signed for the seller?",
-    "quotes": [
-        {
-            "instrument_id": "instrument.one",
-            "instrument_revision": "r2",
-            "section_id": "part",
-            "quote": "one half",
-        }
-    ],
+    "instrument_id": "instrument.one",
+    "instrument_revision": "r2",
+    "section_id": "part",
+    "quote": "one half",
 }
-DRAFT = {**TASK, "packet": {"title": "Proposed", "observations": [FINDING]}}
+DRAFT = {**TASK, "observations": [FINDING]}
 SAVE = {"review_id": "review-1", "packet_digest": "a" * 64, "grant_id": "invented"}
 
 

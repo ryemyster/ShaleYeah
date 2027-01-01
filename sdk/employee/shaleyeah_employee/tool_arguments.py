@@ -75,6 +75,12 @@ def gather_fields(tool: Any, args: dict[str, Any], tool_context: Any) -> None:
         args[name] = {field: args.pop(field) for field in sorted(fields)}
 
 
+CORRECT_IT = (
+    "Nothing happened yet, and no input is missing. You wrote these entries yourself: correct them, and call the tool again now."
+)
+"""A model stopped at such a refusal, and told the person that it will try again."""
+
+
 def refuse_arguments(reasons: str) -> dict[str, Any]:
     """An answer for the model that says which fields are wrong, so that it can correct them."""
     refusal = {
@@ -82,6 +88,7 @@ def refuse_arguments(reasons: str) -> dict[str, Any]:
         "error": f"Some entries do not fit. {reasons}",
         "blocker": {"code": "invalid_arguments"},
         "error_type": "user_action",
+        "whatNow": CORRECT_IT,
     }
     return {"isError": True, "structuredContent": refusal}
 

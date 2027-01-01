@@ -34,7 +34,7 @@ test("configured Title tools read actual instruments, compute source facts and r
 			"Élodie 🛢 LLC",
 		);
 		for (const name of ["examine_ownership", "trace_chain_of_title", "check_burdens", "analyze_lease"])
-			assert.equal((await run(name, { taskRef: ref })).analysis.title.titleClearance, false);
+			assert.match((await run(name, { taskRef: ref })).analysis.whatNobodyChecked, /Nobody has examined/);
 		const draft = await run("draft_title_packet", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(draft.analysis.work.artifact.revision, "r2");
 		assert.equal(draft.analysis.title.netRevenue[0].netRevenueInterest, "5/16");

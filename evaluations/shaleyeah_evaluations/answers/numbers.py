@@ -39,6 +39,8 @@ _DAYS = [
 _NOT_A_VALUE = [
     # The number of a list entry, a step or a label, which the writer chose.
     re.compile(r"^[\s*>#|_-]*\d{1,2}[.)](?=[\s*_]|$)"),
+    # "because: (1) someone holds more, or (2) one is missing". An amount that is lost, "loses (37) million", is none of them.
+    re.compile(r"(?:[:;,.]|\b(?:and|or))\s*\(\d{1,2}\)(?=\s+[A-Za-z])"),
     re.compile(
         r"\b(?:step|option|question|item|part|section|point|table|figure|phase|note)s?\s+\**\d{1,2}\b",
         re.IGNORECASE,
