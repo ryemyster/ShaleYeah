@@ -407,6 +407,7 @@ Started on 25 December 2026.
 | [#910](https://github.com/ryemyster/ShaleYeah/issues/910) | Scorecards of real decisions | [See how it does](../agents/market-analyst/README.md#see-how-it-does) |
 | [#911](https://github.com/ryemyster/ShaleYeah/issues/911) | Lessons from repeated corrections | [Let it learn](../agents/market-analyst/README.md#let-it-learn-from-corrections) |
 | [#912](https://github.com/ryemyster/ShaleYeah/issues/912) | Owner's policies for private packets | [Autonomy](../servers/market/docs/AUTONOMY.md) |
+| [#1182](https://github.com/ryemyster/ShaleYeah/issues/1182) | Checks of what the employee says, measured with a small model | [Results](../agents/market-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named commercial owner's judgment
 ([#913](https://github.com/ryemyster/ShaleYeah/issues/913), with this [checklist](../agents/market-analyst/docs/TRIAL.md)),

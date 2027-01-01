@@ -30,8 +30,12 @@ export const MAX_SOURCES = 16;
 type SourceName = (typeof references)[number];
 
 export class MarketServiceError extends Error {
-	constructor(public readonly code: string) {
-		super(`Market source work blocked: ${code}`);
+	/** `help` says in words how to correct the call. It holds names, and never a path or the text of a source. */
+	constructor(
+		public readonly code: string,
+		help?: string,
+	) {
+		super(help ?? `Market source work blocked: ${code}`);
 		this.name = "MarketServiceError";
 	}
 }
@@ -67,7 +71,7 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 			maxSources: MAX_SOURCES,
 			formats: ["json"],
 			scopes: ["market:read", "source:read"],
-			refuse: (code) => new MarketServiceError(code),
+			refuse: (code, help) => new MarketServiceError(code, help),
 			check: ({ task }) => {
 				if (!task.requiredCapabilities.includes("market.scenario")) deny("capability_mismatch");
 			},
@@ -114,27 +118,21 @@ export class MarketScenarioService extends TaskSourceService<SourceName> {
 					...metadata,
 					observationCount: observations.length,
 				})),
-				scenarios: packet.assumptions.scenarios.map((item) => ({
-					id: item.id,
-					period: item.period,
-					region: item.region,
-					unit: item.unit,
-				})),
-				reviewStatus: "unreviewed",
-				commercialAuthority: false,
+				market: this.calculated(packet),
 			},
 			signal,
 		);
 	}
 	async calculate(reference: unknown, who: SourcePrincipal, signal?: AbortSignal) {
 		const packet = await this.load(reference, who, "read", signal);
-		const market = buildMarketScenario({
-			mandate: packet.mandate,
-			series: packet.series,
-			assumptions: packet.assumptions,
-			proposal: proposalFor(packet.mandate, calculationWords),
-		});
-		return this.sources.deliver(packet, { ...this.sources.provenance(packet), market }, signal);
+		return this.sources.deliver(
+			packet,
+			{ ...this.sources.provenance(packet), market: this.calculated(packet) },
+			signal,
+		);
+	}
+	private calculated({ mandate, series, assumptions }: Packet) {
+		return buildMarketScenario({ mandate, series, assumptions, proposal: proposalFor(mandate, calculationWords) });
 	}
 	/** Draft from a complete proposal, such as the one that a reviewer sees. */
 	async draft(reference: unknown, proposal: unknown, revision: unknown, who: SourcePrincipal, signal?: AbortSignal) {

@@ -4,7 +4,7 @@ import path from "node:path";
 import { employeeFixture, now, who } from "./employee.js";
 
 export async function localBindingFixture(
-	options: { unsafeSource?: boolean; liveClock?: boolean; taskId?: string } = {},
+	options: { unsafeSource?: boolean; liveClock?: boolean; tables?: boolean; taskId?: string } = {},
 ) {
 	const f = employeeFixture({ taskId: options.taskId }),
 		root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "market-binding-")));
@@ -20,6 +20,7 @@ export async function localBindingFixture(
 		f.texts.set("mandate", JSON.stringify(f.input.mandate));
 		f.bind();
 	}
+	if (options.tables) f.useSixMonths();
 	await fs.writeFile(secretFile, secret, { mode: 0o600 });
 	for (const [key, text] of f.texts) await fs.writeFile(path.join(inputs, `${key}.json`), text, { mode: 0o600 });
 	const policy = {

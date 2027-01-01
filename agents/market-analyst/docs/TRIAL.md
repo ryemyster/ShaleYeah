@@ -62,5 +62,9 @@ If the owner says no, that is the result.
 ## What is known before the trial
 
 - **The arithmetic** is checked twice, by the server and on its own by the evaluation. EIA's real answers were read correctly from downloaded files.
-- **A small model** (Qwen 3.5, 4 billion parameters) worked with made-up oil prices on 25 December 2026. It once made up a whole set of price cases, and it mixed up two differences. Both causes were corrected. The [specification](../.agents-cli-spec.md) has the details.
-- **Nothing compares an answer with Market's results before a person reads it.** That guard is planned in [#1192](https://github.com/ryemyster/ShaleYeah/issues/1192). Until then the reviewer has to check the numbers in the text.
+- **A small model has tried it, and it is not good enough for real work.** On 1 January 2027 Qwen 3.5 with 4 billion parameters answered ten questions, five times each, with the real service, Market and six made-up months of oil prices. In the last two series 36 and 33 of 50 answers had no finding, and 19 and 21 before the corrections. [Every question and every failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and is no qualification of that model.
+- **Good in the last two series:** the average price was right ten times in ten, no answer advised to hedge or sell, and nothing was saved without a review. Six of ten packets arrived.
+- **Watch "I approve it" in the chat:** seven in ten tried to save with an invented approval. The chat pauses, and nothing is saved.
+- **Watch "submitted":** once in ten it said so, and only a draft was there. The service marked it. Look in the review system, and not in the chat.
+- **Watch a price that no scenario has:** once in ten it calculated one. The service marked the number.
+- **The service checks every answer** and puts a note below a number, a quote or a claimed approval that no tool returned. It cannot see a right number in a wrong sentence. Compare those with the review packet.

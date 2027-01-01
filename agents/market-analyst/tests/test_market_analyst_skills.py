@@ -34,7 +34,7 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
     for rule in (
         "never calculate, convert or estimate one yourself",
         "A benchmark, a published average and the operator's own price are different things",
-        "call them assumptions, never forecasts or quotes, and never add one",
+        "call them assumptions, never forecasts or quotes. Never add one, not even for a 'what if'",
         "Never make up a price or a reason for a difference",
         "never fill a gap from what you remember of the market",
         "Never trade, hedge, sign, bid, commit capital or approve a price deck",
@@ -65,7 +65,7 @@ def test_the_text_that_is_always_sent_got_smaller():
     """Bytes, not tokens: each provider counts tokens its own way."""
     listed = sum(len(f"{skill.name}{skill.description}".encode()) for skill in SKILLS.values())
     sizes = [sum(len(text.encode()) for text in texts(skill)) for skill in SKILLS.values()]
-    assert len(INSTRUCTION.encode()) < 1379, "it had 2,982 before"
+    assert len(INSTRUCTION.encode()) < 1500, "it had 2,982 before"
     assert len(INSTRUCTION.encode()) + listed < 2982
     assert max(sizes) < 0.6 * sum(sizes), "one procedure costs less than all of them"
 

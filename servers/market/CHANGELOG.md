@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- #1182, breaking: `read_market_inputs` and `calculate_market_scenarios` return names and words (`src/shown-market.ts`). In rehearsals a model read negative differences the wrong way round, and made up an average price in nine of ten answers, because no result had one. The draft, and so the packet for the review, still holds every exact value.
+  - `read_market_inputs` has the results too, beside what each series is. Answers stopped there and said that no price was supplied.
+  - Each period is one sentence: "the operator was paid 58.90, 5.30 less than the benchmark". Prices are rounded there.
+  - New: the average price of the operator, if no price is missing.
+  - What others in the region were paid is a sentence, with the periods that have no published average.
+  - A scenario says what it assumes, and how that compares with the measured average.
+  - What nobody knows is a whole sentence: why the prices differ, which scenario is likely, what another price would give, and whether to hedge, sell or buy.
+  - `reviewStatus` and `commercialAuthority` are only in the draft. In a result for reading, a model took them for an answer: "No, because commercialAuthority is false".
+
 - #1122: the pages link the approval policies and describe the shared review and checks.
 
 - #1085, breaking: a result lists its sources once, in `sourceArtifacts`; the second copy of the price series in `sourceArtifact` is gone. The package no longer exports `loadMarketBinding` from its entry or the types that nothing used. The package and container checks are the shared ones, and the scripts `test:coverage`, which measured nothing, and `test:extraction` are gone.

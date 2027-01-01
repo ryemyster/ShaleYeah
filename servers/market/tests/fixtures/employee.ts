@@ -4,6 +4,7 @@ import type { SourcePrincipal } from "@shaleyeah/connectors";
 import type { ArtifactRef, PluggableSourceArtifact, TaskAssignment } from "@shaleyeah/contracts";
 import type { TaskSourceOptions } from "@shaleyeah/sdk";
 import { MarketScenarioService } from "../../src/market-service.js";
+import { sixMonths } from "./six-months.js";
 
 interface MarketSource {
 	bytes: Uint8Array;
@@ -44,10 +45,12 @@ export function employeeFixture({ taskId = scope.taskId } = {}) {
 	const texts = new Map<string, string>(
 		["mandate", "series", "assumptions"].map((key) => [key, JSON.stringify(input[key])]),
 	);
+	const realistic = structuredClone(sixMonths);
 	const revoked = new Set<string>();
 	let operations: ("read" | "export")[] = ["read", "export"];
 	let guard = async (_text: string) => true;
 	let clock = () => now;
+	let fetchedOn = now;
 	const task: TaskAssignment = {
 		contractVersion: "0.1.0",
 		kind: "task-assignment",
@@ -97,14 +100,14 @@ export function employeeFixture({ taskId = scope.taskId } = {}) {
 					revision: artifact.revision,
 					uri: `urn:operator:${key}`,
 					hash: { algorithm: "sha256", value: artifact.revision },
-					asOf: "2026-11-13T00:00:00.000Z",
+					asOf: `${fetchedOn.toISOString().slice(0, 10)}T00:00:00.000Z`,
 					accessClassification: "restricted",
 					usagePolicy: { id: "policy.operator-data", version: "r1" },
 				},
 				connectorRef: { id: "connector.operator", revision: "r1" },
 				adapterRef: { id: "operator-file", version: "0.1.0" },
 				sourceKind: "operator-file",
-				retrievedAt: now.toISOString(),
+				retrievedAt: fetchedOn.toISOString(),
 				format: "json",
 				parserRef: { id: "json", version: "1" },
 				jurisdiction: "US",
@@ -155,6 +158,14 @@ export function employeeFixture({ taskId = scope.taskId } = {}) {
 		},
 		setFetcher: (value: typeof fetcher) => {
 			fetcher = value;
+		},
+		sixMonths: realistic,
+		/** Six months of oil prices with a regional average, in place of two days of gas. */
+		useSixMonths: (today = fetchedOn) => {
+			fetchedOn = today;
+			if (today !== now) clock = () => today;
+			for (const [key, value] of Object.entries(realistic)) texts.set(key, JSON.stringify(value));
+			bind();
 		},
 		replaceSource: (key: string, text: string) => {
 			texts.set(key, text);

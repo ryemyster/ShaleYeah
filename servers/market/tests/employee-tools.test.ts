@@ -24,7 +24,7 @@ test("Market tools expose actual comparisons and require exact enrolled human ap
 		assert.deepEqual(metadata.analysis.sourceArtifact, source.analysis.sourceArtifact);
 		assert.ok(!Object.hasOwn(metadata.analysis, "text"));
 		const calculated = (await run("calculate_market_scenarios", { taskRef: f.ref() })).analysis;
-		assert.ok(Math.abs(calculated.market.comparison.meanDifferential + 0.2) < 1e-12);
+		assert.match(calculated.onAverage, /0\.200 less than the benchmark/);
 		assert.ok(!Object.hasOwn(calculated, "work"));
 		const draft = (await run("draft_market_scenario", { taskRef: f.ref(), ...written(f.proposal), revision: "r2" }))
 			.analysis;
