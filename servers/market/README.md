@@ -19,10 +19,10 @@ The default transport is standard input/output (stdio). Without `MARKET_CONFIG_F
 
 | Tool | What it does |
 | --- | --- |
-| `read_market_inputs` | Shows the mandate, the exact sources, the series without their values, and the scenarios |
+| `read_market_inputs` | Shows what is compared: the product, the region, the periods, and what each series is, with the same results as `calculate_market_scenarios` |
 | `read_market_source` | Reads a page of one exact source |
 | `get_context_source_metadata` | Checks again who may read or export a source |
-| `calculate_market_scenarios` | Compares the prices by period, converts gas units and calculates the scenarios |
+| `calculate_market_scenarios` | Says for each period and on average how much less or more the operator was paid, what others in the region got, and what each scenario gives |
 | `draft_market_scenario` | Adds the employee's interpretation, and returns the canonical unreviewed work |
 | `prepare_review` | Stores one exact revision for the human reviewer |
 | `get_review_status` | Shows where a review stands |

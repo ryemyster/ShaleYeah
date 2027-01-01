@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- #1182: ten questions, answer cases and rules for what the Market Analyst says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - The service marks an answer that forecasts a price, advises to hedge or sell, calls a price fair, or says that something was sold (`app/answer-rules.json`).
+  - The skills `price-comparison` 1.1.0, `scenario-review` 1.1.0 and `market-review-preparation` 1.2.0 follow the new results of Market. Why a price does not count stands in the result, and no longer in a reference.
+  - The description of each tool says for which questions it is, and the one for saving that a grant exists only after an approval in the review system.
+  - New in the instruction: asked whether to hedge, sell or buy, the employee says neither yes nor no.
+
 - #1122: the pages describe the service, skills, memory, lessons, scorecards and policies as they are.
 
 - #1085: `tests/eval/run_fixture_evals.py` decides all cases and makes the qualification evidence; `run_qualification.py` and `fixture_cases.py` are gone, and it needs `--code-revision`. Remove the unused `lint` extra. `docs/TRIAL.md` is the checklist for the first real use.

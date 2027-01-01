@@ -129,9 +129,9 @@ They are in [`app/skills`](app/skills), with a version and a hash for each. See 
 
 | Tool | Purpose |
 | --- | --- |
-| `read_market_inputs` | Discover the authorized mandate, source revisions, series metadata and scenario inventory |
+| `read_market_inputs` | See what is compared and what each price series is, with the same results |
 | `read_market_source` | Read bounded exact source pages |
-| `calculate_market_scenarios` | Inspect period alignment, applicable gas conversion and scenario arithmetic |
+| `calculate_market_scenarios` | Get each price beside the benchmark and the region, the averages and the scenarios |
 | `draft_market_scenario` | Turn a title, a summary and limitations into a packet. Market adds the prices of the mandate and lists the gaps |
 | `prepare_market_review` | Submit the same words for review. Market drafts again, and its own draft goes to the reviewer |
 | `market_review_status` | Read current review state after revision or restart |

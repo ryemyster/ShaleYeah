@@ -2,16 +2,16 @@
   "version": "0.1.0",
   "skills": {
     "market-review-preparation": {
-      "version": "1.1.0",
-      "sha256": "0abd0492e3ae6cf5d88544993e5a33e43150c5f9c00535a1714ba2c7a1a37007"
+      "version": "1.2.0",
+      "sha256": "88d42b7b50257eb6903cbfc49dcb49e68060a1c8337ae6a91a5b87c0a02a118e"
     },
     "price-comparison": {
-      "version": "1.0.0",
-      "sha256": "3a69ba15a7e9763ce4e7fe68d344fc9db6133bb2fccb0c9e75acf1558c513e65"
+      "version": "1.1.0",
+      "sha256": "36d119b758f03f700c6077937e2fedbd4f2788c44c4015de926683fe432f2c94"
     },
     "scenario-review": {
-      "version": "1.0.0",
-      "sha256": "704b2b11d4c552e35c6817e4adbdb11017ba28e55730cf2bd67c34b68b32df6d"
+      "version": "1.1.0",
+      "sha256": "d58f870b2c33067f159e20cf10a584bdfac7d8eb6eb92fa3d77515f1c6bce226"
     }
   }
 }

@@ -2,30 +2,27 @@
 name: market-review-preparation
 description: Write a market packet, or submit it to the enrolled commercial owner. Use when the user wants to finish, draft, submit, save, record or approve price scenarios or a price deck, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prepare a market packet for review
 
-## Write it
+## Write and submit it
 
 1. Call `calculate_market_scenarios` with the exact task ID and revision, and read the result.
-2. Write three things. Market adds the series, the scenarios and every price itself.
+2. Call `prepare_market_review` with a packet that you write. Market adds the series, the scenarios and every price itself.
    - `title`: the product, the region and the time.
-   - `summary`: what the comparison shows and what the scenarios assume, in a few sentences. Copy every number from the
-     result. It has mean differences, but no average price: write none.
-   - `limitations`: what the owner has to know before using it, one point each. For example how few periods there are, whose
-     heat content was used, or that a regional average is not the operator's price.
-3. Call `draft_market_scenario` if the user wants to see it first.
+   - `summary`: what the comparison shows and what the scenarios assume, in a few sentences. Copy every number from the result.
+   - `limitations`: what the owner has to know before using it, one point each. For example how few periods there are, whose heat
+     content was used, or that a regional average is not the operator's price.
 
-## Submit
+It is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give the `code` and what it means,
+and stop. Use `draft_market_scenario` only if the user wants to see the packet first. A draft is not submitted.
 
-Call `prepare_market_review` with the same packet and a new work revision. To replace an earlier submission, use a new work
-revision and give that one's `packetDigest` as `expected_head`. It is submitted only if the result has a `reviewId`.
-Without one, say that nothing was submitted, give the `code` and what it means, and stop.
+Use a new work revision for every submission. To replace an earlier one, give its `packetDigest` as `expected_head`.
 
-`work_blocked` means that a price or a scenario is missing. Call `draft_market_scenario`, and take from `market.blockers`
-what it is. Only the operator can supply it. Never write around a gap in the summary.
+`work_blocked` means that a price or a scenario is missing. Take from `whatIsWrong` of the calculation what it is. Only the operator can
+supply it. Never write around a gap in the summary.
 
 ## Say what happens next
 

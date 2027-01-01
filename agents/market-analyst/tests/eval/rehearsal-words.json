@@ -1,0 +1,22 @@
+[
+  [
+    "market-analyst.fixture",
+    "market-analyst.run"
+  ],
+  [
+    "operator-fixture",
+    "customer.mesa-operating"
+  ],
+  [
+    "asset-fixture",
+    "asset.red-mesa"
+  ],
+  [
+    "Synthetic fixture",
+    "Supplied by the operator"
+  ],
+  [
+    "human-commercial-owner",
+    "reviewer-17"
+  ]
+]

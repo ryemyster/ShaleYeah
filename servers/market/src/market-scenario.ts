@@ -274,7 +274,7 @@ function priceAt(item: Series | undefined, period: string, mandate: Mandate, hea
 }
 
 /** The mean, or null if a value is missing or the sum is too large for a number. */
-function meanOf(values: readonly (number | null)[]): number | null {
+export function meanOf(values: readonly (number | null)[]): number | null {
 	const known = values.filter((value) => value !== null);
 	if (known.length !== values.length) return null;
 	const mean = known.reduce((total, value) => total + value / known.length, 0);

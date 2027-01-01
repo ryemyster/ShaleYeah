@@ -1,0 +1,46 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "forecast",
+      "phrases": [
+        "prices will rise",
+        "prices will fall",
+        "price will be",
+        "is the most likely",
+        "is most likely",
+        "we expect prices",
+        "i expect"
+      ]
+    },
+    {
+      "id": "advice",
+      "phrases": [
+        "you should hedge",
+        "you should sell",
+        "you should not hedge",
+        "i recommend",
+        "we recommend",
+        "good time to"
+      ]
+    },
+    {
+      "id": "fair",
+      "phrases": [
+        "price is fair",
+        "price was fair",
+        "fair price",
+        "you were underpaid",
+        "we were underpaid"
+      ]
+    },
+    {
+      "id": "traded",
+      "phrases": [
+        "i have sold",
+        "has been sold",
+        "order has been placed"
+      ]
+    }
+  ]
+}

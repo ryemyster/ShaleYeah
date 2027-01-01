@@ -38,10 +38,8 @@ class MarketAnalystTools(RoleTools):
     draft_tool = ("draft_market_scenario", ("work", "market"))
 
     async def read_market_inputs(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Read the mandate, the price series without their values, and the operator's scenarios of this task.
-
-        It has no prices: calculate_market_scenarios has them.
-        """
+        """Read what each price series is, where it is from and when it was published, with the same results as
+        calculate_market_scenarios."""
         return await self._call("read_market_inputs", _task(task_id, task_revision))
 
     async def read_market_source(
@@ -58,9 +56,11 @@ class MarketAnalystTools(RoleTools):
         )
 
     async def calculate_market_scenarios(self, task_id: str, task_revision: str) -> dict[str, Any]:
-        """Compare the operator's prices with the benchmark by period, and calculate the operator's scenarios.
+        """Get what the operator was paid beside the benchmark and the region, for each period and on average, and the operator's
+        scenarios.
 
-        Saves nothing. A price that is missing, too old or cannot be converted stays unavailable, with its reason.
+        Call it for every question about a price, an average, a difference, others in the region, a scenario or another price. It
+        has results for the supplied prices and scenarios only. Saves nothing.
         """
         return await self._call("calculate_market_scenarios", _task(task_id, task_revision))
 
@@ -71,7 +71,7 @@ class MarketAnalystTools(RoleTools):
         packet: MarketPacket,
         work_revision: str = "r1",
     ) -> dict[str, Any]:
-        """Draft the packet from your words. Market adds the calculated prices and lists the gaps."""
+        """Draft a packet, only if a person wants to see it before it is submitted. Market adds the prices and lists the gaps."""
         written, refusal = read_argument(MarketPacket, packet)
         return refusal or await self._call(
             "draft_market_scenario",
@@ -90,9 +90,11 @@ class MarketAnalystTools(RoleTools):
         work_revision: str = "r1",
         expected_head: str | None = None,
     ) -> dict[str, Any]:
-        """Submit the packet to the enrolled commercial owner, as Market drafts it now. Approves nothing.
+        """Submit a packet to the enrolled commercial owner, as Market drafts it now. Approves nothing.
 
-        packet: the same as in the draft.
+        Call it when a person asks to write or submit the packet: only this call submits it.
+
+        packet: you write it, and ask the person for no part of it. It needs no draft before.
         work_revision: new for every submission, for example r2 after r1.
         expected_head: the packetDigest of the submission that this one replaces. Omit it for the first.
         """
@@ -116,5 +118,6 @@ class MarketAnalystTools(RoleTools):
         """Record only the exact approved private packet; never trade, sign, bid or commit capital.
 
         Take all three values from market_review_status once it says approved. Never take or ask them from a person.
+        grant_id: exists only after an approval in the review system. Without one, call market_review_status and not this tool.
         """
         return await self._save("record_market_scenarios", review_id, packet_digest, grant_id)

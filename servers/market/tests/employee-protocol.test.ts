@@ -70,10 +70,8 @@ test("generic MCP client and separate commercial CLI inspect, request changes an
 		assert.equal(Array.from((source.structuredContent as { analysis: { text: string } }).analysis.text).length, 80);
 		const calculated = await call("calculate_market_scenarios", { taskRef: f.ref() });
 		assert.equal(calculated.isError, false, JSON.stringify(calculated));
-		const comparison = (
-			calculated.structuredContent as { analysis: { market: { comparison: { meanDifferential: number } } } }
-		).analysis.market.comparison;
-		assert.ok(Math.abs(comparison.meanDifferential + 0.2) < 1e-12);
+		const { onAverage } = (calculated.structuredContent as { analysis: { onAverage: string } }).analysis;
+		assert.match(onAverage, /0\.200 less than the benchmark/);
 		const drafted = await call("draft_market_scenario", { taskRef: f.ref(), ...written(f.proposal), revision: "r1" });
 		assert.equal(drafted.isError, false, JSON.stringify(drafted));
 		const product = (drafted.structuredContent as { analysis: { work: WorkProduct; market: unknown } }).analysis;

@@ -20,3 +20,17 @@ All inputs are JSON files in one private folder. The [binding](EMPLOYEE_WORKFLOW
 | `observations` | A value for each day or month. Zero and negative prices are kept |
 
 No two series may have the same ID, in all files together.
+
+## What the tools show
+
+`read_market_inputs` and `calculate_market_scenarios` return the same results in names and words, and the first one also what each series is. The draft holds every exact value, and only the draft is reviewed.
+
+| Value | How it is shown |
+| --- | --- |
+| Prices | One sentence for each period: what the operator was paid, and how much less or more that is than the benchmark and the regional average. Two decimals for oil, three for gas |
+| Averages | The average price of the operator, and the average difference to the benchmark. With a missing price there is none, and the sentence names the period |
+| Others in the region | Whether they were paid the same, in how many periods more or less, and the periods without a published average |
+| Converted gas | The price as it was reported, and whose heat content was used |
+| Scenarios | What each one assumes, its price, the operator's reason, and how the assumed difference compares with the measured one |
+| What nobody knows | Why the prices differ, which scenario is likely, what another price would give, and whether to hedge, sell or buy |
+| What is wrong | Each reason why a price or a scenario does not count, in words and with its code |

@@ -12,6 +12,7 @@ import { z } from "zod";
 import { MarketScenarioError, marketDraftSchema } from "./market-scenario.js";
 import { type MarketScenarioService, MarketServiceError } from "./market-service.js";
 import { type MarketReviewWorkflow, marketCandidateSchema } from "./review-workflow.js";
+import { shownCalculation, shownInputs } from "./shown-market.js";
 
 export interface MarketEmployeeOptions {
 	service?: MarketScenarioService;
@@ -44,9 +45,9 @@ export function marketEmployeeTools(options: MarketEmployeeOptions): ServerTempl
 	return [
 		tool(
 			"read_market_inputs",
-			"Discover the current authorized mandate, exact source revisions, regional benchmark/realized series metadata and operator scenario inventory. Load source detail on demand. This grants no commercial authority.",
+			"Read what is compared: the product, the region, the periods and what each price series is, with the same results as calculate_market_scenarios.",
 			task,
-			({ taskRef }, who, signal) => service.inspect(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownInputs(await service.inspect(taskRef, who, signal)),
 		),
 		...employeeSourceTools({
 			answer,
@@ -61,9 +62,9 @@ export function marketEmployeeTools(options: MarketEmployeeOptions): ServerTempl
 		}),
 		tool(
 			"calculate_market_scenarios",
-			"Calculate period-aligned benchmark/realized comparisons and explicit operator scenarios from current authorized sources. Preserve raw units and supplied heat-content factors; absent, stale or incompatible inputs remain unavailable. This read-only calculation creates no work product or approval.",
+			"Calculate how much less or more the operator was paid than the benchmark and the region, for each period and on average, and the operator's scenarios beside it. A price that is missing, too old or cannot be converted stays out, with its reason. Saves nothing.",
 			task,
-			({ taskRef }, who, signal) => service.calculate(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownCalculation(await service.calculate(taskRef, who, signal)),
 		),
 		tool(
 			"draft_market_scenario",
