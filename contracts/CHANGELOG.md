@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- #1384: update `js-yaml` to 4.3.3, which closes a security alert. Only the generator of the TypeScript types loads it; the generated types are unchanged.
+
 - #1219: the isolation check installs every library in the version of the lock file, also the indirect ones.
 
 - #895: connector configuration 0.2.0 accepts the format `cfr`, one section of the Code of Federal Regulations.
