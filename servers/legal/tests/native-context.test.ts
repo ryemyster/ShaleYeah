@@ -93,7 +93,12 @@ test("native Legal employees return graded work and resume exact human-approved 
 		let expectedHead: string | null = null;
 		let storedCount = 0;
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(
+				ref,
+				{ ...written(f.proposal), title: undefined },
+				`${provider}-r1`,
+				binding.localPrincipal,
+			);
 			const input = path.join(f.root, `${provider}.json`),
 				output = path.join(f.root, `${provider}-out.json`);
 			const settings = {

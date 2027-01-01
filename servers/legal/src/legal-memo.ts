@@ -111,11 +111,13 @@ const legalProposalSchema = z
 			.max(128),
 	})
 	.strict();
+/** A document by its name alone, if only one version of it was supplied. */
+export const namedProvisionSchema = provision.extend({ documentRef: exactRefSchema.partial({ revision: true }) });
 /** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
- * a model never counts or copies them. */
+ * a model never counts or copies them. Without a title it names the matter. */
 export const legalDraftSchema = z
 	.object({
-		title: description,
+		title: description.optional(),
 		issues: z
 			.array(
 				z
@@ -123,7 +125,7 @@ export const legalDraftSchema = z
 						questionId: identifier,
 						kind: z.enum(["requirement", "exception", "question", "conflict"]),
 						statement: description,
-						citations: z.array(provision.extend(quoteFields)).max(16),
+						citations: z.array(namedProvisionSchema.extend(quoteFields)).max(16),
 					})
 					.strict(),
 			)
@@ -133,6 +135,7 @@ export const legalDraftSchema = z
 	.strict();
 export type LegalMatter = z.infer<typeof legalMatterSchema>;
 export type LegalCorpus = z.infer<typeof legalCorpusSchema>;
+export type LegalScopePolicy = z.infer<typeof legalScopePolicySchema>;
 type Ref = z.infer<typeof exactRefSchema>;
 
 export class LegalMemoError extends Error {

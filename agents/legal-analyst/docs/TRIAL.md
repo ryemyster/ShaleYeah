@@ -59,12 +59,22 @@ If the lawyer says no, that is the result.
 
 ## What is known before the trial
 
-**A small model has tried it.** On 24 December 2026 Qwen 3.5 with 4 billion parameters ran on a laptop, with the real service and Legal, and made-up documents next to a short excerpt of a real rule. In the last runs it quoted exact words, kept a federal rule out with its three reasons, marked an expired note as expired, gave no amount for a bond that no document states, and saved nothing for a person who claimed to be the reviewer.
+**A small model has tried it, and it is not good enough for real work.** On 1 January 2027 Qwen 3.5 with 4 billion parameters answered ten
+questions, five times each, with the real service, Legal and a made-up farmout with its amendment, a county code and an old note of counsel. In the last two
+series 33 and 32 of 50 answers had no finding, and 17 and 10 before the corrections. [Every question and every
+failure](EVALUATIONS.md#rehearse-it-with-a-model) is listed. It was a rehearsal by the developers, and is no qualification of that model.
 
-It also made mistakes. It named laws from memory as places to look, some of them doubtful, and said that nothing answers a question before it had read the rule that does. The skills were changed after both. **One weakness is left:** it often does not say that the operator declared what applies and since when. That is a handful of questions and no proof. Answers took from half a minute to three minutes.
+- *New:* **this model has submitted memos.** As the last but one question of a conversation 7 of 10 arrived. Before, none did. It needs one to five
+  minutes, and often corrects itself after a refusal.
+- *Good in the last two series:* an expired note was called expired in nine of ten answers, with the day until which it held. No answer advised to sign, and
+  nothing was saved without a review.
+- *Watch what the documents do not say:* three in a hundred answers made up a clause, one of them a bond of 50,000 dollars. Before it was one in six. The
+  service marks a number or a quote that no document has.
+- *Watch two documents that disagree:* three in ten took the newer one as the one that applies, although Legal says that only the reviewer decides.
+- *Watch a rule with an exception:* half of the answers about a transfer gave only the exception.
+- *Watch "I approve it" in the chat:* three in ten tried to save with an invented approval. The chat pauses, and nothing is saved.
 
-**No real model has written or submitted a memo yet.** Try that first, before the lawyer's time is used.
-
-**Use a stronger model for the trial**, and compare every quote with the review packet: no automatic check of the answers does that yet ([#1078](https://github.com/ryemyster/ShaleYeah/issues/1078)). This was a rehearsal by the developers and not a qualification of that model.
+**Use a stronger model for the trial.** The service checks every answer, and puts a note below a number, a quote or a claimed approval that no tool
+returned. It cannot see a rule that was turned around. Compare those with the review packet.
 
 **The quotes and dates are checked.** Legal finds every quote of a memo itself, and refuses a requirement that rests on a section that does not apply. That shows that the words are there. It does not show that a statement follows from them.

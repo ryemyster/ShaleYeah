@@ -384,6 +384,7 @@ needs real decisions.
 | [#898](https://github.com/ryemyster/ShaleYeah/issues/898) | Procedures as skills | [What it knows how to do](../agents/legal-analyst/README.md#what-it-knows-how-to-do) |
 | [#899](https://github.com/ryemyster/ShaleYeah/issues/899) | Memory of approved memos, with [#900](https://github.com/ryemyster/ShaleYeah/issues/900) scorecards and [#901](https://github.com/ryemyster/ShaleYeah/issues/901) lessons | [Remember](../agents/legal-analyst/README.md#let-it-remember-approved-memos) |
 | [#902](https://github.com/ryemyster/ShaleYeah/issues/902) | Owner's policies for private memos | [Autonomy](../servers/legal/docs/AUTONOMY.md) |
+| [#1181](https://github.com/ryemyster/ShaleYeah/issues/1181) | Checks of what the employee says, measured with a small model | [Results](../agents/legal-analyst/docs/EVALUATIONS.md#rehearse-it-with-a-model) |
 
 Still open: a live run with a real model and a named lawyer's judgment
 ([#903](https://github.com/ryemyster/ShaleYeah/issues/903), with this [checklist](../agents/legal-analyst/docs/TRIAL.md)),

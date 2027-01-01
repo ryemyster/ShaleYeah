@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- #1181: ten questions, answer cases and rules for what the Legal Analyst says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - Breaking for prompts of your own: `draft_legal_memo` and `prepare_legal_review` take `issues`, and no `memo`. An issue holds one quote, and no list of quotes. For a second quote, repeat the statement. Both sides of a conflict become one issue. Legal names the memo after its matter. The revision of a document is optional, and `questionId` fits as well as `question_id`. No model had ever got the nested memo through.
+  - `read_legal_provision` takes the section before the optional revision, and `compare_legal_sources` needs no names.
+  - The service marks an answer that gives legal clearance, decides a conflict, advises to sign, or says that something was filed (`app/answer-rules.json`).
+  - The skills `provision-review` 1.1.0, `matter-coverage-review` 1.1.0 and `legal-review-preparation` 1.2.0 follow the new results of Legal. Why a section does not apply stands in the result, and no longer in a reference.
+  - The description of each tool says for which questions it is. New in the instruction: if a tool has the answer, call it now and never ask first. A newer source does not win a conflict. Asked whether to sign or change something, the employee says neither yes nor no.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
   - A field that Legal does not know is refused. Before, it was dropped without a word.
 

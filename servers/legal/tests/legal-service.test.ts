@@ -48,7 +48,7 @@ test("discovery and provision paging are bounded and preserve source kinds and U
 	const inputs = await f.service.inspect(ref, who);
 	assert.equal(inputs.matter.asOfDate, "2022-08-29");
 	assert.equal(inputs.documents.length, 3);
-	assert.ok(inputs.documents.every((d) => d.sections.every((s) => !Object.hasOwn(s, "text"))));
+	assert.equal(inputs.applicability.length, inputs.documents.flatMap(({ sections }) => sections).length);
 	const provision = { documentRef: { id: "document.contract", revision: "r1" }, sectionId: "transfer" };
 	const first = await f.service.readProvision(ref, provision, who, 0, 6);
 	assert.equal(first.text, "Café 🛢");
@@ -57,7 +57,7 @@ test("discovery and provision paging are bounded and preserve source kinds and U
 	const second = await f.service.readProvision(ref, provision, who, 6, 32);
 	assert.ok((first.text + second.text).startsWith("Café 🛢 LLC"));
 	const compared = await f.service.compare(ref, [provision], who);
-	assert.equal(compared.provisions[0].sourceKind, "contract");
+	assert.equal(compared.provisions[0].document.sourceKind, "contract");
 	assert.equal(compared.provisions[0].applicability.status, "eligible-for-draft");
 	await assert.rejects(() => f.service.compare(ref, [provision, provision], who));
 	await assert.rejects(() => f.service.readProvision(ref, { ...provision, sectionId: "missing" }, who));
@@ -112,7 +112,7 @@ test("tampered bytes, foreign actors, changed task revisions and unsafe source c
 	])
 		await assert.rejects(() => f.service.inspect(ref, principal), /access_denied/);
 	f.current.task.revision = "changed";
-	await assert.rejects(() => f.service.inspect(ref, who), /revision_mismatch/);
+	await assert.rejects(() => f.service.inspect(ref, who), { code: "revision_mismatch" });
 	const secret = legalFixture();
 	secret.setGuard(async () => false);
 	await assert.rejects(() => secret.service.inspect(ref, who), /unsafe_content/);

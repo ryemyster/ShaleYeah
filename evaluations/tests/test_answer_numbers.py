@@ -306,3 +306,10 @@ def test_the_beginning_of_a_revision_is_no_number():
 def test_numbers_of_a_list_inside_a_sentence_are_no_values():
     assert found("It may be incomplete because: (1) someone holds more, or (37) one of them is missing.") == []
     assert found("The project loses (37) million.")
+
+
+def test_a_number_that_a_document_writes_as_a_word_may_be_given_in_digits():
+    contract = {"text": "Farmee gives written notice within ten days after the transfer. One party may object."}
+    assert found("Notice is due within 10 days after the transfer.", results=contract) == []
+    assert found("Notice is due within 12 days after the transfer.", results=contract) == ["12"]
+    assert found("There are 7 parties.", results={"text": "Seven parties signed."}) == ["7"]

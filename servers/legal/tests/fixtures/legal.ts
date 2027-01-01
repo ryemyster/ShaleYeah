@@ -4,6 +4,7 @@ import fs from "node:fs";
 import type { FetchedSource, SourcePrincipal } from "@shaleyeah/connectors";
 import { type ArtifactRef, type TaskAssignment, validateSourceContract } from "@shaleyeah/contracts";
 import { LegalMemoService } from "../../src/legal-service.js";
+import * as farmout from "./farmout.js";
 
 const frozen = JSON.parse(fs.readFileSync(new URL("./source-oracles.json", import.meta.url), "utf8"));
 export const now = new Date("2026-11-12T12:00:00Z");
@@ -72,6 +73,11 @@ export function legalFixture({ taskId = ref.id } = {}) {
 		["corpus", JSON.stringify(corpus)],
 		["policy", JSON.stringify(scopePolicy)],
 	]);
+	const realistic = structuredClone({
+		matter: farmout.matter,
+		corpus: farmout.corpus,
+		scopePolicy: farmout.scopePolicy,
+	});
 	const revoked = new Set<string>();
 	let operations: ("read" | "export")[] = ["read", "export"];
 	let guard = async (_text: string) => true;
@@ -174,6 +180,14 @@ export function legalFixture({ taskId = ref.id } = {}) {
 		/** The operator also supplies a second file of documents, with federal regulations. */
 		addRegulations(value: unknown = REGULATIONS) {
 			texts.set("regulations", JSON.stringify(value));
+			bind();
+		},
+		farmout: realistic,
+		/** A farmout with an amendment and a county code, in place of the smallest possible documents. */
+		useFarmout() {
+			texts.set("matter", JSON.stringify(realistic.matter));
+			texts.set("corpus", JSON.stringify(realistic.corpus));
+			texts.set("policy", JSON.stringify(realistic.scopePolicy));
 			bind();
 		},
 		fetched,

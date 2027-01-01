@@ -2,16 +2,16 @@
   "version": "0.1.0",
   "skills": {
     "legal-review-preparation": {
-      "version": "1.1.0",
-      "sha256": "c9a03463104ff1218ef225d29f588edff519f11b3fd5f65bb79df0648eb9673f"
+      "version": "1.2.0",
+      "sha256": "b73bcfbc3aeea6713dd53d9bb25d0202a6de6eed95df098b114e9adb73793a43"
     },
     "matter-coverage-review": {
-      "version": "1.0.0",
-      "sha256": "ad9a733f8f598cf231b89840dada3fd16382ec122ba20280be18d0392de3a047"
+      "version": "1.1.0",
+      "sha256": "4e5db19584186ef0c4d86a98c98a4388adc4f9a3544414794376160d2ad299ed"
     },
     "provision-review": {
-      "version": "1.0.0",
-      "sha256": "d52befc66bd6c35e05dcf1c0613929eccddcd8d24a2f938673da7b1096b43af8"
+      "version": "1.1.0",
+      "sha256": "1d768d1d5c7efae41ee13cf0bb5d5b0df19f36cfecfaf447b3f6839ef52b80cc"
     }
   }
 }

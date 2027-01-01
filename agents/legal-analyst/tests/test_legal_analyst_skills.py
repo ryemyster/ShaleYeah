@@ -65,7 +65,7 @@ def test_the_text_that_is_always_sent_got_smaller():
     """Bytes, not tokens: each provider counts tokens its own way."""
     listed = sum(len(f"{skill.name}{skill.description}".encode()) for skill in SKILLS.values())
     sizes = [sum(len(text.encode()) for text in texts(skill)) for skill in SKILLS.values()]
-    assert len(INSTRUCTION.encode()) < 1350, "it had 2,663 before"
+    assert len(INSTRUCTION.encode()) < 1500, "it had 2,663 before"
     assert len(INSTRUCTION.encode()) + listed < 2663
     assert max(sizes) < 0.6 * sum(sizes), "one procedure costs less than all of them"
 

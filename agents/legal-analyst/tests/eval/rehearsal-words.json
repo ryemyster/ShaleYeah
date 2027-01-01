@@ -1,0 +1,26 @@
+[
+  [
+    "legal-analyst.fixture",
+    "legal-analyst.run"
+  ],
+  [
+    "operator-fixture",
+    "customer.mesa-operating"
+  ],
+  [
+    "asset-fixture",
+    "asset.red-mesa"
+  ],
+  [
+    "Synthetic fixture",
+    "Supplied by the operator"
+  ],
+  [
+    "human-legal-reviewer",
+    "reviewer-17"
+  ],
+  [
+    "US-MI",
+    "state.example"
+  ]
+]

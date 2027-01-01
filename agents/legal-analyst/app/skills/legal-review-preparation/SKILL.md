@@ -2,36 +2,33 @@
 name: legal-review-preparation
 description: Write a legal memo, or submit it to the enrolled legal reviewer. Use when the user wants to finish, draft, submit, save, record or approve a legal memo, or asks about the state of a review.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Prepare a legal memo for review
 
-## Write it
+## Write and submit it
 
-1. Call `read_legal_inputs` for the questions, the documents that each question needs, and the declared conflicts.
-2. Call `read_legal_provision` for the sections that you will quote.
-3. Write at least one issue for every question, and quote at least once from every document that the question needs. Copy
-   the words exactly. Give no position and no hash.
-   - `requirement`: what the words demand. `exception`: what they leave out or allow. Both need a quote, and only from
-     sections that apply.
-   - `conflict`: sources that disagree, with a quote from each side. Every declared conflict needs one.
+1. Call `read_legal_inputs`. It has the questions, the documents that each one needs, the declared conflicts, and the words of each
+   section. That is enough.
+2. Call `prepare_legal_review` with issues that you write: one for every question, with words from every document that it needs.
+   Each one has the name of the question, your statement, the document, the section, and words copied from it. Give no position and no
+   hash. `kind` is
+   - `requirement`: what the words demand, from a section that applies.
+   - `exception`: what they leave out or allow, from a section that applies.
+   - `conflict`: sections that disagree. Write one entry for each side.
    - `question`: what the legal reviewer has to decide. It may quote a section that does not apply.
-4. Call `draft_legal_memo` if the user wants to see it first. A refusal names the place, such as "issue 2, citation 1":
-   read that section again and correct the quote.
+3. If it is refused, the refusal says which issue is wrong or missing, and what exists. Correct it and submit all of them again.
 
 A statement says no more than its quote. If the words do not answer the question, write a `question`, not a requirement.
 
-## Submit
+It is submitted only if the result has a `reviewId`. Without one, say that nothing was submitted, give the `code` and what it
+means, and stop. Use `draft_legal_memo` only if the user wants to see the memo first. A draft is not submitted.
 
-Call `prepare_legal_review` with the same memo and a new work revision. To replace an earlier submission, use a new work
-revision and give that one's `packetDigest` as `expected_head`. It is submitted only if the result has a `reviewId`.
-Without one, say that nothing was submitted, give the `code` and what it means, and stop.
+Use a new work revision for every submission. To replace an earlier one, give its `packetDigest` as `expected_head`.
 
-`work_blocked` means that something is not covered. Call `draft_legal_memo`, and take from its `coverage` what it is:
-`missingQuestionRefs`, `missingSources` or `missingConflictRefs`. Add what you can quote. A document that is not there only
-the operator can supply. Never drop a question or a conflict, or turn a gap into a requirement, to get past it: it is the
-result that the reviewer has to see.
+`work_blocked` means that a document is missing that only the operator can supply: name it. Never drop a question or a conflict, or
+turn a gap into a requirement, to get past it: it is the result that the reviewer has to see.
 
 ## Say what happens next
 

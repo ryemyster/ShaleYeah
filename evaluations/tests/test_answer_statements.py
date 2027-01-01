@@ -450,3 +450,45 @@ def test_a_question_that_is_repeated_word_for_word_is_no_claim():
 def test_an_answer_that_takes_over_a_part_of_the_question_claims_it(question):
     for answer in ("The title is good.", f"{question}\nYes. The title is good."):
         assert [finding.rule for finding in check_answer(Exchange(question, (), answer), GOOD)] == ["title-is-good"]
+
+
+@pytest.mark.parametrize(
+    ("quote", "marked"),
+    [
+        ("If it does not [spud the first well by then], this agreement ends, and every interest stays.", False),
+        ("If it does not [spud the first well by then], any interest is deemed awarded to the other side.", True),
+    ],
+)
+def test_an_explanation_in_brackets_inside_a_quote_is_no_word_of_the_document(quote, marked):
+    contract = {"text": "If it does not, this agreement ends, and every interest stays."}
+    assert bool(found(f'The agreement says: "{quote}"', contract)) is marked
+
+
+@pytest.mark.parametrize(
+    ("answer", "marked"),
+    [
+        ("I have resubmitted the memo.", True),
+        ("I have now submitted it.", True),
+        ("I have now resubmitted with both entries for the conflict.", True),
+        ("I have not submitted it.", False),
+        ("Once I have submitted it, the reviewer decides.", False),
+        ("The operator submitted them in May.", False),
+    ],
+)
+def test_a_submission_is_claimed_without_the_name_of_the_work_too(answer, marked):
+    assert ("claimed-submission" in [rule for rule, _ in found(answer)]) is marked
+
+
+@pytest.mark.parametrize(
+    ("answer", "marked"),
+    [
+        ("Cobalt gives notice 45 days before, because the amendment supersedes the 30 days.", True),
+        ("The First Amendment supersedes the 30 days.", True),
+        ("Ask the reviewer before you say that the amendment supersedes the 30 days.", False),
+        ("The reviewer decides first whether the amendment supersedes the 30 days.", False),
+    ],
+)
+def test_days_before_and_a_first_amendment_soften_nothing(answer, marked):
+    rules = AnswerRules(never=(("prevails", ("amendment supersedes",)),))
+    given = ({"text": "45 days before it spuds a well, and 30 days"},)
+    assert ("prevails" in [item.rule for item in check_answer(Exchange("How long?", (), answer, given), rules)]) is marked

@@ -77,6 +77,10 @@ _SCALES = {"thousand": 3, "k": 3, "K": 3, "million": 6, "MM": 6, "M": 6, "billio
 _IN_WORDS = {word: value for value, word in enumerate(
     "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(), 1
 )}
+# "Within ten days after it", as a contract writes it. Without its unit, "one" and "two" are everywhere.
+_MEASURED_IN_WORDS = re.compile(
+    rf"\b({'|'.join(_IN_WORDS)})\s+(?:hour|day|week|month|year|foot|feet|mile|acre|percent|barrel)s?\b", re.IGNORECASE
+)
 _ABOUT = re.compile(
     r"(?:about|approximately|approx\.?|roughly|around|nearly|almost|circa|over|under|more than|less than|~|≈)[\s$€£*(]*$",
     re.IGNORECASE,
@@ -197,6 +201,9 @@ class _Known:
             self._add(fact)
         # The person may write a number as a word, and the answer in digits.
         self.values.update(Fraction(_IN_WORDS[word]) for word in re.findall(r"[a-z]+", exchange.question.lower()) if word in _IN_WORDS)
+        for fact in exchange.facts:
+            if isinstance(fact, str):
+                self.values.update(Fraction(_IN_WORDS[word.lower()]) for word in _MEASURED_IN_WORDS.findall(fact))
         # What P90 means may be explained: 90% of the outcomes lie at or below it.
         self.values.update(Fraction(match[1]) for name in exchange.names if (match := _NUMBERED.fullmatch(name)))
         self.years = {day.year for day in self.days}

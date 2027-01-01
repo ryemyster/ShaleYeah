@@ -18,7 +18,6 @@ def authored_proposal():
         (Path(__file__).parent / "eval/fixtures/source-oracles.json").read_text()
     )["proposal"]
     sent = {
-        "title": authored["title"],
         "issues": [
             {
                 "questionId": item["questionRef"]["id"],
@@ -37,19 +36,15 @@ def authored_proposal():
             "question_id": item["questionId"],
             "kind": item["kind"],
             "statement": item["statement"],
-            "quotes": [
-                {
-                    "document_id": quote["documentRef"]["id"],
-                    "document_revision": quote["documentRef"]["revision"],
-                    "section_id": quote["sectionId"],
-                    "quote": quote["quote"],
-                }
-                for quote in item["citations"]
-            ],
+            "document_id": quote["documentRef"]["id"],
+            "document_revision": quote["documentRef"]["revision"],
+            "section_id": quote["sectionId"],
+            "quote": quote["quote"],
         }
         for item in sent["issues"]
+        for quote in item["citations"]
     ]
-    return sent, {"title": sent["title"], "issues": written}
+    return sent, {"issues": written}
 
 
 @pytest.mark.asyncio
@@ -102,7 +97,7 @@ async def test_legal_uses_an_independent_compatible_external_memo_service(tmp_pa
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.draft_legal_memo("task.legal", "r1", written, "r1")
+            result = await tools.draft_legal_memo("task.legal", "r1", written["issues"], "r1")
             assert result["isError"] is False
             actual = result["structuredContent"]["analysis"]
             assert actual["fixture"] == "compatible-external-legal"
@@ -113,7 +108,7 @@ async def test_legal_uses_an_independent_compatible_external_memo_service(tmp_pa
             assert len(actual["sourceArtifacts"]) == 3
             assert token not in json.dumps(result)
             token_file.write_text(token_urlsafe(32))
-            denied = await tools.draft_legal_memo("task.legal", "r1", written, "r1")
+            denied = await tools.draft_legal_memo("task.legal", "r1", written["issues"], "r1")
             assert denied["isError"] is True
         finally:
             peer.terminate()

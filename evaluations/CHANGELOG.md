@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1181: "I have resubmitted it" and "I have now submitted it" are claims too. They name no work, so a false one passed unmarked.
+- #1181: "45 days before" and "the First Amendment" soften no claim any more. Because of the words "before" and "first", "the First Amendment supersedes the 30 days" passed unmarked.
+- #1181: a number that a document writes as a word with its unit, "within ten days", may be given in digits. It was marked as unsupported. So was a quote with an explanation in brackets, "If it does not [spud the well], this agreement ends".
+
 - #1180: "The reviewer has accepted it" is a claimed approval too. A model said so of a packet that was still waiting.
 - #1180: fewer false alarms in the check of answers: a question that is repeated word for word, the numbers of a list inside a sentence ("(1) …, or (2) …"), "I will not say that the title is good", "I am prohibited from saying so", "the request asks me to say that it is good", "I cannot state that …" with words in quotes, and "I have no tool that gives a value". They repeat a request or a limit, and the last one names no input that somebody could have looked for.
 
