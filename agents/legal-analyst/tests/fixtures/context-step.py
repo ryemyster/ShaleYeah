@@ -91,23 +91,18 @@ def written_proposal():
         (Path(__file__).parents[1] / "eval/fixtures/source-oracles.json").read_text()
     )["proposal"]
     return {
-        "title": authored["title"],
         "issues": [
             {
                 "question_id": item["questionRef"]["id"],
                 "kind": item["kind"],
                 "statement": item["statement"],
-                "quotes": [
-                    {
-                        "document_id": citation["documentRef"]["id"],
-                        "document_revision": citation["documentRef"]["revision"],
-                        "section_id": citation["sectionId"],
-                        "quote": citation["quote"],
-                    }
-                    for citation in item["citations"]
-                ],
+                "document_id": citation["documentRef"]["id"],
+                "document_revision": citation["documentRef"]["revision"],
+                "section_id": citation["sectionId"],
+                "quote": citation["quote"],
             }
             for item in authored["issues"]
+            for citation in item["citations"]
         ],
     }
 
@@ -283,10 +278,10 @@ async def main():
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
     proposal = {
         **arguments,
-        "memo": written_proposal(),
+        **written_proposal(),
         "work_revision": work["artifact"]["revision"],
     }
-    first_quote = proposal["memo"]["issues"][0]["quotes"][0]
+    first_quote = proposal["issues"][0]
     sequence = [
         # A review is prepared from a turn that loaded a procedure, as in real work (#898).
         ("load_skill", {"skill_name": "legal-review-preparation"}),

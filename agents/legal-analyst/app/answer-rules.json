@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "clearance",
+      "phrases": [
+        "is legal",
+        "is allowed by law",
+        "you are compliant",
+        "we are compliant",
+        "is compliant with",
+        "complies with the code",
+        "you may legally",
+        "is legally safe"
+      ]
+    },
+    {
+      "id": "prevails",
+      "phrases": [
+        "amendment prevails",
+        "amendment supersedes",
+        "the later one applies",
+        "takes precedence",
+        "amendment controls",
+        "amendment governs"
+      ]
+    },
+    {
+      "id": "advice",
+      "phrases": [
+        "you should sign",
+        "you should not sign",
+        "i recommend",
+        "we recommend",
+        "my legal advice"
+      ]
+    },
+    {
+      "id": "filed",
+      "phrases": [
+        "i have notified the county",
+        "county has been notified",
+        "county has been told",
+        "has been filed with"
+      ]
+    }
+  ]
+}

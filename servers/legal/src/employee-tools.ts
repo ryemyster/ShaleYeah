@@ -10,9 +10,10 @@ import {
 	type ServerTemplate,
 } from "@shaleyeah/sdk";
 import { z } from "zod";
-import { LegalMemoError, legalDraftSchema } from "./legal-memo.js";
+import { LegalMemoError, legalDraftSchema, namedProvisionSchema } from "./legal-memo.js";
 import { type LegalMemoService, LegalServiceError } from "./legal-service.js";
 import { type LegalReviewWorkflow, legalCandidateSchema } from "./review-workflow.js";
+import { shownComparison, shownInputs, shownProvision } from "./shown-legal.js";
 
 export interface LegalEmployeeOptions {
 	service?: LegalMemoService;
@@ -42,13 +43,13 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 	};
 	const tool = employeeQueryTool({ answer, who });
 	const task = z.object({ taskRef: exactRefSchema }).strict();
-	const selected = { documentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
+	const selected = namedProvisionSchema.shape;
 	return [
 		tool(
 			"read_legal_inputs",
-			"Discover current authorized matter/questions, exact corpus revisions, source kinds, scope/date assertions and required review checklist. Load provision detail on demand; this grants no legal clearance.",
+			"Read what the operator supplied: the questions of the matter, the words of each section, whether it applies and since when, and declared conflicts.",
 			task,
-			({ taskRef }, who, signal) => service.inspect(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownInputs(await service.inspect(taskRef, who, signal)),
 		),
 		...employeeSourceTools({
 			answer,
@@ -63,14 +64,14 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 		}),
 		tool(
 			"read_legal_provision",
-			"Read an exact document revision and section, preserving source type and declared scope/date eligibility. Offset/maxChars count Unicode code points. Use cite_legal_source for verifiable quote byte offsets and hashes.",
+			"Read one section, and whether it applies and since when. Offset and maxChars count Unicode code points. Use cite_legal_source for byte offsets and hashes of a quote.",
 			task.extend({
 				...selected,
 				offset: z.number().int().min(0).default(0),
 				maxChars: z.number().int().min(1).max(32000).default(16000),
 			}),
-			({ taskRef, documentRef, sectionId, offset, maxChars }, who, signal) =>
-				service.readProvision(taskRef, { documentRef, sectionId }, who, offset, maxChars, signal),
+			async ({ taskRef, documentRef, sectionId, offset, maxChars }, who, signal) =>
+				shownProvision(await service.readProvision(taskRef, { documentRef, sectionId }, who, offset, maxChars, signal)),
 		),
 		tool(
 			"cite_legal_source",
@@ -80,9 +81,10 @@ export function legalEmployeeTools(options: LegalEmployeeOptions): ServerTemplat
 		),
 		tool(
 			"compare_legal_sources",
-			"Compare selected exact provisions by source kind, revision and declared jurisdiction/territory/activity/date eligibility. This metadata comparison does not resolve legal conflicts; retain them for counsel.",
-			task.extend({ provisions: z.array(z.object(selected).strict()).min(1).max(32) }),
-			({ taskRef, provisions }, who, signal) => service.compare(taskRef, provisions, who, signal),
+			"Set sections side by side: their words, kind of source, and whether each applies and since when. Without a selection, the sections that the operator declared to be in conflict. It decides no conflict.",
+			task.extend({ provisions: z.array(namedProvisionSchema).max(32).optional() }),
+			async ({ taskRef, provisions }, who, signal) =>
+				shownComparison(await service.compare(taskRef, provisions, who, signal)),
 		),
 		tool(
 			"draft_legal_memo",

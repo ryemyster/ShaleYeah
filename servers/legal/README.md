@@ -27,12 +27,12 @@ Set `LEGAL_CONFIG_FILE` to an owner-only private binding with the task, a [conne
 
 | Tool | Purpose |
 | --- | --- |
-| `read_legal_inputs` | Discover exact permitted matter, source revisions and checklist |
+| `read_legal_inputs` | Read the questions, the words of each section, whether it applies and since when, and declared conflicts |
 | `read_legal_source` | Read a bounded exact JSON source export |
-| `read_legal_provision` | Read a versioned provision and declared applicability |
+| `read_legal_provision` | Read one section, such as a long one, and whether it applies |
 | `cite_legal_source` | Find quoted words, and compute their position and hash |
 | `get_context_source_metadata` | Revalidate read/export rights without returning text |
-| `compare_legal_sources` | Compare selected source kinds and applicability assertions |
+| `compare_legal_sources` | Set sections side by side. Without a selection, those in a declared conflict |
 | `draft_legal_memo` | Take issues with quoted words, find every quote, check what applies and derive canonical unreviewed work |
 | `prepare_review` | Persist an exact private memo/work/context/evaluation revision |
 | `get_review_status` | Read its current scoped checkpoint |

@@ -36,8 +36,8 @@ test("Legal tools read actual provisions, compute citations and record only an e
 			provisions: [selected, { documentRef: f.quotes["state-grant"].documentRef, sectionId: "state-grant" }],
 		});
 		assert.deepEqual(
-			compared.analysis.provisions.map((p) => p.sourceKind),
-			["contract", "primary-law"],
+			compared.analysis.sections.map((item: { documentId: string }) => item.documentId),
+			[selected.documentRef.id, f.quotes["state-grant"].documentRef.id],
 		);
 		const drafted = await run("draft_legal_memo", { taskRef: ref, ...written(f.proposal), revision: "r2" });
 		assert.equal(drafted.analysis.work.artifact.revision, "r2");
@@ -139,5 +139,5 @@ test("the server finds the quoted words, and says which quote is wrong", async (
 	assert.throws(() => run({ ...written(f.proposal), version: "0.1.0" }));
 	const unknown = written(f.proposal);
 	unknown.issues[0].questionId = "question.invented";
-	assert.equal((await run(unknown)).blocker.code, "question_unknown");
+	assert.equal((await run(unknown)).blocker.code, "wrong_question_name");
 });

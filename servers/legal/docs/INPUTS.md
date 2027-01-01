@@ -12,9 +12,31 @@ IDs and revisions are exact canonical identifiers; two revisions of one document
 
 ## Proposal and result
 
-The employee gives `draft_legal_memo` a `title` and `issues`. Each issue has a `questionId`, a `kind` (`requirement`, `exception`, `question`, `conflict`), a `statement` and `citations`: a document, a section and the quoted words. Legal finds the words, computes their UTF-8 span and SHA-256, and gives each issue its identity. If words are missing or appear more than once, the refusal says which issue and citation is meant. A refused tool returns `success: false` with a `blocker`.
+The employee gives `draft_legal_memo` its `issues`, and a `title` if it wants one. Without it, Legal names the matter. Each issue has a `questionId`, a `kind` (`requirement`, `exception`, `question`, `conflict`), a `statement` and `citations`: a document, a section and the quoted words. Legal finds the words, computes their UTF-8 span and SHA-256, and gives each issue its identity. The revision of a document may be left out if only one was supplied. A refused tool returns `success: false` with a `blocker`.
+
+| A memo is refused with | When |
+| --- | --- |
+| `wrong_question_name`, `wrong_document_name` | A name does not exist. The refusal lists those that do |
+| `quote_unavailable`, `ambiguous_quote` | The words are not in the section, or more than once. The refusal names the issue and the citation, and never holds the text of a source |
+| `section_does_not_apply` | A requirement or an exception quotes a section that does not apply |
+| `conflict_needs_both_sides` | A conflict quotes only one section |
+| `memo_not_complete` | A question, a required quote or a declared conflict is missing, although its document was supplied. The refusal names each one |
+
+A document that the operator did not supply is no mistake of the employee: the work is blocked, and names it.
 
 The backend derives canonical `work` and `legal`, including all applicability reasons, missing required questions/documents/eligible anchors and missing declared conflicts. Readiness means complete source-backed proposed work for review. It does not establish legal entailment, professional acceptance or clearance.
+
+## What the tools show
+
+The tools for reading return names and words. The draft holds every value as the operator declared it, and only the draft is reviewed.
+
+| Value | How it is shown |
+| --- | --- |
+| Questions | What each one asks, which documents it needs, whether one of them was not supplied, and a declared conflict with both of its sections |
+| Sections | The words of a section up to 600 characters, and 12,000 for all of them, first those of the documents that a question needs. A longer one is read with `read_legal_provision` |
+| Whether a section applies | "Yes, since 2019-01-01", or "No" with each reason and its dates. It is the operator's statement |
+| A conflict | That it is unknown which side applies, also if one is newer |
+| Versions | The revision as a name. A revision such as `2025` is no date since when something holds |
 
 ## Local private binding
 

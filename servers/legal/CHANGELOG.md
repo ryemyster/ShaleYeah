@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- #1181, breaking: the tools for reading return names and words (`src/shown-legal.ts`). In rehearsals one answer in six made up a clause, because `read_legal_inputs` listed only the names and lengths of the sections. The draft, and so the memo for the review, still holds every value as it was declared.
+  - `read_legal_inputs` has the words of each section up to 600 characters, and 12,000 in all. Whether a section applies is there in words with its dates. The dates were in no result, so a model took the revision of a law for the day since when it holds.
+  - A declared conflict stands with its question: it is unknown which section applies, also if one is newer.
+  - A document that a question needs and nobody supplied is named there.
+  - `compare_legal_sources` has the words of the sections. Without a selection it takes those in a declared conflict.
+  - `reviewStatus` and `legalClearance` are only in the draft. In a result for reading, a model took them for the state of a review.
+  - A wrong name is refused with `wrong_document_name` or `wrong_question_name` and the names that exist, in place of `provision_unavailable` and `question_unknown`. New refusals: `section_does_not_apply`, `conflict_needs_both_sides`, and `memo_not_complete`, which names what the employee left out. Before, such a memo became blocked work, and a model told the person that the operator has to supply it.
+  - The revision of a document and the title of a memo may be left out.
+
 - #1197: the review and the HTTP start use the shared `DraftedReviewWorkflow` and `serveLocalHttp`. No setting changes.
   - The packaging and container checks are shared scripts of the repository. `test:extraction`, which ran the same check again, is gone.
 
