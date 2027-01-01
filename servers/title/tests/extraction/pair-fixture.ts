@@ -14,7 +14,12 @@ try {
 	const binding = await loadTitleBinding(f.file);
 	try {
 		for (const provider of ["gemini", "anthropic"]) {
-			const draft = await binding.service.compose(ref, written(f.proposal), `${provider}-r1`, binding.localPrincipal);
+			const draft = await binding.service.compose(
+				ref,
+				{ ...written(f.proposal), title: undefined },
+				`${provider}-r1`,
+				binding.localPrincipal,
+			);
 			const config = JSON.parse(JSON.stringify(f.config).replaceAll(f.root, "/run/operator"));
 			config.directory = `/run/operator/state-${provider}`;
 			config.auditFile = `${config.directory}/events.jsonl`;

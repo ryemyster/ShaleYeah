@@ -530,10 +530,10 @@ const titleProposalSchema = z
 	})
 	.strict();
 /** What the employee writes. The server adds the identities, and finds the bytes and the hash of every quote, so that
- * a model never counts or copies them. */
+ * a model never counts or copies them. Without a title it names the tract: a model named a packet after one of its questions. */
 export const titleDraftSchema = z
 	.object({
-		title: text,
+		title: text.optional(),
 		observations: z
 			.array(
 				z
@@ -542,7 +542,11 @@ export const titleDraftSchema = z
 						kind: z.enum(["observation", "exception", "question"]),
 						statement: text,
 						citations: z
-							.array(z.object({ instrumentRef: exactRefSchema, sectionId: id, ...quoteFields }).strict())
+							.array(
+								z
+									.object({ instrumentRef: exactRefSchema.partial({ revision: true }), sectionId: id, ...quoteFields })
+									.strict(),
+							)
 							.max(16),
 					})
 					.strict(),

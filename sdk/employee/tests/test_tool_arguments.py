@@ -31,6 +31,7 @@ def test_a_wrong_entry_is_named_with_what_would_fit_and_without_its_value():
     assert value is None
     answer = refusal["structuredContent"]
     assert refusal["isError"] and answer["blocker"] == {"code": "invalid_arguments"}
+    assert "call the tool again now" in answer["whatNow"], "a model stopped here, and only announced the next try"
     assert "findings.1.kind: Input should be 'observation' or 'question'" in answer["error"]
     assert "findings.1.statement: Field required" in answer["error"]
     assert "private-guess" not in answer["error"]

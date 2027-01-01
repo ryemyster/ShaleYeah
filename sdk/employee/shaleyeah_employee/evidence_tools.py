@@ -6,6 +6,8 @@ A role subclasses `EvidenceTools` and offers its own tools, with the words that 
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterable
 from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -103,6 +105,16 @@ class EvidencePacket(Written):
             "summary": self.summary,
             "observations": [item.sent() for item in self.observations],
         }
+
+
+def with_quotes(rows: Iterable[tuple[dict[str, Any], dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Each statement once, with all its quotes. A model writes one flat row for each quote, because a small one lost count of
+    the brackets when every statement held a list."""
+    statements: dict[str, dict[str, Any]] = {}
+    for statement, quote in rows:
+        same = statements.setdefault(json.dumps(statement, sort_keys=True), {**statement, "citations": []})
+        same["citations"].append(quote)
+    return list(statements.values())
 
 
 def exact(name: str, identifier: str, revision: str) -> dict[str, Any]:

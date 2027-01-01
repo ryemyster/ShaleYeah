@@ -11,8 +11,9 @@ import {
 } from "@shaleyeah/sdk";
 import { z } from "zod";
 import { type TitleReviewWorkflow, titleCandidateSchema } from "./review-workflow.js";
+import { shownBurdens, shownChain, shownInputs, shownLease, shownOwnership } from "./shown-title.js";
 import { TitlePacketError, titleDraftSchema } from "./title-packet.js";
-import { type TitlePacketService, TitleServiceError } from "./title-service.js";
+import { instrumentSchema, type TitlePacketService, TitleServiceError } from "./title-service.js";
 
 export interface TitleEmployeeOptions {
 	service?: TitlePacketService;
@@ -24,23 +25,23 @@ export interface TitleEmployeeOptions {
 const views = [
 	[
 		"examine_ownership",
-		"ownership",
-		"Reconcile supplied opening holdings and transfers by interest kind and depth. Keep explicit grantor/whole share bases, exact NRI and unresolved exceptions; never infer ownership from a county or description.",
+		shownOwnership,
+		"Calculate who holds what: record title, operating rights and net revenue interest, by name and depth, with any published table beside them. It uses the supplied instruments only, and never infers a share from a county or a description.",
 	],
 	[
 		"trace_chain_of_title",
-		"chain",
-		"Trace the supplied recording/predecessor/order inventory and retain gaps, conflicts and scope exceptions. A supplied chain is not verified complete public-record coverage or marketable title.",
+		shownChain,
+		"Get the supplied instruments in their order, who conveyed what to whom, and what is missing or conflicts. It never says that a chain of title is complete or marketable.",
 	],
 	[
 		"check_burdens",
-		"burdens",
-		"Read permitted in-scope supplied burdens and calculate exact NRI under explicit WI-versus-whole terms. Missing or unknown terms are not zero burdens; no regional defaults.",
+		shownBurdens,
+		"Get each royalty and overriding royalty with what it is a part of, and what is left of the working interest. A missing or unknown burden is not zero.",
 	],
 	[
 		"analyze_lease",
-		"lease",
-		"Read supplied primary-term dates and operator-reported holding status. Unknown post-term status remains an exception; do not infer lease validity, production, extension or legal expiry.",
+		shownLease,
+		"Get the end of the primary term and what the operator reports about holding. It does not say whether the lease is valid or in force.",
 	],
 ] as const;
 
@@ -64,13 +65,13 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 	};
 	const tool = employeeQueryTool({ answer, who });
 	const task = z.object({ taskRef: exactRefSchema }).strict();
-	const selected = { instrumentRef: exactRefSchema, sectionId: exactRefSchema.shape.id };
+	const selected = { instrumentRef: instrumentSchema, sectionId: exactRefSchema.shape.id };
 	return [
 		tool(
 			"read_title_inputs",
-			"Discover the exact authorized examination, tract/jurisdiction, parties, depth bands, required instrument revisions and calculation policy, and the public ownership records that the operator supplied. A public record is no instrument: it changes no share and closes no gap. Load original text on demand; no title clearance.",
+			"Read what the operator supplied: the questions of the examination, each instrument with its sections and their words, the parties and depths, and any published table of owners. A published table is no instrument: it changes no share and closes no gap.",
 			task,
-			({ taskRef }, who, signal) => service.inspect(taskRef, who, signal),
+			async ({ taskRef }, who, signal) => shownInputs(await service.inspect(taskRef, who, signal)),
 		),
 		...employeeSourceTools({
 			answer,
@@ -100,8 +101,10 @@ export function titleEmployeeTools(options: TitleEmployeeOptions): ServerTemplat
 			task.extend({ ...selected, ...quoteFields }),
 			({ taskRef, ...selection }, who, signal) => service.cite(taskRef, selection, who, signal),
 		),
-		...views.map(([name, view, description]) =>
-			tool(name, description, task, ({ taskRef }, who, signal) => service.calculate(taskRef, view, who, signal)),
+		...views.map(([name, shown, description]) =>
+			tool(name, description, task, async ({ taskRef }, who, signal) =>
+				shown(await service.examine(taskRef, who, signal)),
+			),
 		),
 		tool(
 			"draft_title_packet",

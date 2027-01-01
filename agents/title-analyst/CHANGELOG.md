@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- #1180: ten questions, answer cases and rules for what the Title Analyst says, and a table of its responsibilities with their cases. The results before and after are in [how it is evaluated](docs/EVALUATIONS.md#rehearse-it-with-a-model).
+  - Breaking for prompts of your own: `draft_title_packet` and `prepare_title_review` take `observations`, and no `packet`. Title names the packet after its tract. An observation holds one quote, and no list of quotes. For a second quote, repeat the statement. The revision of an instrument is optional, and `questionId` fits as well as `question_id`. A small model never got the nested packet through.
+  - The service marks an answer that calls a title good, a lease valid, a published table wrong, or something filed (`app/answer-rules.json`).
+  - The skills `ownership-review` 1.1.0, `instrument-chain-review` 1.1.0 and `title-review-preparation` 1.2.0 follow the new results of Title. The meaning of an exception stands in the result, and no longer in a reference.
+  - A guessed name of a question or an instrument leads to `read_title_inputs`, and no longer to the operator.
+  - The description of each tool says for which questions it is.
+  - Three new rules in the instruction: if a tool has the answer, call it now and never ask first. It stands near the end, because at the beginning the model answered without a look at the data. Whether a chain of title is complete is unknown, so say neither yes nor no. And the employee writes a packet itself.
+
 - #1197: the tools use the shared `RoleTools`. A waiting review says with its state that nobody in the conversation can decide. After an interrupted submission, a second one points to the first instead of looking as if nothing was submitted.
   - A field that Title does not know is refused. Before, it was dropped without a word.
   - Add a container image that starts the service.

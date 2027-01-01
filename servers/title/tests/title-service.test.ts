@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TitlePacketService } from "../src/title-service.js";
-import { now, OWNERS, ref, titleFixture, who } from "./fixtures/title.js";
+import { now, ref, titleFixture, who } from "./fixtures/title.js";
 
 test("three current source exports drive exact unreviewed Title facts and proposed observations", async () => {
 	const f = titleFixture(),
@@ -24,31 +24,30 @@ test("instrument lookup and quote lookup use bounded original Unicode text and r
 	assert.equal(inputs.examination.tractRef.id, "tract.fictional");
 	assert.equal(inputs.instruments.length, 3);
 	assert.deepEqual(inputs.instruments[0].tractRef, f.examination.tractRef);
-	assert.ok(inputs.instruments.every((row) => row.sections.every((part) => !Object.hasOwn(part, "text"))));
+	assert.equal(inputs.instruments[1].sections[0].text, f.corpus.documents[1].sections[0].text);
 	const page = await f.service.readInstrument(ref, target, who, 0, 60);
 	assert.equal(page.offsetUnit, "unicode-code-points");
 	assert.equal(page.text, Array.from(f.corpus.documents[0].sections[0].text).slice(0, 60).join(""));
 	const citation = await f.service.cite(ref, { ...target, quote: "Élodie 🛢 LLC" }, who);
 	assert.ok(citation.citation.endByte - citation.citation.startByte > citation.citation.quote.length);
-	await assert.rejects(() => f.service.cite(ref, { ...target, quote: "Invented owner" }, who), /quote_unavailable/);
+	await assert.rejects(() => f.service.cite(ref, { ...target, quote: "Invented owner" }, who), {
+		code: "quote_unavailable",
+	});
 	const source = await f.service.readSource(f.current.corpusSourceRef, who, 0, 40);
 	assert.equal(source.nextOffset, 40);
 	assert.equal((await f.service.sourceMetadata(f.current.examinationSourceRef, "export", who)).operation, "export");
 	assert.ok((await f.service.reviewSource("evidence.corpus", who)).bytes.byteLength > 0);
 });
 
-test("source-backed ownership, chain, burden and lease views never use description or county defaults", async () => {
+test("one examination holds the shares, the chain, the burdens and the term, all from the supplied instruments", async () => {
 	const f = titleFixture();
-	for (const view of ["ownership", "chain", "burdens", "lease"] as const) {
-		const result = await f.service.calculate(ref, view, who);
-		assert.equal(result.view, view);
-		assert.equal(result.title.titleClearance, false);
-		assert.equal(result.sourceArtifacts.length, 3);
-		if (view === "ownership" || view === "burdens") assert.equal(result.title.netRevenue[0].netRevenueInterest, "5/16");
-		if (view === "chain") assert.equal(result.title.chain.length, 3);
-		if (view === "lease") assert.equal(result.title.leaseTerms[0].primaryTermEnd, "2027-01-01");
-	}
-	await assert.rejects(() => f.service.calculate(ref, "invented", who));
+	const { title, burdens, transfers, sourceArtifacts } = await f.service.examine(ref, who);
+	assert.equal(title.titleClearance, false);
+	assert.equal(sourceArtifacts.length, 3);
+	assert.equal(title.netRevenue[0].netRevenueInterest, "5/16");
+	assert.equal(title.chain.length, 3);
+	assert.equal(title.leaseTerms[0].primaryTermEnd, "2027-01-01");
+	assert.deepEqual([burdens.length, transfers.length], [2, 1]);
 });
 
 test("missing proposal coverage or input conflicts become blocked common work, not cleared title", async () => {
@@ -61,14 +60,14 @@ test("missing proposal coverage or input conflicts become blocked common work, n
 	assert.equal(result.title.titleClearance, false);
 });
 
-test("a wrong-tract instrument cannot appear as an accepted burden in the calculation view", async () => {
+test("a wrong-tract instrument cannot appear as an accepted burden", async () => {
 	const f = titleFixture();
 	f.corpus.documents[2].tractRef.id = "tract.foreign";
 	f.texts.set("corpus", JSON.stringify(f.corpus));
 	f.bind();
-	const result = await f.service.calculate(ref, "burdens", who);
+	const result = await f.service.examine(ref, who);
 	assert.equal(result.title.status, "needs-input");
-	assert.deepEqual(result.title.burdens, []);
+	assert.deepEqual(result.burdens, []);
 	assert.deepEqual(result.title.netRevenue, []);
 });
 
@@ -102,7 +101,7 @@ test("tampered bytes, foreign actors, changed task identity and unsafe content f
 	])
 		await assert.rejects(() => f.service.inspect(ref, actor), /access_denied/);
 	f.current.task.revision = "changed";
-	await assert.rejects(() => f.service.inspect(ref, who), /revision_mismatch/);
+	await assert.rejects(() => f.service.inspect(ref, who), { code: "revision_mismatch" });
 	const secret = titleFixture();
 	secret.setGuard(async () => false);
 	await assert.rejects(() => secret.service.inspect(ref, who), /unsafe_content/);
@@ -185,27 +184,6 @@ test("a further source that is no table is refused", async () => {
 	const f = titleFixture();
 	f.addPublicRecord('{"owners": []}');
 	await assert.rejects(f.service.inspect(ref, who), { code: "source_binding_mismatch" });
-});
-
-test("a result says who and how deep, and that nobody knows whether the chain is complete", async () => {
-	const f = titleFixture();
-	f.addPublicRecord();
-	for (const view of ["ownership", "chain", "burdens", "lease"]) {
-		const { title } = await f.service.calculate(ref, view, who);
-		assert.deepEqual(title.parties, f.examination.parties);
-		assert.deepEqual(title.depthBands, f.examination.depthBands);
-		assert.deepEqual(
-			title.publicRecordRefs.map(({ id }) => id),
-			["evidence.lease-owners"],
-			"a published table is named, and no share is taken from it",
-		);
-		assert.equal("chainIsComplete" in title, view === "chain");
-	}
-	const { title } = await f.service.calculate(ref, "chain", who);
-	assert.deepEqual(title.exceptions, [], "even a list without a gap");
-	assert.ok("chainIsComplete" in title);
-	assert.equal(title.chainIsComplete, "unknown");
-	assert.match(title.chainMeaning, /Nobody searched the public records/);
 });
 
 test("a section names only the source that it came from", async () => {

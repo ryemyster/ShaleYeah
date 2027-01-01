@@ -18,7 +18,6 @@ def authored_proposal():
         (Path(__file__).parent / "eval/fixtures/provider-proposal.json").read_text()
     )
     sent = {
-        "title": authored["title"],
         "observations": [
             {
                 "questionId": item["questionId"],
@@ -37,19 +36,15 @@ def authored_proposal():
             "question_id": item["questionId"],
             "kind": item["kind"],
             "statement": item["statement"],
-            "quotes": [
-                {
-                    "instrument_id": quote["instrumentRef"]["id"],
-                    "instrument_revision": quote["instrumentRef"]["revision"],
-                    "section_id": quote["sectionId"],
-                    "quote": quote["quote"],
-                }
-                for quote in item["citations"]
-            ],
+            "instrument_id": quote["instrumentRef"]["id"],
+            "instrument_revision": quote["instrumentRef"]["revision"],
+            "section_id": quote["sectionId"],
+            "quote": quote["quote"],
         }
         for item in sent["observations"]
+        for quote in item["citations"]
     ]
-    return sent, {"title": sent["title"], "observations": written}
+    return sent, {"observations": written}
 
 
 @pytest.mark.asyncio
@@ -102,7 +97,7 @@ async def test_title_uses_an_independent_compatible_external_packet_service(tmp_
                     allow_loopback_http=True,
                 )
             )
-            result = await tools.draft_title_packet("task.title", "r1", written, "r1")
+            result = await tools.draft_title_packet("task.title", "r1", **written)
             assert result["isError"] is False
             actual = result["structuredContent"]["analysis"]
             assert actual["fixture"] == "compatible-external-title"
@@ -113,7 +108,7 @@ async def test_title_uses_an_independent_compatible_external_packet_service(tmp_
             assert len(actual["sourceArtifacts"]) == 3
             assert token not in json.dumps(result)
             token_file.write_text(token_urlsafe(32))
-            denied = await tools.draft_title_packet("task.title", "r1", written, "r1")
+            denied = await tools.draft_title_packet("task.title", "r1", **written)
             assert denied["isError"] is True
         finally:
             peer.terminate()

@@ -16,7 +16,7 @@ _COMPLETE_IT = (
     " You can complete your part yourself: read the evidence, copy words from it for each question and document in `missing`, "
     "and submit all answers again."
 )
-_WRITTEN_BY_THE_EMPLOYEE = {"missingQuestionIds", "missingCitedEvidenceRefs"}
+_WRITTEN_BY_THE_EMPLOYEE = {"missingQuestionIds", "missingCitedEvidenceRefs", "missingCitedInstrumentRefs"}
 _USED_REVISION = (
     "This one was not submitted. Other work already has this work_revision. Submit it again with a new work_revision, for "
     "example r2 after r1."

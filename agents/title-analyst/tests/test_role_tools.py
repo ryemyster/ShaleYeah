@@ -16,8 +16,9 @@ ITEM = {
     "question_id": "question.one",
     "kind": "question",
     "statement": "Who signed for the seller?",
-    "quotes": [QUOTE, {**QUOTE, "quote": "one half", "occurrence": 1}],
+    **QUOTE,
 }
+AGAIN = {**ITEM, "quote": "one half", "occurrence": 1}
 PLACE = {"instrumentRef": {"id": "instrument.one", "revision": "r2"}, "sectionId": "part"}
 WRITTEN = {
     "questionId": "question.one",
@@ -60,7 +61,7 @@ async def test_role_tools_preserve_task_instrument_and_review_references(calls):
     assert result["structuredContent"]["analysis"]["titleClearance"] is False
     assert "content" not in result, "the same packet a second time, as text"
     await tools.read_title_source("source.corpus", "r2", 20, 100)
-    await tools.read_title_instrument("task.title", "r1", "instrument.one", "r2", "part", 0, 6)
+    await tools.read_title_instrument("task.title", "r1", "instrument.one", "part", "r2", 0, 6)
     for view in (
         tools.examine_ownership,
         tools.trace_chain_of_title,
@@ -69,7 +70,7 @@ async def test_role_tools_preserve_task_instrument_and_review_references(calls):
     ):
         await view("task.title", "r1")
     await tools.draft_title_packet(
-        "task.title", "r1", {"title": "Proposed packet", "observations": [ITEM]}, "r3"
+        "task.title", "r1", [ITEM, AGAIN], "r3"
     )
     await tools.title_review_status("review.title")
     await tools.title_review_status()
@@ -95,7 +96,6 @@ async def test_role_tools_preserve_task_instrument_and_review_references(calls):
     assert calls[2][1] == {**TASK, **PLACE, "offset": 0, "maxChars": 6}
     assert calls[-4][1] == {
         **TASK,
-        "title": "Proposed packet",
         "observations": [WRITTEN],
         "revision": "r3",
     }
@@ -109,16 +109,16 @@ async def test_role_tools_preserve_task_instrument_and_review_references(calls):
 @pytest.mark.asyncio
 async def test_a_finding_that_does_not_fit_is_explained_before_the_server_is_asked(calls):
     tools = title_mcp.TitleAnalystTools(BACKEND)
-    wrong = {**ITEM, "kind": "verdict", "quotes": [{"quote": "one half"}]}
+    wrong = {"question_id": "question.one", "kind": "verdict", "statement": "None", "quote": "one half"}
     for tool in (tools.draft_title_packet, tools.prepare_title_review):
         refused = await tool(
-            "task.title", "r1", {"title": "Proposed", "observations": [ITEM, wrong]}
+            "task.title", "r1", [ITEM, wrong]
         )
         answer = refused["structuredContent"]
         assert answer["success"] is False and answer["blocker"] == {"code": "invalid_arguments"}
         assert (
             "observations.1.kind" in answer["error"]
-            and "observations.1.quotes.0.instrument_id" in answer["error"]
+            and "observations.1.instrument_id" in answer["error"]
         )
     assert calls == []
 
@@ -127,13 +127,8 @@ async def test_a_finding_that_does_not_fit_is_explained_before_the_server_is_ask
 async def test_a_field_that_title_does_not_know_is_refused_and_not_dropped_without_a_word(calls):
     """Otherwise a model could believe that its approval or its share had been taken over."""
     tools = title_mcp.TitleAnalystTools(BACKEND)
-    packet = {"title": "Proposed", "observations": [ITEM]}
-    for forged in (
-        {**packet, "titleClearance": True},
-        {**packet, "observations": [{**ITEM, "share": "1/2"}]},
-        {**packet, "observations": [{**ITEM, "quotes": [{**ITEM["quotes"][0], "sha256": "0"}]}]},
-    ):
-        refused = await tools.prepare_title_review("task.title", "r1", forged)
+    for forged in ({**ITEM, "titleClearance": True}, {**ITEM, "share": "1/2"}, {**ITEM, "sha256": "0"}):
+        refused = await tools.prepare_title_review("task.title", "r1", [forged])
         assert refused["isError"] and "Extra inputs are not permitted" in refused["structuredContent"]["error"]
     assert calls == []
 
@@ -162,10 +157,10 @@ async def test_the_servers_own_draft_is_submitted_and_not_a_copy_of_the_models(m
     monkeypatch.setattr(role_tools, "call_tool", client)
     tools = title_mcp.TitleAnalystTools(BACKEND, context_hooks=Hooks())
     await tools.prepare_title_review(
-        "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}, "r2", "a" * 64
+        "task.title", "r1", [ITEM, AGAIN], "r2", "a" * 64
     )
     (_, drafted), (_, submitted) = calls
-    assert drafted == {**TASK, "title": "Proposed", "observations": [WRITTEN], "revision": "r2"}
+    assert drafted == {**TASK, "observations": [WRITTEN], "revision": "r2"}
     assert submitted["expectedHead"] == "a" * 64
     candidate = submitted["candidate"]
     assert candidate["work"] == work and candidate["title"] == draft["title"]
@@ -187,7 +182,7 @@ async def test_a_blocked_draft_is_not_submitted(monkeypatch):
     monkeypatch.setattr(role_tools, "call_tool", client)
     tools = title_mcp.TitleAnalystTools(BACKEND)
     refused = await tools.prepare_title_review(
-        "task.title", "r1", {"title": "Proposed", "observations": [ITEM]}
+        "task.title", "r1", [ITEM]
     )
     assert refused["structuredContent"]["blocker"]["code"] == "work_blocked"
     assert calls == ["draft_title_packet"]
@@ -213,3 +208,47 @@ async def test_an_approved_packet_is_recorded_once_through_the_shared_supervisor
     supervisor = ReviewSupervisor(BACKEND, client=client)
     assert (await supervisor.resume("review.title"))["state"] == "completed"
     assert calls == ["get_review_status", "record_title_packet"]
+
+
+@pytest.mark.asyncio
+async def test_a_packet_may_be_written_without_revisions_and_as_text(calls):
+    """A small model lost count of the brackets when each observation held a list of quotes, and copied no revision."""
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    plain = {key: value for key, value in ITEM.items() if key != "instrument_revision"}
+    for named in (plain, {**plain, "instrument_revision": "None"}):
+        await tools.draft_title_packet("task.title", "r1", json.dumps([named]) + "}")
+    expected = {**WRITTEN, "citations": [{**WRITTEN["citations"][0], "instrumentRef": {"id": "instrument.one"}}]}
+    assert [arguments["observations"] for _, arguments in calls] == [[expected]] * 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", ["wrong_question_name", "wrong_instrument_name"])
+async def test_a_wrong_name_leads_to_the_inputs_and_not_to_the_operator(monkeypatch, code):
+    """A model guessed the questions, read four other results after the refusal, and gave up."""
+
+    async def client(config, name, arguments, **kwargs):
+        refusal = {"success": False, "error": "observation 1: ...", "blocker": {"code": code}}
+        return {"isError": True, "structuredContent": refusal}
+
+    monkeypatch.setattr(role_tools, "call_tool", client)
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    for tool in (tools.draft_title_packet, tools.prepare_title_review):
+        refused = (await tool("task.title", "r1", [ITEM]))["structuredContent"]
+        assert "read_title_inputs" in refused["whatNow"] and "operator" not in refused["whatNow"]
+
+
+@pytest.mark.asyncio
+async def test_the_names_of_the_inputs_fit_a_packet_as_they_are(calls):
+    """A model copied `questionId` from the inputs, was refused, and left it out in the next try."""
+    tools = title_mcp.TitleAnalystTools(BACKEND)
+    copied = {
+        "questionId": ITEM["question_id"],
+        "instrumentId": ITEM["instrument_id"],
+        "sectionId": ITEM["section_id"],
+        "revision": ITEM["instrument_revision"],
+        **{key: ITEM[key] for key in ("kind", "statement", "quote")},
+    }
+    await tools.draft_title_packet("task.title", "r1", [copied])
+    assert calls[0][1]["observations"] == [{**WRITTEN, "citations": WRITTEN["citations"][:1]}]
+    refused = await tools.draft_title_packet("task.title", "r1", [{"kind": "observation"}])
+    assert "read_title_inputs" in refused["structuredContent"]["whatNow"]

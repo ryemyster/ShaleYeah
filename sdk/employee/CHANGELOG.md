@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- #1180: a packet that quotes nothing from a required instrument is the employee's part. The refusal said that only the operator can supply it.
+- #1180: a refusal of fields that do not fit also says that the model wrote them, and can correct them and call again. A model stopped there, and only announced the next try.
+- #1180: `with_quotes` in `evidence_tools` puts the quotes of one statement together. A model writes one flat entry for each quote. `chosen_name` in `role_tools` is public now.
+
 - #1179: `chosen` in `role_tools` turns the things that a model chose into an argument. `["null"]` and "None" mean no choice, so the tool takes all of them. A model wrote `["null"]`, and then compared only one of two.
 
 - #1178: the check of an answer knows the descriptions of the employee's own tools too. "Never commit capital or a bid", quoted from one of them in a refusal, was marked as an unsupported quote.

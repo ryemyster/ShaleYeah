@@ -72,14 +72,14 @@ def _explain_draft(result: dict[str, Any]) -> dict[str, Any]:
     return {**result, "structuredContent": {"success": True, "submitted": False, "whatNow": DRAFTED, **payload}}
 
 
-def _named(value: str | None) -> str | None:
+def chosen_name(value: str | None) -> str | None:
     """An ID, or nothing. A small model writes "None" as a word where it means that there is none."""
     return None if value is None or value.strip().lower() in ("", "none", "null") else value
 
 
 def chosen(name: str, values: list[str] | None) -> dict[str, list[str]]:
     """The argument for the things that a model chose, or none for all of them. It writes `["null"]` for "no choice"."""
-    named = [value for value in ([values] if isinstance(values, str) else values or []) if _named(value)]
+    named = [value for value in ([values] if isinstance(values, str) else values or []) if chosen_name(value)]
     return {name: named} if named else {}
 
 
@@ -113,10 +113,10 @@ class RoleTools:
 
     async def _submit(self, arguments: dict[str, Any], expected_head: str | None) -> dict[str, Any]:
         """Submit what the server drafts now from `arguments`. The model never copies a draft."""
-        return _explain_waiting(await self._draft_and_submit(arguments, _named(expected_head)))
+        return _explain_waiting(await self._draft_and_submit(arguments, chosen_name(expected_head)))
 
     async def _status(self, review_id: str | None = None) -> dict[str, Any]:
-        arguments = {"reviewId": name} if (name := _named(review_id)) else {}
+        arguments = {"reviewId": name} if (name := chosen_name(review_id)) else {}
         status = _explain_waiting(await self._call("get_review_status", arguments))
         return explain_refusal(status, "review_unavailable", NOTHING_SUBMITTED)
 

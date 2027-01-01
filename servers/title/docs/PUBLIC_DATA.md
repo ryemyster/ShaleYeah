@@ -34,7 +34,7 @@
 
 5. **Use it.** Copy what it prints into `sources` of your binding, and add `csv` to the formats of its connector. Add its ID and revision to the inputs of the task, and its ID to `sourceIds` of the grant. A task can have up to 13 such tables.
 
-`read_title_inputs` then shows the rows, as they were published.
+`examine_ownership` then shows the rows as they were published, and beside each one what the same name holds here.
 
 ## How to read BOEM's owners
 

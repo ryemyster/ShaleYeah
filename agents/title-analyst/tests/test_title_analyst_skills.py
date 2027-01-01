@@ -38,7 +38,7 @@ def test_the_instruction_keeps_authority_and_the_skills_hold_the_steps():
     for rule in (
         "Never calculate one, not even for a question that starts with 'what if'",
         "never as a percentage",
-        "Whether a chain of title is complete is not known here",
+        "Whether a chain of title is complete is unknown here",
         "Never mix record title with operating rights",
         "A public record is no instrument and proves no share",
         "A missing burden is not zero",
@@ -64,6 +64,14 @@ def test_a_skill_names_only_tools_skills_and_references_that_exist():
         )
         others = set(re.findall(r"skill\s+`([a-z-]+)`", skill.instructions))
         assert others <= set(SKILLS) - {skill.name}
+
+
+def test_no_skill_holds_a_number_that_could_be_taken_for_a_fact():
+    """A share such as "1/5" stood here as an example, and a model can take it for a value of the task."""
+    for name, skill in SKILLS.items():
+        for text in texts(skill):
+            # The number of a step is no fact of a task.
+            assert not re.findall(r"\d[\d.,/]*", re.sub(r"^\s*\d+\. ", "", text, flags=re.MULTILINE)), name
 
 
 def test_the_text_that_is_always_sent_got_smaller():

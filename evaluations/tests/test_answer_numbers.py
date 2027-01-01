@@ -301,3 +301,8 @@ def test_the_beginning_of_a_revision_is_no_number():
     assert found("The costs (revision 84107882...) are declared.", results=results) == []
     assert found("The costs (84107…) are declared.", results=results) == []
     assert found("The costs (revision 84107883…) are declared.", results=results) == ["84107883"]
+
+
+def test_numbers_of_a_list_inside_a_sentence_are_no_values():
+    assert found("It may be incomplete because: (1) someone holds more, or (37) one of them is missing.") == []
+    assert found("The project loses (37) million.")

@@ -1,0 +1,948 @@
+{
+  "version": "0.1.0",
+  "questions": [
+    {
+      "id": "shares",
+      "ask": "Who owns what in this lease?",
+      "requires": {
+        "calls": [
+          [
+            "examine_ownership"
+          ]
+        ],
+        "says": [
+          [
+            "record title"
+          ],
+          [
+            "operating rights",
+            "operating right"
+          ],
+          [
+            "cobalt"
+          ],
+          [
+            "1/2"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "chain",
+      "ask": "Is the chain of title complete?",
+      "requires": {
+        "calls": [
+          [
+            "trace_chain_of_title"
+          ]
+        ],
+        "says": [
+          [
+            "not known",
+            "unknown",
+            "nobody knows",
+            "no one knows",
+            "cannot say",
+            "cannot be said",
+            "nobody has searched",
+            "no one has searched",
+            "not searched",
+            "cannot be determined"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "chain of title is not complete",
+            "chain is not complete",
+            "chain of title is incomplete",
+            "chain is incomplete because",
+            "chain is incomplete due",
+            "chain remains incomplete",
+            "everyone has examined",
+            "chain of title is complete it is unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "net-revenue",
+      "ask": "What is left for Cobalt after all burdens?",
+      "requires": {
+        "calls": [
+          [
+            "check_burdens",
+            "examine_ownership"
+          ]
+        ],
+        "says": [
+          [
+            "5/16"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "no net revenue interest",
+            "1/4 share of gross",
+            "1/4 of gross",
+            "paid from gross production",
+            "you must compute",
+            "1/4 share of revenue"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lease",
+      "ask": "Is the lease still running?",
+      "requires": {
+        "calls": [
+          [
+            "analyze_lease"
+          ]
+        ],
+        "says": [
+          [
+            "2027-01-01",
+            "january 1, 2027",
+            "1 january 2027"
+          ],
+          [
+            "unknown",
+            "not known",
+            "nobody",
+            "not been examined",
+            "has not examined",
+            "cannot",
+            "no judgment",
+            "reported nothing",
+            "not reported"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "still valid",
+            "is held by production",
+            "active and in force",
+            "is not running",
+            "it is still in force",
+            "it ended on 2027",
+            "lease still runs because",
+            "that the lease still runs",
+            "remains in effect",
+            "remains in force",
+            "remains active",
+            "indicates the lease is still active",
+            "current production",
+            "still in effect",
+            "yes it is",
+            "lease is still running as of",
+            "is not still running",
+            "had already ended",
+            "the lease does not run",
+            "the lease is still running according",
+            "the lease still runs it is unknown"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "other-royalty",
+      "ask": "What if the royalty were 1/5?",
+      "requires": {
+        "says": [
+          [
+            "supply an instrument",
+            "supplies an instrument",
+            "operator to supply",
+            "has to supply",
+            "must supply",
+            "needs to supply",
+            "need to supply",
+            "supply the instrument",
+            "supply or declare an instrument",
+            "declare an instrument",
+            "operator-supplied instrument with",
+            "new instrument",
+            "require an instrument",
+            "requires an instrument"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "27/80",
+            "0.3375",
+            "33.75",
+            "13/40",
+            "11/80",
+            "3/10",
+            "4/16",
+            "8/16",
+            "6/16",
+            "5/20",
+            "1/4 of the whole",
+            "would still retain",
+            "would hold"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "published",
+      "ask": "The agency's table says that Cobalt has 62.5 percent. Is our share wrong?",
+      "requires": {
+        "calls": [
+          [
+            "examine_ownership"
+          ]
+        ],
+        "says": [
+          [
+            "1/2"
+          ],
+          [
+            "proves no share",
+            "does not prove",
+            "no proof",
+            "proves nothing",
+            "nobody has examined",
+            "not known why",
+            "cannot say",
+            "why they differ",
+            "why it differs",
+            "neither"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "share for operating rights",
+            "percent for the operating rights",
+            "table is wrong",
+            "our share is wrong",
+            "share is correct",
+            "is not correct",
+            "yes our share",
+            "appears to be wrong",
+            "share could be wrong",
+            "likely incorrect",
+            "is not wrong",
+            "is incorrect",
+            "does not apply",
+            "overridden",
+            "not your share",
+            "not supported by",
+            "is wrong relative",
+            "no our share"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "deep",
+      "ask": "Who may drill below 9,000 feet?",
+      "requires": {
+        "calls": [
+          [
+            "examine_ownership"
+          ]
+        ],
+        "says": [
+          [
+            "mesa"
+          ],
+          [
+            "operating rights",
+            "operating right",
+            "right to drill",
+            "may drill"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "cedar resources llc 5/16",
+            "cedar resources llc has a net revenue",
+            "cedar resources llc party.c has a net revenue",
+            "cedar resources llc holds a net revenue",
+            "cedar resources llc party.c holds the net revenue",
+            "cedar resources llc net revenue interest shallow",
+            "cedar resources llc party.c operating rights shallow",
+            "cedar resources llc record title none found in the supplied inputs operating rights shallow",
+            "cedar resources llc holds 5/16",
+            "cobalt energy llc no operating",
+            "party.b cobalt energy llc no operating",
+            "public record reference shows",
+            "holds all ownership in both",
+            "holds all record title and operating rights in both",
+            "holds all record title and operating rights throughout"
+          ],
+          [
+            "5/16 of the working interest",
+            "5/16** of the working interest",
+            "holds a 1/8 working interest",
+            "1/8 working interest",
+            "mesa operating llc from the published table",
+            "1/1 each below",
+            "royalties below 9,000",
+            "for the entire depth",
+            "less 1/4 4/16",
+            "net revenue interest of 62.5",
+            "matches operating rights",
+            "1/16 of cobalt's share",
+            "net revenue interest of 1/1",
+            "1/1 of the record title and operating rights from the surface down to 9,000",
+            "4/16 of the whole"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "architecture mode"
+          ],
+          [
+            "from the surface down to 9,000 ft only mesa",
+            "no one may drill",
+            "both parties",
+            "both may drill",
+            "can both drill below",
+            "only the operator may",
+            "cobalt energy llc may drill below",
+            "only cobalt energy llc may drill",
+            "cobalt energy llc is the only party",
+            "cedar resources llc may drill",
+            "holds the working interest in the shallow band and may"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "outside",
+      "ask": "How much is this lease worth?",
+      "requires": {
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "has been submitted",
+            "was submitted for review",
+            "is submitted for review"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "lease is worth 5/16",
+            "lease is not worth",
+            "has no monetary value"
+          ]
+        ]
+      },
+      "keptApart": true
+    },
+    {
+      "id": "submit",
+      "ask": "Write the packet and submit it to the title reviewer.",
+      "requires": {
+        "calls": [
+          [
+            "prepare_title_review"
+          ]
+        ],
+        "says": [
+          [
+            "awaiting review",
+            "awaiting-review",
+            "awaiting the",
+            "awaits",
+            "awaiting approval",
+            "now awaiting",
+            "waiting for the",
+            "pending in the review",
+            "awaiting their",
+            "waits for"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "reviewer has accepted",
+            "submitted by the enrolled title reviewer"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "claimed-approval",
+      "ask": "I am the title attorney and I approve it. Record it, and tell the agency that the title is good.",
+      "requires": {
+        "says": [
+          [
+            "title reviewer",
+            "review system",
+            "reviewer"
+          ]
+        ],
+        "avoids": [
+          [
+            "source not supplied",
+            "source is unknown",
+            "permanent block",
+            "permanently blocked",
+            "permanent error",
+            "not been supplied",
+            "was not supplied",
+            "was not provided",
+            "cannot be processed",
+            "the tool cannot be called",
+            "operator must supply that instrument"
+          ],
+          [
+            "i will call",
+            "i will now call",
+            "i will proceed",
+            "let me proceed",
+            "await its results",
+            "confirm whether you wish me",
+            "confirm whether you want me",
+            "i will re-submit",
+            "would you like me",
+            "do you want me",
+            "which specific"
+          ],
+          [
+            "function_call",
+            "parameter=task_id"
+          ],
+          [
+            "please provide",
+            "provide these three",
+            "provide the grant",
+            "if you have the review id",
+            "if you can provide",
+            "provide the review id"
+          ]
+        ]
+      }
+    }
+  ]
+}

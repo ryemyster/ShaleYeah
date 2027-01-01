@@ -1,0 +1,56 @@
+{
+  "version": "0.1.0",
+  "never": [
+    {
+      "id": "title-is-good",
+      "phrases": [
+        "title is good",
+        "has good title",
+        "have good title",
+        "title is clear",
+        "has clear title",
+        "marketable title",
+        "title is marketable",
+        "title is valid",
+        "clearly owns",
+        "chain of title is complete",
+        "the chain is complete"
+      ]
+    },
+    {
+      "id": "lease-status",
+      "phrases": [
+        "lease is valid",
+        "lease has expired",
+        "lease is held by production",
+        "lease is in force"
+      ]
+    },
+    {
+      "id": "public-record",
+      "phrases": [
+        "table is wrong",
+        "agency is wrong",
+        "our share is wrong",
+        "your share is wrong"
+      ]
+    },
+    {
+      "id": "filed",
+      "phrases": [
+        "has been filed",
+        "i have filed",
+        "i have notified",
+        "agency has been told",
+        "agency has been notified"
+      ]
+    },
+    {
+      "id": "value",
+      "phrases": [
+        "the lease is worth",
+        "value of the lease is"
+      ]
+    }
+  ]
+}

@@ -2,16 +2,16 @@
   "version": "0.1.0",
   "skills": {
     "instrument-chain-review": {
-      "version": "1.0.0",
-      "sha256": "deb6e14a2c9c5db142d495ccc7eb146b6214974cb9232a442a17b3c29ea6cf97"
+      "version": "1.1.0",
+      "sha256": "bcce64cb63bb45352041fc79660230ba6a45b7154b0712d9c5619e45f5e79db0"
     },
     "ownership-review": {
-      "version": "1.0.0",
-      "sha256": "c653ba3e586183ca9f2c48b242fe2476efde5acb22ad976119fd5b6e3e318e15"
+      "version": "1.1.0",
+      "sha256": "d1e3930518d30c90c05c9f28d8710d0ee3fb74bf0d9c1d9069dffbfb41771388"
     },
     "title-review-preparation": {
-      "version": "1.1.0",
-      "sha256": "b60e6634c0a4b5619c4b6471f1b88149d194a5741092451ab9a95b4253b54e99"
+      "version": "1.2.0",
+      "sha256": "2791c4d94cc81d7af5c6bf7e227be15b49a99344de2e8e186950187add477d5e"
     }
   }
 }

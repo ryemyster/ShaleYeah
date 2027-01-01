@@ -91,23 +91,18 @@ def written_proposal():
         (Path(__file__).parents[1] / "eval/fixtures/provider-proposal.json").read_text()
     )
     return {
-        "title": authored["title"],
         "observations": [
             {
                 "question_id": item["questionId"],
                 "kind": item["kind"],
                 "statement": item["statement"],
-                "quotes": [
-                    {
-                        "instrument_id": citation["instrumentRef"]["id"],
-                        "instrument_revision": citation["instrumentRef"]["revision"],
-                        "section_id": citation["sectionId"],
-                        "quote": citation["quote"],
-                    }
-                    for citation in item["citations"]
-                ],
+                "instrument_id": citation["instrumentRef"]["id"],
+                "instrument_revision": citation["instrumentRef"]["revision"],
+                "section_id": citation["sectionId"],
+                "quote": citation["quote"],
             }
             for item in authored["observations"]
+            for citation in item["citations"]
         ],
     }
 
@@ -283,10 +278,10 @@ async def main():
     arguments = {"task_id": task["id"], "task_revision": task["revision"]}
     proposal = {
         **arguments,
-        "packet": written_proposal(),
+        **written_proposal(),
         "work_revision": work["artifact"]["revision"],
     }
-    first_quote = proposal["packet"]["observations"][0]["quotes"][0]
+    first_quote = proposal["observations"][0]
     sequence = [
         # A review is prepared from a turn that loaded a procedure, as in real work (#888).
         ("load_skill", {"skill_name": "title-review-preparation"}),
@@ -300,7 +295,10 @@ async def main():
         ),
         (
             "read_title_instrument",
-            {**arguments, **{key: value for key, value in first_quote.items() if key != "quote"}},
+            {
+                **arguments,
+                **{key: first_quote[key] for key in ("instrument_id", "instrument_revision", "section_id")},
+            },
         ),
         ("draft_title_packet", proposal),
         ("prepare_title_review", {**proposal, "expected_head": settings.get("expectedHead")}),

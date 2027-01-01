@@ -20,11 +20,11 @@ def fixture_module():
 
 def test_the_scripted_model_writes_words_only_and_no_position_or_hash():
     written = fixture_module().written_proposal()
-    assert set(written) == {"title", "observations"}
-    quotes = [quote for item in written["observations"] for quote in item["quotes"]]
-    assert quotes
-    for quote in quotes:
-        assert set(quote) == {"instrument_id", "instrument_revision", "section_id", "quote"}
+    assert set(written) == {"observations"}
+    assert written["observations"]
+    place = {"instrument_id", "instrument_revision", "section_id", "quote"}
+    for item in written["observations"]:
+        assert set(item) == {"question_id", "kind", "statement"} | place
 
 
 def test_fixture_final_response_comes_from_actual_successful_tool_output():
